@@ -1090,3 +1090,63 @@ export async function updatePartner(
     referralDiscountCouponSyncMessage,
   };
 }
+
+export const PARTNER_BRAND_NAME_MAX = 80;
+export const PARTNER_WEBSITE_MAX = 200;
+
+/**
+ * Partner self-service: brand name + website only. Everything else (referral code,
+ * commission, status, discount) stays admin-only. Touches the partners row, never the
+ * partner's own business. Audited via updatePartner ("partner.update").
+ */
+export async function updatePartnerBrandForAccess(
+  access: import("@/lib/partner-dashboard").PartnerAccess,
+  input: { brandName?: unknown; website?: unknown },
+  actor: PartnerActor
+): Promise<PartnerRow | null> {
+  if (access.kind !== "active") {
+    throw new Error("Active partner access required");
+  }
+  const current = access.partner;
+  const patch: UpdatePartnerInput = {};
+
+  if (input.brandName !== undefined) {
+    if (typeof input.brandName !== "string") throw new Error("Brand name is required.");
+    const brandName = input.brandName
+      .replace(/[<>]/g, "")
+      .replace(/[\u0000-\u001F\u007F]/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (!brandName) throw new Error("Brand name is required.");
+    if (brandName.length > PARTNER_BRAND_NAME_MAX) {
+      throw new Error(`Brand name must be ${PARTNER_BRAND_NAME_MAX} characters or fewer.`);
+    }
+    if (brandName !== current.brand_name) patch.brandName = brandName;
+  }
+
+  if (input.website !== undefined) {
+    let website: string | null = null;
+    if (input.website !== null) {
+      if (typeof input.website !== "string") throw new Error("Website must be a URL.");
+      const trimmed = input.website.trim();
+      if (trimmed) {
+        if (trimmed.length > PARTNER_WEBSITE_MAX) throw new Error("Website URL is too long.");
+        const withScheme = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+        let url: URL;
+        try {
+          url = new URL(withScheme);
+        } catch {
+          throw new Error("Website must be a valid URL, like https://example.com.");
+        }
+        if ((url.protocol !== "https:" && url.protocol !== "http:") || !url.hostname.includes(".")) {
+          throw new Error("Website must be a valid URL, like https://example.com.");
+        }
+        website = url.toString();
+      }
+    }
+    if (website !== (current.website ?? null)) patch.website = website;
+  }
+
+  if (!Object.keys(patch).length) return null;
+  return updatePartner(current.id, patch, actor);
+}

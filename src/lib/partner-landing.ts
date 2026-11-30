@@ -379,10 +379,117 @@ async function recordLandingSlugAlias(args: {
       slug: validated.slug,
       landing_id: args.landingId,
       partner_id: args.partnerId,
+      // Refresh on re-use so the alias doubles as "last slug change" for the partner cooldown.
+      created_at: new Date().toISOString(),
     },
     { onConflict: "slug" }
   );
   if (error) throw new Error(error.message);
+}
+
+/**
+ * A slug is free for this partner when no OTHER partner holds it as a live slug
+ * or as a former-slug alias (aliases keep old posted links working — never hand them to someone else).
+ */
+async function assertLandingSlugAvailableForPartner(slug: string, partnerId: string): Promise<void> {
+  const raw = await createServiceClient();
+  const { data: slugTaken } = await raw
+    .from("partner_landing_pages")
+    .select("id, partner_id")
+    .eq("slug", slug)
+    .maybeSingle();
+  if (slugTaken && slugTaken.partner_id !== partnerId) {
+    throw new Error("That landing slug is already in use.");
+  }
+  const { data: aliasTaken } = await raw
+    .from("partner_landing_slug_aliases")
+    .select("partner_id")
+    .eq("slug", slug)
+    .maybeSingle();
+  if (aliasTaken && aliasTaken.partner_id !== partnerId) {
+    throw new Error("That landing slug is already in use.");
+  }
+}
+
+/** Partners may change their own landing slug once per this many days (support/admin is unlimited). */
+export const PARTNER_SLUG_CHANGE_COOLDOWN_DAYS = 30;
+
+/**
+ * When the partner may next change their slug themselves, or null if they can now.
+ * Last change = newest alias row for the partner (written on every slug rename).
+ */
+export async function getPartnerSlugChangeAvailableAt(partnerId: string): Promise<string | null> {
+  const windowMs = PARTNER_SLUG_CHANGE_COOLDOWN_DAYS * 24 * 60 * 60 * 1000;
+  const raw = await createServiceClient();
+  const { data } = await raw
+    .from("partner_landing_slug_aliases")
+    .select("created_at")
+    .eq("partner_id", partnerId)
+    .gte("created_at", new Date(Date.now() - windowMs).toISOString())
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (!data?.created_at) return null;
+  return new Date(new Date(data.created_at as string).getTime() + windowMs).toISOString();
+}
+
+/**
+ * Partner-facing slug rename. The old slug is kept as an alias so posted links keep
+ * crediting the partner. Returns null when the slug is unchanged.
+ */
+export async function changePartnerLandingSlugForAccess(
+  access: import("@/lib/partner-dashboard").PartnerAccess,
+  rawSlug: unknown,
+  actor: { id: string; email: string | null }
+): Promise<PartnerLandingPageRow | null> {
+  if (access.kind !== "active") {
+    throw new Error("Active partner access required");
+  }
+  const partnerId = access.partner.id;
+  const existing = await getPartnerLandingByPartnerId(partnerId);
+  if (!existing) throw new Error("Create your landing page first.");
+
+  const slugResult = validateLandingSlug(rawSlug);
+  if (!slugResult.ok) throw new Error(slugResult.error);
+  if (slugResult.slug === existing.slug) return null;
+
+  const availableAt = await getPartnerSlugChangeAvailableAt(partnerId);
+  if (availableAt) {
+    const when = new Date(availableAt).toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+    throw new Error(`You can change your URL once every ${PARTNER_SLUG_CHANGE_COOLDOWN_DAYS} days. Next change available ${when}.`);
+  }
+
+  await assertLandingSlugAvailableForPartner(slugResult.slug, partnerId);
+
+  await recordLandingSlugAlias({ slug: existing.slug, landingId: existing.id, partnerId });
+
+  const raw = await createServiceClient();
+  const { data, error } = await raw
+    .from("partner_landing_pages")
+    .update({ slug: slugResult.slug, updated_by: actor.id })
+    .eq("id", existing.id)
+    .select("*")
+    .single();
+  if (error || !data) {
+    if (error?.code === "23505") throw new Error("That landing slug is already in use.");
+    throw new Error(error?.message || "Could not change your URL.");
+  }
+  const row = normalizeRow(data as Record<string, unknown>);
+
+  await writePlatformAudit({
+    actorUserId: actor.id,
+    actorEmail: actor.email,
+    action: "partner.landing_slug_change",
+    targetType: "partner",
+    targetId: partnerId,
+    metadata: { landingId: row.id, from: existing.slug, to: row.slug, bySelf: true },
+  });
+
+  return row;
 }
 
 export function partnerLandingApexUrl(slug: string): string {
@@ -489,7 +596,7 @@ export async function updatePartnerLandingContentForAccess(
   return updatePartnerLandingContent(access.partner.id, input, actor);
 }
 
-/** Partner creates their first landing page (slug is permanent — aliases preserve old URLs if changed later by support). */
+/** Partner creates their first landing page. Later renames keep old slugs as aliases. */
 export async function createPartnerLandingPageForAccess(
   access: import("@/lib/partner-dashboard").PartnerAccess,
   slug: string,
@@ -524,16 +631,9 @@ export async function upsertPartnerLandingPage(
   const slugResult = validateLandingSlug(input.slug);
   if (!slugResult.ok) throw new Error(slugResult.error);
 
-  const raw = await createServiceClient();
+  await assertLandingSlugAvailableForPartner(slugResult.slug, partnerId);
 
-  const { data: slugTaken } = await raw
-    .from("partner_landing_pages")
-    .select("id, partner_id")
-    .eq("slug", slugResult.slug)
-    .maybeSingle();
-  if (slugTaken && slugTaken.partner_id !== partnerId) {
-    throw new Error("That landing slug is already in use.");
-  }
+  const raw = await createServiceClient();
 
   const existing = await getPartnerLandingByPartnerId(partnerId);
   const content = buildContentPayload(input);
