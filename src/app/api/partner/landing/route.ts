@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import {
   buildPartnerLandingDefaultsWithOffer,
+  changePartnerLandingSlugForAccess,
   clearPartnerLandingPhoto,
   createPartnerLandingPageForAccess,
   getPartnerLandingForAccess,
@@ -8,6 +9,7 @@ import {
   updatePartnerLandingContentForAccess,
 } from "@/lib/partner-landing";
 import { getProfile } from "@/lib/auth";
+import { updatePartnerBrandForAccess } from "@/lib/partners";
 import { resolvePartnerAccess } from "@/lib/partner-dashboard";
 import { getPlatformApexOrigin } from "@/lib/portal-url";
 
@@ -64,9 +66,15 @@ export async function PATCH(request: Request) {
 
   try {
     const body = await request.json();
-    if ("slug" in body || "isActive" in body || "is_active" in body) {
+    if ("isActive" in body || "is_active" in body) {
       return NextResponse.json(
-        { error: "Slug and active status cannot be changed here." },
+        { error: "Active status cannot be changed here." },
+        { status: 403 }
+      );
+    }
+    if ("referralCode" in body || "referral_code" in body) {
+      return NextResponse.json(
+        { error: "Referral code cannot be changed here." },
         { status: 403 }
       );
     }
@@ -80,6 +88,21 @@ export async function PATCH(request: Request) {
         email: profile.email,
       });
       return NextResponse.json({ landing });
+    }
+
+    const actor = { id: profile.id, email: profile.email };
+
+    // Slug first: it is the step most likely to be refused (cooldown / taken).
+    if (typeof body.slug === "string") {
+      await changePartnerLandingSlugForAccess(access, body.slug, actor);
+    }
+    if (body.brandName !== undefined || body.website !== undefined) {
+      const updated = await updatePartnerBrandForAccess(
+        access,
+        { brandName: body.brandName, website: body.website },
+        actor
+      );
+      if (updated) access.partner = updated;
     }
 
     const landing = await updatePartnerLandingContentForAccess(

@@ -12,6 +12,7 @@ import {
   buildPartnerLandingDefaultsWithOffer,
   getPartnerLandingForAccess,
   getPartnerLandingUpdatedByLabel,
+  getPartnerSlugChangeAvailableAt,
 } from "@/lib/partner-landing";
 import { suggestReferralCodeFromBrand } from "@/lib/reserved-subdomains";
 
@@ -39,6 +40,9 @@ export default async function PartnerLandingEditorPage() {
     landing?.slug && landing.is_active ? partnerLandingPublicUrl(landing.slug) : null;
   const previewUrl = landing?.slug ? partnerLandingPublicUrl(landing.slug) : null;
   const suggestedSlug = suggestReferralCodeFromBrand(access.partner.brand_name);
+  const slugChangeAvailableAt = landing
+    ? await getPartnerSlugChangeAvailableAt(access.partner.id)
+    : null;
 
   return (
     <>
@@ -66,6 +70,8 @@ export default async function PartnerLandingEditorPage() {
           mode="partner"
           partnerId={access.partner.id}
           brandName={access.partner.brand_name}
+          website={access.partner.website}
+          slugChangeAvailableAt={slugChangeAvailableAt}
           initial={landing}
           defaults={defaults}
           suggestedSlug={suggestedSlug}

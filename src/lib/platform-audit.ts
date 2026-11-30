@@ -37,6 +37,7 @@ export type PlatformAuditAction =
   | "partner.adjustment"
   | "partner.landing_upsert"
   | "partner.landing_content_update"
+  | "partner.landing_slug_change"
   | "partner.landing_active"
   | "partner.referral_remove"
   | "partner.referral_remove_stripe_retry"

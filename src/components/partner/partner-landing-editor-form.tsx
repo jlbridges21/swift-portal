@@ -24,6 +24,9 @@ import {
 import { resolvePartnerLandingContentSync } from "@/lib/partner-landing-resolve";
 import type { PartnerLandingPageRow } from "@/lib/partner-landing";
 import { validateLandingSlug } from "@/lib/reserved-subdomains";
+
+/** Mirrors PARTNER_BRAND_NAME_MAX in lib/partners (server-only module). */
+const PARTNER_BRAND_NAME_MAX = 80;
 import { partnerLandingPublicUrl } from "@/lib/partner-urls";
 
 type Mode = "partner" | "admin";
@@ -32,6 +35,10 @@ type Props = {
   mode: Mode;
   partnerId: string;
   brandName: string;
+  /** Partner mode: current partner website (editable alongside brand name). */
+  website?: string | null;
+  /** Partner mode: ISO time the partner may next change their slug; null = now. */
+  slugChangeAvailableAt?: string | null;
   initial: PartnerLandingPageRow | null;
   defaults: PartnerLandingDefaults;
   suggestedSlug?: string;
@@ -92,7 +99,9 @@ function FieldReset({
 export function PartnerLandingEditorForm({
   mode,
   partnerId,
-  brandName,
+  brandName: savedBrandName,
+  website: savedWebsite = null,
+  slugChangeAvailableAt = null,
   initial,
   defaults,
   suggestedSlug,
@@ -110,6 +119,10 @@ export function PartnerLandingEditorForm({
   const [uploading, setUploading] = useState<"logo" | "photo" | null>(null);
 
   const [slug, setSlug] = useState(initial?.slug ?? suggestedSlug ?? "");
+  const [brandNameDraft, setBrandNameDraft] = useState(savedBrandName);
+  const [website, setWebsite] = useState(savedWebsite ?? "");
+  // Preview + placeholders follow the draft; fall back to saved name while the field is empty.
+  const brandName = brandNameDraft.trim() || savedBrandName;
   const [headline, setHeadline] = useState(initial?.headline ?? "");
   const [subheadline, setSubheadline] = useState(initial?.subheadline ?? "");
   const [description, setDescription] = useState(initial?.description ?? "");
@@ -154,6 +167,15 @@ export function PartnerLandingEditorForm({
     (slug ? partnerLandingPublicUrl(slug.trim()) : null);
   const slugError = slugValidationMessage(slug);
   const initialSlug = initial?.slug ?? "";
+  const slugLocked = mode === "partner" && Boolean(slugChangeAvailableAt);
+  const slugEditable = mode === "admin" || !slugLocked;
+  const slugChangeAvailableLabel = slugChangeAvailableAt
+    ? new Date(slugChangeAvailableAt).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      })
+    : null;
 
   const safeLogoUrl =
     logoUrl.trim() && isSafeBrandAssetUrl(logoUrl.trim()) ? logoUrl.trim() : "";
@@ -232,15 +254,23 @@ export function PartnerLandingEditorForm({
   }
 
   async function save() {
-    if (mode === "admin" && slugError) {
+    const slugChanged = Boolean(initial) && slug.trim() !== initialSlug;
+    if ((mode === "admin" || slugChanged) && slugError) {
       toast.error(slugError);
       return;
     }
-    if (mode === "admin" && initial && slug.trim() !== initialSlug) {
+    if (mode === "partner" && !brandNameDraft.trim()) {
+      toast.error("Brand name is required.");
+      return;
+    }
+    if (slugEditable && slugChanged) {
       const ok = window.confirm(
-        `Change landing URL from /${initialSlug} to /${slug}?\n\n` +
+        `Change landing URL from /${initialSlug} to /${slug.trim()}?\n\n` +
           `The new URL will go live immediately. The old URL (/${initialSlug}) will keep working ` +
-          `as an alias so links you already posted are not lost — but update your materials when you can.`
+          `as an alias so links you already posted are not lost — but update your materials when you can.` +
+          (mode === "partner"
+            ? `\n\nYou can change your URL once every 30 days.`
+            : "")
       );
       if (!ok) return;
     }
@@ -266,6 +296,10 @@ export function PartnerLandingEditorForm({
       if (mode === "admin") {
         body.slug = slug;
         body.isActive = isActive;
+      } else {
+        body.brandName = brandNameDraft.trim();
+        body.website = website.trim() || null;
+        if (slugEditable && slugChanged) body.slug = slug.trim();
       }
 
       const res = await fetch(saveUrl, {
@@ -404,8 +438,7 @@ export function PartnerLandingEditorForm({
           ) : (
             <>
               {" "}
-              Changing your slug after launch requires ShootPortal support — old URLs are kept as
-              aliases so posted links keep working.
+              If you change your URL, the old one keeps working so posted links still credit you.
             </>
           )}
         </p>
@@ -429,30 +462,78 @@ export function PartnerLandingEditorForm({
         ) : null}
       </CardHeader>
       <CardContent className="space-y-5">
+        {mode === "partner" ? (
+          <div className="space-y-4 rounded-lg border border-border p-4">
+            <div>
+              <p className="text-sm font-semibold text-heading">Your brand</p>
+              <FieldHelp>
+                How you appear across the partner program: your landing page, partner dashboard,
+                and emails. This doesn&apos;t change any ShootPortal business you own.
+              </FieldHelp>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <Label htmlFor="partner-brand-name">Brand name</Label>
+                  <Counter value={brandNameDraft.length} max={PARTNER_BRAND_NAME_MAX} />
+                </div>
+                <Input
+                  id="partner-brand-name"
+                  className="min-h-11"
+                  value={brandNameDraft}
+                  onChange={(e) => setBrandNameDraft(e.target.value)}
+                  maxLength={PARTNER_BRAND_NAME_MAX}
+                  placeholder="Your brand or channel name"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="partner-website">Website (optional)</Label>
+                <Input
+                  id="partner-website"
+                  type="url"
+                  inputMode="url"
+                  className="min-h-11"
+                  value={website}
+                  onChange={(e) => setWebsite(e.target.value)}
+                  placeholder="https://yourbrand.com"
+                />
+              </div>
+            </div>
+          </div>
+        ) : null}
+
         <div className="space-y-1">
           <div className="flex items-center justify-between gap-2">
-            <Label>URL slug</Label>
-            {mode === "partner" ? (
-              <span className="text-xs text-muted">Set at creation — contact support to change</span>
+            <Label htmlFor="landing-slug">URL slug</Label>
+            {slugLocked ? (
+              <span className="text-xs text-muted">
+                Next change available {slugChangeAvailableLabel}
+              </span>
             ) : null}
           </div>
           <Input
+            id="landing-slug"
             className="min-h-11 font-mono"
             value={slug}
             onChange={(e) => setSlug(e.target.value)}
             placeholder={suggestedSlug ?? "acme-media"}
-            readOnly={mode === "partner"}
-            disabled={mode === "partner"}
+            readOnly={!slugEditable}
+            disabled={!slugEditable}
           />
-          {mode === "admin" ? (
+          {slugEditable ? (
             <>
               <FieldHelp>
-                Lowercase letters, numbers, hyphens (2–48 chars). Reserved paths like /pricing are
-                blocked. Renaming keeps the old slug working as an alias.
+                {mode === "admin"
+                  ? "Lowercase letters, numbers, hyphens (2–48 chars). Reserved paths like /pricing are blocked. Renaming keeps the old slug working as an alias."
+                  : "Lowercase letters, numbers, and hyphens (2–48 characters). Your old URL keeps working after a change. You can change it once every 30 days."}
               </FieldHelp>
               {slugError ? <p className="text-sm text-red-600">{slugError}</p> : null}
             </>
-          ) : null}
+          ) : (
+            <FieldHelp>
+              URLs can be changed once every 30 days. Your old URLs keep working.
+            </FieldHelp>
+          )}
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
