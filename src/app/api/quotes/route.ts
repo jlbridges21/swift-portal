@@ -23,6 +23,13 @@ import type { AppSettings } from "@/lib/app-settings";
 import type { ProjectQuote } from "@/lib/types";
 import { notesWithoutArchiveMarker, safeTimeZone } from "@/lib/estimate-pdf";
 import {
+  computeQuoteTotals,
+  isMissingQuoteDiscountColumn,
+  normalizeQuoteDiscount,
+  sanitizeQuoteLineItems,
+  type QuoteDiscount,
+} from "@/lib/quote-discounts";
+import {
   archiveSentProposalPdf,
   emailProposalToClients,
   ensureProposalPdf,
@@ -34,6 +41,9 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
 const LATER_TERMS_UNAVAILABLE =
   "\"Nothing yet — invoice later\" isn't available on this account yet. Choose another payment option.";
+
+const DISCOUNT_UNAVAILABLE =
+  "Estimate discounts aren't available on this account yet. Remove the estimate discount (line-item discounts still work) and try again.";
 
 const PDF_FAILED_MESSAGE =
   "The proposal PDF couldn't be generated, so nothing was sent. Try again in a moment.";
@@ -102,11 +112,11 @@ async function deliverProposal(args: {
   };
 }
 
-function manualTravelLineItems(
-  lineItems: { description: string; amount_cents: number }[],
+function manualTravelLineItems<T extends { description: string; amount_cents: number }>(
+  lineItems: T[],
   body: { travel_one_way_miles?: unknown },
   settings: AppSettings
-): { lineItems: { description: string; amount_cents: number }[]; oneWayMiles: number | null | undefined } {
+): { lineItems: T[]; oneWayMiles: number | null | undefined } {
   if (!Object.prototype.hasOwnProperty.call(body, "travel_one_way_miles")) {
     return { lineItems, oneWayMiles: undefined };
   }
@@ -121,6 +131,37 @@ function manualTravelLineItems(
     settings.travel
   );
   return { lineItems: applied.lineItems, oneWayMiles: applied.oneWayMiles };
+}
+
+/** Whole-estimate discount from the request, or `fallback` when the body doesn't mention one. */
+function discountFromBody(body: { discount?: unknown }, fallback: unknown = null): QuoteDiscount | null {
+  return normalizeQuoteDiscount(Object.prototype.hasOwnProperty.call(body, "discount") ? body.discount : fallback);
+}
+
+/** Stored total: line prices after their discounts, then the whole-estimate discount. */
+function discountedTotalCents(lineItems: { amount_cents: number; discount?: unknown }[], discount: QuoteDiscount | null) {
+  return computeQuoteTotals(lineItems, discount).totalCents;
+}
+
+type QuoteWriteResult = { data: unknown; error: { code?: string; message?: string } | null };
+
+/**
+ * Writes a quote row that may carry `discount` (migration v142). Before v142 is applied,
+ * a row with no estimate discount is written again without the column. A row WITH one is
+ * refused (DISCOUNT_UNAVAILABLE) rather than silently charging the client the undiscounted
+ * total the business never saw.
+ */
+async function writeQuoteRow(
+  row: Record<string, unknown> & { discount?: QuoteDiscount | null },
+  write: (row: Record<string, unknown>) => PromiseLike<QuoteWriteResult>
+): Promise<QuoteWriteResult & { discountUnavailable: boolean }> {
+  const first = await write(row);
+  if (!("discount" in row) || !isMissingQuoteDiscountColumn(first.error)) {
+    return { ...first, discountUnavailable: false };
+  }
+  if (row.discount) return { ...first, discountUnavailable: true };
+  const { discount: _discount, ...withoutDiscount } = row;
+  return { ...(await write(withoutDiscount)), discountUnavailable: false };
 }
 
 function depositColumnsForQuote(
@@ -221,12 +262,10 @@ export async function POST(request: Request) {
 
   const db = await createTenantServiceClient(businessId);
   const appSettings = await getAppSettings(businessId);
-  const manualTravel = manualTravelLineItems(line_items, body, appSettings);
+  const manualTravel = manualTravelLineItems(sanitizeQuoteLineItems(line_items), body, appSettings);
   const pricedLineItems = manualTravel.lineItems;
-  const total_cents = pricedLineItems.reduce(
-    (sum: number, item: { amount_cents: number }) => sum + (item.amount_cents || 0),
-    0
-  );
+  const discount = discountFromBody(body);
+  const total_cents = discountedTotalCents(pricedLineItems, discount);
   // Clicking Send is the business's review: an explicit send always sends.
   const willSend = Boolean(send);
   const status = willSend ? "sent" : "draft";
@@ -258,6 +297,8 @@ export async function POST(request: Request) {
     description: description || null,
     line_items: pricedLineItems,
     total_cents,
+    // Only written when set, so a quote without one saves the same before and after v142.
+    ...(discount ? { discount } : {}),
     ...(manualTravel.oneWayMiles !== undefined ? { travel_one_way_miles: manualTravel.oneWayMiles } : {}),
     notes: notes || null,
     expires_at: expires_at || expiresAt,
@@ -289,15 +330,18 @@ export async function POST(request: Request) {
     prepared = result;
   }
 
-  const { data: quote, error } = await db.from("project_quotes").insert(row).select().single();
+  const inserted = await writeQuoteRow(row, (r) => db.from("project_quotes").insert(r).select().single());
+  if (inserted.discountUnavailable) return NextResponse.json({ error: DISCOUNT_UNAVAILABLE }, { status: 400 });
+  const quote = inserted.data as ProjectQuote | null;
+  const error = inserted.error;
 
-  if (error) {
-    if (error.code === "23505" && requestedId) {
+  if (error || !quote) {
+    if (error?.code === "23505" && requestedId) {
       const { data: existing } = await db.from("project_quotes").select("*").eq("id", requestedId).maybeSingle();
       if (existing) return NextResponse.json({ ...existing, delivery: null, duplicate_request: true });
     }
-    if (error.code === "23514") return NextResponse.json({ error: LATER_TERMS_UNAVAILABLE }, { status: 400 });
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    if (error?.code === "23514") return NextResponse.json({ error: LATER_TERMS_UNAVAILABLE }, { status: 400 });
+    return NextResponse.json({ error: error?.message ?? "The proposal couldn't be saved." }, { status: 500 });
   }
 
   await archivePreviousOfficialQuotes(businessId, project_id, quote.id);
@@ -526,14 +570,12 @@ export async function PATCH(request: Request) {
     );
 
     const { title, description, line_items, notes, expires_at } = body;
-    const sourceLineItems = line_items?.length ? line_items : quote.line_items;
+    const sourceLineItems = sanitizeQuoteLineItems(line_items?.length ? line_items : quote.line_items);
     const manualTravel = manualTravelLineItems(sourceLineItems, body, appSettings);
     const finalLineItems = manualTravel.lineItems;
     const finalTitle = title || quote.title.replace(/^Preliminary Estimate — /, "Official Proposal — ");
-    const total_cents = finalLineItems.reduce(
-      (sum: number, item: { amount_cents: number }) => sum + (item.amount_cents || 0),
-      0
-    );
+    const discount = discountFromBody(body, quote.discount);
+    const total_cents = discountedTotalCents(finalLineItems, discount);
     const officialId = requestedOfficialId ?? crypto.randomUUID();
     const convertedAt = new Date().toISOString();
     const officialRow = {
@@ -545,6 +587,7 @@ export async function PATCH(request: Request) {
       description: description ?? quote.description,
       line_items: finalLineItems,
       total_cents,
+      ...(discount ? { discount } : {}),
       notes: notes ?? quote.notes,
       expires_at: expires_at || proposalExpiresAt || quote.expires_at,
       status: "sent" as const,
@@ -586,34 +629,38 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ error: PDF_FAILED_MESSAGE, code: "pdf_failed" }, { status: 500 });
     }
 
-    const { data: official, error: officialError } = await db
-      .from("project_quotes")
-      .insert(officialRow)
-      .select()
-      .single();
+    const officialInsert = await writeQuoteRow(officialRow, (r) =>
+      db.from("project_quotes").insert(r).select().single()
+    );
+    if (officialInsert.discountUnavailable) {
+      return NextResponse.json({ error: DISCOUNT_UNAVAILABLE }, { status: 400 });
+    }
+    const official = officialInsert.data as ProjectQuote | null;
+    const officialError = officialInsert.error;
 
-    if (officialError) {
-      if (officialError.code === "23505" && requestedOfficialId) {
+    if (officialError || !official) {
+      if (officialError?.code === "23505" && requestedOfficialId) {
         const { data: existing } = await db.from("project_quotes").select("*").eq("id", requestedOfficialId).maybeSingle();
         if (existing) return NextResponse.json({ ...existing, delivery: null, duplicate_request: true });
       }
-      if (officialError.code === "23514") {
+      if (officialError?.code === "23514") {
         return NextResponse.json({ error: LATER_TERMS_UNAVAILABLE }, { status: 400 });
       }
-      return NextResponse.json({ error: officialError.message }, { status: 500 });
+      return NextResponse.json({ error: officialError?.message ?? "The proposal couldn't be sent." }, { status: 500 });
     }
 
     // Keep the preliminary estimate in step with what was sent (history, and the editor).
     if (line_items?.length || title || description !== undefined || notes !== undefined) {
-      await db
-        .from("project_quotes")
-        .update({
+      await writeQuoteRow(
+        {
           description: description ?? quote.description,
           line_items: finalLineItems,
           total_cents,
+          discount,
           notes: notes ?? quote.notes,
-        })
-        .eq("id", id);
+        },
+        (r) => db.from("project_quotes").update(r).eq("id", id)
+      );
     }
 
     await archivePreviousOfficialQuotes(businessId, quote.project_id, official.id);
@@ -797,29 +844,29 @@ export async function PATCH(request: Request) {
     }
 
     const appSettings = await getAppSettings(businessId);
-    const manualTravel = manualTravelLineItems(line_items, body, appSettings);
+    const manualTravel = manualTravelLineItems(sanitizeQuoteLineItems(line_items), body, appSettings);
     const pricedLineItems = manualTravel.lineItems;
-    const total_cents = pricedLineItems.reduce(
-      (sum: number, item: { amount_cents: number }) => sum + (item.amount_cents || 0),
-      0
-    );
+    const discount = discountFromBody(body, quote.discount);
+    const total_cents = discountedTotalCents(pricedLineItems, discount);
     const explicitTerms = parseExplicitDepositTerms(body);
 
-    const { data: updated, error } = await db
-      .from("project_quotes")
-      .update({
+    const result = await writeQuoteRow(
+      {
         title,
         description: description || null,
         line_items: pricedLineItems,
         total_cents,
+        // Always written on an edit, so removing the discount clears it.
+        discount,
         notes: notes || null,
         ...(manualTravel.oneWayMiles !== undefined ? { travel_one_way_miles: manualTravel.oneWayMiles } : {}),
         expires_at: expires_at || null,
         ...(explicitTerms ? depositTermColumns(explicitTerms) : {}),
-      })
-      .eq("id", id)
-      .select()
-      .single();
+      },
+      (r) => db.from("project_quotes").update(r).eq("id", id).select().single()
+    );
+    if (result.discountUnavailable) return NextResponse.json({ error: DISCOUNT_UNAVAILABLE }, { status: 400 });
+    const { data: updated, error } = result;
 
     if (error?.code === "23514") return NextResponse.json({ error: LATER_TERMS_UNAVAILABLE }, { status: 400 });
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
@@ -841,6 +888,7 @@ export async function PATCH(request: Request) {
           }
         : depositColumnsForQuote({}, appSettings.workflow.payments);
     const baseTitle = String(quote.title).replace(/\s*\((?:Revised|Revision)[^)]*\)\s*$/i, "");
+    const sourceDiscount = normalizeQuoteDiscount(quote.discount);
     const { data: newQuote, error } = await db
       .from("project_quotes")
       .insert({
@@ -849,6 +897,8 @@ export async function PATCH(request: Request) {
         description: quote.description,
         line_items: quote.line_items,
         total_cents: quote.total_cents,
+        // Read back from the source row, so it exists only once v142 is applied.
+        ...(sourceDiscount ? { discount: sourceDiscount } : {}),
         travel_one_way_miles: quote.travel_one_way_miles ?? null,
         notes: body.notes ?? (notesWithoutArchiveMarker(quote.notes) || null),
         expires_at: quote.expires_at,

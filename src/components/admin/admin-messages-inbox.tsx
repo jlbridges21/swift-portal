@@ -10,6 +10,7 @@ import type { ConversationListItem, CrmTimelineItem, MessageReadReceipt } from "
 import { ComposeMessageModal } from "@/components/admin/compose-message-modal";
 import { ArrowLeft, Loader2, MessageSquare, PenSquare, Send } from "lucide-react";
 import { toast } from "sonner";
+import { PreviewEmailButton, SentEmailPreviewProvider, useOpenSentEmail } from "@/components/admin/sent-email-preview";
 
 function formatTimelineStamp(iso: string): string {
   const date = new Date(iso);
@@ -70,6 +71,14 @@ function formatReadReceiptLabel(receipt: MessageReadReceipt): {
 }
 
 export function AdminMessagesInbox() {
+  return (
+    <SentEmailPreviewProvider>
+      <AdminMessagesInboxInner />
+    </SentEmailPreviewProvider>
+  );
+}
+
+function AdminMessagesInboxInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const selectedId = searchParams.get("client");
@@ -368,6 +377,7 @@ export function AdminMessagesInbox() {
 
 /** One thread entry (message bubble or activity line) — shared with the Clients page panel. */
 export function TimelineRow({ item }: { item: CrmTimelineItem }) {
+  const openSentEmail = useOpenSentEmail();
   if (item.kind === "message") {
     const mine = item.sender_role === "admin";
     const receipt =
@@ -428,6 +438,12 @@ export function TimelineRow({ item }: { item: CrmTimelineItem }) {
             <span className="truncate text-slate-400 surface-dark:text-muted">{item.project_name}</span>
           </>
         )}
+        {item.email_id && item.project_id && openSentEmail ? (
+          <>
+            <span className="text-slate-300">·</span>
+            <PreviewEmailButton compact onClick={() => openSentEmail(item.project_id!, item.email_id!)} />
+          </>
+        ) : null}
       </div>
     </div>
   );

@@ -294,6 +294,47 @@ export async function markClientMessagesRead(
   return toMark.length;
 }
 
+type SentEmailRow = { resend_email_id: string; project_id: string; at: number };
+
+/** Emails sent to this client (by address) on their projects, for "Preview email" on activity rows. */
+async function loadClientSentEmails(
+  db: Awaited<ReturnType<typeof createTenantServiceClient>>,
+  clientId: string,
+  projectIds: string[]
+): Promise<SentEmailRow[]> {
+  if (!projectIds.length) return [];
+  try {
+    const { data: client } = await db.from("clients").select("email").eq("id", clientId).maybeSingle();
+    const email = String((client as { email?: string | null } | null)?.email ?? "").trim().toLowerCase();
+    if (!email) return [];
+    const { data } = await db
+      .from("email_events")
+      .select("resend_email_id, project_id, recipient, occurred_at")
+      .in("project_id", projectIds)
+      .eq("event_type", "sent")
+      .order("occurred_at", { ascending: false })
+      .limit(300);
+    return ((data ?? []) as { resend_email_id: string | null; project_id: string | null; recipient: string | null; occurred_at: string }[])
+      .filter((r) => r.resend_email_id && r.project_id && String(r.recipient ?? "").trim().toLowerCase() === email)
+      .map((r) => ({ resend_email_id: r.resend_email_id!, project_id: r.project_id!, at: new Date(r.occurred_at).getTime() }));
+  } catch {
+    return [];
+  }
+}
+
+/** The client email sent alongside an activity: same project, within two minutes, closest wins. */
+function matchSentEmail(emails: SentEmailRow[], projectId: string, createdAt: string): string | null {
+  const at = new Date(createdAt).getTime();
+  let best: SentEmailRow | null = null;
+  for (const e of emails) {
+    if (e.project_id !== projectId) continue;
+    const gap = Math.abs(e.at - at);
+    if (gap > 120_000) continue;
+    if (!best || gap < Math.abs(best.at - at)) best = e;
+  }
+  return best?.resend_email_id ?? null;
+}
+
 export async function buildClientCrmTimeline(
   businessId: string,
   clientId: string,
@@ -365,6 +406,8 @@ export async function buildClientCrmTimeline(
     filterClientVisibleActivities(Array.from(byId.values()))
   );
 
+  const sentEmails = await loadClientSentEmails(db, clientId, projectIds);
+
   for (const a of meaningful) {
     const display = getClientActivityDisplay(a.activity_type, a.description);
     items.push({
@@ -375,6 +418,7 @@ export async function buildClientCrmTimeline(
       body: null,
       icon: display.icon,
       project_id: a.project_id,
+      email_id: a.project_id ? matchSentEmail(sentEmails, a.project_id, a.created_at) : null,
     });
   }
 

@@ -20,6 +20,7 @@ import {
   isPreliminaryQuote,
   ARCHIVED_QUOTE_NOTE,
 } from "@/lib/quote-display";
+import { normalizeQuoteDiscount } from "@/lib/quote-discounts";
 import { quoteCollectsPaymentOnApproval, quotePaymentTermsText } from "@/lib/payment-quote";
 import type { ApprovalPaymentResult } from "@/lib/approval-payment";
 import { formatCurrency } from "@/lib/utils";
@@ -46,6 +47,7 @@ import {
 import { ProposalHistoryDialog } from "@/components/projects/proposal-history-dialog";
 import {
   EstimateEditor,
+  estimateFormLineItemsPayload,
   estimateFormTotalCents,
   type EstimateFormState,
 } from "@/components/projects/estimate-editor";
@@ -203,6 +205,7 @@ export function QuoteSection({
       notes: "",
       expires_at: "",
       line_items: [{ description: "", amount_cents: 0 }],
+      discount: null,
       ...businessDeposit,
     };
   }
@@ -338,6 +341,7 @@ export function QuoteSection({
         description: form.description,
         notes: form.notes,
         lineItems: form.line_items,
+        discount: form.discount,
         depositMode: form.deposit_mode,
         depositPercent: form.deposit_percent,
         depositAmountCents: form.deposit_amount_cents,
@@ -363,7 +367,7 @@ export function QuoteSection({
     ]
   );
 
-  const totalCents = estimateFormTotalCents(form.line_items);
+  const totalCents = estimateFormTotalCents(form.line_items, form.discount);
   const formTerms =
     totalCents > 0
       ? quotePaymentTermsText(totalCents, {
@@ -413,6 +417,7 @@ export function QuoteSection({
       notes: quote.notes || "",
       expires_at: quote.expires_at ? quote.expires_at.split("T")[0] : "",
       line_items: (quote.line_items as QuoteLineItem[]).map((i) => ({ ...i })),
+      discount: normalizeQuoteDiscount(quote.discount),
       ...depositFieldsFor(quote),
     });
     setShowForm(true);
@@ -540,10 +545,8 @@ export function QuoteSection({
       description: form.description,
       notes: form.notes,
       expires_at: form.expires_at || null,
-      line_items: form.line_items.map((i) => ({
-        description: i.description,
-        amount_cents: Number(i.amount_cents) || 0,
-      })),
+      line_items: estimateFormLineItemsPayload(form.line_items),
+      discount: form.discount,
       deposit_mode: form.deposit_mode,
       deposit_percent: form.deposit_percent,
       deposit_amount_cents: form.deposit_amount_cents,
@@ -681,10 +684,8 @@ export function QuoteSection({
         description: form.description || undefined,
         notes: form.notes || undefined,
         expires_at: form.expires_at || null,
-        line_items: form.line_items.map((i) => ({
-          description: i.description,
-          amount_cents: Number(i.amount_cents) || 0,
-        })),
+        line_items: estimateFormLineItemsPayload(form.line_items),
+        discount: form.discount,
         deposit_mode: form.deposit_mode,
         deposit_percent: form.deposit_percent,
         deposit_amount_cents: form.deposit_amount_cents,
@@ -725,10 +726,8 @@ export function QuoteSection({
         description: form.description,
         notes: form.notes,
         expires_at: form.expires_at || null,
-        line_items: form.line_items.map((i) => ({
-          description: i.description,
-          amount_cents: Math.round(Number(i.amount_cents) || 0),
-        })),
+        line_items: estimateFormLineItemsPayload(form.line_items),
+        discount: form.discount,
         deposit_mode: form.deposit_mode,
         deposit_percent: form.deposit_percent,
         deposit_amount_cents: form.deposit_amount_cents,

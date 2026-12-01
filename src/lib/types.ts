@@ -429,9 +429,19 @@ export interface VideoReviewComment {
   updated_at: string;
 }
 
+/** Percent (0–100) or fixed (integer cents) off. See src/lib/quote-discounts.ts. */
+export interface QuoteDiscount {
+  type: "percent" | "fixed";
+  /** Percent off (0–100, up to 2 decimals) for "percent"; integer cents for "fixed". */
+  value: number;
+}
+
 export interface QuoteLineItem {
   description: string;
+  /** Price before this line's discount. */
   amount_cents: number;
+  /** Optional per-line discount (stored inside the line_items JSON). */
+  discount?: QuoteDiscount | null;
 }
 
 export interface BusinessServiceRow {
@@ -481,6 +491,11 @@ export interface ProjectQuote {
   deposit_amount_cents?: number | null;
   /** One-way straight-line miles. Business trace only. Omitted from client views. */
   travel_one_way_miles?: number | null;
+  /**
+   * Whole-estimate discount (v142). total_cents is already after it. Missing before
+   * v142 is applied, and null when there is none.
+   */
+  discount?: QuoteDiscount | null;
 }
 
 export type AssetReviewStatus = "pending" | "approved" | "rejected";

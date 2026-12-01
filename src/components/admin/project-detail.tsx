@@ -98,6 +98,7 @@ import { isClientVisibleMedia } from "@/lib/client-media";
 import { ALLOWED_VIDEO_MIME_TYPES } from "@/lib/upload/constants";
 import { toast } from "sonner";
 import { DeleteProjectModal } from "@/components/admin/permanent-delete-modals";
+import { ProjectEmailSettingsCard } from "@/components/admin/project-workspace/project-email-settings-card";
 import { useVideoReviewDeleteHandler } from "@/components/admin/video-review-admin-actions";
 import { AdminVideoGridCard } from "@/components/admin/admin-video-grid-card";
 import { SortableVideoItem, SortableVideoList } from "@/components/admin/sortable-video-grid";
@@ -1833,24 +1834,27 @@ export function AdminProjectDetail({
 
       <Modal open={showShootCompleteModal} onClose={() => markShootComplete(false)} title="Shoot Complete?"
         footer={
-          <div className="flex flex-col gap-2 sm:flex-row">
-            <Button variant="accent" className="min-h-11 flex-1" onClick={() => markShootComplete(true)}>
-              Yes, mark shoot complete
-            </Button>
-            <Button variant="outline" className="min-h-11 flex-1" onClick={() => markShootComplete(false)}>
-              No, keep current status
-            </Button>
-            <Button variant="ghost" className="min-h-11 flex-1" onClick={muteShootCompletePrompt}>
-              Don&apos;t show again
-            </Button>
+          <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <Button variant="accent" className="min-h-11 flex-1" onClick={() => markShootComplete(true)}>
+                Yes, mark shoot complete
+              </Button>
+              <Button variant="outline" className="min-h-11 flex-1" onClick={() => markShootComplete(false)}>
+                No, keep current status
+              </Button>
+            </div>
+            <button
+              type="button"
+              onClick={muteShootCompletePrompt}
+              className="mx-auto min-h-9 rounded-md px-3 text-sm font-medium text-muted underline-offset-4 hover:text-foreground hover:underline"
+            >
+              Don&apos;t show again for this project
+            </button>
           </div>
         }
       >
         <p className="text-sm text-muted">
           You uploaded new photos to this project. Is this project&apos;s shoot complete?
-        </p>
-        <p className="mt-2 text-xs text-muted">
-          Choose &ldquo;Don&apos;t show again&rdquo; to stop this question for this project, no matter how many photos or videos you add.
         </p>
       </Modal>
 
@@ -2236,6 +2240,7 @@ export function AdminProjectDetail({
             />
           }
         />
+        <ProjectEmailSettingsCard projectId={initialProject.id} />
         <Suspense fallback={<ActivityPreviewSkeleton />}>
         <StreamedActivities source={activities}>
         {(activityList) => (

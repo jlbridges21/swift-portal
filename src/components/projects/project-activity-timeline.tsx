@@ -4,10 +4,8 @@ import type { ActivityLog } from "@/lib/types";
 import { getActivityDisplay, getClientActivityDisplay } from "@/lib/activity-display";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { History, Loader2, Mail } from "lucide-react";
-import { useState } from "react";
-import { Modal } from "@/components/ui/modal";
-import { EmailHtmlFrame } from "@/components/admin/email-html-frame";
+import { History } from "lucide-react";
+import { PreviewEmailButton, SentEmailPreviewProvider, useOpenSentEmail } from "@/components/admin/sent-email-preview";
 import { cn } from "@/lib/utils";
 import { useHydrated, viewerDateArgs } from "@/lib/use-hydrated";
 import { ACTIVITY_PAGE_SIZE, usePaginatedActivities } from "@/lib/use-paginated-activities";
@@ -25,11 +23,6 @@ interface ProjectActivityTimelineProps {
   emailPreviewProjectId?: string;
 }
 
-type EmailPreviewState =
-  | { status: "loading" }
-  | { status: "ready"; subject: string; html: string; from: string | null; to: string | null }
-  | { status: "error"; message: string };
-
 function sentEmailId(log: ActivityLog): string | null {
   const id = log.metadata?.resendEmailId;
   return log.activity_type.startsWith("email_") && typeof id === "string" && id ? id : null;
@@ -44,39 +37,6 @@ export function ProjectActivityTimeline({
   bare = false,
   emailPreviewProjectId,
 }: ProjectActivityTimelineProps) {
-  const [emailPreview, setEmailPreview] = useState<EmailPreviewState | null>(null);
-
-  async function openEmailPreview(emailId: string) {
-    if (!emailPreviewProjectId) return;
-    setEmailPreview({ status: "loading" });
-    try {
-      const res = await fetch(
-        `/api/projects/${emailPreviewProjectId}/email-preview?emailId=${encodeURIComponent(emailId)}`,
-        { credentials: "include" }
-      );
-      const data = (await res.json().catch(() => ({}))) as {
-        subject?: string;
-        html?: string;
-        from?: string | null;
-        to?: string | null;
-        error?: string;
-      };
-      if (!res.ok || !data.html) {
-        setEmailPreview({ status: "error", message: data.error || "This email can't be previewed." });
-        return;
-      }
-      setEmailPreview({
-        status: "ready",
-        subject: data.subject ?? "",
-        html: data.html,
-        from: data.from ?? null,
-        to: data.to ?? null,
-      });
-    } catch {
-      setEmailPreview({ status: "error", message: "This email can't be previewed right now." });
-    }
-  }
-
   const { visible, hasMore, allShown, loadMore } = usePaginatedActivities(activities, pageSize);
   // Same text on the server and the hydration pass; viewer's own zone right after (no #418).
   const { timeZone } = viewerDateArgs(useHydrated());
@@ -120,14 +80,7 @@ export function ProjectActivityTimeline({
                           <p className="text-sm font-medium text-foreground leading-snug">{description}</p>
                         )}
                         {!clientMode && emailPreviewProjectId && sentEmailId(log) ? (
-                          <button
-                            type="button"
-                            onClick={() => void openEmailPreview(sentEmailId(log)!)}
-                            className="mt-1 inline-flex min-h-8 items-center gap-1.5 rounded-md border border-border bg-card px-2.5 text-xs font-medium text-accent hover:bg-accent-subtle"
-                          >
-                            <Mail className="h-3.5 w-3.5" />
-                            Preview email
-                          </button>
+                          <TimelineEmailPreview projectId={emailPreviewProjectId} emailId={sentEmailId(log)!} />
                         ) : null}
                         <p className="text-xs text-muted mt-1">
                           {new Date(log.created_at).toLocaleString("en-US", {
@@ -155,51 +108,21 @@ export function ProjectActivityTimeline({
             )}
           </>
         )}
-      <Modal
-        open={emailPreview !== null}
-        onClose={() => setEmailPreview(null)}
-        title="Email preview"
-        className="sm:max-w-3xl"
-      >
-        {emailPreview?.status === "loading" ? (
-          <div className="flex h-64 items-center justify-center text-muted">
-            <Loader2 className="h-5 w-5 animate-spin" />
-          </div>
-        ) : emailPreview?.status === "error" ? (
-          <p className="py-8 text-center text-sm text-muted">{emailPreview.message}</p>
-        ) : emailPreview?.status === "ready" ? (
-          <div className="pb-4">
-            <div className="mb-3 space-y-0.5 rounded-lg border border-border bg-card px-3 py-2 text-xs text-muted">
-              {emailPreview.from ? (
-                <p className="truncate">
-                  <span className="font-medium text-foreground">From:</span> {emailPreview.from}
-                </p>
-              ) : null}
-              {emailPreview.to ? (
-                <p className="truncate">
-                  <span className="font-medium text-foreground">To:</span> {emailPreview.to}
-                </p>
-              ) : null}
-              <p className="truncate">
-                <span className="font-medium text-foreground">Subject:</span> {emailPreview.subject}
-              </p>
-            </div>
-            <EmailHtmlFrame html={emailPreview.html} title={emailPreview.subject || "Sent email"} />
-          </div>
-        ) : null}
-      </Modal>
     </>
   );
 
+  const withPreview = (node: React.ReactNode) =>
+    emailPreviewProjectId && !clientMode ? <SentEmailPreviewProvider>{node}</SentEmailPreviewProvider> : node;
+
   if (bare) {
-    return (
+    return withPreview(
       <div id="activity" className={className}>
         {content}
       </div>
     );
   }
 
-  return (
+  return withPreview(
     <Card className={className} id="activity">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
@@ -210,4 +133,10 @@ export function ProjectActivityTimeline({
       <CardContent>{content}</CardContent>
     </Card>
   );
+}
+
+function TimelineEmailPreview({ projectId, emailId }: { projectId: string; emailId: string }) {
+  const open = useOpenSentEmail();
+  if (!open) return null;
+  return <PreviewEmailButton onClick={() => open(projectId, emailId)} />;
 }

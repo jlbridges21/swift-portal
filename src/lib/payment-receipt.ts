@@ -17,6 +17,7 @@ import { getStripeForStoredAccount } from "@/lib/stripe-connect";
 import { parsePaymentIdFromMetadata } from "@/lib/stripe-metadata";
 import type { Payment } from "@/lib/types";
 import { formatReceiptMoney } from "@/lib/payment-receipt-format";
+import { computeQuoteTotals } from "@/lib/quote-discounts";
 
 export { formatReceiptMoney };
 
@@ -449,7 +450,8 @@ async function loadFrozenDetails(db: TenantServiceClient, businessId: string, pa
     db.from("projects").select("project_name, property_address, client_id").eq("id", payment.project_id).maybeSingle(),
     db.from("marketing_kit_purchases").select("product").eq("payment_id", payment.id).limit(1).maybeSingle(),
     payment.quote_id
-      ? db.from("project_quotes").select("title, total_cents, line_items").eq("id", payment.quote_id).maybeSingle()
+      ? // "*" rather than naming `discount`: that column only exists once migration v142 is applied.
+        db.from("project_quotes").select("*").eq("id", payment.quote_id).maybeSingle()
       : Promise.resolve({ data: null }),
   ]);
   const clientId = payment.client_id || (project?.client_id as string | null) || null;
@@ -460,7 +462,12 @@ async function loadFrozenDetails(db: TenantServiceClient, businessId: string, pa
   const cityLine = [[b.city, b.state].filter((v) => v?.trim()).join(", "), b.postalCode].filter((v) => v?.trim()).join(" ");
   const addressLines = [b.addressLine1, b.addressLine2, cityLine, b.country].map((l) => (l || "").trim()).filter(Boolean);
   const product = (purchase as { product?: string } | null)?.product;
-  const q = quote as { title?: string; total_cents?: number; line_items?: { description?: string; amount_cents?: number }[] } | null;
+  const q = quote as {
+    title?: string;
+    total_cents?: number;
+    line_items?: { description?: string; amount_cents?: number; discount?: unknown }[];
+    discount?: unknown;
+  } | null;
 
   return {
     business: {
@@ -480,13 +487,35 @@ async function loadFrozenDetails(db: TenantServiceClient, businessId: string, pa
       ? {
           title: q.title?.trim() || "Estimate",
           totalCents: q.total_cents,
-          lineItems: (Array.isArray(q.line_items) ? q.line_items : [])
-            .filter((l) => typeof l?.amount_cents === "number" && l.description)
-            .map((l) => ({ description: String(l.description), amountCents: Number(l.amount_cents) })),
+          lineItems: receiptQuoteLines(q.line_items, q.discount),
         }
       : null,
     frozenAt: new Date().toISOString(),
   };
+}
+
+/**
+ * The quote's lines as the receipt lists them: each line at its discounted price (labelled
+ * with the discount), then the whole-estimate discount as a negative line, so the lines add
+ * up to total_cents.
+ */
+function receiptQuoteLines(
+  raw: { description?: string; amount_cents?: number; discount?: unknown }[] | undefined,
+  discount: unknown
+): { description: string; amountCents: number }[] {
+  const items = (Array.isArray(raw) ? raw : []).filter((l) => typeof l?.amount_cents === "number" && l.description);
+  const totals = computeQuoteTotals(items, discount);
+  const lines = totals.lines.map((line) => ({
+    description: line.discountLabel ? `${line.description} (${line.discountLabel})` : line.description,
+    amountCents: line.netCents,
+  }));
+  if (totals.quoteDiscountCents > 0) {
+    lines.push({
+      description: `Discount${totals.quoteDiscountLabel ? ` (${totals.quoteDiscountLabel})` : ""}`,
+      amountCents: -totals.quoteDiscountCents,
+    });
+  }
+  return lines;
 }
 
 // ---------------------------------------------------------------------------

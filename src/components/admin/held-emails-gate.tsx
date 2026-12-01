@@ -1,0 +1,161 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Loader2, MailCheck, MailX } from "lucide-react";
+import { toast } from "sonner";
+import { Modal } from "@/components/ui/modal";
+import { Button } from "@/components/ui/button";
+import { EmailHtmlFrame } from "@/components/admin/email-html-frame";
+
+/** Must match HOLD_EMAILS_HEADER in src/lib/held-emails.ts (server-only module). */
+const HOLD_HEADER = "x-sp-confirm-emails";
+
+type HeldEmail = {
+  id: string;
+  projectId: string | null;
+  label: string | null;
+  to: string;
+  subject: string;
+  html: string;
+  createdAt: string;
+};
+
+function isMutatingApiCall(input: RequestInfo | URL, init?: RequestInit): string | null {
+  if (input instanceof Request) return null;
+  const method = (init?.method ?? "GET").toUpperCase();
+  if (method === "GET" || method === "HEAD") return null;
+  const url = typeof input === "string" ? input : input.toString();
+  let path: string;
+  try {
+    const parsed = new URL(url, window.location.origin);
+    if (parsed.origin !== window.location.origin) return null;
+    path = parsed.pathname;
+  } catch {
+    return null;
+  }
+  if (!path.startsWith("/api/") || path.startsWith("/api/held-emails")) return null;
+  return path;
+}
+
+/**
+ * Lives in the admin shell. Every change the business makes through the portal's API is
+ * marked so automated client emails it triggers are held, not sent. After each change this
+ * checks for held emails and shows each one exactly as the client would get it, with
+ * "Send email to client" or "Don't send".
+ */
+export function HeldEmailsGate() {
+  const [queue, setQueue] = useState<HeldEmail[]>([]);
+  const [busy, setBusy] = useState<"send" | "discard" | null>(null);
+  const timers = useRef<number[]>([]);
+
+  const check = useCallback(async () => {
+    try {
+      const res = await fetch("/api/held-emails", { credentials: "include", cache: "no-store" });
+      if (!res.ok) return;
+      const data = (await res.json()) as { emails?: HeldEmail[] };
+      const emails = data.emails ?? [];
+      setQueue((prev) => {
+        const known = new Set(prev.map((e) => e.id));
+        const fresh = emails.filter((e) => !known.has(e.id));
+        return fresh.length ? [...prev, ...fresh] : prev;
+      });
+    } catch {
+      /* offline: try again after the next change */
+    }
+  }, []);
+
+  useEffect(() => {
+    const original = window.fetch;
+    const patched: typeof window.fetch = (input, init) => {
+      if (!isMutatingApiCall(input, init)) return original(input, init);
+      const headers = new Headers(init?.headers);
+      headers.set(HOLD_HEADER, "1");
+      const result = original(input, { ...init, headers });
+      // Emails can be queued slightly after the response (background work), so look twice.
+      void result.finally(() => {
+        timers.current.push(window.setTimeout(() => void check(), 300));
+        timers.current.push(window.setTimeout(() => void check(), 2500));
+      });
+      return result;
+    };
+    window.fetch = patched;
+    void check();
+    const pending = timers.current;
+    return () => {
+      if (window.fetch === patched) window.fetch = original;
+      pending.forEach((t) => window.clearTimeout(t));
+    };
+  }, [check]);
+
+  const current = queue[0] ?? null;
+
+  async function decide(action: "send" | "discard") {
+    if (!current) return;
+    setBusy(action);
+    try {
+      const res = await fetch(`/api/held-emails/${current.id}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ action }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok && res.status !== 404) {
+        toast.error(data.error || "Something went wrong. Please try again.");
+        return;
+      }
+      if (res.ok) toast.success(action === "send" ? `Email sent to ${current.to}` : "Email not sent");
+      setQueue((prev) => prev.filter((e) => e.id !== current.id));
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  return (
+    <Modal
+      open={current !== null}
+      // Closing without choosing keeps it waiting; it's asked again on the next page load.
+      onClose={() => current && setQueue((prev) => prev.filter((e) => e.id !== current.id))}
+      title="Email your client about this?"
+      className="sm:max-w-3xl"
+      footer={
+        current ? (
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <Button
+              variant="outline"
+              className="min-h-11"
+              disabled={busy !== null}
+              onClick={() => void decide("discard")}
+            >
+              {busy === "discard" ? <Loader2 className="h-4 w-4 animate-spin" /> : <MailX className="h-4 w-4" />}
+              Don&apos;t send email
+            </Button>
+            <Button variant="accent" className="min-h-11" disabled={busy !== null} onClick={() => void decide("send")}>
+              {busy === "send" ? <Loader2 className="h-4 w-4 animate-spin" /> : <MailCheck className="h-4 w-4" />}
+              Send email to client
+            </Button>
+          </div>
+        ) : null
+      }
+    >
+      {current ? (
+        <div className="pb-2">
+          <p className="mb-3 text-sm text-muted">
+            Your change will send {current.label ? <>the <strong className="text-foreground">{current.label}</strong> email</> : "this email"}{" "}
+            to your client. Here&apos;s exactly what lands in their inbox.
+            {queue.length > 1 ? <span className="ml-1 font-medium text-foreground">(1 of {queue.length})</span> : null}
+          </p>
+          <div className="mb-3 space-y-0.5 rounded-lg border border-border bg-card px-3 py-2 text-xs text-muted">
+            <p className="truncate">
+              <span className="font-medium text-foreground">To:</span> {current.to}
+            </p>
+            <p className="truncate">
+              <span className="font-medium text-foreground">Subject:</span> {current.subject}
+            </p>
+          </div>
+          <EmailHtmlFrame html={current.html} title={current.subject} />
+        </div>
+      ) : null}
+    </Modal>
+  );
+}

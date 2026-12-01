@@ -361,6 +361,14 @@ export function withManualTravelLine<T extends { description: string; amount_cen
   if (priced.outcome !== "fee") {
     return { lineItems: kept, oneWayMiles };
   }
-  const line = { description: priced.label, amount_cents: priced.feeCents } as T;
+  // A discount the business put on the travel line stays on the recomputed line.
+  const previous = items.find((item) => isTravelLineDescription(item.description)) as
+    | (T & { discount?: unknown })
+    | undefined;
+  const line = {
+    description: priced.label,
+    amount_cents: priced.feeCents,
+    ...(previous?.discount ? { discount: previous.discount } : {}),
+  } as unknown as T;
   return { lineItems: [...kept, line], oneWayMiles };
 }

@@ -201,7 +201,6 @@ export function AssetBrowser({
   const [sheetOpen, setSheetOpen] = useState(false);
   const [sort, setSort] = useState<LibrarySort>(inFolder ? "added" : "newest");
   const [view, setView] = useStoredViewMode("sp:media:view");
-  const [bulkMenu, setBulkMenu] = useState<ActionMenuAnchor | null>(null);
   const [selection, setSelection] = useState<Selection>(EMPTY_SELECTION);
   const [resolving, setResolving] = useState(false);
   const [busyLabel, setBusyLabel] = useState<string | null>(null);
@@ -531,6 +530,12 @@ export function AssetBrowser({
   }
 
   // ── Download / delete / favorite ─────────────────────────────────────────
+  async function bulkEditPhotos() {
+    const items = await resolveSelection();
+    const ids = items?.filter((i) => i.kind === "photo").map((i) => i.id) ?? [];
+    if (ids.length) void photoEditor.open({ mediaIds: ids });
+  }
+
   async function bulkDownload() {
     const items = await resolveSelection();
     if (!items?.length) return;
@@ -657,6 +662,13 @@ export function AssetBrowser({
         const items: ActionMenuItem[] = [
           { id: "open", label: "Preview", icon: Eye, onSelect: () => setDrawerAsset(a) },
         ];
+        if (isEditablePhotoAsset({ media_type: a.kind, media_source: a.media_source, mime_type: a.mime_type }))
+          items.push({
+            id: "edit",
+            label: "Edit Photo",
+            icon: SlidersHorizontal,
+            onSelect: () => void photoEditor.open({ projectId: a.project_id, mediaIds: [a.id], activeMediaId: a.id }),
+          });
         if (canShareItems && canShareAsset(a)) items.push({ id: "share", label: "Share", icon: Share2, onSelect: () => openItemShare(a) });
         if (permissions.organize && foldersReady)
           items.push({ id: "add", label: "Move to folder", icon: FolderInput, onSelect: () => setAddDialog({ keys: [assetKey(a)] }) });
@@ -846,6 +858,15 @@ export function AssetBrowser({
                     <BulkButton icon={Share2} label="Share" disabled={bulkBusy} onClick={() => void bulkShare()} />
                   ) : null}
                   <BulkButton icon={Download} label="Download" disabled={bulkBusy} onClick={() => void bulkDownload()} />
+                  {selectedPhotoCount > 0 ? (
+                    <BulkButton
+                      icon={SlidersHorizontal}
+                      label={photoEditorLabel(selectedPhotoCount)}
+                      shortLabel="Edit"
+                      disabled={bulkBusy || photoEditor.opening}
+                      onClick={() => void bulkEditPhotos()}
+                    />
+                  ) : null}
                   {inFolder && permissions.organize ? (
                     <BulkButton
                       icon={FolderMinus}
@@ -857,18 +878,6 @@ export function AssetBrowser({
                   ) : null}
                   {permissions.deleteMedia ? (
                     <BulkButton icon={Trash2} label="Delete" tone="danger" disabled={bulkBusy} onClick={() => void bulkDelete()} />
-                  ) : null}
-                  {selectedPhotoCount > 0 ? (
-                    <button
-                      type="button"
-                      disabled={bulkBusy}
-                      onClick={(e) => setBulkMenu({ kind: "element", element: e.currentTarget })}
-                      aria-label="More actions"
-                      aria-haspopup="menu"
-                      className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-card text-muted hover:bg-subtle hover:text-heading disabled:opacity-50"
-                    >
-                      <MoreHorizontal className="h-5 w-5" aria-hidden />
-                    </button>
                   ) : null}
                 </>
               ) : null}
@@ -887,27 +896,6 @@ export function AssetBrowser({
         </div>
       ) : null}
 
-      <ActionMenu
-        anchor={bulkMenu}
-        onClose={() => setBulkMenu(null)}
-        title="More actions"
-        items={[
-          ...(selectedPhotoCount > 0
-            ? ([
-                {
-                  id: "edit",
-                  label: photoEditorLabel(selectedPhotoCount),
-                  icon: SlidersHorizontal,
-                  onSelect: () =>
-                    void resolveSelection().then((items) => {
-                      const ids = items?.filter((i) => i.kind === "photo").map((i) => i.id) ?? [];
-                      if (ids.length) void photoEditor.open({ mediaIds: ids });
-                    }),
-                },
-              ] satisfies ActionMenuItem[])
-            : []),
-        ]}
-      />
 
       {/* Results */}
       {loadError && assets.length === 0 ? (

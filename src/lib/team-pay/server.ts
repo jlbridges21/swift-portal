@@ -27,6 +27,7 @@ import {
   lateCancelLine,
 } from "./calc";
 import { addDays, isDateKey, periodContaining, shiftPeriod } from "./periods";
+import { computeQuoteTotals } from "@/lib/quote-discounts";
 import {
   DEFAULT_TEAM_PAY_SETTINGS,
   describePlan,
@@ -603,9 +604,10 @@ export async function buildPeriodOverview(
       const active = getProjectActiveQuote(quotesByProject.get(projectId) ?? [], "admin");
       if (!active) return { priceCents: null, travelFeeCents: 0 };
       const items = Array.isArray(active.quote.line_items) ? active.quote.line_items : [];
-      const travel = items
-        .filter((i) => isRoutesTravelLine(i.description ?? "") || isTravelLineDescription(i.description ?? ""))
-        .reduce((sum, i) => sum + (Number(i.amount_cents) || 0), 0);
+      // Line prices after their own discounts, so a discounted travel line counts what the client pays.
+      const travel = computeQuoteTotals(items).lines
+        .filter((line) => isRoutesTravelLine(line.description) || isTravelLineDescription(line.description))
+        .reduce((sum, line) => sum + line.netCents, 0);
       return { priceCents: Math.max(0, (Number(active.quote.total_cents) || 0) - travel), travelFeeCents: Math.max(0, travel) };
     };
     const edits = new Map(((editsRes.data ?? []) as Row[]).map((r) => [String(r.proposal_id), editFromRow(r)]));
