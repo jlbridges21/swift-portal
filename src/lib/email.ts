@@ -182,6 +182,8 @@ export interface SendEmailOptions {
   emailType?: string;
   /** Files sent with the message (e.g. the proposal PDF). Resend rejects the send if they are invalid. */
   attachments?: EmailAttachment[];
+  /** Send this exact HTML (a held email the business previewed) instead of composing it. */
+  prebuiltHtml?: string;
   analytics?: {
     projectId?: string | null;
     notificationId?: string | null;
@@ -242,7 +244,7 @@ export async function sendBrandedEmail(options: SendEmailOptions): Promise<Email
 
   const appSettings = await getAppSettings(businessId);
   const portalUrl = await getBusinessPortalOriginById(businessId);
-  const html = composeBrandedEmailHtml({
+  const html = options.prebuiltHtml ?? composeBrandedEmailHtml({
     settings: appSettings,
     portalUrl,
     title: options.title,

@@ -9,6 +9,7 @@ import { evaluateFor, rowToAppointment, type Appointment, type BookingContext, t
 import { zonedParts } from "@/lib/booking/time";
 import { isRoutesTravelLine } from "@/lib/booking/travel-pricing";
 import { isTravelLineDescription } from "@/lib/travel-fee";
+import { computeQuoteTotals } from "@/lib/quote-discounts";
 import { VIOLATION_COPY } from "@/lib/booking/engine";
 
 export type Stop = {
@@ -40,16 +41,20 @@ export async function loadEstimateSummary(ctx: BookingContext, projectId: string
   const rows = data ?? [];
   const pick = rows.find((r) => r.quote_kind === "official") ?? rows.find((r) => r.quote_kind === "preliminary");
   if (!pick) return null;
-  const lines = Array.isArray(pick.line_items) ? (pick.line_items as { description?: string; amount_cents?: number }[]) : [];
+  const lines = Array.isArray(pick.line_items)
+    ? (pick.line_items as { description?: string; amount_cents?: number; discount?: unknown }[])
+    : [];
+  // Each line at its price after its own discount (an estimate-wide discount shows only in the total).
+  const lineTotals = computeQuoteTotals(lines).lines;
   return {
     kind: pick.quote_kind === "official" ? "official" : "preliminary",
     status: String(pick.status),
     totalCents: Number(pick.total_cents ?? 0),
-    lines: lines.map((l) => {
+    lines: lines.map((l, index) => {
       const description = String(l.description ?? "");
       return {
         description,
-        amountCents: Number(l.amount_cents ?? 0),
+        amountCents: lineTotals[index]?.netCents ?? Number(l.amount_cents ?? 0),
         travel: isRoutesTravelLine(description) || isTravelLineDescription(description),
       };
     }),

@@ -16,6 +16,8 @@ import { Badge } from "@/components/ui/badge";
 import { CheckCircle2 } from "lucide-react";
 import { estimateTotalPending, parseEstimateDescription, sectionIsCustomQuote } from "@/lib/estimate-sections";
 import { EstimatePriceTable, EstimateSectionsView } from "@/components/projects/estimate-sections-view";
+import { DiscountBadge, DiscountedPrice, QuoteDiscountSummary } from "@/components/projects/quote-discount-display";
+import { computeQuoteTotals, formatWholeCurrency } from "@/lib/quote-discounts";
 import { cn } from "@/lib/utils";
 import { useHydrated, viewerDateArgs } from "@/lib/use-hydrated";
 
@@ -41,6 +43,10 @@ export function ProposalCard({ quote, kind, isAdmin, actions, className, deposit
   const customCount = parsed.sections.filter(sectionIsCustomQuote).length;
   const includes = sectioned ? [] : parseQuoteIncludes(quote.description);
   const intro = sectioned ? parsed.intro || null : getQuoteIntroText(quote.description);
+  const totals = computeQuoteTotals(quote.line_items, quote.discount);
+  // Lines the card lists: priced ones. A discounted quote lists them even when there is only one.
+  const pricedLines = totals.lines.filter((line) => line.originalCents > 0);
+  const showLineList = !sectioned && (pricedLines.length > 1 || (totals.hasDiscounts && pricedLines.length > 0));
   const isApproved = quote.status === "approved";
   const isPreliminary = kind === "preliminary";
   const needsReview = !isAdmin && kind === "official" && quote.status === "sent";
@@ -116,6 +122,15 @@ export function ProposalCard({ quote, kind, isAdmin, actions, className, deposit
               {priceLabel.toLowerCase().includes("starting") ? formatCurrency(priceCents) : priceLabel}
             </p>
           )}
+          {showPrice && totals.hasDiscounts && (
+            <p className="flex flex-wrap items-center gap-2 text-sm">
+              <s className="tabular-nums text-slate-400 surface-dark:text-muted">
+                <span className="sr-only">Was </span>
+                {formatCurrency(totals.lineOriginalCents)}
+              </s>
+              <DiscountBadge label={`You save ${formatWholeCurrency(totals.lineDiscountCents + totals.quoteDiscountCents)}`} />
+            </p>
+          )}
           {!showPrice && !totalPending && (
             <p className="text-lg font-semibold tracking-tight text-slate-700 surface-dark:text-foreground">{priceLabel}</p>
           )}
@@ -140,17 +155,31 @@ export function ProposalCard({ quote, kind, isAdmin, actions, className, deposit
 
       {sectioned && <EstimatePriceTable quote={quote} sections={parsed.sections} className="mt-5" />}
 
-      {!sectioned && (quote.line_items ?? []).filter((item) => item.amount_cents > 0).length > 1 && (
+      {showLineList && (
         <ul className="mt-5 space-y-2">
-          {quote.line_items
-            .filter((item) => item.amount_cents > 0)
-            .map((item, index) => (
-              <li key={`${item.description}-${index}`} className="flex items-start justify-between gap-3 text-sm text-slate-700 surface-dark:text-foreground">
-                <span>{item.description}</span>
-                <span className="shrink-0 font-medium text-slate-900 surface-dark:text-heading">{formatCurrency(item.amount_cents)}</span>
-              </li>
-            ))}
+          {pricedLines.map((line, index) => (
+            <li key={`${line.description}-${index}`} className="flex items-start justify-between gap-3 text-sm text-slate-700 surface-dark:text-foreground">
+              <span>
+                {line.description}
+                {line.discountLabel ? <DiscountBadge label={line.discountLabel} className="ml-2 align-middle" /> : null}
+              </span>
+              <span className="shrink-0 font-medium text-slate-900 surface-dark:text-heading">
+                {line.discountLabel ? (
+                  <DiscountedPrice originalCents={line.originalCents} netCents={line.netCents} />
+                ) : (
+                  formatCurrency(line.originalCents)
+                )}
+              </span>
+            </li>
+          ))}
         </ul>
+      )}
+      {showLineList && totals.hasDiscounts && (
+        <QuoteDiscountSummary
+          totals={totals}
+          totalCents={quote.total_cents}
+          className="mt-3"
+        />
       )}
 
       {isAdmin && quote.travel_one_way_miles != null && (

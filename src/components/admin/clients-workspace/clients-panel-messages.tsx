@@ -5,6 +5,7 @@ import Link from "next/link";
 import { toast } from "sonner";
 import { ArrowLeft, ArrowUp, ExternalLink, Loader2, RotateCw, X } from "lucide-react";
 import { TimelineRow } from "@/components/admin/admin-messages-inbox";
+import { SentEmailPreviewProvider } from "@/components/admin/sent-email-preview";
 import type { CrmTimelineItem } from "@/lib/messaging-types";
 import type { ClientWorkspaceRow } from "@/lib/clients-workspace";
 import { cn } from "@/lib/utils";
@@ -20,7 +21,20 @@ const POLL_MS = 15000;
  * Messages inbox (GET /api/messages?client_id&timeline=1, POST with client_id, PATCH to mark
  * read), with the client's name pinned at the top so it's always clear who you're messaging.
  */
-export function ClientPanelMessages({
+export function ClientPanelMessages(props: {
+  client: ClientWorkspaceRow;
+  canSend: boolean;
+  onBack: () => void;
+  onClose: () => void;
+}) {
+  return (
+    <SentEmailPreviewProvider>
+      <ClientPanelMessagesInner {...props} />
+    </SentEmailPreviewProvider>
+  );
+}
+
+function ClientPanelMessagesInner({
   client,
   canSend,
   onBack,

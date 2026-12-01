@@ -10,11 +10,13 @@ import { getStatusOrder } from "@/lib/constants";
 import type { PremiumEmailContent, PremiumEmailTemplate } from "@/lib/email-templates";
 import type { NotificationType } from "@/lib/types";
 import { renderWorkflowTemplate, type WorkflowMessageVariables } from "@/lib/workflow-template-render";
-import type { MessageTemplateKey } from "@/lib/workflow-settings";
+import { MESSAGE_TEMPLATE_DEFINITIONS, type MessageTemplateKey } from "@/lib/workflow-settings";
+import { holdClientEmail, holdingActor } from "@/lib/held-emails";
 import { businessPortalHref, getBusinessPortalOriginById } from "@/lib/portal-url";
 import { isClientEmailEventEnabled, resolveClientEmailMapping } from "@/lib/client-email-event-map";
 import { isActivationUrl } from "@/lib/portal-activation";
 import { clientEmailCtaUrl } from "@/lib/portal-activation-server";
+import { isProjectEmailEnabled, loadProjectEmailOverrides } from "@/lib/project-email-settings";
 
 /** Payment-related emails always send even if the client opted out of marketing-style emails. */
 const CRITICAL_CLIENT_EMAIL_TYPES = new Set<NotificationType>([
@@ -529,7 +531,15 @@ export async function sendClientEmailNotification(
   }
 
   const appSettings = await getAppSettings(options.businessId);
-  if (!isClientEmailEventEnabled(appSettings.workflow, options.eventKey)) {
+  const messageKey = resolveClientEmailMapping(options.eventKey).messageKey;
+  if (options.projectId) {
+    // A per-project switch (project page → Automated Emails) wins over the business setting.
+    const { overrides } = await loadProjectEmailOverrides(options.businessId, options.projectId);
+    if (!isProjectEmailEnabled(appSettings.workflow, overrides, messageKey)) {
+      console.info("[email] skipped — turned off for this project or business:", options.eventKey, options.projectId);
+      return { sent: false, reason: "email_turned_off" };
+    }
+  } else if (!isClientEmailEventEnabled(appSettings.workflow, options.eventKey)) {
     console.info("[email] skipped — turned off in Automated Emails:", options.eventKey, options.userId);
     return { sent: false, reason: "email_turned_off" };
   }
@@ -562,26 +572,58 @@ export async function sendClientEmailNotification(
     },
   });
 
-  try {
-    const result = await sendBrandedEmail({
-      businessId: options.businessId,
-      to: recipientEmail,
-      subject: presentation.subject,
-      title: presentation.title,
-      body: presentation.body,
-      projectName: options.projectName,
-      secondaryInfo: presentation.secondaryInfo,
-      ctaLabel: presentation.ctaUrl ? presentation.ctaLabel : undefined,
-      ctaUrl: presentation.ctaUrl,
-      progressStep: presentation.progressStep,
+  const sendOptions = {
+    to: recipientEmail,
+    subject: presentation.subject,
+    title: presentation.title,
+    body: presentation.body,
+    projectName: options.projectName,
+    secondaryInfo: presentation.secondaryInfo,
+    ctaLabel: presentation.ctaUrl ? presentation.ctaLabel : undefined,
+    ctaUrl: presentation.ctaUrl,
+    progressStep: presentation.progressStep,
+    emailType: options.eventType,
+    attachments: options.attachments,
+    analytics: {
+      projectId: options.projectId,
+      notificationId: options.notificationId,
       emailType: options.eventType,
-      attachments: options.attachments,
-      analytics: {
-        projectId: options.projectId,
-        notificationId: options.notificationId,
-        emailType: options.eventType,
-      },
+    },
+  };
+
+  // The business's own action triggered this: hold it so they can preview and confirm.
+  const actor = await holdingActor(options.businessId);
+  if (actor) {
+    const html = composeBrandedEmailHtml({
+      settings: appSettings,
+      portalUrl: await getBusinessPortalOriginById(options.businessId),
+      title: sendOptions.title,
+      body: sendOptions.body,
+      projectName: sendOptions.projectName,
+      secondaryInfo: sendOptions.secondaryInfo,
+      ctaLabel: sendOptions.ctaLabel,
+      ctaUrl: sendOptions.ctaUrl,
+      progressStep: sendOptions.progressStep,
     });
+    const label = messageKey
+      ? MESSAGE_TEMPLATE_DEFINITIONS.find((t) => t.key === messageKey)?.label ?? null
+      : null;
+    const heldId = await holdClientEmail({
+      businessId: options.businessId,
+      createdBy: actor.profileId,
+      projectId: options.projectId,
+      label,
+      html,
+      send: sendOptions,
+    });
+    if (heldId) {
+      console.info("[email] held for confirmation:", options.eventKey ?? options.eventType, "→", recipientEmail);
+      return { sent: false, reason: "held_for_confirmation" };
+    }
+  }
+
+  try {
+    const result = await sendBrandedEmail({ businessId: options.businessId, ...sendOptions });
 
     if (result.sent) {
       console.info(

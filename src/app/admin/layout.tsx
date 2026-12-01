@@ -16,6 +16,7 @@ import { showFinishSetupBanner } from "@/lib/onboarding";
 import { staffCan, staffVisibleNavAreas } from "@/lib/staff-access";
 import { w9CountryDecision } from "@/lib/w9-country";
 import { TrialConversionModal } from "@/components/admin/trial-conversion-modal";
+import { HeldEmailsGate } from "@/components/admin/held-emails-gate";
 import { loadTrialUiContext } from "@/lib/billing-journey";
 import { decideTrialModal, formatBillingDate, getScheduledPlan, trialModalCopy } from "@/lib/trial-conversion";
 import { assertActivePlanKey, resolvePlanTrialDays } from "@/lib/entitlements";
@@ -215,6 +216,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           }
         >
           {children}
+          <HeldEmailsGate />
         </AdminShell>
       </AdminCapabilitiesProvider>
     </BrandProvider>

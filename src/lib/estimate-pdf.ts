@@ -9,7 +9,8 @@ import {
   type DepositTerms,
   type QuoteDepositColumns,
 } from "@/lib/payment-quote";
-import type { QuoteLineItem } from "@/lib/types";
+import type { QuoteDiscount, QuoteLineItem } from "@/lib/types";
+import { computeQuoteTotals, formatWholeCurrency } from "@/lib/quote-discounts";
 import { estimateTotalPending, hasEstimateSections, parseEstimateDescription } from "@/lib/estimate-sections";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import type { DepositMode } from "@/lib/workflow-settings";
@@ -63,7 +64,9 @@ export type EstimatePdfInput = {
   description: string;
   notes: string;
   lineItems: QuoteLineItem[];
-  /** Portal total. Deposit wording is computed from this, not a second sum. */
+  /** Whole-estimate discount. Line discounts ride on lineItems. */
+  discount?: QuoteDiscount | null;
+  /** Portal total (after discounts). Deposit wording is computed from this, not a second sum. */
   totalCents: number;
   deposit: QuoteDepositColumns;
   depositFallback: DepositTerms;
@@ -132,6 +135,7 @@ export function estimateLineItems(items: QuoteLineItem[]): QuoteLineItem[] {
     .map((item) => ({
       description: (item.description || "").trim(),
       amount_cents: Number(item.amount_cents) || 0,
+      ...(item.discount ? { discount: item.discount } : {}),
     }))
     .filter((item) => item.description.length > 0 || item.amount_cents !== 0);
 }
@@ -270,6 +274,7 @@ async function buildEstimatePdfUnstable(
   const reference = input.quoteId ? estimateReference(input.quoteId) : null;
   const displayName = input.legalName.trim() || input.businessName.trim() || "Estimate";
   const items = estimateLineItems(input.lineItems);
+  const totals = computeQuoteTotals(items, input.discount);
   const depositLine = estimateDepositLine(input.totalCents, input.deposit, input.depositFallback);
 
   doc.setTitle(reference ? `${reference} ${input.title}`.trim() : input.title || "Estimate");
@@ -463,8 +468,74 @@ async function buildEstimatePdfUnstable(
 
   drawTableHeader();
 
+  const discountTint = rgb(0.86, 0.93, 0.88);
+  const discountInk = rgb(0.09, 0.45, 0.25);
+  const strikeInk = rgb(0.55, 0.58, 0.63);
+
+  /** Rounded "20% off" pill whose left edge is at x and top at yTop. Returns its width. */
+  function drawDiscountPill(label: string, x: number, yTop: number): number {
+    const size = 7.5;
+    const height = 12;
+    const width = bold.widthOfTextAtSize(label, size) + 12;
+    const r = height / 2;
+    cursor.page.drawSvgPath(
+      `M ${r} 0 L ${width - r} 0 A ${r} ${r} 0 0 1 ${width - r} ${height} L ${r} ${height} A ${r} ${r} 0 0 1 ${r} 0 Z`,
+      { x, y: yTop, color: discountTint }
+    );
+    cursor.page.drawText(label, { x: x + 6, y: yTop - 8.6, size, font: bold, color: discountInk });
+    return width;
+  }
+
+  /** Right-aligned "$X.XX" with a strike through it, ending at `right`. Returns its width. */
+  function drawStruckAmount(cents: number, right: number, baseline: number, size: number): number {
+    const text = formatCurrency(cents);
+    const width = regular.widthOfTextAtSize(text, size);
+    cursor.page.drawText(text, { x: right - width, y: baseline, size, font: regular, color: strikeInk });
+    cursor.page.drawLine({
+      start: { x: right - width - 0.5, y: baseline + size * 0.32 },
+      end: { x: right + 0.5, y: baseline + size * 0.32 },
+      thickness: 0.7,
+      color: strikeInk,
+    });
+    return width;
+  }
+
+  /** A line with its own discount: description + pill, then ~~original~~ and the net price. */
+  function drawDiscountedRow(description: string, originalCents: number, netCents: number, label: string) {
+    const net = formatCurrency(netCents);
+    const netWidth = regular.widthOfTextAtSize(net, rowSize);
+    const struckWidth = regular.widthOfTextAtSize(formatCurrency(originalCents), rowSize - 1);
+    const width = Math.min(descWidth, CONTENT_WIDTH - netWidth - struckWidth - 26);
+    const descLines = wrapText(description, regular, rowSize, width);
+    for (let index = 0; index < descLines.length; index++) {
+      if (cursor.y - rowLeading < MARGIN_BOTTOM) {
+        newPage();
+        drawTableHeader();
+      }
+      const baseline = cursor.y - rowSize;
+      cursor.page.drawText(descLines[index], { x: MARGIN_X, y: baseline, size: rowSize, font: regular, color: ink });
+      if (index === 0) {
+        const right = PAGE_WIDTH - MARGIN_X;
+        cursor.page.drawText(net, { x: right - netWidth, y: baseline, size: rowSize, font: regular, color: ink });
+        drawStruckAmount(originalCents, right - netWidth - 8, baseline, rowSize - 1);
+      }
+      cursor.y -= rowLeading;
+    }
+    if (cursor.y - 17 < MARGIN_BOTTOM) {
+      newPage();
+      drawTableHeader();
+    }
+    drawDiscountPill(label, MARGIN_X, cursor.y - 1);
+    cursor.y -= 17;
+  }
+
   const rows = items.length > 0 ? items : [{ description: "—", amount_cents: 0 }];
-  for (const item of rows) {
+  for (const [rowIndex, item] of rows.entries()) {
+    const line = items.length > 0 ? totals.lines[rowIndex] : null;
+    if (line?.discountLabel) {
+      drawDiscountedRow(line.description || "—", line.originalCents, line.netCents, line.discountLabel);
+      continue;
+    }
     const descLines = wrapText(item.description || "—", regular, rowSize, descWidth);
     const amount = formatCurrency(item.amount_cents);
     for (let index = 0; index < descLines.length; index++) {
@@ -505,17 +576,86 @@ async function buildEstimatePdfUnstable(
   cursor.y -= 16;
   // A combined estimate with a Custom Quote service is never printed as the final total.
   const totalPending = estimateTotalPending(input.notes);
-  const total = `${totalPending ? "Estimated subtotal" : "Total"} ${formatCurrency(input.totalCents)}`;
-  const totalWidth = bold.widthOfTextAtSize(total, 12);
-  ensure(totalPending ? 30 : 16);
-  cursor.page.drawText(total, {
-    x: PAGE_WIDTH - MARGIN_X - totalWidth,
-    y: cursor.y - 12,
-    size: 12,
-    font: bold,
-    color: ink,
-  });
-  cursor.y -= 22;
+  if (totals.hasDiscounts) {
+    drawDiscountTotals(totalPending);
+  } else {
+    const total = `${totalPending ? "Estimated subtotal" : "Total"} ${formatCurrency(input.totalCents)}`;
+    const totalWidth = bold.widthOfTextAtSize(total, 12);
+    ensure(totalPending ? 30 : 16);
+    cursor.page.drawText(total, {
+      x: PAGE_WIDTH - MARGIN_X - totalWidth,
+      y: cursor.y - 12,
+      size: 12,
+      font: bold,
+      color: ink,
+    });
+    cursor.y -= 22;
+  }
+
+  /**
+   * Totals for a discounted estimate, as a small right-hand column:
+   *   Subtotal          $250.00
+   *   Discount [40% off] −$100.00
+   *   Total             $150.00
+   *   You save $100
+   * Subtotal and Discount appear only with a whole-estimate discount; "You save" covers both kinds.
+   */
+  function drawDiscountTotals(pending: boolean) {
+    const right = PAGE_WIDTH - MARGIN_X;
+    const left = right - 230;
+    ensure(totals.quoteDiscount ? 76 : 40);
+    if (totals.quoteDiscount && totals.quoteDiscountLabel) {
+      const subtotal = formatCurrency(totals.subtotalCents);
+      cursor.page.drawText("Subtotal", { x: left, y: cursor.y - 10, size: 10, font: regular, color: muted });
+      cursor.page.drawText(subtotal, {
+        x: right - regular.widthOfTextAtSize(subtotal, 10),
+        y: cursor.y - 10,
+        size: 10,
+        font: regular,
+        color: ink,
+      });
+      cursor.y -= 17;
+      const off = `−${formatCurrency(totals.quoteDiscountCents)}`;
+      cursor.page.drawText("Discount", { x: left, y: cursor.y - 10, size: 10, font: regular, color: muted });
+      drawDiscountPill(totals.quoteDiscountLabel, left + regular.widthOfTextAtSize("Discount", 10) + 6, cursor.y - 0.5);
+      cursor.page.drawText(off, {
+        x: right - regular.widthOfTextAtSize(off, 10),
+        y: cursor.y - 10,
+        size: 10,
+        font: regular,
+        color: discountInk,
+      });
+      cursor.y -= 17;
+      cursor.page.drawLine({
+        start: { x: left, y: cursor.y },
+        end: { x: right, y: cursor.y },
+        thickness: 0.4,
+        color: rgb(0.8, 0.82, 0.86),
+      });
+      cursor.y -= 8;
+    }
+    const label = pending ? "Estimated subtotal" : "Total";
+    const amount = formatCurrency(input.totalCents);
+    cursor.page.drawText(label, { x: left, y: cursor.y - 12, size: 12, font: bold, color: ink });
+    cursor.page.drawText(amount, {
+      x: right - bold.widthOfTextAtSize(amount, 12),
+      y: cursor.y - 12,
+      size: 12,
+      font: bold,
+      color: ink,
+    });
+    cursor.y -= 18;
+    const savedCents = totals.lineDiscountCents + totals.quoteDiscountCents;
+    const saved = `You save ${formatWholeCurrency(savedCents)}`;
+    cursor.page.drawText(saved, {
+      x: right - bold.widthOfTextAtSize(saved, 9),
+      y: cursor.y - 9,
+      size: 9,
+      font: bold,
+      color: discountInk,
+    });
+    cursor.y -= 18;
+  }
   if (totalPending) {
     const pendingLine = "Full total pending a custom quote";
     const pendingWidth = regular.widthOfTextAtSize(pendingLine, 9);
@@ -591,6 +731,7 @@ export function estimateInputFromFields(fields: {
   description: string;
   notes: string;
   lineItems: QuoteLineItem[];
+  discount?: QuoteDiscount | null;
   depositMode: DepositMode | null;
   depositPercent: number | null;
   depositAmountCents: number | null;
@@ -600,8 +741,10 @@ export function estimateInputFromFields(fields: {
   const lineItems = fields.lineItems.map((item) => ({
     description: item.description || "",
     amount_cents: Number(item.amount_cents) || 0,
+    ...(item.discount ? { discount: item.discount } : {}),
   }));
-  const sum = estimateLineItems(lineItems).reduce((total, item) => total + item.amount_cents, 0);
+  const discount = fields.discount ?? null;
+  const sum = computeQuoteTotals(estimateLineItems(lineItems), discount).totalCents;
   return {
     businessName: fields.businessName,
     legalName: fields.legalName,
@@ -621,6 +764,7 @@ export function estimateInputFromFields(fields: {
     description: fields.description,
     notes: fields.notes,
     lineItems,
+    ...(discount ? { discount } : {}),
     totalCents: fields.totalCents ?? sum,
     deposit: {
       deposit_mode: fields.depositMode,
@@ -670,6 +814,7 @@ export function estimateInputForQuote(args: {
     notes: string | null;
     line_items: QuoteLineItem[];
     total_cents: number;
+    discount?: QuoteDiscount | null;
     deposit_mode?: DepositMode | null;
     deposit_percent?: number | null;
     deposit_amount_cents?: number | null;
@@ -700,6 +845,7 @@ export function estimateInputForQuote(args: {
     description: quote.description || "",
     notes: notesWithoutArchiveMarker(quote.notes),
     lineItems: quote.line_items,
+    discount: quote.discount ?? null,
     depositMode: quote.deposit_mode ?? null,
     depositPercent: quote.deposit_percent ?? null,
     depositAmountCents: quote.deposit_amount_cents ?? null,

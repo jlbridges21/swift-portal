@@ -41,4 +41,6 @@ export interface CrmTimelineItem {
   /** Present on admin-sent messages when loaded for an admin viewer. */
   read_receipt?: MessageReadReceipt | null;
   message_id?: string;
+  /** Activity rows: the client email sent with this event (Resend id), for "Preview email". */
+  email_id?: string | null;
 }
