@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -33,16 +34,21 @@ export function Modal({ open, onClose, title, children, className, footer, overl
     };
   }, [open, onClose]);
 
-  if (!open) return null;
+  // Portal to <body> so the modal can't be trapped under a parent stacking context
+  // (e.g. the Projects › Client sidebar, where board cards painted over it).
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
 
-  return (
+  if (!open || !mounted) return null;
+
+  return createPortal(
     <div
       className={cn(
         "fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 safe-area-x",
         overlayClassName
       )}
     >
-      <button type="button" className="absolute inset-0 bg-black/40" onClick={onClose} aria-label="Close" />
+      <button type="button" className="absolute inset-0 bg-black/60 backdrop-blur-[2px]" onClick={onClose} aria-label="Close" />
       <div
         role="dialog"
         aria-modal="true"
@@ -79,6 +85,7 @@ export function Modal({ open, onClose, title, children, className, footer, overl
           </div>
         ) : null}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
