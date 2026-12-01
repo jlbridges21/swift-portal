@@ -251,8 +251,12 @@ const PORTAL_PATH_PREFIXES = [
   "/request/thank-you",
 ];
 
-/** APIs the public website needs on its own domain (request form + portfolio media). */
-const WEBSITE_DOMAIN_APIS = ["/api/request", "/api/catalog/services", "/api/public/portfolio/", "/api/public/website/"];
+/**
+ * APIs the public website needs on its own domain (request form + its address suggestions,
+ * portfolio media). /api/places was missing, so the Instant Quote address box never suggested
+ * anything on business website domains (only on portal hosts).
+ */
+const WEBSITE_DOMAIN_APIS = ["/api/request", "/api/catalog/services", "/api/places", "/api/public/portfolio/", "/api/public/website/"];
 
 export type WebsiteDomainRoute =
   | { kind: "page"; rewrite: string | null }

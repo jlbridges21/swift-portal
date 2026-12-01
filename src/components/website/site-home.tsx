@@ -570,7 +570,25 @@ function TestimonialCard({ t, theme, featured = false }: { t: SiteTestimonial; t
 /** Up to three reviews sit in a grid; more become a swipeable row with arrow buttons. */
 function TestimonialCarousel({ items, theme }: { items: SiteTestimonial[]; theme: SiteTheme }) {
   const row = useRef<HTMLDivElement>(null);
-  const scroll = (dir: number) => row.current?.scrollBy({ left: dir * row.current.clientWidth * 0.9, behavior: "smooth" });
+  // Page by whole cards to an exact card edge. scrollBy(90% of the width) relied on
+  // scroll-snap to tidy up the landing spot, which Safari skips for programmatic smooth
+  // scrolls, leaving a sliver of the previous card showing on the left.
+  const scroll = (dir: number) => {
+    const el = row.current;
+    if (!el) return;
+    const cards = Array.from(el.children) as HTMLElement[];
+    if (!cards.length) return;
+    const origin = cards[0]!.offsetLeft;
+    const starts = cards.map((c) => c.offsetLeft - origin);
+    const step = cards.length > 1 ? starts[1]! - starts[0]! : el.clientWidth;
+    const perPage = Math.max(1, Math.round((el.clientWidth + 1) / Math.max(1, step)));
+    let current = 0;
+    for (let i = 0; i < starts.length; i += 1) if (starts[i]! <= el.scrollLeft + 2) current = i;
+    const lastStart = Math.max(0, cards.length - perPage);
+    const next = Math.min(lastStart, Math.max(0, current + dir * perPage));
+    const maxLeft = el.scrollWidth - el.clientWidth;
+    el.scrollTo({ left: Math.min(maxLeft, starts[next]!), behavior: "smooth" });
+  };
   const btn = cn(
     "inline-flex h-11 w-11 items-center justify-center transition",
     theme.id === "modern" && "rounded-full border border-[#E7E8EC] bg-white hover:border-[#0B0D12]/30",
@@ -581,7 +599,7 @@ function TestimonialCarousel({ items, theme }: { items: SiteTestimonial[]; theme
     <div>
       <div
         ref={row}
-        className="-mx-1 flex snap-x snap-mandatory gap-5 overflow-x-auto px-1 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="-mx-1 flex snap-x snap-mandatory scroll-px-1 gap-5 overflow-x-auto overscroll-x-contain px-1 pb-2 [scrollbar-width:none] [-webkit-overflow-scrolling:touch] [&::-webkit-scrollbar]:hidden"
         tabIndex={0}
         aria-label="Client testimonials"
       >

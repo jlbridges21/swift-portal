@@ -55,6 +55,8 @@ t("website domain: public pages stay, portal paths move, private APIs blocked", 
   for (const p of ["/api/admin/website/media/x", "/api/admin/settings", "/api/projects", "/api/public/listing/x/img/y", "/api/auth/session-continue", "/api/request/logged-in"]) {
     assert.equal(classifyWebsiteDomainPath(p).kind, "api_blocked", p);
   }
+  // Instant Quote address suggestions must work on the business's own domain.
+  assert.deepEqual(classifyWebsiteDomainPath("/api/places"), { kind: "page", rewrite: null });
   assert.equal(classifyWebsiteDomainPath("/about-us").kind, "unknown");
   assert.equal(classifyWebsiteDomainPath("/blog/old-post").kind, "unknown");
   assert.equal(classifyWebsiteDomainPath("/_next/static/x.js").kind, "page");

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, Loader2, RotateCcw, Send } from "lucide-react";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
@@ -18,13 +18,13 @@ import {
 import { renderWorkflowTemplate, type WorkflowMessageVariables } from "@/lib/workflow-template-render";
 import {
   AUTOMATED_EMAIL_SAMPLE_VARS,
-  automatedEmailCtaLabel,
   automatedEmailVariables,
   automatedEmailWhenSent,
   groupAutomatedEmails,
   type AutomatedEmailDefinition,
 } from "@/components/admin/settings-tabs/automated-emails-meta";
 import { parseApiResponse } from "@/components/admin/settings-tabs/shared";
+import { EmailHtmlFrame } from "@/components/admin/email-html-frame";
 
 interface EmailTemplatesSettingsCardProps {
   workflow: WorkflowSettings;
@@ -143,8 +143,6 @@ export function EmailTemplatesSettingsCard({
     }
   }
 
-  const previewSubject = renderWorkflowTemplate(current.subject, previewVars, { workflowKey: tpl.key });
-  const previewBody = renderWorkflowTemplate(current.body, previewVars, { workflowKey: tpl.key });
 
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start">
@@ -290,10 +288,11 @@ export function EmailTemplatesSettingsCard({
         </div>
 
         <EmailPreview
-          subject={previewSubject}
-          body={previewBody}
-          ctaLabel={automatedEmailCtaLabel(tpl.key)}
+          templateKey={tpl.key}
+          subject={current.subject}
+          body={current.body}
           businessName={previewVars.business_name}
+          portalName={portalName}
           logoUrl={logoUrl}
           primaryColor={primaryColor}
           accentColor={accentColor}
@@ -305,64 +304,86 @@ export function EmailTemplatesSettingsCard({
 }
 
 /**
- * Mirrors the layout of the branded email (header, body, button, footer).
- * Emails always render light, so the colors here match the real email, not the portal theme.
+ * The real email: rendered on the server by the same code that sends it (same layout,
+ * title, button, progress bar and branding), using the unsaved subject/body and sample
+ * client details. What you see here is what lands in the client's inbox.
  */
 function EmailPreview({
+  templateKey,
   subject,
   body,
-  ctaLabel,
   businessName,
+  portalName,
   logoUrl,
   primaryColor,
   accentColor,
   footerText,
 }: {
+  templateKey: MessageTemplateKey;
   subject: string;
   body: string;
-  ctaLabel: string;
   businessName: string;
+  portalName?: string;
   logoUrl?: string;
   primaryColor?: string;
   accentColor?: string;
   footerText?: string;
 }) {
-  const header = primaryColor && isSafeCssColor(primaryColor) ? primaryColor : "#0F172A";
-  const button = accentColor && isSafeCssColor(accentColor) ? accentColor : "#3B82F6";
-  const logo = (logoUrl ?? "").trim();
+  const [rendered, setRendered] = useState<{ subject: string; html: string } | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const timer = window.setTimeout(async () => {
+      try {
+        const res = await fetch("/api/admin/email-templates/preview", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          signal: controller.signal,
+          body: JSON.stringify({
+            key: templateKey,
+            subject,
+            body,
+            businessName,
+            portalName,
+            emailLogoUrl: logoUrl,
+            primaryColor: primaryColor && isSafeCssColor(primaryColor) ? primaryColor : undefined,
+            accentColor: accentColor && isSafeCssColor(accentColor) ? accentColor : undefined,
+            footerText,
+          }),
+        });
+        if (!res.ok) throw new Error(String(res.status));
+        setRendered((await res.json()) as { subject: string; html: string });
+        setFailed(false);
+      } catch (err) {
+        if ((err as Error).name !== "AbortError") setFailed(true);
+      }
+    }, 350);
+    return () => {
+      controller.abort();
+      window.clearTimeout(timer);
+    };
+  }, [templateKey, subject, body, businessName, portalName, logoUrl, primaryColor, accentColor, footerText]);
+
   return (
     <div className="mt-6">
-      <p className="mb-2 text-xs font-medium text-muted">Preview</p>
-      <div className="overflow-hidden rounded-xl border border-border" style={{ background: "#FFFFFF" }}>
-        <div className="flex items-center gap-3 px-5 py-4" style={{ background: header }}>
-          {logo ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={logo} alt="" className="h-7 w-auto max-w-[96px] object-contain" />
-          ) : null}
-          <span className="truncate text-sm font-semibold" style={{ color: "#FFFFFF" }}>
-            {businessName}
-          </span>
-        </div>
-        <div className="px-5 py-5">
-          <p className="text-[15px] font-semibold leading-snug" style={{ color: "#0F172A" }}>
-            {subject}
-          </p>
-          <p className="mt-1.5 whitespace-pre-wrap text-sm leading-relaxed" style={{ color: "#475569" }}>
-            {body}
-          </p>
-          <span
-            className="mt-4 inline-block rounded-lg px-4 py-2.5 text-sm font-semibold"
-            style={{ background: button, color: "#FFFFFF" }}
-          >
-            {ctaLabel}
-          </span>
-        </div>
-        <div className="border-t px-5 py-3" style={{ background: "#F8FAFC", borderColor: "#E2E8F0" }}>
-          <p className="text-xs" style={{ color: "#94A3B8" }}>
-            {footerText?.trim() || `You received this email because you have a project with ${businessName}.`}
-          </p>
-        </div>
+      <p className="mb-2 text-xs font-medium text-muted">Preview — exactly what your client receives (sample details)</p>
+      <div className="mb-2 rounded-lg border border-border bg-card px-3 py-2 text-xs">
+        <p className="truncate text-muted">
+          <span className="font-medium text-foreground">From:</span> {businessName}
+        </p>
+        <p className="mt-0.5 truncate text-muted">
+          <span className="font-medium text-foreground">Subject:</span> {rendered?.subject ?? "…"}
+        </p>
       </div>
+      {rendered ? (
+        <EmailHtmlFrame html={rendered.html} title="Automated email preview" />
+      ) : (
+        <div className="flex h-64 items-center justify-center rounded-xl border border-border text-sm text-muted">
+          {failed ? "Preview unavailable right now." : <Loader2 className="h-5 w-5 animate-spin" />}
+        </div>
+      )}
     </div>
   );
 }

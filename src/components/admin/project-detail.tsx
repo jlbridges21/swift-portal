@@ -120,6 +120,17 @@ import {
 } from "@/lib/project-media-sections";
 import { PortalAccessStatus } from "@/components/admin/portal-access-status";
 
+const SHOOT_PROMPT_MUTE_KEY = "sp:shoot-complete-prompt-muted:";
+
+/** "Don't show again" on the after-upload "Shoot complete?" prompt, remembered per project. */
+function shootPromptMuted(projectId: string): boolean {
+  try {
+    return window.localStorage.getItem(`${SHOOT_PROMPT_MUTE_KEY}${projectId}`) === "1";
+  } catch {
+    return false;
+  }
+}
+
 function dedupeMedia<T extends { id: string }>(items: T[]): T[] {
   const seen = new Set<string>();
   return items.filter((item) => {
@@ -651,7 +662,7 @@ export function AdminProjectDetail({
     setSaving(false);
     if (res.ok) {
       toast.success("Project saved");
-      if (pendingNewPhotoIds.length > 0) {
+      if (pendingNewPhotoIds.length > 0 && !shootPromptMuted(initialProject.id)) {
         setShowShootCompleteModal(true);
       } else {
         router.refresh();
@@ -815,7 +826,8 @@ export function AdminProjectDetail({
           if (
             inAppShell &&
             mediaType === "photo" &&
-            getStatusOrder(statusRef.current) < getStatusOrder("shoot_complete_editing")
+            getStatusOrder(statusRef.current) < getStatusOrder("shoot_complete_editing") &&
+            !shootPromptMuted(initialProject.id)
           ) {
             setShowShootCompleteModal(true);
             return;
@@ -931,6 +943,15 @@ export function AdminProjectDetail({
   }
 
   const isHero = (id: string) => coverImageId === id;
+
+  function muteShootCompletePrompt() {
+    try {
+      window.localStorage.setItem(`${SHOOT_PROMPT_MUTE_KEY}${initialProject.id}`, "1");
+    } catch {
+      /* storage blocked: the prompt just shows again next time */
+    }
+    void markShootComplete(false);
+  }
 
   async function markShootComplete(complete: boolean) {
     setShowShootCompleteModal(false);
@@ -1819,11 +1840,17 @@ export function AdminProjectDetail({
             <Button variant="outline" className="min-h-11 flex-1" onClick={() => markShootComplete(false)}>
               No, keep current status
             </Button>
+            <Button variant="ghost" className="min-h-11 flex-1" onClick={muteShootCompletePrompt}>
+              Don&apos;t show again
+            </Button>
           </div>
         }
       >
         <p className="text-sm text-muted">
           You uploaded new photos to this project. Is this project&apos;s shoot complete?
+        </p>
+        <p className="mt-2 text-xs text-muted">
+          Choose &ldquo;Don&apos;t show again&rdquo; to stop this question for this project, no matter how many photos or videos you add.
         </p>
       </Modal>
 
@@ -2811,6 +2838,7 @@ export function AdminProjectDetail({
             {(activityList) => (
             <ProjectActivityTimeline
               activities={activityList}
+              emailPreviewProjectId={initialProject.id}
               onRevisionClick={(revisionId) => {
                 const rev = revisions.find((r) => r.id === revisionId);
                 if (rev) {
@@ -3292,6 +3320,7 @@ export function AdminProjectDetail({
           {(activityList) => (
             <ProjectActivityTimeline
               activities={activityList}
+              emailPreviewProjectId={initialProject.id}
               onRevisionClick={(revisionId) => {
                 const rev = revisions.find((r) => r.id === revisionId);
                 if (rev) setSelectedRevision(rev);

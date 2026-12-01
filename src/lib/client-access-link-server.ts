@@ -6,6 +6,7 @@
  * createTenantServiceClient(businessId); `.raw` is used only for auth.admin.*
  * and the unscoped `profiles` table (same pattern as portal-activation-server).
  */
+import { randomInt } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { createTenantServiceClient } from "@/lib/supabase/tenant-service";
 import { profileBelongsToBusiness } from "@/lib/client-portal-link";
@@ -16,7 +17,10 @@ import { sendBrandedEmail } from "@/lib/email";
 import { getAppSettings } from "@/lib/app-settings";
 import { maskEmail } from "@/lib/portal-activation";
 import {
+  CLIENT_ACCESS_SHORT_CODE_RE,
+  CLIENT_ACCESS_TTL_MS,
   CLIENT_LINK_OPENED_ACTIVITY,
+  buildClientAccessShortUrl,
   buildClientAccessUrl,
   isBusinessLoginRole,
   normalizeAccessEmail,
@@ -87,6 +91,8 @@ export async function issueClientAccessUrl(input: {
   clientId: string;
   projectId: string;
   path?: string | null;
+  /** false = return the long token URL (probes that only check eligibility). Default true. */
+  short?: boolean;
 }): Promise<IssueClientAccessResult> {
   const db = await createTenantServiceClient(input.businessId);
   const client = await loadClient(db, input.clientId);
@@ -105,7 +111,62 @@ export async function issueClientAccessUrl(input: {
     nextPath: input.path ?? null,
   });
   const origin = await getShareAccessPortalOrigin(input.businessId);
+  if (input.short !== false) {
+    const code = await storeShortClientAccessCode(db, token);
+    if (code) return { ok: true, url: buildClientAccessShortUrl(origin, code), email };
+  }
   return { ok: true, url: buildClientAccessUrl(origin, token), email };
+}
+
+const SHORT_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
+
+function newShortCode(): string {
+  let code = "";
+  for (let i = 0; i < 10; i += 1) code += SHORT_CODE_ALPHABET[randomInt(SHORT_CODE_ALPHABET.length)];
+  return code;
+}
+
+/**
+ * Save the sealed token under a short code. null (caller keeps the long URL) when the
+ * v141 table isn't there yet or the insert fails.
+ */
+async function storeShortClientAccessCode(db: TenantDb, token: string): Promise<string | null> {
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const code = newShortCode();
+    const { error } = await db.from("client_access_short_links").insert({
+      code,
+      token,
+      expires_at: new Date(Date.now() + CLIENT_ACCESS_TTL_MS).toISOString(),
+    });
+    if (!error) return code;
+    if (error.code !== "23505") {
+      console.warn("[client-access] short link unavailable, using long link:", error.message);
+      return null;
+    }
+  }
+  return null;
+}
+
+/**
+ * Short code → sealed token for this host's business. The token itself carries the expiry
+ * (an expired one still opens so the landing page can offer a fresh link).
+ */
+export async function resolveShortClientAccessCode(
+  code: string,
+  hostBusinessId: string | null
+): Promise<string | null> {
+  if (!hostBusinessId || !CLIENT_ACCESS_SHORT_CODE_RE.test(code)) return null;
+  try {
+    const db = await createTenantServiceClient(hostBusinessId);
+    const { data } = await db
+      .from("client_access_short_links")
+      .select("token")
+      .eq("code", code)
+      .maybeSingle();
+    return (data as { token?: string } | null)?.token ?? null;
+  } catch {
+    return null;
+  }
 }
 
 export interface ClientAccessContext {

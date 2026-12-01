@@ -9,5 +9,10 @@ export const dynamic = "force-dynamic";
  */
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const { brand } = await publicHostBrand();
-  return <BrandProvider brand={brand}>{children}</BrandProvider>;
+  // Real box outermost so Next's scroll-on-navigate targets the top of the page (see app/page.tsx).
+  return (
+    <div className="site-route-root">
+      <BrandProvider brand={brand}>{children}</BrandProvider>
+    </div>
+  );
 }

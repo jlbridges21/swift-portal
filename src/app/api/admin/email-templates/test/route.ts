@@ -1,17 +1,14 @@
 import { NextResponse } from "next/server";
 import { getProfile } from "@/lib/auth";
-import { getAppSettings } from "@/lib/app-settings";
 import { sendBrandedEmail } from "@/lib/email";
-import { getBusinessPortalOriginById } from "@/lib/portal-url";
+import { renderAutomatedEmailPreview } from "@/lib/client-email-notifications";
 import { isOwnerAdmin } from "@/lib/staff-access";
 import { getTenantContext, missingTenantResponse } from "@/lib/tenant";
 import { MESSAGE_TEMPLATE_DEFINITIONS, buildDefaultWorkflowSettings } from "@/lib/workflow-settings";
-import { renderWorkflowTemplate } from "@/lib/workflow-template-render";
 import {
   AUTOMATED_EMAIL_BODY_MAX,
   AUTOMATED_EMAIL_SAMPLE_VARS,
   AUTOMATED_EMAIL_SUBJECT_MAX,
-  automatedEmailCtaLabel,
 } from "@/components/admin/settings-tabs/automated-emails-meta";
 
 /** In-process limit: a few test sends per owner per window. */
@@ -82,26 +79,18 @@ export async function POST(request: Request) {
       ? input.body.slice(0, AUTOMATED_EMAIL_BODY_MAX)
       : defaults.body;
 
-  const settings = await getAppSettings(tenant.businessId);
-  const portalUrl = await getBusinessPortalOriginById(tenant.businessId);
-  const vars = {
-    ...AUTOMATED_EMAIL_SAMPLE_VARS,
-    portal_link: portalUrl,
-    portal_name: settings.business.portalName?.trim() || AUTOMATED_EMAIL_SAMPLE_VARS.portal_name,
-    business_name: settings.business.businessName?.trim() || AUTOMATED_EMAIL_SAMPLE_VARS.business_name,
-  };
-  const subject = renderWorkflowTemplate(rawSubject, vars, { workflowKey: tpl.key });
-  const body = renderWorkflowTemplate(rawBody, vars, { workflowKey: tpl.key });
+  // Same rendering as the settings preview and the real send (saved branding).
+  const rendered = await renderAutomatedEmailPreview(tenant.businessId, tpl.key, {
+    subject: rawSubject,
+    body: rawBody,
+    vars: AUTOMATED_EMAIL_SAMPLE_VARS,
+  });
 
   const result = await sendBrandedEmail({
     businessId: tenant.businessId,
     to,
-    subject: `[Test] ${subject}`,
-    title: subject,
-    body,
-    secondaryInfo: "This is a test with sample data. Your clients see their own details.",
-    ctaLabel: automatedEmailCtaLabel(tpl.key),
-    ctaUrl: portalUrl,
+    subject: `[Test] ${rendered.subject}`,
+    ...rendered.content,
     emailType: "test",
     analytics: { emailType: "test" },
   });
