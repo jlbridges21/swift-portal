@@ -144,7 +144,7 @@ export async function loadDeliverySummary(businessId: string, projectId: string)
   if (!client) clientIssue = "no_client";
   else if (!client.email?.trim()) clientIssue = "no_email";
   else {
-    const probe = await issueClientAccessUrl({ businessId, clientId: client.id, projectId });
+    const probe = await issueClientAccessUrl({ businessId, clientId: client.id, projectId, short: false });
     if (!probe.ok && (probe.reason === "business_login" || probe.reason === "foreign_login")) clientIssue = probe.reason;
   }
 

@@ -56,10 +56,17 @@ export function WebsitePreview({
   const [avail, setAvail] = useState(0);
   const [height, setHeight] = useState(900);
 
+  // Safari twitch: the pane width and the scaled page height feed each other (a scrollbar
+  // appearing narrows the pane → smaller scale → shorter page → scrollbar goes → wider pane…),
+  // and WebKit reports sub-pixel-rounded sizes that flip by a pixel every frame. So: a stable
+  // scrollbar gutter on the pane, whole pixels only, and ignore changes of a pixel or less.
   useLayoutEffect(() => {
     const el = measureRef.current;
     if (!el) return;
-    const measure = () => setAvail(Math.max(0, el.clientWidth - PAD * 2));
+    const measure = () => {
+      const next = Math.max(0, Math.floor(el.clientWidth) - PAD * 2);
+      setAvail((prev) => (Math.abs(prev - next) <= 1 ? prev : next));
+    };
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
@@ -69,15 +76,26 @@ export function WebsitePreview({
   useLayoutEffect(() => {
     const el = contentRef.current;
     if (!el) return;
-    const measure = () => setHeight(el.scrollHeight || 900);
-    measure();
+    let frame = 0;
+    const measure = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const next = Math.ceil(el.scrollHeight || 900);
+        setHeight((prev) => (Math.abs(prev - next) <= 1 ? prev : next));
+      });
+    };
+    setHeight(Math.ceil(el.scrollHeight || 900));
     const ro = new ResizeObserver(measure);
     ro.observe(el);
-    return () => ro.disconnect();
-  });
+    return () => {
+      cancelAnimationFrame(frame);
+      ro.disconnect();
+    };
+  }, [device, page, mobileOpen]);
 
   const width = WIDTH[device];
-  const scale = avail > 0 ? Math.min(1, avail / width) : 0;
+  // Rounded so tiny width changes never re-scale (and re-rasterize) the whole page.
+  const scale = avail > 0 ? Math.min(1, Math.floor((avail / width) * 1000) / 1000) : 0;
 
   const go = (href: string) => {
     const next = previewPageFromHref(href);
@@ -175,10 +193,10 @@ export function WebsitePreview({
           Open live <ExternalLink className="h-3 w-3" />
         </a>
       </div>
-      <div ref={measureRef} className="min-h-0 min-w-0 flex-1 overflow-auto bg-[#E2E8F0] p-6">
+      <div ref={measureRef} className="min-h-0 min-w-0 flex-1 overflow-auto overscroll-contain bg-[#E2E8F0] p-6 [scrollbar-gutter:stable]">
         <div
           className={cn("mx-auto overflow-hidden bg-white shadow-md", device === "mobile" ? "rounded-[28px] ring-8 ring-[#0F172A]" : "rounded-md border border-border")}
-          style={{ width: width * (scale || 0.01), height: Math.max(1, height * (scale || 0.01)) }}
+          style={{ width: Math.round(width * (scale || 0.01)), height: Math.max(1, Math.round(height * (scale || 0.01))) }}
         >
           <div ref={contentRef} style={{ width, transform: scale > 0 ? `scale(${scale})` : undefined, transformOrigin: "top left" }}>
             <SiteNavProvider preview navigate={go}>

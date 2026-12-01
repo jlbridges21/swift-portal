@@ -1,6 +1,7 @@
 import { Resend } from "resend";
 import { buildPremiumEmailHtml } from "@/lib/email-templates";
 import { recordEmailEvent } from "@/lib/email-analytics";
+import { saveEmailSnapshot } from "@/lib/email-snapshots";
 import { getAppSettings, type AppSettings } from "@/lib/app-settings";
 import { getBusinessPortalOriginById } from "@/lib/portal-url";
 import {
@@ -286,6 +287,17 @@ export async function sendBrandedEmail(options: SendEmailOptions): Promise<Email
     }
 
     console.info("[email] sent:", options.subject, "→", options.to, data?.id ?? "");
+
+    // Exact copy for "Preview email" in Project activity (before the activity row exists).
+    await saveEmailSnapshot({
+      businessId,
+      resendEmailId: data?.id,
+      projectId: options.analytics?.projectId,
+      recipient: options.to,
+      from,
+      subject: options.subject,
+      html,
+    });
 
     void recordEmailEvent({
       businessId,

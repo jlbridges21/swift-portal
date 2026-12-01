@@ -9,7 +9,8 @@ import { getAppSettings, type AppSettings, type NotificationEventKey } from "@/l
 import { getStatusOrder } from "@/lib/constants";
 import type { PremiumEmailContent, PremiumEmailTemplate } from "@/lib/email-templates";
 import type { NotificationType } from "@/lib/types";
-import { renderWorkflowTemplate } from "@/lib/workflow-template-render";
+import { renderWorkflowTemplate, type WorkflowMessageVariables } from "@/lib/workflow-template-render";
+import type { MessageTemplateKey } from "@/lib/workflow-settings";
 import { businessPortalHref, getBusinessPortalOriginById } from "@/lib/portal-url";
 import { isClientEmailEventEnabled, resolveClientEmailMapping } from "@/lib/client-email-event-map";
 import { isActivationUrl } from "@/lib/portal-activation";
@@ -375,6 +376,144 @@ export async function renderDeliverablesEmailPreviewHtml(
     progressStep: presentation.progressStep,
     draft: { ...draft, businessName, portalName },
   });
+}
+
+/** How each editable automated email is actually sent (event, title, project stage). */
+const AUTOMATED_EMAIL_SAMPLES: Record<
+  MessageTemplateKey,
+  {
+    eventType: NotificationType;
+    eventKey: NotificationEventKey;
+    title: (projectName: string) => string;
+    projectStatus: string;
+  }
+> = {
+  new_request_confirmation: {
+    eventType: "proposal_submitted",
+    eventKey: "new_project_request",
+    title: () => "We received your project request",
+    projectStatus: "new_request",
+  },
+  preliminary_estimate_ready: {
+    eventType: "status_changed",
+    eventKey: "preliminary_estimate_created",
+    title: () => "Your preliminary estimate is ready",
+    projectStatus: "new_request",
+  },
+  proposal_ready: {
+    eventType: "quote_sent",
+    eventKey: "official_proposal_sent",
+    title: (name) => `Estimate ready — ${name}`,
+    projectStatus: "quote_sent",
+  },
+  scheduling_request: {
+    eventType: "shoot_proposed",
+    eventKey: "shoot_time_proposed",
+    title: () => "Scheduling Your Shoot",
+    projectStatus: "proposal_approved",
+  },
+  shoot_time_declined: {
+    eventType: "schedule_change_requested",
+    eventKey: "shoot_time_declined",
+    title: () => "Shoot time declined",
+    projectStatus: "proposal_approved",
+  },
+  shoot_confirmed: {
+    eventType: "shoot_proposed",
+    eventKey: "shoot_time_confirmed",
+    title: (name) => `Shoot confirmed — ${name}`,
+    projectStatus: "scheduled",
+  },
+  deliverables_ready: {
+    eventType: "deliverables_uploaded",
+    eventKey: "deliverables_ready",
+    title: (name) => `New media — ${name}`,
+    projectStatus: "ready_for_review",
+  },
+  payment_request: {
+    eventType: "invoice_available",
+    eventKey: "payment_link_sent",
+    title: (name) => `Invoice ready — ${name}`,
+    projectStatus: "awaiting_payment",
+  },
+  payment_received: {
+    eventType: "payment_confirmed",
+    eventKey: "project_delivered",
+    title: () => "Payment receipt",
+    projectStatus: "delivered",
+  },
+  project_completed: {
+    eventType: "status_changed",
+    eventKey: "project_delivered",
+    title: () => "Project complete",
+    projectStatus: "delivered",
+  },
+};
+
+/** A one-click link the way clients see it in emails (short code). */
+function sampleClientLink(origin: string): string {
+  return `${origin.replace(/\/$/, "")}/auth/client/k7Pq2xZm9A`;
+}
+
+/**
+ * The exact email an automated template sends, rendered through the same presentation
+ * and HTML builder as sendClientEmailNotification, with sample client details and the
+ * caller's unsaved subject/body/branding. Does not send or record anything.
+ */
+export async function renderAutomatedEmailPreview(
+  businessId: string,
+  key: MessageTemplateKey,
+  input: { subject?: string; body?: string; draft?: EmailPreviewDraft; vars: WorkflowMessageVariables }
+): Promise<{
+  subject: string;
+  html: string;
+  /** What sendBrandedEmail needs to send this same email (Settings → "Send me a test"). */
+  content: { title: string; body: string; projectName: string; secondaryInfo?: string; ctaLabel?: string; ctaUrl?: string; progressStep?: number };
+}> {
+  const appSettings = await getAppSettings(businessId);
+  const sample = AUTOMATED_EMAIL_SAMPLES[key];
+  const businessName = input.draft?.businessName?.trim() || appSettings.business.businessName;
+  const portalName = input.draft?.portalName?.trim() || appSettings.business.portalName;
+  const origin = await getBusinessPortalOriginById(businessId);
+  const link = sampleClientLink(origin);
+  const vars: WorkflowMessageVariables = {
+    ...input.vars,
+    portal_link: link,
+    portal_name: portalName || input.vars.portal_name,
+    business_name: businessName || input.vars.business_name,
+  };
+  const projectName = vars.project_name;
+  const subject = input.subject?.trim() ? renderWorkflowTemplate(input.subject, vars, { workflowKey: key }) : "";
+  const body = input.body?.trim() ? renderWorkflowTemplate(input.body, vars, { workflowKey: key }) : "";
+
+  const presentation = withActivationCta(
+    getClientEmailPresentation(
+      sample.eventType,
+      sample.title(projectName),
+      body,
+      link,
+      sample.projectStatus,
+      { businessName, portalName },
+      subject || undefined,
+      sample.eventKey
+    )
+  );
+  const content = {
+    title: presentation.title,
+    body: presentation.body,
+    projectName,
+    secondaryInfo: presentation.secondaryInfo,
+    ctaLabel: presentation.ctaUrl ? presentation.ctaLabel : undefined,
+    ctaUrl: presentation.ctaUrl,
+    progressStep: presentation.progressStep,
+  };
+  const html = composeBrandedEmailHtml({
+    settings: appSettings,
+    portalUrl: origin,
+    ...content,
+    draft: { ...input.draft, businessName, portalName },
+  });
+  return { subject: presentation.subject, html, content };
 }
 
 /**

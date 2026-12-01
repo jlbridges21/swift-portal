@@ -93,15 +93,20 @@ export default async function HomePage() {
     const site = await liveWebsite();
     if (site) {
       const brand = { ...getPortalBrandFromSettings(site.settings), name: site.view.business.name };
+      // A real box outermost: Next scrolls a new page to its first visible element, and
+      // BrandProvider's <style> + display:contents wrapper are zero-size, so clicking the logo
+      // from another page landed at the bottom of the home page (the toaster after it).
       return (
-        <BrandProvider brand={brand}>
-          {site.onWebsiteDomain ? null : <StandaloneLaunchRedirect />}
-          <AuthFragmentHandler />
-          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: websiteJsonLd(site) }} />
-          <SiteNavProvider preview={false}>
-            <SiteHome view={site.view} />
-          </SiteNavProvider>
-        </BrandProvider>
+        <div className="site-route-root">
+          <BrandProvider brand={brand}>
+            {site.onWebsiteDomain ? null : <StandaloneLaunchRedirect />}
+            <AuthFragmentHandler />
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: websiteJsonLd(site) }} />
+            <SiteNavProvider preview={false}>
+              <SiteHome view={site.view} />
+            </SiteNavProvider>
+          </BrandProvider>
+        </div>
       );
     }
     // Classic Client Landing Page — kept until the business publishes its new website.
@@ -112,11 +117,13 @@ export default async function HomePage() {
       name: businessName || settings.business.businessName,
     };
     return (
-      <BrandProvider brand={brand}>
-        <StandaloneLaunchRedirect />
-        <AuthFragmentHandler />
-        <LandingPage brand={brand} page={page} />
-      </BrandProvider>
+      <div className="site-route-root">
+        <BrandProvider brand={brand}>
+          <StandaloneLaunchRedirect />
+          <AuthFragmentHandler />
+          <LandingPage brand={brand} page={page} />
+        </BrandProvider>
+      </div>
     );
   }
 

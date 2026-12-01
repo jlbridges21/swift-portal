@@ -88,6 +88,20 @@ export function resolveEmailLogoSrc(branding?: EmailBrandingOptions): string {
   return fallback;
 }
 
+/**
+ * Turn bare URLs in already-escaped email text into tidy links: the address shows
+ * without "https://", and anything long is shortened (the full URL stays in href).
+ */
+export function linkifyEmailText(escaped: string, linkColor: string): string {
+  return escaped.replace(/https?:\/\/(?:(?!&quot;|&lt;|&gt;)[^\s<])+/g, (match) => {
+    const trailing = /[.,;:!?)]+$/.exec(match)?.[0] ?? "";
+    const url = trailing ? match.slice(0, -trailing.length) : match;
+    let label = url.replace(/^https?:\/\//, "").replace(/\/$/, "");
+    if (label.length > 52) label = `${label.slice(0, 50)}…`;
+    return `<a href="${url}" style="color:${linkColor};font-weight:600;text-decoration:underline;word-break:break-all;">${label}</a>${trailing}`;
+  });
+}
+
 export function buildPremiumEmailHtml(options: {
   title: string;
   body: string;
@@ -108,7 +122,7 @@ export function buildPremiumEmailHtml(options: {
   const accentColor = sanitizeCssColor(options.branding?.accentColor ?? "#3B82F6", "#3B82F6");
   const primaryColor = sanitizeCssColor(options.branding?.primaryColor ?? "#0F172A", "#0F172A");
   const title = escapeHtml(options.title);
-  const body = escapeHtml(options.body).replace(/\n/g, "<br/>");
+  const body = linkifyEmailText(escapeHtml(options.body), accentColor).replace(/\n/g, "<br/>");
   const projectName = options.projectName ? escapeHtml(options.projectName) : "";
   const secondary = options.secondaryInfo ? escapeHtml(options.secondaryInfo) : "";
   const ctaLabel = options.ctaLabel ? escapeHtml(options.ctaLabel) : "";

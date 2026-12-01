@@ -137,8 +137,20 @@ export function buildClientAccessUrl(portalOrigin: string, token: string): strin
   return `${portalOrigin.replace(/\/$/, "")}${CLIENT_ACCESS_PATH}?token=${encodeURIComponent(token)}`;
 }
 
+/** Short codes: 10 letters/digits (~59 bits), stored server side → sealed token. */
+export const CLIENT_ACCESS_SHORT_CODE_RE = /^[A-Za-z0-9]{10}$/;
+
+export function buildClientAccessShortUrl(portalOrigin: string, code: string): string {
+  return `${portalOrigin.replace(/\/$/, "")}${CLIENT_ACCESS_PATH}/${code}`;
+}
+
 export function isClientAccessUrl(url: string | null | undefined): boolean {
-  return Boolean(url && url.includes(`${CLIENT_ACCESS_PATH}?token=`));
+  if (!url) return false;
+  if (url.includes(`${CLIENT_ACCESS_PATH}?token=`)) return true;
+  const at = url.indexOf(`${CLIENT_ACCESS_PATH}/`);
+  if (at < 0) return false;
+  const code = url.slice(at + CLIENT_ACCESS_PATH.length + 1).split(/[?#/]/)[0];
+  return CLIENT_ACCESS_SHORT_CODE_RE.test(code);
 }
 
 /** Roles whose login must never be reachable through an emailed client link. */
