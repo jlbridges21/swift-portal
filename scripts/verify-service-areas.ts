@@ -21,7 +21,7 @@ import { buildSiteView, type SitePortfolioProject } from "../src/lib/website/vie
 import { buildServiceAreaPage, localServiceName, serviceAreaIndexing, TEMPLATE_ONLY_INDEX_LIMIT } from "../src/lib/website/local-pages";
 import { websitePagePath } from "../src/lib/host-resolution";
 import { readFileSync, existsSync } from "node:fs";
-import { borderTilesInFrame, bordersPath, frameFor, landPath, project as projectPoint, scaleBar, statesInFrame, type BorderTile, type StateShape } from "../src/lib/website/area-map";
+import { borderTilesInFrame, bordersPath, boundsOfStates, countyLabels, countyTilesInFrame, coverage, frameFor, frameForBounds, landPath, project as projectPoint, scaleBar, statesInFrame, type BorderTile, type CountyTile, type StateShape } from "../src/lib/website/area-map";
 import { STATE_BOUNDS } from "../src/lib/website/area-map-states";
 
 let passed = 0;
@@ -347,6 +347,22 @@ check("service areas map: framing, projection, outline files, settings default",
   for (const abbr of Object.keys(STATE_BOUNDS)) assert.ok(existsSync(`public/geo/states/${abbr}.json`), abbr);
   assert.equal(mergeWebsiteSettings({} as never).serviceAreas.showMap, true, "map on by default");
   assert.equal(mergeWebsiteSettings({ serviceAreas: { showMap: false } } as never).serviceAreas.showMap, false);
+  // Inland, regional map (no coast or state line in view): counties, coverage and locator still give it context.
+  const inland = ["Tupelo, MS", "Pontotoc, MS", "Blue Springs, MS", "Sherman, MS"].map((q) => searchPlaces(q, 1)[0]!);
+  const fi = frameFor(inland, { minAspect: 1.8, maxAspect: 2.4 })!;
+  const ctiles = countyTilesInFrame(fi).map((k) => JSON.parse(readFileSync(`public/geo/counties/${k}.json`, "utf8")) as CountyTile);
+  assert.ok(ctiles.length > 0 && bordersPath(fi, ctiles).length > 200, "county lines drawn");
+  const pinsI = inland.map((p) => projectPoint(fi, p.lng, p.lat));
+  const names = countyLabels(fi, ctiles, pinsI).map((c) => c.name);
+  assert.ok(names.includes("Union County"), names.join(","));
+  const cov = coverage(fi, pinsI)!;
+  assert.ok(cov.d.endsWith("Z") && cov.r >= 22, "coverage hull");
+  assert.ok(coverage(fi, [pinsI[0]!])!.d.includes("L"), "single pin still draws a round area");
+  const loc = frameForBounds(boundsOfStates(["MS"])!);
+  const [lx, ly] = projectPoint(loc, inland[0]!.lng, inland[0]!.lat);
+  assert.ok(lx > loc.w * 0.6 && ly < loc.h * 0.3, "Tupelo sits in the north-east of the Mississippi locator");
+  const wideF = frameFor(["Atlanta, GA", "Nashville, TN", "Birmingham, AL"].map((q) => searchPlaces(q, 1)[0]!))!;
+  assert.equal(countyTilesInFrame(wideF).length, 0, "no county lines on multi-state maps");
   assert.equal(mergeWebsiteSettings({} as never).serviceAreas.showOnHome, false, "homepage section off by default");
   assert.equal(mergeWebsiteSettings({ serviceAreas: { showOnHome: true } } as never).serviceAreas.showOnHome, true);
 });

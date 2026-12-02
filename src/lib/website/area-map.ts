@@ -7,7 +7,7 @@
  * scripts/geo/build-state-shapes.ts). Pin positions depend only on the cities' coordinates, so
  * server and browser render them identically; the land fades in once its outlines load.
  */
-import { BORDER_TILES, STATE_BOUNDS, STATE_SHAPE_VERSION } from "@/lib/website/area-map-states";
+import { BORDER_TILES, COUNTY_TILES, STATE_BOUNDS, STATE_SHAPE_VERSION } from "@/lib/website/area-map-states";
 
 export const MAP_W = 1000;
 const MILES_PER_DEG_LAT = 69.05;
@@ -100,8 +100,31 @@ export function borderTilesInFrame(f: MapFrame): string[] {
   return out;
 }
 
+/** Straight-line miles across the frame. */
+export function milesAcross(f: MapFrame): number {
+  return (f.w / f.scale) * MILES_PER_DEG_LAT;
+}
+
+/** Counties are drawn on regional maps only; across several states they'd be noise. */
+export const COUNTY_LINES_MAX_MILES = 260;
+export const COUNTY_NAMES_MAX_MILES = 140;
+
+export function countyTilesInFrame(f: MapFrame): string[] {
+  if (milesAcross(f) > COUNTY_LINES_MAX_MILES) return [];
+  const [w, s, e, n] = cullBounds(f);
+  const out: string[] = [];
+  for (let x = Math.floor(w / 2); x <= Math.floor(e / 2); x++) {
+    for (let y = Math.floor(s / 2); y <= Math.floor(n / 2); y++) {
+      const key = `${x}_${y}`;
+      if (COUNTY_TILES.has(key)) out.push(key);
+    }
+  }
+  return out;
+}
+
 export const stateShapeUrl = (abbr: string) => `/geo/states/${abbr}.json?v=${STATE_SHAPE_VERSION}`;
 export const borderTileUrl = (key: string) => `/geo/borders/${key}.json?v=${STATE_SHAPE_VERSION}`;
+export const countyTileUrl = (key: string) => `/geo/counties/${key}.json?v=${STATE_SHAPE_VERSION}`;
 
 /**
  * One packed ring/line (integers ×10⁴, delta-encoded) → an SVG path segment in frame units.
@@ -138,6 +161,8 @@ export function packedToPath(f: MapFrame, packed: number[], close: boolean): str
 
 export type StateShape = { a: string; n: string; p: number[][][] };
 export type BorderTile = { l: number[][] };
+/** County tile: lines plus [name, lng×10⁴, lat×10⁴] label points. */
+export type CountyTile = { l: number[][]; n: [string, number, number][] };
 
 export function landPath(f: MapFrame, states: StateShape[]): string {
   return states.map((s) => s.p.map((poly) => poly.map((ring) => packedToPath(f, ring, true)).join("")).join("")).join("");
@@ -175,4 +200,81 @@ export function graticule(f: MapFrame): { x: number[]; y: number[]; step: number
   for (let lng = Math.ceil(w / step) * step; lng <= e; lng += step) x.push(project(f, lng, 0)[0]);
   for (let lat = Math.ceil(s / step) * step; lat <= n; lat += step) y.push(project(f, 0, lat)[1]);
   return { x, y, step };
+}
+
+/**
+ * County names to print: inside the frame (clear of the edges and corner details) and away from
+ * the pins, so they read as background geography rather than competing with the cities.
+ */
+export function countyLabels(f: MapFrame, tiles: CountyTile[], pins: [number, number][]): { name: string; x: number; y: number }[] {
+  if (milesAcross(f) > COUNTY_NAMES_MAX_MILES) return [];
+  const clear = f.w * 0.07;
+  const out: { name: string; x: number; y: number }[] = [];
+  const seen = new Set<string>();
+  for (const t of tiles) {
+    for (const [name, lng, lat] of t.n) {
+      const key = `${name}|${lng}|${lat}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const [x, y] = project(f, lng / 1e4, lat / 1e4);
+      if (x < f.w * 0.1 || x > f.w * 0.9 || y < f.h * 0.12 || y > f.h * 0.86) continue;
+      // Clear of each pin and the label beside it (labels run ~110 units either side).
+      if (pins.some(([px, py]) => Math.abs(px - x) < clear * 1.5 && Math.abs(py - y) < clear * 0.42)) continue;
+      out.push({ name, x, y });
+    }
+  }
+  return out;
+}
+
+/**
+ * The shaded "area we serve": the convex hull of the pins, drawn with a thick round stroke of the
+ * same colour so it becomes a smooth rounded shape around them (works for one or two pins too).
+ * Radius ≈ 7 miles, kept within a sensible on-screen range.
+ */
+export function coverage(f: MapFrame, pins: [number, number][]): { d: string; r: number } | null {
+  if (!pins.length) return null;
+  const pts = [...pins].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const cross = (o: number[], a: number[], b: number[]) => (a[0]! - o[0]!) * (b[1]! - o[1]!) - (a[1]! - o[1]!) * (b[0]! - o[0]!);
+  const lower: [number, number][] = [];
+  for (const p of pts) {
+    while (lower.length >= 2 && cross(lower[lower.length - 2]!, lower[lower.length - 1]!, p) <= 0) lower.pop();
+    lower.push(p);
+  }
+  const upper: [number, number][] = [];
+  for (const p of [...pts].reverse()) {
+    while (upper.length >= 2 && cross(upper[upper.length - 2]!, upper[upper.length - 1]!, p) <= 0) upper.pop();
+    upper.push(p);
+  }
+  const hull = [...lower.slice(0, -1), ...upper.slice(0, -1)];
+  const ring = hull.length ? hull : [pts[0]!];
+  const d = ring.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join("") + (ring.length > 2 ? "Z" : ring.length === 1 ? `L${ring[0]![0].toFixed(1)} ${ring[0]![1].toFixed(1)}` : "");
+  const r = Math.min(Math.max((7 / MILES_PER_DEG_LAT) * f.scale, 22), 70);
+  return { d, r };
+}
+
+/** A plain fitted frame around geographic bounds (the locator inset). */
+export function frameForBounds(b: readonly [number, number, number, number], w = 200): MapFrame {
+  const [west, south, east, north] = b;
+  const k = Math.cos((((south + north) / 2) * Math.PI) / 180);
+  const spanX = (east - west) * k * 1.08;
+  const spanY = (north - south) * 1.08;
+  const cx = ((west + east) / 2) * k, cy = -(south + north) / 2;
+  const scale = w / spanX;
+  return {
+    k,
+    x0: cx - spanX / 2,
+    y0: cy - spanY / 2,
+    scale,
+    w,
+    h: Math.round(spanY * scale * 10) / 10,
+    bounds: [west, south, east, north],
+    center: { lat: -cy, lng: cx / k },
+  };
+}
+
+/** Bounds covering the given states (for the inset). */
+export function boundsOfStates(abbrs: string[]): [number, number, number, number] | null {
+  const bs = abbrs.map((a) => STATE_BOUNDS[a]).filter((b): b is readonly [number, number, number, number] => Boolean(b));
+  if (!bs.length) return null;
+  return [Math.min(...bs.map((b) => b[0])), Math.min(...bs.map((b) => b[1])), Math.max(...bs.map((b) => b[2])), Math.max(...bs.map((b) => b[3]))];
 }

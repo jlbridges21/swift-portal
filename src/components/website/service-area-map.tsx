@@ -22,7 +22,13 @@ import {
   borderTileUrl,
   bordersPath,
   borderTilesInFrame,
+  boundsOfStates,
+  countyLabels,
+  countyTileUrl,
+  countyTilesInFrame,
+  coverage,
   frameFor,
+  frameForBounds,
   graticule,
   landPath,
   project,
@@ -30,6 +36,7 @@ import {
   stateShapeUrl,
   statesInFrame,
   type BorderTile,
+  type CountyTile,
   type MapFrame,
   type StateShape,
 } from "@/lib/website/area-map";
@@ -64,6 +71,16 @@ type Skin = {
   tip: string;
   tipTitleStyle?: CSSProperties;
   tipCta: string;
+  /** County lines and names (regional maps), quieter than state lines. */
+  county: string;
+  countyDash: string;
+  countyLabel: string;
+  countyLabelStyle?: CSSProperties;
+  /** Shaded "area we serve" around the pins. */
+  coverage: string;
+  coverageOpacity: number;
+  /** Locator inset: the states, with a box where the map is. */
+  inset: { frame: string; land: string; line: string; box: string; boxDash?: string };
   /** Corner details. */
   meta: string;
   scaleLine: string;
@@ -91,6 +108,12 @@ const SKINS: Record<WebsiteTemplateId, Skin> = {
     labelStyle: { textShadow: HALO_LIGHT },
     tip: "rounded-2xl bg-white px-4 py-3 text-[#0B0D12] shadow-[0_18px_40px_-12px_rgba(11,13,18,0.35)] ring-1 ring-black/5",
     tipCta: "text-[12px] font-semibold text-[var(--site-accent)]",
+    county: "#CDD2DA",
+    countyDash: "2 3",
+    countyLabel: "text-[10px] font-medium uppercase tracking-[0.16em] text-[#9AA0AC]",
+    coverage: "var(--site-accent)",
+    coverageOpacity: 0.09,
+    inset: { frame: "rounded-xl bg-white/95 p-1.5 shadow-[0_8px_24px_-12px_rgba(11,13,18,0.35)] ring-1 ring-[#E7E8EC]", land: "#E3E7EE", line: "#FFFFFF", box: "var(--site-accent)" },
     meta: "text-[11px] font-medium text-[#5B6170]",
     scaleLine: "border-[#5B6170]",
     count: true,
@@ -111,6 +134,12 @@ const SKINS: Record<WebsiteTemplateId, Skin> = {
     tip: "border border-[var(--site-accent)]/40 bg-[#0E0D0C]/95 px-4 py-3 text-[#EDE7DE] backdrop-blur",
     tipTitleStyle: { fontFamily: SITE_THEMES.luxury.displayFont, fontSize: "1.25rem" },
     tipCta: "text-[10px] uppercase tracking-[0.24em] text-[var(--site-accent)]",
+    county: "rgba(237,231,222,0.13)",
+    countyDash: "1 4",
+    countyLabel: "text-[9px] uppercase tracking-[0.26em] text-[#EDE7DE]/30",
+    coverage: "var(--site-accent)",
+    coverageOpacity: 0.1,
+    inset: { frame: "border border-white/10 bg-[#0B0A09]/90 p-1.5", land: "#2A2623", line: "#0B0A09", box: "var(--site-accent)" },
     meta: "text-[10px] uppercase tracking-[0.24em] text-[#A59F95]",
     scaleLine: "border-[#A59F95]/70",
     coords: true,
@@ -130,6 +159,12 @@ const SKINS: Record<WebsiteTemplateId, Skin> = {
     labelStyle: { textShadow: HALO_LIGHT },
     tip: "bg-[#171717] px-3.5 py-2.5 text-white",
     tipCta: "text-[11px] font-semibold text-white/75",
+    county: "rgba(23,23,23,0.13)",
+    countyDash: "1 3",
+    countyLabel: "text-[10px] uppercase tracking-[0.14em] text-[#171717]/35",
+    coverage: "#171717",
+    coverageOpacity: 0.05,
+    inset: { frame: "border border-[#171717]/10 bg-white p-1.5", land: "#E6E6E6", line: "#FFFFFF", box: "#171717" },
     meta: "text-[11px] text-[#171717]/55",
     scaleLine: "border-[#171717]/60",
   },
@@ -150,6 +185,12 @@ const SKINS: Record<WebsiteTemplateId, Skin> = {
     tip: "border border-white/15 bg-black/80 px-4 py-3 text-white backdrop-blur-md",
     tipTitleStyle: { textTransform: "uppercase", letterSpacing: "0.08em", fontWeight: 700 },
     tipCta: "text-[10px] font-semibold uppercase tracking-[0.22em] text-[var(--site-accent)]",
+    county: "rgba(255,255,255,0.13)",
+    countyDash: "2 5",
+    countyLabel: "text-[9px] font-semibold uppercase tracking-[0.24em] text-white/25",
+    coverage: "var(--site-accent)",
+    coverageOpacity: 0.13,
+    inset: { frame: "border border-white/10 bg-black/60 p-1.5 backdrop-blur", land: "#2A2A2F", line: "#0A0A0B", box: "var(--site-accent)" },
     meta: "text-[10px] font-semibold uppercase tracking-[0.24em] text-white/45 tabular-nums",
     scaleLine: "border-white/45",
     coords: true,
@@ -171,6 +212,12 @@ const SKINS: Record<WebsiteTemplateId, Skin> = {
     tip: "rounded-2xl border-2 border-[#121212] bg-white px-4 py-3 text-[#121212] shadow-[4px_4px_0_#121212]",
     tipTitleStyle: { fontWeight: 800, letterSpacing: "-0.02em" },
     tipCta: "text-[12px] font-bold",
+    county: "rgba(18,18,18,0.2)",
+    countyDash: "2 4",
+    countyLabel: "text-[10px] font-bold uppercase tracking-[0.12em] text-[#121212]/35",
+    coverage: "var(--site-accent)",
+    coverageOpacity: 0.16,
+    inset: { frame: "rounded-2xl border-2 border-[#121212] bg-white p-1.5", land: "color-mix(in srgb, var(--site-accent) 28%, #F3F0EA)", line: "#121212", box: "#121212" },
     meta: "text-[12px] font-bold text-[#121212]",
     scaleLine: "border-[#121212]",
     count: true,
@@ -193,6 +240,13 @@ const SKINS: Record<WebsiteTemplateId, Skin> = {
     tip: "border border-[#2A2622]/25 bg-[#F4EFE7] px-4 py-3 text-[#2A2622] shadow-[0_14px_30px_-18px_rgba(42,38,34,0.6)]",
     tipTitleStyle: { fontFamily: SITE_THEMES.architectural.displayFont, fontSize: "1.3rem" },
     tipCta: "text-[12px] font-medium tracking-[0.04em]",
+    county: "rgba(42,38,34,0.2)",
+    countyDash: "1 3",
+    countyLabel: "text-[13px] italic text-[#2A2622]/40",
+    countyLabelStyle: { fontFamily: SITE_THEMES.architectural.displayFont },
+    coverage: "var(--site-accent)",
+    coverageOpacity: 0.08,
+    inset: { frame: "border border-[#2A2622]/25 bg-[#F4EFE7] p-1.5", land: "#E6DDCE", line: "rgba(42,38,34,0.45)", box: "#2A2622", boxDash: "3 2" },
     meta: "text-[11px] tracking-[0.08em] text-[#2A2622]/60 tabular-nums",
     scaleLine: "border-[#2A2622]/70",
     compass: true,
@@ -216,8 +270,10 @@ function load<T>(url: string): Promise<T | null> {
   return p as Promise<T | null>;
 }
 
+type Outlines = { key: string; land: string; borders: string; counties: string; countyTiles: CountyTile[]; states: StateShape[] };
+
 function useOutlines(frame: MapFrame | null) {
-  const [paths, setPaths] = useState<{ key: string; land: string; borders: string } | null>(null);
+  const [paths, setPaths] = useState<Outlines | null>(null);
   const key = frame ? frame.bounds.join(",") : "";
   useEffect(() => {
     if (!frame) return;
@@ -225,12 +281,18 @@ function useOutlines(frame: MapFrame | null) {
     void Promise.all([
       Promise.all(statesInFrame(frame).map((a) => load<StateShape>(stateShapeUrl(a)))),
       Promise.all(borderTilesInFrame(frame).map((t) => load<BorderTile>(borderTileUrl(t)))),
-    ]).then(([states, tiles]) => {
+      Promise.all(countyTilesInFrame(frame).map((t) => load<CountyTile>(countyTileUrl(t)))),
+    ]).then(([states, tiles, counties]) => {
       if (!live) return;
+      const shapes = states.filter((s): s is StateShape => Boolean(s));
+      const countyTiles = counties.filter((t): t is CountyTile => Boolean(t));
       setPaths({
         key,
-        land: landPath(frame, states.filter((s): s is StateShape => Boolean(s))),
+        land: landPath(frame, shapes),
         borders: bordersPath(frame, tiles.filter((t): t is BorderTile => Boolean(t))),
+        counties: bordersPath(frame, countyTiles),
+        countyTiles,
+        states: shapes,
       });
     });
     return () => {
@@ -316,6 +378,7 @@ function MapCanvas({ view, located, frame, visible }: { view: SiteView; located:
       const dots = new Map<string, DOMRect>();
       for (const el of box.querySelectorAll<HTMLElement>("[data-pin-dot]")) dots.set(el.dataset.pinDot!, el.getBoundingClientRect());
       const taken: Box[] = [...dots.values()];
+      for (const el of box.querySelectorAll<HTMLElement>("[data-map-obstacle]")) taken.push(el.getBoundingClientRect());
       const fits = (b: Box, own: DOMRect) =>
         b.left >= outer.left + 6 &&
         b.right <= outer.right - 6 &&
@@ -343,9 +406,20 @@ function MapCanvas({ view, located, frame, visible }: { view: SiteView; located:
     const ro = new ResizeObserver(measure);
     ro.observe(box);
     return () => ro.disconnect();
-  }, [pins, showLabels, skin.labelGap]);
+  }, [pins, showLabels, skin.labelGap, outlines]);
 
   const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(3)}%`;
+  const area = useMemo(() => coverage(frame, pins.map((p) => [p.x, p.y])), [frame, pins]);
+  const counties = useMemo(() => {
+    if (!outlines) return [];
+    const placed: { name: string; x: number; y: number }[] = [];
+    for (const c of countyLabels(frame, outlines.countyTiles, pins.map((p) => [p.x, p.y]))) {
+      if (c.x > frame.w * 0.74 && c.y < frame.h * 0.36) continue; // locator inset corner
+      if (placed.some((o) => Math.abs(o.x - c.x) < frame.w * 0.13 && Math.abs(o.y - c.y) < frame.h * 0.06)) continue;
+      placed.push(c);
+    }
+    return placed;
+  }, [frame, outlines, pins]);
   const bar = scaleBar(frame);
   const grid = skin.grid ? graticule(frame) : null;
   const n = located.length;
@@ -373,10 +447,17 @@ function MapCanvas({ view, located, frame, visible }: { view: SiteView; located:
                 {/* Coastline: a halo under the land; shared state edges are covered by both fills. */}
                 <path d={outlines.land} fill="none" stroke={skin.coast} strokeWidth={skin.coastWidth * 2} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
                 <path d={outlines.land} fill={skin.land} fillRule="evenodd" />
+                <path d={outlines.counties} fill="none" stroke={skin.county} strokeWidth="1" strokeDasharray={skin.countyDash} vectorEffect="non-scaling-stroke" />
                 <path d={outlines.borders} fill="none" stroke={skin.border} strokeWidth="1" strokeDasharray={skin.borderDash} vectorEffect="non-scaling-stroke" />
               </>
             ) : null}
           </g>
+          {area ? (
+            // One solid shape at group opacity, so the fill and its rounded edge don't double up.
+            <g opacity={skin.coverageOpacity}>
+              <path d={area.d} fill={skin.coverage} stroke={skin.coverage} strokeWidth={area.r * 2} strokeLinejoin="round" strokeLinecap="round" />
+            </g>
+          ) : null}
           {grid ? (
             <g stroke={skin.grid} strokeWidth="1">
               {grid.x.map((x) => <line key={`gx${x}`} x1={x} y1={0} x2={x} y2={frame.h} vectorEffect="non-scaling-stroke" />)}
@@ -384,6 +465,23 @@ function MapCanvas({ view, located, frame, visible }: { view: SiteView; located:
             </g>
           ) : null}
         </svg>
+
+        {/* County names: quiet background geography */}
+        {counties.length ? (
+          <div className="pointer-events-none absolute inset-0" aria-hidden>
+            {counties.map((c) => (
+              <span
+                key={`${c.name}${c.x}`}
+                className={cn("absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap", skin.countyLabel)}
+                style={{ left: pct(c.x, frame.w), top: pct(c.y, frame.h), ...skin.countyLabelStyle }}
+              >
+                {c.name}
+              </span>
+            ))}
+          </div>
+        ) : null}
+
+        {outlines ? <Locator skin={skin} frame={frame} located={located} states={outlines.states} /> : null}
 
         {/* Pins */}
         <div className="absolute inset-0" aria-hidden>
@@ -456,7 +554,7 @@ function MapCanvas({ view, located, frame, visible }: { view: SiteView; located:
           </p>
         ) : null}
         {skin.compass ? (
-          <svg className="pointer-events-none absolute top-4 right-5 h-9 w-6 text-[#2A2622]/70" viewBox="0 0 24 36" aria-hidden>
+          <svg className="pointer-events-none absolute right-5 bottom-4 h-9 w-6 text-[#2A2622]/70" viewBox="0 0 24 36" aria-hidden>
             <path d="M12 2 L18 22 L12 18 L6 22 Z" fill="currentColor" />
             <text x="12" y="34" textAnchor="middle" fontSize="9" fill="currentColor" style={{ fontFamily: SITE_THEMES.architectural.displayFont }}>
               N
@@ -464,5 +562,38 @@ function MapCanvas({ view, located, frame, visible }: { view: SiteView; located:
           </svg>
         ) : null}
       </div>
+  );
+}
+
+/**
+ * Locator inset: the states the cities are in, with a box marking the map's area — makes it
+ * unmistakable which part of the country the map shows, even when the map itself is all land.
+ */
+function Locator({ skin, frame, located, states }: { skin: Skin; frame: MapFrame; located: Located[]; states: StateShape[] }) {
+  const abbrs = [...new Set(located.map((a) => a.stateAbbr))];
+  const bounds = boundsOfStates(abbrs);
+  const shapes = states.filter((s) => abbrs.includes(s.a));
+  if (!bounds || !shapes.length) return null;
+  const f = frameForBounds(bounds, 200);
+  const [w, s, e, n] = frame.bounds;
+  const [x1, y1] = project(f, w, n);
+  const [x2, y2] = project(f, e, s);
+  const MIN = 12;
+  const bw = Math.max(x2 - x1, MIN), bh = Math.max(y2 - y1, MIN);
+  const bx = (x1 + x2) / 2 - bw / 2, by = (y1 + y2) / 2 - bh / 2;
+  // Fixed footprint: ~112px wide on desktop, ~52px on phones; tall states get a capped height.
+  const ratio = f.h / f.w;
+  return (
+    <div data-map-obstacle className={cn("pointer-events-none absolute top-3 right-3 z-[5] @3xl:top-4 @3xl:right-4", skin.inset.frame)} aria-hidden>
+      <svg
+        viewBox={`0 0 ${f.w} ${f.h}`}
+        className={cn("block w-[52px] @3xl:w-[112px]", ratio > 1.2 && "max-h-[64px] @3xl:max-h-[120px]")}
+        style={{ aspectRatio: `${f.w} / ${f.h}` }}
+        preserveAspectRatio="xMidYMid meet"
+      >
+        <path d={landPath(f, shapes)} fill={skin.inset.land} stroke={skin.inset.line} strokeWidth="1" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+        <rect x={bx} y={by} width={bw} height={bh} fill="none" stroke={skin.inset.box} strokeWidth="1.6" strokeDasharray={skin.inset.boxDash} vectorEffect="non-scaling-stroke" />
+      </svg>
+    </div>
   );
 }
