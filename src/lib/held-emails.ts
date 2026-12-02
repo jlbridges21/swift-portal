@@ -17,11 +17,17 @@ import { sendBrandedEmail, type EmailAttachment, type SendEmailOptions } from "@
 
 export const HOLD_EMAILS_HEADER = "x-sp-confirm-emails";
 
-/** How long an undecided email keeps asking before it's dropped from the queue. */
-const HOLD_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
+/**
+ * How long an unanswered email keeps asking (e.g. the page was reloaded mid-question). Closing the
+ * window answers "Don't send", so this only covers interrupted asks.
+ */
+const HOLD_WINDOW_MS = 60 * 60 * 1000;
 
-/** The same email for the same project isn't asked about (or sent) twice within this window. */
-const REPEAT_WINDOW_MS = 12 * 60 * 60 * 1000;
+/**
+ * Emails held within this many ms of each other for one project come from the same change
+ * (one per client contact). An older unanswered ask for the project is replaced by a newer change.
+ */
+const SAME_CHANGE_MS = 15_000;
 
 type StoredAttachment = { filename: string; contentBase64: string; contentType?: string };
 type StoredPayload = Omit<SendEmailOptions, "businessId" | "attachments" | "prebuiltHtml"> & {
@@ -79,21 +85,27 @@ export async function holdClientEmail(input: {
       })),
     };
     const db = await createTenantServiceClient(input.businessId);
-    // One ask per stage: if this same email for this project was already asked about recently
-    // (still waiting, declined or sent), don't ask again and don't send a duplicate.
+    // One ask per stage change. Every change asks again (moving back into a stage asks again),
+    // and a newer change replaces an older unanswered ask for the same project.
     if (input.projectId) {
-      const { data: earlier } = await db
+      const sameChangeSince = new Date(Date.now() - SAME_CHANGE_MS).toISOString();
+      // The same change triggering the same email twice (a retried save): keep the one ask.
+      const { data: dup } = await db
         .from("held_client_emails")
         .select("id")
         .eq("project_id", input.projectId)
         .eq("recipient", input.send.to)
         .eq("subject", input.send.subject)
-        .in("status", ["held", "discarded", "sent"])
-        .gte("created_at", new Date(Date.now() - REPEAT_WINDOW_MS).toISOString())
-        .order("created_at", { ascending: false })
+        .eq("status", "held")
+        .gte("created_at", sameChangeSince)
         .limit(1)
         .maybeSingle();
-      if (earlier) return (earlier as { id: string }).id;
+      if (dup) return (dup as { id: string }).id;
+      // Unanswered asks for this project from an earlier change (another stage's email, or this
+      // one from before) are out of date now: drop them (not sent).
+      const decided = { status: "discarded", decided_at: new Date().toISOString() };
+      await db.from("held_client_emails").update(decided).eq("project_id", input.projectId).eq("status", "held").neq("subject", input.send.subject);
+      await db.from("held_client_emails").update(decided).eq("project_id", input.projectId).eq("status", "held").lt("created_at", sameChangeSince);
     }
     const { data, error } = await db
       .from("held_client_emails")

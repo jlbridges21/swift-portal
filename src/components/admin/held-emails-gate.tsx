@@ -37,6 +37,11 @@ function isMutatingApiCall(input: RequestInfo | URL, init?: RequestInit): string
   return path;
 }
 
+/** All emails held by one change to one project (one per client contact) get one question. */
+function groupKey(e: HeldEmail): string {
+  return `${e.projectId ?? e.id}|${e.subject}`;
+}
+
 /**
  * Lives in the admin shell. Every change the business makes through the portal's API is
  * marked so automated client emails it triggers are held, not sent. After each change this
@@ -55,12 +60,8 @@ export function HeldEmailsGate() {
       const res = await fetch("/api/held-emails", { credentials: "include", cache: "no-store" });
       if (!res.ok) return;
       const data = (await res.json()) as { emails?: HeldEmail[] };
-      const emails = data.emails ?? [];
-      setQueue((prev) => {
-        const known = new Set(prev.map((e) => e.id));
-        const fresh = emails.filter((e) => !known.has(e.id) && !answered.current.has(e.id));
-        return fresh.length ? [...prev, ...fresh] : prev;
-      });
+      // The server's list is the truth: a newer stage change replaces an older unanswered ask.
+      setQueue((data.emails ?? []).filter((e) => !answered.current.has(e.id)));
     } catch {
       /* offline: try again after the next change */
     }
@@ -89,29 +90,44 @@ export function HeldEmailsGate() {
     };
   }, [check]);
 
-  const current = queue[0] ?? null;
+  const groups: HeldEmail[][] = [];
+  for (const e of queue) {
+    const g = groups.find((x) => groupKey(x[0]!) === groupKey(e));
+    if (g) g.push(e);
+    else groups.push([e]);
+  }
+  const group = groups[0] ?? null;
+  const current = group?.[0] ?? null;
+  const recipients = group ? [...new Set(group.map((e) => e.to))] : [];
 
   async function decide(action: "send" | "discard") {
-    if (!current || busy) return;
+    if (!group || busy) return;
+    const ids = group.map((e) => e.id);
     setBusy(action);
-    answered.current.add(current.id);
+    ids.forEach((id) => answered.current.add(id));
     // Declining closes the window right away; the server catches up in the background.
-    if (action === "discard") setQueue((prev) => prev.filter((e) => e.id !== current.id));
+    if (action === "discard") setQueue((prev) => prev.filter((e) => !ids.includes(e.id)));
     try {
-      const res = await fetch(`/api/held-emails/${current.id}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ action }),
-      });
-      const data = (await res.json().catch(() => ({}))) as { error?: string };
-      if (!res.ok && res.status !== 404) {
-        answered.current.delete(current.id);
-        toast.error(data.error || "Something went wrong. Please try again.");
-        return;
+      const results = await Promise.all(
+        ids.map(async (id) => {
+          const res = await fetch(`/api/held-emails/${id}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify({ action }),
+          });
+          const data = (await res.json().catch(() => ({}))) as { error?: string };
+          return { id, ok: res.ok || res.status === 404, error: data.error };
+        })
+      );
+      const failed = results.filter((r) => !r.ok);
+      if (failed.length) {
+        failed.forEach((r) => answered.current.delete(r.id));
+        toast.error(failed[0]!.error || "Something went wrong. Please try again.");
+      } else {
+        toast.success(action === "send" ? `Email sent to ${recipients.join(", ")}` : "Email not sent");
       }
-      if (res.ok) toast.success(action === "send" ? `Email sent to ${current.to}` : "Email not sent");
-      setQueue((prev) => prev.filter((e) => e.id !== current.id));
+      setQueue((prev) => prev.filter((e) => !ids.includes(e.id) || failed.some((r) => r.id === e.id)));
     } finally {
       setBusy(null);
     }
@@ -149,11 +165,11 @@ export function HeldEmailsGate() {
           <p className="mb-3 text-sm text-muted">
             Your change will send {current.label ? <>the <strong className="text-foreground">{current.label}</strong> email</> : "this email"}{" "}
             to your client. Here&apos;s exactly what lands in their inbox. Closing this window won&apos;t send it.
-            {queue.length > 1 ? <span className="ml-1 font-medium text-foreground">(1 of {queue.length})</span> : null}
+            {groups.length > 1 ? <span className="ml-1 font-medium text-foreground">(1 of {groups.length})</span> : null}
           </p>
           <div className="mb-3 space-y-0.5 rounded-lg border border-border bg-card px-3 py-2 text-xs text-muted">
             <p className="truncate">
-              <span className="font-medium text-foreground">To:</span> {current.to}
+              <span className="font-medium text-foreground">To:</span> {recipients.join(", ")}
             </p>
             <p className="truncate">
               <span className="font-medium text-foreground">Subject:</span> {current.subject}
