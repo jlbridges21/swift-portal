@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useMemo, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { brandThemeCss, sanitizeCssColor, surfaceTone, type SurfaceMode } from "@/lib/brand-color";
 import { PLATFORM_BUSINESS_DEFAULTS, type PortalBrand } from "@/lib/portal-brand";
 import { DEFAULT_PRELIMINARY_DISCLAIMER } from "@/lib/preliminary-disclaimer";
@@ -55,6 +55,21 @@ export function useSetBrandPreview(): (preview: BrandPreview) => void {
 
 function noop() {}
 
+const SurfacePortalContext = createContext<HTMLElement | null>(null);
+
+/**
+ * Where pop-ups (modals, menus, sheets) should portal to: the nearest BrandProvider's themed
+ * wrapper, so a Dark or Primary color background paints them too. Portaling straight to
+ * <body> leaves them outside `[data-surface]` — white panels with light text. Falls back to
+ * <body> outside a provider. Null until mounted (portals render client-side only).
+ */
+export function useSurfacePortalTarget(): HTMLElement | null {
+  const surface = useContext(SurfacePortalContext);
+  const [body, setBody] = useState<HTMLElement | null>(null);
+  useEffect(() => setBody(document.body), []);
+  return surface ?? body;
+}
+
 export function BrandProvider({
   brand,
   children,
@@ -72,14 +87,15 @@ export function BrandProvider({
   const accent = sanitizeCssColor(shown.accentColor, PLATFORM_BUSINESS_DEFAULTS.brandAccentColor);
   const value = useMemo(() => ({ ...shown, primaryColor: primary, accentColor: accent }), [shown, primary, accent]);
   const css = useMemo(() => brandThemeCss(primary, accent, mode), [primary, accent, mode]);
+  const [surfaceEl, setSurfaceEl] = useState<HTMLDivElement | null>(null);
 
   return (
     <BrandPreviewContext.Provider value={setPreview}>
       <BrandContext.Provider value={value}>
         <style dangerouslySetInnerHTML={{ __html: css }} />
         {/* data-surface is the tone (dark-only CSS keys off it); the chosen option rides alongside. */}
-        <div data-surface={surfaceTone(mode, primary)} data-surface-mode={mode} className="contents">
-          {children}
+        <div ref={setSurfaceEl} data-surface={surfaceTone(mode, primary)} data-surface-mode={mode} className="contents">
+          <SurfacePortalContext.Provider value={surfaceEl}>{children}</SurfacePortalContext.Provider>
         </div>
       </BrandContext.Provider>
     </BrandPreviewContext.Provider>

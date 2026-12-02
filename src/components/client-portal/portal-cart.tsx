@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
+import { useSurfacePortalTarget } from "@/components/brand/brand-provider";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -176,6 +177,7 @@ function CartDrawer() {
   const pathname = usePathname();
   const [visible, setVisible] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const portalTarget = useSurfacePortalTarget();
   const [removing, setRemoving] = useState<Set<string>>(new Set());
   const [confirmClear, setConfirmClear] = useState(false);
   const [clearing, setClearing] = useState(false);
@@ -275,9 +277,10 @@ function CartDrawer() {
   const byProject = groupByProject(cart.groups);
   const clearProjects = new Set(cart.groups.filter((g) => g.items.some((i) => i.removable)).map((g) => g.projectId)).size;
 
-  if (!mounted) return checkout ? createPortal(<CartCheckout group={checkout} onClose={() => setCheckout(null)} />, document.body) : null;
+  if (!portalTarget) return null;
+  if (!mounted) return checkout ? createPortal(<CartCheckout group={checkout} onClose={() => setCheckout(null)} />, portalTarget) : null;
   // Portaled: the sticky, blurred header is a containing block for fixed children.
-  return createPortal(renderDrawer(), document.body);
+  return createPortal(renderDrawer(), portalTarget);
 
   function renderDrawer() {
 

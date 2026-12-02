@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useSurfacePortalTarget } from "@/components/brand/brand-provider";
 import { Check, ChevronRight, Folder, ImageIcon, Loader2, Play, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -50,6 +51,7 @@ export function MediaPickerModal({
 }) {
   const [items, setItems] = useState<LibraryItem[]>([]);
   const [total, setTotal] = useState(0);
+  const portalTarget = useSurfacePortalTarget();
   const [thumbs, setThumbs] = useState<Record<string, string | null>>({});
   const [broken, setBroken] = useState<Set<string>>(() => new Set());
   const [page, setPage] = useState(1);
@@ -181,7 +183,7 @@ export function MediaPickerModal({
   // Videos must be playable: an uploaded file or a YouTube video.
   const usable = (a: LibraryItem) => kind === "photo" || a.has_file || a.media_source === "youtube";
 
-  if (typeof document === "undefined") return null;
+  if (!portalTarget) return null;
 
   const searching = Boolean(query);
   const here = path[path.length - 1]?.name;
@@ -393,6 +395,6 @@ export function MediaPickerModal({
         ) : null}
       </div>
     </Modal>,
-    document.body
+    portalTarget
   );
 }

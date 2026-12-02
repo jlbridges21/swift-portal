@@ -47,6 +47,7 @@ export function ClientViewToggle({
         )}
       >
         <span
+          data-keep-colors
           className={cn(
             "absolute h-3 w-3 rounded-full bg-white shadow transition-transform",
             on ? "translate-x-3.5" : "translate-x-0.5"

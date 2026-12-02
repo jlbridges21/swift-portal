@@ -116,7 +116,7 @@ export function PaymentReceiptView({ receipt, pdfHref, backHref, backLabel = "Ba
       ) : null}
 
       <article
-        className="sp-receipt-paper overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_rgba(15,23,42,0.06)]"
+        data-keep-colors className="sp-receipt-paper overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_rgba(15,23,42,0.06)]"
         aria-label={`${receipt.title} ${receipt.receiptNumber}`}
       >
         <header className="flex flex-col gap-5 border-b border-slate-200 p-6 sm:flex-row sm:items-start sm:justify-between sm:p-8">

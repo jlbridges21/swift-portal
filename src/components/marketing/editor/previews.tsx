@@ -34,7 +34,7 @@ export function WebsitePreview({ view, device, ribbon }: { view: ListingView; de
     if (width && width < 440) {
       return (
         <div ref={ref} className="h-full overflow-y-auto overscroll-contain rounded-xl border border-border bg-white">
-          <ListingWebsite view={view} preview previewRibbon={ribbon} />
+          <div data-keep-colors className="contents"><ListingWebsite view={view} preview previewRibbon={ribbon} /></div>
         </div>
       );
     }
@@ -43,7 +43,7 @@ export function WebsitePreview({ view, device, ribbon }: { view: ListingView; de
         <div className="relative h-full max-h-[860px] w-[390px] max-w-full overflow-hidden rounded-[44px] border-[10px] border-slate-900 bg-white shadow-2xl">
           <div className="absolute left-1/2 top-2 z-40 h-5 w-24 -translate-x-1/2 rounded-full bg-slate-900" />
           <div className="h-full overflow-y-auto overscroll-contain">
-            <ListingWebsite view={view} preview previewRibbon={ribbon} />
+            <div data-keep-colors className="contents"><ListingWebsite view={view} preview previewRibbon={ribbon} /></div>
           </div>
         </div>
       </div>
@@ -59,7 +59,7 @@ export function WebsitePreview({ view, device, ribbon }: { view: ListingView; de
       </div>
       <div className="h-[calc(100%-2rem)] overflow-y-auto overflow-x-hidden overscroll-contain">
         <div style={{ width: DESKTOP_WIDTH, zoom }}>
-          <ListingWebsite view={view} preview previewRibbon={ribbon} />
+          <div data-keep-colors className="contents"><ListingWebsite view={view} preview previewRibbon={ribbon} /></div>
         </div>
       </div>
     </div>
@@ -71,7 +71,7 @@ export function SocialCanvas({ input, displayWidth, className }: { input: Social
   const scale = displayWidth / input.width;
   return (
     <div className={cn("relative overflow-hidden bg-slate-100", className)} style={{ width: displayWidth, height: input.height * scale }}>
-      <div style={{ width: input.width, height: input.height, transform: `scale(${scale})`, transformOrigin: "top left" }}>{renderSocialAsset(input)}</div>
+      <div data-keep-colors style={{ width: input.width, height: input.height, transform: `scale(${scale})`, transformOrigin: "top left" }}>{renderSocialAsset(input)}</div>
     </div>
   );
 }
