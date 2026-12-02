@@ -4,6 +4,7 @@ import { z } from "zod";
 import { logMediaEvent } from "@/lib/media-library";
 import { isTenantPrefixedStoragePath } from "@/lib/media-upload";
 import { canAccessMediaAsset } from "@/lib/staff-access";
+import { isRawPhotoFileName } from "@/lib/raw-photo";
 import { verifyStorageObject } from "@/lib/upload/storage-verify";
 import { editorRouteContext, notFound, setupRequired } from "@/lib/photo-editor/route-context";
 import {
@@ -93,7 +94,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 
   const originalName = original.file_name || asset.file_name;
   const ext = body.mimeType === "image/png" ? ".png" : ".jpg";
-  const fileName = /\.(jpe?g|png|webp)$/i.test(originalName)
+  // A RAW original is delivered as a JPEG: IMG_0001.CR3 → IMG_0001.jpg.
+  const fileName = isRawPhotoFileName(originalName)
+    ? originalName.replace(/\.[^.]+$/, ext)
+    : /\.(jpe?g|png|webp)$/i.test(originalName)
     ? originalName.replace(/\.(jpe?g|png|webp)$/i, (m) => (body.mimeType === "image/jpeg" && /\.jpe?g$/i.test(m) ? m : ext))
     : `${originalName}${ext}`;
 

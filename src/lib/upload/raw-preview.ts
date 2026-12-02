@@ -342,6 +342,32 @@ export async function extractRawPreview(file: Blob, maxLongEdge = RAW_PREVIEW_LO
   return null;
 }
 
+export type RawEditSource = RawPreview & {
+  /** Long edge of the camera JPEG we found (some cameras only embed ~1600 px). */
+  longEdge: number;
+};
+
+/**
+ * The camera's largest embedded JPEG, oriented, at full size: what the Photo Editor edits
+ * for a RAW photo (its engine can't develop sensor data in the browser). Re-encoded at
+ * high quality so orientation is baked in and the bytes end cleanly at EOI.
+ */
+export async function extractRawEditSource(file: Blob): Promise<RawEditSource | null> {
+  if (typeof window === "undefined" || typeof createImageBitmap !== "function") return null;
+  for (const c of await findEmbeddedJpegs(file)) {
+    const bitmap = await decode(c.jpeg);
+    if (!bitmap) continue;
+    const canvas = drawOriented(bitmap, c.orientation, Number.POSITIVE_INFINITY);
+    bitmap.close();
+    if (!canvas) continue;
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.95));
+    const size = { width: canvas.width, height: canvas.height };
+    canvas.width = canvas.height = 0; // release the full-size backing store now
+    if (blob && blob.size > 0) return { blob, ...size, longEdge: Math.max(size.width, size.height) };
+  }
+  return null;
+}
+
 export type EmbeddedJpeg = {
   /** Slice of the RAW file holding the JPEG (or JPEG XL; may run past EOI — decoders stop there). */
   jpeg: Blob;

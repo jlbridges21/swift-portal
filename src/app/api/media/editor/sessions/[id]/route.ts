@@ -82,14 +82,26 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   return NextResponse.json(payload, { headers: { "Cache-Control": "private, no-store" } });
 }
 
-/** PATCH — remember which photo was open, so reopening the session resumes there. */
+const patchSchema = z
+  .object({
+    activeMediaId: z.string().uuid().optional(),
+    /** Photos created while editing (an HDR merge) — inserted after `afterMediaId`. */
+    addMediaIds: z.array(z.string().uuid()).min(1).max(10).optional(),
+    afterMediaId: z.string().uuid().optional(),
+  })
+  .refine((v) => v.activeMediaId || v.addMediaIds, { message: "Nothing to update." });
+
+/**
+ * PATCH — remember which photo was open (so reopening the session resumes there), and/or add
+ * photos made in the editor (an HDR merge) to the session.
+ */
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const ctx = await editorRouteContext("view");
   if (!ctx.ok) return ctx.response;
   const { profile, businessId } = ctx;
   const db = await createTenantServiceClient(businessId);
   const { id } = await params;
-  const parsed = z.object({ activeMediaId: z.string().uuid() }).safeParse(await request.json().catch(() => null));
+  const parsed = patchSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success || !z.string().uuid().safeParse(id).success) {
     return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   }
@@ -102,12 +114,44 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   if (session.project_id && !(await canAccessMediaAsset(businessId, profile, session.project_id as string))) {
     return notFound("Editing session not found");
   }
-  if (!(session.media_ids as string[]).includes(parsed.data.activeMediaId)) {
+
+  let mediaIds = session.media_ids as string[];
+  const { addMediaIds, afterMediaId, activeMediaId } = parsed.data;
+
+  if (addMediaIds) {
+    const fresh = addMediaIds.filter((m) => !mediaIds.includes(m));
+    if (fresh.length) {
+      const { data: rows } = await db.from("media_assets").select(EDITABLE_ASSET_COLUMNS).in("id", fresh);
+      const valid = ((rows ?? []) as EditableAssetRow[]).filter(
+        (r) =>
+          isEditablePhotoAsset(r) &&
+          (!session.project_id || r.project_id === session.project_id)
+      );
+      const accessible: string[] = [];
+      for (const r of valid) {
+        if (await canAccessMediaAsset(businessId, profile, r.project_id)) accessible.push(r.id);
+      }
+      if (accessible.length !== fresh.length) {
+        return NextResponse.json({ error: "That photo can't be added to this editing session." }, { status: 400 });
+      }
+      const ordered = fresh.filter((m) => accessible.includes(m));
+      const at = afterMediaId ? mediaIds.indexOf(afterMediaId) : -1;
+      mediaIds = at >= 0 ? [...mediaIds.slice(0, at + 1), ...ordered, ...mediaIds.slice(at + 1)] : [...mediaIds, ...ordered];
+    }
+  }
+
+  if (activeMediaId && !mediaIds.includes(activeMediaId)) {
     return NextResponse.json({ error: "Photo is not in this session." }, { status: 400 });
   }
-  await db
+
+  const { error } = await db
     .from("photo_edit_sessions")
-    .update({ active_media_id: parsed.data.activeMediaId, updated_at: new Date().toISOString() })
+    .update({
+      ...(addMediaIds ? { media_ids: mediaIds } : {}),
+      ...(activeMediaId ? { active_media_id: activeMediaId } : {}),
+      updated_at: new Date().toISOString(),
+    })
     .eq("id", id);
-  return NextResponse.json({ ok: true });
+  if (error) return NextResponse.json({ error: "Could not update the editing session." }, { status: 500 });
+  return NextResponse.json({ ok: true, mediaIds });
 }
