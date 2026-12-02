@@ -10,6 +10,10 @@ import { EmailHtmlFrame } from "@/components/admin/email-html-frame";
 /** Must match HOLD_EMAILS_HEADER in src/lib/held-emails.ts (server-only module). */
 const HOLD_HEADER = "x-sp-confirm-emails";
 
+/** While a stage change is saving, look for its email this often (and stop after POLL_MAX_MS). */
+const POLL_MS = 250;
+const POLL_MAX_MS = 20_000;
+
 type HeldEmail = {
   id: string;
   projectId: string | null;
@@ -55,15 +59,31 @@ export function HeldEmailsGate() {
   /** Emails already answered in this tab never come back, even if a re-check races the decision. */
   const answered = useRef<Set<string>>(new Set());
 
+  const inFlight = useRef(false);
+  const again = useRef(false);
   const check = useCallback(async () => {
+    // One request at a time; a check asked for meanwhile runs right after, so none is lost.
+    if (inFlight.current) {
+      again.current = true;
+      return;
+    }
+    inFlight.current = true;
     try {
-      const res = await fetch("/api/held-emails", { credentials: "include", cache: "no-store" });
-      if (!res.ok) return;
-      const data = (await res.json()) as { emails?: HeldEmail[] };
-      // The server's list is the truth: a newer stage change replaces an older unanswered ask.
-      setQueue((data.emails ?? []).filter((e) => !answered.current.has(e.id)));
-    } catch {
-      /* offline: try again after the next change */
+      do {
+        again.current = false;
+        try {
+          const res = await fetch("/api/held-emails", { credentials: "include", cache: "no-store" });
+          if (res.ok) {
+            const data = (await res.json()) as { emails?: HeldEmail[] };
+            // The server's list is the truth: a newer stage change replaces an older unanswered ask.
+            setQueue((data.emails ?? []).filter((e) => !answered.current.has(e.id)));
+          }
+        } catch {
+          /* offline: try again after the next change */
+        }
+      } while (again.current);
+    } finally {
+      inFlight.current = false;
     }
   }, []);
 
@@ -74,10 +94,18 @@ export function HeldEmailsGate() {
       const headers = new Headers(init?.headers);
       headers.set(HOLD_HEADER, "1");
       const result = original(input, { ...init, headers });
-      // Emails can be queued slightly after the response (background work), so look twice.
+      // A stage change holds its email partway through the request, before the rest of the save
+      // (activity, staff notifications) finishes. Look while it's still running so the question
+      // appears the moment the email is ready, not after the whole save.
+      const stageChange = typeof init?.body === "string" && /"status"\s*:/.test(init.body);
+      const poll = stageChange ? window.setInterval(() => void check(), POLL_MS) : 0;
+      const stopPoll = window.setTimeout(() => window.clearInterval(poll), POLL_MAX_MS);
       void result.finally(() => {
-        timers.current.push(window.setTimeout(() => void check(), 300));
-        timers.current.push(window.setTimeout(() => void check(), 2500));
+        window.clearInterval(poll);
+        window.clearTimeout(stopPoll);
+        void check();
+        // Emails queued by background work after the response.
+        timers.current.push(window.setTimeout(() => void check(), 2000));
       });
       return result;
     };
