@@ -59,6 +59,8 @@ export interface LibraryAsset {
   has_file: boolean;
   /** Set only when the query is scoped to a Media Library folder: when it was added there. */
   folder_added_at?: string | null;
+  /** True when the asset's project is in the trash (its files stay until the project is deleted for good). */
+  project_in_trash?: boolean;
 }
 
 /** Sort orders for the library grid. "added" applies inside a Media Library folder. */
@@ -89,6 +91,8 @@ export interface LibraryFilters {
   libraryFolderId?: string;
   /** Default "newest" (upload date, newest first). */
   sort?: LibrarySort;
+  /** Leave out media of projects in the trash (pickers that put media on a website). */
+  excludeTrashed?: boolean;
 }
 
 export interface LibraryResult {
@@ -225,6 +229,7 @@ type ProjectRow = {
   cover_image_id: string | null;
   client_id: string | null;
   property_id: string | null;
+  deleted_at?: string | null;
   clients: { id: string; name: string; full_name: string | null; company: string | null } | { id: string; name: string; full_name: string | null; company: string | null }[] | null;
   properties: { property_type: string | null } | { property_type: string | null }[] | null;
 };
@@ -248,7 +253,7 @@ async function loadProjectMap(
     const { data, error } = await db
       .from("projects")
       .select(
-        "id, project_name, service_type, status, property_address, cover_image_id, client_id, property_id, clients(id, name, full_name, company), properties(property_type)"
+        "id, project_name, service_type, status, property_address, cover_image_id, client_id, property_id, deleted_at, clients(id, name, full_name, company), properties(property_type)"
       )
       .in("id", chunk);
 
@@ -384,6 +389,7 @@ function mapMediaRowWithProject(
     project_name: project.project_name,
     folder_id: row.folder_id ?? null,
     folder_name: null,
+    project_in_trash: Boolean(project.deleted_at),
     project_status: project.status,
     service_type: project.service_type,
     property_address: project.property_address,
@@ -839,6 +845,7 @@ export async function queryMediaLibraryAll(
     combined = combined.filter((a) => !!a.property_id && rf.propertyIds.has(a.property_id));
   }
   if (filters.favoritesOnly) combined = combined.filter((a) => a.is_favorite);
+  if (filters.excludeTrashed) combined = combined.filter((a) => !a.project_in_trash);
   if (filters.q?.trim()) {
     combined = combined.filter((a) => matchesSearch(a, filters.q!.trim()));
   }
@@ -930,6 +937,7 @@ export function parseLibraryFilters(
     dateTo: sp.get("date_to") ?? undefined,
     favoritesOnly: sp.get("favorites") === "1",
     libraryFolderId: sp.get("library_folder") ?? undefined,
+    excludeTrashed: sp.get("active") === "1",
     sort: LIBRARY_SORTS.includes(sp.get("sort") as LibrarySort) ? (sp.get("sort") as LibrarySort) : undefined,
   };
 }
