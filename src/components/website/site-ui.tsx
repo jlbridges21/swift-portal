@@ -81,45 +81,72 @@ export function SiteLink({
 // Fonts + motion (self-hosted files shared with the Marketing Kit)
 // ---------------------------------------------------------------------------
 
-const SITE_FONT_FACES: [string, number, string][] = [
-  ["SiteInter", 400, "Inter-400"],
-  ["SiteInter", 600, "Inter-600"],
-  ["SiteInter", 700, "Inter-700"],
-  ["SiteCormorant", 500, "Cormorant-500"],
-  ["SiteCormorant", 600, "Cormorant-600"],
-  ["SiteNunito", 400, "NunitoSans-400"],
-  ["SiteNunito", 700, "NunitoSans-700"],
+type SiteFontFace = { family: string; weight: string; file: string; style?: "normal" | "italic"; stretch?: string };
+
+const SITE_FONT_FACES: SiteFontFace[] = [
+  { family: "SiteInter", weight: "400", file: "Inter-400" },
+  { family: "SiteInter", weight: "600", file: "Inter-600" },
+  { family: "SiteInter", weight: "700", file: "Inter-700" },
+  { family: "SiteCormorant", weight: "500", file: "Cormorant-500" },
+  { family: "SiteCormorant", weight: "600", file: "Cormorant-600" },
+  { family: "SiteNunito", weight: "400", file: "NunitoSans-400" },
+  { family: "SiteNunito", weight: "700", file: "NunitoSans-700" },
+  // Variable fonts for the Cinematic / Studio / Architectural templates (Latin subsets).
+  { family: "SiteArchivo", weight: "100 900", stretch: "62% 125%", file: "Archivo-var" },
+  { family: "SiteBricolage", weight: "200 800", stretch: "75% 100%", file: "BricolageGrotesque-var" },
+  { family: "SiteInstrumentSans", weight: "400 700", stretch: "75% 100%", file: "InstrumentSans-var" },
+  { family: "SiteInstrumentSerif", weight: "400", file: "InstrumentSerif-400" },
+  { family: "SiteInstrumentSerif", weight: "400", style: "italic", file: "InstrumentSerif-400i" },
 ];
 
-let previewFontsRegistered = false;
+/** Font families each template actually draws with — the editor preloads only these. */
+const TEMPLATE_FONTS: Record<WebsiteTemplateId, string[]> = {
+  modern: ["SiteInter"],
+  luxury: ["SiteInter", "SiteCormorant"],
+  minimal: ["SiteInter", "SiteNunito"],
+  cinematic: ["SiteInter", "SiteArchivo"],
+  studio: ["SiteInter", "SiteBricolage"],
+  architectural: ["SiteInstrumentSans", "SiteInstrumentSerif"],
+};
+
+const registeredPreviewFonts = new Set<string>();
 
 /**
  * Safari rebuilds every @font-face from page <style> tags whenever the page's stylesheets change,
  * and shows the fallback font until each reloads. Inside the admin (which adds and removes styles
  * all the time) that made the preview's headline jump between two fonts and sizes over and over.
  * Fonts added through the FontFace API aren't touched by stylesheet changes, so the preview
- * registers them once that way instead.
+ * registers them once that way instead (only the families the chosen template uses).
  */
-function usePreviewFonts(enabled: boolean) {
+function usePreviewFonts(enabled: boolean, template: WebsiteTemplateId) {
   useEffect(() => {
-    if (!enabled || previewFontsRegistered || typeof FontFace === "undefined") return;
-    previewFontsRegistered = true;
-    for (const [family, weight, file] of SITE_FONT_FACES) {
-      const face = new FontFace(family, `url(/marketing-fonts/${file}.ttf) format('truetype')`, { weight: String(weight), style: "normal", display: "swap" });
+    if (!enabled || typeof FontFace === "undefined") return;
+    const families = TEMPLATE_FONTS[template] ?? [];
+    for (const f of SITE_FONT_FACES) {
+      if (!families.includes(f.family)) continue;
+      const key = `${f.family}/${f.file}`;
+      if (registeredPreviewFonts.has(key)) continue;
+      registeredPreviewFonts.add(key);
+      const face = new FontFace(f.family, `url(/marketing-fonts/${f.file}.ttf) format('truetype')`, {
+        weight: f.weight,
+        style: f.style ?? "normal",
+        ...(f.stretch ? { stretch: f.stretch } : {}),
+        display: "swap",
+      });
       document.fonts.add(face);
       void face.load().catch(() => {});
     }
-  }, [enabled]);
+  }, [enabled, template]);
 }
 
-export function WebsiteStyles({ preview = false }: { preview?: boolean }) {
-  usePreviewFonts(preview);
+export function WebsiteStyles({ preview = false, template = "modern" }: { preview?: boolean; template?: WebsiteTemplateId }) {
+  usePreviewFonts(preview, template);
   const css =
     (preview
       ? ""
       : SITE_FONT_FACES.map(
-          ([family, weight, file]) =>
-            `@font-face{font-family:'${family}';font-style:normal;font-weight:${weight};font-display:swap;src:url(/marketing-fonts/${file}.ttf) format('truetype');}`
+          (f) =>
+            `@font-face{font-family:'${f.family}';font-style:${f.style ?? "normal"};font-weight:${f.weight};${f.stretch ? `font-stretch:${f.stretch};` : ""}font-display:swap;src:url(/marketing-fonts/${f.file}.ttf) format('truetype');}`
         ).join("")) +
     `@keyframes site-rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
      @keyframes site-fade{from{opacity:0}to{opacity:1}}
@@ -133,7 +160,22 @@ export function WebsiteStyles({ preview = false }: { preview?: boolean }) {
      [data-site-preview] :is(.site-rise,.site-rise-2,.site-rise-3,.site-hero-zoom){animation:none!important}
      [data-site-preview] *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
      [data-site-preview] .site-grain{mix-blend-mode:normal!important;opacity:.05!important}
-     @media (prefers-reduced-motion: reduce){.site-rise,.site-rise-2,.site-rise-3,.site-hero-zoom,.site-reveal{animation:none!important}}`;
+     @keyframes site-unveil{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+     @keyframes site-slide{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+     @keyframes site-parallax{from{transform:translateY(0) scale(1.06)}to{transform:translateY(14%) scale(1.06)}}
+     @keyframes site-marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+     @keyframes site-spin{to{transform:rotate(360deg)}}
+     .site-unveil{animation:site-unveil 1.4s cubic-bezier(.65,0,.25,1) both}
+     .site-slide{animation:site-slide .9s .1s cubic-bezier(.2,.7,.2,1) both}
+     .site-marquee{animation:site-marquee 38s linear infinite}
+     .site-spin{animation:site-spin 22s linear infinite}
+     @supports (animation-timeline: view()){
+       .site-reveal-unveil{animation:site-unveil linear both;animation-timeline:view();animation-range:entry 0% cover 30%}
+       .site-reveal-slide{animation:site-slide linear both;animation-timeline:view();animation-range:entry 0% cover 25%}
+     }
+     @supports (animation-timeline: scroll()){.site-parallax{animation:site-parallax linear both;animation-timeline:scroll(root);animation-range:0 100vh}}
+     [data-site-preview] :is(.site-unveil,.site-slide,.site-reveal-unveil,.site-reveal-slide,.site-parallax,.site-marquee,.site-spin){animation:none!important;opacity:1;clip-path:none;transform:none}
+     @media (prefers-reduced-motion: reduce){.site-rise,.site-rise-2,.site-rise-3,.site-hero-zoom,.site-reveal,.site-unveil,.site-slide,.site-reveal-unveil,.site-reveal-slide,.site-parallax,.site-marquee,.site-spin{animation:none!important;clip-path:none!important;opacity:1!important}.site-parallax{transform:none!important}}`;
   return <style dangerouslySetInnerHTML={{ __html: css }} />;
 }
 
@@ -199,6 +241,60 @@ export const SITE_THEMES: Record<WebsiteTemplateId, SiteTheme> = {
     btnOnImage: `${BASE_BTN} px-8 py-3.5 text-[11px] uppercase tracking-[0.28em] border border-white/40 text-white hover:bg-white/10`,
     imgRadius: "rounded-none",
     navLink: "text-[11px] uppercase tracking-[0.28em]",
+  },
+  cinematic: {
+    id: "cinematic",
+    dark: true,
+    root: "bg-[#0A0A0B] text-[#F2F1EE]",
+    bodyFont: "'SiteInter', ui-sans-serif, system-ui, sans-serif",
+    displayFont: "'SiteArchivo', 'Archivo', 'Arial Black', ui-sans-serif, system-ui, sans-serif",
+    display: "font-extrabold uppercase tracking-[-0.02em] [font-stretch:112%]",
+    eyebrow: "text-[11px] font-semibold uppercase tracking-[0.32em]",
+    muted: "text-white/60",
+    hairline: "border-white/10",
+    surface: "bg-[#131315]",
+    container: "mx-auto w-full max-w-[1480px] px-5 @3xl:px-10 @6xl:px-16",
+    btnPrimary: `${BASE_BTN} h-12 px-7 text-[12px] font-semibold uppercase tracking-[0.2em] bg-[var(--site-accent)] text-[var(--site-on-accent)] hover:brightness-110 focus-visible:ring-[var(--site-accent)] focus-visible:ring-offset-[#0A0A0B]`,
+    btnGhost: `${BASE_BTN} h-12 px-7 text-[12px] font-semibold uppercase tracking-[0.2em] border border-white/25 text-white hover:border-white hover:bg-white hover:text-[#0A0A0B] focus-visible:ring-white focus-visible:ring-offset-[#0A0A0B]`,
+    btnOnImage: `${BASE_BTN} h-12 px-7 text-[12px] font-semibold uppercase tracking-[0.2em] border border-white/40 text-white hover:bg-white hover:text-[#0A0A0B] focus-visible:ring-white focus-visible:ring-offset-black`,
+    imgRadius: "rounded-none",
+    navLink: "text-[11px] font-semibold uppercase tracking-[0.24em]",
+  },
+  studio: {
+    id: "studio",
+    dark: false,
+    root: "bg-[#F3F0EA] text-[#121212]",
+    bodyFont: "'SiteInter', ui-sans-serif, system-ui, sans-serif",
+    displayFont: "'SiteBricolage', 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif",
+    display: "font-extrabold tracking-[-0.045em]",
+    eyebrow: "text-[13px] font-semibold tracking-[-0.005em]",
+    muted: "text-[#121212]/60",
+    hairline: "border-[#121212]/12",
+    surface: "bg-white",
+    container: "mx-auto w-full max-w-[1440px] px-4 @3xl:px-8 @6xl:px-10",
+    btnPrimary: `${BASE_BTN} group/btn h-[52px] rounded-full pl-6 pr-2 text-[15px] font-semibold bg-[#121212] text-white hover:bg-black focus-visible:ring-[#121212] focus-visible:ring-offset-[#F3F0EA]`,
+    btnGhost: `${BASE_BTN} h-[52px] rounded-full px-6 text-[15px] font-semibold border-2 border-[#121212] text-[#121212] hover:bg-[#121212] hover:text-white focus-visible:ring-[#121212] focus-visible:ring-offset-[#F3F0EA]`,
+    btnOnImage: `${BASE_BTN} h-[52px] rounded-full px-6 text-[15px] font-semibold bg-white text-[#121212] hover:bg-[#F3F0EA] focus-visible:ring-white`,
+    imgRadius: "rounded-[24px]",
+    navLink: "text-[14px] font-medium",
+  },
+  architectural: {
+    id: "architectural",
+    dark: false,
+    root: "bg-[#F4EFE7] text-[#2A2622]",
+    bodyFont: "'SiteInstrumentSans', 'SiteInter', ui-sans-serif, system-ui, sans-serif",
+    displayFont: "'SiteInstrumentSerif', 'Instrument Serif', Georgia, 'Times New Roman', serif",
+    display: "font-normal tracking-[-0.015em]",
+    eyebrow: "text-[11px] font-medium uppercase tracking-[0.22em]",
+    muted: "text-[#2A2622]/65",
+    hairline: "border-[#2A2622]/15",
+    surface: "bg-[#EAE2D5]",
+    container: "mx-auto w-full max-w-[1380px] px-6 @3xl:px-12 @6xl:px-20",
+    btnPrimary: `${BASE_BTN} group/btn h-12 px-7 text-[13px] font-medium tracking-[0.04em] bg-[#2A2622] text-[#F4EFE7] hover:bg-[#1C1916] focus-visible:ring-[#2A2622] focus-visible:ring-offset-[#F4EFE7]`,
+    btnGhost: `${BASE_BTN} group/btn h-12 px-1 text-[13px] font-medium tracking-[0.04em] text-[#2A2622] border-b border-[#2A2622]/30 hover:border-[var(--site-accent)] focus-visible:ring-[#2A2622] focus-visible:ring-offset-[#F4EFE7]`,
+    btnOnImage: `${BASE_BTN} h-12 px-7 text-[13px] font-medium tracking-[0.04em] bg-[#F4EFE7] text-[#2A2622] hover:bg-white focus-visible:ring-white`,
+    imgRadius: "rounded-none",
+    navLink: "text-[13px] font-medium tracking-[0.02em]",
   },
   minimal: {
     id: "minimal",

@@ -20,12 +20,16 @@ import {
 import { isSafeBrandAssetUrl, isSafeCssColor } from "@/lib/brand-color";
 import { extractYouTubeId } from "@/lib/youtube";
 
-export const WEBSITE_TEMPLATES = ["modern", "luxury", "minimal"] as const;
+/** Selector order (two rows of three): Modern, Luxury, Cinematic / Studio, Architectural, Minimal. */
+export const WEBSITE_TEMPLATES = ["modern", "luxury", "cinematic", "studio", "architectural", "minimal"] as const;
 export type WebsiteTemplateId = (typeof WEBSITE_TEMPLATES)[number];
 
 export const WEBSITE_TEMPLATE_INFO: Record<WebsiteTemplateId, { name: string; blurb: string }> = {
   modern: { name: "Modern", blurb: "Bold full-bleed photography, clean type, contemporary layout." },
   luxury: { name: "Luxury", blurb: "Cinematic dark canvas, elegant serif type, refined galleries." },
+  cinematic: { name: "Cinematic", blurb: "Immersive imagery, dramatic typography, bold visual storytelling." },
+  studio: { name: "Studio", blurb: "Expressive typography, creative layouts, contemporary agency aesthetic." },
+  architectural: { name: "Architectural", blurb: "Warm neutrals, refined editorial layouts, timeless sophistication." },
   minimal: { name: "Minimal", blurb: "Photography first, generous whitespace, quiet typography." },
 };
 

@@ -57,8 +57,52 @@ function Count({ value, max }: { value: string; max: number }) {
   return <span className={cn("text-xs", value.length > max * 0.9 ? "text-amber-700" : "text-muted")}>{value.length}/{max}</span>;
 }
 
-/** Tiny drawn thumbnails so the three templates read as different at a glance. */
+/** Tiny drawn thumbnails so the templates read as different at a glance. */
 function TemplateThumb({ id }: { id: WebsiteTemplateId }) {
+  if (id === "cinematic") {
+    // Full-bleed dark frame, oversized stacked headline, square accent button.
+    return (
+      <div className="relative h-full w-full overflow-hidden bg-[#0A0A0B]">
+        <div className="absolute inset-0 bg-[radial-gradient(80%_70%_at_75%_30%,#4b5563,transparent_70%)] opacity-70" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0B] via-transparent to-black/40" />
+        <div className="absolute left-[8%] top-[9%] h-[3px] w-5 bg-white/80" />
+        <div className="absolute right-[8%] top-[8%] h-[5px] w-6 bg-[#E4572E]" />
+        <div className="absolute left-[8%] top-[42%] h-[9px] w-[70%] bg-white" />
+        <div className="absolute left-[8%] top-[56%] h-[9px] w-[52%] bg-white" />
+        <div className="absolute left-[8%] right-[8%] top-[74%] h-px bg-white/25" />
+        <div className="absolute bottom-[8%] right-[8%] h-[7px] w-[22%] bg-[#E4572E]" />
+        <div className="absolute bottom-[9%] left-[8%] h-[3px] w-[30%] bg-white/40" />
+      </div>
+    );
+  }
+  if (id === "studio") {
+    // Asymmetric split: heavy headline left, rounded photo right, accent sticker.
+    return (
+      <div className="relative h-full w-full overflow-hidden bg-[#F3F0EA]">
+        <div className="absolute left-[6%] right-[6%] top-[7%] h-[9px] rounded-full border border-black/10 bg-white" />
+        <div className="absolute left-[8%] top-[30%] h-[10px] w-[46%] rounded-[2px] bg-[#121212]" />
+        <div className="absolute left-[8%] top-[44%] h-[10px] w-[38%] rounded-[2px] bg-[#121212]" />
+        <div className="absolute left-[8%] top-[66%] h-[8px] w-[26%] rounded-full bg-[#121212]" />
+        <div className="absolute bottom-[8%] right-[7%] top-[26%] w-[38%] rounded-[7px] bg-gradient-to-br from-[#c9b79c] to-[#7d6a55]" />
+        <div className="absolute bottom-[6%] right-[37%] h-[18%] aspect-square rounded-full bg-[#7C5CFC]" />
+      </div>
+    );
+  }
+  if (id === "architectural") {
+    // Ivory page, serif headline with italic tail, framed photograph over a sand band.
+    return (
+      <div className="relative h-full w-full overflow-hidden bg-[#F4EFE7]">
+        <div className="absolute inset-x-0 bottom-0 h-[30%] bg-[#E6DDCE]" />
+        <div className="absolute left-[8%] right-[8%] top-[15%] h-px bg-[#2A2622]/20" />
+        <div className="absolute left-[8%] top-[7%] h-[3px] w-6 bg-[#2A2622]/70" />
+        <div className="absolute left-[8%] top-[24%] h-[6px] w-[44%] bg-[#2A2622]/85" />
+        <div className="absolute left-[8%] top-[34%] h-[6px] w-[30%] skew-x-[-14deg] bg-[#2A2622]/55" />
+        <div className="absolute right-[8%] top-[31%] h-[6px] w-[16%] bg-[#2A2622]" />
+        <div className="absolute bottom-[12%] left-[8%] right-[8%] top-[48%] bg-gradient-to-br from-[#bfae96] to-[#8c7a64]" />
+        <div className="absolute bottom-[5%] left-[8%] h-[2px] w-[24%] bg-[#2A2622]/35" />
+      </div>
+    );
+  }
   if (id === "luxury") {
     return (
       <div className="relative h-full w-full bg-[#0E0D0C]">

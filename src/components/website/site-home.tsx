@@ -6,67 +6,18 @@ import type { SitePortfolioProject, SiteService, SiteTestimonial, SiteView } fro
 import { cn } from "@/lib/utils";
 import { DisplayHeading, SITE_THEMES, SiteImg, SiteLink, initials, useSiteNav, type SiteTheme } from "@/components/website/site-ui";
 import { SiteShell } from "@/components/website/site-shell";
+import { HeroMedia } from "@/components/website/site-shared";
+import { THEME_PAGES } from "@/components/website/themes";
 
 // ---------------------------------------------------------------------------
 // Hero
 // ---------------------------------------------------------------------------
 
 function HeroBackdrop({ view, theme }: { view: SiteView; theme: SiteTheme }) {
-  const { preview } = useSiteNav();
-  const m = view.hero.media;
-  if (m.kind === "image") {
-    return <SiteImg src={m.url} alt={m.alt} eager className="site-hero-zoom absolute inset-0 h-full w-full object-cover" />;
-  }
-  if (m.kind === "file-video") {
-    if (preview) {
-      return (
-        <>
-          {m.posterUrl ? <SiteImg src={m.posterUrl} alt="" eager className="absolute inset-0 h-full w-full object-cover" /> : null}
-          <span className="absolute right-6 bottom-6 z-20 inline-flex items-center gap-2 rounded-full bg-black/50 px-3 py-1.5 text-xs text-white">
-            <Play className="h-3 w-3 fill-current" /> Background video
-          </span>
-        </>
-      );
-    }
-    return (
-      <video
-        src={m.src}
-        poster={m.posterUrl ?? undefined}
-        autoPlay
-        muted
-        loop
-        playsInline
-        preload="metadata"
-        aria-hidden
-        className="absolute inset-0 h-full w-full object-cover"
-      />
-    );
-  }
-  if (m.kind === "video") {
-    if (preview) {
-      return (
-        <>
-          <SiteImg src={m.posterUrl} alt="" eager className="absolute inset-0 h-full w-full object-cover" />
-          <span className="absolute right-6 bottom-6 z-20 inline-flex items-center gap-2 rounded-full bg-black/50 px-3 py-1.5 text-xs text-white">
-            <Play className="h-3 w-3 fill-current" /> Background video
-          </span>
-        </>
-      );
-    }
-    const src = `https://www.youtube-nocookie.com/embed/${m.youtubeId}?autoplay=1&mute=1&loop=1&playlist=${m.youtubeId}&controls=0&modestbranding=1&playsinline=1&rel=0&disablekb=1&iv_load_policy=3`;
-    return (
-      <div className="absolute inset-0 overflow-hidden [container-type:size]" aria-hidden>
-        <SiteImg src={m.posterUrl} alt="" eager className="absolute inset-0 h-full w-full object-cover" />
-        <iframe
-          src={src}
-          title="Background video"
-          tabIndex={-1}
-          allow="autoplay; encrypted-media"
-          className="pointer-events-none absolute left-1/2 top-1/2 h-[max(100cqh,56.25cqw)] w-[max(100cqw,177.78cqh)] -translate-x-1/2 -translate-y-1/2 border-0"
-        />
-      </div>
-    );
-  }
+  return <HeroMedia view={view} imgClassName={view.hero.media.kind === "image" ? "site-hero-zoom" : undefined} fallback={<HeroFallback view={view} theme={theme} />} />;
+}
+
+function HeroFallback({ view, theme }: { view: SiteView; theme: SiteTheme }) {
   // Designed fallback — no stock photography (it would imply someone else's work is theirs).
   if (theme.id === "luxury") {
     return (
@@ -308,12 +259,32 @@ export function ServicesBlock({ view, theme, services, full = false }: { view: S
   );
 }
 
-export function WorkCard({ project, theme, variant = "standard" }: { project: SitePortfolioProject; theme: SiteTheme; variant?: "standard" | "large" | "tall" }) {
-  const aspect = variant === "large" ? "aspect-[16/10]" : variant === "tall" ? "aspect-[4/5]" : theme.id === "minimal" ? "aspect-[4/3]" : "aspect-[3/2]";
+export function WorkCard({
+  project,
+  theme,
+  variant = "standard",
+}: {
+  project: SitePortfolioProject;
+  theme: SiteTheme;
+  /** fill = stretches to its grid cell on wide layouts (mosaics), keeps a 3:2 frame when stacked. */
+  variant?: "standard" | "large" | "tall" | "pair" | "fill";
+}) {
+  const aspect =
+    variant === "large"
+      ? "aspect-[16/10]"
+      : variant === "tall"
+        ? "aspect-[4/5]"
+        : variant === "pair"
+          ? "aspect-[4/3]"
+          : variant === "fill"
+            ? "aspect-[3/2] @3xl:aspect-auto @3xl:h-full"
+            : theme.id === "minimal"
+              ? "aspect-[4/3]"
+              : "aspect-[3/2]";
   const img = project.cover;
   if (theme.id === "modern") {
     return (
-      <SiteLink href={`/portfolio/${project.slug}`} className="site-reveal group relative block overflow-hidden rounded-2xl bg-[#0B0D12]">
+      <SiteLink href={`/portfolio/${project.slug}`} className={cn("site-reveal group relative block overflow-hidden rounded-2xl bg-[#0B0D12]", variant === "fill" && "@3xl:h-full")}>
         <div className={cn("relative", aspect)}>
           {img ? <SiteImg src={variant === "large" ? img.url : img.mediumUrl} alt={img.alt} className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]" /> : null}
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/0 to-black/0" />
@@ -337,11 +308,15 @@ export function WorkCard({ project, theme, variant = "standard" }: { project: Si
           {img ? <SiteImg src={img.mediumUrl} alt={img.alt} className="absolute inset-0 h-full w-full object-cover transition duration-[1400ms] ease-out group-hover:scale-[1.05]" /> : null}
           <div className="absolute inset-0 bg-black/10 transition duration-700 group-hover:bg-black/0" />
         </div>
-        <div className="mt-5 flex items-baseline justify-between gap-4">
-          <h3 className="text-2xl leading-tight transition group-hover:text-[var(--site-accent)]" style={{ fontFamily: theme.displayFont }}>
+        {/* Category sits above the title so long titles get the full width instead of wrapping beside it. */}
+        <div className="mt-5 min-w-0">
+          {project.category ? <p className={cn(theme.eyebrow, theme.muted, "break-words")}>{project.category}</p> : null}
+          <h3
+            className={cn("text-balance break-words text-2xl leading-[1.15] transition group-hover:text-[var(--site-accent)] @3xl:text-[1.75rem]", project.category && "mt-2.5")}
+            style={{ fontFamily: theme.displayFont }}
+          >
             {project.title}
           </h3>
-          {project.category ? <span className={cn(theme.eyebrow, theme.muted, "shrink-0")}>{project.category}</span> : null}
         </div>
       </SiteLink>
     );
@@ -363,19 +338,66 @@ function FeaturedWork({ view, theme }: { view: SiteView; theme: SiteTheme }) {
   const items = view.featured;
   if (!items.length) return null;
   if (theme.id === "modern") {
-    const [first, ...rest] = items;
-    return (
-      <div className="grid gap-5 @3xl:grid-cols-2">
-        <div className="@3xl:col-span-2">
-          <WorkCard project={first!} theme={theme} variant={rest.length ? "large" : "large"} />
+    // Adaptive compositions: every count fills its rows (no orphaned half-width card).
+    const shown = items.slice(0, 6);
+    const n = shown.length;
+    if (n === 1) return <WorkCard project={shown[0]!} theme={theme} variant="large" />;
+    if (n === 2) {
+      return (
+        <div className="grid gap-5 @3xl:grid-cols-2">
+          {shown.map((p) => (
+            <WorkCard key={p.slug} project={p} theme={theme} variant="pair" />
+          ))}
         </div>
-        {rest.slice(0, 4).map((p) => (
-          <WorkCard key={p.slug} project={p} theme={theme} />
-        ))}
+      );
+    }
+    if (n === 3 || n === 6) {
+      // One lead project beside two stacked ones (6 adds a row of three below).
+      const [lead, a, b, ...tail] = shown;
+      return (
+        <div className="space-y-5">
+          <div className="grid gap-5 @3xl:aspect-[2/1] @3xl:grid-cols-[1.45fr_1fr] @3xl:grid-rows-2">
+            <div className="@3xl:row-span-2 @3xl:min-h-0">
+              <WorkCard project={lead!} theme={theme} variant="fill" />
+            </div>
+            <div className="@3xl:min-h-0">
+              <WorkCard project={a!} theme={theme} variant="fill" />
+            </div>
+            <div className="@3xl:min-h-0">
+              <WorkCard project={b!} theme={theme} variant="fill" />
+            </div>
+          </div>
+          {tail.length ? (
+            <div className="grid gap-5 @3xl:grid-cols-3">
+              {tail.map((p) => (
+                <WorkCard key={p.slug} project={p} theme={theme} />
+              ))}
+            </div>
+          ) : null}
+        </div>
+      );
+    }
+    // 4 → lead + row of three; 5 → lead + 2×2.
+    const [first, ...rest] = shown;
+    return (
+      <div className="space-y-5">
+        <WorkCard project={first!} theme={theme} variant="large" />
+        <div className={cn("grid gap-5", rest.length === 3 ? "@3xl:grid-cols-3" : "@3xl:grid-cols-2")}>
+          {rest.map((p) => (
+            <WorkCard key={p.slug} project={p} theme={theme} />
+          ))}
+        </div>
       </div>
     );
   }
   if (theme.id === "luxury") {
+    if (items.length === 1) {
+      return (
+        <div className="mx-auto max-w-4xl">
+          <WorkCard project={items[0]!} theme={theme} variant="large" />
+        </div>
+      );
+    }
     return (
       <div className="grid gap-x-10 gap-y-16 @3xl:grid-cols-2">
         {items.slice(0, 4).map((p, i) => (
@@ -386,9 +408,10 @@ function FeaturedWork({ view, theme }: { view: SiteView; theme: SiteTheme }) {
       </div>
     );
   }
+  const shown = items.slice(0, 6);
   return (
-    <div className="grid gap-x-8 gap-y-14 @3xl:grid-cols-2 @6xl:grid-cols-3">
-      {items.slice(0, 6).map((p) => (
+    <div className={cn("grid gap-x-8 gap-y-14", shown.length > 1 && "@3xl:grid-cols-2", shown.length % 3 === 0 && "@6xl:grid-cols-3")}>
+      {shown.map((p) => (
         <WorkCard key={p.slug} project={p} theme={theme} />
       ))}
     </div>
@@ -664,6 +687,12 @@ export function TestimonialsSection({ view, theme }: { view: SiteView; theme: Si
 // ---------------------------------------------------------------------------
 
 export function SiteHome({ view, preview = false, device = "desktop" }: { view: SiteView; preview?: boolean; device?: "desktop" | "mobile" }) {
+  const Pages = THEME_PAGES[view.template];
+  if (Pages) return <Pages.Home view={view} preview={preview} device={device} />;
+  return <ClassicHome view={view} preview={preview} device={device} />;
+}
+
+function ClassicHome({ view, preview, device }: { view: SiteView; preview: boolean; device: "desktop" | "mobile" }) {
   const theme = SITE_THEMES[view.template];
   const hasWork = view.featured.length > 0;
   const hasServices = view.services.length > 0;

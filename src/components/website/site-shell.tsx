@@ -6,6 +6,19 @@ import type { SitePageKey, SiteView } from "@/lib/website/view";
 import { cn } from "@/lib/utils";
 import { PoweredByShootPortal } from "@/components/website/powered-by";
 import { SITE_THEMES, SiteImg, SiteLink, SocialIcon, WebsiteStyles, siteVars, useSiteNav, type SiteTheme } from "@/components/website/site-ui";
+import type { WebsiteTemplateId } from "@/lib/website/settings";
+import { CinematicFooter, CinematicHeader } from "@/components/website/themes/cinematic-chrome";
+import { StudioFooter, StudioHeader } from "@/components/website/themes/studio-chrome";
+import { ArchitecturalFooter, ArchitecturalHeader } from "@/components/website/themes/architectural-chrome";
+
+type ChromeProps = { view: SiteView; theme: SiteTheme; page: SitePageKey | "project" | "request"; overlay: boolean };
+
+/** Templates with their own navigation and footer (Modern, Luxury and Minimal share the classic chrome below). */
+const THEME_CHROME: Partial<Record<WebsiteTemplateId, { Header: (p: ChromeProps) => ReactNode; Footer: (p: { view: SiteView; theme: SiteTheme }) => ReactNode }>> = {
+  cinematic: { Header: CinematicHeader, Footer: CinematicFooter },
+  studio: { Header: StudioHeader, Footer: StudioFooter },
+  architectural: { Header: ArchitecturalHeader, Footer: ArchitecturalFooter },
+};
 
 function Brand({ view, theme, onImage, size = "md" }: { view: SiteView; theme: SiteTheme; onImage: boolean; size?: "md" | "lg" }) {
   const logo = view.business.logoUrl;
@@ -199,7 +212,7 @@ function SiteFooter({ view, theme }: { view: SiteView; theme: SiteTheme }) {
 
   return (
     <footer className={cn(theme.id === "luxury" ? "border-t border-white/10 bg-[#0A0908]" : "bg-[#0B0D12]", "text-white")}>
-      <div className={cn(theme.container, "grid gap-12 py-16 @3xl:grid-cols-[1.4fr_1fr_1fr] @3xl:py-20")}>
+      <div className={cn(theme.container, "grid grid-cols-[minmax(0,1fr)] gap-12 py-16 @3xl:grid-cols-[1.4fr_1fr_1fr] @3xl:py-20")}>
         <div className="space-y-5">
           <Brand view={view} theme={theme} onImage={false} size="lg" />
           {b.tagline ? <p className={cn("max-w-sm text-sm leading-relaxed", muted)}>{b.tagline}</p> : null}
@@ -313,12 +326,13 @@ export function SiteShell({
   children: ReactNode;
 }) {
   const theme = SITE_THEMES[view.template];
+  const chrome = THEME_CHROME[view.template];
   return (
     <div className={cn("@container relative flex min-h-full flex-col antialiased", theme.root)} style={siteVars(view, preview, device)} data-site-template={view.template} data-site-preview={preview ? "" : undefined}>
-      <WebsiteStyles preview={preview} />
-      <SiteHeader view={view} theme={theme} page={page} overlay={overlayHeader} />
+      <WebsiteStyles preview={preview} template={view.template} />
+      {chrome ? <chrome.Header view={view} theme={theme} page={page} overlay={overlayHeader} /> : <SiteHeader view={view} theme={theme} page={page} overlay={overlayHeader} />}
       <main className="flex-1">{children}</main>
-      <SiteFooter view={view} theme={theme} />
+      {chrome ? <chrome.Footer view={view} theme={theme} /> : <SiteFooter view={view} theme={theme} />}
     </div>
   );
 }
