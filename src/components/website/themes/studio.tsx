@@ -486,7 +486,7 @@ export function StudioHome({ view, preview, device }: { view: SiteView; preview:
       ) : null}
       <Testimonials view={view} />
       {homeAreas(view) ? <StudioHomeAreas view={view} /> : null}
-      {view.faq?.showOnHome ? <StudioFaqSection view={view} items={view.faq.items.slice(0, 6)} more={view.faq.items.length > 6} /> : null}
+      {view.faq?.showOnHome ? <StudioFaqSection view={view} items={view.faq.featured} more={view.faq.items.length > view.faq.featured.length} /> : null}
       <BigCta view={view} />
     </SiteShell>
   );

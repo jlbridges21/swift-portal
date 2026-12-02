@@ -411,7 +411,7 @@ export function ArchitecturalHome({ view, preview, device }: { view: SiteView; p
       ) : null}
       <Testimonials view={view} index={words} />
       {areasIndex ? <ArchitecturalHomeAreas view={view} index={areasIndex} /> : null}
-      {view.faq?.showOnHome ? <ArchitecturalFaqSection view={view} items={view.faq.items.slice(0, 6)} index={faqIndex} more={view.faq.items.length > 6} /> : null}
+      {view.faq?.showOnHome ? <ArchitecturalFaqSection view={view} items={view.faq.featured} index={faqIndex} more={view.faq.items.length > view.faq.featured.length} /> : null}
       <ClosingCta view={view} />
     </SiteShell>
   );

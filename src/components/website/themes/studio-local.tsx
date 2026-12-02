@@ -305,7 +305,7 @@ export function StudioArea({ view, page, preview, device }: { view: SiteView; pa
       ) : null}
 
       <Testimonials view={v} />
-      {page.faq.length ? <StudioFaqSection view={v} items={page.faq} title="Questions & answers" /> : null}
+      {page.faq.length ? <StudioFaqSection view={v} items={page.faq} more={v.faq ? v.faq.items.length > page.faq.length : false} title="Questions & answers" /> : null}
       <BigCta view={v} />
 
       {page.nearby.length ? (

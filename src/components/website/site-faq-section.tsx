@@ -88,6 +88,6 @@ export function ClassicFaqSection({ view, theme, items, more = false, eyebrow = 
 
 /** Homepage FAQ section (classic templates), shown only when the business turned it on. */
 export function ClassicHomeFaq({ view, theme }: { view: SiteView; theme: SiteTheme }) {
-  if (!view.faq?.showOnHome || !view.faq.items.length) return null;
-  return <ClassicFaqSection view={view} theme={theme} items={view.faq.items.slice(0, 6)} more={view.faq.items.length > 6} />;
+  if (!view.faq?.showOnHome || !view.faq.featured.length) return null;
+  return <ClassicFaqSection view={view} theme={theme} items={view.faq.featured} more={view.faq.items.length > view.faq.featured.length} />;
 }

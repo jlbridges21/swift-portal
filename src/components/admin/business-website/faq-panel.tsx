@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowDown, ArrowUp, ChevronDown, GripVertical, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronDown, GripVertical, Plus, Star, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -62,7 +62,7 @@ export function FaqPanel({
   const add = () => {
     const id = newLocalId("q-");
     setLastAdded(id);
-    set({ items: [...value.items, { id, question: "", answer: "" }] });
+    set({ items: [...value.items, { id, question: "", answer: "", featured: false }] });
   };
 
   const toggle = (on: boolean) => {
@@ -73,6 +73,10 @@ export function FaqPanel({
   };
 
   const incomplete = value.items.filter((i) => !i.question.trim() || !i.answer.trim()).length;
+  const starred = value.items.filter((i) => i.featured).length;
+  const featuredHint = starred
+    ? `Your ${starred} starred question${starred === 1 ? "" : "s"}.`
+    : "Star questions to choose which show. Until then, the first six.";
 
   return (
     <div className="space-y-5">
@@ -103,8 +107,13 @@ export function FaqPanel({
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
               <Label>Questions</Label>
-              <span className="text-xs text-muted">{value.items.length ? "Drag to reorder" : ""}</span>
+              <span className="text-xs text-muted">{value.items.length ? `${starred ? `${starred} starred · ` : ""}Drag to reorder` : ""}</span>
             </div>
+            {value.items.length ? (
+              <p className="text-xs text-muted">
+                Your FAQ page shows every question. Star <Star className="inline h-3 w-3 -translate-y-px fill-amber-400 text-amber-400" aria-hidden /> the ones to also show on your homepage and service area pages.
+              </p>
+            ) : null}
             {value.items.length ? (
               <ol className="space-y-2">
                 {value.items.map((item, i) => (
@@ -173,6 +182,18 @@ export function FaqPanel({
                         <Button type="button" variant="ghost" size="icon" className="h-8 w-8 text-muted" disabled={i === value.items.length - 1} onClick={() => move(i, i + 1)} aria-label={`Move question ${i + 1} down`}>
                           <ArrowDown className="h-4 w-4" />
                         </Button>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8"
+                          aria-pressed={item.featured}
+                          aria-label={item.featured ? `Remove question ${i + 1} from homepage` : `Show question ${i + 1} on homepage`}
+                          title={item.featured ? "Shown on your homepage and service area pages" : "Show on your homepage and service area pages"}
+                          onClick={() => setItem(item.id, { featured: !item.featured })}
+                        >
+                          <Star className={cn("h-4 w-4", item.featured ? "fill-amber-400 text-amber-400" : "text-muted")} />
+                        </Button>
                         <Button type="button" variant="ghost" size="icon" className="h-8 w-8 text-muted hover:text-red-700" onClick={() => set({ items: value.items.filter((x) => x.id !== item.id) })} aria-label={`Delete question ${i + 1}`}>
                           <Trash2 className="h-4 w-4" />
                         </Button>
@@ -194,7 +215,7 @@ export function FaqPanel({
             <label className="flex items-center justify-between gap-3 text-sm">
               <span>
                 Show FAQs on the homepage
-                <span className="block text-xs text-muted">Up to six questions, above your booking section.</span>
+                <span className="block text-xs text-muted">{featuredHint} Above your booking section.</span>
               </span>
               <Switch
                 checked={value.showOnHome}
@@ -207,7 +228,7 @@ export function FaqPanel({
             <label className="flex items-center justify-between gap-3 text-sm">
               <span>
                 Show FAQs on service area pages
-                <span className="block text-xs text-muted">{serviceAreasOn ? "The same questions, on every city page." : "Applies once Service Areas are on."}</span>
+                <span className="block text-xs text-muted">{serviceAreasOn ? `${featuredHint} On every city page.` : "Applies once Service Areas are on."}</span>
               </span>
               <Switch checked={value.showOnServiceAreas} onCheckedChange={(showOnServiceAreas) => set({ showOnServiceAreas })} />
             </label>

@@ -302,6 +302,23 @@ check("city page: local work first, labeled honestly, nearby areas, FAQ placemen
   assert.equal(hidden.services[0]!.priceLabel, null);
 });
 
+check("FAQ: starred questions go to the homepage and city pages; none starred → first six", () => {
+  const items = Array.from({ length: 20 }, (_, i) => ({ id: `q-${String(i).padStart(4, "0")}`, question: `Q${i}?`, answer: `A${i}.`, featured: i === 3 || i === 11 || i === 17 }));
+  items.push({ id: "q-half", question: "Unanswered?", answer: "", featured: true });
+  const build = (rows: typeof items) => {
+    const website = mergeWebsiteSettings({ faq: { enabled: true, initialized: true, showOnHome: true, showOnServiceAreas: true, items: rows } } as never);
+    return { website, view: buildSiteView({ website, business, services: [], portfolio: [], links: { clientLogin: "/login", request: "/request" } }) };
+  };
+  const { website, view } = build(items);
+  assert.equal(website.faq.items.length, 21, "all saved, including the half-written one");
+  assert.equal(view.faq!.items.length, 20, "FAQ page shows every complete question");
+  assert.deepEqual(view.faq!.featured.map((q) => q.question), ["Q3?", "Q11?", "Q17?"], "starred, in FAQ order; incomplete never shown");
+  const none = build(items.map((q) => ({ ...q, featured: false }))).view;
+  assert.deepEqual(none.faq!.featured.map((q) => q.question), ["Q0?", "Q1?", "Q2?", "Q3?", "Q4?", "Q5?"]);
+  const legacy = mergeWebsiteSettings({ faq: { enabled: true, items: [{ id: "q-old1", question: "Q?", answer: "A." }] } } as never);
+  assert.equal(legacy.faq.items[0]!.featured, false, "older saved questions read as not starred");
+});
+
 check("indexing safeguard: genuine local signals always indexable, template-only pages capped", () => {
   const cities = Array.from({ length: 20 }, (_, i) =>
     baseCity({ geoId: String(1000000 + i), slug: `c${i}-al`, city: `C${i}`, createdAt: `2026-12-01T00:00:${String(i).padStart(2, "0")}.000Z` })

@@ -409,7 +409,7 @@ function ClassicArea({ view, page, preview, device }: { view: SiteView; page: Si
 
       <TestimonialsSection view={v} theme={theme} />
 
-      {page.faq.length ? <ClassicFaqSection view={v} theme={theme} items={page.faq} more={false} eyebrow="FAQ" title="Questions & answers" /> : null}
+      {page.faq.length ? <ClassicFaqSection view={v} theme={theme} items={page.faq} more={v.faq ? v.faq.items.length > page.faq.length : false} eyebrow="FAQ" title="Questions & answers" /> : null}
 
       <BookingCta view={v} theme={theme} />
 

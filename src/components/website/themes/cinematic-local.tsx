@@ -306,7 +306,7 @@ export function CinematicArea({ view, page, preview, device }: { view: SiteView;
       ) : null}
 
       <Testimonials view={v} />
-      {page.faq.length ? <CinematicFaqSection view={v} items={page.faq} index={++n} title="Questions & answers" /> : null}
+      {page.faq.length ? <CinematicFaqSection view={v} items={page.faq} more={v.faq ? v.faq.items.length > page.faq.length : false} index={++n} title="Questions & answers" /> : null}
       <BookingBand view={v} />
 
       {page.nearby.length ? (

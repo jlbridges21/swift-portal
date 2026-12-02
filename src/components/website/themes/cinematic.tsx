@@ -455,7 +455,7 @@ export function CinematicHome({ view, preview, device }: { view: SiteView; previ
       ) : null}
       <Testimonials view={view} />
       {homeAreas(view) ? <CinematicHomeAreas view={view} index={++n} /> : null}
-      {view.faq?.showOnHome ? <CinematicFaqSection view={view} items={view.faq.items.slice(0, 6)} index={++n} more={view.faq.items.length > 6} /> : null}
+      {view.faq?.showOnHome ? <CinematicFaqSection view={view} items={view.faq.featured} index={++n} more={view.faq.items.length > view.faq.featured.length} /> : null}
       <BookingBand view={view} />
     </SiteShell>
   );

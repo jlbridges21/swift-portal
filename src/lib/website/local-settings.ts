@@ -70,7 +70,8 @@ export const LOCAL_LIMITS = {
 // FAQ
 // ---------------------------------------------------------------------------
 
-export type WebsiteFaqItem = { id: string; question: string; answer: string };
+/** `featured` = starred: shown on the homepage and service area pages (the FAQ page shows all). */
+export type WebsiteFaqItem = { id: string; question: string; answer: string; featured: boolean };
 
 export type WebsiteFaq = {
   enabled: boolean;
@@ -91,7 +92,7 @@ export const DEFAULT_FAQ_HEADLINE = "Frequently Asked Questions";
 export const DEFAULT_FAQ_INTRO =
   "Have questions about working with us? Here are answers to some of the most common questions about our photography, video, and media services.";
 
-export const DEFAULT_FAQ_ITEMS: Omit<WebsiteFaqItem, "id">[] = [
+export const DEFAULT_FAQ_ITEMS: Omit<WebsiteFaqItem, "id" | "featured">[] = [
   {
     question: "How do I book a photography or video shoot?",
     answer: "Simply submit a booking request through our website with your project details. We'll be in touch to discuss your needs, availability, and next steps.",
@@ -128,7 +129,7 @@ export function initializeFaq(faq: WebsiteFaq): WebsiteFaq {
     initialized: true,
     headline: faq.headline || DEFAULT_FAQ_HEADLINE,
     intro: faq.intro || DEFAULT_FAQ_INTRO,
-    items: faq.items.length ? faq.items : DEFAULT_FAQ_ITEMS.map((d) => ({ id: newLocalId("q-"), ...d })),
+    items: faq.items.length ? faq.items : DEFAULT_FAQ_ITEMS.map((d) => ({ id: newLocalId("q-"), ...d, featured: false })),
   };
 }
 
@@ -143,7 +144,7 @@ export function normalizeFaq(raw: unknown): WebsiteFaq {
     if (!question && !answer && typeof q.id !== "string") continue;
     let id = typeof q.id === "string" && ID_RE.test(q.id) ? q.id : `q-${items.length}-${question.length}`;
     if (items.some((x) => x.id === id)) id = `${id}-${items.length}`;
-    items.push({ id, question, answer });
+    items.push({ id, question, answer, featured: q.featured === true });
     if (items.length >= LOCAL_LIMITS.faqItemsMax) break;
   }
   return {
@@ -162,6 +163,18 @@ export function normalizeFaq(raw: unknown): WebsiteFaq {
 /** Questions that are complete enough to publish. */
 export function publishedFaqItems(faq: WebsiteFaq): WebsiteFaqItem[] {
   return faq.items.filter((i) => i.question.trim() && i.answer.trim());
+}
+
+/** Before anything is starred, the homepage and city pages fall back to the first few questions. */
+export const FAQ_FEATURED_FALLBACK = 6;
+
+/**
+ * Questions for the homepage and service area pages: the starred ones, in FAQ order. If none are
+ * starred (older sites, or the business never chose), the first six — the previous behaviour.
+ */
+export function featuredFaqItems<T extends { featured?: boolean }>(published: T[]): T[] {
+  const starred = published.filter((i) => i.featured);
+  return starred.length ? starred : published.slice(0, FAQ_FEATURED_FALLBACK);
 }
 
 // ---------------------------------------------------------------------------

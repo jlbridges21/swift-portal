@@ -17,7 +17,7 @@ import {
   type WebsiteSocialKey,
   type WebsiteTemplateId,
 } from "@/lib/website/settings";
-import { DEFAULT_FAQ_HEADLINE, publishedFaqItems } from "@/lib/website/local-settings";
+import { DEFAULT_FAQ_HEADLINE, featuredFaqItems, publishedFaqItems } from "@/lib/website/local-settings";
 import { areasIndexIntro, classifyServices } from "@/lib/website/local-content/classify";
 
 export type SiteImage = {
@@ -184,6 +184,8 @@ export type SiteFaq = {
   headline: string;
   intro: string;
   items: SiteFaqItem[];
+  /** Starred questions (or the first six if none are starred): homepage + service area pages. */
+  featured: SiteFaqItem[];
   showOnHome: boolean;
   showOnServiceAreas: boolean;
 };
@@ -470,6 +472,7 @@ export function buildSiteView(input: {
           headline: website.faq.headline || DEFAULT_FAQ_HEADLINE,
           intro: website.faq.intro.trim(),
           items: faqItems.map((i) => ({ id: i.id, question: i.question.trim(), answer: i.answer.trim() })),
+          featured: featuredFaqItems(faqItems).map((i) => ({ id: i.id, question: i.question.trim(), answer: i.answer.trim() })),
           showOnHome: website.faq.showOnHome,
           showOnServiceAreas: website.faq.showOnServiceAreas,
         }

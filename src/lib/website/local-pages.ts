@@ -237,7 +237,7 @@ export function buildServiceAreaPage(input: {
     servicesIntro: copy.servicesIntro,
     services: services.map((s) => ({ ...s, name: localServiceName(s.name, city.city) })),
     portfolio,
-    faq: view.faq?.showOnServiceAreas ? view.faq.items : [],
+    faq: view.faq?.showOnServiceAreas ? view.faq.featured : [],
     cta: { heading: copy.ctaHeading, text: copy.ctaText, label: view.cta.label },
     nearby: nearbyAreas(view, city),
     nearbyHeading: copy.nearbyHeading,

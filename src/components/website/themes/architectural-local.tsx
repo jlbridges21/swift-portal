@@ -383,7 +383,7 @@ export function ArchitecturalArea({ view, page, preview, device }: { view: SiteV
       ) : null}
 
       <Testimonials view={v} index={v.testimonials.length ? ++n : 0} />
-      {page.faq.length ? <ArchitecturalFaqSection view={v} items={page.faq} index={++n} title="Questions & answers" /> : null}
+      {page.faq.length ? <ArchitecturalFaqSection view={v} items={page.faq} more={v.faq ? v.faq.items.length > page.faq.length : false} index={++n} title="Questions & answers" /> : null}
       <ClosingCta view={v} />
 
       {page.nearby.length ? (
