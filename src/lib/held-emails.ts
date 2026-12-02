@@ -20,6 +20,9 @@ export const HOLD_EMAILS_HEADER = "x-sp-confirm-emails";
 /** How long an undecided email keeps asking before it's dropped from the queue. */
 const HOLD_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
 
+/** The same email for the same project isn't asked about (or sent) twice within this window. */
+const REPEAT_WINDOW_MS = 12 * 60 * 60 * 1000;
+
 type StoredAttachment = { filename: string; contentBase64: string; contentType?: string };
 type StoredPayload = Omit<SendEmailOptions, "businessId" | "attachments" | "prebuiltHtml"> & {
   attachments?: StoredAttachment[];
@@ -76,6 +79,22 @@ export async function holdClientEmail(input: {
       })),
     };
     const db = await createTenantServiceClient(input.businessId);
+    // One ask per stage: if this same email for this project was already asked about recently
+    // (still waiting, declined or sent), don't ask again and don't send a duplicate.
+    if (input.projectId) {
+      const { data: earlier } = await db
+        .from("held_client_emails")
+        .select("id")
+        .eq("project_id", input.projectId)
+        .eq("recipient", input.send.to)
+        .eq("subject", input.send.subject)
+        .in("status", ["held", "discarded", "sent"])
+        .gte("created_at", new Date(Date.now() - REPEAT_WINDOW_MS).toISOString())
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (earlier) return (earlier as { id: string }).id;
+    }
     const { data, error } = await db
       .from("held_client_emails")
       .insert({

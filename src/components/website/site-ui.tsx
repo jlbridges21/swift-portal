@@ -107,6 +107,9 @@ export function WebsiteStyles() {
      .site-hero-zoom{animation:site-zoom 2.4s cubic-bezier(.2,.7,.2,1) both}
      @supports (animation-timeline: view()){.site-reveal{animation:site-rise linear both;animation-timeline:view();animation-range:entry 0% cover 22%}}
      [data-site-preview] .site-reveal{animation:none!important;opacity:1;transform:none}
+     [data-site-preview] :is(.site-rise,.site-rise-2,.site-rise-3,.site-hero-zoom){animation:none!important}
+     [data-site-preview] *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+     [data-site-preview] .site-grain{mix-blend-mode:normal!important;opacity:.05!important}
      @media (prefers-reduced-motion: reduce){.site-rise,.site-rise-2,.site-rise-3,.site-hero-zoom,.site-reveal{animation:none!important}}`;
   return <style dangerouslySetInnerHTML={{ __html: css }} />;
 }

@@ -47,6 +47,8 @@ export function HeldEmailsGate() {
   const [queue, setQueue] = useState<HeldEmail[]>([]);
   const [busy, setBusy] = useState<"send" | "discard" | null>(null);
   const timers = useRef<number[]>([]);
+  /** Emails already answered in this tab never come back, even if a re-check races the decision. */
+  const answered = useRef<Set<string>>(new Set());
 
   const check = useCallback(async () => {
     try {
@@ -56,7 +58,7 @@ export function HeldEmailsGate() {
       const emails = data.emails ?? [];
       setQueue((prev) => {
         const known = new Set(prev.map((e) => e.id));
-        const fresh = emails.filter((e) => !known.has(e.id));
+        const fresh = emails.filter((e) => !known.has(e.id) && !answered.current.has(e.id));
         return fresh.length ? [...prev, ...fresh] : prev;
       });
     } catch {
@@ -90,8 +92,11 @@ export function HeldEmailsGate() {
   const current = queue[0] ?? null;
 
   async function decide(action: "send" | "discard") {
-    if (!current) return;
+    if (!current || busy) return;
     setBusy(action);
+    answered.current.add(current.id);
+    // Declining closes the window right away; the server catches up in the background.
+    if (action === "discard") setQueue((prev) => prev.filter((e) => e.id !== current.id));
     try {
       const res = await fetch(`/api/held-emails/${current.id}`, {
         method: "POST",
@@ -101,6 +106,7 @@ export function HeldEmailsGate() {
       });
       const data = (await res.json().catch(() => ({}))) as { error?: string };
       if (!res.ok && res.status !== 404) {
+        answered.current.delete(current.id);
         toast.error(data.error || "Something went wrong. Please try again.");
         return;
       }
@@ -114,8 +120,8 @@ export function HeldEmailsGate() {
   return (
     <Modal
       open={current !== null}
-      // Closing without choosing keeps it waiting; it's asked again on the next page load.
-      onClose={() => current && setQueue((prev) => prev.filter((e) => e.id !== current.id))}
+      // Closing the window (X, Escape, backdrop) means "Don't send".
+      onClose={() => void decide("discard")}
       title="Email your client about this?"
       className="sm:max-w-3xl"
       footer={
@@ -142,7 +148,7 @@ export function HeldEmailsGate() {
         <div className="pb-2">
           <p className="mb-3 text-sm text-muted">
             Your change will send {current.label ? <>the <strong className="text-foreground">{current.label}</strong> email</> : "this email"}{" "}
-            to your client. Here&apos;s exactly what lands in their inbox.
+            to your client. Here&apos;s exactly what lands in their inbox. Closing this window won&apos;t send it.
             {queue.length > 1 ? <span className="ml-1 font-medium text-foreground">(1 of {queue.length})</span> : null}
           </p>
           <div className="mb-3 space-y-0.5 rounded-lg border border-border bg-card px-3 py-2 text-xs text-muted">
