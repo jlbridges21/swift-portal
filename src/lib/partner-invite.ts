@@ -177,11 +177,12 @@ export async function sendPartnerInvite(
       partnerName: partner.name,
       commissionRatePct: partner.commission_rate_pct,
       referralCode: partner.referral_code,
+      allowRepeat: true,
     });
     result = {
       mode: "linked_existing",
       sent: Boolean(mail.sent),
-      error: mail.sent ? null : mail.error || mail.skipReason || "Email not sent.",
+      error: mail.sent ? null : describeMailFailure(mail),
       inviteUrl: null,
       expiresAt: null,
     };
@@ -211,13 +212,26 @@ export async function sendPartnerInvite(
         commissionRatePct: partner.commission_rate_pct,
         referralCode: partner.referral_code,
         inviteUrl,
+        allowRepeat: true,
       });
+      if (!mail.sent) {
+        // Email didn't go out — put the previous invite back so the console doesn't claim
+        // "Invite sent" and an earlier, still-valid link keeps working.
+        await raw
+          .from("partners")
+          .update({
+            invite_token_hash: partner.invite_token_hash ?? null,
+            invite_expires_at: partner.invite_expires_at ?? null,
+            invite_sent_at: partner.invite_sent_at ?? null,
+          })
+          .eq("id", partner.id);
+      }
       result = {
         mode: "invite_link",
         sent: Boolean(mail.sent),
-        error: mail.sent ? null : mail.error || mail.skipReason || "Email not sent.",
-        inviteUrl,
-        expiresAt,
+        error: mail.sent ? null : describeMailFailure(mail),
+        inviteUrl: mail.sent ? inviteUrl : null,
+        expiresAt: mail.sent ? expiresAt : null,
       };
     } else if (isMissingInviteColumns(tokenError)) {
       result = await sendLegacyInvite(partner, account);
@@ -287,14 +301,27 @@ async function sendLegacyInvite(
     commissionRatePct: partner.commission_rate_pct,
     referralCode: partner.referral_code,
     inviteUrl,
+    allowRepeat: true,
   });
   return {
     mode: type === "invite" ? "legacy_supabase_invite" : "legacy_recovery_link",
     sent: Boolean(mail.sent),
-    error: mail.sent ? null : mail.error || mail.skipReason || "Email not sent.",
+    error: mail.sent ? null : describeMailFailure(mail),
     inviteUrl,
     expiresAt: null,
   };
+}
+
+/** Human-readable reason an invite email didn't send (never a raw code like "already_sent"). */
+function describeMailFailure(mail: { error?: string | null; skipReason?: string }): string {
+  if (mail.skipReason === "template_inactive") {
+    return "The partner invite email template is turned off (Platform → Lifecycle emails).";
+  }
+  if (mail.skipReason === "unresolved_template_variables") {
+    return "The invite email template has a variable that couldn't be filled in. Check Lifecycle emails.";
+  }
+  if (mail.error) return `The invite email couldn't be sent: ${mail.error}`;
+  return "The invite email couldn't be sent. Try again in a minute.";
 }
 
 export type PartnerInviteLookup =
