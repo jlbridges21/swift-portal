@@ -196,7 +196,8 @@ export function WebsitePreview({
       <div ref={measureRef} className="min-h-0 min-w-0 flex-1 overflow-auto overscroll-contain bg-[#E2E8F0] p-6 [scrollbar-gutter:stable]">
         <div
           className={cn("mx-auto overflow-hidden bg-white shadow-md", device === "mobile" ? "rounded-[28px] ring-8 ring-[#0F172A]" : "rounded-md border border-border")}
-          style={{ width: Math.round(width * (scale || 0.01)), height: Math.max(1, Math.round(height * (scale || 0.01))) }}
+          // contain: keeps Safari from repainting the whole scaled page whenever anything inside changes.
+          style={{ width: Math.round(width * (scale || 0.01)), height: Math.max(1, Math.round(height * (scale || 0.01))), contain: "layout paint", isolation: "isolate" }}
         >
           <div ref={contentRef} style={{ width, transform: scale > 0 ? `scale(${scale})` : undefined, transformOrigin: "top left" }}>
             <SiteNavProvider preview navigate={go}>
