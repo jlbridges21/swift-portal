@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { PanelsTopLeft, Store } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useInAdminAppShell, useShellPageTitle } from "@/components/admin/app-shell/admin-app-shell-context";
-import { SITES_TAB_COOKIE, type SitesTab } from "@/lib/sites-tabs";
+import type { SitesTab } from "@/lib/sites-tabs";
 
 const TABS: { key: SitesTab; href: string; label: string; short: string; icon: typeof Store }[] = [
   { key: "business", href: "/admin/sites/business", label: "Business Website", short: "Business", icon: Store },
@@ -18,7 +18,6 @@ const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayout
 /**
  * Sites tabs (compact segmented control; Classic also shows an in-page heading). Publishes its bottom edge as
  * `--sites-header-bottom` so the full-height Business Website editor can sit right below it.
- * Remembers the last tab (cookie) so /admin/sites reopens where the owner left off.
  */
 export function SitesHeader() {
   const pathname = usePathname() ?? "";
@@ -27,11 +26,6 @@ export function SitesHeader() {
   // New interface: "Sites" + subtitle live in the top bar.
   useShellPageTitle(inAppShell ? { title: "Sites", description: "Manage your business and property websites." } : null, pathname);
   const active = TABS.find((t) => pathname === t.href || pathname.startsWith(`${t.href}/`))?.key ?? null;
-
-  useEffect(() => {
-    if (!active) return;
-    document.cookie = `${SITES_TAB_COOKIE}=${active}; path=/admin; max-age=${60 * 60 * 24 * 180}; samesite=lax`;
-  }, [active]);
 
   useIsoLayoutEffect(() => {
     const el = ref.current;
