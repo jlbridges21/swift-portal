@@ -455,3 +455,59 @@ export async function loadCalculatorPlans(): Promise<
       price_annual_cents: p.price_annual_cents,
     }));
 }
+
+export type PartnerClickStats = {
+  /** False until migration v144 is applied — UI hides click metrics. */
+  available: boolean;
+  totalClicks: number;
+  clicksLast30Days: number;
+  linkClicks: number;
+  landingPageClicks: number;
+};
+
+/**
+ * Referral link + landing page visits (deduped per browser for 30 min, bots skipped).
+ * Platform callers must already be authorized; partner callers pass their own access.
+ */
+export async function loadPartnerClickStatsAsPlatform(partnerId: string): Promise<PartnerClickStats> {
+  const raw = await createServiceClient();
+  const since = new Date(Date.now() - 30 * 86_400_000).toISOString();
+  const count = async (apply: (q: ReturnType<typeof base>) => ReturnType<typeof base>) => {
+    const { count: n, error } = await apply(base());
+    if (error) throw error;
+    return n ?? 0;
+  };
+  const base = () =>
+    raw
+      .from("partner_link_clicks")
+      .select("id", { count: "exact", head: true })
+      .eq("partner_id", partnerId);
+  try {
+    const [totalClicks, clicksLast30Days, landingPageClicks] = await Promise.all([
+      count((q) => q),
+      count((q) => q.gte("created_at", since)),
+      count((q) => q.eq("source", "landing_page")),
+    ]);
+    return {
+      available: true,
+      totalClicks,
+      clicksLast30Days,
+      landingPageClicks,
+      linkClicks: totalClicks - landingPageClicks,
+    };
+  } catch {
+    // Table missing (v144 not applied) or transient error — hide click metrics.
+    return {
+      available: false,
+      totalClicks: 0,
+      clicksLast30Days: 0,
+      linkClicks: 0,
+      landingPageClicks: 0,
+    };
+  }
+}
+
+export async function loadPartnerClickStats(access: PartnerAccess): Promise<PartnerClickStats> {
+  const partner = requireActivePartnerAccess(access);
+  return loadPartnerClickStatsAsPlatform(partner.id);
+}

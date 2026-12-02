@@ -72,6 +72,13 @@ export type PartnerRow = {
   updated_at: string;
   /** Phase 2: count of attributed businesses (read-only). */
   referred_business_count?: number;
+  /** v144 partner invite (see partner-invite.ts). Missing before the migration. */
+  invite_token_hash?: string | null;
+  invite_expires_at?: string | null;
+  invite_sent_at?: string | null;
+  invite_accepted_at?: string | null;
+  /** listPartners only: whether the partner has a working login yet. */
+  invite_status?: "accepted" | "pending" | "expired" | "not_sent";
 };
 
 export type PartnerActor = { id: string | null; email: string | null };
@@ -135,8 +142,15 @@ export async function listPartners(status?: PartnerStatus | "all") {
     const id = (row as { partner_id: string }).partner_id;
     counts.set(id, (counts.get(id) ?? 0) + 1);
   }
-  return partners.map((p) => ({
+  const { getPartnerInviteStatus } = await import("@/lib/partner-invite");
+  const statuses = await Promise.all(
+    partners.map((p) => getPartnerInviteStatus(p).catch(() => undefined))
+  );
+  return partners.map((p, i) => ({
     ...p,
+    // Never ship the token hash to the browser.
+    invite_token_hash: undefined,
+    invite_status: statuses[i],
     referred_business_count: counts.get(p.id) ?? 0,
   }));
 }
@@ -774,55 +788,17 @@ export async function createPartner(
   let linkedExistingUser = false;
 
   if (input.sendInvite !== false) {
-    const existingUserId = await findProfileIdByEmail(email);
-    if (existingUserId) {
-      const link = await linkPartnerToExistingUser({
-        partnerId: partner.id,
-        userId: existingUserId,
-        email,
-        fullName: name,
-      });
-      linkedExistingUser = true;
-      inviteSent = false;
-      inviteUrl = null;
-      inviteError = link.notifyError;
-
-      await writePlatformAudit({
-        actorUserId: actor.id,
-        actorEmail: actor.email,
-        action: "partner.link_existing_user",
-        targetType: "partner",
-        targetId: partner.id,
-        metadata: {
-          email,
-          userId: existingUserId,
-          notified: link.notified,
-          notifyError: link.notifyError,
-        },
-      });
-    } else {
-      const invite = await invitePartnerUser({
-        email,
-        fullName: name,
-        partnerId: partner.id,
-      });
-      inviteSent = invite.inviteSent;
-      inviteUrl = invite.inviteUrl;
-      inviteError = invite.inviteError;
-
-      await writePlatformAudit({
-        actorUserId: actor.id,
-        actorEmail: actor.email,
-        action: "partner.invite",
-        targetType: "partner",
-        targetId: partner.id,
-        metadata: {
-          email,
-          inviteSent,
-          inviteError,
-          userId: invite.userId,
-        },
-      });
+    // Long-lived ShootPortal invite (v144) for new / partner-only accounts; existing
+    // ShootPortal users are linked and told to sign in. See partner-invite.ts.
+    const { sendPartnerInvite } = await import("@/lib/partner-invite");
+    try {
+      const sent = await sendPartnerInvite(partner.id, actor);
+      linkedExistingUser = sent.mode === "linked_existing";
+      inviteSent = sent.sent && !linkedExistingUser;
+      inviteUrl = sent.inviteUrl;
+      inviteError = sent.error;
+    } catch (err) {
+      inviteError = err instanceof Error ? err.message : "Could not send invite.";
     }
   }
 
@@ -1149,4 +1125,111 @@ export async function updatePartnerBrandForAccess(
 
   if (!Object.keys(patch).length) return null;
   return updatePartner(current.id, patch, actor);
+}
+
+export type PartnerDeleteBlockers = {
+  commissions: number;
+  payouts: number;
+  payoutRunItems: number;
+  referrals: number;
+};
+
+/** Money history that must never be silently destroyed. Referrals alone don't block. */
+export async function getPartnerDeleteBlockers(partnerId: string): Promise<PartnerDeleteBlockers> {
+  const raw = await createServiceClient();
+  const count = async (table: string) => {
+    const { count: n, error } = await raw
+      .from(table)
+      .select("id", { count: "exact", head: true })
+      .eq("partner_id", partnerId);
+    if (error) throw new Error(`Could not check ${table}: ${error.message}`);
+    return n ?? 0;
+  };
+  const [commissions, payouts, payoutRunItems, referrals] = await Promise.all([
+    count("partner_commissions"),
+    count("partner_payouts"),
+    count("partner_payout_run_items"),
+    count("partner_referrals"),
+  ]);
+  return { commissions, payouts, payoutRunItems, referrals };
+}
+
+export type DeletePartnerResult = {
+  deleted: true;
+  removedReferrals: number;
+  loginRemoved: boolean;
+};
+
+/**
+ * Permanently delete a partner. Refuses when the partner has any commission or payout
+ * history (suspend instead — those rows are financial records). Referral attributions
+ * are removed (businesses keep running; they just stop being credited to this partner).
+ * The partner's login is deleted too when it is a partner-only account.
+ */
+export async function deletePartner(
+  partnerId: string,
+  actor: PartnerActor
+): Promise<DeletePartnerResult> {
+  const partner = await getPartnerById(partnerId);
+  if (!partner) throw new Error("Partner not found.");
+
+  const blockers = await getPartnerDeleteBlockers(partnerId);
+  if (blockers.commissions > 0 || blockers.payouts > 0 || blockers.payoutRunItems > 0) {
+    throw new Error(
+      "This partner has commission or payout history, so they can't be deleted. Set their status to Suspended instead."
+    );
+  }
+
+  const raw = await createServiceClient();
+
+  // Partner-only login? Decide before the partner row (and its user_id link) is gone.
+  let partnerOnlyUserId: string | null = null;
+  if (partner.user_id) {
+    const { resolvePartnerAccountKind } = await import("@/lib/partner-invite");
+    const account = await resolvePartnerAccountKind(partner.email, partner.user_id);
+    if (account.kind === "partner_only") partnerOnlyUserId = account.userId;
+  }
+
+  // RESTRICT children with no money attached.
+  for (const table of ["partner_referral_removals", "partner_referrals"]) {
+    const { error } = await raw.from(table).delete().eq("partner_id", partnerId);
+    if (error) throw new Error(`Could not remove ${table}: ${error.message}`);
+  }
+  await raw
+    .from("businesses")
+    .update({ referred_by_partner_id: null })
+    .eq("referred_by_partner_id", partnerId);
+
+  const { error } = await raw.from("partners").delete().eq("id", partnerId);
+  if (error) throw new Error(error.message || "Could not delete partner.");
+
+  let loginRemoved = false;
+  if (partnerOnlyUserId) {
+    const { error: authError } = await raw.auth.admin.deleteUser(partnerOnlyUserId);
+    if (authError) {
+      console.error("[partners] delete partner-only login failed", {
+        partnerId,
+        detail: authError.message,
+      });
+    } else {
+      loginRemoved = true;
+    }
+  }
+
+  await writePlatformAudit({
+    actorUserId: actor.id,
+    actorEmail: actor.email,
+    action: "partner.delete",
+    targetType: "partner",
+    targetId: partnerId,
+    metadata: {
+      email: partner.email,
+      brand_name: partner.brand_name,
+      referral_code: partner.referral_code,
+      removed_referrals: blockers.referrals,
+      login_removed: loginRemoved,
+    },
+  });
+
+  return { deleted: true, removedReferrals: blockers.referrals, loginRemoved };
 }

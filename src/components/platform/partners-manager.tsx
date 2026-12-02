@@ -66,6 +66,18 @@ export function PartnersManager({
     referralDiscountDurationMonths: "3",
   });
 
+  const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [deleteCheck, setDeleteCheck] = useState<
+    | { loading: true }
+    | {
+        loading: false;
+        blocked: boolean;
+        blockers: { commissions: number; payouts: number; payoutRunItems: number; referrals: number };
+      }
+    | { loading: false; error: string }
+    | null
+  >(null);
+
   const filteredApps = useMemo(
     () =>
       appStatus === "all"
@@ -201,7 +213,79 @@ export function PartnersManager({
     }
   }
 
+  async function sendInvite(p: PartnerRow) {
+    setBusy(`invite:${p.id}`);
+    try {
+      const res = await fetch(`/api/platform/partners/${p.id}/invite`, { method: "POST" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Could not send invite");
+      if (data.mode === "linked_existing") {
+        toast.success(`${p.email} already has a ShootPortal login — sent a "sign in to your partner dashboard" email.`);
+      } else {
+        toast.success(
+          data.expiresAt
+            ? `Invite sent to ${p.email}. The link works for 30 days.`
+            : `Invite sent to ${p.email}.`
+        );
+      }
+      setPartners((prev) =>
+        prev.map((row) =>
+          row.id === p.id && data.mode === "invite_link"
+            ? {
+                ...row,
+                invite_status: "pending",
+                invite_sent_at: new Date().toISOString(),
+                invite_expires_at: data.expiresAt ?? row.invite_expires_at,
+              }
+            : row
+        )
+      );
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not send invite");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function startDelete(p: PartnerRow) {
+    setEditId(null);
+    setDeleteId(p.id);
+    setDeleteCheck({ loading: true });
+    try {
+      const res = await fetch(`/api/platform/partners/${p.id}?dryRun=1`, { method: "DELETE" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Could not check partner");
+      setDeleteCheck({ loading: false, blocked: Boolean(data.blocked), blockers: data.blockers });
+    } catch (err) {
+      setDeleteCheck({
+        loading: false,
+        error: err instanceof Error ? err.message : "Could not check partner",
+      });
+    }
+  }
+
+  async function confirmDelete(p: PartnerRow) {
+    setBusy(`delete:${p.id}`);
+    try {
+      const res = await fetch(`/api/platform/partners/${p.id}`, { method: "DELETE" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Delete failed");
+      setPartners((prev) => prev.filter((row) => row.id !== p.id));
+      setDeleteId(null);
+      setDeleteCheck(null);
+      toast.success(
+        `${p.brand_name} deleted${data.loginRemoved ? " (partner login removed too)" : ""}.`
+      );
+      refresh();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Delete failed");
+    } finally {
+      setBusy(null);
+    }
+  }
+
   function startEdit(p: PartnerRow) {
+    setDeleteId(null);
     const hasOverride =
       p.referral_discount_enabled != null ||
       p.referral_discount_amount_cents != null ||
@@ -447,6 +531,7 @@ export function PartnersManager({
                         {p.referred_business_count ?? 0} referred{" "}
                         {(p.referred_business_count ?? 0) === 1 ? "business" : "businesses"}
                       </p>
+                      <PartnerInviteBadge partner={p} />
                     </div>
                     <div className="flex flex-wrap gap-2">
                       <Link href={`/platform/partners/${p.id}`}>
@@ -463,8 +548,118 @@ export function PartnersManager({
                       >
                         Edit
                       </Button>
+                      {p.status === "active" && p.invite_status !== "accepted" ? (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          className="min-h-11"
+                          disabled={busy === `invite:${p.id}`}
+                          onClick={() => sendInvite(p)}
+                        >
+                          {busy === `invite:${p.id}`
+                            ? "Sending…"
+                            : p.invite_status === "not_sent"
+                              ? "Send invite"
+                              : "Resend invite"}
+                        </Button>
+                      ) : null}
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        className="min-h-11 text-red-700 hover:bg-red-50 hover:text-red-800"
+                        onClick={() => startDelete(p)}
+                      >
+                        Delete
+                      </Button>
                     </div>
                   </div>
+
+                  {deleteId === p.id && deleteCheck ? (
+                    <div
+                      role="alertdialog"
+                      aria-label={`Delete ${p.brand_name}`}
+                      className="mt-4 space-y-3 rounded-md border border-red-200 bg-red-50/60 p-4 text-sm"
+                    >
+                      {deleteCheck.loading ? (
+                        <p className="text-muted">Checking this partner&apos;s history…</p>
+                      ) : "error" in deleteCheck ? (
+                        <p className="text-red-700">{deleteCheck.error}</p>
+                      ) : deleteCheck.blocked ? (
+                        <>
+                          <p className="font-semibold text-heading">
+                            {`${p.brand_name} can't be deleted`}
+                          </p>
+                          <p className="text-muted">
+                            They have{" "}
+                            {deleteCheck.blockers.commissions > 0
+                              ? `${deleteCheck.blockers.commissions} commission record${deleteCheck.blockers.commissions === 1 ? "" : "s"}`
+                              : null}
+                            {deleteCheck.blockers.commissions > 0 &&
+                            deleteCheck.blockers.payouts + deleteCheck.blockers.payoutRunItems > 0
+                              ? " and "
+                              : null}
+                            {deleteCheck.blockers.payouts + deleteCheck.blockers.payoutRunItems > 0
+                              ? "payout history"
+                              : null}
+                            . Those are financial records, so set their status to Suspended instead —
+                            that turns off their link, landing page and dashboard.
+                          </p>
+                        </>
+                      ) : (
+                        <>
+                          <p className="font-semibold text-heading">
+                            Permanently delete {p.brand_name}?
+                          </p>
+                          <ul className="list-disc space-y-1 pl-5 text-muted">
+                            <li>
+                              Their referral link <span className="font-mono">?ref={p.referral_code}</span>
+                              {p.promo_code ? <> and promo code <span className="font-mono">{p.promo_code}</span></> : null}{" "}
+                              and landing page stop working.
+                            </li>
+                            {deleteCheck.blockers.referrals > 0 ? (
+                              <li>
+                                {deleteCheck.blockers.referrals} referred business
+                                {deleteCheck.blockers.referrals === 1 ? "" : "es"} will no longer be
+                                credited to this partner (the businesses themselves are not affected).
+                              </li>
+                            ) : null}
+                            <li>
+                              If {p.email} only uses ShootPortal as a partner, their partner login is
+                              removed too. A ShootPortal business account is never touched.
+                            </li>
+                          </ul>
+                          <p className="font-medium text-red-800">This can&apos;t be undone.</p>
+                        </>
+                      )}
+                      <div className="flex flex-wrap gap-2">
+                        {!deleteCheck.loading && !("error" in deleteCheck) && !deleteCheck.blocked ? (
+                          <Button
+                            type="button"
+                            size="sm"
+                            className="min-h-11 bg-red-600 text-white hover:bg-red-700"
+                            disabled={busy === `delete:${p.id}`}
+                            onClick={() => confirmDelete(p)}
+                          >
+                            {busy === `delete:${p.id}` ? "Deleting…" : "Delete partner"}
+                          </Button>
+                        ) : null}
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          className="min-h-11"
+                          onClick={() => {
+                            setDeleteId(null);
+                            setDeleteCheck(null);
+                          }}
+                        >
+                          Cancel
+                        </Button>
+                      </div>
+                    </div>
+                  ) : null}
 
                   {editId === p.id ? (
                     <div className="mt-4 space-y-3 rounded-md border border-border bg-subtle/40 p-3">
@@ -728,5 +923,36 @@ export function PartnersManager({
         </Card>
       ) : null}
     </div>
+  );
+}
+
+function PartnerInviteBadge({ partner }: { partner: PartnerRow }) {
+  const status = partner.invite_status;
+  if (!status) return null;
+  const expires = partner.invite_expires_at
+    ? new Date(partner.invite_expires_at).toLocaleDateString(undefined, {
+        month: "short",
+        day: "numeric",
+      })
+    : null;
+  const map = {
+    accepted: { label: "Account set up", cls: "border-emerald-200 bg-emerald-50 text-emerald-800" },
+    pending: {
+      label: expires ? `Invite sent · link valid until ${expires}` : "Invite sent",
+      cls: "border-amber-200 bg-amber-50 text-amber-800",
+    },
+    expired: {
+      label: "Invite not accepted · link expired",
+      cls: "border-red-200 bg-red-50 text-red-800",
+    },
+    not_sent: { label: "No invite sent", cls: "border-border bg-subtle text-muted" },
+  } as const;
+  const { label, cls } = map[status];
+  return (
+    <span
+      className={`mt-2 inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${cls}`}
+    >
+      {label}
+    </span>
   );
 }

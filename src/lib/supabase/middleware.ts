@@ -29,6 +29,8 @@ import {
   lookupActiveLandingReferralCode,
   PARTNER_REF_COOKIE,
   partnerRefCookieOptions,
+  recordPartnerLinkClick,
+  shouldCountPartnerClick,
 } from "@/lib/partner-referral";
 import { isReservedAppRouteSlug } from "@/lib/reserved-subdomains";
 import { writePlatformAudit } from "@/lib/platform-audit";
@@ -208,6 +210,9 @@ export async function updateSession(request: NextRequest) {
     try {
       const signed = await buildPartnerRefCookieValue(rawRef, "link");
       if (signed) {
+        if (isCountablePartnerVisit(request, rawRef)) {
+          await recordPartnerLinkClick(rawRef, "link");
+        }
         response.cookies.set(PARTNER_REF_COOKIE, signed, partnerRefCookieOptions());
       }
     } catch (err) {
@@ -228,6 +233,9 @@ export async function updateSession(request: NextRequest) {
       try {
         const code = await lookupActiveLandingReferralCode(m[1]);
         if (code) {
+          if (isCountablePartnerVisit(request, code)) {
+            await recordPartnerLinkClick(code, "landing_page");
+          }
           partnerLandingCookie = await buildPartnerRefCookieValue(code, "landing_page");
         }
       } catch (err) {
@@ -979,4 +987,16 @@ export async function updateSession(request: NextRequest) {
     supabaseResponse.headers.set("Server-Timing", perfMarks.join(", "));
   }
   return applyPathCookie(supabaseResponse, resolution);
+}
+
+/** A real page view from a person (not a prefetch / RSC fetch / bot / quick re-visit). */
+function isCountablePartnerVisit(request: NextRequest, code: string): boolean {
+  if (request.method !== "GET") return false;
+  if (request.headers.get("rsc") || request.headers.get("next-router-prefetch")) return false;
+  return shouldCountPartnerClick({
+    userAgent: request.headers.get("user-agent"),
+    code,
+    existingCookie: request.cookies.get(PARTNER_REF_COOKIE)?.value,
+    purpose: request.headers.get("purpose") || request.headers.get("sec-purpose"),
+  });
 }

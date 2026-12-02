@@ -57,7 +57,10 @@ export async function POST(request: Request) {
       },
       { id: auth.profile.id, email: auth.profile.email }
     );
-    return NextResponse.json(result);
+    return NextResponse.json({
+      ...result,
+      partner: { ...result.partner, invite_token_hash: undefined },
+    });
   } catch (error) {
     return NextResponse.json(
       { error: error instanceof Error ? error.message : "Failed to create partner" },
