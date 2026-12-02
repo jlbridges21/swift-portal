@@ -11,6 +11,7 @@ import {
   type KeyboardEvent,
 } from "react";
 import { createPortal } from "react-dom";
+import { useSurfacePortalTarget } from "@/components/brand/brand-provider";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { LANDING_FEATURE_ICON_IDS, type LandingFeatureIconId } from "@/lib/landing-content";
@@ -35,6 +36,7 @@ export function LandingFeatureIconPicker({
   const listId = useId();
   const triggerId = id ?? `${listId}-trigger`;
   const [open, setOpen] = useState(false);
+  const portalTarget = useSurfacePortalTarget();
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const [coords, setCoords] = useState<{ top: number; left: number; width: number } | null>(null);
@@ -169,7 +171,7 @@ export function LandingFeatureIconPicker({
         />
       </button>
 
-      {open && coords
+      {open && coords && portalTarget
         ? createPortal(
             <div
               ref={panelRef}
@@ -233,7 +235,7 @@ export function LandingFeatureIconPicker({
                 ) : null}
               </div>
             </div>,
-            document.body
+            portalTarget
           )
         : null}
     </div>

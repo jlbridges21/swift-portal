@@ -420,7 +420,7 @@ export function BusinessWebsiteEditor({
                   className={cn("overflow-hidden rounded-lg border text-left transition", website.template === t ? "border-accent ring-2 ring-accent/30" : "border-border hover:border-heading/30")}
                 >
                   <div className="aspect-[4/3]">
-                    <TemplateThumb id={t} />
+                    <div data-keep-colors className="contents"><TemplateThumb id={t} /></div>
                   </div>
                   <p className="px-2 pt-1.5 text-xs font-semibold text-heading">{WEBSITE_TEMPLATE_INFO[t].name}</p>
                   <p className="px-2 pb-2 text-[11px] leading-snug text-muted">{WEBSITE_TEMPLATE_INFO[t].blurb}</p>

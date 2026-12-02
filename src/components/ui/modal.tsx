@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useSurfacePortalTarget } from "@/components/brand/brand-provider";
 import { cn } from "@/lib/utils";
 
 interface ModalProps {
@@ -34,12 +35,12 @@ export function Modal({ open, onClose, title, children, className, footer, overl
     };
   }, [open, onClose]);
 
-  // Portal to <body> so the modal can't be trapped under a parent stacking context
-  // (e.g. the Projects › Client sidebar, where board cards painted over it).
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  // Portal out of the page so the modal can't be trapped under a parent stacking context
+  // (e.g. the Projects › Client sidebar, where board cards painted over it) — into the themed
+  // surface wrapper, not bare <body>, so Dark / Primary color backgrounds style it too.
+  const portalTarget = useSurfacePortalTarget();
 
-  if (!open || !mounted) return null;
+  if (!open || !portalTarget) return null;
 
   return createPortal(
     <div
@@ -86,6 +87,6 @@ export function Modal({ open, onClose, title, children, className, footer, overl
         ) : null}
       </div>
     </div>,
-    document.body
+    portalTarget
   );
 }

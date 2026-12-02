@@ -51,20 +51,21 @@ export function PartnerBrandColorField({
         </button>
       </div>
       <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-        <input
-          type="color"
-          id={`${id}-picker`}
-          value={pickerValue}
-          onChange={(e) => onChange(e.target.value.toUpperCase())}
-          className="h-11 w-12 shrink-0 cursor-pointer rounded-lg border border-border bg-white p-1"
-          aria-label={`${label} picker`}
-        />
-        <div
-          className="hidden h-11 w-11 shrink-0 rounded-lg border border-border shadow-inner sm:block"
+        {/* One swatch: the native picker sits invisibly on top, so no browser-drawn white frame. */}
+        <label
+          className="relative h-11 w-11 shrink-0 cursor-pointer overflow-hidden rounded-lg border border-border shadow-inner focus-within:ring-2 focus-within:ring-accent"
           style={{ backgroundColor: isUnset || invalid ? fallback : trimmed }}
-          title={isUnset ? `Default ${fallback}` : "Preview"}
-          aria-hidden
-        />
+          title={isUnset ? `Default ${fallback}` : `Pick ${label.toLowerCase()}`}
+        >
+          <input
+            type="color"
+            id={`${id}-picker`}
+            value={pickerValue}
+            onChange={(e) => onChange(e.target.value.toUpperCase())}
+            className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+            aria-label={`${label} picker`}
+          />
+        </label>
         <Input
           id={id}
           value={value}
@@ -76,7 +77,7 @@ export function PartnerBrandColorField({
         />
       </div>
       {invalid ? (
-        <p className="text-xs text-red-600">
+        <p className="text-xs text-red-600 surface-dark:text-red-300">
           Use a hex color (#RGB or #RRGGBB) or rgb()/rgba() with 0–255 channels.
         </p>
       ) : null}

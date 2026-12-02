@@ -152,7 +152,7 @@ export function WebsitePreview({
   ];
 
   const frame = (
-    <div className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden bg-white max-lg:h-[min(75dvh,44rem)] max-lg:rounded-xl max-lg:border max-lg:border-border">
+    <div className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden bg-card max-lg:h-[min(75dvh,44rem)] max-lg:rounded-xl max-lg:border max-lg:border-border">
       <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-border bg-card px-3 py-2">
         <nav className="flex min-w-0 flex-1 flex-wrap items-center gap-1" aria-label="Preview pages">
           {tabs
@@ -204,17 +204,17 @@ export function WebsitePreview({
           ))}
         </div>
       </div>
-      <div className="flex shrink-0 items-center gap-2 border-b border-border bg-[#F1F5F9] px-3 py-1.5">
+      <div className="flex shrink-0 items-center gap-2 border-b border-border bg-subtle px-3 py-1.5">
         <span
           className={cn(
             "inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide",
-            statusTone === "live" ? "bg-emerald-100 text-emerald-900" : statusTone === "draft" ? "bg-amber-100 text-amber-900" : "bg-slate-200 text-slate-700"
+            statusTone === "live" ? "bg-emerald-100 text-emerald-900 surface-dark:bg-emerald-500/15 surface-dark:text-emerald-300" : statusTone === "draft" ? "bg-amber-100 text-amber-900 surface-dark:bg-amber-500/15 surface-dark:text-amber-300" : "bg-slate-200 text-slate-700 surface-dark:bg-border surface-dark:text-foreground"
           )}
         >
           <span className={cn("h-1.5 w-1.5 rounded-full", statusTone === "live" ? "bg-emerald-500" : statusTone === "draft" ? "bg-amber-500" : "bg-slate-500")} />
           {statusLabel}
         </span>
-        <span className="min-w-0 flex-1 truncate rounded-md border border-border bg-white px-2 py-0.5 text-[11px] text-muted">
+        <span className="min-w-0 flex-1 truncate rounded-md border border-border bg-card px-2 py-0.5 text-[11px] text-muted">
           {liveUrl.replace(/^https?:\/\//, "")}
           {page.key === "home" ? "/" : page.key === "project" ? `/portfolio/${page.slug}` : page.key === "service-area" ? `/service-areas/${page.slug}` : `/${page.key}`}
         </span>
@@ -225,8 +225,9 @@ export function WebsitePreview({
       {areaOff ? (
         <p className="shrink-0 border-b border-amber-200 bg-amber-50 px-3 py-1.5 text-[11px] text-amber-900">Preview only — this page isn’t on your website while it (or Service Areas) is turned off.</p>
       ) : null}
-      <div ref={measureRef} className="min-h-0 min-w-0 flex-1 overflow-auto overscroll-contain bg-[#E2E8F0] p-6 [scrollbar-gutter:stable]">
+      <div ref={measureRef} className="min-h-0 min-w-0 flex-1 overflow-auto overscroll-contain bg-[#E2E8F0] p-6 surface-dark:bg-background [scrollbar-gutter:stable]">
         <div
+          data-keep-colors
           className={cn("mx-auto overflow-hidden bg-white shadow-md", device === "mobile" ? "rounded-[28px] ring-8 ring-[#0F172A]" : "rounded-md border border-border")}
           // contain: keeps Safari from repainting the whole scaled page whenever anything inside changes.
           style={{ width: Math.round(width * (scale || 0.01)), height: Math.max(1, Math.round(height * (scale || 0.01))), contain: "layout paint", isolation: "isolate" }}

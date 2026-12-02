@@ -76,18 +76,18 @@ export function LandingEditorPreviewFrame({
         </div>
       </div>
 
-      <div className="flex shrink-0 items-center gap-2 border-b border-border bg-[#F1F5F9] px-3 py-2">
+      <div className="flex shrink-0 items-center gap-2 border-b border-border bg-subtle px-3 py-2">
         <div className="flex gap-1.5" aria-hidden>
           <span className="h-2.5 w-2.5 rounded-full bg-[#F87171]" />
           <span className="h-2.5 w-2.5 rounded-full bg-[#FBBF24]" />
           <span className="h-2.5 w-2.5 rounded-full bg-[#34D399]" />
         </div>
-        <div className="min-w-0 flex-1 truncate rounded-md border border-border bg-white px-2 py-1 text-[10px] text-muted">
+        <div className="min-w-0 flex-1 truncate rounded-md border border-border bg-card px-2 py-1 text-[10px] text-muted">
           Desktop preview
         </div>
       </div>
 
-      <div ref={measureRef} className="min-h-0 min-w-0 flex-1 overflow-auto bg-[#E2E8F0] p-6">
+      <div ref={measureRef} className="min-h-0 min-w-0 flex-1 overflow-auto bg-[#E2E8F0] p-6 surface-dark:bg-background">
         <div
           className="mx-auto overflow-hidden rounded-md border border-border bg-white shadow-md"
           style={{
@@ -97,6 +97,7 @@ export function LandingEditorPreviewFrame({
         >
           <div
             ref={contentRef}
+            data-keep-colors
             className="pointer-events-none origin-top-left select-none"
             style={{
               width: DESKTOP_WIDTH,

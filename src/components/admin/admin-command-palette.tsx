@@ -10,6 +10,7 @@ import {
   type KeyboardEvent,
 } from "react";
 import { createPortal } from "react-dom";
+import { useSurfacePortalTarget } from "@/components/brand/brand-provider";
 import { useRouter } from "next/navigation";
 import {
   Building2,
@@ -99,9 +100,7 @@ export function AdminCommandPalette({
   const [seeAll, setSeeAll] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => setMounted(true), []);
+  const portalTarget = useSurfacePortalTarget();
 
   useEffect(() => {
     if (!open) return;
@@ -298,7 +297,7 @@ export function AdminCommandPalette({
     }
   };
 
-  if (!mounted || !open) return null;
+  if (!portalTarget || !open) return null;
 
   const emptyQuery = query.trim().length < ADMIN_SEARCH_MIN_CHARS;
   const noResults =
@@ -509,7 +508,7 @@ export function AdminCommandPalette({
     </div>
   );
 
-  return createPortal(panel, document.body);
+  return createPortal(panel, portalTarget);
 }
 
 /** Visible header control — opens the shell-mounted command palette. */
