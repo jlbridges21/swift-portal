@@ -60,6 +60,9 @@ const KIND_CONFIG: Record<
     types: new Set(["image/png", "image/jpeg", "image/webp"]),
     exts: ["jpg", "jpeg", "png", "webp"],
     resize: true,
+    // The website hero, every service-area city photo, the About photo and the portal landing
+    // hero all upload as this kind. A fixed path made each upload overwrite the others' file.
+    uniquePath: true,
   },
   howItWorksImage: {
     pathBase: "landing-how-it-works",
