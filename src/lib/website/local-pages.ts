@@ -131,6 +131,21 @@ export function cityServices(view: SiteView, city: WebsiteServiceAreaCity): Site
     }));
 }
 
+/**
+ * "Aerial Photography" → "Aerial Photography in Bon Secour" for city-page service headings (local
+ * SEO: each service h3 carries the place). City only — the page h1 and services heading already
+ * carry the state, and repeating ", AL" on every row reads as keyword stuffing. Names that
+ * already mention the city are left alone.
+ */
+export function localServiceName(name: string, city: string): string {
+  const n = name.trim();
+  const c = city.trim();
+  if (!c || !n) return n;
+  const norm = (x: string) => x.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
+  if (norm(n).includes(norm(c))) return n;
+  return `${n} in ${c}`;
+}
+
 export function nearbyAreas(view: SiteView, city: Pick<WebsiteServiceAreaCity, "slug" | "lat" | "lng" | "stateAbbr">, max = 6): SiteAreaSummary[] {
   const others = (view.serviceAreas?.areas ?? []).filter((a) => a.slug !== city.slug);
   const lat = city.lat;
@@ -220,7 +235,7 @@ export function buildServiceAreaPage(input: {
     benefits: copy.benefits,
     servicesHeading: copy.servicesHeading,
     servicesIntro: copy.servicesIntro,
-    services,
+    services: services.map((s) => ({ ...s, name: localServiceName(s.name, city.city) })),
     portfolio,
     faq: view.faq?.showOnServiceAreas ? view.faq.items : [],
     cta: { heading: copy.ctaHeading, text: copy.ctaText, label: view.cta.label },

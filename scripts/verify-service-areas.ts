@@ -18,7 +18,7 @@ import {
 } from "../src/lib/website/local-settings";
 import { mergeWebsiteSettings } from "../src/lib/website/settings";
 import { buildSiteView, type SitePortfolioProject } from "../src/lib/website/view";
-import { buildServiceAreaPage, serviceAreaIndexing, TEMPLATE_ONLY_INDEX_LIMIT } from "../src/lib/website/local-pages";
+import { buildServiceAreaPage, localServiceName, serviceAreaIndexing, TEMPLATE_ONLY_INDEX_LIMIT } from "../src/lib/website/local-pages";
 import { websitePagePath } from "../src/lib/host-resolution";
 import { readFileSync, existsSync } from "node:fs";
 import { borderTilesInFrame, bordersPath, frameFor, landPath, project as projectPoint, scaleBar, statesInFrame, type BorderTile, type StateShape } from "../src/lib/website/area-map";
@@ -290,6 +290,11 @@ check("city page: local work first, labeled honestly, nearby areas, FAQ placemen
   assert.ok(!page.nearby.some((a) => a.slug === "foley-al"));
   assert.equal(page.faq.length, 1);
   assert.equal(page.services[0]!.priceLabel, "Starting at $200");
+  assert.match(page.services[0]!.name, / in Gulf Shores$/, "service headings carry the city");
+  assert.ok(view.allServices.every((s) => !/ in Gulf Shores$/.test(s.name)), "main Services page names untouched");
+  assert.equal(localServiceName("Aerial Photography", "Bon Secour"), "Aerial Photography in Bon Secour");
+  assert.equal(localServiceName("Bon Secour Drone Tours", "Bon Secour"), "Bon Secour Drone Tours", "no double city");
+  assert.equal(localServiceName("Tours in Cañon City", "Canon City"), "Tours in Cañon City", "accent-insensitive");
   const pensacola = buildServiceAreaPage({ view, website, city: cities[2]!, services: [] });
   assert.doesNotMatch(pensacola.portfolio!.heading, /Pensacola/, "no 'projects in Pensacola' without local work");
   // City overrides never change a price, only hide it.
