@@ -7,7 +7,8 @@
 
 import { useId, useRef, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, Plus } from "lucide-react";
-import type { SitePortfolioProject, SiteService, SiteTestimonial, SiteView } from "@/lib/website/view";
+import type { SiteFaqItem, SitePortfolioProject, SiteService, SiteTestimonial, SiteView } from "@/lib/website/view";
+import { FaqAccordion, type FaqSkin } from "@/components/website/site-local-shared";
 import { cn } from "@/lib/utils";
 import { SITE_THEMES, SiteImg, SiteLink, SocialIcon, initials } from "@/components/website/site-ui";
 import { SiteShell } from "@/components/website/site-shell";
@@ -28,9 +29,9 @@ import {
 
 type Device = "desktop" | "mobile";
 const theme = SITE_THEMES.studio;
-const DISPLAY = { fontFamily: theme.displayFont } as const;
+export const DISPLAY = { fontFamily: theme.displayFont } as const;
 
-function Display({ as: Tag = "h2", className, children }: { as?: "h1" | "h2" | "h3" | "p"; className?: string; children: ReactNode }) {
+export function Display({ as: Tag = "h2", className, children }: { as?: "h1" | "h2" | "h3" | "p"; className?: string; children: ReactNode }) {
   return (
     // Default leading goes last: tailwind-merge drops a leading-* that precedes a text-[size].
     <Tag className={cn(theme.display, className, !/\bleading-/.test(className ?? "") && "leading-[0.92]")} style={DISPLAY}>
@@ -40,12 +41,12 @@ function Display({ as: Tag = "h2", className, children }: { as?: "h1" | "h2" | "
 }
 
 /** Display size that steps down for longer copy (heavy grotesque, mixed case). */
-function sizeFor(text: string, sizes: [string, string, string]): string {
+export function sizeFor(text: string, sizes: [string, string, string]): string {
   const n = text.length;
   return n <= 28 ? sizes[0] : n <= 56 ? sizes[1] : sizes[2];
 }
 
-function Tag({ children, className }: { children: ReactNode; className?: string }) {
+export function Tag({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <span className={cn("inline-flex items-center gap-2 rounded-full border border-[#121212]/15 bg-white px-3.5 py-1.5 text-[13px] font-semibold", className)}>
       <span className="h-2 w-2 rounded-full bg-[var(--site-accent)]" aria-hidden />
@@ -54,7 +55,7 @@ function Tag({ children, className }: { children: ReactNode; className?: string 
   );
 }
 
-function SectionHead({ title, count, kicker, action }: { title: string; count?: number; kicker?: string; action?: ReactNode }) {
+export function SectionHead({ title, count, kicker, action }: { title: string; count?: number; kicker?: string; action?: ReactNode }) {
   return (
     <div className="mb-10 flex flex-wrap items-end justify-between gap-6 @3xl:mb-14">
       <div className="min-w-0">
@@ -70,7 +71,7 @@ function SectionHead({ title, count, kicker, action }: { title: string; count?: 
 }
 
 /** Rotating circular badge with the CTA label set on a ring. */
-function SpinBadge({ label, href, size = "md" }: { label: string; href: string; size?: "md" | "lg" }) {
+export function SpinBadge({ label, href, size = "md" }: { label: string; href: string; size?: "md" | "lg" }) {
   const ring = `${label} • ${label} • `.toUpperCase();
   const pathId = `ring-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const box = size === "lg" ? "h-40 w-40 @3xl:h-48 @3xl:w-48" : "h-32 w-32";
@@ -181,7 +182,7 @@ function Marquee({ view }: { view: SiteView }) {
   );
 }
 
-function StudioCard({ p, className, eager }: { p: SitePortfolioProject; className?: string; eager?: boolean }) {
+export function StudioCard({ p, className, eager }: { p: SitePortfolioProject; className?: string; eager?: boolean }) {
   return (
     <SiteLink
       href={`/portfolio/${p.slug}`}
@@ -286,7 +287,7 @@ function AccentTile({ view }: { view: SiteView }) {
   );
 }
 
-function ServiceList({ view, services, full = false }: { view: SiteView; services: SiteService[]; full?: boolean }) {
+export function ServiceList({ view, services, full = false }: { view: SiteView; services: SiteService[]; full?: boolean }) {
   return (
     <ol className="border-b-2 border-[#121212]">
       {services.map((s, i) => (
@@ -352,7 +353,7 @@ function QuoteCard({ t, i }: { t: SiteTestimonial; i: number }) {
   );
 }
 
-function Testimonials({ view }: { view: SiteView }) {
+export function Testimonials({ view }: { view: SiteView }) {
   const row = useRef<HTMLDivElement>(null);
   const items = view.testimonials;
   if (!items.length) return null;
@@ -415,7 +416,7 @@ function Testimonials({ view }: { view: SiteView }) {
   );
 }
 
-function BigCta({ view }: { view: SiteView }) {
+export function BigCta({ view }: { view: SiteView }) {
   return (
     <section className={cn(theme.container, "py-20 @3xl:py-28")}>
       <div className="grid items-end gap-10 @4xl:grid-cols-[minmax(0,1fr)_auto]">
@@ -482,6 +483,7 @@ export function StudioHome({ view, preview, device }: { view: SiteView; preview:
         </section>
       ) : null}
       <Testimonials view={view} />
+      {view.faq?.showOnHome ? <StudioFaqSection view={view} items={view.faq.items.slice(0, 6)} more={view.faq.items.length > 6} /> : null}
       <BigCta view={view} />
     </SiteShell>
   );
@@ -491,7 +493,7 @@ export function StudioHome({ view, preview, device }: { view: SiteView; preview:
 // Inner pages
 // ---------------------------------------------------------------------------
 
-function PageTitle({ kicker, title, count, intro }: { kicker: string; title: string; count?: number; intro?: string }) {
+export function PageTitle({ kicker, title, count, intro }: { kicker: string; title: string; count?: number; intro?: string }) {
   return (
     <div className={cn(theme.container, "pt-14 pb-10 @3xl:pt-20 @3xl:pb-14")}>
       <Tag className="site-rise">{kicker}</Tag>
@@ -824,5 +826,54 @@ export function StudioRequest({ view, form }: { view: SiteView; form: ReactNode 
         </div>
       </div>
     </SiteShell>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// FAQ
+// ---------------------------------------------------------------------------
+
+export const STUDIO_FAQ_SKIN: FaqSkin = {
+  list: "space-y-3",
+  item: (open) => cn("rounded-[24px] transition-colors duration-500 @3xl:rounded-[28px]", open ? "bg-[#121212] text-white" : "bg-white text-[#121212]"),
+  button:
+    "group flex w-full items-center justify-between gap-6 rounded-[24px] px-6 py-6 text-left focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#121212]/30 @3xl:rounded-[28px] @3xl:px-8 @3xl:py-7",
+  question: "text-balance text-[1.35rem] leading-[1.08] font-extrabold tracking-[-0.035em] @3xl:text-[1.9rem]",
+  questionStyle: DISPLAY,
+  icon: (open) => (
+    <span
+      className={cn(
+        "inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full transition duration-500",
+        open ? "rotate-45 bg-[var(--site-accent)] text-[var(--site-on-accent)]" : "bg-[#F3F0EA] text-[#121212] group-hover:bg-[var(--site-accent)] group-hover:text-[var(--site-on-accent)]"
+      )}
+      aria-hidden
+    >
+      <Plus className="h-5 w-5" strokeWidth={2.5} />
+    </span>
+  ),
+  answer: "max-w-3xl px-6 pb-8 text-[17px] leading-relaxed text-white/75 @3xl:px-8",
+};
+
+export function StudioFaqSection({ view, items, more = false, title, kicker = "FAQ" }: { view: SiteView; items: SiteFaqItem[]; more?: boolean; title?: string; kicker?: string }) {
+  if (!items.length) return null;
+  return (
+    <section aria-label="Frequently asked questions" className={cn(theme.container, "py-16 @3xl:py-24")}>
+      <div className="grid gap-10 @5xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] @5xl:gap-14">
+        <div>
+          <SectionHead
+            kicker={kicker}
+            title={title ?? view.faq?.headline ?? "Questions"}
+            action={
+              more ? (
+                <SiteLink href="/faq" className={theme.btnGhost}>
+                  All questions
+                </SiteLink>
+              ) : null
+            }
+          />
+        </div>
+        <FaqAccordion items={items} skin={STUDIO_FAQ_SKIN} />
+      </div>
+    </section>
   );
 }

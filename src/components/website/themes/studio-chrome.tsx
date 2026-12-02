@@ -6,7 +6,7 @@ import type { SiteView } from "@/lib/website/view";
 import { cn } from "@/lib/utils";
 import { PoweredByShootPortal } from "@/components/website/powered-by";
 import { SiteLink, SocialIcon, type SiteTheme } from "@/components/website/site-ui";
-import { SiteBrand, contactRows, fitCqw, isActivePage, useSiteMenu, type SitePage } from "@/components/website/site-shared";
+import { SiteBrand, contactRows, desktopNav, navCrowded, fitCqw, isActivePage, useSiteMenu, type SitePage } from "@/components/website/site-shared";
 
 /** Arrow-in-a-circle that turns on hover — the Studio template's signature control. */
 export function StudioArrow({ className, inverted = false }: { className?: string; inverted?: boolean }) {
@@ -27,6 +27,7 @@ export function StudioArrow({ className, inverted = false }: { className?: strin
 /** Floating pill navigation. */
 export function StudioHeader({ view, theme, page }: { view: SiteView; theme: SiteTheme; page: SitePage; overlay: boolean }) {
   const menu = useSiteMenu();
+  const crowded = navCrowded(view);
   return (
     <header
       style={{ "--app-header-bg": "#F3F0EA" } as CSSProperties}
@@ -41,8 +42,8 @@ export function StudioHeader({ view, theme, page }: { view: SiteView; theme: Sit
             textClassName="text-[19px] font-extrabold tracking-[-0.04em]"
             textStyle={{ fontFamily: theme.displayFont }}
           />
-          <nav aria-label="Main" className="hidden items-center gap-1 @4xl:flex">
-            {view.nav.map((n) => {
+          <nav aria-label="Main" className={cn("hidden items-center gap-1", crowded ? "@6xl:flex" : "@4xl:flex")}>
+            {desktopNav(view).map((n) => {
               const on = isActivePage(page, n.key);
               return (
                 <SiteLink
@@ -61,7 +62,7 @@ export function StudioHeader({ view, theme, page }: { view: SiteView; theme: Sit
           </nav>
           <div className="flex items-center gap-2">
             {view.links.showClientLogin ? (
-              <SiteLink href={view.links.clientLogin} className={cn(theme.navLink, "hidden whitespace-nowrap px-3 text-[#121212]/60 hover:text-[#121212] @6xl:inline")}>
+              <SiteLink href={view.links.clientLogin} className={cn(theme.navLink, "hidden whitespace-nowrap px-3 text-[#121212]/60 hover:text-[#121212]", crowded ? "@7xl:inline" : "@6xl:inline")}>
                 Client Login
               </SiteLink>
             ) : null}
@@ -70,7 +71,7 @@ export function StudioHeader({ view, theme, page }: { view: SiteView; theme: Sit
             </SiteLink>
             <button
               type="button"
-              className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#121212] text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#121212] focus-visible:ring-offset-2 @4xl:hidden"
+              className={cn("inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#121212] text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#121212] focus-visible:ring-offset-2", crowded ? "@6xl:hidden" : "@4xl:hidden")}
               aria-label={menu.open ? "Close menu" : "Open menu"}
               aria-expanded={menu.open}
               onClick={menu.toggle}
@@ -80,7 +81,7 @@ export function StudioHeader({ view, theme, page }: { view: SiteView; theme: Sit
           </div>
         </div>
         {menu.open ? (
-          <div className="absolute inset-x-4 top-[calc(100%+8px)] overflow-hidden rounded-[28px] border border-[#121212]/10 bg-white p-3 shadow-[0_30px_60px_-30px_rgba(0,0,0,0.35)] @3xl:inset-x-8 @4xl:hidden">
+          <div className={cn("absolute inset-x-4 top-[calc(100%+8px)] overflow-hidden rounded-[28px] border border-[#121212]/10 bg-white p-3 shadow-[0_30px_60px_-30px_rgba(0,0,0,0.35)] @3xl:inset-x-8", crowded ? "@6xl:hidden" : "@4xl:hidden")}>
             <nav aria-label="Mobile" className="flex flex-col">
               {view.nav.map((n) => (
                 <SiteLink

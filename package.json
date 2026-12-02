@@ -46,6 +46,7 @@
     "test:platform-economics": "npx tsx scripts/verify-platform-economics.ts",
     "test:marketing-kit": "npx tsx scripts/verify-marketing-kit.tsx",
     "test:business-website": "npx tsx scripts/verify-business-website.ts",
+    "test:service-areas": "npx tsx scripts/verify-service-areas.ts",
     "test:photo-selection-toolbar": "npx tsx scripts/verify-photo-selection-toolbar.ts",
     "test:pwa-safe-area": "npx tsx scripts/verify-pwa-safe-area.ts",
     "test:optimize-upload-image": "npx tsx scripts/verify-optimize-upload-image.ts",

@@ -6,12 +6,16 @@ const nextConfig = {
   // public/ into functions. Marketing media is served statically and never read on the server.
   outputFileTracingExcludes: {
     "*": ["./public/solutions/**/*"],
+    // Raw Census file is only the input to scripts/geo/build-places-index.ts.
+    "/api/admin/website/service-areas/search": ["./data/us-places-centroids-*.txt"],
   },
   outputFileTracingIncludes: {
     "/api/marketing/[projectId]/export": ["./public/marketing-fonts/**/*"],
     // Official proposal PDFs render on the server with the same Inter files the editor preview loads.
     "/api/quotes": ["./public/fonts/Inter-*.ttf"],
     "/api/quotes/[id]/pdf": ["./public/fonts/Inter-*.ttf"],
+    // Service Areas city search reads the shared Census reference files (server only).
+    "/api/admin/website/service-areas/search": ["./data/geo/us-places-2026.tsv", "./data/us-zcta-centroids-2026.csv"],
   },
   /**
    * Experiment only (off by default = Next's 0s): client router cache for dynamic pages.

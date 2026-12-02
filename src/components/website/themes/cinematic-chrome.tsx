@@ -6,7 +6,7 @@ import type { SiteView } from "@/lib/website/view";
 import { cn } from "@/lib/utils";
 import { PoweredByShootPortal } from "@/components/website/powered-by";
 import { SiteLink, SocialIcon, type SiteTheme } from "@/components/website/site-ui";
-import { SiteBrand, contactRows, fitCqw, isActivePage, pad2, useScrolled, useSiteMenu, type SitePage } from "@/components/website/site-shared";
+import { SiteBrand, contactRows, desktopNav, navCrowded, fitCqw, isActivePage, pad2, useScrolled, useSiteMenu, type SitePage } from "@/components/website/site-shared";
 
 /**
  * Cinematic navigation: transparent over full-bleed media, a solid bar once the page scrolls,
@@ -14,6 +14,7 @@ import { SiteBrand, contactRows, fitCqw, isActivePage, pad2, useScrolled, useSit
  */
 export function CinematicHeader({ view, theme, page, overlay }: { view: SiteView; theme: SiteTheme; page: SitePage; overlay: boolean }) {
   const menu = useSiteMenu();
+  const crowded = navCrowded(view);
   const scrolled = useScrolled(48, overlay && !menu.preview);
   const clear = overlay && !scrolled && !menu.open;
   const position = menu.preview ? (overlay ? "absolute inset-x-0 top-0" : "relative") : overlay ? "fixed inset-x-0 top-0" : "app-sticky-top sticky top-0";
@@ -35,8 +36,8 @@ export function CinematicHeader({ view, theme, page, overlay }: { view: SiteView
           textClassName="text-[15px] font-extrabold uppercase tracking-[0.08em] [font-stretch:115%]"
           textStyle={{ fontFamily: theme.displayFont }}
         />
-        <nav aria-label="Main" className="hidden items-center gap-9 @5xl:flex">
-          {view.nav.map((n) => {
+        <nav aria-label="Main" className={cn("hidden items-center", crowded ? "gap-6 @7xl:flex" : "gap-9 @5xl:flex")}>
+          {desktopNav(view).map((n) => {
             const on = isActivePage(page, n.key);
             return (
               <SiteLink
@@ -64,7 +65,7 @@ export function CinematicHeader({ view, theme, page, overlay }: { view: SiteView
         </nav>
         <button
           type="button"
-          className="inline-flex h-11 items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.28em] text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 @5xl:hidden"
+          className={cn("inline-flex h-11 items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.28em] text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70", crowded ? "@7xl:hidden" : "@5xl:hidden")}
           aria-label={menu.open ? "Close menu" : "Open menu"}
           aria-expanded={menu.open}
           onClick={menu.toggle}
@@ -76,7 +77,8 @@ export function CinematicHeader({ view, theme, page, overlay }: { view: SiteView
       {menu.open ? (
         <div
           className={cn(
-            "absolute inset-x-0 top-full overflow-y-auto border-t border-white/10 bg-[#0A0A0B] @5xl:hidden",
+            "absolute inset-x-0 top-full overflow-y-auto border-t border-white/10 bg-[#0A0A0B]",
+            crowded ? "@7xl:hidden" : "@5xl:hidden",
             menu.preview ? "min-h-[600px]" : "h-[calc(100svh-72px)]"
           )}
         >

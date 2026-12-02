@@ -8,6 +8,7 @@ import { DisplayHeading, SITE_THEMES, SiteImg, SiteLink, initials, useSiteNav, t
 import { SiteShell } from "@/components/website/site-shell";
 import { HeroMedia } from "@/components/website/site-shared";
 import { THEME_PAGES } from "@/components/website/themes";
+import { ClassicHomeFaq } from "@/components/website/site-faq-section";
 
 // ---------------------------------------------------------------------------
 // Hero
@@ -418,7 +419,7 @@ function FeaturedWork({ view, theme }: { view: SiteView; theme: SiteTheme }) {
   );
 }
 
-function SectionHeader({ theme, eyebrow, title, action }: { theme: SiteTheme; eyebrow: string; title: string; action?: React.ReactNode }) {
+export function SectionHeader({ theme, eyebrow, title, action }: { theme: SiteTheme; eyebrow: string; title: string; action?: React.ReactNode }) {
   if (theme.id === "luxury") {
     return (
       <div className="mb-16 flex flex-col items-center text-center">
@@ -434,7 +435,7 @@ function SectionHeader({ theme, eyebrow, title, action }: { theme: SiteTheme; ey
     <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
       <div>
         <p className={cn(theme.eyebrow, theme.id === "modern" ? "text-[var(--site-accent)]" : theme.muted)}>{eyebrow}</p>
-        <DisplayHeading theme={theme} className={cn("mt-4 max-w-2xl leading-[1.08]", theme.id === "modern" ? "text-[2.25rem] @3xl:text-[3rem]" : "text-[1.9rem] @3xl:text-[2.4rem]")}>
+        <DisplayHeading theme={theme} className={cn("mt-4 max-w-2xl", theme.id === "modern" ? "text-[2.25rem] @3xl:text-[3rem]" : "text-[1.9rem] @3xl:text-[2.4rem]", "leading-[1.08]")}>
           {title}
         </DisplayHeading>
       </div>
@@ -742,6 +743,8 @@ function ClassicHome({ view, preview, device }: { view: SiteView; preview: boole
 
       {/* Client testimonials: directly below Services, only when the business added reviews. */}
       <TestimonialsSection view={view} theme={theme} />
+
+      <ClassicHomeFaq view={view} theme={theme} />
 
       <BookingCta view={view} theme={theme} />
     </SiteShell>

@@ -6,11 +6,12 @@ import type { SiteView } from "@/lib/website/view";
 import { cn } from "@/lib/utils";
 import { PoweredByShootPortal } from "@/components/website/powered-by";
 import { SiteLink, SocialIcon, type SiteTheme } from "@/components/website/site-ui";
-import { SiteBrand, contactRows, isActivePage, pad2, useSiteMenu, type SitePage } from "@/components/website/site-shared";
+import { SiteBrand, contactRows, desktopNav, navCrowded, isActivePage, pad2, useSiteMenu, type SitePage } from "@/components/website/site-shared";
 
 /** Refined hairline navigation: numbered links, an understated text CTA. */
 export function ArchitecturalHeader({ view, theme, page }: { view: SiteView; theme: SiteTheme; page: SitePage; overlay: boolean }) {
   const menu = useSiteMenu();
+  const crowded = navCrowded(view);
   return (
     <header
       style={{ "--app-header-bg": "#F4EFE7" } as CSSProperties}
@@ -24,8 +25,8 @@ export function ArchitecturalHeader({ view, theme, page }: { view: SiteView; the
           textClassName="text-[1.55rem] leading-none tracking-[-0.01em]"
           textStyle={{ fontFamily: theme.displayFont }}
         />
-        <nav aria-label="Main" className="hidden items-center gap-8 @5xl:flex">
-          {view.nav.map((n, i) => {
+        <nav aria-label="Main" className={cn("hidden items-center", crowded ? "gap-6 @7xl:flex" : "gap-8 @5xl:flex")}>
+          {desktopNav(view).map((n, i) => {
             const on = isActivePage(page, n.key);
             return (
               <SiteLink
@@ -54,7 +55,7 @@ export function ArchitecturalHeader({ view, theme, page }: { view: SiteView; the
         </nav>
         <button
           type="button"
-          className="inline-flex h-11 items-center gap-3 text-[12px] font-medium uppercase tracking-[0.22em] text-[#2A2622] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#2A2622] @5xl:hidden"
+          className={cn("inline-flex h-11 items-center gap-3 text-[12px] font-medium uppercase tracking-[0.22em] text-[#2A2622] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#2A2622]", crowded ? "@7xl:hidden" : "@5xl:hidden")}
           aria-label={menu.open ? "Close menu" : "Open menu"}
           aria-expanded={menu.open}
           onClick={menu.toggle}
@@ -67,7 +68,7 @@ export function ArchitecturalHeader({ view, theme, page }: { view: SiteView; the
         </button>
       </div>
       {menu.open ? (
-        <div className={cn("absolute inset-x-0 top-full overflow-y-auto border-t border-[#2A2622]/12 bg-[#F4EFE7] @5xl:hidden", menu.preview ? "min-h-[560px]" : "h-[calc(100svh-72px)]")}>
+        <div className={cn("absolute inset-x-0 top-full overflow-y-auto border-t border-[#2A2622]/12 bg-[#F4EFE7]", crowded ? "@7xl:hidden" : "@5xl:hidden", menu.preview ? "min-h-[560px]" : "h-[calc(100svh-72px)]")}>
           <nav aria-label="Mobile" className={cn(theme.container, "flex flex-col py-8")}>
             {view.nav.map((n, i) => (
               <SiteLink

@@ -1,0 +1,309 @@
+/**
+ * FAQ + Service Areas — offline checks (no database, no network, no AI).
+ * Run: npm run test:service-areas
+ */
+import assert from "node:assert/strict";
+import { isValidZip, lookupZip, parsePlaceQuery, placeByGeoId, placesNear, searchPlaces } from "../src/lib/geo/us-places";
+import { classifyServices, type ClassifiableService } from "../src/lib/website/local-content/classify";
+import { deterministicCopy, renderTemplate, type ServiceAreaCopy } from "../src/lib/website/local-content/generate";
+import { LIBRARY, BENEFITS, SUPPORT, CONTENT_TEMPLATE_VERSION } from "../src/lib/website/local-content/library";
+import {
+  initializeFaq,
+  normalizeFaq,
+  normalizeServiceAreas,
+  publishedFaqItems,
+  uniqueAreaSlug,
+  DEFAULT_WEBSITE_FAQ,
+  type WebsiteServiceAreaCity,
+} from "../src/lib/website/local-settings";
+import { mergeWebsiteSettings } from "../src/lib/website/settings";
+import { buildSiteView, type SitePortfolioProject } from "../src/lib/website/view";
+import { buildServiceAreaPage, serviceAreaIndexing, TEMPLATE_ONLY_INDEX_LIMIT } from "../src/lib/website/local-pages";
+import { websitePagePath } from "../src/lib/host-resolution";
+
+let passed = 0;
+function check(name: string, fn: () => void) {
+  try {
+    fn();
+    passed += 1;
+  } catch (e) {
+    console.error(`✗ ${name}`);
+    throw e;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Geography
+// ---------------------------------------------------------------------------
+
+check("ZIP lookup keeps leading zeros and rejects bad input", () => {
+  assert.ok(lookupZip("02108"), "Boston ZCTA with a leading zero");
+  assert.ok(lookupZip("00601"), "Puerto Rico ZCTA");
+  assert.equal(lookupZip("2108"), null);
+  assert.equal(lookupZip("abcde"), null);
+  assert.equal(isValidZip("36542"), true);
+  assert.equal(isValidZip("3654"), false);
+  assert.equal(lookupZip("99999"), null, "not a ZCTA → caller may fall back to Google");
+});
+
+check("radius search: nearest first, within radius, crosses state lines", () => {
+  const z = lookupZip("36542")!;
+  const near = placesNear(z.lat, z.lng, 25).results;
+  assert.ok(near.length > 5);
+  assert.equal(near[0]!.name, "Gulf Shores");
+  for (let i = 1; i < near.length; i++) assert.ok(near[i]!.distanceMi! >= near[i - 1]!.distanceMi!);
+  assert.ok(near.every((r) => r.distanceMi! <= 25));
+  const wide = placesNear(z.lat, z.lng, 100).results;
+  const states = new Set(wide.map((r) => r.stateAbbr));
+  assert.ok(states.has("AL") && states.has("FL") && states.has("MS"), `cross-state: ${[...states]}`);
+});
+
+check("direct city search + state parsing + duplicate names", () => {
+  assert.deepEqual(parsePlaceQuery("Pensacola, FL"), { name: "pensacola", state: "FL" });
+  assert.deepEqual(parsePlaceQuery("sioux falls south dakota"), { name: "sioux falls", state: "SD" });
+  assert.equal(searchPlaces("Pensacola, FL")[0]!.slug, "pensacola-fl");
+  const springfield = searchPlaces("springfield", 30);
+  assert.ok(new Set(springfield.map((r) => r.stateAbbr)).size > 5, "same name in many states");
+  const franklinCa = searchPlaces("Franklin, CA");
+  assert.equal(franklinCa.length, 2);
+  assert.ok(franklinCa.every((r) => r.qualifier), "same-name places in one state are qualified");
+  assert.notEqual(franklinCa[0]!.slug, franklinCa[1]!.slug);
+  assert.equal(searchPlaces("Saint Augustine, FL")[0]!.name, "St. Augustine");
+  assert.equal(searchPlaces("Nashville, TN")[0]!.name, "Nashville");
+});
+
+check("stable identifiers", () => {
+  const g = placeByGeoId("0132272")!;
+  assert.equal(g.name, "Gulf Shores");
+  assert.equal(g.slug, "gulf-shores-al");
+  assert.equal(g.stateName, "Alabama");
+});
+
+// ---------------------------------------------------------------------------
+// Settings
+// ---------------------------------------------------------------------------
+
+check("FAQ: off by default, starters inserted once, never re-added", () => {
+  const w = mergeWebsiteSettings(null);
+  assert.equal(w.faq.enabled, false);
+  assert.equal(w.serviceAreas.enabled, false);
+  const first = initializeFaq(DEFAULT_WEBSITE_FAQ);
+  assert.equal(first.items.length, 3);
+  assert.equal(first.items[0]!.question, "How do I book a photography or video shoot?");
+  const emptied = normalizeFaq({ ...first, items: [], enabled: false });
+  assert.equal(emptied.initialized, true);
+  const again = initializeFaq(emptied);
+  assert.equal(again.items.length, 0, "deleted starters stay deleted");
+  assert.equal(again.enabled, true);
+  const partial = normalizeFaq({ enabled: true, initialized: true, items: [{ id: "q-aaaa", question: "Hi?", answer: "" }] });
+  assert.equal(publishedFaqItems(partial).length, 0, "incomplete questions are not published");
+  assert.equal(normalizeFaq({ items: [{ id: "q-aaaa", question: "<b>Q</b>", answer: "<script>x</script>A" }] }).items[0]!.question, "Q");
+});
+
+const baseCity = (over: Partial<WebsiteServiceAreaCity> = {}): WebsiteServiceAreaCity => ({
+  geoId: "0132272",
+  source: "census",
+  city: "Gulf Shores",
+  stateAbbr: "AL",
+  stateName: "Alabama",
+  lat: 30.27717,
+  lng: -87.70235,
+  slug: "gulf-shores-al",
+  enabled: true,
+  createdAt: "2026-12-01T00:00:00.000Z",
+  updatedAt: "2026-12-01T00:00:00.000Z",
+  content: null,
+  headline: "",
+  body: "",
+  localInfo: "",
+  heroImageUrl: "",
+  heroImageMedia: null,
+  heroAlt: "",
+  services: null,
+  seoTitle: "",
+  seoDescription: "",
+  ...over,
+});
+
+check("Service areas: duplicates dropped, Google coordinates never stored, bad rows rejected", () => {
+  const sa = normalizeServiceAreas({
+    enabled: true,
+    cities: [
+      baseCity(),
+      baseCity({ slug: "gulf-shores-al-2" }), // same place
+      baseCity({ geoId: "1255925", city: "Pensacola", stateAbbr: "FL", slug: "gulf-shores-al" }), // same slug
+      baseCity({ geoId: "g-ChIJabcdefghijk", source: "google", city: "Somewhere", slug: "somewhere-al", lat: 1, lng: 2 }),
+      { geoId: "nope", city: "X", stateAbbr: "AL", slug: "x-al" },
+      baseCity({ geoId: "1255925", city: "Pensacola", stateAbbr: "ZZ", slug: "pensacola-zz" }),
+    ],
+  });
+  assert.deepEqual(sa.cities.map((c) => c.slug), ["gulf-shores-al", "somewhere-al"]);
+  assert.equal(sa.cities[1]!.lat, null);
+  assert.equal(uniqueAreaSlug("gulf-shores-al", ["gulf-shores-al"]), "gulf-shores-al-2");
+});
+
+check("public URLs map onto the internal /site routes", () => {
+  assert.equal(websitePagePath("/faq"), "/site/faq");
+  assert.equal(websitePagePath("/service-areas"), "/site/service-areas");
+  assert.equal(websitePagePath("/service-areas/gulf-shores-al"), "/site/service-areas/gulf-shores-al");
+  assert.equal(websitePagePath("/service-areas/Bad_Slug"), null);
+});
+
+// ---------------------------------------------------------------------------
+// Copy library
+// ---------------------------------------------------------------------------
+
+const PROFILES: Record<string, ClassifiableService[]> = {
+  droneOnly: [{ name: "Drone Photos", description: "25 edited aerial photos" }],
+  droneBoth: [{ name: "Aerial Photo Package" }, { name: "Drone Video", description: "60–90 second aerial video" }],
+  reOnly: [{ name: "Real Estate Photography", description: "HDR interior and exterior photos" }],
+  reVideo: [{ name: "Listing Photos" }, { name: "Walkthrough Video" }],
+  reFull: [{ name: "Listing Photos" }, { name: "Walkthrough Video" }, { name: "Zillow 3D Tour" }, { name: "Floor Plan" }, { name: "Drone Photos" }, { name: "Twilight Photos" }],
+  commercial: [{ name: "Commercial Photography", description: "Restaurant, retail and office photography" }, { name: "Brand Video" }],
+  arch: [{ name: "Architectural Photography", description: "For architects and builders" }],
+  construction: [{ name: "Construction Progress Flights", description: "Monthly aerial progress photos of your job site" }],
+  land: [{ name: "Land & Acreage Drone Photos" }],
+  vacation: [{ name: "Vacation Rental Photography", description: "Airbnb and VRBO listings" }],
+  custom: [{ name: "Gold Package" }, { name: "Silver Package" }],
+  none: [],
+};
+
+const CITIES = [
+  { city: "Gulf Shores", st: "AL", state: "Alabama", g: "0132272" },
+  { city: "Pensacola", st: "FL", state: "Florida", g: "1255925" },
+  { city: "Orange Beach", st: "AL", state: "Alabama", g: "0157144" },
+  { city: "St. Augustine", st: "FL", state: "Florida", g: "1262500" },
+  { city: "Coeur d'Alene", st: "ID", state: "Idaho", g: "1616750" },
+  { city: "Winston-Salem", st: "NC", state: "North Carolina", g: "3775000" },
+];
+
+const FORBIDDEN = /\b(years? of experience|licensed|certified|faa|part 107|guarantee[sd]?|same[- ]day|24[- ]hours?|48[- ]hours?|next[- ]day|award[- ]winning|#1|top[- ]rated|best in|local experts?|our office|offices in|headquartered|reviews?|rated)\b/i;
+
+function allText(c: ServiceAreaCopy) {
+  return [c.headline, c.heroText, c.intro, ...c.support, ...c.benefits.flatMap((b) => [b.title, b.text]), c.servicesHeading, c.servicesIntro, c.portfolioHeading, c.portfolioText, c.ctaHeading, c.ctaText, c.seoTitle, c.metaDescription].join(" \n ");
+}
+
+check("generated copy: placeholders resolve, only offered services, no unsupported claims", () => {
+  for (const [name, services] of Object.entries(PROFILES)) {
+    const p = classifyServices(services);
+    for (const hasPortfolio of [true, false]) {
+      for (const c of CITIES) {
+        for (const seed of ["s1", "s2", "abcdef"]) {
+          const copy = deterministicCopy.compose({ businessName: "Coastal Light Media", hasPortfolio, seed, city: c.city, stateAbbr: c.st, stateName: c.state, geoId: c.g }, services, null);
+          const text = allText(copy);
+          const where = `${name}/${c.city}/${seed}/${hasPortfolio}`;
+          assert.ok(!/[{}]/.test(text), `unresolved placeholder in ${where}`);
+          assert.ok(!FORBIDDEN.test(text), `unsupported claim in ${where}: ${text.match(FORBIDDEN)?.[0]}`);
+          if (!p.hasDrone) assert.ok(!/\b(drone|aerial|from above)\b/i.test(text), `drone mentioned without drone service: ${where}`);
+          if (!p.caps.has("tour")) assert.ok(!/virtual tour|3d tour/i.test(text), `tours mentioned without tour service: ${where}`);
+          if (!p.caps.has("floorPlan")) assert.ok(!/floor plan/i.test(text), `floor plans mentioned: ${where}`);
+          if (!p.hasVideo) assert.ok(!/\bvideo/i.test(text), `video mentioned without video service: ${where}`);
+          if (!p.caps.has("construction")) assert.ok(!/construction/i.test(text), `construction mentioned: ${where}`);
+          if (!hasPortfolio) assert.ok(!/portfolio|our work|recent work|aerial work/i.test(copy.metaDescription + copy.intro), `portfolio mentioned without one: ${where}`);
+          assert.ok(copy.headline.includes(c.city), `headline names the city: ${where}`);
+          assert.ok(copy.metaDescription.length <= 165, `meta length ${copy.metaDescription.length}: ${where}`);
+          assert.equal(new Set(copy.benefits.map((b) => b.title)).size, copy.benefits.length, "benefits never repeat");
+          assert.notEqual(copy.heroText.split(" ").slice(0, 3).join(" "), copy.intro.split(" ").slice(0, 3).join(" "), `hero and intro open alike: ${where}`);
+        }
+      }
+    }
+  }
+});
+
+check("deterministic: same inputs → same page; stored picks are honored; incompatible picks re-chosen", () => {
+  const ctx = { businessName: "Skyline", hasPortfolio: true, seed: "abc", city: "Pensacola", stateAbbr: "FL", stateName: "Florida", geoId: "1255925" };
+  const a = deterministicCopy.compose(ctx, PROFILES.reFull!, null);
+  const b = deterministicCopy.compose(ctx, PROFILES.reFull!, null);
+  assert.deepEqual(a, b);
+  assert.equal(a.picks.v, CONTENT_TEMPLATE_VERSION);
+  // Different cities of one business vary.
+  const headlines = new Set(CITIES.map((c) => deterministicCopy.compose({ ...ctx, city: c.city, stateAbbr: c.st, stateName: c.state, geoId: c.g }, PROFILES.reFull!, null).intro));
+  assert.ok(headlines.size >= 4, `intros vary across cities (${headlines.size})`);
+  // Stored picks win while still true.
+  const pinned = deterministicCopy.compose(ctx, PROFILES.reFull!, { v: 1, key: "x", t: { headline: "h06" } });
+  assert.equal(pinned.headline, "Showcase Your Property with Professional Photography in Pensacola");
+  // …and are replaced when the business stops offering what they mention.
+  const dronePinned = deterministicCopy.compose(ctx, PROFILES.reOnly!, { v: 1, key: "x", t: { headline: "h10" } });
+  assert.ok(!/aerial|drone/i.test(dronePinned.headline));
+});
+
+check("template library size and integrity", () => {
+  const ids = new Set<string>();
+  const all = [...Object.values(LIBRARY).flat(), ...BENEFITS, ...SUPPORT];
+  for (const t of all) {
+    assert.ok(!ids.has(t.id), `duplicate id ${t.id}`);
+    ids.add(t.id);
+    assert.ok(renderTemplate(t.text, { business: "B", city: "C", st: "ST", state: "S", cityState: "C, ST", services: "x", servicesShort: "y", label: "L", labelAlt: "LA", audience: "a" }), `bad placeholder in ${t.id}`);
+  }
+  const counts = Object.fromEntries(Object.entries(LIBRARY).map(([k, v]) => [k, v.length]));
+  console.log("  library:", JSON.stringify({ ...counts, support: SUPPORT.length, benefits: BENEFITS.length, total: all.length }));
+});
+
+// ---------------------------------------------------------------------------
+// Pages
+// ---------------------------------------------------------------------------
+
+const business = { name: "Coastal Light Media", tagline: "", logoUrl: "", primaryColor: "#111", accentColor: "#C8A15A", email: "", phone: "", websiteUrl: "", addressLine1: "", addressLine2: "", city: "", state: "", postalCode: "", legalName: "", termsUrl: "", privacyUrl: "" };
+const project = (slug: string, place: { city: string; stateAbbr: string } | null): SitePortfolioProject => ({
+  projectId: "00000000-0000-4000-8000-000000000001",
+  slug,
+  title: slug,
+  category: "",
+  description: "",
+  featured: true,
+  publishedAt: "2026-11-01T00:00:00.000Z",
+  place,
+  cover: null,
+  photos: [],
+  videos: [],
+  tours: [],
+});
+
+check("city page: local work first, labeled honestly, nearby areas, FAQ placement, disabled pages excluded", () => {
+  const cities = [
+    baseCity(),
+    baseCity({ geoId: "0157144", city: "Orange Beach", slug: "orange-beach-al", lat: 30.287, lng: -87.573 }),
+    baseCity({ geoId: "1255925", city: "Pensacola", stateAbbr: "FL", stateName: "Florida", slug: "pensacola-fl", lat: 30.44, lng: -87.19 }),
+    baseCity({ geoId: "0127616", city: "Foley", slug: "foley-al", enabled: false }),
+  ];
+  const website = mergeWebsiteSettings({
+    serviceAreas: { enabled: true, seed: "abcd", cities },
+    faq: { enabled: true, initialized: true, showOnServiceAreas: true, items: [{ id: "q-aaaa", question: "Q?", answer: "A." }] },
+  } as never);
+  const view = buildSiteView({
+    website,
+    business,
+    services: [{ id: "11111111-1111-4111-8111-111111111111", name: "Real Estate Photography", description: "", startingLabel: null, priceCents: 20000, hidePricing: false, includes: [] }],
+    portfolio: [project("beach-house", { city: "Gulf Shores", stateAbbr: "AL" }), project("other-1", null), project("other-2", { city: "Mobile", stateAbbr: "AL" })],
+    links: { clientLogin: "/login", request: "/request" },
+  });
+  assert.deepEqual(view.nav.map((n) => n.key), ["home", "portfolio", "services", "faq", "service-areas", "contact"]);
+  assert.equal(view.serviceAreas!.areas.length, 3, "disabled city not listed");
+  const page = buildServiceAreaPage({ view, website, city: cities[0]!, services: [] });
+  assert.deepEqual(page.portfolio!.local.map((p) => p.slug), ["beach-house"]);
+  assert.deepEqual(page.portfolio!.other.map((p) => p.slug), ["other-1", "other-2"]);
+  assert.match(page.portfolio!.heading, /Gulf Shores/);
+  assert.equal(page.nearby[0]!.slug, "orange-beach-al", "nearest other city first");
+  assert.ok(!page.nearby.some((a) => a.slug === "foley-al"));
+  assert.equal(page.faq.length, 1);
+  assert.equal(page.services[0]!.priceLabel, "Starting at $200");
+  const pensacola = buildServiceAreaPage({ view, website, city: cities[2]!, services: [] });
+  assert.doesNotMatch(pensacola.portfolio!.heading, /Pensacola/, "no 'projects in Pensacola' without local work");
+  // City overrides never change a price, only hide it.
+  const hidden = buildServiceAreaPage({ view, website, city: { ...cities[0]!, services: { hidden: [], hidePrice: ["11111111-1111-4111-8111-111111111111"], descriptions: {} } }, services: [] });
+  assert.equal(hidden.services[0]!.priceLabel, null);
+});
+
+check("indexing safeguard: genuine local signals always indexable, template-only pages capped", () => {
+  const cities = Array.from({ length: 20 }, (_, i) =>
+    baseCity({ geoId: String(1000000 + i), slug: `c${i}-al`, city: `C${i}`, createdAt: `2026-12-01T00:00:${String(i).padStart(2, "0")}.000Z` })
+  );
+  cities[19] = { ...cities[19]!, localInfo: "We photograph waterfront homes along the bay and condos near the beach road every week." };
+  const idx = serviceAreaIndexing({ enabled: true, headline: "", intro: "", seoTitle: "", seoDescription: "", seed: "x", cities }, []);
+  const indexable = [...idx.values()].filter((v) => v.indexable).length;
+  assert.equal(indexable, TEMPLATE_ONLY_INDEX_LIMIT + 1);
+  assert.equal(idx.get("c19-al")!.indexable, true);
+  assert.equal(idx.get("c18-al")!.indexable, false);
+});
+
+console.log(`✓ service areas + FAQ: ${passed} checks passed`);

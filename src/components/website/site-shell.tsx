@@ -6,6 +6,7 @@ import type { SitePageKey, SiteView } from "@/lib/website/view";
 import { cn } from "@/lib/utils";
 import { PoweredByShootPortal } from "@/components/website/powered-by";
 import { SITE_THEMES, SiteImg, SiteLink, SocialIcon, WebsiteStyles, siteVars, useSiteNav, type SiteTheme } from "@/components/website/site-ui";
+import { desktopNav, navCrowded } from "@/components/website/site-shared";
 import type { WebsiteTemplateId } from "@/lib/website/settings";
 import { CinematicFooter, CinematicHeader } from "@/components/website/themes/cinematic-chrome";
 import { StudioFooter, StudioHeader } from "@/components/website/themes/studio-chrome";
@@ -57,10 +58,13 @@ function SiteHeader({ view, theme, page, overlay }: { view: SiteView; theme: Sit
   const { preview } = useSiteNav();
   const onImage = overlay && !open;
   const active = (k: SitePageKey) => page === k || (k === "portfolio" && page === "project");
-  const navItems = view.nav.filter((n) => n.key !== "home" || theme.id !== "minimal");
+  const crowded = navCrowded(view);
+  const navItems = (crowded ? desktopNav(view) : view.nav).filter((n) => n.key !== "home" || theme.id !== "minimal");
 
-  // Letter-spaced luxury navigation needs more room before it collapses into the menu.
-  const wide = theme.id === "luxury";
+  // Letter-spaced luxury navigation needs more room before it collapses into the menu; so does a
+  // menu with every optional page turned on.
+  const wide = theme.id === "luxury" || crowded;
+  const widest = theme.id === "luxury" && crowded;
   const linkCls = (k: SitePageKey) =>
     cn(
       theme.navLink,
@@ -94,7 +98,7 @@ function SiteHeader({ view, theme, page, overlay }: { view: SiteView; theme: Sit
     >
       <div className={cn(theme.container, "flex items-center justify-between gap-6", theme.id === "luxury" ? "h-24" : "h-[76px]")}>
         <Brand view={view} theme={theme} onImage={onImage} />
-        <nav aria-label="Main" className={cn("hidden items-center", wide ? "gap-7 @6xl:flex" : "gap-8 @4xl:flex")}>
+        <nav aria-label="Main" className={cn("hidden items-center", widest ? "gap-6 @7xl:flex" : wide ? "gap-7 @6xl:flex" : "gap-8 @4xl:flex")}>
           {navItems.map((n) => (
             <SiteLink key={n.key} href={n.href} className={linkCls(n.key)}>
               {n.label}
@@ -112,7 +116,7 @@ function SiteHeader({ view, theme, page, overlay }: { view: SiteView; theme: Sit
         </nav>
         <button
           type="button"
-          className={cn("inline-flex h-11 w-11 shrink-0 items-center justify-center", wide ? "@6xl:hidden" : "@4xl:hidden", onImage ? "text-white" : "text-current")}
+          className={cn("inline-flex h-11 w-11 shrink-0 items-center justify-center", widest ? "@7xl:hidden" : wide ? "@6xl:hidden" : "@4xl:hidden", onImage ? "text-white" : "text-current")}
           aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}
           onClick={() => setOpen((o) => !o)}
@@ -121,7 +125,7 @@ function SiteHeader({ view, theme, page, overlay }: { view: SiteView; theme: Sit
         </button>
       </div>
       {open ? (
-        <div className={cn("border-t", wide ? "@6xl:hidden" : "@4xl:hidden", theme.hairline, theme.dark ? "bg-[#0E0D0C] text-[#EDE7DE]" : "bg-white text-[#111]")}>
+        <div className={cn("border-t", widest ? "@7xl:hidden" : wide ? "@6xl:hidden" : "@4xl:hidden", theme.hairline, theme.dark ? "bg-[#0E0D0C] text-[#EDE7DE]" : "bg-white text-[#111]")}>
           <nav aria-label="Mobile" className={cn(theme.container, "flex flex-col py-4")}>
             {view.nav.map((n) => (
               <SiteLink

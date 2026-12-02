@@ -17,6 +17,8 @@ import {
   type WebsiteSocialKey,
   type WebsiteTemplateId,
 } from "@/lib/website/settings";
+import { DEFAULT_FAQ_HEADLINE, publishedFaqItems } from "@/lib/website/local-settings";
+import { areasIndexIntro, classifyServices } from "@/lib/website/local-content/classify";
 
 export type SiteImage = {
   id: string;
@@ -52,6 +54,11 @@ export type SitePortfolioProject = {
   description: string;
   featured: boolean;
   publishedAt: string;
+  /**
+   * City/state of the project's property. Public pages only receive it when it matches one of
+   * the business's enabled service areas (used to show "Recent projects in {City}").
+   */
+  place?: { city: string; stateAbbr: string } | null;
   cover: SiteImage | null;
   photos: SiteImage[];
   videos: SiteVideo[];
@@ -164,9 +171,36 @@ export type SiteView = {
   testimonials: SiteTestimonial[];
   links: SiteLinks & { showClientLogin: boolean };
   nav: { key: SitePageKey; label: string; href: string }[];
+  /** Present only when the FAQ page is on and has at least one complete question. */
+  faq: SiteFaq | null;
+  /** Present only when Service Areas is on and at least one city page is enabled. */
+  serviceAreas: SiteServiceAreas | null;
 };
 
-export type SitePageKey = "home" | "portfolio" | "services" | "about" | "contact";
+export type SitePageKey = "home" | "portfolio" | "services" | "about" | "faq" | "service-areas" | "contact";
+
+export type SiteFaqItem = { id: string; question: string; answer: string };
+export type SiteFaq = {
+  headline: string;
+  intro: string;
+  items: SiteFaqItem[];
+  showOnHome: boolean;
+  showOnServiceAreas: boolean;
+};
+
+export type SiteAreaSummary = {
+  slug: string;
+  href: string;
+  city: string;
+  stateAbbr: string;
+  stateName: string;
+  lat: number | null;
+  lng: number | null;
+  /** City hero (only when the business added one for that city). */
+  image: { url: string; alt: string } | null;
+};
+
+export type SiteServiceAreas = { headline: string; intro: string; areas: SiteAreaSummary[] };
 
 export type SiteAbout = {
   headline: string;
@@ -370,6 +404,10 @@ export function buildSiteView(input: {
   if (portfolio.length) nav.push({ key: "portfolio", label: "Portfolio", href: "/portfolio" });
   if (allServices.length) nav.push({ key: "services", label: "Services", href: "/services" });
   if (website.about.enabled) nav.push({ key: "about", label: "About", href: "/about" });
+  const faqItems = website.faq.enabled ? publishedFaqItems(website.faq) : [];
+  if (faqItems.length) nav.push({ key: "faq", label: "FAQ", href: "/faq" });
+  const areaCities = website.serviceAreas.enabled ? website.serviceAreas.cities.filter((c) => c.enabled) : [];
+  if (areaCities.length) nav.push({ key: "service-areas", label: "Service Areas", href: "/service-areas" });
   nav.push({ key: "contact", label: "Contact", href: "/contact" });
 
   const site = (business.websiteUrl || "").trim();
@@ -427,6 +465,37 @@ export function buildSiteView(input: {
     nav,
     poweredBy: website.showPoweredBy,
     about: website.about.enabled ? buildAbout() : null,
+    faq: faqItems.length
+      ? {
+          headline: website.faq.headline || DEFAULT_FAQ_HEADLINE,
+          intro: website.faq.intro.trim(),
+          items: faqItems.map((i) => ({ id: i.id, question: i.question.trim(), answer: i.answer.trim() })),
+          showOnHome: website.faq.showOnHome,
+          showOnServiceAreas: website.faq.showOnServiceAreas,
+        }
+      : null,
+    serviceAreas: areaCities.length
+      ? {
+          headline: website.serviceAreas.headline || "Areas We Serve",
+          intro: website.serviceAreas.intro || areasIndexIntro(classifyServices(input.services, business.tagline)),
+          areas: areaCities
+            .map((c) => ({
+              slug: c.slug,
+              href: `/service-areas/${c.slug}`,
+              city: c.city,
+              stateAbbr: c.stateAbbr,
+              stateName: c.stateName,
+              lat: c.lat,
+              lng: c.lng,
+              image: c.heroImageMedia
+                ? { url: mediaUrls.image(c.heroImageMedia.id), alt: c.heroAlt || `${name} — ${c.city}, ${c.stateAbbr}` }
+                : c.heroImageUrl
+                  ? { url: c.heroImageUrl, alt: c.heroAlt || `${name} — ${c.city}, ${c.stateAbbr}` }
+                  : null,
+            }))
+            .sort((a, b) => a.stateName.localeCompare(b.stateName) || a.city.localeCompare(b.city)),
+        }
+      : null,
     testimonials: website.testimonials.enabled
       ? website.testimonials.items
           .filter((t) => t.visible && t.quote.trim())

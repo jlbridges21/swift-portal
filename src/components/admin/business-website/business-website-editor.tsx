@@ -34,6 +34,13 @@ import { UploadImageButton } from "@/components/admin/business-website/upload-im
 import { IMAGE_UPLOAD_HINT } from "@/lib/optimize-upload-image";
 import { AboutPanel } from "@/components/admin/business-website/about-panel";
 import { TestimonialsPanel } from "@/components/admin/business-website/testimonials-panel";
+import { FaqPanel, faqSummary } from "@/components/admin/business-website/faq-panel";
+import { CityEditor, ServiceAreasPanel, serviceAreasSummary } from "@/components/admin/business-website/service-areas-panel";
+import { CityDiscoveryModal } from "@/components/admin/business-website/city-discovery-modal";
+import type { AreaSearchResult } from "@/app/api/admin/website/service-areas/search/route";
+import { buildServiceAreaPage, generatedCityDefaults, initialCityPicks, serviceAreaIndexing } from "@/lib/website/local-pages";
+import { cityLabel, newLocalId, uniqueAreaSlug, type WebsiteServiceAreaCity } from "@/lib/website/local-settings";
+import { areasIndexIntro, classifyServices } from "@/lib/website/local-content/classify";
 
 /** Editor preview serves the chosen (possibly unsaved) hero media through an admin-only route. */
 const ADMIN_MEDIA_URLS = {
@@ -264,12 +271,83 @@ export function BusinessWebsiteEditor({
   const suggestedCount = portfolio?.candidates.filter((c) => c.status === "suggested").length ?? 0;
 
   const [newRedirect, setNewRedirect] = useState({ from: "", to: "/" });
-  const [picker, setPicker] = useState<"photo" | "video" | "about" | null>(null);
+  const [picker, setPicker] = useState<"photo" | "video" | "about" | "city" | null>(null);
+  const [discoveryOpen, setDiscoveryOpen] = useState(false);
+  const [editingCity, setEditingCity] = useState<string | null>(null);
+
+  // ---- FAQ + Service Areas -------------------------------------------------
+  const areas = website.serviceAreas;
+  const indexing = useMemo(() => serviceAreaIndexing(areas, portfolio?.projects ?? []), [areas, portfolio]);
+  const cityBySlug = useCallback((slug: string) => areas.cities.find((c) => c.slug === slug) ?? null, [areas.cities]);
+  const cityPage = useCallback(
+    (slug: string) => {
+      const city = cityBySlug(slug);
+      if (!city) return null;
+      return buildServiceAreaPage({
+        view: previewView,
+        website,
+        city,
+        services,
+        businessContext: business.tagline,
+        mediaUrls: ADMIN_MEDIA_URLS,
+        indexable: indexing.get(slug)?.indexable ?? true,
+      });
+    },
+    [cityBySlug, previewView, website, services, business.tagline, indexing]
+  );
+  const previewCities = useMemo(() => [...areas.cities].sort((a, b) => a.city.localeCompare(b.city)).map((c) => ({ slug: c.slug, label: cityLabel(c), enabled: c.enabled && areas.enabled })), [areas]);
+  const setCity = (next: WebsiteServiceAreaCity) => set({ serviceAreas: { ...areas, cities: areas.cities.map((c) => (c.slug === next.slug ? next : c)) } });
+  const editing = editingCity ? cityBySlug(editingCity) : null;
+
+  /** One page per selected place: unique slug, template picks stored so the copy never drifts. */
+  const createCities = (picked: AreaSearchResult[]) => {
+    const seed = areas.seed || newLocalId("").slice(0, 10);
+    const takenSlugs = new Set(areas.cities.map((c) => c.slug));
+    const takenGeo = new Set(areas.cities.map((c) => c.geoId));
+    const now = new Date().toISOString();
+    const nextWebsite = { ...website, serviceAreas: { ...areas, seed } };
+    const added: WebsiteServiceAreaCity[] = [];
+    for (const r of picked) {
+      if (takenGeo.has(r.geoId)) continue;
+      const slug = uniqueAreaSlug(r.slug, takenSlugs);
+      takenSlugs.add(slug);
+      takenGeo.add(r.geoId);
+      const city: WebsiteServiceAreaCity = {
+        geoId: r.geoId,
+        source: r.source,
+        city: r.city,
+        stateAbbr: r.stateAbbr,
+        stateName: r.stateName,
+        lat: r.source === "census" ? r.lat : null,
+        lng: r.source === "census" ? r.lng : null,
+        slug,
+        enabled: true,
+        createdAt: now,
+        updatedAt: now,
+        content: null,
+        headline: "",
+        body: "",
+        localInfo: "",
+        heroImageUrl: "",
+        heroImageMedia: null,
+        heroAlt: "",
+        services: null,
+        seoTitle: "",
+        seoDescription: "",
+      };
+      city.content = initialCityPicks({ view, website: nextWebsite, city, services });
+      added.push(city);
+    }
+    set({ serviceAreas: { ...areas, enabled: true, seed, cities: [...areas.cities, ...added] } });
+    setDiscoveryOpen(false);
+    if (added[0]) setPage({ key: "service-area", slug: added[0].slug });
+  };
   const redirectFrom = normalizeRedirectPath(newRedirect.from);
   const redirectError =
     newRedirect.from.trim() && (!redirectFrom || redirectFrom === "/") ? "Enter the part after your domain, like /weddings or /about-us." : null;
   const pageLabel = (to: string) =>
-    ({ "/": "Home", "/portfolio": "Portfolio", "/services": "Services", "/contact": "Contact", "/request": "Book a shoot" })[to] ??
+    ({ "/": "Home", "/portfolio": "Portfolio", "/services": "Services", "/contact": "Contact", "/request": "Book a shoot", "/faq": "FAQ", "/service-areas": "Service Areas" })[to] ??
+    areas.cities.find((c) => `/service-areas/${c.slug}` === to)?.city ??
     portfolio?.projects.find((p) => `/portfolio/${p.slug}` === to)?.title ??
     to;
   const siteHost = (websiteDomain.domain ?? siteUrl.replace(/^https?:\/\//, "")).replace(/\/$/, "");
@@ -582,6 +660,57 @@ export function BusinessWebsiteEditor({
         />
       </SettingsCollapsible>
 
+      <SettingsCollapsible
+        id="settings-website-faq"
+        title="Frequently Asked Questions"
+        description={faqSummary(website.faq)}
+        dirty={!same(website.faq, saved.faq)}
+      >
+        <FaqPanel
+          value={website.faq}
+          onChange={(faq) => set({ faq })}
+          onPreview={(key) => setPage({ key })}
+          serviceAreasOn={areas.enabled}
+        />
+      </SettingsCollapsible>
+
+      <SettingsCollapsible
+        id="settings-website-service-areas"
+        title="Service Areas"
+        description={serviceAreasSummary(areas)}
+        dirty={!same(areas, saved.serviceAreas)}
+        defaultOpen={Boolean(editingCity)}
+      >
+        {editing ? (
+          <CityEditor
+            key={editing.slug}
+            city={editing}
+            defaults={generatedCityDefaults({ view: previewView, website, city: editing, services, businessContext: business.tagline })}
+            services={view.allServices}
+            indexing={indexing.get(editing.slug)}
+            siteHost={siteHost}
+            onChange={setCity}
+            onBack={() => setEditingCity(null)}
+            onPreview={() => setPage({ key: "service-area", slug: editing.slug })}
+            onPickPhoto={() => setPicker("city")}
+          />
+        ) : (
+          <ServiceAreasPanel
+            value={areas}
+            onChange={(serviceAreas) => set({ serviceAreas })}
+            autoIntro={areasIndexIntro(classifyServices(services, business.tagline))}
+            indexing={indexing}
+            siteHost={siteHost}
+            onAdd={() => setDiscoveryOpen(true)}
+            onPreview={(p) => setPage(p)}
+            onEdit={(slug) => {
+              setEditingCity(slug);
+              setPage({ key: "service-area", slug });
+            }}
+          />
+        )}
+      </SettingsCollapsible>
+
       <SettingsCollapsible id="settings-website-contact" title="Contact & Booking" description="Contact details, request form and calls to action." dirty={dirtyContactSection}>
         <div className="space-y-6">
           <div className="grid gap-4 sm:grid-cols-2">
@@ -809,16 +938,22 @@ export function BusinessWebsiteEditor({
 
   return (
     <>
+    <CityDiscoveryModal open={discoveryOpen} existingGeoIds={new Set(areas.cities.map((c) => c.geoId))} onClose={() => setDiscoveryOpen(false)} onCreate={createCities} />
     {picker ? (
       <MediaPickerModal
         kind={picker === "video" ? "video" : "photo"}
-        title={picker === "about" ? "Choose a photo for your About page" : picker === "video" ? "Choose a hero video" : "Choose a hero image"}
-        selectedId={(picker === "photo" ? website.heroImageMedia?.id : picker === "about" ? website.about.imageMedia?.id : website.heroVideoMedia?.id) ?? null}
+        title={picker === "about" ? "Choose a photo for your About page" : picker === "city" ? `Choose a photo for ${editing ? cityLabel(editing) : "this city"}` : picker === "video" ? "Choose a hero video" : "Choose a hero image"}
+        selectedId={(picker === "photo" ? website.heroImageMedia?.id : picker === "about" ? website.about.imageMedia?.id : picker === "city" ? editing?.heroImageMedia?.id : website.heroVideoMedia?.id) ?? null}
         onClose={() => setPicker(null)}
         onSelect={(m) => {
           if (picker === "about") {
             set({ about: { ...website.about, imageMedia: m, imageUrl: "" } });
             setPage({ key: "about" });
+          } else if (picker === "city") {
+            if (editing) {
+              setCity({ ...editing, heroImageMedia: { id: m.id, source: "upload", youtubeId: "" }, heroImageUrl: "", updatedAt: new Date().toISOString() });
+              setPage({ key: "service-area", slug: editing.slug });
+            }
           } else set(picker === "photo" ? { heroImageMedia: m, heroImageUrl: "" } : { heroVideoMedia: m, heroVideoUrl: "" });
           setPicker(null);
         }}
@@ -837,6 +972,8 @@ export function BusinessWebsiteEditor({
           statusLabel={statusLabel}
           statusTone={statusTone}
           liveUrl={siteUrl}
+          cities={previewCities}
+          cityPage={cityPage}
         />
       }
     />

@@ -214,14 +214,17 @@ const websiteLookupCache = new Map<
 /**
  * Public Business Website pages live under the internal /site route segment. On every tenant
  * host (ShootPortal subdomain, portal domain, Business Website domain, /b/{slug}) the friendly
- * paths map onto it:  /portfolio, /portfolio/{slug}, /services, /contact.
+ * paths map onto it:  /portfolio, /portfolio/{slug}, /services, /about, /faq, /service-areas,
+ * /service-areas/{slug}, /contact.
  * "/" and "/request" are served by their existing routes.
  */
 export function websitePagePath(pathname: string): string | null {
   const p = pathname.length > 1 ? pathname.replace(/\/$/, "") : pathname;
-  if (p === "/portfolio" || p === "/services" || p === "/contact" || p === "/about") return `/site${p}`;
+  if (p === "/portfolio" || p === "/services" || p === "/contact" || p === "/about" || p === "/faq" || p === "/service-areas") return `/site${p}`;
   const m = p.match(/^\/portfolio\/([a-z0-9]+(?:-[a-z0-9]+)*)$/);
   if (m) return `/site/portfolio/${m[1]}`;
+  const area = p.match(/^\/service-areas\/([a-z0-9]+(?:-[a-z0-9]+)*)$/);
+  if (area) return `/site/service-areas/${area[1]}`;
   return null;
 }
 
