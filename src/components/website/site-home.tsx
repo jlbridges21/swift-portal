@@ -9,6 +9,7 @@ import { SiteShell } from "@/components/website/site-shell";
 import { HeroMedia } from "@/components/website/site-shared";
 import { THEME_PAGES } from "@/components/website/themes";
 import { ClassicHomeFaq } from "@/components/website/site-faq-section";
+import { ClassicHomeAreas } from "@/components/website/site-areas-section";
 
 // ---------------------------------------------------------------------------
 // Hero
@@ -743,6 +744,8 @@ function ClassicHome({ view, preview, device }: { view: SiteView; preview: boole
 
       {/* Client testimonials: directly below Services, only when the business added reviews. */}
       <TestimonialsSection view={view} theme={theme} />
+
+      <ClassicHomeAreas view={view} theme={theme} />
 
       <ClassicHomeFaq view={view} theme={theme} />
 

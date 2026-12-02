@@ -9,7 +9,9 @@
 import type { ReactNode } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import type { SiteFaqItem, SitePortfolioProject, SiteService, SiteView } from "@/lib/website/view";
-import { FaqAccordion, type FaqSkin } from "@/components/website/site-local-shared";
+import { areaHoverProps, FaqAccordion, type FaqSkin } from "@/components/website/site-local-shared";
+import { ServiceAreaMap } from "@/components/website/service-area-map";
+import { homeAreas } from "@/components/website/site-areas-section";
 import { cn } from "@/lib/utils";
 import { SITE_THEMES, SiteImg, SiteLink, SocialIcon, initials } from "@/components/website/site-ui";
 import { SiteShell } from "@/components/website/site-shell";
@@ -371,6 +373,7 @@ export function ArchitecturalHome({ view, preview, device }: { view: SiteView; p
   const work = view.featured.length ? ++n : 0;
   const services = view.services.length ? ++n : 0;
   const words = view.testimonials.length ? ++n : 0;
+  const areasIndex = homeAreas(view) ? ++n : 0;
   const faqIndex = view.faq?.showOnHome ? ++n : 0;
   return (
     <SiteShell view={view} page="home" preview={preview} device={device}>
@@ -407,6 +410,7 @@ export function ArchitecturalHome({ view, preview, device }: { view: SiteView; p
         </section>
       ) : null}
       <Testimonials view={view} index={words} />
+      {areasIndex ? <ArchitecturalHomeAreas view={view} index={areasIndex} /> : null}
       {view.faq?.showOnHome ? <ArchitecturalFaqSection view={view} items={view.faq.items.slice(0, 6)} index={faqIndex} more={view.faq.items.length > 6} /> : null}
       <ClosingCta view={view} />
     </SiteShell>
@@ -847,6 +851,41 @@ export const ARCH_FAQ_SKIN: FaqSkin = {
   ),
   answer: "max-w-2xl pb-9 text-[17px] leading-relaxed text-[#2A2622]/72",
 };
+
+/** Homepage service areas: a titled column beside the map figure, cities set in the serif. */
+function ArchitecturalHomeAreas({ view, index }: { view: SiteView; index: number }) {
+  const data = homeAreas(view)!;
+  const list = (
+    <ul className={cn("grid grid-cols-2 gap-x-6", data.map ? "mt-10 @5xl:grid-cols-1" : "@3xl:grid-cols-3 @3xl:gap-x-10")}>
+      {data.shown.map((a) => (
+        <li key={a.slug} {...areaHoverProps(a.slug)}>
+          <SiteLink href={a.href} className="group flex items-baseline justify-between gap-3 border-t border-[#2A2622]/12 py-2.5">
+            <span className="min-w-0 truncate text-[1.15rem] leading-tight transition group-hover:italic" style={SERIF}>
+              {a.city}
+            </span>
+            <span className="shrink-0 text-[12px] tracking-[0.08em] text-[#2A2622]/50">{a.stateAbbr}</span>
+          </SiteLink>
+        </li>
+      ))}
+    </ul>
+  );
+  return (
+    <section aria-label="Service areas" className="border-t border-[#2A2622]/12">
+      <div className={cn(theme.container, "grid gap-12 py-24 @3xl:py-32 @5xl:grid-cols-12")}>
+        <div className="@5xl:col-span-4">
+          <Marker index={index}>Service areas</Marker>
+          <Headline text={view.serviceAreas!.headline} className="mt-8 text-[2.4rem] leading-[1.02] @3xl:text-[3.2rem]" />
+          {data.map ? list : null}
+          <TextLink href="/service-areas" className="mt-8">
+            {data.total > data.shown.length ? `All ${data.total} areas` : "All service areas"}
+          </TextLink>
+        </div>
+        {/* Map beside the list (held in view while the list scrolls); without a map, the cities take this column. */}
+        <div className={cn("@5xl:col-span-8", data.map && "@5xl:sticky @5xl:top-28 @5xl:self-start")}>{data.map ? <ServiceAreaMap view={view} /> : list}</div>
+      </div>
+    </section>
+  );
+}
 
 export function ArchitecturalFaqSection({ view, items, index, more = false, title }: { view: SiteView; items: SiteFaqItem[]; index?: number; more?: boolean; title?: string }) {
   if (!items.length) return null;

@@ -8,7 +8,9 @@
 import { useId, useRef, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import type { SiteFaqItem, SitePortfolioProject, SiteService, SiteTestimonial, SiteView } from "@/lib/website/view";
-import { FaqAccordion, type FaqSkin } from "@/components/website/site-local-shared";
+import { areaHoverProps, FaqAccordion, type FaqSkin } from "@/components/website/site-local-shared";
+import { ServiceAreaMap } from "@/components/website/service-area-map";
+import { homeAreas } from "@/components/website/site-areas-section";
 import { cn } from "@/lib/utils";
 import { SITE_THEMES, SiteImg, SiteLink, SocialIcon, initials } from "@/components/website/site-ui";
 import { SiteShell } from "@/components/website/site-shell";
@@ -483,6 +485,7 @@ export function StudioHome({ view, preview, device }: { view: SiteView; preview:
         </section>
       ) : null}
       <Testimonials view={view} />
+      {homeAreas(view) ? <StudioHomeAreas view={view} /> : null}
       {view.faq?.showOnHome ? <StudioFaqSection view={view} items={view.faq.items.slice(0, 6)} more={view.faq.items.length > 6} /> : null}
       <BigCta view={view} />
     </SiteShell>
@@ -853,6 +856,46 @@ export const STUDIO_FAQ_SKIN: FaqSkin = {
   ),
   answer: "max-w-3xl px-6 pb-8 text-[17px] leading-relaxed text-white/75 @3xl:px-8",
 };
+
+/** Homepage service areas: poster-framed map with the cities as pills below. */
+function StudioHomeAreas({ view }: { view: SiteView }) {
+  const data = homeAreas(view)!;
+  return (
+    <section aria-label="Service areas" className={cn(theme.container, "py-16 @3xl:py-24")}>
+      <SectionHead
+        kicker="Service areas"
+        title={view.serviceAreas!.headline}
+        count={data.total}
+        action={
+          <SiteLink href="/service-areas" className={theme.btnGhost}>
+            All areas
+          </SiteLink>
+        }
+      />
+      <ServiceAreaMap view={view} className="mb-8" />
+      <ul className="flex flex-wrap gap-2">
+        {data.shown.map((a) => (
+          <li key={a.slug} {...areaHoverProps(a.slug)}>
+            <SiteLink
+              href={a.href}
+              className="inline-flex h-11 items-center gap-2 rounded-full border-2 border-[#121212]/10 bg-white px-4 text-[15px] font-semibold transition hover:border-[#121212] hover:bg-[#121212] hover:text-white"
+            >
+              {a.city}
+              <span className="text-[12px] font-bold opacity-50">{a.stateAbbr}</span>
+            </SiteLink>
+          </li>
+        ))}
+        {data.total > data.shown.length ? (
+          <li>
+            <SiteLink href="/service-areas" className="inline-flex h-11 items-center rounded-full bg-[#121212] px-4 text-[15px] font-semibold text-white">
+              +{data.total - data.shown.length} more
+            </SiteLink>
+          </li>
+        ) : null}
+      </ul>
+    </section>
+  );
+}
 
 export function StudioFaqSection({ view, items, more = false, title, kicker = "FAQ" }: { view: SiteView; items: SiteFaqItem[]; more?: boolean; title?: string; kicker?: string }) {
   if (!items.length) return null;

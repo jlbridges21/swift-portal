@@ -52,7 +52,7 @@ export function ServiceAreasPanel({
   indexing: Map<string, { indexable: boolean; reasons: CityIndexReason[] }>;
   siteHost: string;
   onAdd: () => void;
-  onPreview: (page: { key: "service-areas" } | { key: "service-area"; slug: string }) => void;
+  onPreview: (page: { key: "home" } | { key: "service-areas" } | { key: "service-area"; slug: string }) => void;
   onEdit: (slug: string) => void;
 }) {
   const [filter, setFilter] = useState("");
@@ -165,6 +165,19 @@ export function ServiceAreasPanel({
               <span className="block text-xs text-muted">Drawn automatically from your cities, in your template’s style.</span>
             </span>
             <Switch checked={value.showMap} onCheckedChange={(showMap) => set({ showMap })} />
+          </label>
+          <label className="flex items-center justify-between gap-3 text-sm">
+            <span>
+              Show service areas on the homepage
+              <span className="block text-xs text-muted">{value.showMap ? "Your map and cities, linking to each city page." : "Your cities, linking to each city page."}</span>
+            </span>
+            <Switch
+              checked={value.showOnHome}
+              onCheckedChange={(showOnHome) => {
+                set({ showOnHome });
+                if (showOnHome) onPreview({ key: "home" });
+              }}
+            />
           </label>
           <div className="border-t border-border pt-3">
             <button type="button" onClick={() => setSeoOpen((o) => !o)} className="flex w-full items-center justify-between text-sm font-medium text-heading" aria-expanded={seoOpen}>
@@ -282,36 +295,6 @@ export function CityEditor({
         </p>
       </div>
 
-      <div className="space-y-1.5">
-        <Label htmlFor="city-headline">Headline</Label>
-        <Input id="city-headline" value={city.headline} maxLength={LOCAL_LIMITS.cityHeadline} placeholder={defaults.headline} onChange={(e) => set({ headline: e.target.value })} />
-      </div>
-      <div className="space-y-1.5">
-        <Label htmlFor="city-body">Page introduction</Label>
-        <Textarea id="city-body" rows={8} value={city.body} maxLength={LOCAL_LIMITS.cityBody} placeholder={defaults.body} onChange={(e) => set({ body: e.target.value })} />
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-xs text-muted">Leave blank for the text in gray, written from your services. Separate paragraphs with a blank line.</p>
-          {!city.body ? (
-            <button type="button" className="text-xs font-medium text-accent hover:underline" onClick={() => set({ body: defaults.body })}>
-              Start from this text
-            </button>
-          ) : null}
-        </div>
-      </div>
-
-      <div className="space-y-1.5">
-        <Label htmlFor="city-local">Local details (optional)</Label>
-        <Textarea
-          id="city-local"
-          rows={4}
-          value={city.localInfo}
-          maxLength={LOCAL_LIMITS.cityLocalInfo}
-          placeholder={`Neighborhoods you cover in ${city.city}, types of properties you often photograph there, or local projects you’ve worked on.`}
-          onChange={(e) => set({ localInfo: e.target.value })}
-        />
-        <p className="text-xs text-muted">Only what’s true for your business. Real local details make this page more useful to visitors and search engines.</p>
-      </div>
-
       <div className="space-y-2">
         <Label>Page photo (optional)</Label>
         {hasPhoto ? (
@@ -342,6 +325,36 @@ export function CityEditor({
           </div>
         ) : null}
         <p className="text-xs text-muted">{IMAGE_UPLOAD_HINT}</p>
+      </div>
+
+      <div className="space-y-1.5">
+        <Label htmlFor="city-headline">Headline</Label>
+        <Input id="city-headline" value={city.headline} maxLength={LOCAL_LIMITS.cityHeadline} placeholder={defaults.headline} onChange={(e) => set({ headline: e.target.value })} />
+      </div>
+      <div className="space-y-1.5">
+        <Label htmlFor="city-body">Page introduction</Label>
+        <Textarea id="city-body" rows={8} value={city.body} maxLength={LOCAL_LIMITS.cityBody} placeholder={defaults.body} onChange={(e) => set({ body: e.target.value })} />
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-xs text-muted">Leave blank for the text in gray, written from your services. Separate paragraphs with a blank line.</p>
+          {!city.body ? (
+            <button type="button" className="text-xs font-medium text-accent hover:underline" onClick={() => set({ body: defaults.body })}>
+              Start from this text
+            </button>
+          ) : null}
+        </div>
+      </div>
+
+      <div className="space-y-1.5">
+        <Label htmlFor="city-local">Local details (optional)</Label>
+        <Textarea
+          id="city-local"
+          rows={4}
+          value={city.localInfo}
+          maxLength={LOCAL_LIMITS.cityLocalInfo}
+          placeholder={`Neighborhoods you cover in ${city.city}, types of properties you often photograph there, or local projects you’ve worked on.`}
+          onChange={(e) => set({ localInfo: e.target.value })}
+        />
+        <p className="text-xs text-muted">Only what’s true for your business. Real local details make this page more useful to visitors and search engines.</p>
       </div>
 
       <div className="rounded-lg border border-border">

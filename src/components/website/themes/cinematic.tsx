@@ -8,7 +8,9 @@
 import type { CSSProperties, ReactNode } from "react";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 import type { SiteFaqItem, SitePortfolioProject, SiteService, SiteView } from "@/lib/website/view";
-import { FaqAccordion, type FaqSkin } from "@/components/website/site-local-shared";
+import { areaHoverProps, FaqAccordion, type FaqSkin } from "@/components/website/site-local-shared";
+import { ServiceAreaMap } from "@/components/website/service-area-map";
+import { homeAreas } from "@/components/website/site-areas-section";
 import { cn } from "@/lib/utils";
 import { SITE_THEMES, SiteImg, SiteLink, SocialIcon, initials } from "@/components/website/site-ui";
 import { SiteShell } from "@/components/website/site-shell";
@@ -452,6 +454,7 @@ export function CinematicHome({ view, preview, device }: { view: SiteView; previ
         </section>
       ) : null}
       <Testimonials view={view} />
+      {homeAreas(view) ? <CinematicHomeAreas view={view} index={++n} /> : null}
       {view.faq?.showOnHome ? <CinematicFaqSection view={view} items={view.faq.items.slice(0, 6)} index={++n} more={view.faq.items.length > 6} /> : null}
       <BookingBand view={view} />
     </SiteShell>
@@ -859,6 +862,44 @@ export const CINEMATIC_FAQ_SKIN: FaqSkin = {
   ),
   answer: "max-w-3xl pb-10 text-[16px] leading-relaxed text-white/65",
 };
+
+/** Homepage service areas: the map full-bleed in the container, cities as an uppercase index. */
+function CinematicHomeAreas({ view, index }: { view: SiteView; index: number }) {
+  const data = homeAreas(view)!;
+  return (
+    <section aria-label="Service areas" className="py-24 @3xl:py-32">
+      <SectionHead
+        index={index}
+        eyebrow="Service areas"
+        title={view.serviceAreas!.headline}
+        action={
+          <SiteLink href="/service-areas" className={theme.btnGhost}>
+            All areas <ArrowRight className="h-4 w-4" />
+          </SiteLink>
+        }
+      />
+      <div className={theme.container}>
+        <ServiceAreaMap view={view} className="mb-10" />
+        <ul className="flex flex-wrap gap-x-8 gap-y-3">
+          {data.shown.map((a) => (
+            <li key={a.slug} {...areaHoverProps(a.slug)}>
+              <SiteLink href={a.href} className="text-[13px] font-semibold uppercase tracking-[0.16em] text-white/70 transition hover:text-white">
+                {a.city} <span className="text-white/35">{a.stateAbbr}</span>
+              </SiteLink>
+            </li>
+          ))}
+          {data.total > data.shown.length ? (
+            <li>
+              <SiteLink href="/service-areas" className="text-[13px] font-semibold uppercase tracking-[0.16em] text-[var(--site-accent)]">
+                +{data.total - data.shown.length} more
+              </SiteLink>
+            </li>
+          ) : null}
+        </ul>
+      </div>
+    </section>
+  );
+}
 
 export function CinematicFaqSection({ view, items, index, more = false, title }: { view: SiteView; items: SiteFaqItem[]; index?: number; more?: boolean; title?: string }) {
   if (!items.length) return null;

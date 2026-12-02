@@ -347,6 +347,8 @@ check("service areas map: framing, projection, outline files, settings default",
   for (const abbr of Object.keys(STATE_BOUNDS)) assert.ok(existsSync(`public/geo/states/${abbr}.json`), abbr);
   assert.equal(mergeWebsiteSettings({} as never).serviceAreas.showMap, true, "map on by default");
   assert.equal(mergeWebsiteSettings({ serviceAreas: { showMap: false } } as never).serviceAreas.showMap, false);
+  assert.equal(mergeWebsiteSettings({} as never).serviceAreas.showOnHome, false, "homepage section off by default");
+  assert.equal(mergeWebsiteSettings({ serviceAreas: { showOnHome: true } } as never).serviceAreas.showOnHome, true);
 });
 
 console.log(`✓ service areas + FAQ: ${passed} checks passed`);
