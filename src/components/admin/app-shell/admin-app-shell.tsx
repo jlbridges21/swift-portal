@@ -165,7 +165,7 @@ export function AdminAppShell({
     if (!isStaff && caps.showPartner) {
       items.push({ key: "partner", href: caps.partnerNavHref, label: "Partner", icon: Handshake, match: prefix("/partner") });
     }
-    if (!isStaff) items.push({ key: "sites", href: "/admin/sites", label: "Sites", icon: PanelsTopLeft, match: prefix("/admin/sites") });
+    if (!isStaff) items.push({ key: "sites", href: "/admin/sites/business", label: "Sites", icon: PanelsTopLeft, match: prefix("/admin/sites") });
     // Only for businesses that turned Team pay on (and have a team).
     if (caps.showTeamPay) items.push({ key: "team-pay", href: "/admin/team-pay", label: "Team pay", icon: HandCoins, match: prefix("/admin/team-pay") });
     if (caps.showMyPay) items.push({ key: "my-pay", href: "/admin/my-pay", label: "My pay", icon: Wallet, match: prefix("/admin/my-pay") });
