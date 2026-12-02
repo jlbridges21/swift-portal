@@ -14,6 +14,8 @@ import {
   normalizeRedirectPath,
   resolveWebsiteRedirect,
   uniquePortfolioSlug,
+  WEBSITE_TEMPLATE_INFO,
+  WEBSITE_TEMPLATES,
 } from "../src/lib/website/settings";
 import { buildSiteView } from "../src/lib/website/view";
 import { composePortalDomainInput } from "../src/lib/custom-domain-input";
@@ -96,6 +98,12 @@ t("existing businesses: launch state + carried-over content", () => {
   assert.equal(saved.launched, true);
   assert.equal(saved.template, "luxury");
   assert.equal(mergeWebsiteSettings({ template: "bogus" as never }).template, "modern");
+  // Six templates, selector order; every one round-trips and existing choices are kept.
+  assert.deepEqual([...WEBSITE_TEMPLATES], ["modern", "luxury", "cinematic", "studio", "architectural", "minimal"]);
+  for (const t of WEBSITE_TEMPLATES) {
+    assert.equal(mergeWebsiteSettings({ template: t }).template, t);
+    assert.ok(WEBSITE_TEMPLATE_INFO[t].name && WEBSITE_TEMPLATE_INFO[t].blurb);
+  }
 });
 
 t("portfolio entries are sanitized", () => {

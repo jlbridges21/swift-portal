@@ -2,3 +2,13 @@ Inter, Cormorant Garamond, DM Serif Display, and Nunito Sans are licensed under 
 SIL Open Font License, Version 1.1 (https://openfontlicense.org). Files obtained from
 Fontsource (latin subset, static weights). Used by the Marketing Kit live previews
 (@font-face) and server-side exports (next/og) so downloads match previews.
+
+Archivo, Bricolage Grotesque, Instrument Serif and Instrument Sans are licensed under the
+SIL Open Font License, Version 1.1. Files obtained from github.com/google/fonts (variable
+fonts where available), subset to Latin. Used by the Cinematic, Studio and Architectural
+Business Website templates. Copyright notices:
+
+Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo)
+Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage)
+Copyright 2022 The Instrument Serif Project Authors (https://github.com/Instrument/instrument-serif)
+Copyright 2022 The Instrument Sans Project Authors (https://github.com/Instrument/instrument-sans)

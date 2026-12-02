@@ -7,6 +7,8 @@ import { cn } from "@/lib/utils";
 import { DisplayHeading, SITE_THEMES, SiteImg, SiteLink, SocialIcon, useSiteNav, type SiteTheme } from "@/components/website/site-ui";
 import { SiteShell } from "@/components/website/site-shell";
 import { BookingCta, ServicesBlock, WorkCard } from "@/components/website/site-home";
+import { Lightbox } from "@/components/website/site-shared";
+import { THEME_PAGES } from "@/components/website/themes";
 
 type Device = "desktop" | "mobile";
 
@@ -28,6 +30,12 @@ function PageIntro({ theme, eyebrow, title, intro, center }: { theme: SiteTheme;
 // ---------------------------------------------------------------------------
 
 export function SitePortfolio({ view, preview = false, device = "desktop" }: { view: SiteView; preview?: boolean; device?: Device }) {
+  const Pages = THEME_PAGES[view.template];
+  if (Pages) return <Pages.Portfolio view={view} preview={preview} device={device} />;
+  return <ClassicPortfolio view={view} preview={preview} device={device} />;
+}
+
+function ClassicPortfolio({ view, preview, device }: { view: SiteView; preview: boolean; device: Device }) {
   const theme = SITE_THEMES[view.template];
   const categories = useMemo(() => Array.from(new Set(view.portfolio.map((p) => p.category).filter(Boolean))), [view.portfolio]);
   const [filter, setFilter] = useState<string | null>(null);
@@ -100,63 +108,6 @@ export function SitePortfolio({ view, preview = false, device = "desktop" }: { v
 // Project showcase
 // ---------------------------------------------------------------------------
 
-function Lightbox({ images, index, onClose, onMove }: { images: SiteImage[]; index: number; onClose: () => void; onMove: (d: number) => void }) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-      if (e.key === "ArrowRight") onMove(1);
-      if (e.key === "ArrowLeft") onMove(-1);
-    };
-    window.addEventListener("keydown", onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prev;
-    };
-  }, [onClose, onMove]);
-  const img = images[index];
-  if (!img) return null;
-  return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95" role="dialog" aria-modal="true" aria-label="Photo viewer" onClick={onClose}>
-      <button type="button" onClick={onClose} className="absolute right-4 top-4 rounded-full bg-white/10 p-3 text-white hover:bg-white/20" aria-label="Close">
-        <X className="h-5 w-5" />
-      </button>
-      {images.length > 1 ? (
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            onMove(-1);
-          }}
-          className="absolute left-2 rounded-full bg-white/10 p-3 text-white hover:bg-white/20 sm:left-6"
-          aria-label="Previous photo"
-        >
-          <ChevronLeft className="h-6 w-6" />
-        </button>
-      ) : null}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={img.url} alt={img.alt} className="max-h-[88vh] max-w-[92vw] object-contain" onClick={(e) => e.stopPropagation()} />
-      {images.length > 1 ? (
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            onMove(1);
-          }}
-          className="absolute right-2 rounded-full bg-white/10 p-3 text-white hover:bg-white/20 sm:right-6"
-          aria-label="Next photo"
-        >
-          <ChevronRight className="h-6 w-6" />
-        </button>
-      ) : null}
-      <p className="absolute bottom-4 text-sm text-white/70">
-        {index + 1} / {images.length}
-      </p>
-    </div>
-  );
-}
-
 /** Photo layout: a calm rhythm of full-width and paired images (no cropping surprises). */
 function Gallery({ photos, theme, onOpen }: { photos: SiteImage[]; theme: SiteTheme; onOpen: (i: number) => void }) {
   const rows: { items: { img: SiteImage; i: number }[] }[] = [];
@@ -197,6 +148,12 @@ function Gallery({ photos, theme, onOpen }: { photos: SiteImage[]; theme: SiteTh
 const GALLERY_PREVIEW = 5;
 
 export function SiteProject({ view, project, preview = false, device = "desktop" }: { view: SiteView; project: SitePortfolioProject; preview?: boolean; device?: Device }) {
+  const Pages = THEME_PAGES[view.template];
+  if (Pages) return <Pages.Project view={view} project={project} preview={preview} device={device} />;
+  return <ClassicProject view={view} project={project} preview={preview} device={device} />;
+}
+
+function ClassicProject({ view, project, preview, device }: { view: SiteView; project: SitePortfolioProject; preview: boolean; device: Device }) {
   const theme = SITE_THEMES[view.template];
   const nav = useSiteNav();
   const [open, setOpen] = useState<number | null>(null);
@@ -345,6 +302,12 @@ export function SiteProject({ view, project, preview = false, device = "desktop"
 // ---------------------------------------------------------------------------
 
 export function SiteServices({ view, preview = false, device = "desktop" }: { view: SiteView; preview?: boolean; device?: Device }) {
+  const Pages = THEME_PAGES[view.template];
+  if (Pages) return <Pages.Services view={view} preview={preview} device={device} />;
+  return <ClassicServices view={view} preview={preview} device={device} />;
+}
+
+function ClassicServices({ view, preview, device }: { view: SiteView; preview: boolean; device: Device }) {
   const theme = SITE_THEMES[view.template];
   return (
     <SiteShell view={view} page="services" preview={preview} device={device}>
@@ -377,6 +340,12 @@ export function SiteContact({
   preview?: boolean;
   device?: Device;
 }) {
+  const Pages = THEME_PAGES[view.template];
+  if (Pages) return <Pages.Contact view={view} form={form} preview={preview} device={device} />;
+  return <ClassicContact view={view} form={form} preview={preview} device={device} />;
+}
+
+function ClassicContact({ view, form, preview, device }: { view: SiteView; form: ReactNode; preview: boolean; device: Device }) {
   const theme = SITE_THEMES[view.template];
   const b = view.business;
   const rows = [
@@ -463,6 +432,12 @@ export function SiteContact({
 // ---------------------------------------------------------------------------
 
 export function SiteRequest({ view, form }: { view: SiteView; form: ReactNode }) {
+  const Pages = THEME_PAGES[view.template];
+  if (Pages) return <Pages.Request view={view} form={form} />;
+  return <ClassicRequest view={view} form={form} />;
+}
+
+function ClassicRequest({ view, form }: { view: SiteView; form: ReactNode }) {
   const theme = SITE_THEMES[view.template];
   const surface =
     theme.id === "modern"
@@ -485,6 +460,12 @@ export function SiteRequest({ view, form }: { view: SiteView; form: ReactNode })
 // ---------------------------------------------------------------------------
 
 export function SiteAbout({ view, preview = false, device = "desktop" }: { view: SiteView; preview?: boolean; device?: Device }) {
+  const Pages = THEME_PAGES[view.template];
+  if (Pages) return <Pages.About view={view} preview={preview} device={device} />;
+  return <ClassicAbout view={view} preview={preview} device={device} />;
+}
+
+function ClassicAbout({ view, preview, device }: { view: SiteView; preview: boolean; device: Device }) {
   const theme = SITE_THEMES[view.template];
   const about = view.about;
   if (!about) return null;
