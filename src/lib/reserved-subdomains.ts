@@ -45,6 +45,8 @@ export const RESERVED_APP_ROUTE_SLUGS = [
   "onboarding",
   "partner",
   "partners",
+  // Partner invite acceptance: /partner-invite/{token}
+  "partner-invite",
   "photo",
   "platform",
   "pricing",

@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server";
 import { requireSuperAdminApi } from "@/lib/api-auth";
-import { getPartnerById, updatePartner } from "@/lib/partners";
+import {
+  deletePartner,
+  getPartnerById,
+  getPartnerDeleteBlockers,
+  updatePartner,
+} from "@/lib/partners";
 
 type RouteParams = { params: Promise<{ id: string }> };
 
@@ -10,7 +15,7 @@ export async function GET(_request: Request, { params }: RouteParams) {
   const { id } = await params;
   const partner = await getPartnerById(id);
   if (!partner) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  return NextResponse.json({ partner });
+  return NextResponse.json({ partner: { ...partner, invite_token_hash: undefined } });
 }
 
 export async function PATCH(request: Request, { params }: RouteParams) {
@@ -58,11 +63,38 @@ export async function PATCH(request: Request, { params }: RouteParams) {
       },
       { id: auth.profile.id, email: auth.profile.email }
     );
-    return NextResponse.json({ partner });
+    return NextResponse.json({ partner: { ...partner, invite_token_hash: undefined } });
   } catch (error) {
     return NextResponse.json(
       { error: error instanceof Error ? error.message : "Failed to update partner" },
       { status: 400 }
+    );
+  }
+}
+
+/**
+ * DELETE ?dryRun=1 → { blockers } (what deleting would touch / why it's refused).
+ * DELETE → permanently removes the partner (refused when money history exists).
+ */
+export async function DELETE(request: Request, { params }: RouteParams) {
+  const auth = await requireSuperAdminApi();
+  if (!auth.ok) return auth.response;
+  const { id } = await params;
+
+  try {
+    if (new URL(request.url).searchParams.get("dryRun") === "1") {
+      const partner = await getPartnerById(id);
+      if (!partner) return NextResponse.json({ error: "Not found" }, { status: 404 });
+      const blockers = await getPartnerDeleteBlockers(id);
+      const blocked = blockers.commissions + blockers.payouts + blockers.payoutRunItems > 0;
+      return NextResponse.json({ blockers, blocked });
+    }
+    const result = await deletePartner(id, { id: auth.profile.id, email: auth.profile.email });
+    return NextResponse.json(result);
+  } catch (error) {
+    return NextResponse.json(
+      { error: error instanceof Error ? error.message : "Failed to delete partner" },
+      { status: 409 }
     );
   }
 }

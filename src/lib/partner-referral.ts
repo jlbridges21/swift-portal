@@ -256,3 +256,55 @@ export async function lookupActiveLandingReferralCode(
     .maybeSingle();
   return (partner?.referral_code as string | undefined) ?? null;
 }
+
+/** Re-visits within this window (same browser, same partner) count as one click. */
+export const PARTNER_CLICK_DEDUPE_SECONDS = 30 * 60;
+
+const BOT_UA_RE =
+  /bot|crawl|spider|slurp|preview|facebookexternalhit|embedly|quora link|whatsapp|telegram|discord|slack|vkshare|w3c_validator|headless|lighthouse|pingdom|uptime|monitor|curl|wget|python-requests|axios|node-fetch/i;
+
+/**
+ * Should this request count as a partner link click? Skips bots / link unfurlers and
+ * repeat visits from a browser that already carries a fresh cookie for the same code.
+ */
+export function shouldCountPartnerClick(args: {
+  userAgent: string | null;
+  code: string;
+  existingCookie: string | undefined;
+  purpose: string | null;
+}): boolean {
+  const ua = args.userAgent ?? "";
+  if (!ua || BOT_UA_RE.test(ua)) return false;
+  // Next.js <Link> prefetches are not visits.
+  if (args.purpose && /prefetch|prerender/i.test(args.purpose)) return false;
+  const existing = verifyPartnerRefCookie(args.existingCookie);
+  if (
+    existing &&
+    existing.code.toLowerCase() === args.code.toLowerCase() &&
+    Date.now() / 1000 - existing.ts < PARTNER_CLICK_DEDUPE_SECONDS
+  ) {
+    return false;
+  }
+  return true;
+}
+
+/** Log one click (v144 RPC). Never throws — tracking must not break the visit. */
+export async function recordPartnerLinkClick(
+  code: string,
+  source: PartnerReferralSource
+): Promise<void> {
+  try {
+    const { error } = await serviceClient().rpc("record_partner_link_click", {
+      p_code: code,
+      p_source: source === "landing_page" ? "landing_page" : "link",
+    });
+    // PGRST202 = function missing (v144 not applied yet) — stay quiet.
+    if (error && error.code !== "PGRST202") {
+      console.error("[partner-click] record failed", { detail: error.message });
+    }
+  } catch (err) {
+    console.error("[partner-click] record failed", {
+      detail: err instanceof Error ? err.message : String(err),
+    });
+  }
+}
