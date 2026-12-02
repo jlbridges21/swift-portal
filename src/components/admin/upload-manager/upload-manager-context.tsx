@@ -1,5 +1,6 @@
 "use client";
 
+import { isRawPhotoFileName } from "@/lib/raw-photo";
 import {
   createContext,
   useCallback,
@@ -54,6 +55,7 @@ interface UploadManagerContextValue {
 const UploadManagerContext = createContext<UploadManagerContextValue | null>(null);
 
 function inferMediaType(file: File): "photo" | "video" | "document" | null {
+  if (isRawPhotoFileName(file.name)) return "photo";
   const mime = file.type.toLowerCase();
   if (mime.startsWith("image/")) return "photo";
   if (mime.startsWith("video/")) return "video";
@@ -379,7 +381,7 @@ export function UploadManagerProvider({ children }: { children: ReactNode }) {
             phase: "failed",
             status: "failed",
             error:
-              "Unsupported file type. Use photos (JPEG, PNG, WebP), videos (MP4, MOV, M4V), or PDF/ZIP.",
+              "Unsupported file type. Use photos (JPEG, PNG, WebP, camera RAW), videos (MP4, MOV, M4V), or PDF/ZIP.",
             bytesTotal: file.size,
           });
           continue;

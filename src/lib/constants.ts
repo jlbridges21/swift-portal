@@ -1,3 +1,4 @@
+import { RAW_PHOTO_ACCEPT, RAW_PHOTO_MIME_TYPES } from "@/lib/raw-photo";
 export const PROJECT_STATUSES = [
   { value: "new_request", label: "New Request", clientLabel: "Request Received", order: 0 },
   { value: "quote_sent", label: "Quote Sent", clientLabel: "Review Proposal", order: 1 },
@@ -99,7 +100,15 @@ export const SERVICE_TYPES = [
   "Custom Project",
 ] as const;
 
-export const ALLOWED_PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
+/** Web photos the browser can draw directly. */
+export const WEB_PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
+/** Web photos plus every camera RAW format (see src/lib/raw-photo.ts). */
+export const ALLOWED_PHOTO_TYPES = [...WEB_PHOTO_TYPES, ...RAW_PHOTO_MIME_TYPES];
+/** `accept` for photo pickers: web photos + RAW extensions. */
+export const PHOTO_ACCEPT =
+  WEB_PHOTO_TYPES.join(",") + ",.jpg,.jpeg,.png,.webp," + RAW_PHOTO_ACCEPT;
+/** Short label for upload hints. */
+export const PHOTO_TYPES_LABEL = "JPEG, PNG, WebP or RAW";
 export const ALLOWED_VIDEO_TYPES = ["video/mp4", "video/quicktime", "video/x-m4v", "video/m4v"];
 export const ALLOWED_DOCUMENT_TYPES = [
   "application/pdf",

@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { photoDisplaySource } from "@/lib/raw-photo";
 import { unstable_cache } from "next/cache";
 import type { MediaAsset, Project } from "@/lib/types";
 import { getYouTubeEmbedUrl, getYouTubeThumbnail } from "@/lib/youtube";
@@ -84,7 +85,7 @@ async function firstProjectPhotoUrl(
     .maybeSingle();
 
   if (!firstPhoto?.file_path) return null;
-  return signedPhotoUrl(businessId, firstPhoto.file_path);
+  return signedPhotoUrl(businessId, photoDisplaySource(firstPhoto).path);
 }
 
 async function heroFromAsset(
@@ -103,7 +104,10 @@ async function heroFromAsset(
   }
 
   if (!asset.file_path) return null;
-  const url = await signedPhotoUrl(businessId, asset.file_path);
+  const url = await signedPhotoUrl(
+    businessId,
+    asset.media_type === "photo" ? photoDisplaySource(asset).path : asset.file_path
+  );
   if (!url) return null;
 
   if (asset.media_type === "video") {
@@ -327,9 +331,10 @@ export async function getProjectHeroBannerUrl(
   }
   if (!asset) return null;
   if (asset.media_type === "photo" && asset.media_source !== "youtube" && asset.file_path) {
-    const size = asset.file_size ?? 0;
+    const display = photoDisplaySource(asset);
+    const size = display.size ?? 0;
     const canTransform = size > 0 && size <= 25 * 1024 * 1024;
-    const url = await reusableBannerSignedUrl(businessId, asset.file_path, canTransform, bannerUrlBucket());
+    const url = await reusableBannerSignedUrl(businessId, display.path, canTransform, bannerUrlBucket());
     if (url) return url;
   }
   return posterUrlForAsset(db.raw, asset);

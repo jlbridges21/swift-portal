@@ -7,6 +7,7 @@
  * (resized by Supabase Image Transformation) — original full-resolution files are never
  * served by the Marketing Kit. Exports sign higher-resolution copies server-side only.
  */
+import { photoDisplaySource } from "@/lib/raw-photo";
 import { TRANSFORM_MAX_SOURCE_BYTES } from "@/lib/media-signed-thumbs";
 import type { TenantServiceClient } from "@/lib/supabase/tenant-service";
 import { MARKETING_BUCKET, type EligibleMediaRow } from "@/lib/marketing/server";
@@ -33,13 +34,15 @@ export async function signMediaImage(db: TenantServiceClient, row: EligibleMedia
     return row.thumbnail_url ? sign(db, row.thumbnail_url, null) : null;
   }
   if (!row.file_path) return null;
+  // RAW photos render from their stored JPEG preview.
+  const display = photoDisplaySource({ ...row, file_path: row.file_path });
   const width = exportWidth ?? SIZE_WIDTH[size];
-  const canTransform = (row.file_size ?? 0) > 0 && (row.file_size ?? 0) <= TRANSFORM_MAX_SOURCE_BYTES;
+  const canTransform = (display.size ?? 0) > 0 && (display.size ?? 0) <= TRANSFORM_MAX_SOURCE_BYTES;
   if (size === "thumb" && row.thumbnail_url && !exportWidth) return sign(db, row.thumbnail_url, null);
-  if (canTransform) return sign(db, row.file_path, width, exportWidth ? 90 : 80);
+  if (canTransform) return sign(db, display.path, width, exportWidth ? 90 : 80);
   // Too large for on-the-fly resizing: fall back to the stored thumbnail for previews; exports
   // (server-side only, never sent to a browser) may read the delivered file.
-  if (exportWidth) return sign(db, row.file_path, null);
+  if (exportWidth) return sign(db, display.path, null);
   return row.thumbnail_url ? sign(db, row.thumbnail_url, null) : null;
 }
 

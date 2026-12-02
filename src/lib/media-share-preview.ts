@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { photoDisplaySource } from "@/lib/raw-photo";
 import { recordEgress } from "@/lib/egress-metering";
 import { TRANSFORM_MAX_SOURCE_BYTES } from "@/lib/media-signed-thumbs";
 import { PUBLIC_LINK_CACHE_HEADERS } from "@/lib/public-link-api";
@@ -40,14 +41,16 @@ export type PreviewablePhoto = { id: string; file_path: string; file_size: numbe
 export async function streamPreview(photo: PreviewablePhoto, businessId: string, edge: number): Promise<NextResponse> {
   const db = await createTenantServiceClient(businessId);
   const storage = db.raw.storage.from(BUCKET);
-  const size = photo.file_size ?? 0;
+  // RAW: resize the stored JPEG preview, never the RAW bytes.
+  const display = photoDisplaySource(photo);
+  const size = display.size ?? 0;
   const canTransform = size > 0 && size <= TRANSFORM_MAX_SOURCE_BYTES;
 
   let body: ReadableStream<Uint8Array> | Buffer | null = null;
   let contentType = "image/jpeg";
 
   if (canTransform) {
-    const { data } = await storage.createSignedUrl(photo.file_path, INTERNAL_SIGN_TTL_SECONDS, {
+    const { data } = await storage.createSignedUrl(display.path, INTERNAL_SIGN_TTL_SECONDS, {
       transform: { width: edge, height: edge, resize: "contain", quality: 80 },
     });
     if (data?.signedUrl) {
@@ -63,7 +66,7 @@ export async function streamPreview(photo: PreviewablePhoto, businessId: string,
 
   // Storage can't transform sources over its size limit; resize here instead.
   if (!body) {
-    const { data: file, error } = await storage.download(photo.file_path);
+    const { data: file, error } = await storage.download(display.path);
     if (error || !file) return shareDeny(502, "We couldn't load this photo. Please try again.");
     try {
       const sharp = (await import("sharp")).default;

@@ -1,10 +1,12 @@
 import { resolveMimeType, sanitizeStorageFileName } from "@/lib/media-upload";
 import { formatFileSize } from "@/lib/brand";
+import { isRawPhotoMimeType } from "@/lib/raw-photo";
 import {
   ALLOWED_VIDEO_EXTENSIONS,
   ALLOWED_VIDEO_MIME_TYPES,
   MAX_DOCUMENT_FILE_SIZE_BYTES,
   MAX_PHOTO_FILE_SIZE_BYTES,
+  MAX_RAW_PHOTO_FILE_SIZE_BYTES,
   MAX_VIDEO_FILE_SIZE_BYTES,
 } from "./constants";
 
@@ -60,7 +62,11 @@ export function validateMediaFileBeforeUpload(
   const mimeType = resolveMimeType(file);
   const safeFileName = sanitizeStorageFileName(file.name);
   const limit =
-    mediaType === "photo" ? MAX_PHOTO_FILE_SIZE_BYTES : MAX_DOCUMENT_FILE_SIZE_BYTES;
+    mediaType === "photo"
+      ? isRawPhotoMimeType(mimeType)
+        ? MAX_RAW_PHOTO_FILE_SIZE_BYTES
+        : MAX_PHOTO_FILE_SIZE_BYTES
+      : MAX_DOCUMENT_FILE_SIZE_BYTES;
 
   if (file.size <= 0) {
     return { ok: false, error: `${file.name}: file is empty.` };

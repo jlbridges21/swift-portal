@@ -1,4 +1,5 @@
 import { Readable } from "node:stream";
+import { photoDisplaySource } from "@/lib/raw-photo";
 import { PassThrough } from "node:stream";
 import { finished } from "node:stream/promises";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -408,15 +409,29 @@ export function createProjectZipStream(
       try {
         const isPhoto = asset.media_type === "photo";
         const wantMls = quality === "mls" && isPhoto;
-        const canMls = wantMls && canApplyMlsTransform(asset.file_size);
-        const willFallback =
+        // RAW photos at MLS size come from their stored JPEG preview.
+        const display = isPhoto ? photoDisplaySource(asset) : null;
+        const rawAsJpeg = wantMls && !!display?.isRaw;
+        const canMls = wantMls && canApplyMlsTransform(rawAsJpeg ? display!.size : asset.file_size);
+        let willFallback =
           wantMls && !canMls
             ? true
             : false;
 
-        const result = await openStorageReadStream(supabase, asset.file_path, ctx, asset, {
-          transformMls: canMls,
-        });
+        let result = await openStorageReadStream(
+          supabase,
+          rawAsJpeg ? display!.path : asset.file_path,
+          ctx,
+          asset,
+          { transformMls: canMls }
+        );
+        let servedRawPreview = rawAsJpeg && result.ok;
+        if (rawAsJpeg && !result.ok) {
+          // No stored preview (RAW without an embedded JPEG): ship the original instead.
+          result = await openStorageReadStream(supabase, asset.file_path, ctx, asset, { transformMls: false });
+          servedRawPreview = false;
+          willFallback = true;
+        }
         if (!result.ok) {
           skipped.push({
             assetId: asset.id,
@@ -452,7 +467,7 @@ export function createProjectZipStream(
           ? downloadFileNameForQuality(
               { title: asset.title, file_name: asset.file_name },
               quality,
-              { mlsFellBackToPrint: fellBack }
+              { mlsFellBackToPrint: fellBack, asJpeg: servedRawPreview }
             )
           : asset.file_name;
         if (fellBack) {

@@ -3,6 +3,7 @@ import {
   ALLOWED_VIDEO_TYPES,
   ALLOWED_DOCUMENT_TYPES,
 } from "@/lib/constants";
+import { rawMimeForFileName } from "@/lib/raw-photo";
 
 const EXTENSION_MIME: Record<string, string> = {
   jpg: "image/jpeg",
@@ -23,6 +24,10 @@ const EXTENSION_MIME: Record<string, string> = {
 
 /** Resolve MIME when the browser leaves file.type empty (common on some OS builds). */
 export function resolveMimeType(file: Pick<File, "name" | "type">): string {
+  // RAW: browsers report these inconsistently (empty, octet-stream, image/x-dcraw,
+  // vendor types), so the extension decides and we record one canonical MIME.
+  const rawMime = rawMimeForFileName(file.name);
+  if (rawMime) return rawMime;
   const declared = file.type?.trim().toLowerCase();
   if (declared && declared !== "application/octet-stream") {
     if (declared === "image/jpg") return "image/jpeg";

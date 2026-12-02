@@ -1,5 +1,6 @@
 "use client";
 
+import { PHOTO_ACCEPT } from "@/lib/constants";
 import { useEffect, useRef, useState } from "react";
 import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
@@ -191,7 +192,7 @@ export function MediaUploadModal({
               ref={fileRef}
               type="file"
               multiple
-              accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/x-m4v,video/m4v,.mp4,.MP4,.mov,.MOV,.m4v"
+              accept={`${PHOTO_ACCEPT},video/mp4,video/quicktime,video/x-m4v,video/m4v,.mp4,.MP4,.mov,.MOV,.m4v`}
               className="hidden"
               onChange={onFileChange}
             />

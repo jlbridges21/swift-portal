@@ -40,7 +40,7 @@ import {
   type SharedMediaKind,
 } from "@/lib/shared-media-types";
 import type { DownloadQuality } from "@/lib/download-quality";
-import { MAX_PHOTO_FILE_SIZE_BYTES, MAX_VIDEO_FILE_SIZE_BYTES } from "@/lib/upload/constants";
+import { MAX_PHOTO_FILE_SIZE_BYTES, MAX_RAW_PHOTO_FILE_SIZE_BYTES, MAX_VIDEO_FILE_SIZE_BYTES } from "@/lib/upload/constants";
 import { cn } from "@/lib/utils";
 
 /**
@@ -364,8 +364,8 @@ function sizeLabel(bytes: number): string {
   return `${Math.round(bytes / 1024 ** 2)} MB`;
 }
 
-const SHORT_LIMITS_LABEL = `JPEG, PNG, WebP up to ${sizeLabel(MAX_PHOTO_FILE_SIZE_BYTES)} · MP4, MOV up to ${sizeLabel(MAX_VIDEO_FILE_SIZE_BYTES)}`;
-const LIMITS_LABEL = `Photos up to ${sizeLabel(MAX_PHOTO_FILE_SIZE_BYTES)} · videos up to ${sizeLabel(MAX_VIDEO_FILE_SIZE_BYTES)}`;
+const SHORT_LIMITS_LABEL = `JPEG, PNG, WebP up to ${sizeLabel(MAX_PHOTO_FILE_SIZE_BYTES)} · RAW up to ${sizeLabel(MAX_RAW_PHOTO_FILE_SIZE_BYTES)} · MP4, MOV up to ${sizeLabel(MAX_VIDEO_FILE_SIZE_BYTES)}`;
+const LIMITS_LABEL = `Photos up to ${sizeLabel(MAX_PHOTO_FILE_SIZE_BYTES)} (RAW up to ${sizeLabel(MAX_RAW_PHOTO_FILE_SIZE_BYTES)}) · videos up to ${sizeLabel(MAX_VIDEO_FILE_SIZE_BYTES)}`;
 
 function PermissionsBar({ canCreateFolders }: { canCreateFolders: boolean }) {
   return (
@@ -386,7 +386,7 @@ function PermissionsBar({ canCreateFolders }: { canCreateFolders: boolean }) {
       </div>
       <ul className="hidden flex-wrap gap-x-4 gap-y-1.5 border-t border-border pt-3 text-xs text-muted sm:flex xl:shrink-0 xl:border-l xl:border-t-0 xl:pl-5 xl:pt-0">
         <li className="inline-flex items-center gap-1.5">
-          <ImageIcon className="h-3.5 w-3.5" aria-hidden /> JPEG, PNG, WebP, MP4, MOV
+          <ImageIcon className="h-3.5 w-3.5" aria-hidden /> JPEG, PNG, WebP, RAW, MP4, MOV
         </li>
         <li className="inline-flex items-center gap-1.5">
           <Upload className="h-3.5 w-3.5" aria-hidden /> {LIMITS_LABEL}

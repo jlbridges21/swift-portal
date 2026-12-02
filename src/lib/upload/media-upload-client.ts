@@ -37,6 +37,7 @@ import type { PendingSavePayload } from "./pending-save";
 import { getTusUploadEndpoint, getTusUploadHeaders } from "./tus-config";
 import { validateMediaFileBeforeUpload } from "./validation";
 import { uploadPhotoThumbnail } from "./photo-thumbnail";
+import { storageContentTypeFor } from "@/lib/raw-photo";
 import { buildThumbnailStoragePath, captureVideoPosterAndDuration } from "./video-thumbnail";
 
 export interface UploadProgressUpdate {
@@ -371,7 +372,7 @@ function uploadViaSignedPut(
       );
     });
     xhr.open("PUT", signedUrl);
-    xhr.setRequestHeader("Content-Type", mimeType);
+    xhr.setRequestHeader("Content-Type", storageContentTypeFor(mimeType));
     xhr.send(file);
   });
 }
@@ -572,7 +573,7 @@ function uploadViaTus({
       metadata: {
         bucketName: bucket,
         objectName: filePath,
-        contentType: mimeType,
+        contentType: storageContentTypeFor(mimeType),
         cacheControl: "3600",
       },
       // Fresh token on every request: the access token from upload start can expire
