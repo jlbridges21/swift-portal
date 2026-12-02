@@ -6,12 +6,16 @@ const nextConfig = {
   // public/ into functions. Marketing media is served statically and never read on the server.
   outputFileTracingExcludes: {
     "*": ["./public/solutions/**/*"],
+    // Raw Census file is only the input to scripts/geo/build-places-index.ts.
+    "/api/admin/website/service-areas/search": ["./data/us-places-centroids-*.txt"],
   },
   outputFileTracingIncludes: {
     "/api/marketing/[projectId]/export": ["./public/marketing-fonts/**/*"],
     // Official proposal PDFs render on the server with the same Inter files the editor preview loads.
     "/api/quotes": ["./public/fonts/Inter-*.ttf"],
     "/api/quotes/[id]/pdf": ["./public/fonts/Inter-*.ttf"],
+    // Service Areas city search reads the shared Census reference files (server only).
+    "/api/admin/website/service-areas/search": ["./data/geo/us-places-2026.tsv", "./data/us-zcta-centroids-2026.csv"],
   },
   /**
    * Experiment only (off by default = Next's 0s): client router cache for dynamic pages.
@@ -72,6 +76,12 @@ const nextConfig = {
       {
         source: "/lightcraft/:path*.wasm",
         headers: [{ key: "Content-Type", value: "application/wasm" }],
+      },
+      // Service Areas map outlines (Census boundaries). Requested with ?v=<STATE_SHAPE_VERSION>,
+      // so a data rebuild gets new URLs and these can be cached for good.
+      {
+        source: "/geo/:path*",
+        headers: [...staticAssetCache, { key: "X-Robots-Tag", value: "noindex" }],
       },
       {
         source: "/icons/:path*",

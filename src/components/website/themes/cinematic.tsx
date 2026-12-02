@@ -7,7 +7,10 @@
 
 import type { CSSProperties, ReactNode } from "react";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
-import type { SitePortfolioProject, SiteService, SiteView } from "@/lib/website/view";
+import type { SiteFaqItem, SitePortfolioProject, SiteService, SiteView } from "@/lib/website/view";
+import { areaHoverProps, FaqAccordion, type FaqSkin } from "@/components/website/site-local-shared";
+import { ServiceAreaMap } from "@/components/website/service-area-map";
+import { homeAreas } from "@/components/website/site-areas-section";
 import { cn } from "@/lib/utils";
 import { SITE_THEMES, SiteImg, SiteLink, SocialIcon, initials } from "@/components/website/site-ui";
 import { SiteShell } from "@/components/website/site-shell";
@@ -29,11 +32,11 @@ import {
 
 type Device = "desktop" | "mobile";
 const theme = SITE_THEMES.cinematic;
-const DISPLAY = { fontFamily: theme.displayFont } as const;
+export const DISPLAY = { fontFamily: theme.displayFont } as const;
 /** Expanded uppercase display face: average advance ≈ 0.74em. */
 const CHAR_EM = 0.74;
 
-function Display({ as: Tag = "h2", className, children, style }: { as?: "h1" | "h2" | "h3" | "p"; className?: string; children: ReactNode; style?: CSSProperties }) {
+export function Display({ as: Tag = "h2", className, children, style }: { as?: "h1" | "h2" | "h3" | "p"; className?: string; children: ReactNode; style?: CSSProperties }) {
   return (
     // Default leading goes last: tailwind-merge drops a leading-* that precedes a text-[size].
     <Tag className={cn(theme.display, className, !/\bleading-/.test(className ?? "") && "leading-[0.9]")} style={{ ...DISPLAY, ...style }}>
@@ -43,7 +46,7 @@ function Display({ as: Tag = "h2", className, children, style }: { as?: "h1" | "
 }
 
 /** Headline set line by line with fitted size: intentional breaks, never overflowing. */
-function FittedHeadline({
+export function FittedHeadline({
   text,
   as = "h2",
   maxLines = 3,
@@ -80,7 +83,7 @@ function FittedHeadline({
   );
 }
 
-function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
+export function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <p className={cn(theme.eyebrow, "flex items-center gap-3 text-white/70", className)}>
       <span className="h-px w-8 bg-[var(--site-accent)]" aria-hidden />
@@ -89,7 +92,7 @@ function Eyebrow({ children, className }: { children: ReactNode; className?: str
   );
 }
 
-function SectionHead({ index, eyebrow, title, action }: { index?: number; eyebrow: string; title: string; action?: ReactNode }) {
+export function SectionHead({ index, eyebrow, title, action }: { index?: number; eyebrow: string; title: string; action?: ReactNode }) {
   return (
     <div className={cn(theme.container, "mb-12 flex flex-wrap items-end justify-between gap-8 @3xl:mb-16")}>
       <div className="min-w-0">
@@ -104,7 +107,7 @@ function SectionHead({ index, eyebrow, title, action }: { index?: number; eyebro
   );
 }
 
-function DesignFallback({ view }: { view: SiteView }) {
+export function DesignFallback({ view }: { view: SiteView }) {
   return (
     <div
       className="absolute inset-0"
@@ -172,7 +175,7 @@ function ProjectOverlayMeta({ p, index, total }: { p: SitePortfolioProject; inde
   );
 }
 
-function CoverImage({ p, large = false, className }: { p: SitePortfolioProject; large?: boolean; className?: string }) {
+export function CoverImage({ p, large = false, className }: { p: SitePortfolioProject; large?: boolean; className?: string }) {
   if (!p.cover) return <div className={cn("absolute inset-0 bg-[#131315]", className)} />;
   return (
     <SiteImg
@@ -259,7 +262,7 @@ function FeaturedReel({ items, max = 4 }: { items: SitePortfolioProject[]; max?:
   );
 }
 
-function ServiceRows({ view, services, full = false }: { view: SiteView; services: SiteService[]; full?: boolean }) {
+export function ServiceRows({ view, services, full = false }: { view: SiteView; services: SiteService[]; full?: boolean }) {
   return (
     <ol className={cn(theme.container, "border-t border-white/10")}>
       {services.map((s, i) => (
@@ -301,7 +304,7 @@ function ServiceRows({ view, services, full = false }: { view: SiteView; service
   );
 }
 
-function Testimonials({ view }: { view: SiteView }) {
+export function Testimonials({ view }: { view: SiteView }) {
   const items = view.testimonials;
   const { index, go, setIndex } = useSlides(items.length);
   if (!items.length) return null;
@@ -376,7 +379,7 @@ function Testimonials({ view }: { view: SiteView }) {
   );
 }
 
-function BookingBand({ view }: { view: SiteView }) {
+export function BookingBand({ view }: { view: SiteView }) {
   const img = view.featured[2]?.cover ?? view.featured[0]?.cover ?? null;
   return (
     <section className="relative isolate overflow-hidden bg-[#0A0A0B]">
@@ -451,12 +454,14 @@ export function CinematicHome({ view, preview, device }: { view: SiteView; previ
         </section>
       ) : null}
       <Testimonials view={view} />
+      {homeAreas(view) ? <CinematicHomeAreas view={view} index={++n} /> : null}
+      {view.faq?.showOnHome ? <CinematicFaqSection view={view} items={view.faq.featured} index={++n} more={view.faq.items.length > view.faq.featured.length} /> : null}
       <BookingBand view={view} />
     </SiteShell>
   );
 }
 
-function PageTitle({ eyebrow, title, intro, aside }: { eyebrow: string; title: string; intro?: string; aside?: ReactNode }) {
+export function PageTitle({ eyebrow, title, intro, aside }: { eyebrow: string; title: string; intro?: string; aside?: ReactNode }) {
   return (
     <div className={cn(theme.container, "pt-20 pb-14 @3xl:pt-28 @3xl:pb-20")}>
       <Eyebrow className="site-rise">{eyebrow}</Eyebrow>
@@ -471,7 +476,7 @@ function PageTitle({ eyebrow, title, intro, aside }: { eyebrow: string; title: s
 
 const PORTFOLIO_ROWS = [[12], [6, 6], [7, 5], [5, 7]];
 
-function PortfolioTile({ p, span }: { p: SitePortfolioProject; span: number }) {
+export function PortfolioTile({ p, span }: { p: SitePortfolioProject; span: number }) {
   const wide = span === 12;
   return (
     <SiteLink
@@ -828,5 +833,93 @@ export function CinematicRequest({ view, form }: { view: SiteView; form: ReactNo
         </div>
       </div>
     </SiteShell>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// FAQ (homepage / service area section + the /faq page list)
+// ---------------------------------------------------------------------------
+
+export const CINEMATIC_FAQ_SKIN: FaqSkin = {
+  list: "border-t border-white/10",
+  item: (open) => cn("border-b border-white/10 transition-colors duration-500", open && "bg-white/[0.025]"),
+  button:
+    "group flex w-full items-start justify-between gap-6 py-8 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white @3xl:gap-10 @3xl:py-10",
+  question: "text-[1.2rem] font-semibold leading-snug tracking-[-0.01em] text-white @3xl:text-[1.55rem]",
+  icon: (open) => (
+    <span
+      className={cn(
+        "inline-flex h-11 w-11 shrink-0 items-center justify-center border transition duration-300",
+        open ? "rotate-45 border-[var(--site-accent)] bg-[var(--site-accent)] text-[var(--site-on-accent)]" : "border-white/30 text-white group-hover:border-white"
+      )}
+      aria-hidden
+    >
+      <span className="relative block h-4 w-4">
+        <span className="absolute top-1/2 left-0 h-[1.5px] w-4 -translate-y-1/2 bg-current" />
+        <span className="absolute top-0 left-1/2 h-4 w-[1.5px] -translate-x-1/2 bg-current" />
+      </span>
+    </span>
+  ),
+  answer: "max-w-3xl pb-10 text-[16px] leading-relaxed text-white/65",
+};
+
+/** Homepage service areas: the map full-bleed in the container, cities as an uppercase index. */
+function CinematicHomeAreas({ view, index }: { view: SiteView; index: number }) {
+  const data = homeAreas(view)!;
+  return (
+    <section aria-label="Service areas" className="py-24 @3xl:py-32">
+      <SectionHead
+        index={index}
+        eyebrow="Service areas"
+        title={view.serviceAreas!.headline}
+        action={
+          <SiteLink href="/service-areas" className={theme.btnGhost}>
+            All areas <ArrowRight className="h-4 w-4" />
+          </SiteLink>
+        }
+      />
+      <div className={theme.container}>
+        <ServiceAreaMap view={view} className="mb-10" />
+        <ul className="flex flex-wrap gap-x-8 gap-y-3">
+          {data.shown.map((a) => (
+            <li key={a.slug} {...areaHoverProps(a.slug)}>
+              <SiteLink href={a.href} className="text-[13px] font-semibold uppercase tracking-[0.16em] text-white/70 transition hover:text-white">
+                {a.city} <span className="text-white/35">{a.stateAbbr}</span>
+              </SiteLink>
+            </li>
+          ))}
+          {data.total > data.shown.length ? (
+            <li>
+              <SiteLink href="/service-areas" className="text-[13px] font-semibold uppercase tracking-[0.16em] text-[var(--site-accent)]">
+                +{data.total - data.shown.length} more
+              </SiteLink>
+            </li>
+          ) : null}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+export function CinematicFaqSection({ view, items, index, more = false, title }: { view: SiteView; items: SiteFaqItem[]; index?: number; more?: boolean; title?: string }) {
+  if (!items.length) return null;
+  return (
+    <section aria-label="Frequently asked questions" className="py-24 @3xl:py-32">
+      <SectionHead
+        index={index}
+        eyebrow="FAQ"
+        title={title ?? view.faq?.headline ?? "Questions"}
+        action={
+          more ? (
+            <SiteLink href="/faq" className={theme.btnGhost}>
+              All questions <ArrowRight className="h-4 w-4" />
+            </SiteLink>
+          ) : null
+        }
+      />
+      <div className={theme.container}>
+        <FaqAccordion items={items} skin={CINEMATIC_FAQ_SKIN} />
+      </div>
+    </section>
   );
 }

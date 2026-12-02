@@ -13,6 +13,9 @@ import { getBusinessPortalOrigin } from "@/lib/portal-url";
 import { loadSitePortfolio } from "@/lib/website/portfolio-server";
 import { loadWebsiteDomainSummary } from "@/lib/website/server";
 import { listBusinessServices } from "@/lib/business-services";
+import { publishedFaqItems } from "@/lib/website/local-settings";
+import { serviceAreaIndexing } from "@/lib/website/local-pages";
+import { publicPortfolioPlaces } from "@/lib/website/server";
 
 export type TenantSeoHost =
   | { kind: "platform" }
@@ -53,6 +56,19 @@ export async function websiteSitemapUrls(businessId: string, origin: string): Pr
   if (services.some((s) => s.is_active)) urls.push({ url: `${origin}/services`, priority: 0.8 });
   const { website } = await getAppSettings(businessId);
   if (website.about.enabled) urls.push({ url: `${origin}/about`, priority: 0.7 });
+  if (website.faq.enabled && publishedFaqItems(website.faq).length) urls.push({ url: `${origin}/faq`, priority: 0.6 });
+  // Service areas: only enabled, indexable city pages (thin template-only pages beyond the limit
+  // stay noindex and out of the sitemap — see serviceAreaIndexing).
+  const areas = website.serviceAreas.enabled ? website.serviceAreas.cities.filter((c) => c.enabled) : [];
+  if (areas.length) {
+    urls.push({ url: `${origin}/service-areas`, priority: 0.7 });
+    const indexing = serviceAreaIndexing(website.serviceAreas, publicPortfolioPlaces(portfolio, website));
+    for (const c of areas) {
+      if (!indexing.get(c.slug)?.indexable) continue;
+      const d = new Date(c.updatedAt);
+      urls.push({ url: `${origin}/service-areas/${c.slug}`, priority: 0.6, ...(Number.isFinite(d.getTime()) && d.getTime() > 0 ? { lastModified: d } : {}) });
+    }
+  }
   urls.push({ url: `${origin}/contact`, priority: 0.7 }, { url: `${origin}/request`, priority: 0.6 });
   for (const p of portfolio) {
     const d = new Date(p.publishedAt);

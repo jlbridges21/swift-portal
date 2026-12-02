@@ -533,3 +533,16 @@ export type SitePage = SitePageKey | "project" | "request";
 export function isActivePage(page: SitePage, key: SitePageKey) {
   return page === key || (key === "portfolio" && page === "project");
 }
+
+/**
+ * With every optional page on (About, FAQ, Service Areas) the menu has up to seven links. Then
+ * the desktop bar drops "Home" (the logo is the home link) and collapses into the menu button at
+ * a wider breakpoint, so links never wrap, overlap or overflow.
+ */
+export function navCrowded(view: Pick<SiteView, "nav">): boolean {
+  return view.nav.length >= 6;
+}
+
+export function desktopNav(view: Pick<SiteView, "nav">): SiteView["nav"] {
+  return navCrowded(view) ? view.nav.filter((n) => n.key !== "home") : view.nav;
+}

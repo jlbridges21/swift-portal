@@ -79,34 +79,32 @@ export async function POST(request: Request) {
     "@/lib/project-media-sections"
   );
 
+  // Each id is checked on its own: an asset the caller may not see gets `null` (placeholder),
+  // never a signed URL. Failing the whole batch would blank every tile on the page — e.g. the
+  // library lists photos of a project in the trash, which resolveProjectAccess denies.
+  const allowed: string[] = [];
+  const urls: Record<string, string | null> = {};
   for (const id of ids) {
+    urls[id] = null;
     const asset = byId.get(id);
-    if (!asset || asset.business_id !== tenant.businessId) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-    }
+    if (!asset || asset.business_id !== tenant.businessId) continue;
     const access = await assertMediaAssetProjectAccess(profile, tenant, asset);
-    if (!access.ok) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-    }
+    if (!access.ok) continue;
     if (!isTeam) {
-      if (!isClientVisibleMedia(asset)) {
-        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-      }
+      if (!isClientVisibleMedia(asset)) continue;
       const sections =
         (asset.project_id && sectionByProject.get(asset.project_id as string)) ||
         DEFAULT_PROJECT_MEDIA_SECTIONS;
-      if (!clientMayAccessMediaSection(sections, asset.media_type, false)) {
-        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-      }
+      if (!clientMayAccessMediaSection(sections, asset.media_type, false)) continue;
     }
+    allowed.push(id);
   }
 
   // Storage signing uses service role after access checks — share viewers have no tenant storage JWT.
   const storageClient = db.raw;
-  const urls: Record<string, string | null> = {};
 
   await Promise.all(
-    ids.map(async (id) => {
+    allowed.map(async (id) => {
       const asset = byId.get(id)!;
       const bucket = asset.media_type === "document" ? "project-documents" : "project-media";
       urls[id] = await signMediaThumbnailUrl(

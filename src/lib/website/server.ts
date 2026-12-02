@@ -10,7 +10,9 @@ import { getPublicHostContext, isActivePublicTenant, normalizeHostname, type Pub
 import { getBusinessPortalOriginById } from "@/lib/portal-url";
 import { createTenantServiceClient } from "@/lib/supabase/tenant-service";
 import { loadSitePortfolio } from "@/lib/website/portfolio-server";
-import { buildSiteView, type SiteBusinessInput, type SiteServiceInput, type SiteView } from "@/lib/website/view";
+import { buildSiteView, type SiteBusinessInput, type SitePortfolioProject, type SiteServiceInput, type SiteView } from "@/lib/website/view";
+import { buildServiceAreaPage, placeKey, serviceAreaIndexing, type SiteServiceAreaPage } from "@/lib/website/local-pages";
+import type { WebsiteSettings } from "@/lib/website/settings";
 import type { BusinessServiceRow } from "@/lib/types";
 import { pwaAppleIcon, pwaAppleMetadata, pwaIconVersion } from "@/lib/pwa/metadata";
 
@@ -66,6 +68,18 @@ export async function loadWebsiteDomainSummary(businessId: string): Promise<Webs
   return { domain, status: r.website_domain_status ?? null, connected: Boolean(domain) && r.website_domain_status === "connected", setupRequired: false };
 }
 
+/**
+ * Project city/state leaves the server only for projects in one of the business's enabled
+ * service areas (the city page says "Recent projects in {City}" anyway). Everything else is
+ * stripped, keeping the portfolio's "no project location on the public site" promise.
+ */
+export function publicPortfolioPlaces(portfolio: SitePortfolioProject[], website: WebsiteSettings): SitePortfolioProject[] {
+  const keys = new Set(
+    website.serviceAreas.enabled ? website.serviceAreas.cities.filter((c) => c.enabled).map((c) => placeKey(c.city, c.stateAbbr)) : []
+  );
+  return portfolio.map((p) => (p.place && keys.has(placeKey(p.place.city, p.place.stateAbbr)) ? p : { ...p, place: null }));
+}
+
 export type PublicSite = {
   businessId: string;
   host: PublicHostContext;
@@ -78,6 +92,8 @@ export type PublicSite = {
   portalOrigin: string;
   /** Business Website domain host — no portal session/auth runs here. */
   onWebsiteDomain: boolean;
+  /** Active services as entered (city page copy reads descriptions/includes to classify them). */
+  serviceInputs: SiteServiceInput[];
 };
 
 async function currentHostname(): Promise<string> {
@@ -96,12 +112,13 @@ async function loadPublicSiteUncached(): Promise<PublicSite | null> {
     loadWebsiteDomainSummary(businessId),
     currentHostname(),
   ]);
-  const portfolio = await loadSitePortfolio(businessId, "public", settings.portfolio);
+  const portfolio = publicPortfolioPlaces(await loadSitePortfolio(businessId, "public", settings.portfolio), settings.website);
   const onWebsiteDomain = host.source === "website_domain";
+  const serviceInputs = siteServicesFromRows(serviceRows);
   const view = buildSiteView({
     website: settings.website,
     business: siteBusinessFromSettings(settings),
-    services: siteServicesFromRows(serviceRows),
+    services: serviceInputs,
     portfolio,
     links: {
       clientLogin: onWebsiteDomain ? `${portalOrigin}/login` : "/login",
@@ -124,21 +141,48 @@ async function loadPublicSiteUncached(): Promise<PublicSite | null> {
     isCanonicalHost: hostname === canonicalHost,
     portalOrigin,
     onWebsiteDomain,
+    serviceInputs,
   };
 }
 
 /** One load per request (layout, metadata and page share it). */
 export const loadPublicSite: () => Promise<PublicSite | null> = cache(loadPublicSiteUncached);
 
+/** A service area city page on this site (null = no such enabled page). */
+export function loadServiceAreaPage(site: PublicSite, slug: string): SiteServiceAreaPage | null {
+  const w = site.settings.website;
+  if (!w.serviceAreas.enabled) return null;
+  const city = w.serviceAreas.cities.find((c) => c.slug === slug && c.enabled);
+  if (!city) return null;
+  const indexing = serviceAreaIndexing(w.serviceAreas, site.view.portfolio).get(city.slug);
+  return buildServiceAreaPage({
+    view: site.view,
+    website: w,
+    city,
+    services: site.serviceInputs,
+    businessContext: site.settings.business.tagline,
+    indexable: indexing?.indexable ?? true,
+  });
+}
+
 /** Page metadata: titles, description, canonical URL and social previews. */
 export function siteMetadata(
   site: PublicSite,
-  page: { path: string; title?: string; description?: string; image?: string | null }
+  page: {
+    path: string;
+    title?: string;
+    /** Complete title (already includes the business name when it fits). */
+    absoluteTitle?: string;
+    description?: string;
+    image?: string | null;
+    /** false → noindex,follow even on the canonical host (thin pages). */
+    indexable?: boolean;
+  }
 ): Metadata {
   const v = site.view;
   const name = v.business.name;
   const homeTitle = site.settings.website.seoTitle || `${name}${v.business.tagline ? ` | ${v.business.tagline}` : ` | ${v.hero.headline}`}`;
-  const title = page.title ? `${page.title} | ${name}` : homeTitle;
+  const title = page.absoluteTitle ?? (page.title ? `${page.title} | ${name}` : homeTitle);
   const description = (page.description || site.settings.website.seoDescription || v.hero.intro).slice(0, 170);
   const canonical = `${site.canonicalOrigin}${page.path === "/" ? "/" : page.path}`;
   const image = page.image ?? v.featured[0]?.cover?.mediumUrl ?? (v.hero.media.kind === "image" ? v.hero.media.url : null);
@@ -149,7 +193,7 @@ export function siteMetadata(
     alternates: { canonical },
     // Only the canonical host is indexable — the ShootPortal fallback and portal addresses stay
     // reachable but never compete with the business's own domain in search results.
-    robots: site.isCanonicalHost ? { index: true, follow: true } : { index: false, follow: true },
+    robots: site.isCanonicalHost && page.indexable !== false ? { index: true, follow: true } : { index: false, follow: true },
     openGraph: {
       type: "website",
       siteName: name,

@@ -19,6 +19,14 @@ import {
 } from "@/lib/landing-content";
 import { isSafeBrandAssetUrl, isSafeCssColor } from "@/lib/brand-color";
 import { extractYouTubeId } from "@/lib/youtube";
+import {
+  DEFAULT_WEBSITE_FAQ,
+  DEFAULT_WEBSITE_SERVICE_AREAS,
+  normalizeFaq,
+  normalizeServiceAreas,
+  type WebsiteFaq,
+  type WebsiteServiceAreas,
+} from "@/lib/website/local-settings";
 
 /** Selector order (two rows of three): Modern, Luxury, Cinematic / Studio, Architectural, Minimal. */
 export const WEBSITE_TEMPLATES = ["modern", "luxury", "cinematic", "studio", "architectural", "minimal"] as const;
@@ -158,6 +166,10 @@ export interface WebsiteSettings {
   redirects: WebsiteRedirect[];
   about: WebsiteAbout;
   testimonials: WebsiteTestimonials;
+  /** Optional FAQ page (/faq) + homepage / service area FAQ sections. Off by default. */
+  faq: WebsiteFaq;
+  /** Optional Service Areas index (/service-areas) + one page per chosen city. Off by default. */
+  serviceAreas: WebsiteServiceAreas;
   /** Small "Powered by ShootPortal" footer credit. On by default. */
   showPoweredBy: boolean;
 }
@@ -221,6 +233,8 @@ export const DEFAULT_WEBSITE_SETTINGS: WebsiteSettings = {
   redirects: [],
   about: { enabled: false, headline: "", intro: "", body: "", imageUrl: "", imageMedia: null },
   testimonials: { enabled: false, items: [] },
+  faq: structuredClone(DEFAULT_WEBSITE_FAQ),
+  serviceAreas: structuredClone(DEFAULT_WEBSITE_SERVICE_AREAS),
   showPoweredBy: true,
 };
 
@@ -460,6 +474,8 @@ export function mergeWebsiteSettings(
     redirects: normalizeRedirects(base.redirects),
     about: normalizeAbout(base.about, landing),
     testimonials: normalizeTestimonials(base.testimonials),
+    faq: normalizeFaq(base.faq),
+    serviceAreas: normalizeServiceAreas(base.serviceAreas),
     showPoweredBy: base.showPoweredBy !== false,
   };
 }

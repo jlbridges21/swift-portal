@@ -8,8 +8,16 @@ import { SiteNavProvider } from "@/components/website/site-ui";
 import { SiteHome } from "@/components/website/site-home";
 import { SiteAbout, SiteContact, SitePortfolio, SiteProject, SiteRequest, SiteServices } from "@/components/website/site-pages";
 import { SiteRequestForm } from "@/components/website/site-request-form";
+import { SiteFaqPage, SiteServiceAreaCityPage, SiteServiceAreasPage } from "@/components/website/site-local";
+import type { SiteServiceAreaPage } from "@/lib/website/local-pages";
 
-export type PreviewPage = { key: "home" | "portfolio" | "services" | "about" | "contact" | "request" } | { key: "project"; slug: string };
+export type PreviewPage =
+  | { key: "home" | "portfolio" | "services" | "about" | "faq" | "service-areas" | "contact" | "request" }
+  | { key: "project"; slug: string }
+  | { key: "service-area"; slug: string };
+
+/** A city the preview can show (enabled or not — disabled ones preview with a notice). */
+export type PreviewCity = { slug: string; label: string; enabled: boolean };
 
 export function previewPageFromHref(href: string): PreviewPage | null {
   const path = href.split("?")[0]!.split("#")[0]!.replace(/\/$/, "") || "/";
@@ -19,8 +27,12 @@ export function previewPageFromHref(href: string): PreviewPage | null {
   if (path === "/contact") return { key: "contact" };
   if (path === "/about") return { key: "about" };
   if (path === "/request") return { key: "request" };
+  if (path === "/faq") return { key: "faq" };
+  if (path === "/service-areas") return { key: "service-areas" };
   const m = path.match(/^\/portfolio\/([a-z0-9-]+)$/);
   if (m) return { key: "project", slug: m[1]! };
+  const a = path.match(/^\/service-areas\/([a-z0-9-]+)$/);
+  if (a) return { key: "service-area", slug: a[1]! };
   return null;
 }
 
@@ -40,9 +52,15 @@ export function WebsitePreview({
   statusLabel,
   statusTone,
   liveUrl,
+  cities = [],
+  cityPage,
 }: {
   view: SiteView;
   page: PreviewPage;
+  /** Service area pages the business configured (for the page selector). */
+  cities?: PreviewCity[];
+  /** Builds a city page model (with unsaved edits) for the preview. */
+  cityPage?: (slug: string) => SiteServiceAreaPage | null;
   onPageChange: (p: PreviewPage) => void;
   instantPreliminaryEstimate: boolean;
   statusLabel: string;
@@ -101,11 +119,13 @@ export function WebsitePreview({
     const next = previewPageFromHref(href);
     if (!next) return;
     if (next.key === "project" && !view.portfolio.some((p) => p.slug === next.slug)) return;
+    if (next.key === "service-area" && !cities.some((c) => c.slug === next.slug)) return;
     onPageChange(next);
     measureRef.current?.scrollTo({ top: 0 });
   };
 
   const project = page.key === "project" ? view.portfolio.find((p) => p.slug === page.slug) ?? null : null;
+  const areaPage = page.key === "service-area" && cityPage ? cityPage(page.slug) : null;
   const form = <SiteRequestForm template={view.template} instantPreliminaryEstimate={instantPreliminaryEstimate} signedInClient={null} portalOrigin={null} disabled />;
 
   let content: React.ReactNode;
@@ -115,13 +135,19 @@ export function WebsitePreview({
   else if (page.key === "contact") content = <SiteContact view={view} form={form} preview device={device} />;
   else if (page.key === "request") content = <SiteRequest view={view} form={form} />;
   else if (page.key === "project" && project) content = <SiteProject view={view} project={project} preview device={device} />;
+  else if (page.key === "faq" && view.faq) content = <SiteFaqPage view={view} preview device={device} />;
+  else if (page.key === "service-areas" && view.serviceAreas) content = <SiteServiceAreasPage view={view} preview device={device} />;
+  else if (page.key === "service-area" && areaPage) content = <SiteServiceAreaCityPage view={view} page={areaPage} preview device={device} />;
   else content = <SiteHome view={view} preview device={device} />;
+  const areaOff = page.key === "service-area" && areaPage ? cities.find((c) => c.slug === page.slug)?.enabled === false || !view.serviceAreas : false;
 
   const tabs: { label: string; page: PreviewPage; show: boolean }[] = [
     { label: "Home", page: { key: "home" }, show: true },
     { label: "Portfolio", page: { key: "portfolio" }, show: view.portfolio.length > 0 },
     { label: "Services", page: { key: "services" }, show: view.allServices.length > 0 },
     { label: "About", page: { key: "about" }, show: Boolean(view.about) },
+    { label: "FAQ", page: { key: "faq" }, show: Boolean(view.faq) },
+    { label: "Service Areas", page: { key: "service-areas" }, show: Boolean(view.serviceAreas) },
     { label: "Contact", page: { key: "contact" }, show: true },
   ];
 
@@ -138,7 +164,9 @@ export function WebsitePreview({
                 onClick={() => go(t.page.key === "home" ? "/" : `/${t.page.key}`)}
                 className={cn(
                   "rounded-md px-2.5 py-1.5 text-xs font-medium",
-                  page.key === t.page.key || (t.page.key === "portfolio" && page.key === "project") ? "bg-accent/10 text-heading" : "text-muted hover:text-heading"
+                  page.key === t.page.key || (t.page.key === "portfolio" && page.key === "project") || (t.page.key === "service-areas" && page.key === "service-area")
+                    ? "bg-accent/10 text-heading"
+                    : "text-muted hover:text-heading"
                 )}
               >
                 {t.label}
@@ -159,6 +187,7 @@ export function WebsitePreview({
               ))}
             </select>
           ) : null}
+          {cities.length ? <CityPagePicker cities={cities} value={page.key === "service-area" ? page.slug : ""} onPick={(slug) => go(`/service-areas/${slug}`)} /> : null}
         </nav>
         <div className="flex items-center gap-1 rounded-lg border border-border p-0.5">
           {(["desktop", "mobile"] as const).map((d) => (
@@ -187,12 +216,15 @@ export function WebsitePreview({
         </span>
         <span className="min-w-0 flex-1 truncate rounded-md border border-border bg-white px-2 py-0.5 text-[11px] text-muted">
           {liveUrl.replace(/^https?:\/\//, "")}
-          {page.key === "home" ? "/" : page.key === "project" ? `/portfolio/${page.slug}` : `/${page.key}`}
+          {page.key === "home" ? "/" : page.key === "project" ? `/portfolio/${page.slug}` : page.key === "service-area" ? `/service-areas/${page.slug}` : `/${page.key}`}
         </span>
         <a href={liveUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[11px] font-medium text-accent hover:underline">
           Open live <ExternalLink className="h-3 w-3" />
         </a>
       </div>
+      {areaOff ? (
+        <p className="shrink-0 border-b border-amber-200 bg-amber-50 px-3 py-1.5 text-[11px] text-amber-900">Preview only — this page isn’t on your website while it (or Service Areas) is turned off.</p>
+      ) : null}
       <div ref={measureRef} className="min-h-0 min-w-0 flex-1 overflow-auto overscroll-contain bg-[#E2E8F0] p-6 [scrollbar-gutter:stable]">
         <div
           className={cn("mx-auto overflow-hidden bg-white shadow-md", device === "mobile" ? "rounded-[28px] ring-8 ring-[#0F172A]" : "rounded-md border border-border")}
@@ -218,6 +250,68 @@ export function WebsitePreview({
         </button>
       </div>
       <div className={cn("min-h-0 min-w-0 flex-1", !mobileOpen && "hidden lg:flex lg:flex-col")}>{frame}</div>
+    </div>
+  );
+}
+
+/** Searchable city page selector — stays one compact control however many cities there are. */
+function CityPagePicker({ cities, value, onPick }: { cities: PreviewCity[]; value: string; onPick: (slug: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const [q, setQ] = useState("");
+  const current = cities.find((c) => c.slug === value);
+  const f = q.trim().toLowerCase();
+  const list = (f ? cities.filter((c) => c.label.toLowerCase().includes(f)) : cities).slice(0, 80);
+  return (
+    <div className="relative">
+      <button
+        type="button"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+        className="h-8 max-w-[11rem] truncate rounded-md border border-border bg-white px-2 text-left text-xs text-heading surface-dark:bg-card"
+      >
+        {current ? current.label : "City page…"}
+      </button>
+      {open ? (
+        <>
+          <button type="button" className="fixed inset-0 z-30 cursor-default" aria-label="Close city list" onClick={() => setOpen(false)} />
+          <div className="absolute top-full left-0 z-40 mt-1 w-64 rounded-lg border border-border bg-white p-2 shadow-lg surface-dark:bg-card">
+            <input
+              autoFocus
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") setOpen(false);
+                if (e.key === "Enter" && list[0]) {
+                  onPick(list[0].slug);
+                  setOpen(false);
+                }
+              }}
+              placeholder="Search cities"
+              aria-label="Search city pages"
+              className="mb-1 h-8 w-full rounded-md border border-border bg-transparent px-2 text-xs outline-none focus:border-accent"
+            />
+            <ul role="listbox" aria-label="City pages" className="max-h-64 overflow-y-auto">
+              {list.map((c) => (
+                <li key={c.slug} role="option" aria-selected={c.slug === value}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onPick(c.slug);
+                      setOpen(false);
+                    }}
+                    className={cn("flex w-full items-center justify-between gap-2 rounded px-2 py-1.5 text-left text-xs hover:bg-subtle", c.slug === value && "bg-accent/10 font-medium")}
+                  >
+                    <span className="truncate">{c.label}</span>
+                    {!c.enabled ? <span className="shrink-0 text-[10px] text-muted">off</span> : null}
+                  </button>
+                </li>
+              ))}
+              {!list.length ? <li className="px-2 py-2 text-xs text-muted">No matches</li> : null}
+            </ul>
+          </div>
+        </>
+      ) : null}
     </div>
   );
 }

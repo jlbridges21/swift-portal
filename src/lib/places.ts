@@ -172,3 +172,72 @@ export function allowPlacesRequest(ip: string, kind: "autocomplete" | "details")
   cur.count += 1;
   return true;
 }
+
+// ── Service Areas fallbacks (used only when the local Census files have no match) ──────────
+
+const TEXT_SEARCH_URL = "https://places.googleapis.com/v1/places:searchText";
+const zipCache = new Map<string, { at: number; value: { lat: number; lng: number } | null }>();
+const ZIP_CACHE_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Center point for a ZIP the Census ZCTA file doesn't include (PO-box-only and new ZIPs).
+ * Used only to run the local radius search; never stored (Maps Platform caching terms).
+ */
+export async function geocodeZipViaGoogle(zip: string): Promise<{ lat: number; lng: number } | null> {
+  if (!placesConfigured() || !/^\d{5}$/.test(zip)) return null;
+  const hit = zipCache.get(zip);
+  if (hit && Date.now() - hit.at < ZIP_CACHE_MS) return hit.value;
+  try {
+    const res = await fetch(TEXT_SEARCH_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Goog-Api-Key": key(), "X-Goog-FieldMask": "places.location,places.types" },
+      body: JSON.stringify({ textQuery: `${zip}, USA`, includedType: "postal_code", regionCode: "us", pageSize: 1 }),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    if (!res.ok) {
+      console.error("[places] zip lookup", res.status, (await res.text()).slice(0, 200));
+      return null;
+    }
+    const json = (await res.json()) as { places?: { location?: { latitude?: number; longitude?: number } }[] };
+    const loc = json.places?.[0]?.location;
+    const value = loc && typeof loc.latitude === "number" && typeof loc.longitude === "number" ? { lat: loc.latitude, lng: loc.longitude } : null;
+    if (zipCache.size > 2000) zipCache.clear();
+    zipCache.set(zip, { at: Date.now(), value });
+    return value;
+  } catch (err) {
+    console.error("[places] zip lookup failed", err instanceof Error ? err.message : err);
+    return null;
+  }
+}
+
+export type CitySuggestion = { placeId: string; city: string; stateAbbr: string };
+
+/** City/town suggestions for names not in the Census places file. */
+export async function suggestCitiesViaGoogle(input: string): Promise<CitySuggestion[] | null> {
+  const text = input.trim().slice(0, 80);
+  if (!placesConfigured() || text.length < 3) return [];
+  try {
+    const res = await fetch(AUTOCOMPLETE_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Goog-Api-Key": key() },
+      body: JSON.stringify({ input: text, includedRegionCodes: ["us"], includedPrimaryTypes: ["locality", "sublocality", "postal_town", "administrative_area_level_3"] }),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    if (!res.ok) {
+      console.error("[places] city autocomplete", res.status, (await res.text()).slice(0, 200));
+      return null;
+    }
+    const json = (await res.json()) as { suggestions?: { placePrediction?: { placeId?: string; structuredFormat?: { mainText?: { text?: string }; secondaryText?: { text?: string } } } }[] };
+    const out: CitySuggestion[] = [];
+    for (const s of json.suggestions ?? []) {
+      const p = s.placePrediction;
+      const city = p?.structuredFormat?.mainText?.text?.trim();
+      const st = (p?.structuredFormat?.secondaryText?.text ?? "").replace(/,?\s*USA$/, "").trim().split(",")[0]?.trim() ?? "";
+      if (p?.placeId && city && /^[A-Z]{2}$/.test(st)) out.push({ placeId: p.placeId, city, stateAbbr: st });
+    }
+    return out.slice(0, 5);
+  } catch (err) {
+    console.error("[places] city autocomplete failed", err instanceof Error ? err.message : err);
+    return null;
+  }
+}

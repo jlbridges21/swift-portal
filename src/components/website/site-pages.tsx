@@ -12,7 +12,7 @@ import { THEME_PAGES } from "@/components/website/themes";
 
 type Device = "desktop" | "mobile";
 
-function PageIntro({ theme, eyebrow, title, intro, center }: { theme: SiteTheme; eyebrow: string; title: string; intro?: string; center?: boolean }) {
+export function PageIntro({ theme, eyebrow, title, intro, center }: { theme: SiteTheme; eyebrow: string; title: string; intro?: string; center?: boolean }) {
   const lux = theme.id === "luxury";
   return (
     <div className={cn(theme.container, lux ? "pt-24 pb-16 @3xl:pt-32" : "pt-16 pb-12 @3xl:pt-24 @3xl:pb-16", (center || lux) && "flex flex-col items-center text-center")}>

@@ -29,6 +29,25 @@ import {
   type PortfolioSettings,
 } from "@/lib/website/settings";
 import type { SiteImage, SitePortfolioProject, SiteTour, SiteVideo } from "@/lib/website/view";
+import { stateFromQueryToken } from "@/lib/geo/us-states";
+
+/**
+ * City + state of a project's property (for matching portfolio work to service area pages).
+ * Never the street address. Public callers strip it again unless it matches an enabled area.
+ */
+export function projectPlace(project: Pick<ProjectRow, "properties" | "property_address">): { city: string; stateAbbr: string } | null {
+  const prop = project.properties;
+  const city = prop?.city?.trim();
+  const st = prop?.state ? stateFromQueryToken(prop.state) : null;
+  if (city && st) return { city, stateAbbr: st };
+  // "123 Main St, Gulf Shores, AL 36542" → Gulf Shores, AL
+  const m = (project.property_address ?? "").match(/,\s*([^,]+?),\s*([A-Za-z]{2}|[A-Za-z ]{4,})\.?(?:\s+\d{5}(?:-\d{4})?)?\s*(?:,\s*(?:USA|US|United States))?\s*$/);
+  if (m) {
+    const st2 = stateFromQueryToken(m[2]!.trim());
+    if (st2 && m[1]!.trim()) return { city: m[1]!.trim(), stateAbbr: st2 };
+  }
+  return null;
+}
 
 type ProjectRow = NonNullable<Awaited<ReturnType<typeof loadProjectRow>>>;
 
@@ -136,6 +155,7 @@ export function toSiteProject(resolved: ResolvedPortfolioEntry, mode: PortfolioU
     description: entry.description,
     featured: entry.featured,
     publishedAt: entry.publishedAt,
+    place: projectPlace(resolved.project),
     cover,
     photos,
     videos,

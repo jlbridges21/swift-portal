@@ -8,7 +8,10 @@
 
 import type { ReactNode } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
-import type { SitePortfolioProject, SiteService, SiteView } from "@/lib/website/view";
+import type { SiteFaqItem, SitePortfolioProject, SiteService, SiteView } from "@/lib/website/view";
+import { areaHoverProps, FaqAccordion, type FaqSkin } from "@/components/website/site-local-shared";
+import { ServiceAreaMap } from "@/components/website/service-area-map";
+import { homeAreas } from "@/components/website/site-areas-section";
 import { cn } from "@/lib/utils";
 import { SITE_THEMES, SiteImg, SiteLink, SocialIcon, initials } from "@/components/website/site-ui";
 import { SiteShell } from "@/components/website/site-shell";
@@ -29,10 +32,10 @@ import {
 
 type Device = "desktop" | "mobile";
 const theme = SITE_THEMES.architectural;
-const SERIF = { fontFamily: theme.displayFont } as const;
+export const SERIF = { fontFamily: theme.displayFont } as const;
 
 /** Serif headline whose closing words are set in italic — the template's signature emphasis. */
-function Headline({ as: Tag = "h2", text, className, tailWords }: { as?: "h1" | "h2" | "h3" | "p"; text: string; className?: string; tailWords?: number }) {
+export function Headline({ as: Tag = "h2", text, className, tailWords }: { as?: "h1" | "h2" | "h3" | "p"; text: string; className?: string; tailWords?: number }) {
   const words = text.trim().split(/\s+/).length;
   const [head, tail] = splitTail(text, tailWords ?? (words >= 7 ? 2 : 1));
   return (
@@ -44,13 +47,13 @@ function Headline({ as: Tag = "h2", text, className, tailWords }: { as?: "h1" | 
   );
 }
 
-function sizeFor(text: string, sizes: [string, string, string]): string {
+export function sizeFor(text: string, sizes: [string, string, string]): string {
   const n = text.length;
   return n <= 32 ? sizes[0] : n <= 60 ? sizes[1] : sizes[2];
 }
 
 /** "(01) Label ———" section marker. */
-function Marker({ index, children, className }: { index?: number; children: ReactNode; className?: string }) {
+export function Marker({ index, children, className }: { index?: number; children: ReactNode; className?: string }) {
   return (
     <div className={cn(theme.eyebrow, "flex items-center gap-4 text-[#2A2622]/60", className)}>
       {index != null ? <span className="text-[var(--site-accent)]">({pad2(index)})</span> : null}
@@ -60,7 +63,7 @@ function Marker({ index, children, className }: { index?: number; children: Reac
   );
 }
 
-function TextLink({ href, children, className }: { href: string; children: ReactNode; className?: string }) {
+export function TextLink({ href, children, className }: { href: string; children: ReactNode; className?: string }) {
   return (
     <SiteLink href={href} className={cn(theme.btnGhost, "h-auto py-1.5", className)}>
       {children}
@@ -70,7 +73,7 @@ function TextLink({ href, children, className }: { href: string; children: React
 }
 
 /** Line-drawn fallback when there's no hero photography: an elevation grid, never stock imagery. */
-function DrawnFallback({ view }: { view: SiteView }) {
+export function DrawnFallback({ view }: { view: SiteView }) {
   return (
     <div className="absolute inset-0 bg-[#E6DDCE]">
       <svg className="absolute inset-0 h-full w-full text-[#2A2622]/[0.12]" preserveAspectRatio="none" viewBox="0 0 1200 600" aria-hidden>
@@ -158,7 +161,7 @@ function Statement({ view, index }: { view: SiteView; index: number }) {
   );
 }
 
-function FramedCover({ p, aspect, sizes = "medium", className }: { p: SitePortfolioProject; aspect: string; sizes?: "medium" | "large"; className?: string }) {
+export function FramedCover({ p, aspect, sizes = "medium", className }: { p: SitePortfolioProject; aspect: string; sizes?: "medium" | "large"; className?: string }) {
   return (
     <div className={cn("relative overflow-hidden bg-[#E6DDCE]", aspect, className)}>
       {p.cover ? (
@@ -176,7 +179,7 @@ function FramedCover({ p, aspect, sizes = "medium", className }: { p: SitePortfo
   );
 }
 
-function Caption({ p, index, size = "md" }: { p: SitePortfolioProject; index?: number; size?: "md" | "lg" }) {
+export function Caption({ p, index, size = "md" }: { p: SitePortfolioProject; index?: number; size?: "md" | "lg" }) {
   return (
     <div className="min-w-0">
       <p className={cn(theme.eyebrow, "flex flex-wrap gap-x-3 text-[#2A2622]/55")}>
@@ -239,7 +242,7 @@ function FeaturedSpreads({ items }: { items: SitePortfolioProject[] }) {
   );
 }
 
-function ServiceList({ view, services, full = false }: { view: SiteView; services: SiteService[]; full?: boolean }) {
+export function ServiceList({ view, services, full = false }: { view: SiteView; services: SiteService[]; full?: boolean }) {
   return (
     <ul className="border-b border-[#2A2622]/15">
       {services.map((s, i) => (
@@ -273,7 +276,7 @@ function ServiceList({ view, services, full = false }: { view: SiteView; service
   );
 }
 
-function Testimonials({ view, index }: { view: SiteView; index: number }) {
+export function Testimonials({ view, index }: { view: SiteView; index: number }) {
   const items = view.testimonials;
   const { index: at, go } = useSlides(items.length);
   if (!items.length) return null;
@@ -317,7 +320,7 @@ function Testimonials({ view, index }: { view: SiteView; index: number }) {
   );
 }
 
-function ClosingCta({ view }: { view: SiteView }) {
+export function ClosingCta({ view }: { view: SiteView }) {
   const p = view.featured.find((x, i) => i > 0 && x.cover) ?? view.featured.find((x) => x.cover) ?? null;
   const actions = (
     <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
@@ -370,6 +373,8 @@ export function ArchitecturalHome({ view, preview, device }: { view: SiteView; p
   const work = view.featured.length ? ++n : 0;
   const services = view.services.length ? ++n : 0;
   const words = view.testimonials.length ? ++n : 0;
+  const areasIndex = homeAreas(view) ? ++n : 0;
+  const faqIndex = view.faq?.showOnHome ? ++n : 0;
   return (
     <SiteShell view={view} page="home" preview={preview} device={device}>
       <Hero view={view} />
@@ -405,6 +410,8 @@ export function ArchitecturalHome({ view, preview, device }: { view: SiteView; p
         </section>
       ) : null}
       <Testimonials view={view} index={words} />
+      {areasIndex ? <ArchitecturalHomeAreas view={view} index={areasIndex} /> : null}
+      {view.faq?.showOnHome ? <ArchitecturalFaqSection view={view} items={view.faq.featured} index={faqIndex} more={view.faq.items.length > view.faq.featured.length} /> : null}
       <ClosingCta view={view} />
     </SiteShell>
   );
@@ -414,7 +421,7 @@ export function ArchitecturalHome({ view, preview, device }: { view: SiteView; p
 // Inner pages
 // ---------------------------------------------------------------------------
 
-function PageTitle({ label, title, intro, aside }: { label: string; title: string; intro?: string; aside?: ReactNode }) {
+export function PageTitle({ label, title, intro, aside }: { label: string; title: string; intro?: string; aside?: ReactNode }) {
   return (
     <div className={cn(theme.container, "pt-14 pb-12 @3xl:pt-24 @3xl:pb-16")}>
       <Marker className="site-rise">{label}</Marker>
@@ -824,3 +831,76 @@ export function ArchitecturalRequest({ view, form }: { view: SiteView; form: Rea
   );
 }
 
+
+// ---------------------------------------------------------------------------
+// FAQ
+// ---------------------------------------------------------------------------
+
+export const ARCH_FAQ_SKIN: FaqSkin = {
+  list: "border-b border-[#2A2622]/15",
+  item: "border-t border-[#2A2622]/15",
+  button:
+    "group flex w-full items-baseline justify-between gap-8 py-7 text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#2A2622] focus-visible:ring-offset-4 focus-visible:ring-offset-[#F4EFE7] @3xl:py-8",
+  question: "text-balance text-[1.5rem] leading-[1.15] tracking-[-0.01em] transition-[font-style] group-hover:italic group-aria-expanded:italic @3xl:text-[1.9rem]",
+  questionStyle: SERIF,
+  icon: (open) => (
+    <span className="relative mt-1 h-3.5 w-3.5 shrink-0 text-[var(--site-accent)]" aria-hidden>
+      <span className="absolute top-1/2 left-0 h-px w-3.5 bg-current" />
+      <span className={cn("absolute top-0 left-1/2 h-3.5 w-px bg-current transition-transform duration-500", open && "scale-y-0")} />
+    </span>
+  ),
+  answer: "max-w-2xl pb-9 text-[17px] leading-relaxed text-[#2A2622]/72",
+};
+
+/** Homepage service areas: a titled column beside the map figure, cities set in the serif. */
+function ArchitecturalHomeAreas({ view, index }: { view: SiteView; index: number }) {
+  const data = homeAreas(view)!;
+  const list = (
+    <ul className={cn("grid grid-cols-2 gap-x-6", data.map ? "mt-10 @5xl:grid-cols-1" : "@3xl:grid-cols-3 @3xl:gap-x-10")}>
+      {data.shown.map((a) => (
+        <li key={a.slug} {...areaHoverProps(a.slug)}>
+          <SiteLink href={a.href} className="group flex items-baseline justify-between gap-3 border-t border-[#2A2622]/12 py-2.5">
+            <span className="min-w-0 truncate text-[1.15rem] leading-tight transition group-hover:italic" style={SERIF}>
+              {a.city}
+            </span>
+            <span className="shrink-0 text-[12px] tracking-[0.08em] text-[#2A2622]/50">{a.stateAbbr}</span>
+          </SiteLink>
+        </li>
+      ))}
+    </ul>
+  );
+  return (
+    <section aria-label="Service areas" className="border-t border-[#2A2622]/12">
+      <div className={cn(theme.container, "grid gap-12 py-24 @3xl:py-32 @5xl:grid-cols-12")}>
+        <div className="@5xl:col-span-4">
+          <Marker index={index}>Service areas</Marker>
+          <Headline text={view.serviceAreas!.headline} className="mt-8 text-[2.4rem] leading-[1.02] @3xl:text-[3.2rem]" />
+          {data.map ? list : null}
+          <TextLink href="/service-areas" className="mt-8">
+            {data.total > data.shown.length ? `All ${data.total} areas` : "All service areas"}
+          </TextLink>
+        </div>
+        {/* Map beside the list (held in view while the list scrolls); without a map, the cities take this column. */}
+        <div className={cn("@5xl:col-span-8", data.map && "@5xl:sticky @5xl:top-28 @5xl:self-start")}>{data.map ? <ServiceAreaMap view={view} /> : list}</div>
+      </div>
+    </section>
+  );
+}
+
+export function ArchitecturalFaqSection({ view, items, index, more = false, title }: { view: SiteView; items: SiteFaqItem[]; index?: number; more?: boolean; title?: string }) {
+  if (!items.length) return null;
+  return (
+    <section aria-label="Frequently asked questions" className="border-t border-[#2A2622]/12">
+      <div className={cn(theme.container, "grid gap-12 py-24 @3xl:py-32 @4xl:grid-cols-12")}>
+        <div className="@4xl:col-span-4">
+          <Marker index={index || undefined}>Questions</Marker>
+          <Headline text={title ?? view.faq?.headline ?? "Frequently Asked Questions"} className="mt-8 text-[2.4rem] leading-[1.02] @3xl:text-[3.2rem]" />
+          {more ? <TextLink href="/faq" className="mt-8">All questions</TextLink> : null}
+        </div>
+        <div className="@4xl:col-span-7 @4xl:col-start-6">
+          <FaqAccordion items={items} skin={ARCH_FAQ_SKIN} />
+        </div>
+      </div>
+    </section>
+  );
+}
