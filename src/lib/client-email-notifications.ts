@@ -16,6 +16,7 @@ import { businessPortalHref, getBusinessPortalOriginById } from "@/lib/portal-ur
 import { isClientEmailEventEnabled, resolveClientEmailMapping } from "@/lib/client-email-event-map";
 import { isActivationUrl } from "@/lib/portal-activation";
 import { clientEmailCtaUrl } from "@/lib/portal-activation-server";
+import { withOneClickPortalLinks } from "@/lib/client-access-link";
 import { isProjectEmailEnabled, loadProjectEmailOverrides } from "@/lib/project-email-settings";
 
 /** Payment-related emails always send even if the client opted out of marketing-style emails. */
@@ -572,13 +573,17 @@ export async function sendClientEmailNotification(
     },
   });
 
+  // Plain portal links in the text (templates' {{portal_link}}) become this email's one-click link.
+  const portalOrigin = await getBusinessPortalOriginById(options.businessId);
   const sendOptions = {
     to: recipientEmail,
     subject: presentation.subject,
     title: presentation.title,
-    body: presentation.body,
+    body: withOneClickPortalLinks(presentation.body, portalOrigin, presentation.ctaUrl),
     projectName: options.projectName,
-    secondaryInfo: presentation.secondaryInfo,
+    secondaryInfo: presentation.secondaryInfo
+      ? withOneClickPortalLinks(presentation.secondaryInfo, portalOrigin, presentation.ctaUrl)
+      : presentation.secondaryInfo,
     ctaLabel: presentation.ctaUrl ? presentation.ctaLabel : undefined,
     ctaUrl: presentation.ctaUrl,
     progressStep: presentation.progressStep,
@@ -596,7 +601,7 @@ export async function sendClientEmailNotification(
   if (actor) {
     const html = composeBrandedEmailHtml({
       settings: appSettings,
-      portalUrl: await getBusinessPortalOriginById(options.businessId),
+      portalUrl: portalOrigin,
       title: sendOptions.title,
       body: sendOptions.body,
       projectName: sendOptions.projectName,

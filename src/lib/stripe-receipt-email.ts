@@ -7,6 +7,7 @@ import { createTenantServiceClient } from "@/lib/supabase/tenant-service";
 import { getAppSettings } from "@/lib/app-settings";
 import { sendBrandedEmail } from "@/lib/email";
 import { getBusinessPortalOriginById } from "@/lib/portal-url";
+import { clientEmailCtaUrl } from "@/lib/portal-activation-server";
 import { hasStaffPermission } from "@/lib/staff-permissions";
 import type { Payment } from "@/lib/types";
 
@@ -105,7 +106,9 @@ async function recordReceiptSend(
   });
 }
 
-async function loadClientEmails(businessId: string, payment: Payment): Promise<string[]> {
+type ClientRecipient = { to: string; clientId: string | null };
+
+async function loadClientRecipients(businessId: string, payment: Payment): Promise<ClientRecipient[]> {
   const db = await createTenantServiceClient(businessId);
   const ids = new Set<string>();
   if (payment.client_id) ids.add(payment.client_id);
@@ -123,9 +126,17 @@ async function loadClientEmails(businessId: string, payment: Payment): Promise<s
   if (!ids.size) return [];
   const { data: clients } = await db
     .from("clients")
-    .select("email")
+    .select("id, email")
     .in("id", Array.from(ids));
-  return [...new Set((clients ?? []).map((c) => (c.email || "").trim()).filter(Boolean))];
+  const seen = new Set<string>();
+  const out: ClientRecipient[] = [];
+  for (const c of (clients ?? []) as { id: string; email: string | null }[]) {
+    const to = (c.email || "").trim();
+    if (!to || seen.has(to.toLowerCase())) continue;
+    seen.add(to.toLowerCase());
+    out.push({ to, clientId: c.id });
+  }
+  return out;
 }
 
 async function loadBusinessEmails(businessId: string, projectId: string): Promise<string[]> {
@@ -188,8 +199,9 @@ export async function sendPaymentReceiptEmails(
 ): Promise<{ sent: ReceiptMail[]; skipped: string[] }> {
   const settings = await getAppSettings(args.businessId);
   const origin = await getBusinessPortalOriginById(args.businessId);
-  // Permanent ShootPortal receipt pages (sign-in required, access checked per viewer).
-  const clientPortal = `${origin}/dashboard/projects/${args.payment.project_id}/receipts/${args.payment.id}`;
+  // Permanent ShootPortal receipt pages (access checked per viewer).
+  const clientReceiptPath = `/dashboard/projects/${args.payment.project_id}/receipts/${args.payment.id}`;
+  const clientPortal = `${origin}${clientReceiptPath}`;
   const businessPortal = `${origin}/admin/projects/${args.payment.project_id}/receipts/${args.payment.id}`;
   const send = deps?.send ?? (async (mail: ReceiptMail) => {
     await sendBrandedEmail({
@@ -220,13 +232,19 @@ export async function sendPaymentReceiptEmails(
   };
 
   if (args.sendClient) {
-    const clients = deps?.clientEmails ?? (await loadClientEmails(args.businessId, args.payment));
-    for (const to of clients) {
+    const clients: ClientRecipient[] = deps?.clientEmails
+      ? deps.clientEmails.map((to) => ({ to, clientId: null }))
+      : await loadClientRecipients(args.businessId, args.payment);
+    for (const { to, clientId } of clients) {
       if (await receiptAlreadySent(args.businessId, args.payment.id, to)) {
         skipped.push(to);
         continue;
       }
-      const mail = buildReceiptMail({ ...detail, to, audience: "client", portalUrl: clientPortal });
+      // Each client's own one-click link: signs them in and opens this receipt.
+      const portalUrl = clientId
+        ? await clientEmailCtaUrl({ businessId: args.businessId, clientId, path: clientReceiptPath, projectId: args.payment.project_id })
+        : clientPortal;
+      const mail = buildReceiptMail({ ...detail, to, audience: "client", portalUrl });
       await recordReceiptSend(args.businessId, args.payment, mail);
       await send(mail);
       sent.push(mail);

@@ -198,13 +198,26 @@ export async function issueInviteActivationUrl(input: {
   return buildActivationUrl(await getBusinessPortalOriginById(input.businessId), token);
 }
 
+/** The client's most recently created live project at this business, or null. */
+async function latestClientProjectId(businessId: string, clientId: string): Promise<string | null> {
+  const db = await createTenantServiceClient(businessId);
+  const { data } = await db
+    .from("projects")
+    .select("id")
+    .eq("client_id", clientId)
+    .is("deleted_at", null)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  return (data as { id: string } | null)?.id ?? null;
+}
+
 /**
- * Absolute CTA for a client email:
- * - a project page for one of the client's own projects → a one-click link that
- *   signs them in (no password) and opens that page (client-access-link.ts);
- * - otherwise the portal page for active clients, or a one-step activation link
- *   (lands on the same page) for clients without one.
- * Never throws — falls back to the plain portal URL.
+ * Absolute CTA for a client email: a one-click link that signs the client in (no password) and
+ * opens the page — a project page of theirs, or a client-wide page like Messages via the email's
+ * (or their latest) project. Without one (no project, a business login on that email…) a
+ * one-step activation link for clients without a portal, else the plain portal URL.
+ * Never throws.
  */
 export async function clientEmailCtaUrl(input: {
   businessId: string;
@@ -216,14 +229,21 @@ export async function clientEmailCtaUrl(input: {
   const plain = `${origin.replace(/\/$/, "")}${input.path.startsWith("/") ? input.path : `/${input.path}`}`;
   if (!input.clientId || !input.path.startsWith("/dashboard")) return plain;
   try {
+    // Every client link signs the client in. Project pages use that project; client-wide pages
+    // (Messages…) use the email's project, else the client's most recent one.
     const pathProjectId = projectIdFromPortalPath(input.path);
-    if (pathProjectId && (!input.projectId || input.projectId.toLowerCase() === pathProjectId)) {
+    const linkProjectId = pathProjectId
+      ? !input.projectId || input.projectId.toLowerCase() === pathProjectId
+        ? pathProjectId
+        : null
+      : input.projectId || (await latestClientProjectId(input.businessId, input.clientId));
+    if (linkProjectId) {
       // Imported lazily: client-access-link-server imports this module.
       const { issueClientAccessUrl } = await import("@/lib/client-access-link-server");
       const issued = await issueClientAccessUrl({
         businessId: input.businessId,
         clientId: input.clientId,
-        projectId: pathProjectId,
+        projectId: linkProjectId,
         path: input.path,
       });
       if (issued.ok) return issued.url;

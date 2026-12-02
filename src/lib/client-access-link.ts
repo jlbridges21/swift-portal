@@ -57,18 +57,32 @@ export function projectPortalBasePath(projectId: string): string {
   return `/dashboard/projects/${projectId}`;
 }
 
+/** Client-wide portal pages a project link may land on (the session is that client's either way). */
+const CLIENT_WIDE_PATHS = ["/dashboard/messages"] as const;
+
+/** Plain path segments only: letters, digits, "-" and "_" (no "..", no empty segments). */
+const SAFE_SUBPATH = /^(?:\/[A-Za-z0-9_-]+)+$/;
+
+/** The path part of "path?query#hash". */
+function pathOnly(value: string): string {
+  const at = value.search(/[?#]/);
+  return at < 0 ? value : value.slice(0, at);
+}
+
 /**
- * Only a path inside this project's portal page (query/hash allowed) — never an
- * absolute, protocol-relative, or other-project URL.
+ * Where a one-click link may land: this project's page or a page inside it (receipt, review…),
+ * or a client-wide page such as Messages. Never an absolute, protocol-relative or other-project
+ * URL: anything else lands on the project page.
  */
 export function safeClientAccessPath(projectId: string, raw: string | null | undefined): string {
   const base = projectPortalBasePath(projectId);
   const value = String(raw ?? "").trim();
-  if (!value || value.includes("\\") || value.startsWith("//")) return base;
-  if (value === base) return base;
-  const rest = value.startsWith(base) ? value.slice(base.length) : null;
-  if (rest === null || !(rest.startsWith("?") || rest.startsWith("#"))) return base;
-  return value.slice(0, 300);
+  if (!value || value.includes("\\") || value.startsWith("//") || value.length > 300) return base;
+  const path = pathOnly(value);
+  if (path === base) return value;
+  if ((CLIENT_WIDE_PATHS as readonly string[]).includes(path)) return value;
+  if (path.startsWith(`${base}/`) && SAFE_SUBPATH.test(path.slice(base.length))) return value;
+  return base;
 }
 
 /** "/dashboard/projects/{uuid}…" → uuid, else null. */
@@ -190,4 +204,25 @@ export function clientAccessRefusalMessage(reason: ClientAccessRefusal | string)
 /** Refusals where emailing a fresh link to the address on file makes sense. */
 export function canOfferFreshLink(reason: ClientAccessRefusal | string): boolean {
   return reason === "expired" || reason === "email_changed" || reason === "sign_in_failed";
+}
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/**
+ * Client emails may carry plain portal links in their text (e.g. a {{portal_link}} rendered
+ * before the email was assembled). Those need a login, so swap every plain link to this
+ * business's client portal (`{origin}[/b/{slug}]/dashboard…`) for the email's one-click link.
+ * Leaves the text alone unless `magicUrl` is a one-click client link.
+ */
+export function withOneClickPortalLinks(text: string, portalOrigin: string, magicUrl: string | null | undefined): string {
+  if (!text || !magicUrl || !isClientAccessUrl(magicUrl)) return text;
+  const origin = portalOrigin.replace(/\/+$/, "");
+  if (!/^https?:\/\//i.test(origin)) return text;
+  const pattern = new RegExp(
+    `${escapeRegExp(origin)}(?:/b/[A-Za-z0-9-]+)?/dashboard(?:[/?#][^\\s<>"'\\])]*?)?(?=[.,!?;:]?(?:[\\s<>"'\\])]|$))`,
+    "gi"
+  );
+  return text.replace(pattern, magicUrl);
 }

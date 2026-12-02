@@ -72,6 +72,32 @@ async function main() {
     assert.equal(link.safeClientAccessPath(P, `${b}-evil`), b);
     assert.equal(link.safeClientAccessPath(P, `${b}/../../admin`), b);
     assert.equal(link.safeClientAccessPath(P, `${b}\\x`), b);
+    // Pages inside the project (receipt, video review) and the client's Messages page.
+    assert.equal(link.safeClientAccessPath(P, `${b}/receipts/abc-123`), `${b}/receipts/abc-123`);
+    assert.equal(link.safeClientAccessPath(P, `${b}/reviews/r1?c=2`), `${b}/reviews/r1?c=2`);
+    assert.equal(link.safeClientAccessPath(P, "/dashboard/messages"), "/dashboard/messages");
+    assert.equal(link.safeClientAccessPath(P, `${b}/`), b);
+    assert.equal(link.safeClientAccessPath(P, `${b}//evil.example`), b);
+    assert.equal(link.safeClientAccessPath(P, `${b}/..`), b);
+    assert.equal(link.safeClientAccessPath(P, `${b}/a/../b`), b);
+    assert.equal(link.safeClientAccessPath(P, `${b}/a.b`), b);
+    assert.equal(link.safeClientAccessPath(P, "/dashboard/messages/../../admin"), b);
+    assert.equal(link.safeClientAccessPath(P, "/dashboard/billing"), b);
+  });
+
+  ok("plain portal links in email text become the one-click link", () => {
+    const o = "https://portal.example.com";
+    const magic = `${o}/auth/client/AbCdEfGh23`;
+    const b = `/dashboard/projects/${P}`;
+    assert.equal(link.withOneClickPortalLinks(`Pay here: ${o}${b}#payments.`, o, magic), `Pay here: ${magic}.`);
+    assert.equal(link.withOneClickPortalLinks(`See ${o}/b/swift${b} now`, o, magic), `See ${magic} now`);
+    assert.equal(link.withOneClickPortalLinks(`Open ${o}/dashboard/messages`, o, magic), `Open ${magic}`);
+    assert.equal(link.withOneClickPortalLinks(`(${o}${b})`, o, magic), `(${magic})`);
+    // Untouched: other hosts, admin pages, lookalike hosts, and when there's no one-click link.
+    assert.equal(link.withOneClickPortalLinks(`x https://evil.com${b}`, o, magic), `x https://evil.com${b}`);
+    assert.equal(link.withOneClickPortalLinks(`x ${o}/admin/projects/1`, o, magic), `x ${o}/admin/projects/1`);
+    assert.equal(link.withOneClickPortalLinks(`x ${o}.evil.com${b}`, o, magic), `x ${o}.evil.com${b}`);
+    assert.equal(link.withOneClickPortalLinks(`x ${o}${b}`, o, `${o}${b}`), `x ${o}${b}`);
   });
 
   ok("project id is read from portal paths only", () => {
