@@ -103,7 +103,7 @@ export async function POST(request: Request) {
         error:
           requested === 0
             ? "There are no photos here to edit yet."
-            : "None of these files can be opened in the Photo Editor. JPEG, PNG and WebP photos are supported.",
+            : "None of these files can be opened in the Photo Editor. JPEG, PNG, WebP and camera RAW photos are supported.",
       },
       { status: 422 }
     );

@@ -14,6 +14,7 @@ import {
   Eye,
   History,
   Info,
+  Layers,
   Loader2,
   Monitor,
   MoreHorizontal,
@@ -21,6 +22,7 @@ import {
   RotateCcw,
   Undo2,
   Upload,
+  X,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -28,11 +30,16 @@ import { Modal } from "@/components/ui/modal";
 import { ActionMenu, type ActionMenuAnchor, type ActionMenuItem } from "@/components/ui/action-menu";
 import { cn } from "@/lib/utils";
 import {
+  HDR_MERGE_MAX_PHOTOS,
   settingsEqual,
   stableStringify,
   type PhotoEditorPhoto,
   type PhotoEditorSessionPayload,
 } from "@/lib/photo-editor/shared";
+import { isRawPhotoMimeType } from "@/lib/raw-photo";
+import { extractRawEditSource } from "@/lib/upload/raw-preview";
+import { uploadMediaFile } from "@/lib/upload/media-upload-client";
+import { compressPhotoThumbnail } from "@/lib/image-compress";
 import {
   LightCraftEngine,
   LightCraftError,
@@ -41,6 +48,8 @@ import {
 } from "./lightcraft-bridge";
 import { restorePhotoVersion, saveEditedPhoto } from "./save-to-project";
 import { PhotoVersionHistory } from "./photo-version-history";
+import { hdrFileName, mergeBracketsInWorker, type HdrMergeProgress } from "./hdr-merge-client";
+import { HdrMergeDialog, type HdrMergeState } from "./hdr-merge-dialog";
 
 /**
  * store=memory: nothing (photos, thumbnails, library) is ever written to this browser's storage,
@@ -72,6 +81,8 @@ interface PhotoRuntime {
   sync: DraftSync;
   lastPolled: string | null;
   previewUrl: string | null;
+  /** RAW photos: size of the camera JPEG being edited (the engine can't develop sensor data in a browser). */
+  rawSource: { width: number; height: number } | null;
 }
 
 /** What the UI renders for a photo — a snapshot of its runtime, refreshed by syncView(). */
@@ -83,6 +94,7 @@ interface PhotoView {
   previewUrl: string | null;
   hasCurrent: boolean;
   pristine: boolean;
+  rawSource: { width: number; height: number } | null;
 }
 
 function viewOf(r: PhotoRuntime): PhotoView {
@@ -95,8 +107,20 @@ function viewOf(r: PhotoRuntime): PhotoView {
     previewUrl: r.previewUrl,
     hasCurrent: Boolean(r.current),
     pristine: Boolean(r.current && r.pristine && settingsEqual(r.current, r.pristine)),
+    rawSource: r.rawSource,
   };
 }
+
+const MERGE_STEP_LABELS: Record<HdrMergeProgress["step"], string> = {
+  reading: "Reading photos…",
+  aligning: "Aligning frames…",
+  blending: "Blending exposures…",
+  composing: "Building the full-size photo…",
+  encoding: "Finishing…",
+};
+
+/** Small RAW previews (some Sony / older bodies embed ~1600 px) get a heads-up. */
+const SMALL_RAW_PREVIEW_EDGE = 3000;
 
 type SaveItem = { id: string; name: string; status: "queued" | "saving" | "saved" | "failed"; error?: string; step?: string };
 
@@ -141,6 +165,12 @@ export function PhotoEditorWorkspace({ sessionId, canEdit }: { sessionId: string
   const [saving, setSaving] = useState(false);
   const [showingOriginal, setShowingOriginal] = useState(false);
   const leavingRef = useRef(false);
+  /** Filmstrip multi-selection (⌘/Ctrl-click, Shift-click), in filmstrip order. */
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const selectionAnchorRef = useRef<string | null>(null);
+  const [mergeOpen, setMergeOpen] = useState(false);
+  const [mergeState, setMergeState] = useState<HdrMergeState>({ status: "idle" });
+  const mergeAbortRef = useRef<AbortController | null>(null);
 
   const photos = useMemo(() => session?.photos ?? [], [session]);
   const activeIndex = photos.findIndex((p) => p.id === activeId);
@@ -160,6 +190,7 @@ export function PhotoEditorWorkspace({ sessionId, canEdit }: { sessionId: string
         sync: "idle",
         lastPolled: null,
         previewUrl: null,
+        rawSource: null,
       };
       runtimeRef.current.set(id, r);
     }
@@ -272,6 +303,21 @@ export function PhotoEditorWorkspace({ sessionId, canEdit }: { sessionId: string
     return file.arrayBuffer();
   }, []);
 
+  /**
+   * Bytes the engine can open. RAW photos become the camera's full-size embedded JPEG:
+   * LightCraft's browser build can't develop RAW sensor data.
+   */
+  const fetchEngineSource = useCallback(
+    async (photo: PhotoEditorPhoto): Promise<{ bytes: ArrayBuffer; mimeType: string; raw: { width: number; height: number } | null }> => {
+      const bytes = await fetchSourceBytes(photo);
+      if (!isRawPhotoMimeType(photo.mimeType)) return { bytes, mimeType: photo.mimeType, raw: null };
+      const source = await extractRawEditSource(new Blob([bytes])).catch(() => null);
+      if (!source) throw new Error("This RAW file doesn't contain a camera preview the editor can open.");
+      return { bytes: await source.blob.arrayBuffer(), mimeType: "image/jpeg", raw: { width: source.width, height: source.height } };
+    },
+    [fetchSourceBytes]
+  );
+
   /** Import the photo into the engine once, and establish its pristine/baseline/current settings. */
   const ensureLoaded = useCallback(
     (photo: PhotoEditorPhoto): Promise<number> => {
@@ -282,8 +328,14 @@ export function PhotoEditorWorkspace({ sessionId, canEdit }: { sessionId: string
       if (!engine) return Promise.reject(new Error("The photo editor isn't ready yet."));
       r.error = null;
       r.loading = (async () => {
-        const bytes = await fetchSourceBytes(photo);
-        const engineId = await engine.importPhoto(photo.id, photo.mimeType, bytes);
+        const source = await fetchEngineSource(photo);
+        r.rawSource = source.raw;
+        if (source.raw && Math.max(source.raw.width, source.raw.height) < SMALL_RAW_PREVIEW_EDGE) {
+          toast.message(`${photo.name} only contains a ${source.raw.width} × ${source.raw.height} camera preview`, {
+            description: "RAW photos are edited from the JPEG the camera saved inside the file, so this edit is limited to that size.",
+          });
+        }
+        const engineId = await engine.importPhoto(photo.id, source.mimeType, source.bytes);
         await engine.applySettings(engineId, null);
         r.pristine = await engine.getSettings(engineId);
         if (photo.publishedSettings) {
@@ -313,7 +365,7 @@ export function PhotoEditorWorkspace({ sessionId, canEdit }: { sessionId: string
         });
       return r.loading;
     },
-    [fetchSourceBytes, rt, syncView]
+    [fetchEngineSource, rt, syncView]
   );
 
   // Show the active photo whenever it (or the engine) changes.
@@ -539,6 +591,164 @@ export function PhotoEditorWorkspace({ sessionId, canEdit }: { sessionId: string
     return () => window.removeEventListener("keydown", onKey);
   }, [step]);
 
+  // ---------------------------------------------------------------- filmstrip selection
+  const selection = useMemo(() => {
+    const set = new Set(selectedIds);
+    return photos.filter((p) => set.has(p.id));
+  }, [photos, selectedIds]);
+  /** A one-photo "selection" is just the open photo; actions apply from two up. */
+  const multiSelected = useMemo(() => (selection.length >= 2 ? selection : []), [selection]);
+
+  const clearSelection = useCallback(() => setSelectedIds([]), []);
+
+  const onFilmstripPick = useCallback(
+    (id: string, mods: { range: boolean; toggle: boolean }) => {
+      const index = (pid: string | null) => (pid ? photos.findIndex((p) => p.id === pid) : -1);
+      if (mods.range) {
+        const from = index(selectionAnchorRef.current ?? activeId);
+        const to = index(id);
+        if (from < 0 || to < 0) return;
+        const [a, b] = from <= to ? [from, to] : [to, from];
+        setSelectedIds(photos.slice(a, b + 1).map((p) => p.id));
+        return;
+      }
+      if (mods.toggle) {
+        setSelectedIds((prev) => {
+          const base = prev.length ? prev : activeId ? [activeId] : [];
+          const next = base.includes(id) ? base.filter((x) => x !== id) : [...base, id];
+          const order = new Map(photos.map((p, i) => [p.id, i]));
+          return next.sort((x, y) => (order.get(x) ?? 0) - (order.get(y) ?? 0));
+        });
+        selectionAnchorRef.current = id;
+        return;
+      }
+      setSelectedIds([]);
+      selectionAnchorRef.current = id;
+      void goTo(id);
+    },
+    [activeId, goTo, photos]
+  );
+
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape" && selectedIds.length && !mergeOpen) setSelectedIds([]);
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [mergeOpen, selectedIds.length]);
+
+  // ---------------------------------------------------------------- HDR merge
+  /** Re-read the session after photos were added to it, keeping local state for known photos. */
+  const reloadSessionPhotos = useCallback(async () => {
+    if (!session) return;
+    const res = await fetch(`/api/media/editor/sessions/${session.id}`, { credentials: "include", cache: "no-store" });
+    const payload = (await res.json().catch(() => null)) as PhotoEditorSessionPayload | null;
+    if (!res.ok || !payload) throw new Error("The merged photo was saved, but this editor couldn't refresh. Reopen it to see it.");
+    const known = new Set(session.photos.map((p) => p.id));
+    for (const p of payload.photos) {
+      if (!known.has(p.id)) {
+        rt(p.id).draft = p.draft?.settings ?? null;
+        syncView(p.id);
+      }
+    }
+    setSession((prev) => {
+      if (!prev) return payload;
+      const known = new Map(prev.photos.map((p) => [p.id, p]));
+      return { ...prev, photos: payload.photos.map((p) => known.get(p.id) ?? p) };
+    });
+  }, [rt, session, syncView]);
+
+  const runHdrMerge = useCallback(
+    async ({ align, deghost }: { align: boolean; deghost: boolean }) => {
+      if (!session || !canEdit || saving) return;
+      const frames = multiSelected;
+      if (frames.length < 2) return;
+      const abort = new AbortController();
+      mergeAbortRef.current = abort;
+      const report = (label: string, fraction: number) =>
+        setMergeState({ status: "running", label, fraction: Math.min(1, Math.max(0, fraction)) });
+      const bitmaps: ImageBitmap[] = [];
+      try {
+        // 1. Original pixels of each frame (RAW → the camera's full-size JPEG).
+        for (let i = 0; i < frames.length; i++) {
+          report(`Loading ${frames[i].name}…`, (i / frames.length) * 0.25);
+          const source = await fetchEngineSource(frames[i]);
+          if (abort.signal.aborted) throw new DOMException("cancelled", "AbortError");
+          bitmaps.push(
+            await createImageBitmap(new Blob([source.bytes], { type: source.mimeType }), { imageOrientation: "from-image" })
+          );
+        }
+        // 2. Align + fuse in a worker.
+        const merged = await mergeBracketsInWorker(bitmaps.splice(0), {
+          align,
+          deghost,
+          signal: abort.signal,
+          onProgress: (p) => {
+            const span =
+              p.step === "reading" ? [0.25, 0.3] : p.step === "aligning" ? [0.3, 0.45] : p.step === "blending" ? [0.45, 0.55] : p.step === "composing" ? [0.55, 0.8] : [0.8, 0.82];
+            report(MERGE_STEP_LABELS[p.step], span[0] + (span[1] - span[0]) * p.fraction);
+          },
+        });
+        // 3. Add it to the project, next to its brackets.
+        const first = frames[0];
+        const file = new File([merged.blob], hdrFileName(first.name), { type: "image/jpeg" });
+        const { asset } = await uploadMediaFile({
+          projectId: first.projectId,
+          file,
+          mediaType: "photo",
+          signal: abort.signal,
+          onProgress: (u) => report("Saving to project…", 0.82 + 0.14 * (u.progress / 100)),
+        });
+        const newId = typeof asset.id === "string" ? asset.id : null;
+        if (!newId) throw new Error("The merged photo couldn't be saved. Please try again.");
+        if (first.folderId) {
+          await fetch(`/api/media/${newId}`, {
+            method: "PATCH",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id: newId, folder_id: first.folderId }),
+          }).catch(() => undefined);
+        }
+        report("Opening the merged photo…", 0.97);
+        const added = await fetch(`/api/media/editor/sessions/${session.id}`, {
+          method: "PATCH",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ addMediaIds: [newId], afterMediaId: frames[frames.length - 1].id, activeMediaId: newId }),
+        });
+        if (!added.ok) throw new Error("The merged photo was added to the project, but couldn't be opened here. Reopen the editor to see it.");
+        const thumb = await compressPhotoThumbnail(merged.blob).catch(() => null);
+        if (thumb) rt(newId).previewUrl = URL.createObjectURL(thumb.blob);
+        await reloadSessionPhotos();
+        setSelectedIds([]);
+        setMergeOpen(false);
+        setMergeState({ status: "idle" });
+        setActiveId(newId);
+        toast.success("HDR photo created", {
+          description: `${file.name} (${merged.width} × ${merged.height}) was added to ${
+            session.folderName ?? (session.projectName ? "the project" : "your media")
+          }. Edit it, then save.`,
+        });
+      } catch (err) {
+        for (const b of bitmaps) b.close();
+        if (err instanceof DOMException && err.name === "AbortError") {
+          setMergeState({ status: "idle" });
+          return;
+        }
+        setMergeState({ status: "error", message: err instanceof Error ? err.message : "The photos couldn't be merged." });
+      } finally {
+        mergeAbortRef.current = null;
+      }
+    },
+    [canEdit, fetchEngineSource, multiSelected, reloadSessionPhotos, rt, saving, session]
+  );
+
+  const closeMerge = useCallback(() => {
+    mergeAbortRef.current?.abort();
+    setMergeOpen(false);
+    setMergeState({ status: "idle" });
+  }, []);
+
   const returnTo = session?.returnTo ?? "/admin/media";
 
   const leave = useCallback(async () => {
@@ -731,6 +941,16 @@ export function PhotoEditorWorkspace({ sessionId, canEdit }: { sessionId: string
         onSelect: () => activePhoto && void applyClipboardTo([activePhoto.id]),
       },
     ];
+    if (multiSelected.length) {
+      items.push({
+        id: "paste-selected",
+        label: `Paste to ${multiSelected.length} selected`,
+        icon: Copy,
+        disabled: !clipboard || !canEdit,
+        hint: clipboard ? undefined : "Copy adjustments first",
+        onSelect: () => void applyClipboardTo(multiSelected.map((p) => p.id)),
+      });
+    }
     if (multi) {
       items.push({
         id: "paste-all",
@@ -850,6 +1070,14 @@ export function PhotoEditorWorkspace({ sessionId, canEdit }: { sessionId: string
             <p className="truncate text-[11px] text-white/50">
               {multi ? `Photo ${activeIndex + 1} of ${photos.length}` : "Photo Editor"}
               {session.projectName ? ` · ${session.projectName}` : ""}
+              {activeView?.rawSource ? (
+                <span
+                  className="text-white/60"
+                  title="RAW photos are edited from the full-size JPEG the camera saved inside the file. The RAW original is kept."
+                >
+                  {` · RAW · editing camera JPEG ${activeView.rawSource.width} × ${activeView.rawSource.height}`}
+                </span>
+              ) : null}
             </p>
           </div>
           {statusPill ? (
@@ -904,7 +1132,7 @@ export function PhotoEditorWorkspace({ sessionId, canEdit }: { sessionId: string
               variant="accent"
               size="sm"
               className="h-9 px-3.5"
-              disabled={engineState !== "ready" || saving || saveTargets.length === 0}
+              disabled={engineState !== "ready" || saving || mergeState.status === "running" || saveTargets.length === 0}
               onClick={() => void saveToProject(saveTargets, !multi)}
               title={
                 saveTargets.length === 0
@@ -978,13 +1206,53 @@ export function PhotoEditorWorkspace({ sessionId, canEdit }: { sessionId: string
       {/* Filmstrip */}
       {multi ? (
         <div className="shrink-0 border-t border-white/10 bg-[#16181d]">
-          <div className="flex items-center gap-2 px-3 pt-2 text-[11px] text-white/50">
-            <span>
-              {photos.length} photos
-              {session.folderName ? ` in ${session.folderName}` : ""}
-              {unpublishedPhotos.length ? ` · ${unpublishedPhotos.length} not in project yet` : ""}
+          <div className="flex min-h-9 items-center gap-2 px-3 pt-2 text-[11px] text-white/50">
+            {multiSelected.length ? (
+              <div className="flex min-w-0 items-center gap-1.5">
+                <span className="font-medium text-white">{multiSelected.length} selected</span>
+                {canEdit ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMergeState({ status: "idle" });
+                      setMergeOpen(true);
+                    }}
+                    disabled={engineState !== "ready" || saving || multiSelected.length > HDR_MERGE_MAX_PHOTOS}
+                    title={
+                      multiSelected.length > HDR_MERGE_MAX_PHOTOS
+                        ? `HDR Merge blends up to ${HDR_MERGE_MAX_PHOTOS} photos`
+                        : "Blend these bracketed exposures into one HDR photo"
+                    }
+                    className="inline-flex h-7 items-center gap-1.5 rounded-md bg-accent px-2.5 text-[11px] font-semibold text-white hover:opacity-90 disabled:opacity-40"
+                  >
+                    <Layers className="h-3.5 w-3.5" />
+                    HDR Merge
+                  </button>
+                ) : null}
+                {canEdit && clipboard ? (
+                  <button
+                    type="button"
+                    onClick={() => void applyClipboardTo(multiSelected.map((p) => p.id))}
+                    className="inline-flex h-7 items-center gap-1.5 rounded-md border border-white/15 px-2.5 text-[11px] font-medium text-white/85 hover:bg-white/10"
+                  >
+                    <ClipboardPaste className="h-3.5 w-3.5" />
+                    Paste adjustments
+                  </button>
+                ) : null}
+                <IconButton label="Clear selection (Esc)" onClick={clearSelection} small>
+                  <X className="h-3.5 w-3.5" />
+                </IconButton>
+              </div>
+            ) : (
+              <span>
+                {photos.length} photos
+                {session.folderName ? ` in ${session.folderName}` : ""}
+                {unpublishedPhotos.length ? ` · ${unpublishedPhotos.length} not in project yet` : ""}
+              </span>
+            )}
+            <span className="ml-auto hidden lg:inline">
+              ⌘ or Shift-click to select brackets · Alt + ← / → to move between photos
             </span>
-            <span className="ml-auto hidden lg:inline">Alt + ← / → to move between photos</span>
             <IconButton label="Previous photo" onClick={() => step(-1)} disabled={activeIndex <= 0} small>
               <ChevronLeft className="h-4 w-4" />
             </IconButton>
@@ -995,9 +1263,10 @@ export function PhotoEditorWorkspace({ sessionId, canEdit }: { sessionId: string
           <Filmstrip
             photos={photos}
             activeId={activeId}
+            selectedIds={multiSelected.length ? selectedIds : []}
             statusOf={statusOf}
             previewOf={(id) => views[id]?.previewUrl ?? null}
-            onSelect={(id) => void goTo(id)}
+            onPick={onFilmstripPick}
           />
         </div>
       ) : null}
@@ -1039,6 +1308,17 @@ export function PhotoEditorWorkspace({ sessionId, canEdit }: { sessionId: string
         />
       ) : null}
 
+      <HdrMergeDialog
+        open={mergeOpen}
+        photos={multiSelected}
+        hasRaw={multiSelected.some((p) => isRawPhotoMimeType(p.mimeType))}
+        destination={session.folderName ?? (session.projectName ? session.projectName : "your media library")}
+        state={mergeState}
+        previewOf={(id) => views[id]?.previewUrl ?? null}
+        onMerge={(o) => void runHdrMerge(o)}
+        onCancel={closeMerge}
+      />
+
       <Modal open={aboutOpen} onClose={() => setAboutOpen(false)} title="About the Photo Editor" overlayClassName="z-[260]">
         <div className="space-y-3 text-sm text-foreground">
           <p>
@@ -1046,7 +1326,13 @@ export function PhotoEditorWorkspace({ sessionId, canEdit }: { sessionId: string
             choose <strong>Save to Project</strong>, and the original upload is always kept for you.
           </p>
           <p className="text-muted">
-            Supported photos: JPEG, PNG and WebP. Edited photos are delivered as full-resolution JPEG (PNG stays PNG).
+            Supported photos: JPEG, PNG, WebP and camera RAW. RAW photos are edited from the full-size JPEG the camera
+            saves inside the file, and the RAW original is kept. Edited photos are delivered as full-resolution JPEG
+            (PNG stays PNG).
+          </p>
+          <p className="text-muted">
+            HDR Merge: ⌘ or Shift-click bracketed photos in the strip at the bottom, then choose HDR Merge. The blended
+            photo is added next to them as a new photo, ready to edit.
           </p>
           <p className="text-muted">
             The editing engine is{" "}
@@ -1229,25 +1515,35 @@ function IconButton({
 function Filmstrip({
   photos,
   activeId,
+  selectedIds,
   statusOf,
   previewOf,
-  onSelect,
+  onPick,
 }: {
   photos: PhotoEditorPhoto[];
   activeId: string | null;
+  /** Multi-selection (empty when only the open photo is selected). */
+  selectedIds: string[];
   statusOf: (p: PhotoEditorPhoto) => { unpublished: boolean; edited: boolean; syncError: boolean };
   previewOf: (id: string) => string | null;
-  onSelect: (id: string) => void;
+  onPick: (id: string, mods: { range: boolean; toggle: boolean }) => void;
 }) {
   const activeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     activeRef.current?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
   }, [activeId]);
+  const selected = new Set(selectedIds);
   return (
-    <div className="flex gap-2 overflow-x-auto px-3 pb-3 pt-2" role="listbox" aria-label="Photos being edited">
+    <div
+      className="flex gap-2 overflow-x-auto px-3 pb-3 pt-2"
+      role="listbox"
+      aria-label="Photos being edited"
+      aria-multiselectable="true"
+    >
       {photos.map((p, i) => {
         const s = statusOf(p);
         const active = p.id === activeId;
+        const inSelection = selected.has(p.id);
         const src = previewOf(p.id) ?? p.thumbUrl;
         return (
           <button
@@ -1255,17 +1551,34 @@ function Filmstrip({
             ref={active ? activeRef : undefined}
             type="button"
             role="option"
-            aria-selected={active}
-            onClick={() => onSelect(p.id)}
+            aria-selected={inSelection || (active && !selected.size)}
+            onMouseDown={(e) => {
+              // Shift-click would otherwise select text in the page.
+              if (e.shiftKey) e.preventDefault();
+            }}
+            onClick={(e) => onPick(p.id, { range: e.shiftKey, toggle: e.metaKey || e.ctrlKey })}
             title={`${i + 1}. ${p.name}${s.unpublished ? " — not in project yet" : s.edited ? " — edited" : ""}`}
             className={cn(
               "relative h-16 w-24 shrink-0 overflow-hidden rounded-md border-2 bg-white/5 transition",
-              active ? "border-accent" : "border-transparent opacity-70 hover:opacity-100"
+              active ? "border-accent" : inSelection ? "border-white/80" : "border-transparent opacity-70 hover:opacity-100"
             )}
           >
             {src ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={src} alt="" className="h-full w-full object-cover" draggable={false} />
+            ) : null}
+            {inSelection ? (
+              <span
+                className="absolute bottom-1 left-1 flex h-4 w-4 items-center justify-center rounded-full bg-accent text-white shadow"
+                aria-hidden
+              >
+                <Check className="h-2.5 w-2.5" />
+              </span>
+            ) : null}
+            {isRawPhotoMimeType(p.mimeType) ? (
+              <span className="absolute bottom-1 right-1 rounded bg-black/65 px-1 text-[9px] font-semibold leading-4 text-white/90" aria-hidden>
+                RAW
+              </span>
             ) : null}
             {s.unpublished || s.edited ? (
               <span

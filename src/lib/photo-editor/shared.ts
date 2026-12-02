@@ -1,3 +1,5 @@
+import { isRawPhotoMimeType } from "@/lib/raw-photo";
+
 /**
  * Photo Editor — shared (client + server) constants and types.
  *
@@ -8,8 +10,14 @@
  *     delivery surface (portal, downloads, ZIPs, shares, covers) uses it automatically.
  */
 
-/** Photo formats the editor opens. Matches what ShootPortal accepts for photo uploads. */
+/**
+ * Web photo formats the editor opens directly. Camera RAW photos open too: the editor
+ * edits the full-size JPEG the camera embedded in the file (see isEditablePhotoMime).
+ */
 export const PHOTO_EDITOR_SOURCE_MIME = ["image/jpeg", "image/png", "image/webp"] as const;
+
+/** Most photos one HDR merge can blend (bracket sets are 2–9 frames). */
+export const HDR_MERGE_MAX_PHOTOS = 9;
 
 /** Most photos one editing session can hold (folders larger than this are trimmed with a notice). */
 export const PHOTO_EDITOR_MAX_PHOTOS = 200;
@@ -76,11 +84,11 @@ export interface PhotoVersionSummary {
   settings: PhotoEditSettings | null;
 }
 
-/** True when `mime` is a photo format the editor can open. */
+/** True when `mime` is a photo format the editor can open (web formats + camera RAW). */
 export function isEditablePhotoMime(mime: string | null | undefined): boolean {
   if (!mime) return false;
   const m = mime.toLowerCase() === "image/jpg" ? "image/jpeg" : mime.toLowerCase();
-  return (PHOTO_EDITOR_SOURCE_MIME as readonly string[]).includes(m);
+  return (PHOTO_EDITOR_SOURCE_MIME as readonly string[]).includes(m) || isRawPhotoMimeType(m);
 }
 
 /** Only uploaded photos (not YouTube/external links) can be edited. */
