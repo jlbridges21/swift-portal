@@ -14,6 +14,7 @@ import { ensureClientPortalLink } from "@/lib/client-portal-link";
 import { getBusinessPortalOriginById } from "@/lib/portal-url";
 import type { ClientMessage } from "@/lib/types";
 import { isOwnerAdmin, staffCan } from "@/lib/staff-access";
+import { clientEmailCtaUrl } from "@/lib/portal-activation-server";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -157,7 +158,8 @@ export async function POST(request: Request, { params }: RouteParams) {
         title: "You have a new message",
         body: `${appSettings.business.adminDisplayName || appSettings.business.businessName} sent you a message:\n\n"${text}"`,
         ctaLabel: "Open Conversation",
-        ctaUrl: `${appUrl}/dashboard/messages`,
+        // One-click link: signs the client in and opens Messages (no login page).
+        ctaUrl: await clientEmailCtaUrl({ businessId, clientId: clientId!, path: "/dashboard/messages", projectId: projectId ?? null }),
         emailType: "project_message",
         analytics: { projectId, emailType: "project_message" },
       });

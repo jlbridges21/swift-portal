@@ -73,7 +73,9 @@ export async function notifyClientAddedToProject(options: {
     body: isInvite
       ? `You've been given access to ${projectLabel}. Use the button below to set up your portal login and open the project.`
       : `You've been given access to ${projectLabel}. Open the project in your portal to review details, messages, and deliverables.`,
-    link: portal.ctaUrl,
+    // Clients with a portal get the one-click project link (resolved from the relative path);
+    // new clients get the invite link that sets up their login.
+    link: portal.mechanism === "existing_portal_link" ? nextPath : portal.ctaUrl,
   });
 
   await logProjectActivity(

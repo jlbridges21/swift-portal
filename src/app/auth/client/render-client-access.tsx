@@ -4,6 +4,7 @@ import { Footer } from "@/components/layout/footer";
 import { TenantUnavailable } from "@/components/public/tenant-unavailable";
 import { getPublicHostContext, isActivePublicTenant } from "@/lib/host-resolution";
 import { getProfile } from "@/lib/auth";
+import { resolveProjectAccess } from "@/lib/project-access";
 import { getAppSettings } from "@/lib/app-settings";
 import { maskEmail } from "@/lib/portal-activation";
 import { loadClientAccessContext, resolveShortClientAccessCode } from "@/lib/client-access-link-server";
@@ -72,15 +73,18 @@ export async function renderClientAccess(input: { token?: string | null; shortCo
   const settings = await getAppSettings(host.businessId);
   const businessName = settings.business.businessName;
 
-  // Already signed in: the client themself goes straight in; the business (owner/staff
-  // testing their own email) sees the client preview without swapping sessions.
+  // Already signed in: the client themself goes straight in. A business user who can open
+  // this project (the owner, or staff assigned to it) sees the client preview without swapping
+  // sessions. Anyone else (staff not on this project, another client) falls through to the
+  // normal one-click sign-in as this link's client, so a client link never lands on a 404.
   const profile = await getProfile();
   if (profile && ctx.client && !ctx.refusal) {
     if (profile.role === "client" && ctx.client.user_id && profile.id === ctx.client.user_id) {
       redirect(`${prefix}${destination}`);
     }
     if ((profile.role === "admin" || profile.role === "staff") && profile.business_id === host.businessId) {
-      redirect(`${prefix}${withPreview(destination)}`);
+      const access = await resolveProjectAccess(profile, ctx.payload.p, { tenantBusinessId: host.businessId });
+      if (access.allowed && access.kind === "admin") redirect(`${prefix}${withPreview(destination)}`);
     }
   }
 
