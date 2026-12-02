@@ -12,6 +12,7 @@ import { useUploadManager } from "@/components/admin/upload-manager";
 import { formatFileSize } from "@/lib/upload/validation";
 import { Upload } from "lucide-react";
 import { toast } from "sonner";
+import { createFolderAdder, folderItemKey } from "@/lib/library-folder-upload-adder";
 
 export interface ProjectOption {
   id: string;
@@ -33,23 +34,6 @@ interface MediaUploadModalProps {
   defaultLibraryFolderId?: string | null;
   /** Called after uploads were added to a library folder. */
   onAddedToFolder?: (folderId: string, count: number) => void;
-}
-
-/** Add freshly uploaded assets to a Media Library folder (chunks of 500, best effort). */
-async function addUploadsToLibraryFolder(folderId: string, ids: string[]): Promise<number> {
-  let added = 0;
-  for (let i = 0; i < ids.length; i += 500) {
-    const res = await fetch(`/api/library-folders/${folderId}/items`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      credentials: "include",
-      body: JSON.stringify({ items: ids.slice(i, i + 500) }),
-    });
-    if (!res.ok) throw new Error();
-    const json = (await res.json().catch(() => ({}))) as { added?: number };
-    added += json.added ?? 0;
-  }
-  return added;
 }
 
 export function MediaUploadModal({
@@ -117,26 +101,29 @@ export function MediaUploadModal({
     resetForm();
     onClose();
 
+    // Each file joins the folder as soon as it's saved (not when the whole batch ends), so the
+    // open folder fills in while the rest upload, and a later retry of a failed file still lands
+    // there. Adds are coalesced into one request per short burst.
+    const folderAdds = targetFolder ? createFolderAdder(targetFolder.id, (added) => onAddedToFolder?.(targetFolder.id, added)) : null;
+
     enqueueUploads({
       files,
       projectId: selectedProject,
       metadata: meta,
+      onAsset: folderAdds ? (asset) => folderAdds.add(folderItemKey(asset)) : undefined,
       onBatchComplete: ({ uploaded, errors }) => {
-        if (uploaded.length && targetFolder) {
+        if (uploaded.length && targetFolder && folderAdds) {
           // Reference only — the files stay where they were uploaded (project or Unassigned).
-          void addUploadsToLibraryFolder(
-            targetFolder.id,
-            uploaded.map((a) => `${a.media_type === "video" ? "video" : a.media_type === "document" ? "document" : "photo"}:${a.id}`)
-          )
-            .then((added) => {
+          void folderAdds.settle().then((failed) => {
+            if (failed === 0) {
               toast.success(`${uploaded.length} file${uploaded.length === 1 ? "" : "s"} uploaded to “${targetFolder.name}”`);
-              onAddedToFolder?.(targetFolder.id, added);
-              onUploaded?.();
-            })
-            .catch(() => {
-              toast.error(`Uploaded, but couldn't add to “${targetFolder.name}”. Add them from All Media.`);
-              onUploaded?.();
-            });
+            } else {
+              toast.error(
+                `Uploaded, but ${failed === uploaded.length ? "they" : `${failed} of them`} couldn't be added to “${targetFolder.name}”. Add them from All Media.`
+              );
+            }
+            onUploaded?.();
+          });
         } else if (uploaded.length) {
           toast.success(`${uploaded.length} file${uploaded.length === 1 ? "" : "s"} uploaded`);
           onUploaded?.();

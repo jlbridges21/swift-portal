@@ -178,6 +178,9 @@ export function MediaLibraryWorkspace({
   const foldersReady = !setupRequired;
 
   useEffect(() => setCurrentFolder(initialFolder), [initialFolder]);
+  // Moving between folders keeps this component mounted: take the server's fresh folder list too,
+  // so a folder created moments ago is known everywhere (upload target, pickers, strip).
+  useEffect(() => setFolders(initialFolders), [initialFolders]);
 
   const refreshFolders = useCallback(() => {
     void fetchLibraryFolders()
@@ -215,6 +218,12 @@ export function MediaLibraryWorkspace({
     () => folders.map((f) => (f.parentId ? { ...f, name: libraryFolderPathName(folders, f.id) } : f)),
     [folders]
   );
+  /** Upload targets. The open folder is always one, even before a refresh lists it. */
+  const uploadFolderOptions = useMemo(() => {
+    const list = pathFolders.map((f) => ({ id: f.id, name: f.name }));
+    if (currentFolder && !list.some((f) => f.id === currentFolder.id)) list.unshift({ id: currentFolder.id, name: currentFolder.name });
+    return list;
+  }, [pathFolders, currentFolder]);
   const createFolderIn = (parent: { id: string; name: string } | null) =>
     setNameDialog({ mode: "create", parent: parent && subfoldersSupported ? parent : null });
   // Covers (photo, or a video's existing poster) for both the strip and the Folders tab. A
@@ -823,9 +832,13 @@ export function MediaLibraryWorkspace({
           if (openUploadOnMount) router.replace(view === "all" ? "/admin/media" : window.location.pathname);
         }}
         projects={filterOptions.projects}
-        libraryFolders={foldersReady ? pathFolders.map((f) => ({ id: f.id, name: f.name })) : undefined}
+        libraryFolders={foldersReady ? uploadFolderOptions : undefined}
         defaultLibraryFolderId={uploadFolderId ?? currentFolder?.id ?? null}
-        onAddedToFolder={() => refreshFolders()}
+        onAddedToFolder={(folderId) => {
+          refreshFolders();
+          // Show each file in the open folder as soon as it lands there.
+          if (folderId === currentFolder?.id) setReloadSignal((n) => n + 1);
+        }}
         onUploaded={() => {
           setReloadSignal((n) => n + 1);
           setLibraryTotal(null);
