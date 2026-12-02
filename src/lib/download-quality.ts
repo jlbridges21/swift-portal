@@ -36,9 +36,11 @@ export function canApplyMlsTransform(fileSize: number | null | undefined): boole
 export function downloadFileNameForQuality(
   asset: { title?: string | null; file_name?: string | null },
   quality: DownloadQuality,
-  opts?: { mlsFellBackToPrint?: boolean }
+  opts?: { mlsFellBackToPrint?: boolean; asJpeg?: boolean }
 ): string {
-  const base = downloadFileName(asset);
+  let base = downloadFileName(asset);
+  // RAW photo delivered as its JPEG preview (MLS size): name it .jpg.
+  if (opts?.asJpeg) base = `${base.replace(/\.[^./]+$/, "")}.jpg`;
   const tag = opts?.mlsFellBackToPrint
     ? "Print-original"
     : quality === "mls"

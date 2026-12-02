@@ -94,11 +94,12 @@ import {
   UNFILED_FOLDER_LABEL,
   UNFILED_FOLDER_SCOPE,
 } from "@/lib/project-zip-assets";
+import { ALLOWED_PHOTO_TYPES, PHOTO_ACCEPT } from "@/lib/constants";
+import { resolveMimeType } from "@/lib/media-upload";
 
 /** `all` = every photo; `unfiled` = General Photos; otherwise a folder id. */
 type PhotoView = "all" | typeof UNFILED_FOLDER_SCOPE | string;
 
-const PHOTO_ACCEPT = ["image/jpeg", "image/png", "image/webp"];
 const VIEW_QUERY_PARAM = "folder";
 const THUMB_FAIL_LIMIT = 2;
 
@@ -1084,10 +1085,10 @@ export function AdminPhotoGrid({
   }
 
   function submitFiles(files: File[], folderId: string | null) {
-    const accepted = files.filter((f) => PHOTO_ACCEPT.includes(f.type));
+    const accepted = files.filter((f) => ALLOWED_PHOTO_TYPES.includes(resolveMimeType(f)));
     const rejected = files.length - accepted.length;
     if (rejected > 0) {
-      toast.error(`${rejected} file${rejected === 1 ? "" : "s"} skipped — photos must be JPEG, PNG, or WebP`);
+      toast.error(`${rejected} file${rejected === 1 ? "" : "s"} skipped — photos must be JPEG, PNG, WebP or camera RAW`);
     }
     if (accepted.length) onUploadFiles(accepted, folderId);
   }
@@ -2092,7 +2093,7 @@ export function AdminPhotoGrid({
         ref={uploadInputRef}
         type="file"
         multiple
-        accept={PHOTO_ACCEPT.join(",")}
+        accept={PHOTO_ACCEPT}
         className="hidden"
         onChange={(e) => {
           const files = Array.from(e.target.files ?? []);
@@ -2433,7 +2434,7 @@ export function AdminPhotoGrid({
           <EmptyState
             icon={ImagePlus}
             title="No photos yet"
-            description={`Upload JPEG, PNG, or WebP photos${maxFileSizeLabel ? ` (up to ${maxFileSizeLabel} each)` : ""}, or drag them onto this area.`}
+            description={`Upload JPEG, PNG, WebP or RAW photos${maxFileSizeLabel ? ` (up to ${maxFileSizeLabel} each)` : ""}, or drag them onto this area.`}
           >
             <div className="flex flex-wrap justify-center gap-2">
               <Button variant="accent" onClick={() => startUpload(null)}>

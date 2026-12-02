@@ -9,6 +9,8 @@ import { Modal } from "@/components/ui/modal";
 import { LIBRARY_FOLDER_NAME_MAX, normalizeLibraryFolderName } from "@/lib/library-folder-types";
 import { formatFileSize } from "@/lib/brand";
 import { cn } from "@/lib/utils";
+import { isRawPhotoFileName, RAW_PHOTO_ACCEPT, storageContentTypeFor } from "@/lib/raw-photo";
+import { extractRawPreview } from "@/lib/upload/raw-preview";
 
 /**
  * Guest uploads for a Media Library folder shared with "Can upload". The share token is the only
@@ -20,7 +22,7 @@ const PHOTO_EXT = new Set(["jpg", "jpeg", "png", "webp"]);
 const VIDEO_EXT = new Set(["mp4", "mov", "m4v"]);
 const MAX_PARALLEL = 3;
 /** Accept attribute for the file picker. */
-export const SHARED_UPLOAD_ACCEPT = "image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/x-m4v,.jpg,.jpeg,.png,.webp,.mp4,.mov,.m4v";
+export const SHARED_UPLOAD_ACCEPT = `image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/x-m4v,.jpg,.jpeg,.png,.webp,.mp4,.mov,.m4v,${RAW_PHOTO_ACCEPT}`;
 
 type Status = "queued" | "uploading" | "saving" | "done" | "error";
 
@@ -39,7 +41,7 @@ type UploadRow = {
 
 function mediaTypeOf(file: File): "photo" | "video" | null {
   const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
-  if (PHOTO_EXT.has(ext) || /^image\/(jpe?g|png|webp)$/.test(file.type)) return "photo";
+  if (PHOTO_EXT.has(ext) || isRawPhotoFileName(file.name) || /^image\/(jpe?g|png|webp)$/.test(file.type)) return "photo";
   if (VIDEO_EXT.has(ext) || /^video\/(mp4|quicktime|x-m4v|m4v)$/.test(file.type)) return "video";
   return null;
 }
@@ -110,7 +112,7 @@ export function useSharedFolderUploader(token: string, folderId: string | null =
       patch(next.id, { status: "uploading", progress: 1, error: undefined });
       void (async () => {
         try {
-          const sign = await postJson<{ signedUrl: string; ticket: string; mimeType: string }>(endpoint, {
+          const sign = await postJson<{ signedUrl: string; ticket: string; mimeType: string; previewSignedUrl?: string }>(endpoint, {
             action: "sign",
             fileName: next.file.name,
             mimeType: next.file.type,
@@ -118,7 +120,16 @@ export function useSharedFolderUploader(token: string, folderId: string | null =
             mediaType: next.mediaType,
             folderId: next.folderId,
           });
-          await putFile(sign.signedUrl, next.file, sign.mimeType, (pct) => patch(next.id, { progress: pct }));
+          await putFile(sign.signedUrl, next.file, storageContentTypeFor(sign.mimeType), (pct) => patch(next.id, { progress: pct }));
+          if (sign.previewSignedUrl) {
+            // RAW: browsers can't show it, so upload the camera's embedded JPEG preview too.
+            // Best-effort — the original is already safely stored.
+            const preview = await extractRawPreview(next.file).catch(() => null);
+            if (preview) {
+              const previewFile = new File([preview.blob], "preview.jpg", { type: "image/jpeg" });
+              await putFile(sign.previewSignedUrl, previewFile, "image/jpeg", () => {}).catch(() => {});
+            }
+          }
           patch(next.id, { status: "saving", progress: 99 });
           let saved = false;
           for (let attempt = 0; attempt < 3 && !saved; attempt++) {
@@ -175,7 +186,7 @@ export function useSharedFolderUploader(token: string, folderId: string | null =
           mediaType: mediaType ?? "photo",
           status: mediaType ? "queued" : "error",
           progress: 0,
-          error: mediaType ? undefined : "Only photos (JPEG, PNG, WebP) and videos (MP4, MOV) can be uploaded.",
+          error: mediaType ? undefined : "Only photos (JPEG, PNG, WebP, RAW) and videos (MP4, MOV) can be uploaded.",
         };
       });
       rowsRef.current = [...rowsRef.current, ...added];

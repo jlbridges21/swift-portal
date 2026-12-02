@@ -3,6 +3,7 @@ import { createTenantServiceClient } from "@/lib/supabase/tenant-service";
 import { requireAdminApi } from "@/lib/api-auth";
 import { FILE_SIZE_LIMITS } from "@/lib/brand";
 import { buildStoragePath, validateMediaFile } from "@/lib/media-upload";
+import { storageContentTypeFor } from "@/lib/raw-photo";
 import { logProjectActivity } from "@/lib/activity";
 import { logMediaEvent } from "@/lib/media-library";
 import { notifyProjectClients } from "@/lib/notifications";
@@ -72,7 +73,7 @@ export async function POST(request: Request) {
 
     const { error: uploadError } = await db.raw.storage
       .from(bucket)
-      .upload(filePath, file, { contentType: validation.mimeType, upsert: false });
+      .upload(filePath, file, { contentType: storageContentTypeFor(validation.mimeType), upsert: false });
 
     if (uploadError) {
       errors.push(`${file.name}: ${uploadError.message}`);

@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { photoDisplaySource } from "@/lib/raw-photo";
 import type { MediaAsset } from "@/lib/types";
 
 /** Signed thumbnail URL TTL — long enough for browser cache / scroll-back reuse. */
@@ -55,11 +56,13 @@ export async function signMediaThumbnailUrl(
 
   if (asset.media_type !== "photo" || !asset.file_path) return null;
 
-  const size = asset.file_size ?? 0;
+  // RAW originals can't be transformed — use their stored JPEG preview.
+  const display = photoDisplaySource(asset);
+  const size = display.size ?? 0;
   const canTransform = size > 0 && size <= TRANSFORM_MAX_SOURCE_BYTES;
 
   const { data, error } = await storage.storage.from(bucket).createSignedUrl(
-    asset.file_path,
+    display.path,
     ttlSeconds,
     canTransform
       ? {

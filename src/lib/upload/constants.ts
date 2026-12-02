@@ -1,6 +1,8 @@
 /** Supabase Storage global limit is configurable; 5GB is the platform max per object on Pro. */
 export const MAX_VIDEO_FILE_SIZE_BYTES = 5 * 1024 * 1024 * 1024; // 5GB
 export const MAX_PHOTO_FILE_SIZE_BYTES = 100 * 1024 * 1024; // 100MB
+/** RAW files run larger (medium format / 100MP+ uncompressed can pass 200MB). */
+export const MAX_RAW_PHOTO_FILE_SIZE_BYTES = 500 * 1024 * 1024; // 500MB
 export const MAX_DOCUMENT_FILE_SIZE_BYTES = 500 * 1024 * 1024; // 500MB
 
 /**

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isRawPhoto, rawPreviewStoragePath } from "@/lib/raw-photo";
 import { versionStoragePathsForDelete } from "@/lib/photo-editor/server";
 import { requireAdmin } from "@/lib/auth";
 import { canAccessMediaAsset, staffCan } from "@/lib/staff-access";
@@ -87,7 +88,9 @@ export async function PATCH(request: Request) {
           const bucket = asset.media_type === "document" ? "project-documents" : "project-media";
           const versionPaths =
             asset.media_type === "photo" ? await versionStoragePathsForDelete(db, asset.id, asset.file_path) : [];
-          await db.raw.storage.from(bucket).remove([asset.file_path, ...versionPaths]);
+          // RAW photos also carry a JPEG preview sibling.
+          const rawPreview = asset.media_type === "photo" && isRawPhoto(asset) ? [rawPreviewStoragePath(asset.file_path)] : [];
+          await db.raw.storage.from(bucket).remove([asset.file_path, ...versionPaths, ...rawPreview]);
         }
         await logMediaEvent({
           businessId: tenant.businessId,

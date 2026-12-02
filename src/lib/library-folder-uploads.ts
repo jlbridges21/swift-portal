@@ -22,6 +22,7 @@ import { logUploadStep } from "@/lib/upload/logger";
 import { verifyStorageObject } from "@/lib/upload/storage-verify";
 import { validateMediaFileBeforeUpload } from "@/lib/upload/validation";
 import { ALLOWED_PHOTO_TYPES } from "@/lib/constants";
+import { isRawPhotoMimeType, rawPreviewStoragePath } from "@/lib/raw-photo";
 import { buildStoragePath, isTenantPrefixedStoragePath } from "@/lib/media-upload";
 import type { ResolvedMediaShare } from "@/lib/media-shares";
 import { sharedFolderTree } from "@/lib/library-folder-shares";
@@ -105,7 +106,7 @@ function titleFromFileName(name: string): string {
 export async function signGuestUpload(
   share: ResolvedMediaShare | null,
   input: { fileName?: unknown; mimeType?: unknown; fileSize?: unknown; mediaType?: unknown; folderId?: unknown }
-): Promise<{ signedUrl: string; ticket: string; mimeType: string }> {
+): Promise<{ signedUrl: string; ticket: string; mimeType: string; previewSignedUrl?: string }> {
   requireUploadShare(share);
   const fileName = typeof input.fileName === "string" ? input.fileName.slice(0, 255) : "";
   const mimeType = typeof input.mimeType === "string" ? input.mimeType : "";
@@ -116,7 +117,7 @@ export async function signGuestUpload(
   const validation = validateMediaFileBeforeUpload({ name: fileName, type: mimeType, size: fileSize } as File, mediaType);
   if (!validation.ok) throw new GuestUploadError(validation.error, 400);
   if (mediaType === "photo" && !ALLOWED_PHOTO_TYPES.includes(validation.mimeType)) {
-    throw new GuestUploadError(`${fileName}: photos must be JPEG, PNG or WebP.`, 400);
+    throw new GuestUploadError(`${fileName}: photos must be JPEG, PNG, WebP or a camera RAW file.`, 400);
   }
 
   // Upload into the shared folder, or a subfolder of it the guest is viewing (v136).
@@ -127,6 +128,13 @@ export async function signGuestUpload(
   if (error || !data?.signedUrl) {
     console.error("[shared-upload/sign]", error?.message);
     throw new GuestUploadError("Couldn't prepare the upload. Please try again.", 502);
+  }
+
+  // RAW: the guest's browser also uploads the embedded JPEG preview next to the original.
+  let previewSignedUrl: string | undefined;
+  if (mediaType === "photo" && isRawPhotoMimeType(validation.mimeType)) {
+    const preview = await db.raw.storage.from(MEDIA_BUCKET).createSignedUploadUrl(rawPreviewStoragePath(filePath));
+    previewSignedUrl = preview.data?.signedUrl ?? undefined;
   }
 
   const ticket = sealTicket({
@@ -140,7 +148,7 @@ export async function signGuestUpload(
     z: fileSize,
     x: Date.now() + TICKET_TTL_MS,
   });
-  return { signedUrl: data.signedUrl, ticket, mimeType: validation.mimeType };
+  return { signedUrl: data.signedUrl, ticket, mimeType: validation.mimeType, previewSignedUrl };
 }
 
 async function ensureInFolder(

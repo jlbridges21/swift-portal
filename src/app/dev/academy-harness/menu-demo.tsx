@@ -9,7 +9,7 @@ export function MenuDemo() {
   const [anchor, setAnchor] = useState<ActionMenuAnchor | null>(null);
   const noop = () => {};
   const items: ActionMenuItem[] = [
-    { id: "photos", label: "Photos", icon: ImageIcon, hint: "JPEG, PNG or WebP — into the open folder", onSelect: noop },
+    { id: "photos", label: "Photos", icon: ImageIcon, hint: "JPEG, PNG, WebP or RAW — into the open folder", onSelect: noop },
     { id: "videos", label: "Video files", icon: Upload, hint: "Up to 2.00 GB", onSelect: noop },
     { id: "youtube", label: "YouTube link", icon: Video, onSelect: noop },
     { id: "tour", label: "360 tour link", icon: Rotate3d, onSelect: noop },

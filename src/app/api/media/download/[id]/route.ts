@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { photoDisplaySource } from "@/lib/raw-photo";
 import { recordEgress } from "@/lib/egress-metering";
 import { createTenantServiceClient } from "@/lib/supabase/tenant-service";
 import { getProfile } from "@/lib/auth";
@@ -199,9 +200,11 @@ export async function GET(
       : undefined
     : undefined;
 
+  // On-screen view of a RAW photo uses its JPEG preview (browsers can't draw RAW).
+  const viewPath = asset.media_type === "photo" ? photoDisplaySource(asset).path : asset.file_path;
   const { data, error } = await storageClient.storage
     .from(bucket)
-    .createSignedUrl(asset.file_path, THUMB_SIGNED_TTL_SECONDS, options);
+    .createSignedUrl(viewPath, THUMB_SIGNED_TTL_SECONDS, options);
 
   if (error || !data?.signedUrl) {
     console.error("[media/download] createSignedUrl failed", {

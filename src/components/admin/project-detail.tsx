@@ -2042,7 +2042,7 @@ export function AdminProjectDetail({
         id: "photos",
         label: "Photos",
         icon: ImageIcon,
-        hint: "JPEG, PNG or WebP — into the open folder",
+        hint: "JPEG, PNG, WebP or RAW — into the open folder",
         onSelect: () => {
           setMediaCategory((c) => (c === "all" || c === "photos" ? c : "photos"));
           photoGridController.current?.upload();

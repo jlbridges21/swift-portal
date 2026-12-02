@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { photoDisplaySource } from "@/lib/raw-photo";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   DOWNLOAD_QUALITY_PARAM,
@@ -77,13 +78,16 @@ export async function serveMediaFileDownload(opts: {
     });
   }
 
-  // MLS photo path
-  const signed = await signMlsPhotoDownloadUrl(
-    storage,
-    bucket,
-    asset.file_path,
-    asset.file_size
-  );
+  // MLS photo path. RAW photos are sized from their stored JPEG preview.
+  const display = photoDisplaySource(asset);
+  const signed = await signMlsPhotoDownloadUrl(storage, bucket, display.path, display.size);
+
+  if (!signed.ok && display.isRaw) {
+    // RAW with no stored JPEG preview: hand back the original instead of failing.
+    const printParams = new URLSearchParams(searchParams);
+    printParams.set(DOWNLOAD_QUALITY_PARAM, "print");
+    return serveMediaFileDownload({ ...opts, searchParams: printParams });
+  }
 
   if (!signed.ok) {
     console.error("[media/download] MLS sign failed", {
@@ -100,7 +104,7 @@ export async function serveMediaFileDownload(opts: {
   let fallbackReason =
     !signed.transformed && "reason" in signed ? signed.reason : undefined;
   let body: ReadableStream<Uint8Array> | Blob | null = null;
-  let contentType = asset.mime_type || "image/jpeg";
+  let contentType = display.isRaw ? "image/jpeg" : asset.mime_type || "image/jpeg";
   let meteredBytes: number | null = null;
   const lengthOf = (res: Response) => {
     const n = Number(res.headers.get("content-length"));
@@ -133,7 +137,7 @@ export async function serveMediaFileDownload(opts: {
   if (!body) {
     const { data: fileData, error: downloadError } = await storage.storage
       .from(bucket)
-      .download(asset.file_path);
+      .download(display.path);
     if (downloadError || !fileData) {
       console.error("[media/download] MLS fallback download failed", {
         mediaId: asset.id,
@@ -157,6 +161,7 @@ export async function serveMediaFileDownload(opts: {
 
   const filename = downloadFileNameForQuality(asset, "mls", {
     mlsFellBackToPrint: fellBack,
+    asJpeg: display.isRaw,
   });
 
   return new NextResponse(body, {

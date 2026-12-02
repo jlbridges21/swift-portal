@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { photoDisplaySource } from "@/lib/raw-photo";
 import { recordEgress } from "@/lib/egress-metering";
 import { getPublicHostContext } from "@/lib/host-resolution";
 import {
@@ -128,9 +129,11 @@ export async function GET(
       : undefined
     : undefined;
 
+  // On-screen view of a RAW photo uses its JPEG preview (browsers can't draw RAW).
+  const viewPath = asset.media_type === "photo" ? photoDisplaySource(asset).path : asset.file_path;
   const { data, error } = await storage.storage
     .from(bucket)
-    .createSignedUrl(asset.file_path, PUBLIC_LINK_SIGNED_TTL_SECONDS, options);
+    .createSignedUrl(viewPath, PUBLIC_LINK_SIGNED_TTL_SECONDS, options);
 
   if (error || !data?.signedUrl) {
     return NextResponse.json({ error: "Failed to generate preview URL" }, { status: 500 });
