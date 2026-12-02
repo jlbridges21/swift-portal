@@ -23,6 +23,8 @@ import { websitePagePath } from "../src/lib/host-resolution";
 import { readFileSync, existsSync } from "node:fs";
 import { borderTilesInFrame, bordersPath, boundsOfStates, countyLabels, countyTilesInFrame, coverage, frameFor, frameForBounds, landPath, project as projectPoint, scaleBar, statesInFrame, type BorderTile, type CountyTile, type StateShape } from "../src/lib/website/area-map";
 import { STATE_BOUNDS } from "../src/lib/website/area-map-states";
+import { roadBadges, roadPaths, roadTileUrls, type RoadTile } from "../src/lib/website/area-map";
+import { INTERSTATE_TILES, ROAD_TILES, STATE_ROAD_TILES } from "../src/lib/website/area-map-roads";
 
 let passed = 0;
 function check(name: string, fn: () => void) {
@@ -382,6 +384,44 @@ check("service areas map: framing, projection, outline files, settings default",
   assert.equal(countyTilesInFrame(wideF).length, 0, "no county lines on multi-state maps");
   assert.equal(mergeWebsiteSettings({} as never).serviceAreas.showOnHome, false, "homepage section off by default");
   assert.equal(mergeWebsiteSettings({ serviceAreas: { showOnHome: true } } as never).serviceAreas.showOnHome, true);
+});
+
+check("service areas map: major roads by distance, numbered badges clear of the cities", () => {
+  const loadRoads = (f: ReturnType<typeof frameFor> & object) =>
+    roadTileUrls(f).map((u) => JSON.parse(readFileSync(`public${u.split("?")[0]}`, "utf8")) as RoadTile);
+  // Regional, close in (Baldwin County, AL): interstates, U.S. and state highways.
+  const coast = ["Foley, AL", "Gulf Shores, AL", "Daphne, AL", "Orange Beach, AL"].map((q) => searchPlaces(q, 1)[0]!);
+  const fc = frameFor(coast, { minAspect: 1.8, maxAspect: 2.4 })!;
+  const urls = roadTileUrls(fc);
+  assert.ok(urls.some((u) => u.includes("/geo/roads/")) && urls.some((u) => u.includes("/geo/roads-s/")), urls.join(","));
+  const tiles = loadRoads(fc);
+  const paths = roadPaths(fc, tiles);
+  assert.ok(paths[1].length > 200 && paths[2].length > 200 && paths[3].length > 200, "all three road classes drawn");
+  const refs = new Set(tiles.flatMap((t) => t.r));
+  for (const r of ["I-10", "US 98", "AL 59"]) assert.ok(refs.has(r), `${r} in the Baldwin County tiles`);
+  assert.ok(![...refs].some((r) => /Bus|Alt|Byp|Old/.test(r)), "business/alternate routes carry no badge");
+  const pins = coast.map((p) => projectPoint(fc, p.lng, p.lat));
+  const badges = roadBadges(fc, tiles, pins);
+  assert.ok(badges.length >= 3 && badges.length <= 7, String(badges.length));
+  assert.equal(new Set(badges.map((b) => b.ref)).size, badges.length, "one badge per road");
+  assert.equal(badges[0]!.cls, 1, "interstates are numbered first");
+  for (const b of badges) {
+    assert.ok(b.x > 0 && b.x < fc.w && b.y > 0 && b.y < fc.h, `${b.ref} inside the map`);
+    for (const [px, py] of pins) assert.ok(!(Math.abs(px - b.x) < fc.w * 0.105 && Math.abs(py - b.y) < fc.w * 0.0294), `${b.ref} clear of the pins`);
+  }
+  // Wider regional map: no state highways.
+  const region = frameFor(["Mobile, AL", "Montgomery, AL", "Pensacola, FL"].map((q) => searchPlaces(q, 1)[0]!))!;
+  assert.ok(!roadTileUrls(region).some((u) => u.includes("roads-s")), "state highways only close in");
+  // Multi-state: coarse interstates only.
+  const wide = frameFor(["Atlanta, GA", "Nashville, TN", "Birmingham, AL"].map((q) => searchPlaces(q, 1)[0]!))!;
+  const wideUrls = roadTileUrls(wide);
+  assert.ok(wideUrls.length > 0 && wideUrls.every((u) => u.includes("/geo/roads-i/")), wideUrls.join(","));
+  const wp = roadPaths(wide, loadRoads(wide));
+  assert.ok(wp[1].length > 200 && !wp[2] && !wp[3], "interstates only");
+  // Every listed tile exists.
+  for (const k of ROAD_TILES) assert.ok(existsSync(`public/geo/roads/${k}.json`), k);
+  for (const k of STATE_ROAD_TILES) assert.ok(existsSync(`public/geo/roads-s/${k}.json`), k);
+  for (const k of INTERSTATE_TILES) assert.ok(existsSync(`public/geo/roads-i/${k}.json`), k);
 });
 
 console.log(`✓ service areas + FAQ: ${passed} checks passed`);

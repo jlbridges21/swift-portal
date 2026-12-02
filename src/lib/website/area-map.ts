@@ -8,6 +8,7 @@
  * server and browser render them identically; the land fades in once its outlines load.
  */
 import { BORDER_TILES, COUNTY_TILES, STATE_BOUNDS, STATE_SHAPE_VERSION } from "@/lib/website/area-map-states";
+import { INTERSTATE_TILES, ROAD_TILES, ROAD_VERSION, STATE_ROAD_TILES } from "@/lib/website/area-map-roads";
 
 export const MAP_W = 1000;
 const MILES_PER_DEG_LAT = 69.05;
@@ -122,6 +123,34 @@ export function countyTilesInFrame(f: MapFrame): string[] {
   return out;
 }
 
+/**
+ * Major roads (Census TIGER primary & secondary roads). Interstates show on every map; U.S.
+ * highways on regional maps; state highways only close in, where they're what people navigate by.
+ */
+export const US_HIGHWAYS_MAX_MILES = 320;
+export const STATE_HIGHWAYS_MAX_MILES = 150;
+
+function tilesIn(f: MapFrame, size: number, have: ReadonlySet<string>): string[] {
+  const [w, s, e, n] = cullBounds(f);
+  const out: string[] = [];
+  for (let x = Math.floor(w / size); x <= Math.floor(e / size); x++) {
+    for (let y = Math.floor(s / size); y <= Math.floor(n / size); y++) {
+      const key = `${x}_${y}`;
+      if (have.has(key)) out.push(key);
+    }
+  }
+  return out;
+}
+
+/** Road tile URLs for the frame: regional detail when close enough, else coarse interstates. */
+export function roadTileUrls(f: MapFrame): string[] {
+  const miles = milesAcross(f);
+  if (miles > US_HIGHWAYS_MAX_MILES) return tilesIn(f, 5, INTERSTATE_TILES).map((k) => `/geo/roads-i/${k}.json?v=${ROAD_VERSION}`);
+  const urls = tilesIn(f, 2, ROAD_TILES).map((k) => `/geo/roads/${k}.json?v=${ROAD_VERSION}`);
+  if (miles <= STATE_HIGHWAYS_MAX_MILES) urls.push(...tilesIn(f, 2, STATE_ROAD_TILES).map((k) => `/geo/roads-s/${k}.json?v=${ROAD_VERSION}`));
+  return urls;
+}
+
 export const stateShapeUrl = (abbr: string) => `/geo/states/${abbr}.json?v=${STATE_SHAPE_VERSION}`;
 export const borderTileUrl = (key: string) => `/geo/borders/${key}.json?v=${STATE_SHAPE_VERSION}`;
 export const countyTileUrl = (key: string) => `/geo/counties/${key}.json?v=${STATE_SHAPE_VERSION}`;
@@ -157,6 +186,96 @@ export function packedToPath(f: MapFrame, packed: number[], close: boolean): str
     lx = px; ly = py;
   }
   return close && d ? `${d}Z` : d;
+}
+
+/** Road tile: badge numbers, and lines as [class (1 interstate, 2 U.S. hwy, 3 state hwy), ref index or −1, …packed]. */
+export type RoadTile = { r: string[]; l: number[][] };
+export type RoadClass = 1 | 2 | 3;
+export type RoadPaths = Record<RoadClass, string>;
+
+/** One SVG path per road class (drawn under → over: state, U.S., interstate). */
+export function roadPaths(f: MapFrame, tiles: RoadTile[]): RoadPaths {
+  const d: RoadPaths = { 1: "", 2: "", 3: "" };
+  const seen = new Set<string>();
+  for (const t of tiles) {
+    for (const line of t.l) {
+      const cls = line[0] as RoadClass;
+      const key = `${cls}|${line[2]},${line[3]},${line.length}`; // a run is filed in each tile it touches
+      if (seen.has(key)) continue;
+      seen.add(key);
+      d[cls] += packedToPath(f, line.slice(2), false);
+    }
+  }
+  return d;
+}
+
+export type RoadBadge = { ref: string; cls: RoadClass; x: number; y: number };
+
+/**
+ * Where to print road numbers ("I-10", "US 98", "AL 59"): one badge per road, biggest roads and
+ * longest-in-view first, each on the road itself at the spot farthest from the pins, other badges
+ * and the given obstacles. Roads with no room are left unlabelled.
+ */
+export function roadBadges(
+  f: MapFrame,
+  tiles: RoadTile[],
+  pins: [number, number][],
+  opts: { max?: number; avoid?: [number, number][] } = {}
+): RoadBadge[] {
+  const max = opts.max ?? Math.max(3, Math.min(7, Math.round((f.w / f.h) * 3)));
+  const inside = (x: number, y: number) =>
+    x > f.w * 0.08 && x < f.w * 0.92 && y > f.h * 0.14 && y < f.h * 0.84 && !(x > f.w * 0.72 && y < f.h * 0.38); // locator corner
+  type Road = { ref: string; cls: RoadClass; pts: [number, number][]; len: number };
+  const roads = new Map<string, Road>();
+  for (const t of tiles) {
+    for (const line of t.l) {
+      const ref = line[1]! >= 0 ? t.r[line[1]!] : undefined;
+      if (!ref) continue;
+      const cls = line[0] as RoadClass;
+      const road = roads.get(ref) ?? { ref, cls, pts: [], len: 0 };
+      roads.set(ref, road);
+      road.cls = Math.min(road.cls, cls) as RoadClass;
+      let x = 0, y = 0, lx = NaN, ly = NaN;
+      for (let i = 2; i < line.length; i += 2) {
+        x = i === 2 ? line[i]! : x + line[i]!;
+        y = i === 2 ? line[i + 1]! : y + line[i + 1]!;
+        const [px, py] = project(f, x / 1e4, y / 1e4);
+        if (!inside(px, py)) {
+          lx = NaN;
+          continue;
+        }
+        if (!Number.isNaN(lx)) road.len += Math.hypot(px - lx, py - ly);
+        lx = px; ly = py;
+        const last = road.pts[road.pts.length - 1];
+        if (!last || Math.hypot(px - last[0], py - last[1]) > 18) road.pts.push([px, py]);
+      }
+    }
+  }
+  const clear = f.w * 0.07;
+  const nearPin = (x: number, y: number) => pins.some(([px, py]) => Math.abs(px - x) < clear * 1.5 && Math.abs(py - y) < clear * 0.42);
+  const placed: RoadBadge[] = [];
+  const others = (): [number, number][] => [...placed.map((b): [number, number] => [b.x, b.y]), ...(opts.avoid ?? [])];
+  const minGap = f.w * 0.11;
+  const ordered = [...roads.values()].filter((r) => r.len > f.w * 0.06).sort((a, b) => a.cls - b.cls || b.len - a.len);
+  for (const road of ordered) {
+    if (placed.length >= max) break;
+    let best: [number, number] | null = null;
+    let bestScore = -Infinity;
+    const taken = others();
+    for (const [x, y] of road.pts) {
+      if (nearPin(x, y)) continue;
+      const dOther = taken.length ? Math.min(...taken.map(([ox, oy]) => Math.hypot((ox - x) * 0.6, oy - y))) : Infinity;
+      if (dOther < minGap * 0.6) continue;
+      const dPin = pins.length ? Math.min(...pins.map(([px, py]) => Math.hypot(px - x, py - y))) : f.w;
+      const score = Math.min(dPin, dOther) - Math.abs(x - f.w / 2) * 0.05;
+      if (score > bestScore) {
+        bestScore = score;
+        best = [x, y];
+      }
+    }
+    if (best) placed.push({ ref: road.ref, cls: road.cls, x: best[0], y: best[1] });
+  }
+  return placed;
 }
 
 export type StateShape = { a: string; n: string; p: number[][][] };

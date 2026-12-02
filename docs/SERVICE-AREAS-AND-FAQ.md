@@ -45,6 +45,7 @@ sanitized text, safe image URLs, a technical ceiling of 1,000 cities.
 | Places (raw) | `data/us-places-centroids-2026.txt` | U.S. Census Bureau 2026 National Places Gazetteer (`2026_Gaz_place_national`) — https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html | Public domain |
 | Places (normalized, read at runtime) | `data/geo/us-places-2026.tsv` | built by `scripts/geo/build-places-index.ts` | Public domain |
 | Map outlines (static files) | `public/geo/states/{ST}.json`, `public/geo/borders/{x}_{y}.json` | U.S. Census Bureau 2024 Cartographic Boundary File, States 1:500,000 (`cb_2024_us_state_500k`), simplified with mapshaper by `scripts/geo/build-state-shapes.ts` | Public domain |
+| Map roads (static files) | `public/geo/roads/`, `public/geo/roads-s/`, `public/geo/roads-i/` | U.S. Census Bureau TIGER/Line 2024 Primary and Secondary Roads (`tl_2024_{FIPS}_prisecroads`), interstates, U.S. and state highways only, simplified with mapshaper by `scripts/geo/build-road-tiles.ts` | Public domain |
 
 The ZCTA file is still used by `scripts/seed-zip-centroids.ts` (the `zip_codes` table) exactly as
 before; Service Areas reads the same CSV file directly. No supplemental ZIP-to-city dataset was
@@ -95,6 +96,16 @@ turns it off.
   cities, at least ~30 miles across, padded for labels. Two framings — landscape for wide
   layouts, taller for phones — switch by container query, so server and browser render
   identically. Pins render on the server; the land fades in when its outlines load.
+- **Major roads.** Interstates on every map; U.S. highways (and other freeways) on maps up to
+  ~320 miles across; state highways only up to ~150 miles, where they're what people navigate
+  by. Local and county roads are never drawn. Wider maps load a coarse interstates-only layer
+  (5° tiles) and draw it finer. Each road gets at most one number badge ("I-10", "US 98",
+  "AL 59"): interstates first, then the longest roads in view, each placed on the road where it's
+  farthest from the pins and other badges, up to ~7 per map; business/alternate routes and
+  unsigned state numbers (1000+) get no badge. Road and badge styles are per template.
+  Files: ~16 MB in the repo, 2° tiles of ~10–150 KB (a typical regional map loads 2–6), cached
+  for a year with `ROAD_VERSION` in the URL. Update with the commands at the top of
+  `scripts/geo/build-road-tiles.ts`.
 - **Interaction.** Pins link to the city pages; hovering a pin (or a city in the directory) lifts
   it and shows a card. Labels are placed right or left of their pin and hidden where they would
   collide. Directory search dims non-matching pins. The pins are mouse/touch shortcuts
