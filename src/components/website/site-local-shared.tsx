@@ -10,7 +10,7 @@
  *     link stays in the server-rendered HTML for crawlers.
  */
 
-import { useId, useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { useId, useMemo, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import type { SiteAreaSummary, SiteFaqItem, SiteView } from "@/lib/website/view";
 import type { SiteServiceAreaPage } from "@/lib/website/local-pages";
 import { cn } from "@/lib/utils";
@@ -194,3 +194,37 @@ export function Breadcrumbs({ view, page, className, linkClassName }: { view: Si
   );
 }
 
+
+// ---------------------------------------------------------------------------
+// Directory ↔ map highlight: hovering or focusing a city in the list lights its pin.
+// ---------------------------------------------------------------------------
+
+let highlighted: string | null = null;
+const highlightSubs = new Set<() => void>();
+
+export function setAreaHighlight(slug: string | null) {
+  if (highlighted === slug) return;
+  highlighted = slug;
+  highlightSubs.forEach((f) => f());
+}
+
+export function useAreaHighlight(): string | null {
+  return useSyncExternalStore(
+    (f) => {
+      highlightSubs.add(f);
+      return () => highlightSubs.delete(f);
+    },
+    () => highlighted,
+    () => null
+  );
+}
+
+/** Spread on the list item that wraps a city link. Focus events bubble in React. */
+export function areaHoverProps(slug: string) {
+  return {
+    onMouseEnter: () => setAreaHighlight(slug),
+    onMouseLeave: () => setAreaHighlight(null),
+    onFocus: () => setAreaHighlight(slug),
+    onBlur: () => setAreaHighlight(null),
+  };
+}

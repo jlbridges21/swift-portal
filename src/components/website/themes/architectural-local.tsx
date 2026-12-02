@@ -14,8 +14,9 @@ import { formatCoords } from "@/lib/website/local-geo";
 import { cn } from "@/lib/utils";
 import { SITE_THEMES, SiteImg, SiteLink } from "@/components/website/site-ui";
 import { SiteShell } from "@/components/website/site-shell";
+import { ServiceAreaMap } from "@/components/website/service-area-map";
 import { pad2 } from "@/components/website/site-shared";
-import { AREA_SEARCH_MIN, AreaSearchInput, Breadcrumbs, FaqAccordion, cityView, groupAreasByState, useAreaSearch } from "@/components/website/site-local-shared";
+import { AREA_SEARCH_MIN, AreaSearchInput, areaHoverProps, Breadcrumbs, FaqAccordion, cityView, groupAreasByState, useAreaSearch } from "@/components/website/site-local-shared";
 import {
   ARCH_FAQ_SKIN,
   ArchitecturalFaqSection,
@@ -114,6 +115,19 @@ export function ArchitecturalAreas({ view, preview, device }: { view: SiteView; 
     <SiteShell view={view} page="service-areas" preview={preview} device={device}>
       <PageTitle label="Service areas" title={areas.headline} intro={areas.intro} />
       <div className={cn(theme.container, "pb-24 @3xl:pb-32")}>
+        <ServiceAreaMap
+          view={view}
+          visible={search.visible}
+          className="mb-16 @3xl:mb-24"
+          caption={
+            <figcaption className="mt-4 flex items-baseline justify-between gap-6 border-t border-[#2A2622]/15 pt-3 text-[13px] text-[#2A2622]/65">
+              <span>
+                <span className="italic" style={SERIF}>Fig. 01</span> — Areas served
+              </span>
+              <span className="tabular-nums">{pad2(areas.areas.length)} locations</span>
+            </figcaption>
+          }
+        />
         {areas.areas.length >= AREA_SEARCH_MIN ? (
           <div className="mb-12 flex h-12 max-w-md items-center gap-3 border-b border-[#2A2622]/40 focus-within:border-[#2A2622]">
             <Search className="h-4 w-4 shrink-0 text-[#2A2622]/55" aria-hidden />
@@ -133,7 +147,7 @@ export function ArchitecturalAreas({ view, preview, device }: { view: SiteView; 
                   ) : null}
                   <ul className={cn("grid gap-x-10 @3xl:grid-cols-2", g.state ? "@4xl:col-span-9" : "@4xl:col-span-12 @6xl:grid-cols-3")}>
                     {g.areas.map((a) => (
-                      <li key={a.slug} hidden={!search.visible(a.slug)}>
+                      <li key={a.slug} hidden={!search.visible(a.slug)} {...areaHoverProps(a.slug)}>
                         <SiteLink href={a.href} className="group flex items-baseline justify-between gap-4 border-t border-[#2A2622]/12 py-3.5">
                           <span className="min-w-0 truncate text-[1.25rem] leading-tight transition group-hover:italic" style={SERIF}>
                             {a.city}
@@ -150,7 +164,7 @@ export function ArchitecturalAreas({ view, preview, device }: { view: SiteView; 
         ) : withImages ? (
           <ul className="grid gap-x-10 gap-y-14 @3xl:grid-cols-2 @6xl:grid-cols-3">
             {areas.areas.map((a, i) => (
-              <li key={a.slug} hidden={!search.visible(a.slug)}>
+              <li key={a.slug} hidden={!search.visible(a.slug)} {...areaHoverProps(a.slug)}>
                 <AreaEntry a={a} i={i} />
               </li>
             ))}
@@ -158,7 +172,7 @@ export function ArchitecturalAreas({ view, preview, device }: { view: SiteView; 
         ) : (
           <ul className="border-b border-[#2A2622]/15 @4xl:ml-[33%]">
             {areas.areas.map((a, i) => (
-              <li key={a.slug} hidden={!search.visible(a.slug)}>
+              <li key={a.slug} hidden={!search.visible(a.slug)} {...areaHoverProps(a.slug)}>
                 <AreaEntry a={{ ...a, image: null }} i={i} />
               </li>
             ))}

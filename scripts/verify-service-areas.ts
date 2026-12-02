@@ -20,6 +20,9 @@ import { mergeWebsiteSettings } from "../src/lib/website/settings";
 import { buildSiteView, type SitePortfolioProject } from "../src/lib/website/view";
 import { buildServiceAreaPage, serviceAreaIndexing, TEMPLATE_ONLY_INDEX_LIMIT } from "../src/lib/website/local-pages";
 import { websitePagePath } from "../src/lib/host-resolution";
+import { readFileSync, existsSync } from "node:fs";
+import { borderTilesInFrame, bordersPath, frameFor, landPath, project as projectPoint, scaleBar, statesInFrame, type BorderTile, type StateShape } from "../src/lib/website/area-map";
+import { STATE_BOUNDS } from "../src/lib/website/area-map-states";
 
 let passed = 0;
 function check(name: string, fn: () => void) {
@@ -304,6 +307,41 @@ check("indexing safeguard: genuine local signals always indexable, template-only
   assert.equal(indexable, TEMPLATE_ONLY_INDEX_LIMIT + 1);
   assert.equal(idx.get("c19-al")!.indexable, true);
   assert.equal(idx.get("c18-al")!.indexable, false);
+});
+
+check("service areas map: framing, projection, outline files, settings default", () => {
+  const gulf = ["Gulf Shores, AL", "Orange Beach, AL", "Foley, AL", "Pensacola, FL"].map((q) => searchPlaces(q, 1)[0]!);
+  for (const [minAspect, maxAspect] of [[1.8, 2.4], [1.05, 1.5]] as const) {
+    const f = frameFor(gulf, { minAspect, maxAspect })!;
+    const aspect = f.w / f.h;
+    assert.ok(aspect >= minAspect - 0.01 && aspect <= maxAspect + 0.01, `aspect ${aspect}`);
+    for (const p of gulf) {
+      const [x, y] = projectPoint(f, p.lng, p.lat);
+      // Every pin inside the frame with room for its label.
+      assert.ok(x > f.w * 0.1 && x < f.w * 0.9 && y > f.h * 0.1 && y < f.h * 0.9, `${p.name} framed (${x}, ${y})`);
+    }
+    // East/west and north/south ordering preserved.
+    const [px] = projectPoint(f, gulf[3]!.lng, gulf[3]!.lat);
+    const [gx] = projectPoint(f, gulf[0]!.lng, gulf[0]!.lat);
+    assert.ok(px > gx, "Pensacola east of Gulf Shores");
+    const states = statesInFrame(f);
+    assert.ok(states.includes("AL") && states.includes("FL"), states.join(","));
+    assert.ok(!states.includes("CA"));
+    const shapes = states.map((a) => JSON.parse(readFileSync(`public/geo/states/${a}.json`, "utf8")) as StateShape);
+    assert.ok(landPath(f, shapes).length > 1000, "land drawn");
+    const tiles = borderTilesInFrame(f).map((k) => JSON.parse(readFileSync(`public/geo/borders/${k}.json`, "utf8")) as BorderTile);
+    assert.ok(bordersPath(f, tiles).length > 50, "AL/FL border drawn");
+    const bar = scaleBar(f);
+    assert.ok(bar.miles >= 1 && bar.pct > 5 && bar.pct < 40, JSON.stringify(bar));
+  }
+  // A single city still gets a sensible (~30+ mile) frame.
+  const one = frameFor([gulf[0]!])!;
+  assert.ok(one.bounds[2] - one.bounds[0] > 0.4);
+  assert.equal(frameFor([]), null);
+  // Every state in the index has its outline file.
+  for (const abbr of Object.keys(STATE_BOUNDS)) assert.ok(existsSync(`public/geo/states/${abbr}.json`), abbr);
+  assert.equal(mergeWebsiteSettings({} as never).serviceAreas.showMap, true, "map on by default");
+  assert.equal(mergeWebsiteSettings({ serviceAreas: { showMap: false } } as never).serviceAreas.showMap, false);
 });
 
 console.log(`✓ service areas + FAQ: ${passed} checks passed`);

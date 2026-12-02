@@ -14,9 +14,10 @@ import { formatCoords } from "@/lib/website/local-geo";
 import { cn } from "@/lib/utils";
 import { SITE_THEMES, SiteImg, SiteLink } from "@/components/website/site-ui";
 import { SiteShell } from "@/components/website/site-shell";
+import { ServiceAreaMap } from "@/components/website/service-area-map";
 import { pad2 } from "@/components/website/site-shared";
 import { StudioArrow } from "@/components/website/themes/studio-chrome";
-import { AREA_SEARCH_MIN, AreaSearchInput, Breadcrumbs, FaqAccordion, cityView, groupAreasByState, useAreaSearch } from "@/components/website/site-local-shared";
+import { AREA_SEARCH_MIN, AreaSearchInput, areaHoverProps, Breadcrumbs, FaqAccordion, cityView, groupAreasByState, useAreaSearch } from "@/components/website/site-local-shared";
 import {
   BigCta,
   DISPLAY,
@@ -104,6 +105,7 @@ export function StudioAreas({ view, preview, device }: { view: SiteView; preview
     <SiteShell view={view} page="service-areas" preview={preview} device={device}>
       <PageTitle kicker="Service areas" title={areas.headline} count={areas.areas.length} intro={areas.intro} />
       <div className={cn(theme.container, "pb-20 @3xl:pb-28")}>
+        <ServiceAreaMap view={view} visible={search.visible} className="mb-12 @3xl:mb-16" />
         {areas.areas.length >= AREA_SEARCH_MIN ? (
           <div className="mb-10 flex h-14 max-w-xl items-center gap-3 rounded-full border-2 border-[#121212] bg-white px-5 focus-within:ring-4 focus-within:ring-[#121212]/15">
             <Search className="h-5 w-5 shrink-0" aria-hidden />
@@ -124,7 +126,7 @@ export function StudioAreas({ view, preview, device }: { view: SiteView; preview
                   ) : null}
                   <ul className="flex flex-wrap gap-2">
                     {g.areas.map((a) => (
-                      <li key={a.slug} hidden={!search.visible(a.slug)}>
+                      <li key={a.slug} hidden={!search.visible(a.slug)} {...areaHoverProps(a.slug)}>
                         <SiteLink
                           href={a.href}
                           className="inline-flex h-11 items-center gap-2 rounded-full border-2 border-[#121212]/10 bg-white px-4 text-[15px] font-semibold transition hover:border-[#121212] hover:bg-[#121212] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#121212]"
@@ -142,7 +144,7 @@ export function StudioAreas({ view, preview, device }: { view: SiteView; preview
         ) : (
           <ul className={cn("grid gap-3", areas.areas.length === 1 ? "max-w-lg" : areas.areas.length === 2 || areas.areas.length === 4 ? "@3xl:grid-cols-2" : "@3xl:grid-cols-2 @5xl:grid-cols-3")}>
             {areas.areas.map((a, i) => (
-              <li key={a.slug} hidden={!search.visible(a.slug)}>
+              <li key={a.slug} hidden={!search.visible(a.slug)} {...areaHoverProps(a.slug)}>
                 <AreaCard a={a} accent={i === 0 && !a.image} />
               </li>
             ))}

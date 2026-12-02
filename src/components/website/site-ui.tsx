@@ -36,12 +36,15 @@ export function SiteLink({
   ariaLabel,
   onClick,
   newTab = false,
+  tabIndex,
 }: {
   href: string;
   className?: string;
   children: ReactNode;
   ariaLabel?: string;
   onClick?: () => void;
+  /** -1 for a duplicate of a link that is reachable elsewhere (e.g. map pins mirror the list). */
+  tabIndex?: number;
   /** Social profiles and other sites open in a new tab; client login stays in this tab. */
   newTab?: boolean;
 }) {
@@ -53,6 +56,7 @@ export function SiteLink({
         href={href}
         aria-label={ariaLabel}
         className={className}
+        tabIndex={tabIndex}
         onClick={(e) => {
           e.preventDefault();
           onClick?.();
@@ -65,13 +69,13 @@ export function SiteLink({
   }
   if (external) {
     return (
-      <a href={href} aria-label={ariaLabel} className={className} onClick={onClick} {...(newTab && /^https?:\/\//.test(href) ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+      <a href={href} aria-label={ariaLabel} className={className} tabIndex={tabIndex} onClick={onClick} {...(newTab && /^https?:\/\//.test(href) ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
         {children}
       </a>
     );
   }
   return (
-    <Link href={href} aria-label={ariaLabel} className={className} onClick={onClick}>
+    <Link href={href} aria-label={ariaLabel} className={className} tabIndex={tabIndex} onClick={onClick}>
       {children}
     </Link>
   );

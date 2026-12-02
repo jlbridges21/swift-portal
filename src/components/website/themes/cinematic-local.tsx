@@ -14,8 +14,9 @@ import { formatCoords } from "@/lib/website/local-geo";
 import { cn } from "@/lib/utils";
 import { SITE_THEMES, SiteImg, SiteLink } from "@/components/website/site-ui";
 import { SiteShell } from "@/components/website/site-shell";
+import { ServiceAreaMap } from "@/components/website/service-area-map";
 import { GRAIN_BG, pad2 } from "@/components/website/site-shared";
-import { AREA_SEARCH_MIN, AreaSearchInput, Breadcrumbs, FaqAccordion, cityView, groupAreasByState, useAreaSearch } from "@/components/website/site-local-shared";
+import { AREA_SEARCH_MIN, AreaSearchInput, areaHoverProps, Breadcrumbs, FaqAccordion, cityView, groupAreasByState, useAreaSearch } from "@/components/website/site-local-shared";
 import {
   BookingBand,
   CINEMATIC_FAQ_SKIN,
@@ -96,6 +97,7 @@ export function CinematicAreas({ view, preview, device }: { view: SiteView; prev
     <SiteShell view={view} page="service-areas" preview={preview} device={device}>
       <PageTitle eyebrow="Service areas" title={areas.headline} intro={areas.intro} aside={<p className={cn(theme.eyebrow, "text-white/45")}>{pad2(areas.areas.length)} locations</p>} />
       <div className={cn(theme.container, "pb-24 @3xl:pb-32")}>
+        <ServiceAreaMap view={view} visible={search.visible} className="mb-14 @3xl:mb-20" />
         {areas.areas.length >= AREA_SEARCH_MIN ? (
           <div className="mb-12 flex h-14 max-w-xl items-center gap-4 border border-white/20 px-5 focus-within:border-[var(--site-accent)]">
             <Search className="h-4 w-4 shrink-0 text-white/50" aria-hidden />
@@ -111,7 +113,7 @@ export function CinematicAreas({ view, preview, device }: { view: SiteView; prev
                   {g.state ? <Eyebrow className="mb-4">{g.state}</Eyebrow> : null}
                   <ul className={cn("border-t border-white/10", groups.length === 1 && "grid @3xl:grid-cols-2 @3xl:gap-x-12 @6xl:grid-cols-3")}>
                     {g.areas.map((a) => (
-                      <li key={a.slug} hidden={!search.visible(a.slug)}>
+                      <li key={a.slug} hidden={!search.visible(a.slug)} {...areaHoverProps(a.slug)}>
                         <SiteLink href={a.href} className="group flex items-center justify-between gap-4 border-b border-white/10 py-4 text-[15px] font-semibold uppercase tracking-[0.12em] text-white/80 transition hover:text-white">
                           <span className="min-w-0 truncate">
                             {a.city} <span className="text-white/40">{a.stateAbbr}</span>
@@ -128,7 +130,7 @@ export function CinematicAreas({ view, preview, device }: { view: SiteView; prev
         ) : (
           <ul className="border-t border-white/10">
             {areas.areas.map((a, i) => (
-              <li key={a.slug} hidden={!search.visible(a.slug)}>
+              <li key={a.slug} hidden={!search.visible(a.slug)} {...areaHoverProps(a.slug)}>
                 <AreaRow a={a} i={i} />
               </li>
             ))}

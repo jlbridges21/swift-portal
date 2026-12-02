@@ -44,6 +44,7 @@ sanitized text, safe image URLs, a technical ceiling of 1,000 cities.
 | ZIP centroids (existing, reused) | `data/us-zcta-centroids-2026.csv` | U.S. Census Bureau 2026 Gazetteer — ZCTAs | Public domain (U.S. Government work) |
 | Places (raw) | `data/us-places-centroids-2026.txt` | U.S. Census Bureau 2026 National Places Gazetteer (`2026_Gaz_place_national`) — https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html | Public domain |
 | Places (normalized, read at runtime) | `data/geo/us-places-2026.tsv` | built by `scripts/geo/build-places-index.ts` | Public domain |
+| Map outlines (static files) | `public/geo/states/{ST}.json`, `public/geo/borders/{x}_{y}.json` | U.S. Census Bureau 2024 Cartographic Boundary File, States 1:500,000 (`cb_2024_us_state_500k`), simplified with mapshaper by `scripts/geo/build-state-shapes.ts` | Public domain |
 
 The ZCTA file is still used by `scripts/seed-zip-centroids.ts` (the `zip_codes` table) exactly as
 before; Service Areas reads the same CSV file directly. No supplemental ZIP-to-city dataset was
@@ -77,6 +78,34 @@ Limitations shown to the business in the UI:
 `us-places.ts` and the `outputFileTracingIncludes` entry in `next.config.js` at the new file, and
 run `npm run test:service-areas`. Existing city pages are unaffected — each stores its own name,
 slug and coordinates.
+
+## Service Areas map
+
+The `/service-areas` page shows a map of the business's cities, drawn automatically and styled
+per template (`src/components/website/service-area-map.tsx`, geometry in
+`src/lib/website/area-map.ts`). On by default; **Show a map of your service areas** in the editor
+turns it off.
+
+- **No map service.** Pins come from each city's stored Census coordinates; land, coastline,
+  bays and lakes come from the Census cartographic boundary file (clipped to the shoreline), and
+  state lines from its shared borders. Files are static (`public/geo`, ~1.2 MB total, ~5–50 KB
+  per state, 5° border tiles), fetched only for the states in view and cached for a year
+  (`?v=` version in the URL). No tiles, API keys or per-view cost.
+- **Framing.** A local equirectangular projection (longitude × cos(mid-latitude)) around the
+  cities, at least ~30 miles across, padded for labels. Two framings — landscape for wide
+  layouts, taller for phones — switch by container query, so server and browser render
+  identically. Pins render on the server; the land fades in when its outlines load.
+- **Interaction.** Pins link to the city pages; hovering a pin (or a city in the directory) lifts
+  it and shows a card. Labels are placed right or left of their pin and hidden where they would
+  collide. Directory search dims non-matching pins. The pins are mouse/touch shortcuts
+  (`tabIndex -1`); keyboard and screen-reader users get the same links in the directory, and the
+  figure has a text summary.
+- **Accuracy limits.** Outlines are simplified to ~120 m (Alaska ~600 m); Census places are
+  shown at their internal point; Google-sourced cities (no coordinates) are listed but not
+  pinned. A scale bar shows straight-line miles.
+- **Updating outlines:** run the mapshaper commands at the top of
+  `scripts/geo/build-state-shapes.ts`, then the script. Change `STATE_SHAPE_VERSION` in that
+  script whenever the data changes, so browsers and the CDN fetch the new files.
 
 ## Google Maps usage
 

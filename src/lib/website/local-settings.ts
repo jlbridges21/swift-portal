@@ -228,6 +228,8 @@ export type WebsiteServiceAreas = {
   headline: string;
   /** Empty → automatic introduction adapted to the business's services. */
   intro: string;
+  /** Map of the cities on the Service Areas page (drawn automatically). On unless turned off. */
+  showMap: boolean;
   seoTitle: string;
   seoDescription: string;
   /** Per-business salt for template variety (set the first time cities are added). */
@@ -239,6 +241,7 @@ export const DEFAULT_WEBSITE_SERVICE_AREAS: WebsiteServiceAreas = {
   enabled: false,
   headline: "",
   intro: "",
+  showMap: true,
   seoTitle: "",
   seoDescription: "",
   seed: "",
@@ -346,6 +349,7 @@ export function normalizeServiceAreas(raw: unknown): WebsiteServiceAreas {
     enabled: r.enabled === true,
     headline: sanitizePlainText(r.headline, LOCAL_LIMITS.areasHeadline),
     intro: multiline(r.intro, LOCAL_LIMITS.areasIntro),
+    showMap: r.showMap !== false,
     seoTitle: sanitizePlainText(r.seoTitle, LOCAL_LIMITS.seoTitle),
     seoDescription: sanitizePlainText(r.seoDescription, LOCAL_LIMITS.seoDescription),
     seed: typeof r.seed === "string" && /^[A-Za-z0-9_-]{4,32}$/.test(r.seed) ? r.seed : "",

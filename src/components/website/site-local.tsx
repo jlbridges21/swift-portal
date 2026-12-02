@@ -16,9 +16,10 @@ import { DisplayHeading, SITE_THEMES, SiteImg, SiteLink, type SiteTheme } from "
 import { SiteShell } from "@/components/website/site-shell";
 import { BookingCta, SectionHeader, ServicesBlock, TestimonialsSection, WorkCard } from "@/components/website/site-home";
 import { PageIntro } from "@/components/website/site-pages";
-import { AREA_SEARCH_MIN, AreaSearchInput, Breadcrumbs, FaqAccordion, cityView, groupAreasByState, useAreaSearch } from "@/components/website/site-local-shared";
+import { AREA_SEARCH_MIN, AreaSearchInput, areaHoverProps, Breadcrumbs, FaqAccordion, cityView, groupAreasByState, useAreaSearch } from "@/components/website/site-local-shared";
 import { ClassicFaqSection, classicFaqSkin } from "@/components/website/site-faq-section";
 import { THEME_LOCAL } from "@/components/website/themes/local";
+import { ServiceAreaMap } from "@/components/website/service-area-map";
 
 type Device = "desktop" | "mobile";
 type PageProps = { view: SiteView; preview?: boolean; device?: Device };
@@ -133,9 +134,8 @@ function AreaLink({ a, theme, compact }: { a: SiteAreaSummary; theme: SiteTheme;
 }
 
 /** Few cities → generous cards; many → a compact, state-grouped directory with search. */
-function AreaDirectory({ view, theme }: { view: SiteView; theme: SiteTheme }) {
+function AreaDirectory({ view, theme, search }: { view: SiteView; theme: SiteTheme; search: ReturnType<typeof useAreaSearch> }) {
   const areas = view.serviceAreas!.areas;
-  const search = useAreaSearch(areas);
   const groups = groupAreasByState(areas);
   const compact = areas.length > 9;
   const multiState = groups.length > 1;
@@ -168,7 +168,7 @@ function AreaDirectory({ view, theme }: { view: SiteView; theme: SiteTheme }) {
                 ) : null}
                 <ul className={cn(!multiState && "grid gap-x-10 @3xl:grid-cols-2 @6xl:grid-cols-3")}>
                   {g.areas.map((a) => (
-                    <li key={a.slug} hidden={!search.visible(a.slug)}>
+                    <li key={a.slug} hidden={!search.visible(a.slug)} {...areaHoverProps(a.slug)}>
                       <AreaLink a={a} theme={theme} compact />
                     </li>
                   ))}
@@ -180,7 +180,7 @@ function AreaDirectory({ view, theme }: { view: SiteView; theme: SiteTheme }) {
       ) : (
         <ul className={cn("grid gap-5", areas.length === 1 ? "max-w-md" : areas.length === 2 || areas.length === 4 ? "@3xl:grid-cols-2" : "@3xl:grid-cols-2 @5xl:grid-cols-3", lux && "gap-6")}>
           {areas.map((a) => (
-            <li key={a.slug} hidden={!search.visible(a.slug)}>
+            <li key={a.slug} hidden={!search.visible(a.slug)} {...areaHoverProps(a.slug)}>
               <AreaLink a={a} theme={theme} compact={false} />
             </li>
           ))}
@@ -198,11 +198,13 @@ function AreaDirectory({ view, theme }: { view: SiteView; theme: SiteTheme }) {
 function ClassicAreas({ view, preview, device }: { view: SiteView; preview: boolean; device: Device }) {
   const theme = SITE_THEMES[view.template];
   const areas = view.serviceAreas!;
+  const search = useAreaSearch(areas.areas);
   return (
     <SiteShell view={view} page="service-areas" preview={preview} device={device}>
       <PageIntro theme={theme} eyebrow="Service areas" title={areas.headline} intro={areas.intro} center={theme.id === "luxury"} />
       <div className={cn(theme.container, "pb-24 @3xl:pb-32")}>
-        <AreaDirectory view={view} theme={theme} />
+        <ServiceAreaMap view={view} visible={search.visible} className="mb-14 @3xl:mb-20" />
+        <AreaDirectory view={view} theme={theme} search={search} />
       </div>
       <BookingCta view={view} theme={theme} />
     </SiteShell>

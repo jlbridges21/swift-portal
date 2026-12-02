@@ -159,6 +159,13 @@ export function ServiceAreasPanel({
             <Textarea id="areas-intro" rows={3} value={value.intro} maxLength={LOCAL_LIMITS.areasIntro} placeholder={autoIntro} onChange={(e) => set({ intro: e.target.value })} />
             <p className="text-xs text-muted">Leave blank for the text shown in gray.</p>
           </div>
+          <label className="flex items-center justify-between gap-3 text-sm">
+            <span>
+              Show a map of your service areas
+              <span className="block text-xs text-muted">Drawn automatically from your cities, in your template’s style.</span>
+            </span>
+            <Switch checked={value.showMap} onCheckedChange={(showMap) => set({ showMap })} />
+          </label>
           <div className="border-t border-border pt-3">
             <button type="button" onClick={() => setSeoOpen((o) => !o)} className="flex w-full items-center justify-between text-sm font-medium text-heading" aria-expanded={seoOpen}>
               Advanced SEO

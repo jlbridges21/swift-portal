@@ -77,6 +77,12 @@ const nextConfig = {
         source: "/lightcraft/:path*.wasm",
         headers: [{ key: "Content-Type", value: "application/wasm" }],
       },
+      // Service Areas map outlines (Census boundaries). Requested with ?v=<STATE_SHAPE_VERSION>,
+      // so a data rebuild gets new URLs and these can be cached for good.
+      {
+        source: "/geo/:path*",
+        headers: [...staticAssetCache, { key: "X-Robots-Tag", value: "noindex" }],
+      },
       {
         source: "/icons/:path*",
         headers: staticAssetCache,

@@ -200,7 +200,7 @@ export type SiteAreaSummary = {
   image: { url: string; alt: string } | null;
 };
 
-export type SiteServiceAreas = { headline: string; intro: string; areas: SiteAreaSummary[] };
+export type SiteServiceAreas = { headline: string; intro: string; showMap: boolean; areas: SiteAreaSummary[] };
 
 export type SiteAbout = {
   headline: string;
@@ -478,6 +478,7 @@ export function buildSiteView(input: {
       ? {
           headline: website.serviceAreas.headline || "Areas We Serve",
           intro: website.serviceAreas.intro || areasIndexIntro(classifyServices(input.services, business.tagline)),
+          showMap: website.serviceAreas.showMap,
           areas: areaCities
             .map((c) => ({
               slug: c.slug,
