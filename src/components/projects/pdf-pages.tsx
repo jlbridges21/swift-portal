@@ -7,14 +7,19 @@ type PdfJs = typeof import("pdfjs-dist");
 
 let pdfjsPromise: Promise<PdfJs> | null = null;
 
-/** pdf.js loads on first use only; the worker ships from node_modules through the bundler. */
+/**
+ * pdf.js loads on first use only; the worker ships from node_modules through the bundler.
+ * The legacy build: pdf.js 6's standard build needs JavaScript that Safari 18 doesn't have yet
+ * (Map.getOrInsertComputed, Math.sumPrecise…), so every Safari preview failed to draw. The legacy
+ * build carries polyfills and renders the same pages.
+ */
 function loadPdfJs(): Promise<PdfJs> {
   if (!pdfjsPromise) {
-    pdfjsPromise = import("pdfjs-dist")
+    pdfjsPromise = (import("pdfjs-dist/legacy/build/pdf.mjs") as Promise<PdfJs>)
       .then((pdfjs) => {
         if (!pdfjs.GlobalWorkerOptions.workerSrc) {
           pdfjs.GlobalWorkerOptions.workerSrc = new URL(
-            "pdfjs-dist/build/pdf.worker.min.mjs",
+            "pdfjs-dist/legacy/build/pdf.worker.min.mjs",
             import.meta.url
           ).toString();
         }
