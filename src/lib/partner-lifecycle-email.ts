@@ -111,8 +111,26 @@ async function recordSend(options: {
   subject: string;
   messageId?: string;
   isTest?: boolean;
+  /** Deliberate re-send: refresh the existing log row (unique per partner + template). */
+  repeat?: boolean;
 }): Promise<void> {
   const raw = await createServiceClient();
+  if (options.repeat && options.partnerId && !options.isTest) {
+    const { data: updated } = await raw
+      .from("partner_email_sends")
+      .update({
+        template_id: options.templateId,
+        recipient: options.recipient,
+        subject: options.subject,
+        resend_message_id: options.messageId ?? null,
+        created_at: new Date().toISOString(),
+      })
+      .eq("partner_id", options.partnerId)
+      .eq("template_key", options.templateKey)
+      .eq("is_test", false)
+      .select("id");
+    if (updated?.length) return;
+  }
   await raw.from("partner_email_sends").insert({
     partner_id: options.partnerId ?? null,
     application_id: options.applicationId ?? null,
@@ -164,8 +182,10 @@ async function sendPartnerLifecycleEmail(options: {
   partnerId?: string | null;
   applicationId?: string | null;
   isTest?: boolean;
+  /** Admin clicked Send / Resend invite — bypass the once-per-partner guard. */
+  allowRepeat?: boolean;
 }): Promise<SendPartnerLifecycleResult> {
-  if (!options.isTest) {
+  if (!options.isTest && !options.allowRepeat) {
     const dup = await alreadySent({
       partnerId: options.partnerId,
       applicationId: options.applicationId,
@@ -219,6 +239,7 @@ async function sendPartnerLifecycleEmail(options: {
         recipient: options.to,
         subject,
         messageId: emailResult.messageId,
+        repeat: options.allowRepeat,
       });
     } catch (err) {
       console.error("[partner-lifecycle-email] idempotency record failed", err);
@@ -238,6 +259,8 @@ export async function sendPartnerApprovedExistingEmail(options: {
   partnerName: string;
   commissionRatePct: number;
   referralCode: string;
+  /** Explicit resend from the platform console. */
+  allowRepeat?: boolean;
 }): Promise<SendPartnerLifecycleResult> {
   const landing = await getPartnerLandingByPartnerId(options.partnerId);
   const landingSlug =
@@ -256,6 +279,7 @@ export async function sendPartnerApprovedExistingEmail(options: {
     ctaLabel: "Open partner dashboard",
     ctaUrl: variables.partnerDashboardUrl,
     partnerId: options.partnerId,
+    allowRepeat: options.allowRepeat,
   });
 }
 
@@ -267,6 +291,8 @@ export async function sendPartnerApprovedInviteEmail(options: {
   commissionRatePct: number;
   referralCode: string;
   inviteUrl: string;
+  /** Explicit resend from the platform console. */
+  allowRepeat?: boolean;
 }): Promise<SendPartnerLifecycleResult> {
   const landing = await getPartnerLandingByPartnerId(options.partnerId);
   const landingSlug =
@@ -286,6 +312,7 @@ export async function sendPartnerApprovedInviteEmail(options: {
     ctaLabel: "Accept invite",
     ctaUrl: options.inviteUrl,
     partnerId: options.partnerId,
+    allowRepeat: options.allowRepeat,
   });
 }
 
