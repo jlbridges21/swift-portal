@@ -9,7 +9,7 @@
  */
 
 import Link from "next/link";
-import { createContext, useContext, type CSSProperties, type ReactNode } from "react";
+import { createContext, useContext, useEffect, type CSSProperties, type ReactNode } from "react";
 import type { WebsiteTemplateId } from "@/lib/website/settings";
 import type { SiteView } from "@/lib/website/view";
 import { cn } from "@/lib/utils";
@@ -81,23 +81,46 @@ export function SiteLink({
 // Fonts + motion (self-hosted files shared with the Marketing Kit)
 // ---------------------------------------------------------------------------
 
-export function WebsiteStyles() {
-  const faces: [string, number, string][] = [
-    ["SiteInter", 400, "Inter-400"],
-    ["SiteInter", 600, "Inter-600"],
-    ["SiteInter", 700, "Inter-700"],
-    ["SiteCormorant", 500, "Cormorant-500"],
-    ["SiteCormorant", 600, "Cormorant-600"],
-    ["SiteNunito", 400, "NunitoSans-400"],
-    ["SiteNunito", 700, "NunitoSans-700"],
-  ];
+const SITE_FONT_FACES: [string, number, string][] = [
+  ["SiteInter", 400, "Inter-400"],
+  ["SiteInter", 600, "Inter-600"],
+  ["SiteInter", 700, "Inter-700"],
+  ["SiteCormorant", 500, "Cormorant-500"],
+  ["SiteCormorant", 600, "Cormorant-600"],
+  ["SiteNunito", 400, "NunitoSans-400"],
+  ["SiteNunito", 700, "NunitoSans-700"],
+];
+
+let previewFontsRegistered = false;
+
+/**
+ * Safari rebuilds every @font-face from page <style> tags whenever the page's stylesheets change,
+ * and shows the fallback font until each reloads. Inside the admin (which adds and removes styles
+ * all the time) that made the preview's headline jump between two fonts and sizes over and over.
+ * Fonts added through the FontFace API aren't touched by stylesheet changes, so the preview
+ * registers them once that way instead.
+ */
+function usePreviewFonts(enabled: boolean) {
+  useEffect(() => {
+    if (!enabled || previewFontsRegistered || typeof FontFace === "undefined") return;
+    previewFontsRegistered = true;
+    for (const [family, weight, file] of SITE_FONT_FACES) {
+      const face = new FontFace(family, `url(/marketing-fonts/${file}.ttf) format('truetype')`, { weight: String(weight), style: "normal", display: "swap" });
+      document.fonts.add(face);
+      void face.load().catch(() => {});
+    }
+  }, [enabled]);
+}
+
+export function WebsiteStyles({ preview = false }: { preview?: boolean }) {
+  usePreviewFonts(preview);
   const css =
-    faces
-      .map(
-        ([family, weight, file]) =>
-          `@font-face{font-family:'${family}';font-style:normal;font-weight:${weight};font-display:swap;src:url(/marketing-fonts/${file}.ttf) format('truetype');}`
-      )
-      .join("") +
+    (preview
+      ? ""
+      : SITE_FONT_FACES.map(
+          ([family, weight, file]) =>
+            `@font-face{font-family:'${family}';font-style:normal;font-weight:${weight};font-display:swap;src:url(/marketing-fonts/${file}.ttf) format('truetype');}`
+        ).join("")) +
     `@keyframes site-rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
      @keyframes site-fade{from{opacity:0}to{opacity:1}}
      @keyframes site-zoom{from{transform:scale(1.08)}to{transform:scale(1)}}
