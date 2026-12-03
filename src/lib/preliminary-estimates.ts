@@ -42,6 +42,12 @@ export async function createPreliminaryEstimate(
     templates?: ServiceTemplate[];
     /** Travel snapshot already computed by the request (so Routes is called once). */
     travel?: Awaited<ReturnType<typeof travelSnapshotForRequest>>;
+    /**
+     * Send the client "Your preliminary estimate is ready" notification/email.
+     * Only a client filling out a request/contact form opts in; projects a
+     * business creates by hand never email the client about the estimate.
+     */
+    notifyClient?: boolean;
   }
 ) {
   if (!serviceType?.trim()) {
@@ -123,6 +129,8 @@ export async function createPreliminaryEstimate(
       },
     }
   );
+
+  if (!options?.notifyClient) return quote;
 
   await notifyProjectClients({
     businessId,

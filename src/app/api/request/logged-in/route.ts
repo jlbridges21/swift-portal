@@ -218,6 +218,7 @@ export async function POST(request: Request) {
 
   if (instantPreliminary && serviceRequested) {
     await createPreliminaryEstimate(project.id, serviceRequested, {
+      notifyClient: true,
       userId: profile.id,
       skipIfExists: true,
       businessId,
