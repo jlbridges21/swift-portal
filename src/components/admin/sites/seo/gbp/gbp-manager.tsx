@@ -125,13 +125,29 @@ function LocationPicker({ gbp }: { gbp: GbpView }) {
   const [q, setQ] = useState("");
   const [picked, setPicked] = useState<LocationChoice | null>(null);
   const [busy, setBusy] = useState(false);
+  const [errorCode, setErrorCode] = useState<string | null>(null);
+  const [confirmDisconnect, setConfirmDisconnect] = useState(false);
 
   const load = useCallback(async (refresh = false) => {
     setError(null);
+    setErrorCode(null);
     const r = await gbpFetch<{ choices: LocationChoice[]; email: string | null }>(`/api/seo/gbp?section=locations${refresh ? "&refresh=1" : ""}`);
     if (r.ok) setChoices(r.data.choices);
-    else setError(r.error);
+    else {
+      setError(r.error);
+      setErrorCode(r.code ?? null);
+    }
   }, []);
+
+  const disconnect = async () => {
+    setBusy(true);
+    const r = await gbpFetch<{ revoked: boolean }>("/api/seo/gbp", { method: "POST", body: { action: "disconnect" } });
+    setBusy(false);
+    setConfirmDisconnect(false);
+    if (!r.ok) return toast.error(r.error);
+    toast.success(r.data.revoked ? "Google account disconnected" : "Disconnected — also remove ShootPortal at myaccount.google.com/permissions if it’s still listed");
+    router.refresh();
+  };
   useEffect(() => {
     void load();
   }, [load]);
@@ -163,13 +179,24 @@ function LocationPicker({ gbp }: { gbp: GbpView }) {
       title="Choose your Business Profile"
       description={`Google account connected${gbp.manage.connection.email ? ` (${gbp.manage.connection.email})` : ""}. Pick the profile for ${gbp.prepared.name || "this business"}.`}
       actions={
-        <Button variant="outline" size="sm" onClick={() => void load(true)}>
-          <RefreshCw className="h-3.5 w-3.5" aria-hidden /> Reload
-        </Button>
+        <>
+          <Button variant="outline" size="sm" onClick={() => void load(true)}>
+            <RefreshCw className="h-3.5 w-3.5" aria-hidden /> Reload
+          </Button>
+          <Button variant="ghost" size="sm" onClick={() => setConfirmDisconnect(true)}>
+            <LogOut className="h-3.5 w-3.5" aria-hidden /> Disconnect
+          </Button>
+        </>
       }
     >
       {error ? (
-        <Notice tone="issue" title="Couldn’t load your profiles">{error}</Notice>
+        errorCode === "api_not_approved" || errorCode === "api_disabled" ? (
+          <Notice tone="warn" title="Google hasn’t enabled Business Profile access for ShootPortal yet">
+            Your Google account is connected. Your profiles will appear here as soon as Google finishes approving ShootPortal — use Reload then. Nothing on Google has changed.
+          </Notice>
+        ) : (
+          <Notice tone="issue" title="Couldn’t load your profiles">{error}</Notice>
+        )
       ) : choices === null ? (
         <div className="flex items-center gap-2 py-6 text-sm text-muted">
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Loading the profiles this Google account manages…
@@ -247,6 +274,26 @@ function LocationPicker({ gbp }: { gbp: GbpView }) {
               ShootPortal will read this profile’s information, reviews, photos, posts and performance. Nothing on Google changes until you approve a specific update.
             </p>
           </div>
+        </GbpModal>
+      ) : null}
+      {confirmDisconnect ? (
+        <GbpModal
+          title="Disconnect Google?"
+          onClose={() => setConfirmDisconnect(false)}
+          footer={
+            <>
+              <Button variant="ghost" onClick={() => setConfirmDisconnect(false)} disabled={busy}>
+                Cancel
+              </Button>
+              <Button variant="destructive" onClick={() => void disconnect()} disabled={busy}>
+                {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null} Disconnect
+              </Button>
+            </>
+          }
+        >
+          <p className="text-sm text-foreground">
+            ShootPortal will remove its access to {gbp.manage.connection.email ?? "this Google account"} and forget it. Nothing on Google changes, and Google Calendar and Search Console stay connected. You can connect again anytime, with the same or a different Google account.
+          </p>
         </GbpModal>
       ) : null}
     </Section>
