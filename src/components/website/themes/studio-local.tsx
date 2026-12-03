@@ -17,7 +17,7 @@ import { SiteShell } from "@/components/website/site-shell";
 import { ServiceAreaMap } from "@/components/website/service-area-map";
 import { pad2 } from "@/components/website/site-shared";
 import { StudioArrow } from "@/components/website/themes/studio-chrome";
-import { AREA_SEARCH_MIN, AreaSearchInput, areaHoverProps, Breadcrumbs, FaqAccordion, cityView, groupAreasByState, useAreaSearch } from "@/components/website/site-local-shared";
+import { AREA_SEARCH_MIN, AreaSearchInput, areaHoverProps, Breadcrumbs, FaqAccordion, cityView, groupAreasByState, portfolioGroups, useAreaSearch } from "@/components/website/site-local-shared";
 import {
   BigCta,
   DISPLAY,
@@ -229,6 +229,7 @@ function CityHero({ view, page }: { view: SiteView; page: SiteServiceAreaPage })
 
 export function StudioArea({ view, page, preview, device }: { view: SiteView; page: SiteServiceAreaPage; preview: boolean; device: Device }) {
   const v = cityView(view, page);
+  const groups = page.portfolio ? portfolioGroups(page.portfolio) : null;
   const [lead, ...rest] = page.paragraphs;
   return (
     <SiteShell view={v} page="service-areas" preview={preview} device={device}>
@@ -280,27 +281,37 @@ export function StudioArea({ view, page, preview, device }: { view: SiteView; pa
         </section>
       ) : null}
 
-      {page.portfolio ? (
+      {page.portfolio && groups ? (
         <section className={cn(theme.container, "py-14 @3xl:py-20")}>
           <SectionHead
-            kicker={page.portfolio.local.length ? page.cityState : "Portfolio"}
+            kicker={groups.primaryKind === "local" ? page.cityState : "Portfolio"}
             title={page.portfolio.heading}
             action={
-              view.portfolio.length > page.portfolio.local.length + page.portfolio.other.length ? (
-                <SiteLink href="/portfolio" className={cn(theme.btnGhost, "group")}>
+              page.portfolio.viewMore ? (
+                <SiteLink href={page.portfolio.viewMore.href} className={cn(theme.btnGhost, "group")}>
                   All projects <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
                 </SiteLink>
               ) : null
             }
           />
           {page.portfolio.text ? <p className="-mt-4 mb-10 max-w-2xl text-[17px] text-[#121212]/65">{page.portfolio.text}</p> : null}
-          <WorkGrid items={page.portfolio.local.length ? page.portfolio.local : page.portfolio.other} />
-          {page.portfolio.local.length && page.portfolio.other.length ? (
-            <div className="mt-12">
-              <Tag className="mb-6">{page.portfolio.moreHeading}</Tag>
-              <WorkGrid items={page.portfolio.other} />
-            </div>
+          {page.portfolio.facts.length ? (
+            <dl className="mb-12 flex flex-wrap gap-3">
+              {page.portfolio.facts.map((f, i) => (
+                <div key={f.label} className={cn("min-w-0 rounded-[1.25rem] px-5 py-4", i === 0 ? "bg-[var(--site-accent)] text-[var(--site-on-accent)]" : "bg-[#121212]/[0.05] text-[#121212]")}>
+                  <dt className="text-[11px] font-semibold uppercase tracking-[0.14em] opacity-70">{f.label}</dt>
+                  <dd className="mt-1 text-2xl font-bold tracking-[-0.03em] @3xl:text-3xl">{f.value}</dd>
+                </div>
+              ))}
+            </dl>
           ) : null}
+          <WorkGrid items={groups.primary} />
+          {groups.rest.map((g) => (
+            <div key={g.key} className="mt-12">
+              <Tag className="mb-6">{g.heading}</Tag>
+              <WorkGrid items={g.items} />
+            </div>
+          ))}
         </section>
       ) : null}
 

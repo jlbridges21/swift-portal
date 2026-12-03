@@ -16,19 +16,24 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
 
   // Business Website on its canonical host: the public pages are meant to be found.
   const seo = await resolveSeoHost().catch(() => ({ kind: "platform" as const }));
+  // One rule group for every crawler: search crawlers (Googlebot, Bingbot, OAI-SearchBot,
+  // PerplexityBot…) read "*". No crawler-specific groups are added, so the platform's existing
+  // stance on AI-training crawlers is unchanged.
+  const websiteDisallow = ["/admin", "/dashboard", "/api/", "/login", "/auth/", "/b/", "/photo/", "/folder/", "/view/", "/v/", "/embed/", "/shared/", "/pay/", "/w9", "/staff", "/billing", "/onboarding", "/request/thank-you", "/site/"];
   if (seo.kind === "website") {
     return {
-      rules: {
-        userAgent: "*",
-        allow: "/",
-        disallow: ["/admin", "/dashboard", "/api/", "/login", "/auth/", "/b/", "/photo/", "/folder/", "/view/", "/v/", "/embed/", "/w9", "/staff", "/billing", "/onboarding", "/request/thank-you", "/site/"],
-      },
+      rules: { userAgent: "*", allow: ["/", "/api/public/portfolio/"], disallow: websiteDisallow },
       sitemap: `${seo.origin}/sitemap.xml`,
       host: seo.origin.replace(/^https?:\/\//, ""),
     };
   }
+  if (seo.kind === "website_alias") {
+    return { rules: { userAgent: "*", allow: ["/", "/api/public/portfolio/"], disallow: websiteDisallow } };
+  }
 
-  if (host.kind === "tenant") {
+  // Tenant host without a live website (robots.txt bypasses the proxy, so the host headers above
+  // aren't set here — resolveSeoHost resolved it directly). Never the platform's rules/sitemap.
+  if (host.kind === "tenant" || seo.kind === "tenant_private") {
     return {
       rules: {
         userAgent: "*",

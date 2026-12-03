@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { SiteServiceAreasPage } from "@/components/website/site-local";
 import { SiteNavProvider } from "@/components/website/site-ui";
 import { optionalPublicSite, requirePublicSite } from "@/lib/website/page-guard";
@@ -26,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
 /** Service Areas index: a crawlable list of every enabled city page. */
 export default async function ServiceAreasPage() {
   const site = await requirePublicSite();
-  if (!site.view.serviceAreas) redirect("/");
+  if (!site.view.serviceAreas) notFound();
   return (
     <SiteNavProvider preview={false}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(serviceAreasIndexLd(site)) }} />

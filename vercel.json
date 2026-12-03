@@ -51,6 +51,10 @@
       "schedule": "30 17 * * *"
     },
     {
+      "path": "/api/cron/search-discovery",
+      "schedule": "*/10 * * * *"
+    },
+    {
       "path": "/api/cron/search-console",
       "schedule": "40 */6 * * *"
     }

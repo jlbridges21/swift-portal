@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { SiteServiceAreaCityPage } from "@/components/website/site-local";
 import { SiteNavProvider } from "@/components/website/site-ui";
 import { optionalPublicSite, requirePublicSite } from "@/lib/website/page-guard";
@@ -28,12 +28,9 @@ export default async function ServiceAreaCityPage({ params }: PageProps) {
   const { slug } = await params;
   const site = await requirePublicSite();
   const page = loadServiceAreaPage(site, slug);
-  if (!page) {
-    // A page the business turned off (or the whole feature) isn't public; unknown cities 404.
-    const exists = site.settings.website.serviceAreas.cities.some((c) => c.slug === slug);
-    if (exists) redirect(site.view.serviceAreas ? "/service-areas" : "/");
-    notFound();
-  }
+  // Turned-off pages (or the whole feature) and unknown cities are a real 404 — not a redirect
+  // to another page, which search engines treat as a soft 404. Content is kept for re-enabling.
+  if (!page) notFound();
   const areasName = site.view.serviceAreas?.headline ?? "Service Areas";
   return (
     <SiteNavProvider preview={false}>

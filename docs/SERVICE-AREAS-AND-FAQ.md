@@ -163,21 +163,18 @@ need to change.
 - JSON-LD: `FAQPage` on `/faq` only (marked up once); `Service` + `BreadcrumbList` on city pages
   with the business referenced by `@id`; the homepage `ProfessionalService` lists enabled cities
   in `areaServed`. No addresses, hours, ratings or per-city businesses are invented.
-- Sitemap: `/faq` and `/service-areas` when on; city pages only when enabled **and** indexable.
-- Disabled FAQ / Service Areas pages redirect like a disabled About page; a disabled city
-  redirects to the index; unknown cities 404.
-- Thin-content safeguard (`serviceAreaIndexing`): a city page with something genuinely local
-  (the business's own description, ≥80 characters of local details, a city photo, or published
-  portfolio work at a property in that city) is always indexable. Template-only pages are
-  indexable for the first 12 (by creation date); beyond that they stay on the site for visitors
-  but are `noindex` and out of the sitemap until the business adds local content. The editor
-  explains this per city.
+- Sitemap: `/faq` and `/service-areas` when on; every enabled city page.
+- Disabled FAQ / Service Areas / About pages and disabled or unknown cities return 404 (content kept).
+- 2026-12-02: the template-only noindex cap was removed (product decision) — every enabled city
+  page is indexable; the editor shows non-blocking suggestions instead. Library v2, verified local
+  context, portfolio enrichment and IndexNow: see [SEARCH-DISCOVERY.md](SEARCH-DISCOVERY.md).
 
 ## Privacy
 
 Project locations never reach the public site except as "this project is in {City}" for projects
 whose property city matches one of the business's **enabled** service areas
-(`publicPortfolioPlaces`). Street addresses are never used. City photos picked from the media
+(`matchPortfolioPlaces`, with a 25-mile coordinate check when the property has coordinates).
+Street addresses and coordinates are never sent to the browser. City photos picked from the media
 library are served only while that city page is enabled.
 
 ## Known limitations

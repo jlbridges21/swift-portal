@@ -35,7 +35,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (seo.kind === "website") {
     return (await websiteSitemapUrls(seo.businessId, seo.origin)).map((u) => ({ ...u, changeFrequency: "weekly" as const }));
   }
-  if (seo.kind === "tenant_private") return [];
+  // Tenant hosts never get the platform sitemap; duplicate website hosts offer none.
+  if (seo.kind === "tenant_private" || seo.kind === "website_alias") return [];
 
   const base = getCanonicalSiteUrl();
   const day = (iso: string) => new Date(`${iso}T00:00:00Z`);

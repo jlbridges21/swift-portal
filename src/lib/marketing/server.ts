@@ -154,7 +154,7 @@ type ProjectRow = {
   client_section_tours?: boolean;
   /** Migration v123: null/absent = automatic, true = shown, false = hidden from the client. */
   client_section_marketing?: boolean | null;
-  properties?: { address?: string | null; city?: string | null; state?: string | null; zip?: string | null; property_type?: string | null } | null;
+  properties?: { address?: string | null; city?: string | null; state?: string | null; zip?: string | null; property_type?: string | null; latitude?: number | null; longitude?: number | null } | null;
   clients?: { id: string; name?: string | null; full_name?: string | null; email?: string | null; phone?: string | null; company?: string | null } | null;
 };
 
@@ -180,7 +180,7 @@ const MEDIA_COLUMNS =
   "id, media_type, media_source, file_name, file_path, file_size, thumbnail_url, title, alt_text, width, height, youtube_url, embed_url, visibility, mime_type, display_order";
 
 const PROJECT_ROW_COLUMNS =
-  "id, business_id, client_id, property_address, project_name, status, cover_image_id, deleted_at, client_section_photos, client_section_videos, client_section_tours, properties(address, city, state, zip, property_type), clients(id, name, full_name, email, phone, company)";
+  "id, business_id, client_id, property_address, project_name, status, cover_image_id, deleted_at, client_section_photos, client_section_videos, client_section_tours, properties(address, city, state, zip, property_type, latitude, longitude), clients(id, name, full_name, email, phone, company)";
 
 /** True when a query failed only because migration v123 (client_section_marketing) isn't applied. */
 export function isMissingMarketingVisibilityColumn(error: { message?: string | null } | null | undefined): boolean {

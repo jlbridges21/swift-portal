@@ -9,7 +9,7 @@
 import type { ReactNode } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import type { SiteFaqItem, SitePortfolioProject, SiteService, SiteView } from "@/lib/website/view";
-import { areaHoverProps, FaqAccordion, type FaqSkin } from "@/components/website/site-local-shared";
+import { areaHoverProps, FaqAccordion, projectAreaLink, type FaqSkin } from "@/components/website/site-local-shared";
 import { ServiceAreaMap } from "@/components/website/service-area-map";
 import { homeAreas } from "@/components/website/site-areas-section";
 import { cn } from "@/lib/utils";
@@ -535,6 +535,7 @@ export function ArchitecturalPortfolio({ view, preview, device }: { view: SiteVi
 }
 
 export function ArchitecturalProject({ view, project, preview, device }: { view: SiteView; project: SitePortfolioProject; preview: boolean; device: Device }) {
+  const area = projectAreaLink(view, project);
   const g = useProjectGallery(view, project);
   const rows = galleryRows(g.visible);
   const facts = [
@@ -591,6 +592,13 @@ export function ArchitecturalProject({ view, project, preview, device }: { view:
       ) : (
         <div className="h-14 @3xl:h-20" />
       )}
+      {area ? (
+        <div className={cn(theme.container, "-mt-6 mb-14 @4xl:grid @4xl:grid-cols-12")}>
+          <SiteLink href={area.href} className="inline-flex items-center gap-2 border-b border-[#2A2622]/30 pb-1 text-[13px] uppercase tracking-[0.18em] text-[#2A2622]/80 transition hover:border-[#2A2622] hover:text-[#2A2622] @4xl:col-span-8 @4xl:col-start-5 @4xl:justify-self-start">
+            {area.text} <ArrowRight className="h-4 w-4" />
+          </SiteLink>
+        </div>
+      ) : null}
 
       {g.visible.length ? (
         <div className={cn(theme.container, "space-y-8 @3xl:space-y-14")}>

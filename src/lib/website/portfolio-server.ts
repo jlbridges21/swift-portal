@@ -35,16 +35,22 @@ import { stateFromQueryToken } from "@/lib/geo/us-states";
  * City + state of a project's property (for matching portfolio work to service area pages).
  * Never the street address. Public callers strip it again unless it matches an enabled area.
  */
-export function projectPlace(project: Pick<ProjectRow, "properties" | "property_address">): { city: string; stateAbbr: string } | null {
+export type ProjectPlace = { city: string; stateAbbr: string; lat?: number; lng?: number };
+
+export function projectPlace(project: Pick<ProjectRow, "properties" | "property_address">): ProjectPlace | null {
   const prop = project.properties;
   const city = prop?.city?.trim();
   const st = prop?.state ? stateFromQueryToken(prop.state) : null;
-  if (city && st) return { city, stateAbbr: st };
+  const lat = typeof prop?.latitude === "number" && Number.isFinite(prop.latitude) ? prop.latitude : undefined;
+  const lng = typeof prop?.longitude === "number" && Number.isFinite(prop.longitude) ? prop.longitude : undefined;
+  // Coordinates are internal only (match verification) — publicPortfolioPlaces always strips them.
+  const coords = lat != null && lng != null && !(lat === 0 && lng === 0) ? { lat, lng } : {};
+  if (city && st) return { city, stateAbbr: st, ...coords };
   // "123 Main St, Gulf Shores, AL 36542" → Gulf Shores, AL
   const m = (project.property_address ?? "").match(/,\s*([^,]+?),\s*([A-Za-z]{2}|[A-Za-z ]{4,})\.?(?:\s+\d{5}(?:-\d{4})?)?\s*(?:,\s*(?:USA|US|United States))?\s*$/);
   if (m) {
     const st2 = stateFromQueryToken(m[2]!.trim());
-    if (st2 && m[1]!.trim()) return { city: m[1]!.trim(), stateAbbr: st2 };
+    if (st2 && m[1]!.trim()) return { city: m[1]!.trim(), stateAbbr: st2, ...coords };
   }
   return null;
 }

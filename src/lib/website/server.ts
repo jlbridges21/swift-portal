@@ -11,7 +11,8 @@ import { getBusinessPortalOriginById } from "@/lib/portal-url";
 import { createTenantServiceClient } from "@/lib/supabase/tenant-service";
 import { loadSitePortfolio } from "@/lib/website/portfolio-server";
 import { buildSiteView, type SiteBusinessInput, type SitePortfolioProject, type SiteServiceInput, type SiteView } from "@/lib/website/view";
-import { buildServiceAreaPage, placeKey, serviceAreaIndexing, type SiteServiceAreaPage } from "@/lib/website/local-pages";
+import { buildServiceAreaPage, matchPortfolioPlaces, type SiteServiceAreaPage } from "@/lib/website/local-pages";
+import { placeFacts } from "@/lib/geo/place-facts";
 import type { WebsiteSettings } from "@/lib/website/settings";
 import type { BusinessServiceRow } from "@/lib/types";
 import { pwaAppleIcon, pwaAppleMetadata, pwaIconVersion } from "@/lib/pwa/metadata";
@@ -70,14 +71,10 @@ export async function loadWebsiteDomainSummary(businessId: string): Promise<Webs
 
 /**
  * Project city/state leaves the server only for projects in one of the business's enabled
- * service areas (the city page says "Recent projects in {City}" anyway). Everything else is
- * stripped, keeping the portfolio's "no project location on the public site" promise.
+ * service areas; everything else (and every coordinate) is stripped. See matchPortfolioPlaces.
  */
 export function publicPortfolioPlaces(portfolio: SitePortfolioProject[], website: WebsiteSettings): SitePortfolioProject[] {
-  const keys = new Set(
-    website.serviceAreas.enabled ? website.serviceAreas.cities.filter((c) => c.enabled).map((c) => placeKey(c.city, c.stateAbbr)) : []
-  );
-  return portfolio.map((p) => (p.place && keys.has(placeKey(p.place.city, p.place.stateAbbr)) ? p : { ...p, place: null }));
+  return matchPortfolioPlaces(portfolio, website.serviceAreas);
 }
 
 export type PublicSite = {
@@ -154,15 +151,24 @@ export function loadServiceAreaPage(site: PublicSite, slug: string): SiteService
   if (!w.serviceAreas.enabled) return null;
   const city = w.serviceAreas.cities.find((c) => c.slug === slug && c.enabled);
   if (!city) return null;
-  const indexing = serviceAreaIndexing(w.serviceAreas, site.view.portfolio).get(city.slug);
   return buildServiceAreaPage({
     view: site.view,
     website: w,
     city,
     services: site.serviceInputs,
     businessContext: site.settings.business.tagline,
-    indexable: indexing?.indexable ?? true,
+    // Every enabled city page is offered for indexing (see citySignals in local-pages.ts).
+    indexable: true,
+    facts: placeFacts(city.geoId),
   });
+}
+
+/** The enabled service-area page a public project was matched to (for the project page link). */
+export function projectAreaLink(site: PublicSite, project: SitePortfolioProject): { href: string; label: string } | null {
+  const slug = project.place?.areaSlug;
+  if (!slug || !site.view.serviceAreas) return null;
+  const area = site.view.serviceAreas.areas.find((a) => a.slug === slug);
+  return area ? { href: area.href, label: `${area.city}, ${area.stateAbbr}` } : null;
 }
 
 /** Page metadata: titles, description, canonical URL and social previews. */
