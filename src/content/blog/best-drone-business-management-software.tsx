@@ -412,7 +412,7 @@ export const article: BlogArticle = {
             bestFor="Our pick for solo pilots and small teams doing aerial photo, video, mapping, and real estate work who want their website, quoting, rescheduling, video review, payment, and delivery in one place."
             pros={[
               "Business website with portfolio, services, and a Book a Shoot form on your own domain; every request creates the client, the project, and an instant estimate",
-              "Versioned proposals with expiry dates and PDFs, plus travel fees from ZIP-to-ZIP distance (mileage tiers, or a free radius plus a per-mile rate with a cap)",
+              "Versioned proposals with expiry dates and PDFs, plus travel fees from driving distance (mileage tiers, or a free radius plus a per-mile rate with a cap)",
               "Weather moves handled in the portal: propose a new shoot time and the client accepts or counters; confirmed shoots push to your Google Calendar",
               "Video review that replaces Dropbox Replay or Frame.io: comments pinned to the second and the spot on the frame, threaded replies, resolve and reopen, numbered versions",
               "Deliver photos, video, Kuula tours, and 3D or map embeds from DroneDeploy, Pix4D, Agisoft, Matterport, Polycam, ArcGIS, Cesium, and others, with resumable uploads for large files",
@@ -428,7 +428,7 @@ export const article: BlogArticle = {
               product is organized the way those jobs actually run: around the project, not around a storefront or a
               flight. A new client finds you on your ShootPortal website and clicks Book a Shoot, with no account
               needed. They enter the site address, pick services from your catalog, and add a preferred date, and they
-              see a preliminary estimate with the travel fee already calculated from the job&apos;s ZIP code. You
+              see a preliminary estimate with the travel fee already calculated from the drive to the job. You
               send the official, versioned proposal.
             </p>
             <p>
@@ -915,7 +915,7 @@ export const article: BlogArticle = {
         <p>
           Use a consistent rule, such as a free radius plus a per-mile rate or mileage tiers, and put it on every
           estimate. Software that calculates the fee from the job address keeps it consistent across clients.
-          ShootPortal calculates travel fees from ZIP-to-ZIP distance using rules you set.
+          ShootPortal calculates travel fees from driving distance using rules you set.
         </p>
       ),
     },

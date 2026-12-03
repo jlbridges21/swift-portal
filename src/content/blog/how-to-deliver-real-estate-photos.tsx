@@ -526,7 +526,7 @@ export const article: BlogArticle = {
           <ul>
             <li>
               <strong>A property website for the listing.</strong> In ShootPortal it&apos;s built automatically from the
-              delivered photos and project details, in Modern, Luxury, or Coastal designs, with key facts, gallery,
+              delivered photos and project details, in six designs (Modern, Luxury, Coastal, Architectural, Showcase, or Editorial), with key facts, gallery,
               video, floor plans, the virtual tour, open house times, and the agent&apos;s contact card. It lives at
               listings.yourstudio.com, switches status from For Sale to Pending to Sold, and has an unbranded MLS-safe
               version.
@@ -780,7 +780,7 @@ export const article: BlogArticle = {
     {
       question: "Can I deliver a property website with the listing photos?",
       answerText:
-        "Yes. ShootPortal builds a single-property website from the delivered photos and project details, in Modern, Luxury, or Coastal designs, with an unbranded MLS-safe version. It comes with a social media kit of posts, Stories, a carousel, and a print flyer. You can include them or sell them to the agent; the defaults are $49 and $29.",
+        "Yes. ShootPortal builds a single-property website from the delivered photos and project details, in six designs (Modern, Luxury, Coastal, Architectural, Showcase, or Editorial), with an unbranded MLS-safe version. It comes with a social media kit of posts, Stories, a carousel, and a print flyer. You can include them or sell them to the agent; the defaults are $49 and $29.",
       answer: (
         <p>
           Yes. ShootPortal builds a single-property website from the delivered photos and project details, in Modern,

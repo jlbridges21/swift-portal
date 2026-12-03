@@ -471,7 +471,7 @@ export const article: BlogArticle = {
           <FreeResourceCallout tool="drone-pricing" />
           <p>
             Once you have numbers, put them in a service catalog so every quote starts the same way. In ShootPortal you
-            start from service templates with &quot;starting at&quot; prices and set an automatic travel fee by ZIP
+            start from service templates with &quot;starting at&quot; prices and set an automatic travel fee by driving
             distance (tiers, or a free radius plus a per-mile rate). Clients see a preliminary estimate the moment they
             submit a request.
           </p>
@@ -617,7 +617,7 @@ export const article: BlogArticle = {
             photography business. It starts with your website: clients find your portfolio and click Book a Shoot. Each
             job is then a project that moves through stages from new request to delivered. A client requests a flight
             through your branded form, gets an estimate (including a travel fee calculated
-            from ZIP-to-ZIP distance, which matters when sites are spread across a county), and approves it in their
+            from driving distance, which matters when sites are spread across a county), and approves it in their
             portal. You propose a shoot time, and they accept it or counter-propose, which is useful when weather moves
             the date. They review stills and video with time-stamped comments, pay by card, Apple Pay, Google Pay, or
             bank transfer straight to your Stripe account, and download full-size or MLS-size files from a portal with
@@ -844,7 +844,7 @@ export const article: BlogArticle = {
   related: ["best-drone-business-management-software", "drone-photography-pricing-guide", "how-to-send-large-video-files-to-clients"],
   cta: {
     title: "Fly the job. Let one system run the business around it.",
-    body: "Your website, Book a Shoot form, instant estimates with ZIP-based travel fees, shoot-time proposals, video review, payments, and delivery on one project per job, all under your brand. One subscription from day one.",
+    body: "Your website, Book a Shoot form, instant estimates with distance-based travel fees, shoot-time proposals, video review, payments, and delivery on one project per job, all under your brand. One subscription from day one.",
     secondaryHref: "/how-it-works",
     secondaryLabel: "See how it works",
   },

@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { BrandProvider } from "@/components/brand/brand-provider";
 import { MarketingShell } from "@/components/marketing/marketing-chrome";
+import { AlsoIncluded, DeviceDuo } from "@/components/marketing/growth/growth-parts";
 import { platformPortalBrand } from "@/lib/public-host-chrome";
 import { requirePlatformMarketingHost } from "@/lib/marketing-host";
 import { loadBlogRenderContext } from "@/lib/blog/render-context";
@@ -62,7 +63,7 @@ export default async function PhotographyBookingSoftwarePage() {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(solutionJsonLd(PAGE, ctx)) }} />
 
         <SolutionHero
-          eyebrow="Request-based booking"
+          eyebrow="Instant Booking and requests"
           title={
             <>
               Photography booking software, from inquiry to <GradientText>confirmed shoot</GradientText>
@@ -70,19 +71,19 @@ export default async function PhotographyBookingSoftwarePage() {
           }
           subtitle={
             <>
-              ShootPortal is photography booking software for client-commissioned work. Clients request a service from your menu on a
-              branded form, get an estimate, and accept the shoot time you propose, all on one project that carries straight through to
-              payment and delivery.
+              ShootPortal is photography booking software for client-commissioned work. Clients pick a service from your menu, get an
+              instant estimate, and either book an open time on the spot or request one for you to confirm. Every booking becomes one
+              project that carries straight through to payment and delivery.
             </>
           }
           ctaId={cta("hero")}
           ctx={ctx}
-          secondary={{ href: "#how-booking-works", label: "See the booking flow" }}
+          secondary={{ href: "#instant-booking", label: "See Instant Booking" }}
           visual={
             <div className="relative pb-12 pt-4">
               <ShowcaseImage image={MEDIA.booking.hero} frame="none" priority sizes="(min-width: 1024px) 50vw, 100vw" />
               <FloatingChip icon={Inbox} title="New request" detail="Project created" tone="sky" className="-left-1 top-[8%] hidden sm:-left-6 sm:flex" />
-              <FloatingChip icon={CalendarCheck} title="Time accepted" detail="Pushed to Google Calendar" tone="emerald" className="-right-1 bottom-0 sm:right-2" delayMs={900} />
+              <FloatingChip icon={CalendarCheck} title="Time accepted" detail="Synced to your calendar" tone="emerald" className="-right-1 bottom-0 sm:right-2" delayMs={900} />
             </div>
           }
         />
@@ -109,7 +110,7 @@ export default async function PhotographyBookingSoftwarePage() {
           id="how-booking-works"
           eyebrow="How booking works in ShootPortal"
           title="Four steps from inquiry to scheduled"
-          intro="This is request-based booking: the client tells you what they need, and you confirm the time. Here is exactly what happens."
+          intro="With Instant Booking on, the client picks a real open time in step four. With it off, you confirm the time yourself. Here is exactly what happens."
         >
           <StepTimeline
             steps={[
@@ -130,8 +131,8 @@ export default async function PhotographyBookingSoftwarePage() {
               },
               {
                 tag: "Client",
-                title: "Accept the shoot time",
-                body: "Propose a date and time. The client accepts, declines, or suggests another. Accepting sets the shoot date, declines the other pending times, and updates your Google Calendar.",
+                title: "Book the shoot time",
+                body: "With Instant Booking, the client picks an open time right after requesting, and it's confirmed. Otherwise you offer up to three times and the client picks one, or suggests another. Either way the shoot lands on your calendar.",
               },
             ]}
           />
@@ -177,7 +178,7 @@ export default async function PhotographyBookingSoftwarePage() {
               body={
                 <p>
                   With automatic estimates on, a preliminary estimate is created and sent as soon as the request comes in, with an optional travel
-                  fee based on ZIP-to-ZIP distance. When you&apos;re ready, convert it to an official proposal with versions, an expiry date, and a
+                  fee based on driving distance. When you&apos;re ready, convert it to an official proposal with versions, an expiry date, and a
                   PDF. The client approves the proposal or requests changes in the portal.
                 </p>
               }
@@ -189,7 +190,7 @@ export default async function PhotographyBookingSoftwarePage() {
                   lines={[
                     { label: "Signature: photos + aerials", amount: 325 },
                     { label: "Twilight exterior", amount: 75 },
-                    { label: "Travel fee", detail: "26–50 miles from base ZIP", amount: 40 },
+                    { label: "Travel fee", detail: "26–50 miles from your base", amount: 40 },
                   ]}
                 />
               }
@@ -200,15 +201,15 @@ export default async function PhotographyBookingSoftwarePage() {
               title="Confirm the time in one tap, not five texts"
               body={
                 <p>
-                  Propose a shoot date and time from the project. The client accepts, declines, or counters with another time, and either side can
-                  propose. If several times are pending, accepting one declines the rest. Reschedules happen on the same project, so the history
+                  Offer up to three times from the project, checked against your calendar and drive times, and the client picks one in their
+                  portal or from the email. Or copy the client&apos;s personal booking link. Reschedules happen on the same project, so the history
                   stays with the job.
                 </p>
               }
               bullets={[
-                "Shoots push to the Google Calendar you choose, including pending times",
-                "Your Google events show read-only on the ShootPortal calendar",
-                "Month, week, day, and agenda views",
+                "Shoots are written to your Google or Outlook calendar",
+                "Busy times on those calendars block booking automatically",
+                "Shoot reminders to the client and photographer, 2 to 48 hours before",
               ]}
               visual={<BookingFlowDiagram />}
             />
@@ -218,8 +219,9 @@ export default async function PhotographyBookingSoftwarePage() {
               title="See every booked shoot next to the rest of your life"
               body={
                 <p>
-                  The ShootPortal calendar shows confirmed shoots with their project, client, and address. Connect Google and your own events appear
-                  alongside them, so you can spot a conflict before you propose a time.
+                  The ShootPortal calendar shows confirmed shoots for their booked length, with the project, client, and address. Connect Google and
+                  your own events appear alongside them. Turn on drive time and the calendar shows the drive between shoots, and each photographer
+                  on a team gets their own color.
                 </p>
               }
               visual={<ShowcaseImage image={MEDIA.booking.calendar} />}
@@ -229,39 +231,39 @@ export default async function PhotographyBookingSoftwarePage() {
         </Section>
 
         <Section
-          eyebrow="Choose the right kind of booking"
-          title="Request-based booking or self-scheduling?"
-          intro="Both are valid. They suit different businesses, and it's better to know which one you need before you start a trial."
+          id="instant-booking"
+          eyebrow="Instant Booking"
+          title="Let clients book an open time, without losing control"
+          intro="Turn on Instant Booking and clients pick a time that actually works: your hours, the shoot length, and the drive from your last job are all checked first."
         >
-          <ShowcaseImage image={MEDIA.booking.comparison} className="mk-reveal mx-auto mb-10 max-w-4xl" sizes="(min-width: 1024px) 896px, 100vw" />
+          <DeviceDuo desktop={MEDIA.growth.bookingTimes} phone={MEDIA.growth.bookingTimesPhone} url="yourbusiness.com/request/schedule" className="mk-reveal mx-auto mb-4 max-w-4xl" />
+          <p className="mb-10 text-center text-xs text-[#64748B]">The client picks an open time right after requesting, with the instant estimate above. {REAL_CAPTURE_NOTE}</p>
           <ApproachCompare
             left={{
-              label: "Self-scheduling tools",
-              title: "Clients pick an open slot",
+              label: "Generic scheduling tools",
+              title: "Clients pick any open slot",
               points: [
-                "Availability rules and bookable time slots",
-                "Instant confirmation with no review",
-                "Usually separate from quoting, delivery, and payment for the finished work",
+                "Availability is a fixed grid of time slots",
+                "No idea where the shoot is or how long the drive takes",
+                "Separate from quoting, delivery, and payment for the finished work",
               ],
-              fit: "Fixed-length sessions at a known price, like headshots or mini-sessions.",
+              fit: "Fixed-length sessions in one place, like headshots or mini-sessions.",
             }}
             right={{
-              label: "ShootPortal",
-              title: "Clients request, you confirm",
+              label: "ShootPortal Instant Booking",
+              title: "Clients pick a time that really works",
               points: [
-                "You see the address, service, and notes before committing a time",
-                "Price is set by your catalog, travel distance, and the official proposal",
-                "The booking becomes the project that carries review, payment, and delivery",
+                "Times come from your working hours, service lengths, buffers, and daily limits",
+                "Drive time between shoots is checked, and Google or Outlook busy times block slots",
+                "Teams: each photographer's own calendar and availability, ranked automatically",
+                "The booking is the project that carries the estimate, review, payment, and delivery",
               ],
-              fit: "Commissioned shoots where location, scope, and price vary: real estate, drone, commercial, and video work.",
+              fit: "Real estate, drone, commercial, and video work where location and scope vary.",
             }}
           />
           <p className="mx-auto mt-8 max-w-3xl text-center text-sm leading-relaxed text-[#64748B]">
-            ShootPortal does not offer self-booking into open time slots or availability rules. If that&apos;s essential, compare options in our{" "}
-            <Link href="/blog/best-real-estate-photography-booking-software" className={A}>
-              real estate photography booking software comparison
-            </Link>
-            .
+            Instant Booking can be off, optional, or required. Leave it off for jobs you&apos;d rather confirm by hand, and use offered times instead.
+            A time is held for 10 minutes while the client confirms, and two clients can never book the same slot.
           </p>
         </Section>
 
@@ -324,8 +326,9 @@ export default async function PhotographyBookingSoftwarePage() {
                 q: "Can clients book an open time slot themselves?",
                 a: (
                   <p>
-                    No. Clients submit a request with a preferred date, and you or the client propose a specific time. The other side accepts, declines,
-                    or counters. If you need instant self-booking into available slots, a dedicated scheduling tool will fit better.
+                    Yes, with Instant Booking. Clients see open times based on your working hours, the service length, buffers, daily limits, drive
+                    time from your other shoots, and busy times on your Google or Outlook calendar. You can make it optional, required, or turn it off
+                    and offer times yourself.
                   </p>
                 ),
               },
@@ -349,11 +352,12 @@ export default async function PhotographyBookingSoftwarePage() {
                 ),
               },
               {
-                q: "Does it sync with Google Calendar?",
+                q: "Does it work with Google Calendar and Outlook?",
                 a: (
                   <p>
-                    Shoots push to the Google Calendar you choose when they&apos;re proposed, accepted, or rescheduled, and your Google events show
-                    read-only on the ShootPortal calendar. It isn&apos;t a full two-way sync: editing an event in Google doesn&apos;t change the shoot.
+                    Yes. Shoots are written to the Google or Outlook calendar you choose, and busy times on those calendars block booking. Your Google
+                    events also show on the ShootPortal calendar, and each team member can connect their own Google Calendar. Editing an event in
+                    Google or Outlook doesn&apos;t move the shoot; reschedule it in ShootPortal.
                   </p>
                 ),
               },
@@ -388,6 +392,8 @@ export default async function PhotographyBookingSoftwarePage() {
         </Section>
 
         <RelatedNext heading="Free tools and templates" tools={["quote-builder"]} resources={["photography-client-questionnaire"]} />
+
+        <AlsoIncluded />
 
         <FinalCta
           ctaId={cta("final")}

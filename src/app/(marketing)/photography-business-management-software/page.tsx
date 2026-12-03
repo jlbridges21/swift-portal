@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { BrandProvider } from "@/components/brand/brand-provider";
 import { MarketingShell } from "@/components/marketing/marketing-chrome";
+import { AlsoIncluded } from "@/components/marketing/growth/growth-parts";
 import { platformPortalBrand } from "@/lib/public-host-chrome";
 import { requirePlatformMarketingHost } from "@/lib/marketing-host";
 import { loadBlogRenderContext } from "@/lib/blog/render-context";
@@ -305,7 +306,7 @@ export default async function PhotographyBusinessManagementSoftwarePage() {
             title="What ShootPortal covers for a photography business"
             does={[
               "Requests, estimates, and proposals",
-              "Proposed shoot times and Google Calendar",
+              "Instant Booking, offered times, and Google or Outlook Calendar",
               "Client records, messages, and project history",
               "Deposits and card payments through your Stripe",
               "Video review, approvals, and branded delivery",
@@ -313,7 +314,7 @@ export default async function PhotographyBusinessManagementSoftwarePage() {
             ]}
             doesNot={[
               "Contracts and e-signatures",
-              "Client questionnaires and self-booking into open slots",
+              "Client questionnaires",
               "Print sales and online stores",
               "Accounting, sales tax, and QuickBooks or Xero sync",
             ]}
@@ -400,6 +401,8 @@ export default async function PhotographyBusinessManagementSoftwarePage() {
         </Section>
 
         <RelatedNext heading="Free tools and templates" tools={["quote-builder"]} resources={["photography-project-workflow-checklist", "photography-client-questionnaire"]} />
+
+        <AlsoIncluded />
 
         <FinalCta
           ctaId={cta("final")}

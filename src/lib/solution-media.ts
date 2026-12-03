@@ -25,6 +25,10 @@ export type SolutionVideoAsset = {
 };
 
 const W = { width: 2400, height: 1350 };
+const APP = { width: 2400, height: 1500 };
+const PHONE = { width: 780, height: 1688 };
+const SMALL = { width: 1536, height: 960 };
+const PROP_SMALL = { width: 2160, height: 1350 };
 const img = (folder: string, file: string, alt: string, size: { width: number; height: number } = W): SolutionImageAsset => ({
   src: `/solutions/${folder}/${file}.webp`,
   ...size,
@@ -138,4 +142,60 @@ export const MEDIA = {
     editing: vid("shared", "photo-editing-loop", "Silent loop: a listing photo is opened from the project, edited in the built-in photo editor with one-click Auto and light adjustments, and compared before and after", { webm: true }),
     checkout: vid("shared", "checkout-motion", "Animation: the client taps Pay Now, pays by card in the in-app checkout, sees Payment successful with a receipt, and their downloads unlock while you get notified", { webm: true }),
   },
+  /**
+   * Website, local SEO, Instant Booking and Marketing Kit captures (December 2026): plain app and
+   * page screenshots from the Coastal Light Media demo, shown inside <AppWindow> / <PhoneFrame>.
+   * Owner screens are 2400x1500; public pages 2400x1500; phones 780x1688.
+   */
+  growth: {
+    websiteEditor: img("growth", "website-editor", "ShootPortal's Business Website editor: six templates on the left, a live preview of the published website on the right", APP),
+    siteHome: img("growth", "site-home", "A ShootPortal business website homepage with a full-width photo, navigation, and a Book a Shoot button", APP),
+    siteHomePhone: img("growth", "site-home-phone", "The same business website on a phone", PHONE),
+    sitePortfolio: img("growth", "site-portfolio", "The website's portfolio page with category filters, filled from delivered projects", APP),
+    siteServices: img("growth", "site-services", "The website's services page, built from the same catalog that prices estimates", APP),
+    siteFaq: img("growth", "site-faq", "The website's FAQ page", APP),
+    siteCity: img("growth", "site-city", "A service area page for Orange Beach, Alabama, with its own headline, breadcrumbs, and Book a Shoot button", APP),
+    siteCityContent: img("growth", "site-city-content", "Local content on the Orange Beach page, written for the services the business sells", APP),
+    siteCityPhone: img("growth", "site-city-phone", "The Orange Beach service area page on a phone", PHONE),
+    siteMap: img("growth", "site-map", "Service area map drawn from Census data: 41 cities around Pensacola and the Alabama coast, with I-10, US 98, US 29 and other highways labeled", { width: 2400, height: 1234 }),
+    areasSearch: img("growth", "service-areas-search", "Add service areas: 37 nearby cities found within 25 miles of ZIP 32502, all selected, ready to create a page for each", SMALL),
+    portfolioSuggested: img("growth", "portfolio-suggested", "Portfolio settings with 7 projects on the website and 15 delivered projects suggested, each with an Add to Portfolio button", APP),
+    portfolioAdd: img("growth", "portfolio-add", "Add to Portfolio: a public title, category, short description, and the photos to show, with the address and client kept private", APP),
+    seoOverview: img("growth", "seo-overview", "SEO & Visibility overview: website live, a setup checklist, recommended actions, and website health", APP),
+    seoPages: img("growth", "seo-pages", "SEO & Visibility pages list: 56 published pages, including the homepage, portfolio, services, FAQ, and every city page", APP),
+    seoGoogleBusiness: img("growth", "seo-google-business", "Google Business tab: open your Business Profile, a step-by-step setup guide, and a review link for collecting reviews", APP),
+    propertyEditor: img("growth", "property-editor", "The Marketing Kit editor for 27 Harbor Light Lane: six designs, property details, and a live preview of the published property website", APP),
+    propertyLibrary: img("growth", "property-library", "Property Websites library listing every project's property website and its status", APP),
+    socialKit: img("growth", "social-kit", "Social Media Kit for a listing: Just Listed post with the price and property facts, plus Stories, a carousel, and a print flyer", APP),
+    kitPricing: img("growth", "kit-pricing", "Marketing Kit settings: offer it to clients, Property Website as a $49 paid add-on, Social Media Kit at $29, and an optional bundle price", SMALL),
+    clientOffer: img("growth", "client-marketing-offer", "What the agent sees on a delivered listing: the Property Website for $49 and the Social Media Kit for $29, each with Preview & Unlock", APP),
+    bookingTimes: img("growth", "booking-times", "Instant Booking: the client picks an open time after requesting a shoot, with the instant estimate shown above the calendar", APP),
+    bookingTimesPhone: img("growth", "booking-times-phone", "Instant Booking on a phone: available times for the chosen day", PHONE),
+    bookingEstimatePhone: img("growth", "booking-estimate-phone", "Right after requesting: the instant estimate, then Book a time now or Request without scheduling", PHONE),
+    property: {
+      modern: img("growth", "property-modern", "Property website, Modern design", PROP_SMALL),
+      luxury: img("growth", "property-luxury", "Property website, Luxury design: 85 Dune Crest Way with price and address over a full-width aerial photo", APP),
+      coastal: img("growth", "property-coastal", "Property website, Coastal design", PROP_SMALL),
+      architectural: img("growth", "property-architectural", "Property website, Architectural design", PROP_SMALL),
+      showcase: img("growth", "property-showcase", "Property website, Showcase design: 27 Harbor Light Lane with price, Contact Agent, and a photo slideshow", APP),
+      editorial: img("growth", "property-editorial", "Property website, Editorial design: 6 Seagrove Walk with a large serif headline and an asymmetric photo layout", APP),
+    },
+    propertyPhone: {
+      modern: img("growth", "property-modern-phone", "Property website, Modern design, on a phone", PHONE),
+      luxury: img("growth", "property-luxury-phone", "Property website, Luxury design, on a phone", PHONE),
+      showcase: img("growth", "property-showcase-phone", "Property website, Showcase design, on a phone", PHONE),
+      editorial: img("growth", "property-editorial-phone", "Property website, Editorial design, on a phone", PHONE),
+    },
+    propertyScroll: vid("growth", "property-website-scroll", "Scrolling through a published property website: hero with price, photo slideshow, key facts, features, and agent contact", { webm: true }),
+    cityScroll: vid("growth", "city-page-scroll", "Scrolling through a service area page for Orange Beach: headline, local content, services, featured work, reviews, and FAQ", { webm: true }),
+    siteScroll: vid("growth", "business-website-scroll", "Scrolling through a ShootPortal business website: hero, recent work, services, testimonials, and booking", { webm: true }),
+  },
+} as const;
+
+/** Public URLs of the live demo pages the marketing site links to as examples. */
+export const DEMO_LINKS = {
+  website: "https://coastallight.shootportal.app",
+  serviceAreas: "https://coastallight.shootportal.app/service-areas",
+  cityPage: "https://coastallight.shootportal.app/service-areas/orange-beach-al",
+  propertyWebsite: "https://coastallight.shootportal.app/l/27-harbor-light-lane",
 } as const;

@@ -19,13 +19,17 @@ export type SolutionKey =
   | "invoicing"
   | "video-review"
   | "workflow"
-  | "business-management";
+  | "business-management"
+  | "website-builder"
+  | "property-websites"
+  | "local-seo";
 
 /** Menu groups (nav dropdown, mobile panel, footer). */
-export type SolutionGroup = "business" | "operations" | "experience";
+export type SolutionGroup = "business" | "growth" | "operations" | "experience";
 
 export const SOLUTION_GROUPS: readonly { key: SolutionGroup; label: string }[] = [
   { key: "business", label: "By business" },
+  { key: "growth", label: "Get found and earn more" },
   { key: "operations", label: "Run the business" },
   { key: "experience", label: "Client experience" },
 ];
@@ -48,6 +52,75 @@ export type SolutionPage = {
 };
 
 export const SOLUTION_PAGES: readonly SolutionPage[] = [
+  {
+    key: "website-builder",
+    group: "growth",
+    slug: "real-estate-photography-website",
+    path: "/real-estate-photography-website",
+    navTitle: "Website builder",
+    navDescription: "Six designs, booking built in, live in minutes.",
+    seoTitle: "Real Estate Photography Website Builder",
+    description:
+      "A real estate photography website built from your services in minutes: six designs, your portfolio, city pages, and a Book a Shoot button that starts the job. Included in every plan.",
+    primaryKeyword: "real estate photography website",
+    secondaryKeywords: [
+      "real estate photographer website builder",
+      "photography website builder with booking",
+      "drone photography website",
+      "real estate photography website template",
+    ],
+    relatedArticles: [
+      "how-to-get-real-estate-photography-clients",
+      "how-to-start-real-estate-photography-business",
+      "best-real-estate-photography-booking-software",
+    ],
+  },
+  {
+    key: "local-seo",
+    group: "growth",
+    slug: "local-seo-for-photographers",
+    path: "/local-seo-for-photographers",
+    navTitle: "Local SEO & service areas",
+    navDescription: "A page and a map for every city you serve.",
+    seoTitle: "Local SEO for Photographers: Service Area Pages",
+    description:
+      "Local SEO for real estate photographers and drone pilots: a page and a map for every city you serve, structured data, search-engine notification, and an SEO dashboard with Google Search Console.",
+    primaryKeyword: "local seo for photographers",
+    secondaryKeywords: [
+      "real estate photography seo",
+      "photographer service area pages",
+      "seo for drone photography business",
+      "photographer google business profile",
+    ],
+    relatedArticles: [
+      "how-to-get-real-estate-photography-clients",
+      "how-to-start-drone-photography-business",
+      "how-to-start-real-estate-photography-business",
+    ],
+  },
+  {
+    key: "property-websites",
+    group: "growth",
+    slug: "property-websites",
+    path: "/property-websites",
+    navTitle: "Property websites",
+    navDescription: "A site for every listing, included or sold as an add-on.",
+    seoTitle: "Single Property Websites for Real Estate Photographers",
+    description:
+      "Single property websites built from your delivered listing photos, in six designs, with a social media kit and flyer. Include them or sell them to agents as add-ons and keep 100%.",
+    primaryKeyword: "single property website",
+    secondaryKeywords: [
+      "property website for realtors",
+      "real estate listing website",
+      "property websites for real estate photographers",
+      "listing marketing kit",
+    ],
+    relatedArticles: [
+      "how-to-deliver-real-estate-photos",
+      "best-aryeo-alternatives",
+      "best-real-estate-photography-delivery-software",
+    ],
+  },
   {
     key: "real-estate-software",
     group: "business",

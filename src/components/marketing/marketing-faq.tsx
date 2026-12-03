@@ -5,15 +5,31 @@ const FAQ_ITEMS = [
   },
   {
     q: "What does ShootPortal replace?",
-    a: "For many businesses, ShootPortal can replace parts of your CRM, project tracker, scheduling system, file delivery workflow, invoicing process, and client portal.",
+    a: "Most businesses replace their website builder, booking or scheduling tool, client CRM and proposals, invoicing and payment links, photo gallery and file delivery, video review tool, and property website tool. Keep your accounting software.",
   },
   {
     q: "Do my clients need an account?",
-    a: "No. Clients can interact with the parts of the project you share with them without having to learn another complicated piece of software.",
+    a: "No. When you deliver, the client gets one email with a link to pay and download. Agents who book often can use their own portal login to request shoots and see every past job.",
   },
   {
     q: "Can I use my own branding?",
-    a: "ShootPortal is designed to help your business look professional to clients. Your client experience should feel like an extension of your business, not a random collection of third party links.",
+    a: "Yes. Your logo and colors appear on your website, client portal, property websites, invoices, and emails. You can connect your own domains (for example www.yourstudio.com for the website and portal.yourstudio.com for clients), send email from your own address, and turn off the ShootPortal credit.",
+  },
+  {
+    q: "Does ShootPortal build my website?",
+    a: "Yes. Setup creates a business website from your services and branding, in one of six designs, and it's live at your ShootPortal address right away. Add your portfolio, an FAQ, and a page for each city you serve. Edit it with a live preview and publish with one button.",
+  },
+  {
+    q: "Will my website rank on Google?",
+    a: "No tool can promise rankings. ShootPortal builds your site the way Google recommends: fast pages, a page per city you serve, structured data, and a sitemap. Search engines are notified when pages change. Connect Google Search Console and the SEO & Visibility dashboard shows which pages Google has indexed and what people searched to find you. Rankings take weeks and depend on your market.",
+  },
+  {
+    q: "Can I move my existing website and domain?",
+    a: "Yes. Connect your current domain and ShootPortal serves your new site on it. You can add up to 30 redirects so old page addresses (like /gallery or /book-now) keep working.",
+  },
+  {
+    q: "Can I charge clients for property websites?",
+    a: "Yes. ShootPortal builds a property website and a social media kit from every delivered listing. Include them free, or set a price (the defaults are $49 and $29). The agent pays by card or adds it to the invoice, and the money goes to your Stripe account. ShootPortal takes no cut.",
   },
   {
     q: "How much does ShootPortal cost?",
@@ -37,7 +53,7 @@ const FAQ_ITEMS = [
   },
   {
     q: "How long does setup take?",
-    a: "You can create your account and start building your first project in minutes.",
+    a: "About 10 minutes. Sign up, add your logo and services, and your website, booking form, and client portal are live. Connect Stripe when you're ready to take payments. The ShootPortal Academy has short videos for every part of the app.",
   },
   {
     q: "Is ShootPortal only for real estate photography?",

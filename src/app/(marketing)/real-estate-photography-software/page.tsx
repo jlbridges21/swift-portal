@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { BrandProvider } from "@/components/brand/brand-provider";
 import { MarketingShell } from "@/components/marketing/marketing-chrome";
+import { AlsoIncluded } from "@/components/marketing/growth/growth-parts";
 import { platformPortalBrand } from "@/lib/public-host-chrome";
 import { requirePlatformMarketingHost } from "@/lib/marketing-host";
 import { loadBlogRenderContext } from "@/lib/blog/render-context";
@@ -131,7 +132,7 @@ export default async function RealEstatePhotographySoftwarePage() {
           <ToolsVsPlatform
             rows={[
               { task: "New request", before: "Text or email; you retype the address and services", after: "Agent submits your branded request form: service, address, preferred date, notes" },
-              { task: "Pricing", before: "Quote from memory, forget the travel fee", after: "Preliminary estimate from your service catalog, with a ZIP-distance travel fee" },
+              { task: "Pricing", before: "Quote from memory, forget the travel fee", after: "Preliminary estimate from your service catalog, with a driving-distance travel fee" },
               { task: "Scheduling", before: "Texting times back and forth", after: "Propose a time; the agent accepts or counters; it pushes to your Google Calendar" },
               { task: "Updates", before: "\"Any update on Oak Street?\"", after: "The agent sees the project stage in the portal" },
               { task: "Payment", before: "Separate invoice app, manual reminders", after: "Card payment through your own Stripe account, deposit on approval if you want one" },
@@ -181,7 +182,7 @@ export default async function RealEstatePhotographySoftwarePage() {
               body={
                 <p>
                   ShootPortal can build a preliminary estimate the moment a request arrives, adding a travel fee calculated from the
-                  distance between ZIP codes, using your tiers or a per-mile rate with a cap. Adjust the line items, send the
+                  driving distance from your base, using your tiers or a per-mile rate with a cap. Adjust the line items, send the
                   official estimate, and the agent approves or asks for changes in the portal. Versions and expiry dates are
                   tracked, with a PDF if the brokerage needs one.
                 </p>
@@ -397,8 +398,8 @@ export default async function RealEstatePhotographySoftwarePage() {
                 q: "Can agents book a time slot on their own?",
                 a: (
                   <p>
-                    Agents submit a request with a preferred date, and you propose the shoot time. They accept, decline, or suggest another time in the
-                    portal. If instant self-booking is essential, a self-booking platform may suit you better.
+                    Yes, with Instant Booking. After requesting, the agent picks an open time that fits your working hours, the shoot length, your drive
+                    from the previous job, and your Google or Outlook calendar. You can also leave it off and offer times yourself.
                   </p>
                 ),
               },
@@ -438,6 +439,8 @@ export default async function RealEstatePhotographySoftwarePage() {
         </Section>
 
         <RelatedNext heading="Free tools and templates" tools={["real-estate-pricing", "quote-builder"]} resources={["real-estate-photography-pricing-sheet", "real-estate-photography-shot-list"]} />
+
+        <AlsoIncluded />
 
         <FinalCta
           ctaId={cta("final")}

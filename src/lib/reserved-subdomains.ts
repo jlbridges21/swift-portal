@@ -73,6 +73,9 @@ export const RESERVED_APP_ROUTE_SLUGS = [
   "video-review-approval-software",
   "real-estate-photography-workflow-software",
   "photography-business-management-software",
+  "real-estate-photography-website",
+  "local-seo-for-photographers",
+  "property-websites",
   // Free tools and template library
   "tools",
   "resources",

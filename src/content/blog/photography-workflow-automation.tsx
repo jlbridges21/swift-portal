@@ -487,7 +487,7 @@ export const article: BlogArticle = {
               ["1. Lead intake", "Client record created from the request form; request acknowledgment email", "Contact details, address, chosen service, preferred date, notes", "Moving DMs and phone inquiries to the form link"],
               ["1. Lead intake (cont.)", "Leads from your ShootPortal business website land in your leads inbox", "Website inquiries, services, and portfolio in one place", "Publishing the site once"],
               ["2. Inquiry reply", "—", "Two-way messages on the project, with saved templates", "Answering questions; confirming scope"],
-              ["3. Estimate", "Preliminary estimate from your service catalog, with a ZIP-to-ZIP travel fee", "Official estimate with versions, expiry, and PDF", "Reviewing and sending the official estimate"],
+              ["3. Estimate", "Preliminary estimate from your service catalog, with a driving-distance travel fee", "Official estimate with versions, expiry, and PDF", "Reviewing and sending the official estimate"],
               ["3a. Estimate reminder", "Reminder emails for proposals", "—", "Deciding when to call instead"],
               ["4. Deposit", "Deposit request on approval (percentage or fixed), if configured", "Payment status on the project", "Choosing your deposit policy"],
               ["5. Scheduling", "Confirmed shoots pushed to Google Calendar; scheduling reminder emails", "Calendar with your Google events shown read-only", "Proposing the shoot time (client accepts, declines, or counters)"],

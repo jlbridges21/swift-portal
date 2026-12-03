@@ -379,7 +379,7 @@ export const article: BlogArticle = {
           <ul>
             <li>
               <strong>A property website for each listing,</strong> built automatically from the photos and project
-              details, in Modern, Luxury, or Coastal designs, with key facts, gallery, video, floor plans, virtual tour,
+              details, in six designs, with key facts, gallery, video, floor plans, virtual tour,
               open house, and agent contact. Status updates from For Sale to Pending to Sold, and there&apos;s an
               unbranded MLS-safe version.
             </li>

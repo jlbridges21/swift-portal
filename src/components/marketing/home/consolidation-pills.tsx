@@ -5,7 +5,10 @@ import {
   CalendarClock,
   CreditCard,
   FolderKanban,
+  Globe,
   Images,
+  MapPinned,
+  PanelsTopLeft,
   Receipt,
   SlidersHorizontal,
   Users,
@@ -15,13 +18,16 @@ import { cn } from "@/lib/utils";
 
 /** Icons live in this client module so they are never passed across the RSC boundary. */
 const ITEMS = [
+  { label: "Website builder", icon: Globe },
+  { label: "Local SEO pages", icon: MapPinned },
+  { label: "Online booking", icon: CalendarClock },
   { label: "CRM", icon: Users },
-  { label: "Scheduling", icon: CalendarClock },
-  { label: "File delivery", icon: FolderKanban },
-  { label: "Proofing", icon: Images },
+  { label: "Proofing & video review", icon: Images },
   { label: "Photo editing", icon: SlidersHorizontal },
+  { label: "File delivery", icon: FolderKanban },
   { label: "Invoicing", icon: Receipt },
   { label: "Payments", icon: CreditCard },
+  { label: "Property websites", icon: PanelsTopLeft },
 ] as const;
 
 export function ConsolidationPills() {

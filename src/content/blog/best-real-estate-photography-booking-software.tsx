@@ -54,7 +54,7 @@ export const article: BlogArticle = {
       <>
         <strong>Best real estate photography booking software for most solo operators and small teams:</strong>{" "}
         ShootPortal (our product). Booking starts on your own business website with a Book a Shoot form, and the client
-        sees an instant estimate, including travel fees by ZIP distance, the moment they submit.
+        sees an instant estimate, including travel fees by driving distance, the moment they submit.
       </>,
       <>
         <strong>You stay in control of the calendar.</strong> Instead of letting agents grab any open slot, you propose
@@ -207,12 +207,13 @@ export const article: BlogArticle = {
               on submit, the agent gets that answer right away, and you still decide when and where your day goes.
             </p>
           </Callout>
-          <ProductCallout title="Request and propose, without the back-and-forth">
+          <ProductCallout title="Both models in one tool">
             <p>
               In ShootPortal, the agent&apos;s request creates the client and the project, and they see a preliminary
-              estimate built from your catalog and ZIP-distance travel fees as soon as they submit. You propose a time
-              with your Google events visible for conflicts; they tap Approve Time or request a different one, and the
-              shoot pushes to your Google Calendar.
+              estimate built from your catalog and driving-distance travel fees as soon as they submit. With Instant
+              Booking on, they then pick an open time that already accounts for your hours, the shoot length, your drive
+              from the previous job, and your Google or Outlook busy times. Turn it off and you offer up to three times
+              instead; either way the shoot lands on your calendar.
             </p>
           </ProductCallout>
         </>
@@ -242,7 +243,7 @@ export const article: BlogArticle = {
               "Starting price",
             ]}
             rows={[
-              ["ShootPortal", "Website + request + estimate", "You propose; client approves in one tap", <Yes key="b">Service catalog</Yes>, <Yes key="c">ZIP-to-ZIP distance</Yes>, <Yes key="c1">Instant estimate + official proposal</Yes>, <Yes key="d">% or flat</Yes>, <Yes key="d1">Same project: review, pay, download, marketing</Yes>, ctx.studioMonthly ? `${ctx.studioMonthly}/mo, every feature` : <SiteLink key="e" href="/pricing">See pricing</SiteLink>],
+              ["ShootPortal", "Website + request + estimate", "Instant Booking with drive time, or offered times", <Yes key="b">Service catalog</Yes>, <Yes key="c">driving distance</Yes>, <Yes key="c1">Instant estimate + official proposal</Yes>, <Yes key="d">% or flat</Yes>, <Yes key="d1">Same project: review, pay, download, marketing</Yes>, ctx.studioMonthly ? `${ctx.studioMonthly}/mo, every feature` : <SiteLink key="e" href="/pricing">See pricing</SiteLink>],
               ["Aryeo", "RE ordering", <Yes key="f" />, <Yes key="g" />, <Yes key="h">%, flat, or metered</Yes>, "Price at checkout", <Yes key="i" />, <Yes key="i1">Delivery platform</Yes>, "Free Lite; Pro $49/mo"],
               ["HDPhotoHub", "RE ordering", <Yes key="j">Smart Scheduling</Yes>, <Yes key="k">Cart + add-ons</Yes>, "Not stated", "Price at checkout", <Yes key="l" />, <Yes key="l1">Pay to Download</Yes>, "$5–$10 per delivery"],
               ["Spiro", "RE ordering", <Yes key="m">Automated scheduling</Yes>, <Yes key="n" />, <Yes key="o">Optional trip fees</Yes>, "Price at checkout", "Not stated", <Yes key="o1">Delivery included</Yes>, "$5 per job"],
@@ -294,7 +295,7 @@ export const article: BlogArticle = {
             bestFor="Real estate photographers, drone pilots, and videographers, solo or with a small team, who want bookings, pricing, and the rest of the job in one system."
             pros={[
               "Business website builder with a Book a Shoot form: services, brokerage, preferred date, and notes, with no account needed",
-              "Instant preliminary estimate on submit, with travel fees from ZIP distance (tiers or free radius plus per-mile)",
+              "Instant preliminary estimate on submit, with travel fees from driving distance (tiers or free radius plus per-mile)",
               "Official proposals with line items, versions, PDF, expiry, reminders, and one-click Approve Proposal",
               "You propose the time with your Google events visible; the client taps Approve Time, and the shoot pushes to Google Calendar",
               "Deposits on approval (percentage or fixed) into your own Stripe; ShootPortal takes 0%",
@@ -471,7 +472,7 @@ export const article: BlogArticle = {
             </li>
             <li>
               <strong>Instant estimate.</strong> The moment they submit, the agent sees a preliminary estimate built from
-              your catalog prices plus a travel fee based on ZIP-code distance, using mileage tiers or a free radius plus
+              your catalog prices plus a travel fee based on driving distance, using mileage tiers or a free radius plus
               a per-mile rate.
             </li>
             <li>
@@ -547,7 +548,7 @@ export const article: BlogArticle = {
               },
               {
                 who: "Commercial, land, and custom jobs",
-                why: "Scope and distance change the price. A preliminary estimate with a ZIP-based travel fee, then a versioned official estimate, comes before anyone picks a date.",
+                why: "Scope and distance change the price. A preliminary estimate with a distance-based travel fee, then a versioned official estimate, comes before anyone picks a date.",
               },
               {
                 who: "Solo operators who want one record",
@@ -568,7 +569,7 @@ export const article: BlogArticle = {
             ]}
           />
           <p>
-            Want to see request-based booking in action, from the request form to an accepted shoot time? Our{" "}
+            Want to see booking in action, from the request form to a confirmed shoot time? Our{" "}
             <SiteLink href="/photography-booking-software">photography booking software</SiteLink> page walks through each step.
           </p>
           <TrialCard
@@ -659,7 +660,7 @@ export const article: BlogArticle = {
           />
           <KeyTakeaways
             items={[
-              "Decide self-booking vs. request-and-propose first; proposing times keeps your route, the weather, and your drive time under your control.",
+              "Decide self-booking vs. request-and-propose first, or pick a tool that does both; self-booking should check your drive time between shoots.",
               "Start the booking on your own website, with an instant estimate, so leads don't wait for a reply to learn the price.",
               "Generic schedulers are cheap but don't understand properties, add-ons, or travel fees.",
               "Collect access notes in the booking form so they travel with the job.",
@@ -697,13 +698,13 @@ export const article: BlogArticle = {
     {
       question: "What is the best booking software for real estate photographers?",
       answerText:
-        "For most solo real estate photographers and small teams, ShootPortal: booking starts on your own business website with an instant estimate and travel fees, you propose times that fit your route, and the same project runs through payment, delivery, and listing marketing. HDPhotoHub, Aryeo, Spiro, and Tonomo are self-booking ordering platforms, and generic tools like Acuity work for very simple setups.",
+        "For most solo real estate photographers and small teams, ShootPortal: booking starts on your own business website with an instant estimate and travel fees, agents can book an open time that fits your route (or you offer times), and the same project runs through payment, delivery, and listing marketing. HDPhotoHub, Aryeo, Spiro, and Tonomo are ordering platforms built around agent carts, and generic tools like Acuity work for very simple setups.",
       answer: (
         <p>
           For most solo real estate photographers and small teams, ShootPortal: booking starts on your own business
-          website with an instant estimate and travel fees, you propose times that fit your route, and the same project
-          runs through payment, delivery, and listing marketing. HDPhotoHub, Aryeo, Spiro, and Tonomo are self-booking
-          ordering platforms, and generic tools like Acuity work for very simple setups.
+          website with an instant estimate and travel fees, agents can book an open time that fits your route (or you
+          offer times), and the same project runs through payment, delivery, and listing marketing. HDPhotoHub, Aryeo, Spiro, and Tonomo are ordering
+          platforms built around agent carts, and generic tools like Acuity work for very simple setups.
         </p>
       ),
     },
@@ -745,13 +746,13 @@ export const article: BlogArticle = {
     {
       question: "How do clients schedule a shoot in ShootPortal?",
       answerText:
-        "Clients submit a Book a Shoot request with a preferred date and see an instant estimate. You then propose a shoot time that fits your route and the weather, and they approve it in one tap or request a different time. Confirmed shoots push to your Google Calendar, and your Google events display read-only in ShootPortal so you can see conflicts.",
+        "Clients submit a Book a Shoot request and see an instant estimate. With Instant Booking on, they pick an open time that fits your working hours, the shoot length, the drive from your previous shoot, and your Google or Outlook busy times. With it off, you offer up to three times and they pick one. Confirmed shoots are written to your Google or Outlook calendar.",
       answer: (
         <p>
-          Clients submit a Book a Shoot request with a preferred date and see an instant estimate. You then propose a
-          shoot time that fits your route and the weather, and they approve it in one tap or request a different time.
-          Confirmed shoots push to your Google Calendar, and your Google events display read-only in ShootPortal so you
-          can see conflicts.
+          Clients submit a Book a Shoot request and see an instant estimate. With Instant Booking on, they pick an open
+          time that fits your working hours, the shoot length, the drive from your previous shoot, and your Google or
+          Outlook busy times. With it off, you offer up to three times and they pick one. Confirmed shoots are written
+          to your Google or Outlook calendar.
         </p>
       ),
     },

@@ -17,6 +17,9 @@ const HEADLINES: Record<SolutionKey, string> = {
   "video-review": "Client video feedback on the exact frame",
   workflow: "Automate the busywork. Organize the rest.",
   "business-management": "Run your photography business from one place",
+  "website-builder": "A website that gets found and takes the booking",
+  "local-seo": "A page and a map for every city you serve",
+  "property-websites": "A website for every listing, ready to sell",
 };
 
 const AUDIENCE: Record<SolutionKey, string> = {
@@ -30,6 +33,9 @@ const AUDIENCE: Record<SolutionKey, string> = {
   "video-review": "Video review software",
   workflow: "For real estate media businesses",
   "business-management": "Photography business software",
+  "website-builder": "For real estate & drone photographers",
+  "local-seo": "Local SEO for photographers",
+  "property-websites": "Single property websites",
 };
 
 /** Social preview for a Solutions page: brand mark, audience label, headline. */

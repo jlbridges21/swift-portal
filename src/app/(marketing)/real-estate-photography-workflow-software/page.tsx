@@ -4,6 +4,7 @@ import Link from "next/link";
 import { AppWindow, BellRing, Copy, Hourglass, Layers3, ListChecks, MessagesSquare, SlidersHorizontal, Timer, Workflow } from "lucide-react";
 import { BrandProvider } from "@/components/brand/brand-provider";
 import { MarketingShell } from "@/components/marketing/marketing-chrome";
+import { AlsoIncluded } from "@/components/marketing/growth/growth-parts";
 import { platformPortalBrand } from "@/lib/public-host-chrome";
 import { requirePlatformMarketingHost } from "@/lib/marketing-host";
 import { loadBlogRenderContext } from "@/lib/blog/render-context";
@@ -148,7 +149,7 @@ export default async function RealEstatePhotographyWorkflowSoftwarePage() {
               },
               {
                 when: "The request names a service",
-                then: "A preliminary estimate is built from your catalog and sent to the client, with a travel fee from ZIP-to-ZIP distance if you've set one up.",
+                then: "A preliminary estimate is built from your catalog and sent to the client, with a travel fee from driving distance if you've set one up.",
                 kind: "automatic",
                 note: "Optional. Turn estimates off to use the form as an inquiry form.",
               },
@@ -270,7 +271,7 @@ export default async function RealEstatePhotographyWorkflowSoftwarePage() {
             columns={2}
             items={[
               { icon: SlidersHorizontal, title: "Editing", body: "Edit photos in ShootPortal's built-in editor, or keep your own editor or editing service. Video editing stays in your video editor." },
-              { icon: ListChecks, title: "Proposing shoot times", body: "Clients don't self-book open slots; you or the client propose a time and the other accepts." },
+              { icon: ListChecks, title: "Booking rules", body: "Instant Booking picks times from your hours, service lengths, and drive times, but you set those rules, and an owner can override a conflict." },
               { icon: MessagesSquare, title: "Following up", body: "If an agent goes quiet on a proposal or payment, the nudge is still yours to send." },
               { icon: Workflow, title: "Custom stages", body: "The eight stages are fixed; you can control which ones advance automatically, but you can't add your own." },
             ]}
@@ -358,6 +359,8 @@ export default async function RealEstatePhotographyWorkflowSoftwarePage() {
         </Section>
 
         <RelatedNext heading="Free tools and templates" tools={["real-estate-pricing"]} resources={["photography-project-workflow-checklist"]} />
+
+        <AlsoIncluded />
 
         <FinalCta
           ctaId={cta("final")}

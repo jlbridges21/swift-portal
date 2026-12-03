@@ -333,7 +333,7 @@ export const article: BlogArticle = {
           <p>
             Most new photographers stop at the photos. Offering the marketing that uses them is an easy upsell, and it
             costs you almost no extra time when the software builds it for you. In ShootPortal, every delivered listing
-            can come with a single-property website (Modern, Luxury, or Coastal design, with status from Coming Soon to
+            can come with a single-property website (six designs to choose from, with status from Coming Soon to
             Sold) and a social media kit: five square posts such as Just Listed and Open House, three Stories, an
             Instagram carousel, and a print-ready flyer with a QR code to the property site.
           </p>
@@ -519,7 +519,7 @@ export const article: BlogArticle = {
             </li>
             <li>
               <strong>Requests and estimates.</strong> Agents request shoots from your branded form and pick a package
-              from your service catalog. ShootPortal can generate a preliminary estimate with a ZIP-distance travel
+              from your service catalog. ShootPortal can generate a preliminary estimate with a driving-distance travel
               fee, and you send official estimates (with versions, expiry dates, and a PDF) for custom work.
             </li>
             <li>

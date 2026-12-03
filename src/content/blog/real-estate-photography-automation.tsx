@@ -401,7 +401,7 @@ export const article: BlogArticle = {
               <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#4F46E5]">Automated</p>
               <p className="mt-1 text-sm font-semibold text-[#0F172A]">Runs on its own, or on a toggle you set</p>
               <ul className="mk-plain-list mt-3 space-y-2 text-sm leading-snug text-[#334155]">
-                <li>Preliminary estimate from the agent&apos;s chosen service, plus a ZIP-to-ZIP travel fee</li>
+                <li>Preliminary estimate from the agent&apos;s chosen service, plus a driving-distance travel fee</li>
                 <li>&quot;We received your request&quot; acknowledgment email</li>
                 <li>Branded emails at every step (proposal, shoot time, deliverables, payment request, receipt), each with an editable subject and body</li>
                 <li>Some stage changes as the agent approves, pays, or responds</li>

@@ -306,7 +306,7 @@ export const article: BlogArticle = {
               "Built-in photo editor: Auto, exposure, white balance, HDR looks, healing, and lens corrections, saved straight to the gallery",
               "Clients approve or request changes on each deliverable; video notes are time-stamped and pinned to the frame",
               "Optional unlock-after-payment: agents preview everything, downloads open when they pay by card, Apple Pay, Google Pay, or bank",
-              "Property website per listing (Modern, Luxury, or Coastal, with an unbranded MLS-safe version) plus Just Listed posts, Stories, and a print flyer",
+              "Property website per listing (six designs, with an unbranded MLS-safe version) plus Just Listed posts, Stories, and a print flyer",
               "Sell the marketing kit to the agent as a paid add-on, or include it to win the account",
               "Property history per address: past projects and revenue for the house when it relists",
               "Full white-label at no extra cost: your logo, colors, and own domains on the portal, emails, checkout, and websites, with the ShootPortal credit switched off",
@@ -857,11 +857,11 @@ export const article: BlogArticle = {
     {
       question: "Does ShootPortal create property websites for listings?",
       answerText:
-        "Yes. ShootPortal builds a property website for each listing from the delivered photos and project details, in Modern, Luxury, or Coastal designs, with an unbranded MLS-safe version, status labels like Coming Soon or Sold, and view tracking. It lives at listings.yourstudio.com, and you can include it free or sell it to the agent.",
+        "Yes. ShootPortal builds a property website for each listing from the delivered photos and project details, in six designs, with an unbranded MLS-safe version, status labels like Coming Soon or Sold, and view tracking. It lives at listings.yourstudio.com, and you can include it free or sell it to the agent.",
       answer: (
         <p>
           Yes. ShootPortal builds a property website for each listing from the delivered photos and project details, in
-          Modern, Luxury, or Coastal designs, with an unbranded MLS-safe version, status labels like Coming Soon or Sold,
+          six designs, with an unbranded MLS-safe version, status labels like Coming Soon or Sold,
           and view tracking. It lives at listings.yourstudio.com, and you can include it free or sell it to the agent.
         </p>
       ),

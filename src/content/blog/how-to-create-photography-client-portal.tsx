@@ -429,7 +429,7 @@ export const article: BlogArticle = {
           <ul>
             <li>
               <strong>Automatic once set up:</strong> a client account and project from each request, an instant
-              preliminary estimate from your catalog (with travel fees by ZIP distance), branded emails at every step,
+              preliminary estimate from your catalog (with travel fees by driving distance), branded emails at every step,
               reminders for proposals, scheduling, review, and payment, stage changes as work moves forward, payment
               receipts, and an optional download unlock after payment.
             </li>

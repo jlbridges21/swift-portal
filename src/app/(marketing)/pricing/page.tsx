@@ -20,7 +20,10 @@ import {
 } from "@/components/solutions/solution-sections";
 import { ShowcaseImage } from "@/components/solutions/solution-media";
 import { WorkflowCoverageMap } from "@/components/blog/conversion-parts";
-import { MEDIA } from "@/lib/solution-media";
+import { DEMO_LINKS, MEDIA } from "@/lib/solution-media";
+import { AppWindow, CAPTURE_NOTE, LiveExampleLink } from "@/components/marketing/growth/growth-parts";
+import { AddOnEarnings, SavingsCalculator } from "@/components/marketing/growth/savings-calculator";
+import { PropertyDesignSwitcher } from "@/components/marketing/growth/property-design-switcher";
 import { jsonLdString } from "@/lib/blog/structured-data";
 import { graph, webPageNode, softwareNode } from "@/lib/marketing-jsonld";
 
@@ -30,7 +33,7 @@ export const revalidate = 60;
 export const metadata: Metadata = marketingPageMetadata({
   title: "Pricing",
   description:
-    "One ShootPortal plan with every feature, monthly or annual. Live prices from our plan catalog. Start a free trial with no credit card required.",
+    "One ShootPortal plan with every feature: website and local SEO pages, Instant Booking, client portal, delivery, payments, and property websites you can sell. Free trial, no credit card.",
   path: "/pricing",
 });
 
@@ -46,10 +49,48 @@ function planLimits(plan: PlanRow | null) {
 }
 
 const INCLUDED: { group: string; items: string[] }[] = [
-  { group: "Win the job", items: ["Branded request form and service catalog", "Automatic preliminary estimates with travel fees", "Official proposals with versions, expiry, and PDF"] },
-  { group: "Run the job", items: ["Proposed shoot times clients accept or counter", "Google Calendar push and conflict view", "Project pipeline, client records, and messaging"] },
-  { group: "Finish the job", items: ["Time-stamped video review with versions", "Deposits and card payments to your own Stripe", "Branded delivery with Print, MLS, and ZIP downloads"] },
-  { group: "Your brand, your team", items: ["Your logo, colors, and custom domain", "Staff accounts with granular permissions", "Installable web app for your phone"] },
+  {
+    group: "Win the job",
+    items: [
+      "Business website in six designs, on your own domain",
+      "Service area pages and map for every city you serve",
+      "Sitemaps, structured data, and automatic search-engine notification",
+      "SEO & Visibility dashboard with Google Search Console",
+      "Portfolio from delivered projects in one click",
+      "Instant Booking with drive time and calendar busy times",
+      "Instant estimates with travel fees by driving distance",
+    ],
+  },
+  {
+    group: "Run the job",
+    items: [
+      "Official proposals with versions, expiry, and PDF",
+      "Google and Outlook calendars, reminders, team availability",
+      "Project pipeline, client records, and messaging",
+      "Photo editor with RAW files and HDR merge",
+      "Time-stamped video review with versions",
+    ],
+  },
+  {
+    group: "Earn more",
+    items: [
+      "Deposits, invoices, and payments to your own Stripe",
+      "Downloads that unlock when the client pays",
+      "Property website for every listing, in six designs",
+      "Social Media Kit: posts, Stories, carousel, print flyer",
+      "Sell them as add-ons and keep 100%",
+    ],
+  },
+  {
+    group: "Your brand, your team",
+    items: [
+      "Your logo, colors, domains, and email sender",
+      "Branded delivery with Print, MLS, and ZIP downloads",
+      "Staff permissions and team pay statements",
+      "Import past payments from Stripe or a spreadsheet",
+      "Installable app for your phone, plus the ShootPortal Academy",
+    ],
+  },
 ];
 
 export default async function PricingPage() {
@@ -68,7 +109,8 @@ export default async function PricingPage() {
 
   const monthly = studioPlan?.price_monthly_cents != null ? formatPlanPrice(studioPlan.price_monthly_cents) : null;
   const annual = studioPlan?.price_annual_cents != null ? formatPlanPrice(studioPlan.price_annual_cents) : null;
-  const startingAt = annual ?? monthly;
+  // One price anchor: the monthly price. Annual savings are shown on the plan card.
+  const startingAt = monthly ?? annual;
   const savings = studioPlan ? formatAnnualSavingsLongLabel(studioPlan.price_monthly_cents, studioPlan.price_annual_cents) : null;
   const limits = planLimits(studioPlan);
 
@@ -100,11 +142,11 @@ export default async function PricingPage() {
               <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[#4F46E5]">Pricing</p>
               <h1 className="mt-4 text-[2.15rem] font-bold leading-[1.08] tracking-tight text-[#0F172A] sm:text-5xl lg:text-[3.25rem]">
                 One plan. Every feature.{" "}
-                {startingAt ? <GradientText>From {startingAt} a month.</GradientText> : <GradientText>No add-ons.</GradientText>}
+                {startingAt ? <GradientText>{startingAt} a month.</GradientText> : <GradientText>No add-ons.</GradientText>}
               </h1>
               <p className="mt-5 text-lg leading-relaxed text-[#475569]">
-                Requests, estimates, scheduling, client portal, video review, payments, and delivery in one subscription, instead of a
-                stack of separate tools.
+                Your website and city pages, online booking, estimates, client portal, video review, delivery, payments, and property
+                websites to sell, in one subscription instead of a stack of separate tools.
               </p>
               <ul className="mt-7 grid gap-3 sm:grid-cols-2">
                 {[
@@ -140,9 +182,8 @@ export default async function PricingPage() {
           title="No tiers. No feature hunting."
           intro="Every ShootPortal account gets the whole platform. Here's what the one plan covers."
         >
-          <div className="grid items-center gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-14">
-            <ShowcaseImage image={MEDIA.shared.allInOne} frame="dark" className="mk-reveal mx-auto w-full max-w-md" sizes="(min-width: 1024px) 448px, 100vw" />
-            <div className="grid gap-6 sm:grid-cols-2">
+          <div>
+            <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
               {INCLUDED.map((g) => (
                 <div key={g.group} className="mk-reveal">
                   <h3 className="text-sm font-bold uppercase tracking-[0.12em] text-[#4F46E5]">{g.group}</h3>
@@ -160,20 +201,48 @@ export default async function PricingPage() {
           </div>
         </Section>
 
-        {/* Replace the stack */}
+        {/* Earn more: the Marketing Kit pays for the plan */}
+        <section className="relative overflow-hidden border-b border-white/10 bg-[#0B1124]">
+          <div className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(ellipse 60% 50% at 80% 0%, rgba(99,102,241,0.3), transparent 60%)" }} aria-hidden />
+          <div className="relative mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+            <div className="grid items-center gap-10 lg:grid-cols-2">
+              <div>
+                <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#A5B4FC]">Earn more</p>
+                <h2 className="mt-3 text-3xl font-semibold tracking-tight text-white sm:text-4xl">The plan that pays for itself on one listing</h2>
+                <p className="mt-4 text-base leading-relaxed text-slate-300">
+                  Every delivered listing gets a property website and a social media kit, built from your photos. Offer them to the agent as
+                  paid add-ons (the defaults are $49 and $29, and you set the price), or include them to win the account. One property website
+                  sale covers a month of ShootPortal.
+                </p>
+                <LiveExampleLink href={DEMO_LINKS.propertyWebsite} className="mt-5 text-[#A5B4FC]">Open a live property website</LiveExampleLink>
+              </div>
+              <AppWindow image={MEDIA.growth.kitPricing} url="yourbusiness.shootportal.app/admin/settings" tone="dark" />
+            </div>
+            <AddOnEarnings planMonthly={studioPlan?.price_monthly_cents ? studioPlan.price_monthly_cents / 100 : 29} className="mx-auto mt-12 max-w-3xl" />
+            <p className="mt-4 text-center text-xs text-slate-400">Example numbers; your prices and results will vary. {CAPTURE_NOTE}</p>
+          </div>
+        </section>
+
+        {/* What it replaces */}
         <Section
+          id="what-it-replaces"
           eyebrow="Compare the alternative"
-          title="One subscription instead of five apps"
-          intro="Most media businesses pay for a booking tool, an invoicing app, file delivery, a CRM, and a spreadsheet, then stitch them together by hand."
+          title="What ShootPortal can replace"
+          intro="Most media businesses pay for a website builder, a booking tool, a CRM, invoicing, galleries, and a property website tool, then stitch them together by hand. Add up what you pay today."
           tone="cloud"
         >
-          <ShowcaseImage image={MEDIA.business.comparison} className="mk-reveal mx-auto max-w-4xl" sizes="(min-width: 1024px) 896px, 100vw" />
-          <div className="mx-auto mt-10 max-w-4xl">
+          <SavingsCalculator planMonthly={studioPlan?.price_monthly_cents ? studioPlan.price_monthly_cents / 100 : 29} className="mx-auto max-w-3xl" />
+          <div className="mx-auto mt-12 max-w-4xl">
             <WorkflowCoverageMap />
           </div>
           <p className="mx-auto mt-6 max-w-2xl text-center text-sm leading-relaxed text-[#64748B]">
-            Keep your accounting software, and your favorite editor if you like. ShootPortal edits photos too, and runs the client side of the business around it all.
+            Keep your accounting software, and your favorite editor if you like. Switching? Import your past payments from Stripe or a
+            spreadsheet so your revenue history comes with you.
           </p>
+        </Section>
+
+        <Section eyebrow="Property websites" title="Six designs for every listing" intro="The same delivered photos, six ways. Agents pick the one that fits the home.">
+          <PropertyDesignSwitcher />
         </Section>
 
         <DemoShowcase
@@ -191,7 +260,8 @@ export default async function PricingPage() {
           <StepTimeline
             steps={[
               { tag: "No card", title: "Create your studio", body: "Sign up with Google or a five-field form and pick your portal address. No card." },
-              { tag: "Guided", title: "Add your brand and services", body: "Upload your logo, set colors, and start from service templates with your prices." },
+              { tag: "Guided", title: "Add your brand and services", body: "Upload your logo, set colors, and start from service templates with your prices. Your website is built from them and goes live." },
+              { tag: "5 minutes", title: "Add the cities you serve", body: "Enter your ZIP code and a radius. Each city gets its own page, and search engines are notified." },
               { tag: "Optional", title: "Connect Stripe", body: "Link your own Stripe account so clients can pay deposits and balances by card." },
               { tag: "Real job", title: "Send your request link", body: "Run one real client job from request to paid and delivered before you decide." },
             ]}
@@ -228,7 +298,15 @@ export default async function PricingPage() {
               },
               {
                 q: "Can I add my team?",
-                a: <p>Yes. Invite staff with the permissions their role needs and assign them to the projects they work on.</p>,
+                a: <p>Yes. Invite staff with the permissions their role needs, assign them to projects, give each photographer their own availability, and track their pay.</p>,
+              },
+              {
+                q: "Is the website included, or extra?",
+                a: <p>Included. Your business website, service area pages, portfolio, and SEO tools are part of the one plan, and so is connecting your own domain.</p>,
+              },
+              {
+                q: "If I sell property websites, does ShootPortal take a cut?",
+                a: <p>No. You set the price, the agent pays through your Stripe account, and ShootPortal takes 0%. Stripe&apos;s standard processing fees apply.</p>,
               },
               {
                 q: "Can I cancel?",

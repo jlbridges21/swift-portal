@@ -62,9 +62,9 @@ export async function generateMetadata(): Promise<Metadata> {
   }
   // Platform homepage only (tenants return above). SITE.description stays the tenant fallback.
   return marketingPageMetadata({
-    title: `${SITE.name}: Run Your Media Business in One Place`,
+    title: `${SITE.name}: Website, Booking, Delivery & Payments for Media Businesses`,
     description:
-      "Requests, estimates, scheduling, client portal, video review, payments, and delivery in one platform for photographers, videographers, and drone pilots.",
+      "Your website and local SEO pages, Instant Booking, client portal, video review, delivery, payments, and property websites you can sell, in one $29/month plan for real estate photographers and drone pilots.",
     path: "/",
   });
 }

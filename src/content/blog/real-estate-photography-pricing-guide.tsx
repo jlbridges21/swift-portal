@@ -280,7 +280,7 @@ export const article: BlogArticle = {
                 { name: "Property website", price: "$49" },
                 { name: "Social media kit (posts, Stories, flyer)", price: "$29" },
                 { name: "Rush delivery", price: "$50" },
-                { name: "Travel beyond home zone", price: "By ZIP distance" },
+                { name: "Travel beyond home zone", price: "By driving distance" },
               ]}
             />
           </Figure>
@@ -334,7 +334,7 @@ export const article: BlogArticle = {
           <ul>
             <li>
               <strong>Property website:</strong> a listing site built automatically from the delivered photos and
-              project details, in Modern, Luxury, or Coastal designs, with key facts, gallery, video, floor plans,
+              project details, in six designs, with key facts, gallery, video, floor plans,
               virtual tour, open house, and agent contact. Status updates from For Sale to Pending to Sold, and an
               unbranded MLS-safe version is available.
             </li>
@@ -514,7 +514,7 @@ export const article: BlogArticle = {
             anything with unusual scope), send a formal estimate that lists each item, the travel fee, and how long
             the price is valid.
           </p>
-          <Figure caption="Example numbers for illustration — not market rates. A sample listing estimate with a square-footage-tiered package, add-ons, and a ZIP-based travel fee.">
+          <Figure caption="Example numbers for illustration — not market rates. A sample listing estimate with a square-footage-tiered package, add-ons, and a distance-based travel fee.">
             <SampleEstimate
               title="412 Riverbend Ln: 3,100 sq ft listing"
               client="Maya Ortiz, listing agent"
@@ -522,7 +522,7 @@ export const article: BlogArticle = {
                 { label: "Listing Plus package", detail: "3,000–3,999 sq ft tier, up to 35 photos", amount: 395 },
                 { label: "Virtual twilight", detail: "2 images", amount: 70 },
                 { label: "3D tour", detail: "Quoted for 3,100 sq ft", amount: 225 },
-                { label: "Travel fee: Zone 2", detail: "Based on ZIP-to-ZIP distance", amount: 40 },
+                { label: "Travel fee: Zone 2", detail: "Based on driving distance", amount: 40 },
               ]}
             />
           </Figure>
@@ -545,7 +545,7 @@ export const article: BlogArticle = {
               at&quot; label, an includes list, and line items. Mark Listing Plus as recommended, hide pricing on
               commercial or luxury work you quote individually, and start from the built-in starter templates if you
               don&apos;t have a menu yet. When an agent picks a package on your request form and enters the address,
-              the agent sees a preliminary estimate the moment they submit, with a travel fee from ZIP distance, using
+              the agent sees a preliminary estimate the moment they submit, with a travel fee from driving distance, using
               your mileage tiers or a free radius plus a per-mile rate. No back-and-forth texts, and no account for the
               agent to create.
             </p>
@@ -726,12 +726,12 @@ export const article: BlogArticle = {
     {
       question: "How do I give agents an instant real estate photography quote?",
       answerText:
-        "Publish your packages and add-ons as a service catalog and let agents order from a request form. In ShootPortal, the agent sees a preliminary estimate as soon as they submit, built from your catalog prices with a travel fee calculated from ZIP distance. You then send the official proposal for approval.",
+        "Publish your packages and add-ons as a service catalog and let agents order from a request form. In ShootPortal, the agent sees a preliminary estimate as soon as they submit, built from your catalog prices with a travel fee calculated from driving distance. You then send the official proposal for approval.",
       answer: (
         <p>
           Publish your packages and add-ons as a service catalog and let agents order from a request form. In
           ShootPortal, the agent sees a preliminary estimate as soon as they submit, built from your catalog prices with a
-          travel fee calculated from ZIP distance. You then send the official proposal for approval.
+          travel fee calculated from driving distance. You then send the official proposal for approval.
         </p>
       ),
     },

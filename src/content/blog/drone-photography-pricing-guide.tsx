@@ -571,9 +571,9 @@ export const article: BlogArticle = {
             </li>
           </ul>
           <p>
-            A practical way to apply either method is by ZIP code: calculate the distance from your base ZIP to the
-            job&apos;s ZIP and look up the fee automatically. Straight-line ZIP distance is shorter than actual driving
-            distance, so set tier bands or per-mile rates with that in mind. Remember that the cost of travel is your
+            A practical way to apply either method is to measure the driving distance from your base to the job and look
+            up the fee automatically. Use driving miles, not straight-line distance, so the fee matches the trip you
+            actually make. Remember that the cost of travel is your
             time as well as fuel. A two-hour round trip on a one-hour shoot is a three-hour job.
           </p>
         </>
@@ -590,7 +590,7 @@ export const article: BlogArticle = {
             assumptions in writing, and it makes saying yes easy. Break the price into deliverables, list travel on its
             own line, say how many revisions are included, set an expiry date, and state the deposit up front.
           </p>
-          <Figure caption="Example numbers for illustration — not market rates. A sample commercial drone estimate with deliverable line items, a ZIP-based travel fee, and a deposit due on approval.">
+          <Figure caption="Example numbers for illustration — not market rates. A sample commercial drone estimate with deliverable line items, a distance-based travel fee, and a deposit due on approval.">
             <SampleEstimate
               title="Aerial package: Northgate business park"
               client="Atlas Build"
@@ -599,7 +599,7 @@ export const article: BlogArticle = {
                 { label: "Aerial stills: 25 edited images", detail: "Multiple elevations, all four sides, site context", amount: 450 },
                 { label: "Aerial video: 60-second edit", detail: "Licensed music, one revision round", amount: 550 },
                 { label: "Flight planning and airspace authorization", detail: "Controlled airspace, LAANC request", amount: 75 },
-                { label: "Travel fee: 26–50 mile tier", detail: "Calculated from your ZIP to the site ZIP", amount: 60 },
+                { label: "Travel fee: 26–50 mile tier", detail: "Driving miles from your base to the site", amount: 60 },
               ]}
             />
           </Figure>
@@ -647,7 +647,7 @@ export const article: BlogArticle = {
             <li>
               <strong>Travel is calculated, not remembered.</strong> When a client picks a service on your request
               form and enters the site address, ShootPortal can produce a preliminary estimate that already includes a
-              travel fee from ZIP-to-ZIP distance. You set the rule once: mileage tiers, or a free radius plus a
+              travel fee from driving distance. You set the rule once: mileage tiers, or a free radius plus a
               per-mile rate with a cap. The same job 40 miles out gets the same fee every time.
             </li>
             <li>
@@ -868,7 +868,7 @@ export const article: BlogArticle = {
   ],
   cta: {
     title: "Quote every flight the same way, and keep the margin you priced in.",
-    body: "Turn your rate card into instant estimates with ZIP-distance travel fees, take the deposit on approval, run video revisions with time-stamped comments, and sell listing marketing on real estate jobs. ShootPortal takes 0% of your payments.",
+    body: "Turn your rate card into instant estimates with driving-distance travel fees, take the deposit on approval, run video revisions with time-stamped comments, and sell listing marketing on real estate jobs. ShootPortal takes 0% of your payments.",
     secondaryHref: "/how-it-works",
     secondaryLabel: "See how it works",
   },

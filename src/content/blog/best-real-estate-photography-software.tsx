@@ -334,7 +334,7 @@ export const article: BlogArticle = {
             bestFor="Our overall pick for real estate photographers, drone pilots, and videographers, solo or with a small team, who want one branded platform for every job and flat pricing without per-listing fees."
             pros={[
               "Business website builder (Modern, Luxury, or Minimal templates) with portfolio, services, and a Book a Shoot form, on your own domain",
-              "Request form that creates the client and project and shows an instant preliminary estimate, with ZIP-distance travel fees",
+              "Request form that creates the client and project and shows an instant preliminary estimate, with driving-distance travel fees",
               "Versioned proposals (with PDF and expiry) the client approves in one click, with deposits created automatically",
               "Built-in photo editor: one-click Auto, exposure, color, curves, HDR and B&W looks, healing, and batch adjustments, saved straight to the gallery",
               "Video review that replaces Dropbox Replay or Frame.io: time-stamped comments pinned to the frame, threaded replies, and numbered versions",
@@ -342,8 +342,7 @@ export const article: BlogArticle = {
               "Payments straight to your own Stripe, plus Print and MLS-size downloads that can unlock automatically once the invoice is paid",
             ]}
             cons={[
-              "You propose shoot times and clients accept or counter, which keeps your route in your hands rather than open self-booking",
-              "Built for client-facing work rather than editor plugins: the editor handles JPEG, PNG, and WebP finals, not RAW files",
+              "Built for client-facing work rather than editor plugins: the built-in editor covers RAW, HDR merges, and finishing, not retouching or AI edits",
             ]}
           >
             <p>
@@ -358,7 +357,7 @@ export const article: BlogArticle = {
               Here&apos;s how a typical listing with an aerial add-on runs. The agent finds you on your ShootPortal
               website (your templates, portfolio, and services on your own domain) and clicks Book a Shoot. They pick
               services from your catalog and enter the address, no account needed, and see a preliminary estimate
-              right away, including a travel fee from the distance between ZIP codes. You send the official proposal;
+              right away, including a travel fee from the driving distance from your base. You send the official proposal;
               the agent approves it in one click, which can create the deposit request automatically. You propose
               Thursday at 4 p.m.; the agent counters with Friday morning; you accept, and the shoot lands on your
               Google Calendar.
@@ -724,7 +723,7 @@ export const article: BlogArticle = {
           <h3>Listing marketing you can sell, not just give away</h3>
           <p>
             For every delivered listing, ShootPortal can build a property website from the photos and project
-            details (Modern, Luxury, or Coastal designs, with gallery, video, floor plans, virtual tour, open house,
+            details (six designs, from Modern and Luxury to Showcase and Editorial, with gallery, video, floor plans, virtual tour, open house,
             and agent contact), plus a social media kit: five square posts like Just Listed and Open House, three
             Stories, an Instagram carousel, and a print-ready flyer with a QR code to the property site. There&apos;s
             an unbranded, MLS-safe version of the site too.
@@ -786,7 +785,7 @@ export const article: BlogArticle = {
               },
               {
                 who: "Small teams quoting custom work",
-                why: "Versioned proposals with ZIP-based travel fees, unlimited staff accounts with granular permissions, and projects assigned to specific team members.",
+                why: "Versioned proposals with distance-based travel fees, unlimited staff accounts with granular permissions, and projects assigned to specific team members.",
               },
               {
                 who: "Video-heavy media businesses",
@@ -992,11 +991,11 @@ export const article: BlogArticle = {
     {
       question: "Does ShootPortal build property websites and marketing materials?",
       answerText:
-        "Yes. ShootPortal's Marketing Kit builds a property website for each listing from the delivered photos (Modern, Luxury, or Coastal designs, with an unbranded MLS-safe version), plus social posts, Stories, an Instagram carousel, and a print-ready flyer with a QR code. You can include it free or sell it to the agent as a paid add-on through your own Stripe.",
+        "Yes. ShootPortal's Marketing Kit builds a property website for each listing from the delivered photos (six designs, from Modern and Luxury to Showcase and Editorial, with an unbranded MLS-safe version), plus social posts, Stories, an Instagram carousel, and a print-ready flyer with a QR code. You can include it free or sell it to the agent as a paid add-on through your own Stripe.",
       answer: (
         <p>
           Yes. ShootPortal&apos;s Marketing Kit builds a property website for each listing from the delivered photos
-          (Modern, Luxury, or Coastal designs, with an unbranded MLS-safe version), plus social posts, Stories, an
+          (six designs, from Modern and Luxury to Showcase and Editorial, with an unbranded MLS-safe version), plus social posts, Stories, an
           Instagram carousel, and a print-ready flyer with a QR code. You can include it free or sell it to the agent
           as a paid add-on through your own Stripe.
         </p>

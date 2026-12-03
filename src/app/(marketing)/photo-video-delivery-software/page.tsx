@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { BrandProvider } from "@/components/brand/brand-provider";
 import { MarketingShell } from "@/components/marketing/marketing-chrome";
+import { AlsoIncluded } from "@/components/marketing/growth/growth-parts";
 import { platformPortalBrand } from "@/lib/public-host-chrome";
 import { requirePlatformMarketingHost } from "@/lib/marketing-host";
 import { loadBlogRenderContext } from "@/lib/blog/render-context";
@@ -606,6 +607,8 @@ export default async function PhotoVideoDeliverySoftwarePage() {
         <Section eyebrow="Keep reading" title="More on delivering photos and video">
           <RelatedReading slugs={PAGE.relatedArticles} />
         </Section>
+
+        <AlsoIncluded />
 
         <FinalCta
           ctaId={cta("final")}

@@ -244,7 +244,7 @@ export const article: BlogArticle = {
           <ProductCallout title="Switching to ShootPortal takes an afternoon, not a season">
             <p>
               Import your agents from a CSV, start your service menu from a template with &quot;starting at&quot;
-              prices, connect Stripe, and set your ZIP-distance travel fees. The guided setup walks you through
+              prices, connect Stripe, and set your driving-distance travel fees. The guided setup walks you through
               branding and payments, and your new website&apos;s Book a Shoot form replaces the old order-form embed
               in one step.
             </p>
@@ -339,14 +339,14 @@ export const article: BlogArticle = {
             bestFor="Our pick for real estate photographers, drone pilots, and videographers leaving Aryeo who want one flat price, their own brand, and property websites and marketing kits they can sell."
             pros={[
               "One flat price with no annual listing cap, so a busy spring doesn't push you up a tier",
-              "Property website per listing (Modern, Luxury, or Coastal), with an unbranded MLS-safe version and view tracking",
+              "Property website per listing (six designs), with an unbranded MLS-safe version and view tracking",
               "Marketing Kit with Just Listed and Open House posts, Stories, an Instagram carousel, and a print flyer, included free or sold as an add-on",
               "Business website builder with portfolio, services, and a Book a Shoot form that creates the project and an instant estimate",
               "Built-in photo editor that saves finals straight to the gallery, plus frame-pinned video review with numbered versions",
               "Deposits on approval, payments into your own Stripe, and Print or MLS downloads that unlock automatically once paid",
             ]}
             cons={[
-              "You propose shoot times and agents accept or counter, which keeps your route in your hands rather than open self-booking",
+              "No Zillow Showcase delivery",
             ]}
           >
             <p>
@@ -369,7 +369,7 @@ export const article: BlogArticle = {
             <p>
               It also handles the jobs a listing storefront struggles with. A builder asks for twilight photos of a
               model home plus a drone progress video of the subdivision. In ShootPortal it&apos;s one project: the
-              estimate (with a ZIP-distance travel fee) is approved online, a deposit is collected on approval, the
+              estimate (with a driving-distance travel fee) is approved online, a deposit is collected on approval, the
               builder comments on the video at the exact second they want changed, and the final files unlock when the
               balance is paid.
             </p>
@@ -769,7 +769,7 @@ export const article: BlogArticle = {
     {
       question: "Is there an Aryeo alternative with property websites?",
       answerText:
-        "Yes. ShootPortal builds a property website for each listing from the delivered photos, in Modern, Luxury, or Coastal designs, with an unbranded MLS-safe version. Its Marketing Kit adds social posts, Stories, an Instagram carousel, and a print flyer. You can include them free or sell them to agents as a paid add-on.",
+        "Yes. ShootPortal builds a property website for each listing from the delivered photos, in six designs (Modern, Luxury, Coastal, Architectural, Showcase, or Editorial), with an unbranded MLS-safe version. Its Marketing Kit adds social posts, Stories, an Instagram carousel, and a print flyer. You can include them free or sell them to agents as a paid add-on.",
       answer: (
         <p>
           Yes. ShootPortal builds a property website for each listing from the delivered photos, in Modern, Luxury, or

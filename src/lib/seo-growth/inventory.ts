@@ -53,6 +53,9 @@ const SOLUTION_CLUSTER: Record<SolutionKey, string> = {
   "video-review": "Video review",
   workflow: "Workflow automation",
   "business-management": "Business management",
+  "website-builder": "Website builder",
+  "local-seo": "Local SEO",
+  "property-websites": "Property websites",
 };
 
 const CATEGORY_CLUSTER: Record<string, string> = {

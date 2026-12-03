@@ -832,7 +832,7 @@ export const article: BlogArticle = {
           <ol>
             <li>
               A request comes in through your website or branded request form. The client sees a preliminary estimate
-              built from your service catalog as soon as they submit, with travel fees calculated from ZIP distance.
+              built from your service catalog as soon as they submit, with travel fees calculated from driving distance.
             </li>
             <li>
               You send an official proposal. The client clicks Approve Proposal in their portal, the payment is created
@@ -945,7 +945,7 @@ export const article: BlogArticle = {
               {
                 who: "Drone pilots",
                 pick: "ShootPortal",
-                why: "Deposits on approval protect the flight day, and travel fees are added automatically by ZIP distance.",
+                why: "Deposits on approval protect the flight day, and travel fees are added automatically by driving distance.",
               },
               {
                 who: "Videographers",

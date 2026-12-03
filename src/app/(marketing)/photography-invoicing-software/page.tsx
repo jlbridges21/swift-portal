@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { BrandProvider } from "@/components/brand/brand-provider";
 import { MarketingShell } from "@/components/marketing/marketing-chrome";
+import { AlsoIncluded } from "@/components/marketing/growth/growth-parts";
 import { platformPortalBrand } from "@/lib/public-host-chrome";
 import { requirePlatformMarketingHost } from "@/lib/marketing-host";
 import { loadBlogRenderContext } from "@/lib/blog/render-context";
@@ -149,8 +150,8 @@ export default async function PhotographyInvoicingSoftwarePage() {
               title="The price the client approved is the price they pay"
               body={
                 <p>
-                  Estimates and proposals are built from line items in your service catalog, with an optional travel fee calculated from ZIP-to-ZIP
-                  distance. Edits create a new version and the old one is archived, so there is no question about which price was approved. Clients
+                  Estimates and proposals are built from line items in your service catalog, with an optional travel fee calculated from the
+                  driving distance. Edits create a new version and the old one is archived, so there is no question about which price was approved. Clients
                   approve or request changes in the portal and can download the estimate as a PDF.
                 </p>
               }
@@ -339,6 +340,8 @@ export default async function PhotographyInvoicingSoftwarePage() {
         </Section>
 
         <RelatedNext heading="Free tools and templates" tools={["quote-builder"]} resources={["photography-invoice", "drone-photography-quote"]} />
+
+        <AlsoIncluded />
 
         <FinalCta
           ctaId={cta("final")}

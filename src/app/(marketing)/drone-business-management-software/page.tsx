@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 import { BrandProvider } from "@/components/brand/brand-provider";
 import { MarketingShell } from "@/components/marketing/marketing-chrome";
+import { AlsoIncluded } from "@/components/marketing/growth/growth-parts";
 import { platformPortalBrand } from "@/lib/public-host-chrome";
 import { requirePlatformMarketingHost } from "@/lib/marketing-host";
 import { loadBlogRenderContext } from "@/lib/blog/render-context";
@@ -77,7 +78,7 @@ const PAINS: { icon: LucideIcon; pain: string; detail: string; fix: string }[] =
     icon: Route,
     pain: "Travel eats the margin",
     detail: "A 70-mile drive to a rural site is easy to forget when you quote from your phone.",
-    fix: "Travel fees are added from ZIP-to-ZIP distance, using your tiers or a per-mile rate.",
+    fix: "Travel fees are added from driving distance, using your tiers or a per-mile rate.",
   },
   {
     icon: CloudRain,
@@ -115,7 +116,7 @@ const PLAYBOOKS: { icon: LucideIcon; label: string; title: string; steps: string
     title: "Listing aerials and a twilight orbit",
     steps: [
       "The agent requests your aerial package with the address and a preferred date",
-      "A preliminary estimate adds the travel fee for the listing's ZIP code",
+      "A preliminary estimate adds the travel fee for the drive to the listing",
       "You propose a late-afternoon slot; the agent accepts and it lands in Google Calendar",
       "Stills download as Print or MLS (2048px) files, plus the orbit video in the portal",
     ],
@@ -310,8 +311,8 @@ export default async function DroneBusinessManagementSoftwarePage() {
                 <>
                   <p>
                     When a request comes in, ShootPortal can build a preliminary estimate from the service the client picked and add a
-                    travel fee calculated from the straight-line distance between your base ZIP code and the job&apos;s. Use mileage
-                    tiers, or a free radius plus a per-mile rate with a cap.
+                    travel fee calculated from the real driving distance between your base and the job. Use mileage
+                    tiers, or free miles plus a per-mile rate (one way or round trip) with a cap.
                   </p>
                   <p>
                     Then refine it: add the twilight flight, remove the raw footage, send the official estimate. The client approves or
@@ -339,11 +340,11 @@ export default async function DroneBusinessManagementSoftwarePage() {
                     { label: "Site progress visit", detail: "Fixed-angle stills, 12 positions", amount: 295 },
                     { label: "Site flyover video", detail: "60 seconds, edited", amount: 250 },
                     { label: "Map embed", detail: "Your processed orthomosaic, embedded for the client", amount: 75 },
-                    { label: "Travel fee", detail: "38 miles from base ZIP", amount: 45 },
+                    { label: "Travel fee", detail: "38 driving miles from your base", amount: 45 },
                   ]}
                 />
               }
-              caption="Example estimate with illustrative prices and a ZIP-distance travel fee."
+              caption="Example estimate with illustrative prices and a driving-distance travel fee."
             />
           </div>
         </Section>
@@ -632,7 +633,7 @@ export default async function DroneBusinessManagementSoftwarePage() {
             leftTitle="Patchwork of apps"
             rows={[
               { task: "Inquiry", before: "DM or email; you copy the address into a spreadsheet", after: "Request form with service, address, date, and notes creates the project" },
-              { task: "Quote", before: "Calculator, a guess at mileage, a PDF template", after: "Estimate from your catalog with a ZIP-distance travel fee" },
+              { task: "Quote", before: "Calculator, a guess at mileage, a PDF template", after: "Estimate from your catalog with a driving-distance travel fee" },
               { task: "Weather delay", before: "New text thread, calendar edited by hand", after: "Propose a new time; client accepts or counters; Google Calendar updated" },
               { task: "Big files", before: "Transfer link that expires before the client opens it", after: "Resumable uploads to the project; one portal link for everything" },
               { task: "Revisions", before: "\"Around the middle, the turn\" in an email", after: "Comments at the exact timestamp on numbered versions" },
@@ -760,8 +761,8 @@ export default async function DroneBusinessManagementSoftwarePage() {
                 q: "How do travel fees work?",
                 a: (
                   <p>
-                    ShootPortal measures the straight-line distance between your base ZIP code and the job&apos;s ZIP code, then applies
-                    your mileage tiers or a free radius plus a per-mile rate with an optional cap. The fee shows up as a line on the
+                    ShootPortal measures the driving distance from your base to the job, then applies your mileage tiers or free miles
+                    plus a per-mile rate (one way or round trip) with an optional cap. Jobs outside your area can be set to need a quote. The fee shows up as a line on the
                     estimate, which you can edit before sending.
                   </p>
                 ),
@@ -805,6 +806,8 @@ export default async function DroneBusinessManagementSoftwarePage() {
         </Section>
 
         <RelatedNext heading="Free tools and templates" tools={["drone-pricing", "quote-builder"]} resources={["drone-photography-quote", "drone-photography-business-plan"]} />
+
+        <AlsoIncluded />
 
         <FinalCta
           ctaId={cta("final")}

@@ -221,7 +221,7 @@ export const article: BlogArticle = {
               ["Business website builder", <Yes key="r3a">Templates, portfolio, Book a Shoot form, custom domain</Yes>, "Not stated", "Not stated"],
               ["How jobs come in", "Book a Shoot form with instant preliminary estimate", "Embeddable order forms with add-ons", "Shopping cart with dependent add-ons"],
               ["Scheduling", "You propose times; client accepts or counters; pushes to Google Calendar", "Territories, booking limits, buffers", "Smart Scheduling with drive time"],
-              ["Travel fees", "ZIP-to-ZIP distance tiers or per-mile", "Percentage, flat, or by distance/time", "Not stated"],
+              ["Travel fees", "Driving-distance tiers or per-mile", "Percentage, flat, or by distance/time", "Not stated"],
               ["Project pipeline", "8 stages, request to delivered", "Content dashboard; reporting on Pro", "Not stated"],
               ["Automated branded emails", <Yes key="r5a">At every stage, with reminders</Yes>, "Not stated", "Not stated"],
               ["Client records", "Notes, timeline, property history, lifetime revenue", "Agent login portal", "Profiles with order history, client pricing"],
@@ -289,7 +289,7 @@ export const article: BlogArticle = {
           <p>
             In ShootPortal, booking starts on your own website. The agent clicks Book a Shoot and fills in the
             property, services from your catalog, a preferred date, and notes, with no account needed. They see a
-            preliminary estimate the moment they submit, including a travel fee by ZIP distance, and the request
+            preliminary estimate the moment they submit, including a travel fee by driving distance, and the request
             creates the client record and the project automatically. You send the official proposal; once it&apos;s
             approved, you propose a shoot time and the client accepts or counters in one click. Shoots push to your
             Google Calendar, and your Google events show read-only in ShootPortal so you can spot conflicts.
@@ -450,7 +450,7 @@ export const article: BlogArticle = {
             HDPhotoHub&apos;s Full Delivery bundles property sites, flyers, social graphics, reels, and a weekly traffic
             report for $10 per delivery, a cost you carry on every listing. Aryeo Pro lists a marketing center.
             ShootPortal&apos;s Marketing Kit builds a property website for each listing from the delivered photos
-            (Modern, Luxury, or Coastal designs, with an unbranded MLS-safe version and view tracking), plus five
+            (six designs, from Modern and Luxury to Showcase and Editorial, with an unbranded MLS-safe version and view tracking), plus five
             square posts, three Stories, an Instagram carousel, and a print-ready flyer with a QR code to the site.
           </p>
           <p>
@@ -520,8 +520,8 @@ export const article: BlogArticle = {
               you can sell, all at one flat price.
             </li>
             <li>
-              <strong>Trade-offs:</strong> no Showcase delivery, and you propose shoot times rather than agents
-              self-booking open slots, which keeps your schedule in your control.
+              <strong>Trade-offs:</strong> no Showcase delivery. Agents can self-book open slots with Instant Booking, which
+              checks your hours and drive time between shoots, or you can turn it off and offer times yourself.
             </li>
           </ul>
         </>

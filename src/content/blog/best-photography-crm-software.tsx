@@ -628,7 +628,7 @@ export const article: BlogArticle = {
               },
               {
                 who: "Drone and aerial operators",
-                why: "Quote with ZIP-distance travel fees, propose the flight time, and deliver photos, video, and 3D or mapping embeds on the same client record.",
+                why: "Quote with driving-distance travel fees, propose the flight time, and deliver photos, video, and 3D or mapping embeds on the same client record.",
               },
               {
                 who: "Commercial and video studios",

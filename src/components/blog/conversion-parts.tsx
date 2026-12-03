@@ -165,10 +165,10 @@ export function BestFitPanel({
 
 const COVERAGE: { key: string; label: string; icon: LucideIcon; features: string[] }[] = [
   { key: "request", label: "Request", icon: ClipboardList, features: ["Your business website", "Branded request form", "Client record created"] },
-  { key: "estimate", label: "Estimate", icon: FileText, features: ["Preliminary estimate", "ZIP-distance travel fees", "Versioned estimate + PDF"] },
-  { key: "schedule", label: "Schedule", icon: CalendarClock, features: ["Propose a shoot time", "Client accepts or counters", "Push to Google Calendar"] },
+  { key: "estimate", label: "Estimate", icon: FileText, features: ["Preliminary estimate", "driving-distance travel fees", "Versioned estimate + PDF"] },
+  { key: "schedule", label: "Schedule", icon: CalendarClock, features: ["Instant Booking or offered times", "Drive time and busy times checked", "Google or Outlook calendar"] },
   { key: "shoot", label: "Shoot", icon: Camera, features: ["Brief, address, notes on the job", "Staff assigned to projects"] },
-  { key: "edit", label: "Edit", icon: SlidersHorizontal, features: ["Built-in photo editor", "Auto, exposure, tone, HDR and B&W", "Before/after, saved to the project"] },
+  { key: "edit", label: "Edit", icon: SlidersHorizontal, features: ["Built-in photo editor", "RAW files and HDR merge", "Before/after, saved to the project"] },
   { key: "review", label: "Review", icon: MessageSquareText, features: ["Approve or request changes", "Time-stamped video comments", "Numbered versions"] },
   { key: "pay", label: "Pay", icon: CreditCard, features: ["Deposits on approval", "Card payments via your Stripe", "Receipts by email"] },
   { key: "deliver", label: "Deliver", icon: PackageCheck, features: ["Print or MLS-size downloads", "ZIP downloads", "Optional unlock after payment"] },

@@ -15,8 +15,9 @@ import { quotePlan, quoteInterval, subscribeSaveLabel } from "@/lib/intro-offer"
 
 type BillingInterval = "monthly" | "annual";
 
+/** Marketing copy for the one plan; the catalog's internal description is not shown here. */
 const STUDIO_DESCRIPTION =
-  "Everything you need to run your media business from request to delivery.";
+  "Your website, local SEO pages, booking, client portal, delivery, payments, and property websites. Every feature, one price.";
 
 export function MarketingHomePricing({
   plan,
@@ -45,7 +46,7 @@ export function MarketingHomePricing({
     true
   );
   const planName = plan?.name ?? "Studio";
-  const description = plan?.description?.trim() || STUDIO_DESCRIPTION;
+  const description = STUDIO_DESCRIPTION;
 
   return (
     <div className="mx-auto max-w-lg">
@@ -175,7 +176,7 @@ export function MarketingHomePricing({
       </article>
 
       <p className="mt-6 text-center text-sm text-[#475569]">
-        No tiers. No feature hunting. Just the tools you need to run your media business.
+        No tiers. No feature hunting. Every account gets the whole platform.
       </p>
     </div>
   );

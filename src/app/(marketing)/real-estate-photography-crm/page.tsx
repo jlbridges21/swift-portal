@@ -26,6 +26,7 @@ import {
 import type { LucideIcon } from "lucide-react";
 import { BrandProvider } from "@/components/brand/brand-provider";
 import { MarketingShell } from "@/components/marketing/marketing-chrome";
+import { AlsoIncluded } from "@/components/marketing/growth/growth-parts";
 import { platformPortalBrand } from "@/lib/public-host-chrome";
 import { requirePlatformMarketingHost } from "@/lib/marketing-host";
 import { loadBlogRenderContext } from "@/lib/blog/render-context";
@@ -398,7 +399,7 @@ export default async function RealEstatePhotographyCrmPage() {
             title="Every quote and payment tied to the agent who ordered it"
             body={
               <p>
-                Estimates come from your service catalog, with travel fees calculated by ZIP-code distance. When the agent approves, you can
+                Estimates come from your service catalog, with travel fees calculated by driving distance. When the agent approves, you can
                 take a deposit, then request the balance later through Stripe. Each payment rolls up into the client&apos;s lifetime revenue and
                 outstanding balance, so billing questions have one answer.
               </p>
@@ -413,7 +414,7 @@ export default async function RealEstatePhotographyCrmPage() {
                   { label: "Listing photos (up to 30)", amount: 225 },
                   { label: "Walkthrough video", amount: 150 },
                   { label: "Drone aerials (5 stills)", amount: 95 },
-                  { label: "Travel fee", detail: "Within 25 miles of base ZIP", amount: 0 },
+                  { label: "Travel fee", detail: "Within 25 miles of your base", amount: 0 },
                 ]}
               />
             }
@@ -679,6 +680,8 @@ export default async function RealEstatePhotographyCrmPage() {
         </Section>
 
         <RelatedNext heading="Free tools and templates" tools={["real-estate-pricing"]} resources={["photography-client-questionnaire"]} />
+
+        <AlsoIncluded />
 
         <FinalCta
           ctaId={cta("final")}
