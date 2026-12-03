@@ -247,10 +247,10 @@ export default async function PricingPage() {
 
         <DemoShowcase
           eyebrow="See what you get"
-          title="The whole plan, in under a minute"
-          intro="A 90-second narrated tour of real ShootPortal screens, from the client's request to payment and delivery under your own brand."
-          video={MEDIA.shared.tour}
-          points={["Requests, proposals, and scheduling", "Video review, payments, and share links", "Your own brand and domain"]}
+          title="The whole plan, in 90 seconds"
+          intro="Real ShootPortal screens: your website and city pages, online booking, the job on your calendar, delivery, and the property website you can sell. Tap a chapter to jump."
+          video={MEDIA.growth.overview}
+          points={["Website, city pages, and SEO", "Instant Booking, calendar, and pipeline", "Delivery, payments, and property websites"]}
           ctaId="pricing:demo"
           trialDays={trialDays}
         />

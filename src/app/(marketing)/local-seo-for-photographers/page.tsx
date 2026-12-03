@@ -10,6 +10,7 @@ import { getSolutionPage, solutionCtaId, type CtaPlacement } from "@/lib/solutio
 import { solutionJsonLd, solutionMetadata } from "@/lib/solutions-seo";
 import { jsonLdString } from "@/lib/blog/structured-data";
 import {
+  DemoShowcase,
   FeatureCards,
   FeatureSpotlight,
   FinalCta,
@@ -60,6 +61,16 @@ export default async function LocalSeoPage() {
           ctx={ctx}
           secondary={{ href: DEMO_LINKS.serviceAreas, label: "See live city pages" }}
           visual={<AppWindow image={MEDIA.growth.siteMap} url="yourbusiness.com/service-areas" tone="dark" priority />}
+        />
+
+        <DemoShowcase
+          title="From ZIP code to city pages, on real screens"
+          intro="Watch a business add the towns it serves, see the map and a live city page, and check what is published in SEO & Visibility."
+          video={MEDIA.growth.websiteVideo}
+          points={["Pages created from a ZIP code and radius", "Map, local work, and FAQ on every page", "Search engines notified automatically"]}
+          ctaId={cta("demo")}
+          trialDays={ctx.trialDays}
+          ctaLabel="Add your service areas free"
         />
 
         <Section eyebrow="Service area pages" title="A page for every town you work in, in about five minutes" tone="cloud">

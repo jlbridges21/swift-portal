@@ -9,6 +9,7 @@ import { getSolutionPage, solutionCtaId, type CtaPlacement } from "@/lib/solutio
 import { solutionJsonLd, solutionMetadata } from "@/lib/solutions-seo";
 import { jsonLdString } from "@/lib/blog/structured-data";
 import {
+  DemoShowcase,
   FeatureCards,
   FeatureSpotlight,
   FinalCta,
@@ -62,6 +63,16 @@ export default async function PropertyWebsitesPage() {
           ctx={ctx}
           secondary={{ href: DEMO_LINKS.propertyWebsite, label: "Open a live example" }}
           visual={<DeviceDuo desktop={MEDIA.growth.property.showcase} phone={MEDIA.growth.propertyPhone.showcase} url="listings.yourbusiness.com/27-harbor-light-lane" priority />}
+        />
+
+        <DemoShowcase
+          title="Property websites in 50 seconds"
+          intro="Real screens: six designs from the same listing photos, the published site on desktop and phone, the offer the agent sees, the social media kit, and what it can add each month."
+          video={MEDIA.growth.propertyVideo}
+          points={["Built from the delivered photos", "Sold to the agent for a price you set", "Social posts, Stories, and a flyer included"]}
+          ctaId={cta("demo")}
+          trialDays={ctx.trialDays}
+          ctaLabel="Build your first property website"
         />
 
         <Section eyebrow="Six designs" title="The same photos, six ways" intro="Every design includes the gallery, key facts, features, video, floor plans, tour, open house, and agent contact. Switch with one click.">

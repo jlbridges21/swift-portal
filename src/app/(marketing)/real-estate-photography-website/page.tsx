@@ -10,6 +10,7 @@ import { getSolutionPage, solutionCtaId, type CtaPlacement } from "@/lib/solutio
 import { solutionJsonLd, solutionMetadata } from "@/lib/solutions-seo";
 import { jsonLdString } from "@/lib/blog/structured-data";
 import {
+  DemoShowcase,
   FeatureCards,
   FeatureSpotlight,
   FinalCta,
@@ -62,6 +63,16 @@ export default async function WebsiteBuilderPage() {
           ctx={ctx}
           secondary={{ href: DEMO_LINKS.website, label: "See a live example" }}
           visual={<DeviceDuo desktop={MEDIA.growth.siteHome} phone={MEDIA.growth.siteHomePhone} url="yourbusiness.com" priority />}
+        />
+
+        <DemoShowcase
+          title="See your website come together"
+          intro="Under a minute of real screens: pick a design, see the live site on desktop and phone, add delivered work to your portfolio, and create a page for every town you serve."
+          video={MEDIA.growth.websiteVideo}
+          points={["Six designs, switch any time", "Portfolio from delivered work in one click", "City pages and SEO tools built in"]}
+          ctaId={cta("demo")}
+          trialDays={ctx.trialDays}
+          ctaLabel="Build your website free"
         />
 
         <Section

@@ -244,9 +244,11 @@ export function DemoVideo({
     if (!started) return;
     const v = ref.current;
     if (!v) return;
+    // Started by a click, so browsers allow sound: play with audio when the video has any.
+    if (video.hasAudio) v.muted = false;
     v.load();
     void v.play().catch(() => {});
-  }, [started]);
+  }, [started, video.hasAudio]);
 
   return (
     <figure className={className}>
@@ -305,6 +307,7 @@ export function InteractiveTour({ video, className }: { video: SolutionVideoAsse
   const [time, setTime] = useState(0);
   const [dur, setDur] = useState(chapters.length ? chapters[chapters.length - 1].t + 6 : 60);
   const autoTried = useRef(false);
+  const visible = useRef(false);
   const [muted, setMuted] = useState(true);
   const unmute = () => { if (!video.hasAudio) return; const v = ref.current; if (v) v.muted = false; setMuted(false); };
 
@@ -316,9 +319,11 @@ export function InteractiveTour({ video, className }: { video: SolutionVideoAsse
     const seen = new IntersectionObserver(
       ([e]) => {
         const v = ref.current;
+        visible.current = e.isIntersecting;
         if (!v) return;
         if (!e.isIntersecting) { v.pause(); return; }
-        if (!autoTried.current && !reduced) { autoTried.current = true; void v.play().catch(() => {}); }
+        // Only count the autoplay attempt once a source is attached; otherwise the load effect plays it.
+        if (!autoTried.current && !reduced && v.querySelector("source")) { autoTried.current = true; void v.play().catch(() => {}); }
       },
       { threshold: 0.6 }
     );
@@ -328,8 +333,13 @@ export function InteractiveTour({ video, className }: { video: SolutionVideoAsse
   }, [reduced]);
 
   useEffect(() => {
-    if (loaded) ref.current?.load();
-  }, [loaded]);
+    if (!loaded) return;
+    const v = ref.current;
+    if (!v) return;
+    v.load();
+    // Opened straight at the player (e.g. #product-demo): it was visible before the source attached.
+    if (visible.current && !autoTried.current && !reduced) { autoTried.current = true; void v.play().catch(() => {}); }
+  }, [loaded, reduced]);
 
   const active = chapters.reduce((acc, c, i) => (time >= c.t - 0.05 ? i : acc), 0);
 

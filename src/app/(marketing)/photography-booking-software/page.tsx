@@ -139,10 +139,10 @@ export default async function PhotographyBookingSoftwarePage() {
         </Section>
 
         <DemoShowcase
-          title="A booking that starts the whole workflow"
-          intro="A 31-second walkthrough of real ShootPortal screens: the client picks a service and a preferred date, gets an instant preliminary estimate, the project appears, and they respond to the time you propose."
-          video={MEDIA.booking.demo}
-          points={["Clients choose the service and a preferred date", "An instant preliminary estimate and a new project, automatically", "You propose the shoot time; the client responds in their portal"]}
+          title="Watch a client book a shoot"
+          intro="33 seconds of real ShootPortal screens: the client requests a shoot, sees an instant estimate, picks an open time, and confirms. Then it's on your calendar and in your pipeline."
+          video={MEDIA.growth.bookingVideo}
+          points={["Request with services, address, and notes", "An instant estimate, then only real open times", "Booked straight onto your calendar and pipeline"]}
           ctaId={cta("demo")}
           trialDays={ctx.trialDays}
           ctaLabel="Book your next shoot through ShootPortal"

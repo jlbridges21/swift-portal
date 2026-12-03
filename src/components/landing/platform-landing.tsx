@@ -17,7 +17,7 @@ import { HomepageWorkflowMarquee } from "@/components/marketing/home/workflow-ma
 import { ConsolidationPills } from "@/components/marketing/home/consolidation-pills";
 import { HomePainConverge } from "@/components/marketing/home/pain-converge";
 import { FeatureTabs } from "@/components/solutions/feature-tabs";
-import { LoopVideo, ShowcaseImage } from "@/components/solutions/solution-media";
+import { DemoVideo, LoopVideo, ShowcaseImage } from "@/components/solutions/solution-media";
 import { DemoShowcase, FounderNote, SolutionPreviewCards, TrialFacts } from "@/components/solutions/solution-sections";
 import { DEMO_LINKS, MEDIA } from "@/lib/solution-media";
 import { AppWindow, CAPTURE_NOTE, DeviceDuo, FlowSteps, LiveExampleLink, WinRunEarn } from "@/components/marketing/growth/growth-parts";
@@ -115,11 +115,11 @@ export function PlatformLanding({
               websiteNode(),
               softwareNode(studioPlan ? monthlyPriceLabel : null, trialDays),
               webPageNode("/", "ShootPortal: Website, Booking, Delivery & Payments for Media Businesses", "Your website and local SEO pages, Instant Booking, client portal, video review, delivery, payments, and property websites you can sell, in one plan for real estate photographers and drone pilots."),
-              videoNode(MEDIA.shared.tour, {
-                name: "ShootPortal product tour",
-                description: "A 90-second narrated tour of real ShootPortal screens: client requests, proposal approval, calendar, pipeline, time-stamped video review, payments, share links, and branding.",
-                uploadDate: DEMO_VIDEO_UPLOAD_DATE,
-                duration: "PT86S",
+              videoNode(MEDIA.growth.overview, {
+                name: "ShootPortal in 90 seconds",
+                description: "Real ShootPortal screens: the website editor and six designs, service area pages and map, a client booking an open time with an instant estimate, the calendar and pipeline, the client portal, property websites the agent can buy, and delivered work added to the portfolio.",
+                uploadDate: "2026-12-03",
+                duration: "PT89S",
               })
             )
           ),
@@ -207,10 +207,10 @@ export function PlatformLanding({
       <DemoShowcase
         id="product-demo"
         eyebrow="Product tour"
-        title="See how ShootPortal runs a real job"
-        intro="A 90-second narrated walkthrough of the real app: a client books, you send the proposal, schedule the shoot, collect feedback, get paid, and deliver. Tap any step to jump to it."
-        video={MEDIA.shared.tour}
-        points={["Clients request and approve on your branded portal", "Video review, payments, and files on the same project", "Everything under your own brand and domain"]}
+        title="ShootPortal in 90 seconds"
+        intro="Real screens, start to finish: your website and city pages, a client booking an open time, the job on your calendar, delivery, and the property website you sell to the agent. Tap any chapter to jump to it."
+        video={MEDIA.growth.overview}
+        points={["A website and a page for every town you serve", "Clients book a real open time, with an instant estimate", "A property website for every listing, ready to sell"]}
         ctaId="home:demo"
         trialDays={trialDays}
         ctaLabel="Try it on your next job"
@@ -355,7 +355,7 @@ export function PlatformLanding({
           </div>
           <div className="mt-12 grid items-center gap-10 lg:grid-cols-2">
             <div>
-              <h3 className="text-2xl font-semibold text-white">What the agent sees</h3>
+              <h3 className="text-2xl font-semibold text-white">From delivered photos to a sold add-on</h3>
               <p className="mt-3 text-base leading-relaxed text-slate-300">
                 On the delivered project, the agent sees the property website and social kit with your prices, previews them with their real
                 photos, and unlocks them in one step. You set the price (the defaults are $49 and $29), include it free, or turn the offer off.
@@ -371,7 +371,7 @@ export function PlatformLanding({
                 <Link href="/property-websites" className="text-sm font-semibold text-white underline-offset-4 hover:underline">How property websites work</Link>
               </div>
             </div>
-            <AppWindow image={MEDIA.growth.clientOffer} url="yourbusiness.shootportal.app/dashboard/projects" tone="dark" />
+            <DemoVideo video={MEDIA.growth.propertyVideo} ctaHint={<span className="text-slate-400">Real screens with sample listings. With music.</span>} />
           </div>
           <div className="mt-12">
             <h3 className="text-center text-xl font-semibold text-white">Work out what it could add</h3>
