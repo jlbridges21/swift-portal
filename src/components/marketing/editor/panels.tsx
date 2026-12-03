@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { AddressAutocomplete } from "@/components/forms/address-autocomplete";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
@@ -191,7 +192,19 @@ export function PropertyPanel({ kit }: { kit: KitApi }) {
   return (
     <div className="space-y-4">
       <Field label="Address" edited={"address" in o} onReset={() => reset("property", "address")} hint="Shown on your marketing only — the project's address isn't changed.">
-        <Input value={p.address} disabled={ro} onChange={(e) => set("property", { address: e.target.value })} placeholder="123 Main St" />
+        <AddressAutocomplete
+          aria-label="Address"
+          value={p.address}
+          disabled={ro}
+          onChange={(v) => set("property", { address: v })}
+          onPick={(a) =>
+            set("property", {
+              address: a.street || a.formatted,
+              locality: [a.city, [a.state, a.zip].filter(Boolean).join(" ")].filter(Boolean).join(", "),
+            })
+          }
+          placeholder="123 Main St"
+        />
       </Field>
       <Field label="City, State ZIP" edited={"locality" in o} onReset={() => reset("property", "locality")}>
         <Input value={p.locality} disabled={ro} onChange={(e) => set("property", { locality: e.target.value })} placeholder="Austin, TX 78701" />
