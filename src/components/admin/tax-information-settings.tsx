@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { AddressAutocomplete } from "@/components/forms/address-autocomplete";
 import { cn } from "@/lib/utils";
 import type { TaxInformationSettings } from "@/lib/w9-fields";
 import type { W9SendEvent } from "@/lib/w9-send";
@@ -196,11 +197,17 @@ export function TaxInformationSettings({
           </div>
           <div className="space-y-2 sm:col-span-2">
             <Label htmlFor="w9-address">Line 6 — Address</Label>
-            <Input
+            <AddressAutocomplete
               id="w9-address"
+              placeholder="Start typing your business address"
               value={tax.address}
-              onChange={(e) => onChange({ address: e.target.value })}
-              autoComplete="off"
+              onChange={(v) => onChange({ address: v })}
+              onPick={(a) =>
+                onChange({
+                  address: a.street || a.formatted,
+                  cityStateZip: [a.city, [a.state, a.zip].filter(Boolean).join(" ")].filter(Boolean).join(", "),
+                })
+              }
             />
           </div>
           <div className="space-y-2 sm:col-span-2">

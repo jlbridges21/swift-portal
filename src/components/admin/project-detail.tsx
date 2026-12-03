@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { AddressAutocomplete } from "@/components/forms/address-autocomplete";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { normalizeTourUrl, TOUR_URL_ERROR } from "@/lib/tour-url";
@@ -1736,7 +1737,13 @@ export function AdminProjectDetail({
           </div>
           <div className="space-y-2">
             <Label>Property Address</Label>
-            <Input value={form.property_address} onChange={(e) => setForm({ ...form, property_address: e.target.value })} />
+            <AddressAutocomplete
+              aria-label="Property Address"
+              placeholder="Start typing the property address"
+              value={form.property_address}
+              onChange={(v) => setForm((f) => ({ ...f, property_address: v }))}
+              onPick={(a) => setForm((f) => ({ ...f, property_address: a.formatted }))}
+            />
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">

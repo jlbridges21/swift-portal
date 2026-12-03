@@ -12,6 +12,7 @@ import { Select } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ServiceMultiSelect } from "@/components/forms/service-multi-select";
+import { AddressAutocomplete } from "@/components/forms/address-autocomplete";
 import { CreateClientModal } from "@/components/admin/create-client-modal";
 import { PROJECT_STATUSES } from "@/lib/constants";
 import type { Client as FullClient } from "@/lib/types";
@@ -29,6 +30,13 @@ export default function NewProjectPage() {
   const [clients, setClients] = useState<ClientOption[]>([]);
   const [clientId, setClientId] = useState("");
   const [createClientOpen, setCreateClientOpen] = useState(false);
+  // Property address: Google suggestions on Street Address fill City and ZIP, and the state is
+  // sent as a hidden field (like the request form) so the saved address includes it. Editing the
+  // street or city by hand drops that state, since it may no longer match.
+  const [street, setStreet] = useState("");
+  const [city, setCity] = useState("");
+  const [zip, setZip] = useState("");
+  const [addressState, setAddressState] = useState("");
   // "+ Add Project" from a pipeline column (New interface) → ?status=<stage>
   const [status, setStatus] = useState<string>(PROJECT_STATUSES[0].value);
   useEffect(() => {
@@ -136,16 +144,53 @@ export default function NewProjectPage() {
               </div>
               <div className="space-y-2">
                 <Label htmlFor="street_address">Street Address *</Label>
-                <Input id="street_address" name="street_address" required placeholder="123 Main St" />
+                <AddressAutocomplete
+                  id="street_address"
+                  name="street_address"
+                  required
+                  placeholder="Start typing the property address"
+                  value={street}
+                  onChange={(v) => {
+                    setStreet(v);
+                    setAddressState("");
+                  }}
+                  onPick={(a) => {
+                    setStreet(a.street || a.formatted);
+                    setCity(a.city);
+                    setZip(a.zip);
+                    setAddressState(a.state);
+                  }}
+                />
+                {addressState ? <input type="hidden" name="state" value={addressState} /> : null}
               </div>
               <div className="grid gap-5 sm:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="city">City *</Label>
-                  <Input id="city" name="city" required placeholder="Orange Beach" />
+                  <Input
+                    id="city"
+                    name="city"
+                    required
+                    placeholder="Orange Beach"
+                    autoComplete="address-level2"
+                    value={city}
+                    onChange={(e) => {
+                      setCity(e.target.value);
+                      setAddressState("");
+                    }}
+                  />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="zip">ZIP *</Label>
-                  <Input id="zip" name="zip" required placeholder="36561" inputMode="numeric" />
+                  <Input
+                    id="zip"
+                    name="zip"
+                    required
+                    placeholder="36561"
+                    inputMode="numeric"
+                    autoComplete="postal-code"
+                    value={zip}
+                    onChange={(e) => setZip(e.target.value)}
+                  />
                 </div>
               </div>
               <div className="grid gap-5 sm:grid-cols-2">
