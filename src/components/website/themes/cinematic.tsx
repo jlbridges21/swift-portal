@@ -28,6 +28,7 @@ import {
   usePortfolioFilter,
   useProjectGallery,
   useSlides,
+  GoogleReviewsLink,
 } from "@/components/website/site-shared";
 
 type Device = "desktop" | "mobile";
@@ -307,7 +308,23 @@ export function ServiceRows({ view, services, full = false }: { view: SiteView; 
 export function Testimonials({ view }: { view: SiteView }) {
   const items = view.testimonials;
   const { index, go, setIndex } = useSlides(items.length);
-  if (!items.length) return null;
+  const google = view.googleReviewsUrl;
+  if (!items.length) {
+    if (!google) return null;
+    return (
+      <section aria-labelledby="cine-testimonials" className="border-y border-white/10 bg-[#0D0D0F]">
+        <div className={cn(theme.container, "flex flex-wrap items-center justify-between gap-6 py-16 @3xl:py-20")}>
+          <div>
+            <Eyebrow>Reviews</Eyebrow>
+            <p id="cine-testimonials" className="mt-4 text-[1.7rem] font-semibold tracking-[-0.02em] text-white @3xl:text-[2.4rem]" style={DISPLAY}>
+              Hear it from our clients
+            </p>
+          </div>
+          <GoogleReviewsLink href={google} className={cn(theme.btnGhost, "h-12 px-6")} />
+        </div>
+      </section>
+    );
+  }
   const t = items[index]!;
   const backdrop = view.featured[1]?.cover ?? view.featured[0]?.cover ?? null;
   const long = t.quote.length > 260;
@@ -372,6 +389,11 @@ export function Testimonials({ view }: { view: SiteView }) {
                 className={cn("h-[3px] flex-1 max-w-16 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white", i === index ? "bg-[var(--site-accent)]" : "bg-white/20 hover:bg-white/40")}
               />
             ))}
+          </div>
+        ) : null}
+        {google ? (
+          <div className="mt-12">
+            <GoogleReviewsLink href={google} className={cn(theme.btnGhost, "h-11 px-5")} />
           </div>
         ) : null}
       </div>

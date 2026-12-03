@@ -16,6 +16,19 @@ const Body = z.object({
   undismiss: z.string().max(160).optional(),
 });
 
+/** GET /api/seo/business-profile — the owner's saved Google links (for the website testimonials link). */
+export async function GET() {
+  const auth = await requireSeoOwner();
+  if (!auth.ok) return auth.response;
+  try {
+    const p = await loadBusinessProfile(auth.businessId);
+    return noStore(NextResponse.json({ profileUrl: p.profileUrl, reviewUrl: p.reviewUrl }));
+  } catch (e) {
+    if (e instanceof SeoSetupRequiredError) return noStore(NextResponse.json({ profileUrl: null, reviewUrl: null }));
+    return NextResponse.json({ error: "Could not load." }, { status: 500 });
+  }
+}
+
 /** PATCH /api/seo/business-profile — save links, wizard progress, confirmations, dismissals. */
 export async function PATCH(request: Request) {
   const auth = await requireSeoOwner();

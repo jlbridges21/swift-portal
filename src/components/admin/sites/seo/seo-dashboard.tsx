@@ -8,7 +8,8 @@ import { ArrowRight, Check, CheckCircle2, Circle, ExternalLink, Globe, Lightbulb
 import type { PageView, Recommendation, ReportsPayload, SeoDashboardData } from "@/lib/google-seo/types";
 import { cn } from "@/lib/utils";
 import { CONNECT_HREF, SearchConsolePanel, gscStatusMeta, postGsc } from "@/components/admin/sites/seo/gsc-panel";
-import { GbpPanel } from "@/components/admin/sites/seo/gbp-panel";
+import { BusinessProfileTab } from "@/components/admin/sites/seo/gbp/gbp-manager";
+import { GbpPerformanceSummary } from "@/components/admin/sites/seo/gbp/gbp-performance";
 import { MetricTiles, PerformanceSection, rangeQuery, type RangeInput } from "@/components/admin/sites/seo/performance";
 import { PagesSection, ServiceAreaSection } from "@/components/admin/sites/seo/pages-reports";
 import { DiscoverySection, IndexingSection } from "@/components/admin/sites/seo/indexing";
@@ -183,7 +184,19 @@ function RecommendationList({ recs, onAction, onDismiss, limit }: { recs: Recomm
   );
 }
 
-export function SeoVisibilityDashboard({ initial, oauthResult, initialTab }: { initial: SeoDashboardData; oauthResult: { result: "connected" | "error"; reason: string | null } | null; initialTab: string | null }) {
+export function SeoVisibilityDashboard({
+  initial,
+  oauthResult,
+  gbpOauthResult = null,
+  initialTab,
+  initialGbpSection = null,
+}: {
+  initial: SeoDashboardData;
+  oauthResult: { result: "connected" | "error"; reason: string | null } | null;
+  gbpOauthResult?: { result: "connected" | "error"; reason: string | null } | null;
+  initialTab: string | null;
+  initialGbpSection?: string | null;
+}) {
   const router = useRouter();
   const data = initial;
   const connected = data.gsc.status === "connected" || data.gsc.status === "limited";
@@ -230,7 +243,8 @@ export function SeoVisibilityDashboard({ initial, oauthResult, initialTab }: { i
 
   const onRecAction = async (r: Recommendation) => {
     const t = r.action?.target;
-    if (t === "gsc-connect") window.location.href = CONNECT_HREF;
+    if (t === "gbp") selectTab("profile");
+    else if (t === "gsc-connect") window.location.href = CONNECT_HREF;
     else if (t === "gsc-review") selectTab("setup");
     else if (t === "gsc-verify" || t === "gsc-sitemap") {
       const { ok, data: d } = await postGsc({ action: t === "gsc-verify" ? "verify" : "sitemap" });
@@ -263,6 +277,7 @@ export function SeoVisibilityDashboard({ initial, oauthResult, initialTab }: { i
   }
 
   const gscMeta = gscStatusMeta(data.gsc.status);
+  const gbpConnected = data.gbp.manage.connection.status === "connected";
   const doneCount = data.checklist.filter((i) => i.done).length;
 
   return (
@@ -327,8 +342,8 @@ export function SeoVisibilityDashboard({ initial, oauthResult, initialTab }: { i
           </Section>
           {connected && reports ? (
             <Section
-              title="Last 28 days on Google Search"
-              description="Clicks, impressions, click rate and average position."
+              title="Website search performance · last 28 days"
+              description="Powered by Google Search Console — clicks, impressions, click rate and average position for your website."
               actions={
                 <button type="button" onClick={() => selectTab("performance")} className="inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline">
                   Full report <ArrowRight className="h-3.5 w-3.5" aria-hidden />
@@ -345,6 +360,11 @@ export function SeoVisibilityDashboard({ initial, oauthResult, initialTab }: { i
             <SearchConsolePanel data={data} compact />
           )}
           <div className="grid gap-5 lg:grid-cols-2">
+            {gbpConnected ? (
+              <Section title="Google Business Profile performance" description="Powered by the Business Profile Performance API — your listing on Search and Maps." actions={<button type="button" onClick={() => selectTab("profile")} className="text-sm font-medium text-accent hover:underline">Open</button>}>
+                <GbpPerformanceSummary />
+              </Section>
+            ) : (
             <Section title="Google Business Profile" description="Your listing on Google Search and Maps." actions={<button type="button" onClick={() => selectTab("profile")} className="text-sm font-medium text-accent hover:underline">Open</button>}>
               <p className="text-sm text-muted">
                 {data.gbp.profileUrl
@@ -357,6 +377,7 @@ export function SeoVisibilityDashboard({ initial, oauthResult, initialTab }: { i
                 {data.gbp.profileUrl ? "View Business Profile tools" : data.gbp.wizard.completed.length ? "Continue setup" : "Set up Google Business Profile"}
               </button>
             </Section>
+            )}
             <DiscoverySection data={data} />
           </div>
         </div>
@@ -385,7 +406,7 @@ export function SeoVisibilityDashboard({ initial, oauthResult, initialTab }: { i
         </div>
       ) : null}
 
-      {tab === "profile" ? <GbpPanel gbp={data.gbp} openWizardAt={wizardAt} onWizardOpened={() => setWizardAt(null)} /> : null}
+      {tab === "profile" ? <BusinessProfileTab gbp={data.gbp} openWizardAt={wizardAt} onWizardOpened={() => setWizardAt(null)} oauthResult={gbpOauthResult} initialSection={initialGbpSection} /> : null}
 
       {tab === "setup" ? (
         <div className="space-y-5">
@@ -396,7 +417,7 @@ export function SeoVisibilityDashboard({ initial, oauthResult, initialTab }: { i
               <li>• Reads Search Console reports and URL Inspection results for your website only, to show them here. Nothing is shared with other businesses or used to train AI.</li>
               <li>• Uses Google’s Site Verification permission only to verify your own website, and Search Console permission to add its property and submit its sitemap.</li>
               <li>• Stores Google access tokens encrypted. Cached reports are kept up to 35 days; disconnecting deletes them and ShootPortal’s access.</li>
-              <li>• Business Profile details here are saved in ShootPortal only — nothing is posted to Google for you.</li>
+              <li>• Business Profile: if you connect it, ShootPortal reads your profile, reviews, photos, posts and performance to show them here, and changes Google only when you approve a specific update. Google content is kept temporarily (at most 30 days) and deleted when you disconnect.</li>
             </ul>
             <p className="mt-3 text-xs text-muted">
               You can also remove access anytime from your Google Account → Security → Third-party connections. Read our <a href="/privacy" target="_blank" className="text-accent hover:underline">privacy policy</a>.

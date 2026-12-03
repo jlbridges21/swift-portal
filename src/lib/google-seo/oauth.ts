@@ -134,7 +134,8 @@ export function decodeIdTokenClaims(idToken: string | undefined): { sub: string 
   }
 }
 
-async function tokenRequest(body: URLSearchParams, transport: FetchLike): Promise<TokenResponse> {
+/** Google token endpoint (shared with the Business Profile client). */
+export async function tokenRequest(body: URLSearchParams, transport: FetchLike): Promise<TokenResponse> {
   const res = await transport("https://oauth2.googleapis.com/token", {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },

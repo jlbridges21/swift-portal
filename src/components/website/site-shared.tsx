@@ -9,7 +9,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
-import { ChevronLeft, ChevronRight, Globe, Mail, MapPin, Phone, Play, X } from "lucide-react";
+import { ArrowUpRight, ChevronLeft, ChevronRight, Globe, Mail, MapPin, Phone, Play, X } from "lucide-react";
 import type { SiteImage, SitePageKey, SitePortfolioProject, SiteView } from "@/lib/website/view";
 import { cn } from "@/lib/utils";
 import { SiteImg, SiteLink, useSiteNav } from "@/components/website/site-ui";
@@ -545,4 +545,18 @@ export function navCrowded(view: Pick<SiteView, "nav">): boolean {
 
 export function desktopNav(view: Pick<SiteView, "nav">): SiteView["nav"] {
   return navCrowded(view) ? view.nav.filter((n) => n.key !== "home") : view.nav;
+}
+
+/**
+ * "Read our reviews on Google" — links to the business's genuine reviews on Google (opens Google;
+ * no review content is copied onto the site). Themes pass their own button styling.
+ */
+export function GoogleReviewsLink({ href, className, label = "Read our reviews on Google" }: { href: string; className?: string; label?: string }) {
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer" className={cn("inline-flex items-center gap-2", className)}>
+      {label}
+      <ArrowUpRight className="h-4 w-4" aria-hidden />
+      <span className="sr-only">(opens Google)</span>
+    </a>
+  );
 }

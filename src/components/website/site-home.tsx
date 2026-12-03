@@ -6,7 +6,7 @@ import type { SitePortfolioProject, SiteService, SiteTestimonial, SiteView } fro
 import { cn } from "@/lib/utils";
 import { DisplayHeading, SITE_THEMES, SiteImg, SiteLink, initials, useSiteNav, type SiteTheme } from "@/components/website/site-ui";
 import { SiteShell } from "@/components/website/site-shell";
-import { HeroMedia } from "@/components/website/site-shared";
+import { GoogleReviewsLink, HeroMedia } from "@/components/website/site-shared";
 import { THEME_PAGES } from "@/components/website/themes";
 import { ClassicHomeFaq } from "@/components/website/site-faq-section";
 import { ClassicHomeAreas } from "@/components/website/site-areas-section";
@@ -648,8 +648,23 @@ function TestimonialCarousel({ items, theme }: { items: SiteTestimonial[]; theme
 
 export function TestimonialsSection({ view, theme }: { view: SiteView; theme: SiteTheme }) {
   const items = view.testimonials;
-  if (!items.length) return null;
+  const google = view.googleReviewsUrl;
+  if (!items.length && !google) return null;
   const pad = theme.id === "luxury" ? "py-28 @3xl:py-32" : "py-20 @3xl:py-28";
+  const googleLink = google ? <GoogleReviewsLink href={google} className={cn(theme.btnGhost, "h-11 px-6")} /> : null;
+  if (!items.length) {
+    return (
+      <section aria-labelledby="site-testimonials" className={cn(theme.id === "minimal" && "border-t border-[#EBEBEB]")}>
+        <div className={cn(theme.container, "py-16 text-center @3xl:py-20")}>
+          <p className={cn(theme.eyebrow, theme.id === "minimal" ? theme.muted : "text-[var(--site-accent)]")}>Reviews</p>
+          <DisplayHeading theme={theme} className="mt-4 text-[1.9rem] leading-tight @3xl:text-[2.4rem]">
+            <span id="site-testimonials">See what our clients say</span>
+          </DisplayHeading>
+          <div className="mt-8 flex justify-center">{googleLink}</div>
+        </div>
+      </section>
+    );
+  }
   return (
     <section aria-labelledby="site-testimonials" className={cn(theme.id === "minimal" && "border-t border-[#EBEBEB]")}>
       <div className={cn(theme.container, pad)}>
@@ -679,6 +694,7 @@ export function TestimonialsSection({ view, theme }: { view: SiteView; theme: Si
             )}
           </>
         )}
+        {googleLink ? <div className={cn("mt-10 flex", items.length === 1 || theme.id === "luxury" ? "justify-center" : "justify-start")}>{googleLink}</div> : null}
       </div>
     </section>
   );

@@ -27,6 +27,7 @@ import {
   spanRows,
   usePortfolioFilter,
   useProjectGallery,
+  GoogleReviewsLink,
 } from "@/components/website/site-shared";
 
 type Device = "desktop" | "mobile";
@@ -358,7 +359,11 @@ function QuoteCard({ t, i }: { t: SiteTestimonial; i: number }) {
 export function Testimonials({ view }: { view: SiteView }) {
   const row = useRef<HTMLDivElement>(null);
   const items = view.testimonials;
-  if (!items.length) return null;
+  const google = view.googleReviewsUrl;
+  const googleLink = google ? (
+    <GoogleReviewsLink href={google} className="h-12 rounded-full border-2 border-current px-6 text-[15px] font-semibold transition hover:bg-[#121212] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current" />
+  ) : null;
+  if (!items.length && !googleLink) return null;
   const one = items.length === 1 ? items[0]! : null;
   return (
     <section aria-labelledby="studio-testimonials" className="px-2 py-6 @3xl:px-3">
@@ -392,6 +397,10 @@ export function Testimonials({ view }: { view: SiteView }) {
                 </figcaption>
               ) : null}
             </figure>
+          ) : !items.length ? (
+            <p className="max-w-3xl text-[1.4rem] font-semibold leading-[1.3] @3xl:text-[1.9rem]" style={DISPLAY}>
+              Read what clients say about working with us.
+            </p>
           ) : items.length <= 3 ? (
             <div className={cn("grid gap-4 pb-4", items.length === 2 ? "@3xl:grid-cols-2" : "@4xl:grid-cols-3")}>
               {items.map((t, i) => (
@@ -412,6 +421,7 @@ export function Testimonials({ view }: { view: SiteView }) {
               ))}
             </div>
           )}
+          {googleLink ? <div className="mt-8">{googleLink}</div> : null}
         </div>
       </div>
     </section>

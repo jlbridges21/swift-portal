@@ -28,6 +28,7 @@ import {
   usePortfolioFilter,
   useProjectGallery,
   useSlides,
+  GoogleReviewsLink,
 } from "@/components/website/site-shared";
 
 type Device = "desktop" | "mobile";
@@ -279,7 +280,24 @@ export function ServiceList({ view, services, full = false }: { view: SiteView; 
 export function Testimonials({ view, index }: { view: SiteView; index: number }) {
   const items = view.testimonials;
   const { index: at, go } = useSlides(items.length);
-  if (!items.length) return null;
+  const google = view.googleReviewsUrl;
+  const googleLink = google ? <GoogleReviewsLink href={google} className="border-b border-[#2A2622]/40 pb-1 text-[14px] tracking-[0.04em] text-[#2A2622] transition hover:border-[#2A2622] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#2A2622]" /> : null;
+  if (!items.length) {
+    if (!googleLink) return null;
+    return (
+      <section aria-labelledby="arch-testimonials" className="border-t border-[#2A2622]/12">
+        <div className={cn(theme.container, "py-20 text-center @3xl:py-24")}>
+          <Marker index={index}>
+            <span id="arch-testimonials">Kind words</span>
+          </Marker>
+          <p className="mx-auto mt-10 max-w-2xl text-balance text-[1.7rem] italic leading-[1.3] @3xl:text-[2.2rem]" style={SERIF}>
+            Read what clients say about working with us.
+          </p>
+          <div className="mt-8 flex justify-center">{googleLink}</div>
+        </div>
+      </section>
+    );
+  }
   const t = items[at]!;
   return (
     <section aria-labelledby="arch-testimonials" className="border-t border-[#2A2622]/12">
@@ -315,6 +333,7 @@ export function Testimonials({ view, index }: { view: SiteView; index: number })
             </button>
           </div>
         ) : null}
+        {googleLink ? <div className="mt-10 flex justify-center">{googleLink}</div> : null}
       </div>
     </section>
   );
@@ -372,7 +391,7 @@ export function ArchitecturalHome({ view, preview, device }: { view: SiteView; p
   const statement = view.hero.intro ? ++n : 0;
   const work = view.featured.length ? ++n : 0;
   const services = view.services.length ? ++n : 0;
-  const words = view.testimonials.length ? ++n : 0;
+  const words = view.testimonials.length || view.googleReviewsUrl ? ++n : 0;
   const areasIndex = homeAreas(view) ? ++n : 0;
   const faqIndex = view.faq?.showOnHome ? ++n : 0;
   return (
