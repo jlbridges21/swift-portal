@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Globe, Mail, MapPin, Phone, X } from "lucide-react";
+import { projectAreaLink } from "@/components/website/site-local-shared";
 import type { SiteImage, SitePortfolioProject, SiteView } from "@/lib/website/view";
 import { cn } from "@/lib/utils";
 import { DisplayHeading, SITE_THEMES, SiteImg, SiteLink, SocialIcon, useSiteNav, type SiteTheme } from "@/components/website/site-ui";
@@ -170,6 +171,7 @@ function ClassicProject({ view, project, preview, device }: { view: SiteView; pr
   const idx = view.portfolio.findIndex((p) => p.slug === project.slug);
   const next = view.portfolio.length > 1 ? view.portfolio[(idx + 1) % view.portfolio.length] : null;
   const lux = theme.id === "luxury";
+  const area = projectAreaLink(view, project);
 
   const meta = [
     project.photos.length ? `${project.photos.length} photo${project.photos.length === 1 ? "" : "s"}` : null,
@@ -216,6 +218,11 @@ function ClassicProject({ view, project, preview, device }: { view: SiteView; pr
               </SiteLink>
             ) : null}
             {project.description ? <p className={cn("mt-6 max-w-2xl whitespace-pre-line text-[17px] leading-relaxed", lux ? "text-[#EDE7DE]/85" : "text-current/85")}>{project.description}</p> : null}
+            {area ? (
+              <SiteLink href={area.href} className={cn("mt-5 inline-flex items-center gap-1.5 text-sm font-medium underline-offset-4 hover:underline", lux ? "text-[var(--site-accent)]" : "text-current")}>
+                {area.text} <ArrowRight className="h-4 w-4" />
+              </SiteLink>
+            ) : null}
           </div>
           {meta.length ? <p className={cn(theme.eyebrow, theme.muted)}>{meta.join("  ·  ")}</p> : null}
         </div>

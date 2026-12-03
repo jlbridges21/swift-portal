@@ -11,6 +11,7 @@
  * A hostname may be exactly one kind, for one business only.
  */
 
+import { markWebsiteDiscoveryDirty } from "@/lib/website/discovery/store";
 import { createServiceClient } from "@/lib/supabase/server";
 import { getPlatformRootDomain } from "@/lib/site-metadata";
 import { invalidateHostLookupCache } from "@/lib/host-resolution";
@@ -767,6 +768,8 @@ export async function claimCustomDomain(options: {
     metadata: { domain, status, mode, dnsTargetSource, recommendedCname, recommendedA, kind },
   });
 
+  // Canonical website URLs may have moved: queue a discovery re-check (no-op for listing domains).
+  if (kind !== "listing") await markWebsiteDiscoveryDirty(options.businessId);
   const next = await loadBusinessDomainState(options.businessId, kind);
   if (!next) throw new Error("Failed to reload domain state.");
   return toPublicDomainState(next, {
@@ -941,6 +944,8 @@ export async function checkCustomDomainStatus(options: {
     },
   });
 
+  // Canonical website URLs may have moved: queue a discovery re-check (no-op for listing domains).
+  if (kind !== "listing") await markWebsiteDiscoveryDirty(options.businessId);
   const next = await loadBusinessDomainState(options.businessId, kind);
   if (!next) throw new Error("Failed to reload domain state.");
   return toPublicDomainState(next, {
@@ -1008,6 +1013,8 @@ export async function removeCustomDomain(options: {
     metadata: { domain, kind },
   });
 
+  // Canonical website URLs may have moved: queue a discovery re-check (no-op for listing domains).
+  if (kind !== "listing") await markWebsiteDiscoveryDirty(options.businessId);
   const next = await loadBusinessDomainState(options.businessId, kind);
   if (!next) throw new Error("Failed to reload domain state.");
   return toPublicDomainState(next);

@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { markWebsiteDiscoveryDirty } from "@/lib/website/discovery/store";
 import { createServiceClient } from "@/lib/supabase/server";
 import {
   assertSafeBrandAssetUrls,
@@ -670,6 +671,10 @@ export async function saveAppSettings(
     });
 
   if (error) throw new Error(error.message);
+
+  // Public website content may have changed: let the discovery worker re-check fingerprints
+  // (it only notifies search engines about pages whose public content actually changed).
+  if (patch.website || patch.portfolio || patch.business) await markWebsiteDiscoveryDirty(businessId);
 
   return merged;
 }

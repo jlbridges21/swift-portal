@@ -16,7 +16,7 @@ import { SITE_THEMES, SiteImg, SiteLink } from "@/components/website/site-ui";
 import { SiteShell } from "@/components/website/site-shell";
 import { ServiceAreaMap } from "@/components/website/service-area-map";
 import { pad2 } from "@/components/website/site-shared";
-import { AREA_SEARCH_MIN, AreaSearchInput, areaHoverProps, Breadcrumbs, FaqAccordion, cityView, groupAreasByState, useAreaSearch } from "@/components/website/site-local-shared";
+import { AREA_SEARCH_MIN, AreaSearchInput, areaHoverProps, Breadcrumbs, FaqAccordion, cityView, groupAreasByState, portfolioGroups, useAreaSearch } from "@/components/website/site-local-shared";
 import {
   ARCH_FAQ_SKIN,
   ArchitecturalFaqSection,
@@ -294,6 +294,7 @@ function Spreads({ items }: { items: SitePortfolioProject[] }) {
 
 export function ArchitecturalArea({ view, page, preview, device }: { view: SiteView; page: SiteServiceAreaPage; preview: boolean; device: Device }) {
   const v = cityView(view, page);
+  const groups = page.portfolio ? portfolioGroups(page.portfolio) : null;
   const [lead, ...rest] = page.paragraphs;
   let n = 0;
   return (
@@ -362,23 +363,33 @@ export function ArchitecturalArea({ view, page, preview, device }: { view: SiteV
         </section>
       ) : null}
 
-      {page.portfolio ? (
+      {page.portfolio && groups ? (
         <section className={cn(theme.container, "py-24 @3xl:py-32")}>
-          <Marker index={++n}>{page.portfolio.local.length ? page.cityState : "Selected work"}</Marker>
+          <Marker index={++n}>{groups.primaryKind === "local" ? page.cityState : "Selected work"}</Marker>
           <div className="mt-8 mb-14 flex flex-wrap items-end justify-between gap-6">
             <div className="max-w-2xl">
               <Headline text={page.portfolio.heading} className="text-[2.4rem] leading-none @3xl:text-[3.6rem]" />
               {page.portfolio.text ? <p className="mt-5 text-[16px] text-[#2A2622]/68">{page.portfolio.text}</p> : null}
             </div>
-            {view.portfolio.length > page.portfolio.local.length + page.portfolio.other.length ? <TextLink href="/portfolio">Full portfolio</TextLink> : null}
+            {page.portfolio.viewMore ? <TextLink href={page.portfolio.viewMore.href}>Full portfolio</TextLink> : null}
           </div>
-          <Spreads items={page.portfolio.local.length ? page.portfolio.local : page.portfolio.other} />
-          {page.portfolio.local.length && page.portfolio.other.length ? (
-            <div className="mt-20">
-              <Marker className="mb-10">{page.portfolio.moreHeading}</Marker>
-              <Spreads items={page.portfolio.other} />
-            </div>
+          {page.portfolio.facts.length ? (
+            <dl className="mb-16 grid border-y border-[#2A2622]/15 @2xl:grid-cols-2">
+              {page.portfolio.facts.map((f, i) => (
+                <div key={f.label} className={cn("min-w-0 py-6", i > 0 && "border-t border-[#2A2622]/15 @2xl:border-t-0 @2xl:border-l @2xl:pl-8")}>
+                  <dt className="text-[11px] uppercase tracking-[0.24em] text-[#2A2622]/55">{f.label}</dt>
+                  <dd className={cn(theme.display, "mt-3 text-[2rem] leading-none text-[#2A2622]")} style={{ fontFamily: theme.displayFont }}>{f.value}</dd>
+                </div>
+              ))}
+            </dl>
           ) : null}
+          <Spreads items={groups.primary} />
+          {groups.rest.map((g) => (
+            <div key={g.key} className="mt-20">
+              <Marker className="mb-10">{g.heading}</Marker>
+              <Spreads items={g.items} />
+            </div>
+          ))}
         </section>
       ) : null}
 

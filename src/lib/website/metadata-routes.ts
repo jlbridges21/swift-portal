@@ -10,16 +10,17 @@ import { headers } from "next/headers";
 import { getAppSettings } from "@/lib/app-settings";
 import { normalizeHostname, resolveRequestHost } from "@/lib/host-resolution";
 import { getBusinessPortalOrigin } from "@/lib/portal-url";
-import { loadSitePortfolio } from "@/lib/website/portfolio-server";
 import { loadWebsiteDomainSummary } from "@/lib/website/server";
-import { listBusinessServices } from "@/lib/business-services";
-import { publishedFaqItems } from "@/lib/website/local-settings";
-import { serviceAreaIndexing } from "@/lib/website/local-pages";
-import { publicPortfolioPlaces } from "@/lib/website/server";
+import { placeFacts } from "@/lib/geo/place-facts";
+import { websitePages } from "@/lib/website/discovery/pages";
+import { loadDiscoverySite } from "@/lib/website/discovery/site";
+import { loadContentChangedAt } from "@/lib/website/discovery/store";
 
 export type TenantSeoHost =
   | { kind: "platform" }
   | { kind: "tenant_private" }
+  /** A live website served on a non-canonical host (portal address once a website domain is connected). */
+  | { kind: "website_alias"; origin: string; businessId: string }
   | { kind: "website"; origin: string; businessId: string };
 
 export async function resolveSeoHost(): Promise<TenantSeoHost> {
@@ -42,37 +43,25 @@ export async function resolveSeoHost(): Promise<TenantSeoHost> {
   } catch {
     return { kind: "tenant_private" };
   }
-  if (canonicalHost !== hostname) return { kind: "tenant_private" };
+  // Duplicate host: pages stay crawlable so search engines can see their noindex + canonical tag
+  // and consolidate onto the canonical domain; no sitemap is offered here.
+  if (canonicalHost !== hostname) return { kind: "website_alias", origin: canonical, businessId: b.id };
   return { kind: "website", origin: canonical, businessId: b.id };
 }
 
+/**
+ * Sitemap entries for a live Business Website: the same page inventory the IndexNow worker uses
+ * (websitePages), every enabled city page included. <lastmod> is the last time that page's public
+ * content changed (recorded by the discovery worker); before the first sweep it falls back to the
+ * project publish date / city edit date, and is omitted when unknown — never "now".
+ */
 export async function websiteSitemapUrls(businessId: string, origin: string): Promise<{ url: string; lastModified?: Date; priority: number }[]> {
-  const [portfolio, services] = await Promise.all([
-    loadSitePortfolio(businessId, "public"),
-    listBusinessServices(businessId, { activeOnly: true }),
-  ]);
-  const urls: { url: string; lastModified?: Date; priority: number }[] = [{ url: `${origin}/`, priority: 1 }];
-  if (portfolio.length) urls.push({ url: `${origin}/portfolio`, priority: 0.9 });
-  if (services.some((s) => s.is_active)) urls.push({ url: `${origin}/services`, priority: 0.8 });
-  const { website } = await getAppSettings(businessId);
-  if (website.about.enabled) urls.push({ url: `${origin}/about`, priority: 0.7 });
-  if (website.faq.enabled && publishedFaqItems(website.faq).length) urls.push({ url: `${origin}/faq`, priority: 0.6 });
-  // Service areas: only enabled, indexable city pages (thin template-only pages beyond the limit
-  // stay noindex and out of the sitemap — see serviceAreaIndexing).
-  const areas = website.serviceAreas.enabled ? website.serviceAreas.cities.filter((c) => c.enabled) : [];
-  if (areas.length) {
-    urls.push({ url: `${origin}/service-areas`, priority: 0.7 });
-    const indexing = serviceAreaIndexing(website.serviceAreas, publicPortfolioPlaces(portfolio, website));
-    for (const c of areas) {
-      if (!indexing.get(c.slug)?.indexable) continue;
-      const d = new Date(c.updatedAt);
-      urls.push({ url: `${origin}/service-areas/${c.slug}`, priority: 0.6, ...(Number.isFinite(d.getTime()) && d.getTime() > 0 ? { lastModified: d } : {}) });
-    }
-  }
-  urls.push({ url: `${origin}/contact`, priority: 0.7 }, { url: `${origin}/request`, priority: 0.6 });
-  for (const p of portfolio) {
-    const d = new Date(p.publishedAt);
-    urls.push({ url: `${origin}/portfolio/${p.slug}`, priority: 0.7, ...(Number.isFinite(d.getTime()) && d.getTime() > 0 ? { lastModified: d } : {}) });
-  }
-  return urls;
+  const load = await loadDiscoverySite(businessId);
+  if (!load.live) return [];
+  const [pages, changed] = await Promise.all([Promise.resolve(websitePages(load.site, placeFacts)), loadContentChangedAt(businessId, origin)]);
+  return pages.map((p) => {
+    const iso = changed?.get(p.path) ?? p.fallbackLastModified;
+    const d = iso ? new Date(iso) : null;
+    return { url: `${origin}${p.path === "/" ? "/" : p.path}`, priority: p.priority, ...(d && Number.isFinite(d.getTime()) && d.getTime() > 0 ? { lastModified: d } : {}) };
+  });
 }

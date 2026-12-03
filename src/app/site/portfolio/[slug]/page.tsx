@@ -4,6 +4,7 @@ import { SiteProject } from "@/components/website/site-pages";
 import { SiteNavProvider } from "@/components/website/site-ui";
 import { optionalPublicSite, requirePublicSite } from "@/lib/website/page-guard";
 import { siteMetadata, type PublicSite } from "@/lib/website/server";
+import { breadcrumbLd, jsonLdScript, projectLd } from "@/lib/website/structured-data";
 
 export const dynamic = "force-dynamic";
 
@@ -28,7 +29,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return siteMetadata(site, {
     path: `/portfolio/${project.slug}`,
     title: project.title,
-    description: project.description || `${project.category ? `${project.category} — ` : ""}${project.title}, by ${site.view.business.name}.`,
+    description:
+      project.description ||
+      `${project.category ? `${project.category}: ` : ""}${project.title}${project.place?.areaSlug ? ` in ${project.place.city}, ${project.place.stateAbbr}` : ""}. A completed project by ${site.view.business.name}.`,
     image: project.cover?.mediumUrl ?? null,
   });
 }
@@ -44,6 +47,19 @@ export default async function PortfolioProjectPage({ params }: PageProps) {
   }
   return (
     <SiteNavProvider preview={false}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(projectLd(site, project)) }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: jsonLdScript(
+            breadcrumbLd(site, [
+              { name: "Home", path: "/" },
+              { name: "Portfolio", path: "/portfolio" },
+              { name: project.title, path: `/portfolio/${project.slug}` },
+            ])
+          ),
+        }}
+      />
       <SiteProject view={site.view} project={project} />
     </SiteNavProvider>
   );

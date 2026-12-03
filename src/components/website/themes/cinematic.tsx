@@ -8,7 +8,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 import type { SiteFaqItem, SitePortfolioProject, SiteService, SiteView } from "@/lib/website/view";
-import { areaHoverProps, FaqAccordion, type FaqSkin } from "@/components/website/site-local-shared";
+import { areaHoverProps, FaqAccordion, projectAreaLink, type FaqSkin } from "@/components/website/site-local-shared";
 import { ServiceAreaMap } from "@/components/website/service-area-map";
 import { homeAreas } from "@/components/website/site-areas-section";
 import { cn } from "@/lib/utils";
@@ -568,6 +568,7 @@ export function CinematicPortfolio({ view, preview, device }: { view: SiteView; 
 }
 
 export function CinematicProject({ view, project, preview, device }: { view: SiteView; project: SitePortfolioProject; preview: boolean; device: Device }) {
+  const area = projectAreaLink(view, project);
   const g = useProjectGallery(view, project);
   const rows = galleryRows(g.visible, { fullEvery: 2 });
   return (
@@ -617,6 +618,13 @@ export function CinematicProject({ view, project, preview, device }: { view: Sit
       ) : (
         <div className="h-16 @3xl:h-20" />
       )}
+      {area ? (
+        <div className={cn(theme.container, "-mt-8 mb-16 @4xl:grid @4xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] @4xl:gap-6")}>
+          <SiteLink href={area.href} className="inline-flex items-center gap-2 text-[13px] uppercase tracking-[0.2em] text-white/70 transition hover:text-white @4xl:col-start-2">
+            {area.text} <ArrowRight className="h-4 w-4" />
+          </SiteLink>
+        </div>
+      ) : null}
 
       {/* Media-first: films lead, then stills. */}
       <ProjectFilms

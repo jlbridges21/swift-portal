@@ -18,7 +18,7 @@ import {
 } from "../src/lib/website/local-settings";
 import { mergeWebsiteSettings } from "../src/lib/website/settings";
 import { buildSiteView, type SitePortfolioProject } from "../src/lib/website/view";
-import { buildServiceAreaPage, localServiceName, serviceAreaIndexing, TEMPLATE_ONLY_INDEX_LIMIT } from "../src/lib/website/local-pages";
+import { buildServiceAreaPage, citySuggestions, serviceAreaIndexing } from "../src/lib/website/local-pages";
 import { websitePagePath } from "../src/lib/host-resolution";
 import { readFileSync, existsSync } from "node:fs";
 import { borderTilesInFrame, bordersPath, boundsOfStates, countyLabels, countyTilesInFrame, coverage, frameFor, frameForBounds, landPath, project as projectPoint, scaleBar, statesInFrame, type BorderTile, type CountyTile, type StateShape } from "../src/lib/website/area-map";
@@ -182,10 +182,12 @@ const CITIES = [
   { city: "Winston-Salem", st: "NC", state: "North Carolina", g: "3775000" },
 ];
 
+const ALL_TRAITS = ["coastal", "lakeshore", "water", "multiUnit", "seasonal", "rural", "singleFamily"] as const;
+
 const FORBIDDEN = /\b(years? of experience|licensed|certified|faa|part 107|guarantee[sd]?|same[- ]day|24[- ]hours?|48[- ]hours?|next[- ]day|award[- ]winning|#1|top[- ]rated|best in|local experts?|our office|offices in|headquartered|reviews?|rated)\b/i;
 
 function allText(c: ServiceAreaCopy) {
-  return [c.headline, c.heroText, c.intro, ...c.support, ...c.benefits.flatMap((b) => [b.title, b.text]), c.servicesHeading, c.servicesIntro, c.portfolioHeading, c.portfolioText, c.ctaHeading, c.ctaText, c.seoTitle, c.metaDescription].join(" \n ");
+  return [c.headline, c.heroText, c.intro, c.localContext ?? "", ...c.support, ...c.benefits.flatMap((b) => [b.title, b.text]), c.servicesHeading, c.servicesIntro, c.portfolioHeading, c.portfolioText, c.ctaHeading, c.ctaText, c.seoTitle, c.metaDescription].join(" \n ");
 }
 
 check("generated copy: placeholders resolve, only offered services, no unsupported claims", () => {
@@ -193,10 +195,13 @@ check("generated copy: placeholders resolve, only offered services, no unsupport
     const p = classifyServices(services);
     for (const hasPortfolio of [true, false]) {
       for (const c of CITIES) {
-        for (const seed of ["s1", "s2", "abcdef"]) {
-          const copy = deterministicCopy.compose({ businessName: "Coastal Light Media", hasPortfolio, seed, city: c.city, stateAbbr: c.st, stateName: c.state, geoId: c.g }, services, null);
+        for (const [seed, traits] of [["s1", []], ["s2", ALL_TRAITS], ["abcdef", ["rural", "singleFamily"]], ["zz", ["multiUnit", "seasonal", "water"]]] as const) {
+          const copy = deterministicCopy.compose({ businessName: "Coastal Light Media", hasPortfolio, seed, city: c.city, stateAbbr: c.st, stateName: c.state, geoId: c.g, traits }, services, null);
           const text = allText(copy);
           const where = `${name}/${c.city}/${seed}/${hasPortfolio}`;
+          if (!traits.length) assert.equal(copy.localContext, null, `no place data → no local-context paragraph: ${where}`);
+          if (!p.caps.has("vacationRental")) assert.ok(!/vacation rental/i.test(copy.localContext ?? ""), `vacation rentals mentioned: ${where}`);
+          if (copy.localContext && /(share|most|many) of (homes|.*housing)|homes in .* are/i.test(copy.localContext)) assert.match(copy.localContext, /U\.S\. Census Bureau/, `statistic without its source: ${where}`);
           assert.ok(!/[{}]/.test(text), `unresolved placeholder in ${where}`);
           assert.ok(!FORBIDDEN.test(text), `unsupported claim in ${where}: ${text.match(FORBIDDEN)?.[0]}`);
           if (!p.hasDrone) assert.ok(!/\b(drone|aerial|from above)\b/i.test(text), `drone mentioned without drone service: ${where}`);
@@ -225,8 +230,11 @@ check("deterministic: same inputs → same page; stored picks are honored; incom
   const headlines = new Set(CITIES.map((c) => deterministicCopy.compose({ ...ctx, city: c.city, stateAbbr: c.st, stateName: c.state, geoId: c.g }, PROFILES.reFull!, null).intro));
   assert.ok(headlines.size >= 4, `intros vary across cities (${headlines.size})`);
   // Stored picks win while still true.
-  const pinned = deterministicCopy.compose(ctx, PROFILES.reFull!, { v: 1, key: "x", t: { headline: "h06" } });
-  assert.equal(pinned.headline, "Showcase Your Property with Professional Photography in Pensacola");
+  const pinned = deterministicCopy.compose(ctx, PROFILES.reFull!, { v: 1, key: "x", t: { headline: "h24" } });
+  assert.equal(pinned.headline, "Professional Real Estate Photography in Pensacola, FL");
+  // Retired v1 headline ids (e.g. "Showcase Your Property…", "Real Estate Media…") re-pick a current one.
+  const retired = deterministicCopy.compose(ctx, PROFILES.reFull!, { v: 1, key: "x", t: { headline: "h06" } });
+  assert.ok(!/Showcase Your Property|Real Estate Media/.test(retired.headline), retired.headline);
   // …and are replaced when the business stops offering what they mention.
   const dronePinned = deterministicCopy.compose(ctx, PROFILES.reOnly!, { v: 1, key: "x", t: { headline: "h10" } });
   assert.ok(!/aerial|drone/i.test(dronePinned.headline));
@@ -238,7 +246,7 @@ check("template library size and integrity", () => {
   for (const t of all) {
     assert.ok(!ids.has(t.id), `duplicate id ${t.id}`);
     ids.add(t.id);
-    assert.ok(renderTemplate(t.text, { business: "B", city: "C", st: "ST", state: "S", cityState: "C, ST", services: "x", servicesShort: "y", label: "L", labelAlt: "LA", audience: "a" }), `bad placeholder in ${t.id}`);
+    assert.ok(renderTemplate(t.text, { business: "B", city: "C", st: "ST", state: "S", cityState: "C, ST", services: "x", servicesShort: "y", label: "L", labelAlt: "LA", audience: "a", mediaNoun: "Photography" }), `bad placeholder in ${t.id}`);
   }
   const counts = Object.fromEntries(Object.entries(LIBRARY).map(([k, v]) => [k, v.length]));
   console.log("  library:", JSON.stringify({ ...counts, support: SUPPORT.length, benefits: BENEFITS.length, total: all.length }));
@@ -292,11 +300,8 @@ check("city page: local work first, labeled honestly, nearby areas, FAQ placemen
   assert.ok(!page.nearby.some((a) => a.slug === "foley-al"));
   assert.equal(page.faq.length, 1);
   assert.equal(page.services[0]!.priceLabel, "Starting at $200");
-  assert.match(page.services[0]!.name, / in Gulf Shores$/, "service headings carry the city");
-  assert.ok(view.allServices.every((s) => !/ in Gulf Shores$/.test(s.name)), "main Services page names untouched");
-  assert.equal(localServiceName("Aerial Photography", "Bon Secour"), "Aerial Photography in Bon Secour");
-  assert.equal(localServiceName("Bon Secour Drone Tours", "Bon Secour"), "Bon Secour Drone Tours", "no double city");
-  assert.equal(localServiceName("Tours in Cañon City", "Canon City"), "Tours in Cañon City", "accent-insensitive");
+  assert.equal(page.services[0]!.name, "Real Estate Photography", "service names stay as the business wrote them");
+  assert.match(page.servicesHeading, /Gulf Shores, AL$/, "one localized section heading instead");
   const pensacola = buildServiceAreaPage({ view, website, city: cities[2]!, services: [] });
   assert.doesNotMatch(pensacola.portfolio!.heading, /Pensacola/, "no 'projects in Pensacola' without local work");
   // City overrides never change a price, only hide it.
@@ -321,16 +326,17 @@ check("FAQ: starred questions go to the homepage and city pages; none starred �
   assert.equal(legacy.faq.items[0]!.featured, false, "older saved questions read as not starred");
 });
 
-check("indexing safeguard: genuine local signals always indexable, template-only pages capped", () => {
+check("indexing: every enabled city page is indexable; suggestions are based on what's missing", () => {
   const cities = Array.from({ length: 20 }, (_, i) =>
     baseCity({ geoId: String(1000000 + i), slug: `c${i}-al`, city: `C${i}`, createdAt: `2026-12-01T00:00:${String(i).padStart(2, "0")}.000Z` })
   );
   cities[19] = { ...cities[19]!, localInfo: "We photograph waterfront homes along the bay and condos near the beach road every week." };
-  const idx = serviceAreaIndexing({ enabled: true, headline: "", intro: "", seoTitle: "", seoDescription: "", seed: "x", cities }, []);
-  const indexable = [...idx.values()].filter((v) => v.indexable).length;
-  assert.equal(indexable, TEMPLATE_ONLY_INDEX_LIMIT + 1);
-  assert.equal(idx.get("c19-al")!.indexable, true);
-  assert.equal(idx.get("c18-al")!.indexable, false);
+  const idx = serviceAreaIndexing({ enabled: true, headline: "", intro: "", showMap: true, showOnHome: false, seoTitle: "", seoDescription: "", seed: "x", cities }, []);
+  assert.equal([...idx.values()].filter((v) => v.indexable).length, 20, "no template-only cap");
+  assert.ok(idx.get("c19-al")!.reasons.includes("local-info"));
+  const sugg = citySuggestions(cities[0]!, 0, true).map((s) => s.id);
+  assert.deepEqual(sugg, ["local", "photo", "work", "intro", "services"]);
+  assert.ok(!citySuggestions(cities[19]!, 2, true).some((s) => s.id === "local" || s.id === "work"));
 });
 
 check("service areas map: framing, projection, outline files, settings default", () => {

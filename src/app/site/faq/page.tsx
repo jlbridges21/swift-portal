@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { SiteFaqPage } from "@/components/website/site-local";
 import { SiteNavProvider } from "@/components/website/site-ui";
 import { optionalPublicSite, requirePublicSite } from "@/lib/website/page-guard";
@@ -25,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
 /** Optional FAQ page. Turned off → not public (same handling as a disabled About page). */
 export default async function FaqPage() {
   const site = await requirePublicSite();
-  if (!site.view.faq) redirect("/");
+  if (!site.view.faq) notFound();
   const ld = faqPageLd(site);
   return (
     <SiteNavProvider preview={false}>

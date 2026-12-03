@@ -26,6 +26,28 @@ export type FaqSkin = {
   answer: string;
 };
 
+/** Render order for a city's portfolio section: the first group under the section heading, then the rest under their own headings. */
+export function portfolioGroups(portfolio: NonNullable<SiteServiceAreaPage["portfolio"]>): {
+  primary: SiteView["portfolio"][number][];
+  primaryKind: "local" | "nearby" | "other";
+  rest: { key: string; heading: string; items: SiteView["portfolio"][number][] }[];
+} {
+  const groups = [
+    { key: "local" as const, heading: "", items: portfolio.local },
+    { key: "nearby" as const, heading: portfolio.nearbyHeading, items: portfolio.nearby },
+    { key: "other" as const, heading: portfolio.moreHeading, items: portfolio.other },
+  ].filter((g) => g.items.length);
+  const [first, ...rest] = groups;
+  return { primary: first?.items ?? [], primaryKind: first?.key ?? "other", rest };
+}
+
+/** Contextual link from a public project to the enabled service-area page it was matched to. */
+export function projectAreaLink(view: SiteView, project: SiteView["portfolio"][number]): { href: string; text: string } | null {
+  const slug = project.place?.areaSlug;
+  const area = slug ? view.serviceAreas?.areas.find((a) => a.slug === slug) : null;
+  return area ? { href: area.href, text: `Explore our services in ${area.city}, ${area.stateAbbr}` } : null;
+}
+
 export function paragraphsOf(text: string): string[] {
   return text
     .split(/\n\s*\n/)

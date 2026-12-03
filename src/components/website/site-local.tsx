@@ -16,7 +16,7 @@ import { DisplayHeading, SITE_THEMES, SiteImg, SiteLink, type SiteTheme } from "
 import { SiteShell } from "@/components/website/site-shell";
 import { BookingCta, SectionHeader, ServicesBlock, TestimonialsSection, WorkCard } from "@/components/website/site-home";
 import { PageIntro } from "@/components/website/site-pages";
-import { AREA_SEARCH_MIN, AreaSearchInput, areaHoverProps, Breadcrumbs, FaqAccordion, cityView, groupAreasByState, useAreaSearch } from "@/components/website/site-local-shared";
+import { AREA_SEARCH_MIN, AreaSearchInput, areaHoverProps, Breadcrumbs, FaqAccordion, cityView, groupAreasByState, portfolioGroups, useAreaSearch } from "@/components/website/site-local-shared";
 import { ClassicFaqSection, classicFaqSkin } from "@/components/website/site-faq-section";
 import { THEME_LOCAL } from "@/components/website/themes/local";
 import { ServiceAreaMap } from "@/components/website/service-area-map";
@@ -318,6 +318,7 @@ function ClassicArea({ view, page, preview, device }: { view: SiteView; page: Si
   const v = cityView(view, page);
   const pad = lux ? "py-24 @3xl:py-32" : "py-20 @3xl:py-28";
   const [lead, ...rest] = page.paragraphs;
+  const groups = page.portfolio ? portfolioGroups(page.portfolio) : null;
   return (
     <SiteShell view={v} page="service-areas" overlayHeader={Boolean(page.heroImage) && theme.id !== "minimal"} preview={preview} device={device}>
       <ClassicCityHero view={v} page={page} theme={theme} />
@@ -386,24 +387,34 @@ function ClassicArea({ view, page, preview, device }: { view: SiteView; page: Si
         <section className={cn(theme.container, pad)}>
           <SectionHeader
             theme={theme}
-            eyebrow="Portfolio"
+            eyebrow={groups!.primaryKind === "local" ? page.cityState : "Portfolio"}
             title={page.portfolio.heading}
             action={
-              view.portfolio.length > page.portfolio.local.length + page.portfolio.other.length ? (
-                <SiteLink href="/portfolio" className={theme.btnGhost}>
-                  View full portfolio {lux ? null : <ArrowRight className="h-4 w-4" />}
+              page.portfolio.viewMore ? (
+                <SiteLink href={page.portfolio.viewMore.href} className={theme.btnGhost}>
+                  {page.portfolio.viewMore.label} {lux ? null : <ArrowRight className="h-4 w-4" />}
                 </SiteLink>
               ) : null
             }
           />
           {page.portfolio.text ? <p className={cn("-mt-6 mb-10 max-w-2xl text-[16px]", theme.muted, lux && "mx-auto text-center")}>{page.portfolio.text}</p> : null}
-          <WorkGrid items={page.portfolio.local.length ? page.portfolio.local : page.portfolio.other} theme={theme} />
-          {page.portfolio.local.length && page.portfolio.other.length ? (
-            <div className="mt-16">
-              <p className={cn(theme.eyebrow, "mb-6", lux ? "text-[var(--site-accent)] text-center" : theme.muted)}>{page.portfolio.moreHeading}</p>
-              <WorkGrid items={page.portfolio.other} theme={theme} />
-            </div>
+          {page.portfolio.facts.length ? (
+            <dl className={cn("mb-12 grid max-w-2xl gap-6 @2xl:grid-cols-2", lux && "mx-auto text-center", theme.id === "modern" && "rounded-2xl border border-[#E7E8EC] p-6", theme.id === "minimal" && "border-y border-[#E2E2E2] py-6")}>
+              {page.portfolio.facts.map((f) => (
+                <div key={f.label} className="min-w-0">
+                  <dt className={cn(theme.eyebrow, lux ? "text-[var(--site-accent)]" : theme.muted)}>{f.label}</dt>
+                  <dd className={cn("mt-2 text-2xl leading-tight @3xl:text-3xl", theme.display, lux && "text-[#EDE7DE]")} style={{ fontFamily: theme.displayFont }}>{f.value}</dd>
+                </div>
+              ))}
+            </dl>
           ) : null}
+          <WorkGrid items={groups!.primary} theme={theme} />
+          {groups!.rest.map((g) => (
+            <div key={g.key} className="mt-16">
+              <h3 className={cn(theme.eyebrow, "mb-6", lux ? "text-[var(--site-accent)] text-center" : theme.muted)}>{g.heading}</h3>
+              <WorkGrid items={g.items} theme={theme} />
+            </div>
+          ))}
         </section>
       ) : null}
 

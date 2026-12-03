@@ -36,9 +36,11 @@ import { AboutPanel } from "@/components/admin/business-website/about-panel";
 import { TestimonialsPanel } from "@/components/admin/business-website/testimonials-panel";
 import { FaqPanel, faqSummary } from "@/components/admin/business-website/faq-panel";
 import { CityEditor, ServiceAreasPanel, serviceAreasSummary } from "@/components/admin/business-website/service-areas-panel";
+import { SearchDiscoveryPanel } from "@/components/admin/business-website/search-discovery-panel";
 import { CityDiscoveryModal } from "@/components/admin/business-website/city-discovery-modal";
 import type { AreaSearchResult } from "@/app/api/admin/website/service-areas/search/route";
-import { buildServiceAreaPage, generatedCityDefaults, initialCityPicks, serviceAreaIndexing } from "@/lib/website/local-pages";
+import { buildServiceAreaPage, citySuggestions, generatedCityDefaults, initialCityPicks, matchPortfolioPlaces, projectsInCity, serviceAreaIndexing } from "@/lib/website/local-pages";
+import type { PlaceFacts } from "@/lib/website/local-content/geo";
 import { cityLabel, newLocalId, uniqueAreaSlug, type WebsiteServiceAreaCity } from "@/lib/website/local-settings";
 import { areasIndexIntro, classifyServices } from "@/lib/website/local-content/classify";
 
@@ -231,7 +233,7 @@ export function BusinessWebsiteEditor({
           privacyUrl: business.privacyUrl,
         },
         services,
-        portfolio: portfolio?.projects ?? [],
+        portfolio: matchPortfolioPlaces(portfolio?.projects ?? [], website.serviceAreas),
         links: { clientLogin: "/login", request: "/request" },
         mediaUrls: ADMIN_MEDIA_URLS,
       }),
@@ -277,7 +279,26 @@ export function BusinessWebsiteEditor({
 
   // ---- FAQ + Service Areas -------------------------------------------------
   const areas = website.serviceAreas;
-  const indexing = useMemo(() => serviceAreaIndexing(areas, portfolio?.projects ?? []), [areas, portfolio]);
+  // Census-derived place facts for the business's cities (shared dataset, loaded server-side).
+  const [placeFacts, setPlaceFacts] = useState<Record<string, PlaceFacts>>({});
+  const factIds = useMemo(() => Array.from(new Set(areas.cities.map((c) => c.geoId).filter((id) => /^\d{7}$/.test(id)))).sort().join(","), [areas.cities]);
+  useEffect(() => {
+    const missing = factIds.split(",").filter((id) => id && !(id in placeFacts));
+    if (!missing.length) return;
+    let cancelled = false;
+    fetch(`/api/admin/website/service-areas/facts?ids=${missing.slice(0, 400).join(",")}`, { credentials: "include" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j: { facts?: Record<string, PlaceFacts> } | null) => {
+        if (!cancelled && j?.facts) setPlaceFacts((prev) => ({ ...prev, ...j.facts }));
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [factIds]);
+  const matchedPortfolio = useMemo(() => matchPortfolioPlaces(portfolio?.projects ?? [], areas), [portfolio, areas]);
+  const indexing = useMemo(() => serviceAreaIndexing(areas, matchedPortfolio, placeFacts), [areas, matchedPortfolio, placeFacts]);
   const cityBySlug = useCallback((slug: string) => areas.cities.find((c) => c.slug === slug) ?? null, [areas.cities]);
   const cityPage = useCallback(
     (slug: string) => {
@@ -290,10 +311,11 @@ export function BusinessWebsiteEditor({
         services,
         businessContext: business.tagline,
         mediaUrls: ADMIN_MEDIA_URLS,
-        indexable: indexing.get(slug)?.indexable ?? true,
+        indexable: true,
+        facts: placeFacts[city.geoId] ?? null,
       });
     },
-    [cityBySlug, previewView, website, services, business.tagline, indexing]
+    [cityBySlug, previewView, website, services, business.tagline, placeFacts]
   );
   const previewCities = useMemo(() => [...areas.cities].sort((a, b) => a.city.localeCompare(b.city)).map((c) => ({ slug: c.slug, label: cityLabel(c), enabled: c.enabled && areas.enabled })), [areas]);
   const setCity = (next: WebsiteServiceAreaCity) => set({ serviceAreas: { ...areas, cities: areas.cities.map((c) => (c.slug === next.slug ? next : c)) } });
@@ -685,9 +707,10 @@ export function BusinessWebsiteEditor({
           <CityEditor
             key={editing.slug}
             city={editing}
-            defaults={generatedCityDefaults({ view: previewView, website, city: editing, services, businessContext: business.tagline })}
+            defaults={generatedCityDefaults({ view: previewView, website, city: editing, services, businessContext: business.tagline, facts: placeFacts[editing.geoId] ?? null })}
             services={view.allServices}
             indexing={indexing.get(editing.slug)}
+            suggestions={citySuggestions(editing, projectsInCity(matchedPortfolio, editing).length, matchedPortfolio.length > 0)}
             siteHost={siteHost}
             onChange={setCity}
             onBack={() => setEditingCity(null)}
@@ -816,6 +839,11 @@ export function BusinessWebsiteEditor({
             </div>
             <Textarea id="website-seo-desc" rows={2} value={website.seoDescription} maxLength={WEBSITE_LIMITS.seoDescription} placeholder={autoIntro} onChange={(e) => set({ seoDescription: e.target.value })} />
           </div>
+
+          <SearchDiscoveryPanel
+            published={saved.launched || websiteDomain.connected}
+            origin={websiteDomain.connected && websiteDomain.domain ? `https://${websiteDomain.domain}` : siteUrl.replace(/\/$/, "")}
+          />
 
           <div className="space-y-3 border-t border-border pt-5">
             <div>
