@@ -1,4 +1,5 @@
 import { createServiceClient } from "@/lib/supabase/server";
+import { getAppSettings } from "@/lib/app-settings";
 import type { BusinessServiceRow, QuoteLineItem } from "@/lib/types";
 import {
   buildPreliminaryEstimatePayloadFromTemplate,
@@ -95,7 +96,57 @@ export async function listBusinessServices(
     return [];
   }
 
-  return (data ?? []).map((row) => parseRow(row as Record<string, unknown>));
+  const rows = (data ?? []).map((row) => parseRow(row as Record<string, unknown>));
+  return fillBusinessNamePlaceholders(businessId, rows);
+}
+
+const PLACEHOLDER = /\{\{\s*(businessName|portalName)\s*\}\}/g;
+
+function hasPlaceholder(row: BusinessServiceRow): boolean {
+  const test = (v: string | null) => !!v && v.includes("{{");
+  return (
+    test(row.name) ||
+    test(row.description) ||
+    test(row.notes) ||
+    test(row.starting_label) ||
+    row.includes.some(test) ||
+    row.line_items.some((li) => test(li.description))
+  );
+}
+
+/**
+ * Starter services store `{{businessName}}` / `{{portalName}}` verbatim (migration v40 seeded
+ * them that way), so replace them with this business's name on every read. Everything that
+ * shows service text (website, booking, proposals, the service editors) goes through here, and
+ * the next save from an editor persists the filled-in text.
+ */
+async function fillBusinessNamePlaceholders(
+  businessId: string,
+  rows: BusinessServiceRow[]
+): Promise<BusinessServiceRow[]> {
+  if (!rows.some(hasPlaceholder)) return rows;
+  let name = "";
+  try {
+    const settings = await getAppSettings(businessId);
+    name = settings.business.businessName?.trim() ?? "";
+  } catch (err) {
+    console.warn("[business-services] business name lookup failed:", err);
+  }
+  const fill = (v: string) => v.replace(PLACEHOLDER, name || "our team");
+  const fillNullable = (v: string | null) => (v == null ? v : fill(v));
+  return rows.map((row) =>
+    hasPlaceholder(row)
+      ? {
+          ...row,
+          name: fill(row.name),
+          description: fillNullable(row.description),
+          notes: fillNullable(row.notes),
+          starting_label: fillNullable(row.starting_label),
+          includes: row.includes.map(fill),
+          line_items: row.line_items.map((li) => ({ ...li, description: fill(li.description) })),
+        }
+      : row
+  );
 }
 
 export async function listServiceTemplatesForBusiness(
