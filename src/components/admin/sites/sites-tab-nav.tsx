@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { PanelsTopLeft, Store } from "lucide-react";
+import { PanelsTopLeft, SearchCheck, Store } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useInAdminAppShell, useShellPageTitle } from "@/components/admin/app-shell/admin-app-shell-context";
 import type { SitesTab } from "@/lib/sites-tabs";
@@ -11,6 +11,7 @@ import type { SitesTab } from "@/lib/sites-tabs";
 const TABS: { key: SitesTab; href: string; label: string; short: string; icon: typeof Store }[] = [
   { key: "business", href: "/admin/sites/business", label: "Business Website", short: "Business", icon: Store },
   { key: "property", href: "/admin/sites/property", label: "Property Websites", short: "Property", icon: PanelsTopLeft },
+  { key: "seo", href: "/admin/sites/seo", label: "SEO & Visibility", short: "SEO", icon: SearchCheck },
 ];
 
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
@@ -68,7 +69,7 @@ export function isSitesPath(pathname: string): boolean {
   return pathname === "/admin/sites" || pathname.startsWith("/admin/sites/");
 }
 
-/** Business Website | Property Websites segmented control (page row, or the New top bar center). */
+/** Business Website | Property Websites | SEO & Visibility segmented control (page row, or the New top bar center). */
 export function SitesTabs({ className }: { className?: string }) {
   const pathname = usePathname() ?? "";
   const active = TABS.find((t) => pathname === t.href || pathname.startsWith(`${t.href}/`))?.key ?? null;

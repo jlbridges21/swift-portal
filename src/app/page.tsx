@@ -23,6 +23,7 @@ import { StandaloneLaunchRedirect } from "@/components/pwa/standalone-launch-red
 import { SiteNavProvider } from "@/components/website/site-ui";
 import { loadPublicSite, siteMetadata, type PublicSite } from "@/lib/website/server";
 import { businessLd, jsonLdScript, websiteLd } from "@/lib/website/structured-data";
+import { publishedVerificationTokens } from "@/lib/google-seo/verification-tokens";
 
 /** The Business Website is live on this host (or this IS the Business Website domain). */
 async function liveWebsite(): Promise<PublicSite | null> {
@@ -47,7 +48,13 @@ export async function generateMetadata(): Promise<Metadata> {
   const host = await getPublicHostContext();
   if (isActivePublicTenant(host)) {
     const site = await liveWebsite();
-    if (site) return siteMetadata(site, { path: "/" });
+    if (site) {
+      const meta = siteMetadata(site, { path: "/" });
+      // Google Search Console ownership (SEO & Visibility): only this business's own validated
+      // tokens, only on its canonical homepage — never on shared or fallback hosts.
+      const tokens = site.isCanonicalHost ? await publishedVerificationTokens(site.businessId, site.canonicalOrigin) : [];
+      return tokens.length ? { ...meta, verification: { ...meta.verification, google: tokens } } : meta;
+    }
   }
   if (isActivePublicTenant(host) || (host.kind === "tenant" && host.businessId)) {
     const { metadata } = await publicHostBrand();
