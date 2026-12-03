@@ -45,7 +45,7 @@ import { WebsitePreview } from "@/components/marketing/editor/previews";
 import { SocialWorkspace } from "@/components/marketing/editor/social-workspace";
 import { buildListingView, socialAssetStatuses, type UrlResolver } from "@/lib/marketing/view-model";
 import { buildSocialItems, type SocialItem } from "@/lib/marketing/social-inputs";
-import { PRODUCT_LABEL, type MarketingProduct } from "@/lib/marketing/model";
+import { DESIGN_STYLES, PRODUCT_LABEL, WEBSITE_TEMPLATES, type MarketingProduct } from "@/lib/marketing/model";
 import { formatCents, type ProductAccess } from "@/lib/marketing/offers";
 import type { KitClientState } from "@/lib/marketing/server";
 
@@ -538,8 +538,8 @@ export function MarketingKitEditor({ initialState, backHref, sitesHref = null, i
   const websitePanel = (
     <>
       <DomainNotice state={s} projectId={s.projectId} />
-      <PanelSection title="Design" subtitle="Modern, Luxury or Coastal" defaultOpen>
-        <DesignPicker value={kit.content.website.template} disabled={!s.permissions.canEdit} onChange={(t) => kit.update((o) => ({ ...o, website: { ...(o.website ?? {}), template: t } }))} />
+      <PanelSection title="Design" subtitle="Six designs to choose from" defaultOpen>
+        <DesignPicker options={WEBSITE_TEMPLATES} value={kit.content.website.template} disabled={!s.permissions.canEdit} onChange={(t) => kit.update((o) => ({ ...o, website: { ...(o.website ?? {}), template: t } }))} />
       </PanelSection>
       <PanelSection title="Property details" subtitle="Shared with your social kit">
         <PropertyPanel kit={kit} />
@@ -561,7 +561,7 @@ export function MarketingKitEditor({ initialState, backHref, sitesHref = null, i
   const socialPanel = (
     <>
       <PanelSection title="Design" subtitle="Modern, Luxury or Coastal" defaultOpen>
-        <DesignPicker value={kit.content.social.style} disabled={!s.permissions.canEdit} onChange={(t) => kit.update((o) => ({ ...o, social: { ...(o.social ?? {}), style: t } }))} />
+        <DesignPicker options={DESIGN_STYLES} value={kit.content.social.style} disabled={!s.permissions.canEdit} onChange={(t) => kit.update((o) => ({ ...o, social: { ...(o.social ?? {}), style: t } }))} />
       </PanelSection>
       <PanelSection title="Graphics in your kit" subtitle="Choose what the Download Kit includes" defaultOpen>
         <SocialAssetsPanel kit={kit} statuses={statuses} selected={selectedAsset} onSelect={(id) => { setSelectedAsset(id); setDrawer(false); }} />

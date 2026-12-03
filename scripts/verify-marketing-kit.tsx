@@ -15,7 +15,8 @@ import assert from "node:assert/strict";
 import { PDFDocument } from "pdf-lib";
 import sharp from "sharp";
 import { buildDefaults, classifyPhoto, draftDescription, slugCandidates, slugifyAddress } from "@/lib/marketing/defaults";
-import { mergeContent, sanitizeOverrides, FORMAT_SIZE, type MediaIndexItem, type MarketingContent } from "@/lib/marketing/model";
+import { mergeContent, normalizeWebsite, sanitizeOverrides, FORMAT_SIZE, WEBSITE_TEMPLATES, WEBSITE_TEMPLATE_META, type MediaIndexItem, type MarketingContent } from "@/lib/marketing/model";
+import { featureGridCells, justifiedRows, sectionAnchors } from "@/components/marketing/website/listing-shared";
 import { mergeMarketingKitSettings, purchasePriceCents, resolveAccess, resolveOffer, sanitizeOfferOverrides, type PurchaseRow } from "@/lib/marketing/offers";
 import { buildListingView, resolveFlyerPhotoIds, socialFeaturedId, type UrlResolver } from "@/lib/marketing/view-model";
 import { qrSvgDataUri } from "@/lib/marketing/qr";
@@ -35,6 +36,57 @@ const ok = (name: string, fn: () => void) => {
   passed++;
   console.log(`  ✓ ${name}`);
 };
+
+// ---------------------------------------------------------------------------
+console.log("Website designs");
+ok("six website designs; social keeps its three styles", () => {
+  const o = sanitizeOverrides({ website: { template: "showcase" }, social: { style: "architectural" } }, "x/");
+  assert.equal(o.website?.template, "showcase");
+  assert.equal(o.social?.style, undefined, "website-only designs are not social styles");
+  assert.equal(sanitizeOverrides({ website: { template: "brutalist" } }, "x/").website?.template, undefined);
+  assert.deepEqual(WEBSITE_TEMPLATES, ["modern", "luxury", "coastal", "architectural", "showcase", "editorial"]);
+  for (const t of WEBSITE_TEMPLATES) assert.ok(WEBSITE_TEMPLATE_META[t].label && WEBSITE_TEMPLATE_META[t].blurb);
+  // Older kits keep their design; unknown values fall back to Modern.
+  assert.equal(normalizeWebsite({ template: "coastal", sections: [], poweredBy: true }).template, "coastal");
+  assert.equal(normalizeWebsite({ template: "editorial", sections: [], poweredBy: true }).template, "editorial");
+  assert.equal(normalizeWebsite({ template: "nope" as never, sections: [], poweredBy: true }).template, "modern");
+});
+ok("section anchors follow the user's order and skip empty/hidden sections", () => {
+  const view = {
+    sections: [
+      { key: "gallery", visible: true },
+      { key: "description", visible: true },
+      { key: "facts", visible: true },
+      { key: "video", visible: false },
+      { key: "tour", visible: true },
+      { key: "agent", visible: true },
+    ],
+    gallery: [{}, {}],
+    videos: [{}],
+    tours: [],
+    floorPlans: [],
+    facts: [{ label: "Beds", value: "3" }],
+    property: { description: "Hello", propertyType: "", highlights: [] },
+    openHouse: null,
+    showAgent: false,
+  } as never;
+  const a = sectionAnchors(view);
+  assert.deepEqual(a.map((x) => x.id), ["photos", "overview", "details"]);
+  assert.equal(a[2]!.nav, null);
+});
+ok("feature grid always fills its rows; justified rows keep every photo", () => {
+  for (let n = 1; n <= 40; n++) {
+    const cells = featureGridCells(n);
+    assert.equal(cells.length, n);
+    // Desktop: lead block (8+4+4 cols over 2 rows) then rows of 12.
+    if (n >= 5 || n === 3) {
+      const spans = cells.slice(3).map((c) => Number(/@3xl:col-span-(\d+)/.exec(c.cls)![1]));
+      assert.equal(spans.reduce((s, x) => s + x, 0) % 12, 0, `n=${n} leaves a gap`);
+    }
+    const items = Array.from({ length: n }, (_, i) => ({ width: i % 3 ? 1600 : 1000, height: 1066 }));
+    assert.equal(justifiedRows(items, 3.1).flat().length, n);
+  }
+});
 
 // ---------------------------------------------------------------------------
 console.log("Model & defaults");

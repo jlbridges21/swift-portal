@@ -813,7 +813,15 @@ export function toClientState(ctx: KitContext, actor: MarketingActor): KitClient
     overrides: ctx.overrides,
     media: ctx.media.map((m) => {
       const row = ctx.mediaRows.find((r) => r.id === m.id);
-      return { ...m, posterUrl: m.source === "youtube" && row ? youtubePoster(row) : null };
+      // Uploaded videos have a poster only when a frame was captured at upload (thumbnail_url);
+      // without one the website draws its designed fallback instead of a broken image.
+      const posterUrl =
+        m.source === "youtube" && row
+          ? youtubePoster(row)
+          : m.type === "video" && row?.thumbnail_url
+            ? `/api/marketing/${ctx.project.id}/img/${m.id}?s=medium`
+            : null;
+      return { ...m, posterUrl };
     }),
     tours: ctx.tours,
     businessName: ctx.businessName,

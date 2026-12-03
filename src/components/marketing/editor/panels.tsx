@@ -27,15 +27,14 @@ import { ColorField } from "@/components/ui/color-field";
 import { cn } from "@/lib/utils";
 import {
   BRAND_SOURCE_LABEL,
-  DESIGN_STYLES,
-  DESIGN_STYLE_META,
+  WEBSITE_TEMPLATE_META,
   LISTING_STATUS_LABEL,
   MAX_CAROUSEL_SLIDES,
   WEBSITE_SECTION_LABEL,
   type AssetRef,
   type BrandSource,
   type CarouselSlide,
-  type DesignStyle,
+  type WebsiteTemplate,
   type ListingStatus,
   type MarketingContent,
   type MarketingOverrides,
@@ -110,16 +109,33 @@ function numOrNull(v: string): number | null {
 // Design
 // ---------------------------------------------------------------------------
 
-const STYLE_SWATCH: Record<DesignStyle, { bg: string; fg: string; font: string }> = {
+const STYLE_SWATCH: Record<WebsiteTemplate, { bg: string; fg: string; font: string; style?: "italic"; weight?: number; rule?: string }> = {
   modern: { bg: "#FFFFFF", fg: "#0F172A", font: "Inter" },
   luxury: { bg: "#0B0B0C", fg: "#F4EFE6", font: "Cormorant" },
   coastal: { bg: "#F4EEE3", fg: "#21343A", font: "'DM Serif'" },
+  architectural: { bg: "#F3F2EF", fg: "#1C1D1F", font: "'MK Archivo'", weight: 600, rule: "#1C1D1F" },
+  showcase: { bg: "#111418", fg: "#FFFFFF", font: "'MK Bricolage'", weight: 800 },
+  editorial: { bg: "#FBF8F2", fg: "#2A2522", font: "'MK Instrument Serif'", style: "italic" },
 };
 
-export function DesignPicker({ value, onChange, disabled }: { value: DesignStyle; onChange: (s: DesignStyle) => void; disabled?: boolean }) {
+/**
+ * Design thumbnails. The Property Website offers all six designs; the Social Media Kit passes
+ * only the three it supports (`options`).
+ */
+export function DesignPicker<T extends WebsiteTemplate>({
+  value,
+  onChange,
+  disabled,
+  options,
+}: {
+  value: T;
+  onChange: (s: T) => void;
+  disabled?: boolean;
+  options: readonly T[];
+}) {
   return (
     <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Design">
-      {DESIGN_STYLES.map((s) => {
+      {options.map((s) => {
         const sw = STYLE_SWATCH[s];
         const active = value === s;
         return (
@@ -130,22 +146,24 @@ export function DesignPicker({ value, onChange, disabled }: { value: DesignStyle
             aria-checked={active}
             disabled={disabled}
             onClick={() => onChange(s)}
+            title={WEBSITE_TEMPLATE_META[s].blurb}
             className={cn(
               "group overflow-hidden rounded-xl border text-left transition disabled:opacity-60",
               active ? "border-accent ring-2 ring-accent/30" : "border-border hover:border-slate-400"
             )}
           >
-            <div className="flex h-16 flex-col justify-end p-2" style={{ background: sw.bg, color: sw.fg }}>
-              <span className="text-lg leading-none" style={{ fontFamily: sw.font }}>
+            <div className="relative flex h-16 flex-col justify-end p-2" style={{ background: sw.bg, color: sw.fg }}>
+              {sw.rule ? <span className="absolute inset-x-2 top-2 h-px" style={{ background: sw.rule, opacity: 0.35 }} /> : null}
+              <span className="text-lg leading-none" style={{ fontFamily: sw.font, fontStyle: sw.style, fontWeight: sw.weight }}>
                 Aa
               </span>
             </div>
             <div className="px-2 py-1.5">
               <p className="flex items-center gap-1 text-xs font-semibold text-heading">
-                {DESIGN_STYLE_META[s].label}
+                {WEBSITE_TEMPLATE_META[s].label}
                 {active ? <Check className="h-3 w-3 text-accent" /> : null}
               </p>
-              <p className="truncate text-[10px] text-muted">{DESIGN_STYLE_META[s].blurb}</p>
+              <p className="truncate text-[10px] text-muted">{WEBSITE_TEMPLATE_META[s].blurb}</p>
             </div>
           </button>
         );

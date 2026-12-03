@@ -26,6 +26,29 @@ export const DESIGN_STYLE_META: Record<DesignStyle, { label: string; blurb: stri
   coastal: { label: "Coastal", blurb: "Warm, airy, lifestyle-led" },
 };
 
+/**
+ * Property Website designs. The first three share their names (and look) with the Social Media
+ * Kit styles; the last three exist only for the website, so social graphics keep DesignStyle.
+ */
+export type WebsiteTemplate = DesignStyle | "architectural" | "showcase" | "editorial";
+export const WEBSITE_TEMPLATES: WebsiteTemplate[] = ["modern", "luxury", "coastal", "architectural", "showcase", "editorial"];
+export const WEBSITE_TEMPLATE_META: Record<WebsiteTemplate, { label: string; blurb: string }> = {
+  modern: { label: "Modern", blurb: "Clean, bright and spacious" },
+  luxury: { label: "Luxury", blurb: "Cinematic and refined" },
+  coastal: { label: "Coastal", blurb: "Warm, airy, lifestyle-led" },
+  architectural: { label: "Architectural", blurb: "Refined, structured and design-forward" },
+  showcase: { label: "Showcase", blurb: "Immersive, dramatic and media-first" },
+  editorial: { label: "Editorial", blurb: "Artistic, inviting and magazine-inspired" },
+};
+
+export function isWebsiteTemplate(v: unknown): v is WebsiteTemplate {
+  return typeof v === "string" && (WEBSITE_TEMPLATES as string[]).includes(v);
+}
+
+export function isDesignStyle(v: unknown): v is DesignStyle {
+  return typeof v === "string" && (DESIGN_STYLES as string[]).includes(v);
+}
+
 /** Image reference. Media = an approved project photo; upload = a marketing upload (logo/headshot). */
 export type AssetRef =
   | { kind: "media"; id: string }
@@ -147,7 +170,7 @@ export const DEFAULT_SECTION_ORDER: WebsiteSectionKey[] = [
 export type WebsiteSection = { key: WebsiteSectionKey; visible: boolean };
 
 export interface WebsiteConfig {
-  template: DesignStyle;
+  template: WebsiteTemplate;
   sections: WebsiteSection[];
   /** Small "Powered by ShootPortal" credit in the footer. Missing (older kits) = on. */
   poweredBy: boolean;
@@ -319,7 +342,7 @@ export function normalizeWebsite(w: WebsiteConfig): WebsiteConfig {
   for (const key of DEFAULT_SECTION_ORDER) {
     if (!seen.has(key)) sections.push({ key, visible: true });
   }
-  return { template: DESIGN_STYLES.includes(w.template) ? w.template : "modern", sections, poweredBy: w.poweredBy !== false };
+  return { template: isWebsiteTemplate(w.template) ? w.template : "modern", sections, poweredBy: w.poweredBy !== false };
 }
 
 // ---------------------------------------------------------------------------
@@ -470,9 +493,7 @@ export function sanitizeOverrides(raw: unknown, uploadPrefix: string): Marketing
   if (r.website && typeof r.website === "object") {
     const w = r.website;
     const o: Partial<WebsiteConfig> = {};
-    if (typeof w.template === "string" && DESIGN_STYLES.includes(w.template as DesignStyle)) {
-      o.template = w.template as DesignStyle;
-    }
+    if (isWebsiteTemplate(w.template)) o.template = w.template;
     if (Array.isArray(w.sections)) {
       o.sections = normalizeWebsite({
         template: "modern",

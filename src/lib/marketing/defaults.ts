@@ -12,6 +12,9 @@ import {
   type Branding,
   type DesignStyle,
   type MarketingContent,
+  type WebsiteTemplate,
+  isDesignStyle,
+  isWebsiteTemplate,
   type MediaIndexItem,
   type PhotoCategory,
   type PropertyInfo,
@@ -22,7 +25,7 @@ import {
 export type BrandProfile = {
   agent?: Partial<Pick<AgentInfo, "name" | "title" | "phone" | "email" | "website" | "brokerage" | "license" | "headshot" | "brokerageLogo">>;
   branding?: Partial<Pick<Branding, "source" | "primaryColor" | "accentColor" | "logo">>;
-  websiteTemplate?: DesignStyle;
+  websiteTemplate?: WebsiteTemplate;
   socialStyle?: DesignStyle;
 };
 
@@ -150,12 +153,13 @@ export function buildDefaults(input: DefaultsInput): MarketingContent {
       floorPlanIds: null,
     },
     website: {
-      template: bp?.websiteTemplate ?? input.settings.defaultTemplate,
+      template: isWebsiteTemplate(bp?.websiteTemplate) ? bp.websiteTemplate : input.settings.defaultTemplate,
       sections: DEFAULT_SECTION_ORDER.map((key) => ({ key, visible: true })),
       poweredBy: input.settings.poweredBy !== false,
     },
     social: {
-      style: bp?.socialStyle ?? bp?.websiteTemplate ?? input.settings.defaultTemplate,
+      // Website-only designs (Architectural, Showcase, Editorial) have no social counterpart.
+      style: isDesignStyle(bp?.socialStyle) ? bp.socialStyle : isDesignStyle(bp?.websiteTemplate) ? bp.websiteTemplate : input.settings.defaultTemplate,
       disabled: [],
       featured: {},
       headlines: {},
