@@ -228,3 +228,21 @@ export async function inspectNow(businessId: string, row: ConnectionRow, url: st
   if (out === "done") return { ok: true, reused: false };
   return { ok: false, reason: out === "auth" ? "reconnect" : out === "quota" ? "quota" : "unavailable" };
 }
+
+/**
+ * After the owner requests indexing, re-check those pages with Google sooner than the normal
+ * schedule (Google typically takes a few days or more). Only ever moves a check earlier.
+ */
+export async function scheduleRecheck(businessId: string, propertyUrl: string, urls: string[], days = 3): Promise<void> {
+  if (!urls.length) return;
+  const db = await createTenantServiceClient(businessId);
+  const due = new Date(Date.now() + days * 86_400_000).toISOString();
+  for (let i = 0; i < urls.length; i += 200) {
+    await db
+      .from("search_console_inspections")
+      .update({ next_due_at: due, priority: 80 })
+      .eq("property_url", propertyUrl)
+      .in("url", urls.slice(i, i + 200))
+      .gt("next_due_at", due);
+  }
+}

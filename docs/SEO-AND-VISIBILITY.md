@@ -26,7 +26,7 @@ integration for each business's ShootPortal website. Branch `feat/google`, migra
 | Service Area pages + local portfolio enrichment | Implemented (`local-pages.ts`, `serviceAreaIndexing`) | Reused for city reports and local recommendations |
 | Custom domains | Implemented (`website_domain`, portal `custom_domain`) | Reused; domain changes pause data and ask for review |
 | Background jobs | Vercel Cron routes with `CRON_SECRET` | Added one centralized, bounded worker |
-| IndexNow | **Missing** (no code, keys or queue anywhere in main) | Not built here to avoid colliding with the in-progress SEO work; the Discovery section says "Not set up on ShootPortal yet" |
+| IndexNow | Added by #64 (`src/lib/website/discovery/*`, migration v147, `/api/cron/search-discovery`) | The Discovery section shows its live status; "Request indexing for all pages" re-queues every page for it |
 | Google Business Profile | Missing | Guided wizard, checklist, links, review QR |
 | Reviews / testimonials | Website testimonials exist (owner-pasted) | Untouched |
 
@@ -40,6 +40,11 @@ integration for each business's ShootPortal website. Branch `feat/google`, migra
 - Automatic verification only for the business's own custom domain or its own `{slug}.shootportal.app` host (a URL-prefix property for that exact host covers only that business). Never the apex/www, another slug, nested subdomains or `/b/{slug}` paths. Tokens are validated to `[A-Za-z0-9_-]{10,128}` and rendered by Next's metadata API (no raw HTML).
 - URL inspection only accepts current public pages from the inventory on the connected origin. Sitemap / homepage pre-flight fetches: https only, no IPs/internal names, DNS checked for private ranges, no redirects, timeouts, size caps.
 - CSV: every cell quoted, formula-leading characters neutralized.
+
+## Requesting indexing
+
+- **Per page** (Indexing tab → Request indexing): a dialog opens the page's URL Inspection in Search Console (copies the address), the owner clicks Request indexing there, then confirms in ShootPortal. Stored in `google_business_profiles.dashboard_prefs.indexingRequests` (URL → date, pruned to current pages); the page's next inspection moves to ~3 days out.
+- **All pages** (`POST /api/seo/indexing-request {action:"all"}`, once per 24 h): resubmits the sitemap to Search Console (forced) and marks every tracked URL pending for IndexNow (next 10-minute worker run). Recorded as `dashboard_prefs.allRequestedAt`. Neither forces indexing; the UI says so.
 
 ## Data, caching, quotas, retention
 
@@ -112,7 +117,7 @@ No runtime AI, paid SEO/keyword APIs, paid QR services (open-source `qrcode`, al
 
 ## Limitations
 - Live Google behavior is **unverified** until credentials exist: everything Google-facing was tested with mocked responses only.
-- IndexNow does not exist in ShootPortal yet (see audit).
+- Google has no API for per-page indexing requests on regular pages (its Indexing API is limited to job-posting and livestream pages), so per-page requests happen in Search Console; ShootPortal records the owner's confirmation ("Requested {date}") and re-checks the page with Google ~3 days later. The mark clears once Google reports the page indexed, or after 60 days.
 - ShootPortal can't read the live Business Profile (no Business Profile API) — those checklist items are owner-confirmed.
 - Suggested Google categories can't be checked against an official list; the UI says to confirm them in Google's picker.
 - Search Console data lags 2–3 days, history is ~16 months, rare queries are hidden, query lists are capped at Google's top 1,000.

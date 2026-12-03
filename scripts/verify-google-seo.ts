@@ -54,6 +54,9 @@ import {
   type AreaCandidate,
 } from "../src/lib/google-business-profile/recommendations";
 import { sanitizeWizard } from "../src/lib/google-business-profile/wizard";
+import { indexNowView, requestAllView, requestedView } from "../src/lib/google-seo/indexing-requests";
+import type { InspectionRow } from "../src/lib/google-seo/inspection";
+import type { DiscoveryStatus } from "../src/lib/website/discovery/store";
 import type { GscView, PageView, ReportsPayload } from "../src/lib/google-seo/types";
 
 let passed = 0;
@@ -518,6 +521,36 @@ check("no Search Console → no fabricated performance or indexing claims", () =
   assert.ok(recs.some((r) => r.id === "gsc:connect"));
   const unconfigured = buildRecommendations(advice({ gsc: gsc({ configured: false, status: "unavailable" }) }));
   assert.ok(!unconfigured.some((r) => r.id === "gsc:connect"), "no broken Connect prompt when unavailable");
+});
+
+check("indexing requests: marked pages show until Google reports them indexed (or 60 days)", () => {
+  const now = Date.parse("2026-12-10T12:00:00Z");
+  const at = "2026-12-03T12:00:00.000Z";
+  const row = (verdict: string, coverage: string, inspectedAt: string) => ({ verdict, coverage_state: coverage, inspected_at: inspectedAt }) as unknown as InspectionRow;
+  assert.equal(requestedView(undefined, undefined, now), null);
+  assert.equal(requestedView(at, undefined, now), at, "not inspected yet → still requested");
+  assert.equal(requestedView(at, row("NEUTRAL", "Discovered - currently not indexed", "2026-12-06T00:00:00Z"), now), at, "still not indexed → keep");
+  assert.equal(requestedView(at, row("PASS", "Submitted and indexed", "2026-12-06T00:00:00Z"), now), null, "indexed after the request → done");
+  assert.equal(requestedView(at, row("PASS", "Submitted and indexed", "2026-12-01T00:00:00Z"), now), at, "an older indexed result doesn't clear a newer request");
+  assert.equal(requestedView("2026-09-01T00:00:00Z", undefined, now), null, "older than 60 days → hidden");
+});
+
+check("request all: once per 24 hours", () => {
+  const now = Date.parse("2026-12-03T12:00:00Z");
+  assert.deepEqual(requestAllView(null, now), { lastAt: null, nextAt: null });
+  assert.equal(requestAllView("2026-12-03T02:00:00.000Z", now).nextAt, "2026-12-04T02:00:00.000Z");
+  assert.equal(requestAllView("2026-12-02T11:00:00.000Z", now).nextAt, null);
+});
+
+check("IndexNow status maps discovery state honestly", () => {
+  const base: DiscoveryStatus = { available: true, canonicalOrigin: "https://www.example.com", keyConfigured: true, lastSweptAt: null, lastSubmittedAt: null, lastStatus: null, nextAttemptAt: null, pendingCount: 0, dirty: false, urlCount: 0 };
+  assert.equal(indexNowView({ ...base, available: false }, true).state, "unavailable");
+  assert.equal(indexNowView(base, false).state, "not_live");
+  assert.equal(indexNowView(base, true).state, "starting", "never sent yet");
+  assert.equal(indexNowView({ ...base, lastSubmittedAt: "2026-12-03T00:00:00Z", lastStatus: "ok", urlCount: 46 }, true).state, "active");
+  assert.equal(indexNowView({ ...base, lastSubmittedAt: "2026-12-03T00:00:00Z", lastStatus: "ok", pendingCount: 46 }, true).state, "queued");
+  assert.equal(indexNowView({ ...base, lastStatus: "rate_limited" }, true).state, "retrying");
+  assert.equal(indexNowView({ ...base, lastStatus: "key_error" }, true).state, "problem");
 });
 
 (async () => {

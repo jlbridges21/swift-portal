@@ -32,6 +32,24 @@ export async function markWebsiteDiscoveryDirty(businessId: string): Promise<voi
   }
 }
 
+/**
+ * "Request indexing for all pages": queue every current URL of this website for IndexNow again.
+ * Existing URLs are marked pending; the dirty mark makes the next worker run (every 10 minutes)
+ * re-sweep the site first, which also adds any page not tracked yet. Returns the number of URLs
+ * re-queued, or null when discovery isn't available (migration v147 missing).
+ */
+export async function queueAllForIndexNow(businessId: string): Promise<number | null> {
+  try {
+    const db = await createServiceClient();
+    const { data, error } = await db.from(DISCOVERY_TABLES.urls).update({ pending: true }).eq("business_id", businessId).eq("removed", false).select("url");
+    if (error) return isMissingTableError(error) ? null : 0;
+    await markWebsiteDiscoveryDirty(businessId);
+    return (data ?? []).length;
+  } catch {
+    return null;
+  }
+}
+
 /** path → last content change, for the sitemap's <lastmod> (null when unavailable). */
 export async function loadContentChangedAt(businessId: string, origin: string): Promise<Map<string, string> | null> {
   try {

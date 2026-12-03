@@ -43,6 +43,8 @@ export type PageView = {
   inSitemap: boolean;
   editHref: string;
   inspection: InspectionView;
+  /** When the owner marked "I requested indexing in Search Console" (cleared once indexed). */
+  indexingRequestedAt: string | null;
   city?: { slug: string; city: string; stateAbbr: string; localProjects: number; indexable: boolean; hasHero: boolean; hasLocalInfo: boolean; isNew: boolean };
 };
 
@@ -166,5 +168,16 @@ export type SeoDashboardData = {
   recommendations: Recommendation[];
   dismissed: Record<string, string>;
   reports: ReportsPayload | null;
-  indexNow: { implemented: false };
+  indexNow: IndexNowView;
+  /** Last "Request indexing for all pages", and when it can run again. */
+  requestAll: { lastAt: string | null; nextAt: string | null };
+};
+
+/** IndexNow (Bing, Yandex and other participating engines) status for this website. */
+export type IndexNowView = {
+  state: "unavailable" | "not_live" | "starting" | "queued" | "active" | "retrying" | "problem";
+  lastSubmittedAt: string | null;
+  pendingCount: number;
+  urlCount: number;
+  nextAttemptAt: string | null;
 };
