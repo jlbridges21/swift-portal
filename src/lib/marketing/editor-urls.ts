@@ -29,7 +29,7 @@ export function editorUrls(state: Pick<KitClientState, "projectId" | "media" | "
     poster: (id) => {
       const m = posters.get(id);
       if (!m) return null;
-      return m.source === "youtube" ? m.posterUrl : `${base}/img/${id}?s=medium`;
+      return m.posterUrl;
     },
   };
 }

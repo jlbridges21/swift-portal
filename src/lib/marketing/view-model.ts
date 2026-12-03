@@ -51,6 +51,9 @@ export type ViewVideo = {
   src: string | null;
   embedUrl: string | null;
   posterUrl: string | null;
+  /** Stored pixel size when known (used to keep portrait and square videos in proportion). */
+  width: number | null;
+  height: number | null;
 };
 
 export interface ListingView {
@@ -162,10 +165,10 @@ export function buildListingView(args: {
     .filter((m): m is MediaIndexItem => Boolean(m))
     .map((m): ViewVideo | null => {
       if (m.source === "youtube" && m.embedUrl) {
-        return { id: m.id, title: m.name, kind: "youtube", src: null, embedUrl: m.embedUrl, posterUrl: urls.poster(m.id) };
+        return { id: m.id, title: m.name, kind: "youtube", src: null, embedUrl: m.embedUrl, posterUrl: urls.poster(m.id), width: m.width, height: m.height };
       }
       if (m.source === "upload") {
-        return { id: m.id, title: m.name, kind: "upload", src: urls.video(m.id), embedUrl: null, posterUrl: urls.poster(m.id) };
+        return { id: m.id, title: m.name, kind: "upload", src: urls.video(m.id), embedUrl: null, posterUrl: urls.poster(m.id), width: m.width, height: m.height };
       }
       return null;
     })
