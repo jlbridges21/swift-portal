@@ -8,7 +8,7 @@
 import { useId, useRef, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import type { SiteFaqItem, SitePortfolioProject, SiteService, SiteTestimonial, SiteView } from "@/lib/website/view";
-import { areaHoverProps, FaqAccordion, type FaqSkin } from "@/components/website/site-local-shared";
+import { areaHoverProps, FaqAccordion, projectAreaLink, type FaqSkin } from "@/components/website/site-local-shared";
 import { ServiceAreaMap } from "@/components/website/service-area-map";
 import { homeAreas } from "@/components/website/site-areas-section";
 import { cn } from "@/lib/utils";
@@ -559,6 +559,7 @@ export function StudioPortfolio({ view, preview, device }: { view: SiteView; pre
 }
 
 export function StudioProject({ view, project, preview, device }: { view: SiteView; project: SitePortfolioProject; preview: boolean; device: Device }) {
+  const area = projectAreaLink(view, project);
   const g = useProjectGallery(view, project);
   const rows = galleryRows(g.visible);
   return (
@@ -590,6 +591,11 @@ export function StudioProject({ view, project, preview, device }: { view: SiteVi
           </div>
         </div>
         {project.description ? <p className="mt-10 max-w-3xl whitespace-pre-line text-[1.2rem] leading-[1.55] font-medium text-[#121212]/80 @3xl:text-[1.35rem]">{project.description}</p> : null}
+        {area ? (
+          <SiteLink href={area.href} className="group mt-6 inline-flex items-center gap-2 rounded-full bg-[#121212]/[0.06] px-4 py-2 text-sm font-semibold text-[#121212] transition hover:bg-[var(--site-accent)] hover:text-[var(--site-on-accent)]">
+            {area.text} <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
+          </SiteLink>
+        ) : null}
       </div>
 
       {project.cover ? (

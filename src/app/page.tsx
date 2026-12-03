@@ -22,7 +22,7 @@ import { SiteHome } from "@/components/website/site-home";
 import { StandaloneLaunchRedirect } from "@/components/pwa/standalone-launch-redirect";
 import { SiteNavProvider } from "@/components/website/site-ui";
 import { loadPublicSite, siteMetadata, type PublicSite } from "@/lib/website/server";
-import { areaServed, businessId } from "@/lib/website/structured-data";
+import { businessLd, jsonLdScript, websiteLd } from "@/lib/website/structured-data";
 
 /** The Business Website is live on this host (or this IS the Business Website domain). */
 async function liveWebsite(): Promise<PublicSite | null> {
@@ -32,24 +32,7 @@ async function liveWebsite(): Promise<PublicSite | null> {
 }
 
 function websiteJsonLd(site: PublicSite): string {
-  const v = site.view;
-  const data = {
-    "@context": "https://schema.org",
-    "@type": "ProfessionalService",
-    "@id": businessId(site),
-    name: v.business.name,
-    url: `${site.canonicalOrigin}/`,
-    description: v.hero.intro,
-    logo: /^https:\/\//.test(site.settings.business.logoUrl) ? site.settings.business.logoUrl : undefined,
-    email: v.business.email || undefined,
-    telephone: v.business.phone || undefined,
-    sameAs: v.business.social.length ? v.business.social.map((s) => s.url) : undefined,
-    areaServed: areaServed(site),
-    makesOffer: v.allServices.length
-      ? v.allServices.slice(0, 12).map((s) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name: s.name } }))
-      : undefined,
-  };
-  return JSON.stringify(data).replace(/</g, "\\u003c");
+  return jsonLdScript([businessLd(site), websiteLd(site)]);
 }
 
 /**

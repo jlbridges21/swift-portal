@@ -5,6 +5,7 @@ import { SiteNavProvider } from "@/components/website/site-ui";
 import { optionalPublicSite, requirePublicSite } from "@/lib/website/page-guard";
 import { loadRequestFormProps } from "@/lib/website/request-form-props";
 import { siteMetadata } from "@/lib/website/server";
+import { breadcrumbLd, jsonLdScript, simplePageLd } from "@/lib/website/structured-data";
 
 export const dynamic = "force-dynamic";
 
@@ -19,6 +20,8 @@ export default async function ContactPage() {
   const formProps = await loadRequestFormProps(site.businessId);
   return (
     <SiteNavProvider preview={false}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(simplePageLd(site, "ContactPage", "/contact", `Contact ${site.view.business.name}`)) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(breadcrumbLd(site, [{ name: "Home", path: "/" }, { name: "Contact", path: "/contact" }])) }} />
       <SiteContact
         view={site.view}
         form={

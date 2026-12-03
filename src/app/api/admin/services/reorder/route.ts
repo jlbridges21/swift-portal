@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { markWebsiteDiscoveryDirty } from "@/lib/website/discovery/store";
 import { requireAdminApi } from "@/lib/api-auth";
 import { createTenantServiceClient } from "@/lib/supabase/tenant-service";
 import { invalidateBusinessServicesCache } from "@/lib/business-services";
@@ -33,5 +34,6 @@ export async function PATCH(request: Request) {
     if (error) return NextResponse.json({ error: error.message }, { status: 400 });
   }
   invalidateBusinessServicesCache(tenant.businessId);
+  await markWebsiteDiscoveryDirty(tenant.businessId);
   return NextResponse.json({ ok: true });
 }

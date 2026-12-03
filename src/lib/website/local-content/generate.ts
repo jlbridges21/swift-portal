@@ -28,6 +28,7 @@ import {
   type Template,
 } from "@/lib/website/local-content/library";
 import type { ServiceAreaContentPicks } from "@/lib/website/local-settings";
+import { GEO_TRAIT_PRIORITY, type GeoTrait } from "@/lib/website/local-content/geo";
 
 export type CopyContext = {
   businessName: string;
@@ -39,12 +40,16 @@ export type CopyContext = {
   stateAbbr: string;
   stateName: string;
   geoId: string;
+  /** Verified place characteristics (Census-derived); empty when unknown. */
+  traits?: readonly GeoTrait[];
 };
 
 export type ServiceAreaCopy = {
   headline: string;
   heroText: string;
   intro: string;
+  /** One verified local-context paragraph (null when the place data supports none for these services). */
+  localContext: string | null;
   support: string[];
   benefits: { title: string; text: string }[];
   servicesHeading: string;
@@ -54,6 +59,7 @@ export type ServiceAreaCopy = {
   portfolioHeading: string;
   portfolioText: string;
   portfolioMoreHeading: string;
+  portfolioNearbyHeading: string;
   ctaHeading: string;
   ctaText: string;
   /** Without the business name (appended by the page metadata when it fits). */
@@ -95,6 +101,7 @@ function vars(ctx: CopyContext, p: ServiceProfile): Vars {
     label: p.label,
     labelAlt: p.labelAlt,
     audience: p.audience,
+    mediaNoun: p.hasPhoto && p.hasVideo ? "Photography & Video" : p.hasPhoto ? "Photography" : p.hasVideo ? "Video" : "Media",
   };
 }
 
@@ -114,8 +121,9 @@ export function renderTemplate(text: string, v: Vars): string | null {
   return out.charAt(0).toUpperCase() + out.slice(1);
 }
 
-export function compatible(t: Template, p: ServiceProfile, hasPortfolio = true): boolean {
+export function compatible(t: Template, p: ServiceProfile, hasPortfolio = true, traits: readonly GeoTrait[] = []): boolean {
   if (t.needsWork && !hasPortfolio) return false;
+  if (t.geo && !t.geo.some((g) => traits.includes(g))) return false;
   if (t.all && !t.all.every((c) => p.caps.has(c))) return false;
   if (t.any && !t.any.some((c) => p.caps.has(c))) return false;
   if (t.none && t.none.some((c) => p.caps.has(c))) return false;
@@ -136,7 +144,7 @@ function picker(ctx: CopyContext, p: ServiceProfile, stored: ServiceAreaContentP
     picks,
     pick(section, list, opts) {
       const accept = (t: (typeof list)[number]) => {
-        if (opts?.exclude?.has(t.id) || !compatible(t, p, ctx.hasPortfolio)) return null;
+        if (opts?.exclude?.has(t.id) || !compatible(t, p, ctx.hasPortfolio, ctx.traits)) return null;
         const text = renderTemplate(t.text, v);
         if (!text || (opts?.accept && !opts.accept(text, t))) return null;
         return text;
@@ -150,7 +158,7 @@ function picker(ctx: CopyContext, p: ServiceProfile, stored: ServiceAreaContentP
           return { t, text };
         }
       }
-      const eligible = list.filter((t) => compatible(t, p, ctx.hasPortfolio) && !opts?.exclude?.has(t.id));
+      const eligible = list.filter((t) => compatible(t, p, ctx.hasPortfolio, ctx.traits) && !opts?.exclude?.has(t.id));
       if (!eligible.length) return null;
       const start = stableHash(`${ctx.seed}|${ctx.geoId}|${section}|v${CONTENT_TEMPLATE_VERSION}`) % eligible.length;
       for (let i = 0; i < eligible.length; i++) {
@@ -203,6 +211,20 @@ export const deterministicCopy: CopyProvider = {
       accept: (t) => firstWords(t) !== firstWords(heroText),
     });
 
+    // One verified local-context paragraph: the highest-priority place trait that has a template
+    // true for this business's services (coast before seasonal before multi-unit…).
+    let localContext: string | null = null;
+    const traits = ctx.traits ?? [];
+    if (traits.length) {
+      const geoList = LIBRARY.geoContext as readonly Template[];
+      const storedGeo = stored?.t.geo ? geoList.find((t) => t.id === stored.t.geo) : undefined;
+      const trait = storedGeo && compatible(storedGeo, p, ctx.hasPortfolio, traits)
+        ? null
+        : GEO_TRAIT_PRIORITY.find((g) => traits.includes(g) && geoList.some((t) => t.geo?.includes(g) && compatible(t, p, ctx.hasPortfolio, traits)));
+      const pool = trait ? geoList.filter((t) => t.geo?.includes(trait)) : geoList;
+      localContext = k.pick("geo", pool)?.text ?? null;
+    }
+
     // Up to two supporting paragraphs: the primary capability, then one more (varies by city).
     const lead = FOCUS_CAP[p.focus];
     const caps = CAP_PRIORITY.filter((c) => p.caps.has(c) && SUPPORT.some((s) => s.cap === c && compatible(s, p)));
@@ -237,13 +259,14 @@ export const deterministicCopy: CopyProvider = {
       if (title) benefits.push({ title, text: got.text });
     }
 
-    const servicesHeading = S("servicesHeading", `Services available in ${ctx.city}`);
+    const servicesHeading = S("servicesHeading", `Our Services in ${cityState}`);
     const servicesIntro = S("servicesIntro", "Choose the services that fit your project, or request a shoot and we’ll help you decide.");
     const portfolioLocalHeading = S("portfolioLocalHeading", `Recent projects in ${ctx.city}`);
     const portfolioLocalText = S("portfolioLocalText", "");
     const portfolioHeading = S("portfolioHeading", "Explore our work");
     const portfolioText = S("portfolioText", "");
     const portfolioMoreHeading = S("portfolioMoreHeading", "More featured work");
+    const portfolioNearbyHeading = S("portfolioNearbyHeading", "More work from the surrounding area");
     const ctaHeading = S("ctaHeading", `Have a project in ${ctx.city}?`, { accept: (t) => t.length <= 70 });
     const ctaText = S("ctaText", "Tell us about your project and discover how we can help bring it to life.");
     const seoTitle = S("seoTitle", `${p.label} in ${cityState}`, { accept: (t) => t.length <= 62 });
@@ -256,6 +279,7 @@ export const deterministicCopy: CopyProvider = {
       headline,
       heroText,
       intro,
+      localContext,
       support,
       benefits,
       servicesHeading,
@@ -265,6 +289,7 @@ export const deterministicCopy: CopyProvider = {
       portfolioHeading,
       portfolioText,
       portfolioMoreHeading,
+      portfolioNearbyHeading,
       ctaHeading,
       ctaText,
       seoTitle,

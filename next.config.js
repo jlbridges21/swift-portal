@@ -16,6 +16,11 @@ const nextConfig = {
     "/api/quotes/[id]/pdf": ["./public/fonts/Inter-*.ttf"],
     // Service Areas city search reads the shared Census reference files (server only).
     "/api/admin/website/service-areas/search": ["./data/geo/us-places-2026.tsv", "./data/us-zcta-centroids-2026.csv"],
+    // Verified local context on city pages (shared Census-derived facts, server only).
+    "/api/admin/website/service-areas/facts": ["./data/geo/us-place-facts-2026.tsv"],
+    "/site/service-areas/[slug]": ["./data/geo/us-place-facts-2026.tsv"],
+    "/api/cron/search-discovery": ["./data/geo/us-place-facts-2026.tsv"],
+    "/sitemap.xml": ["./data/geo/us-place-facts-2026.tsv"],
   },
   /**
    * Experiment only (off by default = Next's 0s): client router cache for dynamic pages.
@@ -46,10 +51,17 @@ const nextConfig = {
    * Keep production NEXT_PUBLIC_APP_URL=https://www.shootportal.app so metadata matches.
    */
   async rewrites() {
-    return [
-      { source: "/favicon.ico", destination: "/icons/icon-48.png" },
-      { source: "/icon.png", destination: "/icons/icon-48.png" },
-    ];
+    return {
+      beforeFiles: [
+        // IndexNow key files for Business Websites (served per hostname, see docs/SEARCH-DISCOVERY.md).
+        { source: "/:key([a-f0-9]{32}).txt", destination: "/api/public/website/indexnow/:key" },
+      ],
+      afterFiles: [
+        { source: "/favicon.ico", destination: "/icons/icon-48.png" },
+        { source: "/icon.png", destination: "/icons/icon-48.png" },
+      ],
+      fallback: [],
+    };
   },
   async headers() {
     const staticAssetCache = [

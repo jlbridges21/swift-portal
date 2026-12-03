@@ -11,11 +11,21 @@
  *     experience, years, licenses/certifications, turnaround times, guarantees, offices, local
  *     landmarks, neighborhoods, past projects or reviews. Those can only come from the business.
  *   - Placeholders: {business} {city} {st} {state} {cityState} {services} {servicesShort}
- *     {label} {labelAlt} {audience}. Unknown placeholders fail the page safely (see generate.ts).
+ *     {label} {labelAlt} {audience} {mediaNoun}. Unknown placeholders fail the page safely (see generate.ts).
  */
 import type { Cap, Focus, ServiceProfile } from "@/lib/website/local-content/classify";
+import type { GeoTrait } from "@/lib/website/local-content/geo";
 
-export const CONTENT_TEMPLATE_VERSION = 1;
+/**
+ * v1 (2026-12-01): first library.
+ * v2 (2026-12-02): search-term headlines (h20+; h03–h08, h11, h12, h17 retired), one localized
+ *   services heading instead of the city on every service name, verified local-context
+ *   paragraphs (GEO_CONTEXT), nearby-work headings. Specialty headlines/titles/descriptions
+ *   (commercial, construction, architectural, drone-only) now require that to be the business's
+ *   primary focus, so a real-estate business with one commercial package doesn't lead with it.
+ *   Pages keep any stored pick that is still compatible.
+ */
+export const CONTENT_TEMPLATE_VERSION = 2;
 
 export type Template = {
   id: string;
@@ -31,6 +41,8 @@ export type Template = {
   test?: (p: ServiceProfile) => boolean;
   /** Mentions the portfolio — only used when the business has public portfolio work. */
   needsWork?: true;
+  /** Verified place characteristic(s) the text relies on — at least one must be true for the city. */
+  geo?: GeoTrait[];
 };
 
 export type BenefitTemplate = Template & { title: string };
@@ -45,24 +57,26 @@ const PHOTO: Cap[] = ["rePhoto", "dronePhoto", "commercialPhoto", "architectural
 // ---------------------------------------------------------------------------
 
 export const HEADLINES: Template[] = [
+  // Lead with the terms people actually search for ("Real Estate & Drone Photography in Sarasota, FL").
   { id: "h01", text: "{label} in {city}, {st}" },
   { id: "h02", text: "Professional {label} in {city}, {st}" },
-  { id: "h03", text: "{labelAlt} in {city}, {st}" },
-  { id: "h04", text: "{city} {label}" },
-  { id: "h05", text: "{label} Serving {city}, {st}" },
-  { id: "h06", text: "Showcase Your Property with Professional Photography in {city}", all: ["rePhoto"] },
-  { id: "h07", text: "Real Estate Media Services in {city}, {st}", any: ["rePhoto", "reVideo"], test: (p) => p.caps.size >= 2 },
-  { id: "h08", text: "Photography and Video for Properties in {city}", all: ["rePhoto"], any: ["reVideo", "droneVideo"] },
   { id: "h09", text: "Professional Aerial Photography in {city}, {st}", all: ["dronePhoto"], focus: ["aerial"] },
-  { id: "h10", text: "Aerial Photography and Video Services in {city}, {st}", all: ["dronePhoto", "droneVideo"] },
-  { id: "h11", text: "Listing Photography for {city} Real Estate", all: ["rePhoto"] },
-  { id: "h12", text: "Property Photos, Video and Drone Media in {city}, {st}", all: ["rePhoto", "dronePhoto"], any: ["reVideo", "droneVideo"] },
-  { id: "h13", text: "Architectural and Interior Photography in {city}, {st}", all: ["architectural"] },
-  { id: "h14", text: "Commercial Photography and Video in {city}, {st}", all: ["commercialPhoto", "commercialVideo"] },
-  { id: "h15", text: "Construction Progress Photography in {city}, {st}", all: ["construction"], any: [...PHOTO] },
+  { id: "h10", text: "Aerial Photography and Video Services in {city}, {st}", all: ["dronePhoto", "droneVideo"], none: ["rePhoto", "commercialPhoto", "architectural"] },
+  { id: "h13", text: "Architectural and Interior Photography in {city}, {st}", all: ["architectural"], focus: ["architectural"] },
+  { id: "h14", text: "Commercial Photography and Video in {city}, {st}", all: ["commercialPhoto", "commercialVideo"], focus: ["commercial"] },
+  { id: "h15", text: "Construction Progress Photography in {city}, {st}", all: ["construction"], any: [...PHOTO], focus: ["construction"] },
   { id: "h16", text: "Virtual Tours and Real Estate Photography in {city}, {st}", all: ["tour", "rePhoto"] },
-  { id: "h17", text: "Professional Media Services in {city}, {st}", focus: ["general"] },
   { id: "h18", text: "Photography & Video Services in {city}, {st}", any: [...PHOTO], focus: ["general", "commercial"], test: (p) => p.hasPhoto && p.hasVideo },
+  { id: "h20", text: "{label} Services in {city}, {st}", test: (p) => !/services$/i.test(p.label) },
+  { id: "h21", text: "Real Estate Photography & Video in {city}, {st}", all: ["rePhoto", "reVideo"] },
+  { id: "h22", text: "Drone Photography & Videography in {city}, {st}", all: ["dronePhoto", "droneVideo"], none: ["rePhoto", "commercialPhoto", "architectural"] },
+  { id: "h23", text: "Aerial Photography Services in {city}, {st}", all: ["dronePhoto"], none: ["rePhoto", "commercialPhoto", "architectural"] },
+  { id: "h24", text: "Professional Real Estate Photography in {city}, {st}", all: ["rePhoto"] },
+  { id: "h25", text: "Real Estate Photography & Video in {city}, {st}", all: ["rePhoto"], any: ["reVideo", "droneVideo"], none: ["dronePhoto"] },
+  { id: "h26", text: "Professional Photography & Video Services in {city}, {st}", focus: ["general"], test: (p) => p.hasPhoto && p.hasVideo },
+  { id: "h27", text: "Professional Photography Services in {city}, {st}", focus: ["general"], test: (p) => p.hasPhoto && !p.hasVideo },
+  { id: "h28", text: "Commercial Photography in {city}, {st}", all: ["commercialPhoto"], none: ["commercialVideo"], focus: ["commercial"] },
+  { id: "h29", text: "Drone Photography in {city}, {st}", all: ["dronePhoto"], none: ["rePhoto", "droneVideo", "commercialPhoto", "architectural"] },
 ];
 
 // ---------------------------------------------------------------------------
@@ -77,9 +91,9 @@ export const HERO_TEXT: Template[] = [
   { id: "x05", text: "Help your next {city} listing stand out with {servicesShort} from {business}.", any: ["rePhoto", "reVideo"] },
   { id: "x06", text: "A different vantage point for properties, land and projects in {city}, {state}.", all: ["dronePhoto"] },
   { id: "x07", text: "Aerial photos and video that show the full picture — the property, the setting and everything around it.", all: ["dronePhoto", "droneVideo"] },
-  { id: "x08", text: "Thoughtfully composed photography of buildings and interiors in {city}, {state}.", all: ["architectural"] },
-  { id: "x09", text: "Photography and video that help {city} businesses present themselves with confidence.", any: ["commercialPhoto", "commercialVideo"] },
-  { id: "x10", text: "Consistent visual records of your {city} project, from early site work to the finished build.", all: ["construction"] },
+  { id: "x08", text: "Thoughtfully composed photography of buildings and interiors in {city}, {state}.", all: ["architectural"], focus: ["architectural"] },
+  { id: "x09", text: "Photography and video that help {city} businesses present themselves with confidence.", any: ["commercialPhoto", "commercialVideo"], focus: ["commercial", "general"] },
+  { id: "x10", text: "Consistent visual records of your {city} project, from early site work to the finished build.", all: ["construction"], focus: ["construction"] },
   { id: "x11", text: "{business} works with {audience} throughout {city} and the surrounding area." },
   { id: "x12", text: "Photos, video and walkthroughs that let buyers explore {city} homes before they visit.", all: ["rePhoto", "tour"], any: ["reVideo", "droneVideo"] },
   { id: "x13", text: "Visual content for {city} properties, businesses and projects — planned with you and delivered online.", focus: ["general", "aerial"] },
@@ -222,10 +236,10 @@ export const BENEFITS: BenefitTemplate[] = [
 // ---------------------------------------------------------------------------
 
 export const SERVICES_HEADINGS: Template[] = [
-  { id: "sh1", text: "Services available in {city}" },
-  { id: "sh2", text: "Our services in {city}, {st}" },
-  { id: "sh3", text: "What we offer in {city}" },
-  { id: "sh4", text: "Book these services in {city}" },
+  // One localized heading; the service names below stay exactly as the business wrote them.
+  { id: "sh5", text: "Our {mediaNoun} Services in {cityState}" },
+  { id: "sh6", text: "{mediaNoun} Services Available in {cityState}" },
+  { id: "sh7", text: "Our Services in {cityState}" },
 ];
 
 export const SERVICES_INTROS: Template[] = [
@@ -278,6 +292,13 @@ export const PORTFOLIO_MORE_HEADINGS: Template[] = [
   { id: "pm2", text: "More from our portfolio" },
 ];
 
+/** Work from other service-area cities close to this one (each card shows its real city). */
+export const PORTFOLIO_NEARBY_HEADINGS: Template[] = [
+  { id: "pn1", text: "More work from the surrounding area" },
+  { id: "pn2", text: "Nearby projects" },
+  { id: "pn3", text: "Recent work near {city}" },
+];
+
 // ---------------------------------------------------------------------------
 // Booking CTA — 18 headings, 12 descriptions
 // ---------------------------------------------------------------------------
@@ -324,21 +345,19 @@ export const CTA_TEXTS: Template[] = [
 
 export const SEO_TITLES: Template[] = [
   { id: "t01", text: "{label} in {city}, {st}" },
-  { id: "t02", text: "{city}, {st} {label}" },
-  { id: "t03", text: "{labelAlt} in {city}, {st}", focus: ["realestate", "aerial", "architectural"] },
   { id: "t04", text: "Professional {label} in {city}, {st}" },
   { id: "t05", text: "Real Estate Photography in {city}, {st}", all: ["rePhoto"] },
-  { id: "t06", text: "Drone Photography in {city}, {st}", all: ["dronePhoto"] },
+  { id: "t06", text: "Drone Photography in {city}, {st}", all: ["dronePhoto"], focus: ["aerial"] },
   { id: "t07", text: "Real Estate & Drone Photography in {city}, {st}", all: ["rePhoto", "dronePhoto"] },
   { id: "t08", text: "Real Estate Photography & Video in {city}, {st}", all: ["rePhoto", "reVideo"] },
-  { id: "t09", text: "Aerial Photography & Video in {city}, {st}", all: ["dronePhoto", "droneVideo"] },
-  { id: "t10", text: "Architectural Photography in {city}, {st}", all: ["architectural"] },
-  { id: "t11", text: "Commercial Photography in {city}, {st}", all: ["commercialPhoto"] },
-  { id: "t12", text: "Construction Progress Photography in {city}, {st}", all: ["construction"] },
+  { id: "t09", text: "Aerial Photography & Video in {city}, {st}", all: ["dronePhoto", "droneVideo"], focus: ["aerial"] },
+  { id: "t10", text: "Architectural Photography in {city}, {st}", all: ["architectural"], focus: ["architectural"] },
+  { id: "t11", text: "Commercial Photography in {city}, {st}", all: ["commercialPhoto"], focus: ["commercial"] },
+  { id: "t12", text: "Construction Progress Photography in {city}, {st}", all: ["construction"], focus: ["construction"] },
   { id: "t13", text: "Photography & Video Services in {city}, {st}", focus: ["general", "commercial"], test: (p) => p.hasPhoto && p.hasVideo },
   { id: "t14", text: "Virtual Tours & Real Estate Photography in {city}, {st}", all: ["tour", "rePhoto"] },
   { id: "t15", text: "Vacation Rental Photography in {city}, {st}", all: ["vacationRental"] },
-  { id: "t16", text: "Drone Videography in {city}, {st}", all: ["droneVideo"], none: ["dronePhoto"] },
+  { id: "t16", text: "Drone Videography in {city}, {st}", all: ["droneVideo"], none: ["dronePhoto"], focus: ["aerial"] },
 ];
 
 // ---------------------------------------------------------------------------
@@ -354,11 +373,11 @@ export const META_DESCRIPTIONS: Template[] = [
   { id: "m06", text: "Book {servicesShort} in {cityState}. {business} delivers your finished media online, ready to download and share." },
   { id: "m07", text: "Real estate photography for {city} listings from {business}. Clear, accurate images that help properties stand out online.", all: ["rePhoto"] },
   { id: "m08", text: "Help your {city} listing stand out with {services} from {business}. View our work and book online.", any: ["rePhoto", "reVideo"], needsWork: true },
-  { id: "m09", text: "Drone photography in {cityState} for properties, land and projects. See our aerial work and request a shoot with {business}.", all: ["dronePhoto"], needsWork: true },
-  { id: "m10", text: "Aerial photos and video in {cityState} from {business}. Show the full property and its setting. Request a shoot today.", all: ["dronePhoto", "droneVideo"] },
-  { id: "m11", text: "Architectural and interior photography in {cityState}. {business} photographs buildings and spaces with care. Request a shoot online.", all: ["architectural"] },
-  { id: "m12", text: "Commercial photography and video for {city} businesses. See what {business} can create for your brand and request a shoot.", any: ["commercialPhoto", "commercialVideo"] },
-  { id: "m13", text: "Construction progress photography in {cityState}. Consistent visual updates from {business} for owners and project teams.", all: ["construction"] },
+  { id: "m09", text: "Drone photography in {cityState} for properties, land and projects. See our aerial work and request a shoot with {business}.", all: ["dronePhoto"], needsWork: true, focus: ["aerial"] },
+  { id: "m10", text: "Aerial photos and video in {cityState} from {business}. Show the full property and its setting. Request a shoot today.", all: ["dronePhoto", "droneVideo"], focus: ["aerial"] },
+  { id: "m11", text: "Architectural and interior photography in {cityState}. {business} photographs buildings and spaces with care. Request a shoot online.", all: ["architectural"], focus: ["architectural"] },
+  { id: "m12", text: "Commercial photography and video for {city} businesses. See what {business} can create for your brand and request a shoot.", any: ["commercialPhoto", "commercialVideo"], focus: ["commercial", "general"] },
+  { id: "m13", text: "Construction progress photography in {cityState}. Consistent visual updates from {business} for owners and project teams.", all: ["construction"], focus: ["construction"] },
   { id: "m14", text: "Virtual tours, photography and more for {city} properties. Help buyers explore listings online with {business}.", all: ["tour"], any: ["rePhoto"] },
   { id: "m15", text: "Vacation rental photography in {cityState}. Show guests every space clearly with {business}. Request a shoot online.", all: ["vacationRental"] },
   { id: "m16", text: "Land and acreage photography in {cityState} from {business}. Help buyers understand the property before they visit.", all: ["land"] },
@@ -371,6 +390,41 @@ export const META_DESCRIPTIONS: Template[] = [
   { id: "m22", text: "Request {servicesShort} in {cityState}. Media delivered online, ready to download and share." },
   { id: "m23", text: "Professional {servicesShort} in {cityState}. Explore services and request your shoot online." },
   { id: "m24", text: "Photography and video for properties and businesses in {cityState}. Request a shoot online.", test: (p) => p.hasPhoto && p.hasVideo },
+];
+
+// ---------------------------------------------------------------------------
+// Verified local context — 18. Each paragraph relies on a place characteristic derived from U.S.
+// Census Bureau data (see src/lib/website/local-content/geo.ts for the thresholds) AND on a service
+// the business offers. Statements of fact name their source; nothing here describes landmarks,
+// neighborhoods, residents, prices or the housing market.
+// ---------------------------------------------------------------------------
+
+export const GEO_CONTEXT: Template[] = [
+  // Near the ocean / Gulf shoreline
+  { id: "g01", geo: ["coastal"], all: ["dronePhoto"], text: "{city} sits close to the coast, and for many properties here the setting is part of the appeal. Aerial photography shows how a home or property relates to the water and the area around it in a way ground-level images can’t." },
+  { id: "g02", geo: ["coastal"], all: ["dronePhoto", "droneVideo"], text: "With the coast so close to {city}, aerial photos and video are a natural way to show a property in context — the lot, the neighborhood and the distance to the water, all in a few frames." },
+  { id: "g03", geo: ["coastal"], all: ["rePhoto"], none: ["dronePhoto"], text: "Near the coast, outdoor living areas, natural light and a property’s surroundings are often a big part of what buyers want to see. Our listing photography gives those spaces the same attention as the rooms inside." },
+  { id: "g04", geo: ["coastal"], all: ["reVideo"], text: "For homes near the coast in and around {city}, video is an easy way to show how the indoor and outdoor spaces connect, and what it’s like to step outside." },
+  // Significant water within the place boundary (lakes, rivers, bays)
+  { id: "g05", geo: ["water"], all: ["dronePhoto"], text: "Water makes up a meaningful share of {city}’s total area, according to U.S. Census Bureau data. For waterfront and water-view properties, an aerial perspective shows exactly how a property is positioned relative to the water." },
+  { id: "g06", geo: ["water"], all: ["rePhoto"], none: ["dronePhoto"], text: "Water makes up a meaningful share of {city}’s total area, according to U.S. Census Bureau data. For waterfront and water-view homes, we give the view and outdoor spaces as much attention as the interior." },
+  // Great Lakes shoreline
+  { id: "g07", geo: ["lakeshore"], any: DRONE, text: "{city} is close to the Great Lakes shoreline. For properties near the lake, aerial imagery can show the relationship between a home, the shoreline and the surrounding neighborhood." },
+  // Many homes in buildings with 5+ units
+  { id: "g08", geo: ["multiUnit"], all: ["rePhoto"], text: "According to U.S. Census Bureau estimates, a large share of homes in {city} are in buildings with five or more units. For condos and other homes in multi-unit buildings, interior photography carries much of the story — the layout, the light and the finishes that set one unit apart from the next." },
+  { id: "g09", geo: ["multiUnit"], all: ["rePhoto", "dronePhoto"], text: "Many homes in {city} are in multi-unit buildings, according to U.S. Census Bureau estimates. For condominium listings, pairing interior photos with exterior and aerial views of the building and its surroundings gives buyers context the interior alone can’t." },
+  { id: "g10", geo: ["multiUnit"], all: ["tour"], text: "Many homes in {city} are in multi-unit buildings, according to U.S. Census Bureau estimates. For condos and apartments, a virtual tour helps buyers and renters understand a unit’s layout before they visit." },
+  // Seasonal / second homes
+  { id: "g11", geo: ["seasonal"], all: ["vacationRental"], text: "U.S. Census Bureau estimates show that a notable share of homes in {city} are held for seasonal, recreational or occasional use. For vacation rentals and second homes, the listing photos often do the selling before a guest or buyer ever arrives." },
+  { id: "g12", geo: ["seasonal"], all: ["rePhoto"], none: ["vacationRental"], text: "A notable share of homes in {city} are seasonal or occasional-use homes, according to U.S. Census Bureau estimates. Buyers for these properties often shop from out of town, so clear, complete listing media matters even more." },
+  { id: "g13", geo: ["seasonal"], all: ["tour"], text: "A notable share of homes in {city} are seasonal or occasional-use homes, according to U.S. Census Bureau estimates. Virtual tours let out-of-town buyers walk through a property on their own schedule, wherever they are." },
+  // Lower-density areas
+  { id: "g14", geo: ["rural"], all: ["dronePhoto"], text: "{city} is a lower-density area, with relatively few homes per square mile according to U.S. Census Bureau data. For acreage, farmland and larger lots, aerial photography shows boundaries, access and terrain that are hard to capture from the ground." },
+  { id: "g15", geo: ["rural"], all: ["rePhoto"], none: ["dronePhoto"], text: "In a lower-density area like {city}, properties often come with more land around them. Exterior photography that shows the lot and its surroundings, not just the house, gives buyers a fuller picture." },
+  { id: "g16", geo: ["rural"], all: ["land"], text: "With relatively few homes per square mile, according to U.S. Census Bureau data, land is a big part of many listings in and around {city}. Imagery that shows the parcel itself helps buyers understand what they’re looking at." },
+  // Mostly single-family homes
+  { id: "g17", geo: ["singleFamily"], all: ["rePhoto"], none: ["dronePhoto"], text: "Most homes in {city} are single-family houses, according to U.S. Census Bureau estimates. Exteriors, outdoor spaces and the flow of the main living areas are what our listing photography is planned around." },
+  { id: "g18", geo: ["singleFamily"], all: ["rePhoto", "dronePhoto"], text: "Most homes in {city} are single-family houses, according to U.S. Census Bureau estimates. Aerial photos are a simple way to show lot size, outdoor space and how a home sits on its street." },
 ];
 
 // ---------------------------------------------------------------------------
@@ -397,6 +451,8 @@ export const LIBRARY = {
   portfolioHeading: PORTFOLIO_GENERAL_HEADINGS,
   portfolioText: PORTFOLIO_GENERAL_TEXT,
   portfolioMoreHeading: PORTFOLIO_MORE_HEADINGS,
+  portfolioNearbyHeading: PORTFOLIO_NEARBY_HEADINGS,
+  geoContext: GEO_CONTEXT,
   ctaHeading: CTA_HEADINGS,
   ctaText: CTA_TEXTS,
   seoTitle: SEO_TITLES,

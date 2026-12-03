@@ -16,7 +16,7 @@ import { SITE_THEMES, SiteImg, SiteLink } from "@/components/website/site-ui";
 import { SiteShell } from "@/components/website/site-shell";
 import { ServiceAreaMap } from "@/components/website/service-area-map";
 import { GRAIN_BG, pad2 } from "@/components/website/site-shared";
-import { AREA_SEARCH_MIN, AreaSearchInput, areaHoverProps, Breadcrumbs, FaqAccordion, cityView, groupAreasByState, useAreaSearch } from "@/components/website/site-local-shared";
+import { AREA_SEARCH_MIN, AreaSearchInput, areaHoverProps, Breadcrumbs, FaqAccordion, cityView, groupAreasByState, portfolioGroups, useAreaSearch } from "@/components/website/site-local-shared";
 import {
   BookingBand,
   CINEMATIC_FAQ_SKIN,
@@ -227,6 +227,7 @@ function CityHero({ view, page }: { view: SiteView; page: SiteServiceAreaPage })
 
 export function CinematicArea({ view, page, preview, device }: { view: SiteView; page: SiteServiceAreaPage; preview: boolean; device: Device }) {
   const v = cityView(view, page);
+  const groups = page.portfolio ? portfolioGroups(page.portfolio) : null;
   const [lead, ...rest] = page.paragraphs;
   let n = 0;
   return (
@@ -280,28 +281,42 @@ export function CinematicArea({ view, page, preview, device }: { view: SiteView;
         </section>
       ) : null}
 
-      {page.portfolio ? (
+      {page.portfolio && groups ? (
         <section className="pb-24 @3xl:pb-32">
           <SectionHead
             index={++n}
-            eyebrow={page.portfolio.local.length ? page.cityState : "Portfolio"}
+            eyebrow={groups.primaryKind === "local" ? page.cityState : "Portfolio"}
             title={page.portfolio.heading}
             action={
-              view.portfolio.length > page.portfolio.local.length + page.portfolio.other.length ? (
-                <SiteLink href="/portfolio" className={theme.btnGhost}>
+              page.portfolio.viewMore ? (
+                <SiteLink href={page.portfolio.viewMore.href} className={theme.btnGhost}>
                   All work <ArrowRight className="h-4 w-4" />
                 </SiteLink>
               ) : null
             }
           />
-          {page.portfolio.text ? <p className={cn(theme.container, "-mt-4 mb-10 max-w-2xl text-white/60")}>{page.portfolio.text}</p> : null}
-          <Tiles items={page.portfolio.local.length ? page.portfolio.local : page.portfolio.other} />
-          {page.portfolio.local.length && page.portfolio.other.length ? (
-            <div className="mt-16">
-              <Eyebrow className={cn(theme.container, "mb-6")}>{page.portfolio.moreHeading}</Eyebrow>
-              <Tiles items={page.portfolio.other} />
+          {page.portfolio.text ? (
+            <div className={cn(theme.container, "-mt-4 mb-10")}>
+              <p className="max-w-2xl text-white/60">{page.portfolio.text}</p>
             </div>
           ) : null}
+          {page.portfolio.facts.length ? (
+            <dl className={cn(theme.container, "mb-12 grid gap-px @2xl:grid-cols-2")}>
+              {page.portfolio.facts.map((f) => (
+                <div key={f.label} className="min-w-0 border-t border-white/15 pt-5 @2xl:pr-8">
+                  <dt className="text-[11px] uppercase tracking-[0.28em] text-white/45">{f.label}</dt>
+                  <dd className={cn(theme.display, "mt-3 text-3xl leading-none text-white @3xl:text-4xl")} style={{ fontFamily: theme.displayFont }}>{f.value}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : null}
+          <Tiles items={groups.primary} />
+          {groups.rest.map((g) => (
+            <div key={g.key} className="mt-16">
+              <Eyebrow className={cn(theme.container, "mb-6")}>{g.heading}</Eyebrow>
+              <Tiles items={g.items} />
+            </div>
+          ))}
         </section>
       ) : null}
 

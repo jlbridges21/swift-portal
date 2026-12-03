@@ -58,7 +58,12 @@ export type SitePortfolioProject = {
    * City/state of the project's property. Public pages only receive it when it matches one of
    * the business's enabled service areas (used to show "Recent projects in {City}").
    */
-  place?: { city: string; stateAbbr: string } | null;
+  place?: {
+    city: string;
+    stateAbbr: string;
+    /** Slug of the enabled service-area page this project was matched to (server-side, coordinates checked). */
+    areaSlug?: string;
+  } | null;
   cover: SiteImage | null;
   photos: SiteImage[];
   videos: SiteVideo[];

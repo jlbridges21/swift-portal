@@ -11,7 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { IMAGE_UPLOAD_HINT } from "@/lib/optimize-upload-image";
 import { LOCAL_LIMITS, cityLabel, type ServiceAreaContentPicks, type WebsiteServiceAreaCity, type WebsiteServiceAreas } from "@/lib/website/local-settings";
-import type { CityIndexReason } from "@/lib/website/local-pages";
+import type { CityIndexReason, CitySuggestion } from "@/lib/website/local-pages";
 import type { SiteService } from "@/lib/website/view";
 import { UploadImageButton } from "@/components/admin/business-website/upload-image-button";
 import { SeoCount } from "@/components/admin/business-website/faq-panel";
@@ -29,8 +29,18 @@ const REASON_LABEL: Record<CityIndexReason, string> = {
   "local-info": "local details",
   photo: "a city photo",
   "local-work": "local portfolio work",
+  "local-data": "local Census details",
   template: "",
 };
+
+const LOCAL_EXPERTISE_IDEAS = [
+  "Experience photographing waterfront properties",
+  "Familiarity with local communities",
+  "Previous commercial or residential projects",
+  "Experience photographing condominiums",
+  "Knowledge of local property types",
+  "Services commonly requested in the area",
+];
 
 /**
  * Settings → Business Website → Service Areas: the feature switch, the Service Areas index copy,
@@ -65,7 +75,6 @@ export function ServiceAreasPanel({
   const sorted = useMemo(() => [...value.cities].sort((a, b) => a.stateAbbr.localeCompare(b.stateAbbr) || a.city.localeCompare(b.city)), [value.cities]);
   const f = filter.trim().toLowerCase();
   const visible = f ? sorted.filter((c) => `${c.city} ${c.stateAbbr} ${c.stateName}`.toLowerCase().includes(f)) : sorted;
-  const notIndexed = value.cities.filter((c) => c.enabled && indexing.get(c.slug)?.indexable === false).length;
 
   return (
     <div className="space-y-5">
@@ -122,7 +131,7 @@ export function ServiceAreasPanel({
                   <button type="button" className="min-w-0 flex-1 text-left" onClick={() => onEdit(c.slug)}>
                     <span className={cn("block truncate text-sm font-medium", c.enabled ? "text-heading" : "text-muted")}>{cityLabel(c)}</span>
                     <span className="block truncate text-[11px] text-muted">
-                      {!c.enabled ? "Off — not on your website" : idx?.indexable === false ? "On website · not in search results yet" : "On website"}
+                      {!c.enabled ? "Off — not on your website" : idx?.reasons.some((r) => r !== "template" && r !== "local-data") ? "On website · includes your local content" : "On website"}
                     </span>
                   </button>
                   <Button type="button" variant="ghost" size="icon" className="h-9 w-9 text-muted" aria-label={`Preview ${cityLabel(c)}`} onClick={() => onPreview({ key: "service-area", slug: c.slug })}>
@@ -139,12 +148,6 @@ export function ServiceAreasPanel({
             })}
             {!visible.length ? <li className="px-3 py-3 text-sm text-muted">No cities match “{filter}”.</li> : null}
           </ul>
-          {notIndexed ? (
-            <p className="rounded-lg bg-subtle px-3 py-2 text-xs text-muted">
-              {notIndexed} city page{notIndexed === 1 ? " is" : "s are"} on your website but not offered to search engines yet. Pages with only automatic text are limited so your site doesn’t
-              publish many near-identical pages. Add local details, a photo or your own description to a city to include it.
-            </p>
-          ) : null}
         </div>
       ) : null}
 
@@ -233,6 +236,7 @@ export function CityEditor({
   defaults,
   services,
   indexing,
+  suggestions = [],
   siteHost,
   onChange,
   onBack,
@@ -240,6 +244,8 @@ export function CityEditor({
   onPickPhoto,
 }: {
   city: WebsiteServiceAreaCity;
+  /** Non-blocking ideas (citySuggestions) — never required to publish. */
+  suggestions?: CitySuggestion[];
   defaults: CityDefaults;
   /** The business's active services as shown on the website (catalog prices). */
   services: SiteService[];
@@ -287,13 +293,32 @@ export function CityEditor({
         <p className="mt-2 text-xs text-muted">
           {!city.enabled
             ? "Off — this page isn’t on your website. Your edits are kept."
-            : indexing?.indexable === false
-              ? "On your website. Not offered to search engines yet — add local details, a photo or your own description below to include it."
-              : reasons.length
-                ? `On your website and in your sitemap — it includes ${reasons.join(", ")}.`
-                : "On your website and in your sitemap."}
+            : reasons.length
+              ? `On your website and in your sitemap — it includes ${reasons.join(", ")}.`
+              : "On your website and in your sitemap."}
         </p>
       </div>
+
+      {city.enabled && suggestions.length ? (
+        <details className="group rounded-lg border border-border">
+          <summary className="flex cursor-pointer list-none items-center justify-between px-3 py-2.5 text-sm font-medium text-heading [&::-webkit-details-marker]:hidden">
+            <span>
+              Ideas to make this page more useful
+              <span className="block text-xs font-normal text-muted">Optional — your page is already published and in your sitemap.</span>
+            </span>
+            <ChevronDown className="h-4 w-4 text-muted transition group-open:rotate-180" />
+          </summary>
+          <ul className="space-y-1.5 border-t border-border px-3 py-3 text-xs text-muted">
+            {suggestions.map((s) => (
+              <li key={s.id} className="flex gap-2">
+                <span aria-hidden className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-accent" />
+                {s.text}
+              </li>
+            ))}
+            <li className="pt-1 text-[11px]">Search engines decide on their own when pages are crawled, indexed and ranked.</li>
+          </ul>
+        </details>
+      ) : null}
 
       <div className="space-y-2">
         <Label>Page photo (optional)</Label>
@@ -345,16 +370,32 @@ export function CityEditor({
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="city-local">Local details (optional)</Label>
+        <Label htmlFor="city-local">
+          Local Expertise <span className="font-normal text-muted">(optional)</span>
+        </Label>
+        <p id="city-local-help" className="text-xs text-muted">
+          Share anything unique about your experience working in this area, such as the types of properties you photograph, neighborhoods you serve, or previous projects. This helps make your page more useful to potential clients.
+        </p>
         <Textarea
           id="city-local"
-          rows={4}
+          aria-describedby="city-local-help city-local-ideas"
+          rows={5}
           value={city.localInfo}
           maxLength={LOCAL_LIMITS.cityLocalInfo}
-          placeholder={`Neighborhoods you cover in ${city.city}, types of properties you often photograph there, or local projects you’ve worked on.`}
+          placeholder={`For example: We regularly photograph waterfront homes and condos in ${city.city}…`}
           onChange={(e) => set({ localInfo: e.target.value })}
         />
-        <p className="text-xs text-muted">Only what’s true for your business. Real local details make this page more useful to visitors and search engines.</p>
+        <div id="city-local-ideas" className="text-xs text-muted">
+          <p>Ideas (only what’s true for your business):</p>
+          <ul className="mt-1 grid gap-x-4 gap-y-0.5 sm:grid-cols-2">
+            {LOCAL_EXPERTISE_IDEAS.map((idea) => (
+              <li key={idea} className="flex gap-1.5">
+                <span aria-hidden>·</span>
+                {idea}
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
 
       <div className="rounded-lg border border-border">
