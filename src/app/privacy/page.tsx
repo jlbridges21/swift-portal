@@ -18,7 +18,7 @@ export const metadata: Metadata = marketingPageMetadata({
 const TOC = [
   ["who", "1. Who this policy covers"],
   ["collect", "2. Information we collect"],
-  ["google", "3. Google sign-in and Calendar"],
+  ["google", "3. Google sign-in and Google connections"],
   ["cookies", "4. Cookies and similar technologies"],
   ["use", "5. How we use information"],
   ["payments", "6. Payments and Stripe"],
@@ -60,7 +60,7 @@ export default async function PrivacyPage() {
             Legal
           </p>
           <h1 className="mt-3 text-4xl font-bold tracking-tight text-[#0F172A]">Privacy Policy</h1>
-          <p className="mt-3 text-sm text-[#475569]">Last updated: October 15, 2026</p>
+          <p className="mt-3 text-sm text-[#475569]">Last updated: December 3, 2026</p>
           <p className="mt-6 text-sm leading-relaxed text-[#475569]">
             This policy explains how ShootPortal (“we,” “us,” and “our”) handles information when
             you use shootportal.app, a Tenant workspace, a Client project portal, or the Partner
@@ -181,7 +181,7 @@ export default async function PrivacyPage() {
             </p>
           </Section>
 
-          <Section id="google" title="3. Google sign-in and Calendar">
+          <Section id="google" title="3. Google sign-in and Google connections">
             <h3 className="text-base font-semibold text-[#0F172A]">Google sign-in</h3>
             <p>
               You may sign in with Google. That sign-in is provided through our authentication
@@ -279,6 +279,82 @@ export default async function PrivacyPage() {
                 policies.google.com/privacy
               </a>
               .
+            </p>
+
+            <h3 className="pt-2 text-base font-semibold text-[#0F172A]">
+              Optional Google Search Console connection
+            </h3>
+            <p>
+              A Tenant owner may connect a Google account to Search Console from Sites → SEO &amp;
+              Visibility. This uses a separate Google permission from Calendar. With the owner’s
+              approval on Google’s consent screen, ShootPortal reads Search Console performance
+              reports and URL Inspection results for that Tenant’s own website, adds the website as
+              a Search Console property, submits its sitemap, and verifies ownership of that website
+              with Google’s Site Verification service. Access tokens are stored encrypted. Cached
+              reports are kept for up to 35 days. Disconnecting deletes the cached data and asks
+              Google to revoke ShootPortal’s access.
+            </p>
+
+            <h3 className="pt-2 text-base font-semibold text-[#0F172A]">
+              Optional Google Business Profile connection
+            </h3>
+            <p>
+              A Tenant owner may connect the Google account that manages the Tenant’s Google
+              Business Profile from Sites → SEO &amp; Visibility → Business Profile, using a separate
+              Google permission to manage Business Profiles. Only the owner can connect, choose the profile or disconnect it, and the
+              owner chooses exactly one Business Profile to manage. ShootPortal never selects a profile
+              automatically.
+            </p>
+            <p>What ShootPortal reads from Google, to show it to the owner inside ShootPortal:</p>
+            <ul className="list-disc space-y-1 pl-5">
+              <li>the list of Business Profiles the Google account can manage (to let the owner choose one);</li>
+              <li>
+                the chosen profile’s information: name, description, categories, phone, website, hours,
+                service areas, services, verification status and booking links;
+              </li>
+              <li>its Google reviews, including reviewer display names and photos as Google provides them, and the owner’s replies;</li>
+              <li>its photos and posts; and</li>
+              <li>its Business Profile performance data (for example profile views, calls, website clicks, direction requests and search terms).</li>
+            </ul>
+            <p>
+              <strong>What ShootPortal changes on Google, and only after the owner approves it:</strong> 
+              ShootPortal shows the exact change and the profile it applies to, and the owner must
+              confirm before anything is sent. This covers profile edits the owner selects, replies
+              to reviews the owner writes or edits (and removing them), photos the owner selects from
+              the Tenant’s own public portfolio or logo, posts the owner writes, and the profile’s
+              booking link. ShootPortal never replies to reviews, posts, uploads or edits a profile
+              automatically, never asks for or filters reviews, and never reverts changes Google makes.
+              Photos come only from projects the Tenant already published in its public portfolio;
+              private client media is not offered. Each approved change is recorded with who approved
+              it and when.
+            </p>
+            <p>
+              <strong>Storage and deletion.</strong> Access and refresh tokens are stored encrypted.
+              Google Business Profile content (profile details, reviews, photos, posts and performance
+              data) is kept only temporarily so the owner can view it, and is deleted within 30 days
+              of being retrieved, or immediately when the owner disconnects. Google reviews are not
+              copied onto the Tenant’s public website; a Tenant may choose to show a link to its
+              reviews on Google instead. Disconnecting asks Google to revoke ShootPortal’s access and
+              does not change or delete anything on the Google Business Profile itself. Disconnecting
+              does not affect the Calendar or Search Console connections. ShootPortal keeps its own
+              record of approved changes and of which portfolio photos were published, so the same
+              photo is not uploaded twice.
+            </p>
+
+            <h3 className="pt-2 text-base font-semibold text-[#0F172A]">
+              How we use information from Google
+            </h3>
+            <p>
+              Information received from Google APIs is used only to provide and improve the features
+              the Tenant owner asked for, and is shown only to that Tenant’s authorized users. It is
+              not sold, not used for advertising, not shared with other Tenants, and not used to train
+              artificial intelligence or machine learning models. People at ShootPortal do not read it
+              except to provide support the owner asks for, for security, or to comply with law.
+              ShootPortal’s use and transfer of information received from Google APIs adheres to the 
+              <a className="font-medium text-[#4F46E5] hover:underline" href="https://developers.google.com/terms/api-services-user-data-policy" rel="noopener noreferrer" target="_blank">
+                Google API Services User Data Policy
+              </a>
+              , including the Limited Use requirements.
             </p>
           </Section>
 
@@ -563,6 +639,11 @@ export default async function PrivacyPage() {
                 <strong>A Google Calendar connection</strong> is kept until the Tenant owner
                 disconnects it or the Tenant account is closed, as described in section 3. Events
                 read from Google for the owner’s calendar view are not stored as a copy.
+              </li>
+              <li>
+                <strong>Google Business Profile content</strong> (profile details, reviews, photos,
+                posts and performance data) is deleted within 30 days of being retrieved, or when the
+                Tenant owner disconnects. Cached Search Console reports are deleted after 35 days.
               </li>
               <li>
                 <strong>Backups</strong> may retain copies until the backup cycle overwrites them.

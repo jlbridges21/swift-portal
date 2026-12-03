@@ -23,7 +23,7 @@ import { RESOURCES } from "@/lib/resources/registry";
 
 /** Keep in sync with the "Last updated" line on each legal page. */
 const LEGAL_LAST_UPDATED = {
-  "/privacy": "2026-10-15",
+  "/privacy": "2026-12-03",
   "/terms": "2026-09-24",
 } as const;
 

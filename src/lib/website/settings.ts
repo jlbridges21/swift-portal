@@ -11,6 +11,7 @@
  * colors, contact details and services. Empty strings mean "use the automatic default".
  */
 
+import { validateProfileUrl, validateReviewUrl } from "@/lib/google-business-profile/links";
 import {
   mergeLandingSettings,
   parseStrictHttpsUrl,
@@ -118,7 +119,13 @@ export type WebsiteTestimonial = {
   visible: boolean;
 };
 
-export type WebsiteTestimonials = { enabled: boolean; items: WebsiteTestimonial[] };
+/**
+ * Optional link to the business's genuine Google reviews. Google's API terms don't allow copying
+ * API review content onto websites, so the site links to Google instead of republishing reviews.
+ */
+export type WebsiteGoogleReviewsLink = { enabled: boolean; url: string };
+
+export type WebsiteTestimonials = { enabled: boolean; items: WebsiteTestimonial[]; googleReviews: WebsiteGoogleReviewsLink };
 
 /** A photo or video chosen from the business's ShootPortal media for the homepage hero. */
 export type WebsiteHeroMedia = {
@@ -232,7 +239,7 @@ export const DEFAULT_WEBSITE_SETTINGS: WebsiteSettings = {
   seoDescription: "",
   redirects: [],
   about: { enabled: false, headline: "", intro: "", body: "", imageUrl: "", imageMedia: null },
-  testimonials: { enabled: false, items: [] },
+  testimonials: { enabled: false, items: [], googleReviews: { enabled: false, url: "" } },
   faq: structuredClone(DEFAULT_WEBSITE_FAQ),
   serviceAreas: structuredClone(DEFAULT_WEBSITE_SERVICE_AREAS),
   showPoweredBy: true,
@@ -410,8 +417,21 @@ function normalizeAbout(raw: unknown, legacy: LandingSettings): WebsiteAbout {
 
 const TESTIMONIAL_ID_RE = /^[A-Za-z0-9_-]{6,48}$/;
 
+/** Only https links on Google's own hosts (profile / Maps link preferred, review link accepted). */
+export function normalizeGoogleReviewsLink(raw: unknown): WebsiteGoogleReviewsLink {
+  const r = (raw && typeof raw === "object" ? raw : {}) as { enabled?: unknown; url?: unknown };
+  const rawUrl = typeof r.url === "string" ? r.url : "";
+  let url = "";
+  if (rawUrl.trim()) {
+    const p = validateProfileUrl(rawUrl);
+    const v = p.ok ? p : validateReviewUrl(rawUrl);
+    url = v.ok ? v.url : "";
+  }
+  return { enabled: r.enabled === true && Boolean(url), url };
+}
+
 function normalizeTestimonials(raw: unknown): WebsiteTestimonials {
-  const r = (raw && typeof raw === "object" ? raw : {}) as { enabled?: unknown; items?: unknown };
+  const r = (raw && typeof raw === "object" ? raw : {}) as { enabled?: unknown; items?: unknown; googleReviews?: unknown };
   const items: WebsiteTestimonial[] = [];
   for (const row of Array.isArray(r.items) ? r.items : []) {
     const t = (row && typeof row === "object" ? row : {}) as Record<string, unknown>;
@@ -428,7 +448,7 @@ function normalizeTestimonials(raw: unknown): WebsiteTestimonials {
     });
     if (items.length >= WEBSITE_LIMITS.testimonialsMax) break;
   }
-  return { enabled: r.enabled === true, items };
+  return { enabled: r.enabled === true, items, googleReviews: normalizeGoogleReviewsLink(r.googleReviews) };
 }
 
 export function mergeWebsiteSettings(

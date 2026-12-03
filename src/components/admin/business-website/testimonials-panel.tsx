@@ -1,14 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowDown, ArrowUp, Eye, EyeOff, Pencil, Plus, Quote, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, ExternalLink, Eye, EyeOff, Pencil, Plus, Quote, Star, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
-import { WEBSITE_LIMITS, type WebsiteTestimonial, type WebsiteTestimonials } from "@/lib/website/settings";
+import { normalizeGoogleReviewsLink, WEBSITE_LIMITS, type WebsiteTestimonial, type WebsiteTestimonials } from "@/lib/website/settings";
 
 type Draft = { id: string | null; quote: string; name: string; title: string };
 
@@ -35,7 +35,7 @@ export function TestimonialsPanel({
   const visibleCount = items.filter((t) => t.visible).length;
 
   const setItems = (next: WebsiteTestimonial[], enable = value.enabled) => {
-    onChange({ enabled: enable, items: next });
+    onChange({ ...value, enabled: enable, items: next });
     onPreview();
   };
 
@@ -108,7 +108,7 @@ export function TestimonialsPanel({
       <label className="flex items-center justify-between gap-3 text-sm">
         <span>
           Show testimonials on the homepage
-          <span className="block text-xs text-muted">Appears below your services. Hidden automatically while there are no reviews.</span>
+          <span className="block text-xs text-muted">Appears below your services. Hidden automatically while there are no reviews and no Google link.</span>
         </span>
         <Switch
           checked={value.enabled}
@@ -193,12 +193,79 @@ export function TestimonialsPanel({
         </Button>
       ) : null}
 
+      <GoogleReviewsLinkSetting value={value} onChange={onChange} onPreview={onPreview} />
+
       {items.length > 0 ? (
         <p className="text-xs text-muted">
           {visibleCount} of {items.length} shown{value.enabled ? "" : " once the section is turned on"}. One review is featured on its own; two or three
           sit side by side; more become a swipeable row.
         </p>
       ) : null}
+    </div>
+  );
+}
+
+/**
+ * "Read our reviews on Google" button under the testimonials. Links to the business's genuine
+ * reviews on Google (Google's API terms don't allow copying API review content onto websites).
+ */
+function GoogleReviewsLinkSetting({ value, onChange, onPreview }: { value: WebsiteTestimonials; onChange: (next: WebsiteTestimonials) => void; onPreview: () => void }) {
+  const g = value.googleReviews ?? { enabled: false, url: "" };
+  const [url, setUrl] = useState(g.url);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  const apply = (enabled: boolean, nextUrl: string) => {
+    const norm = normalizeGoogleReviewsLink({ enabled, url: nextUrl });
+    if (nextUrl.trim() && !norm.url) {
+      setError("Use the link to your business on Google Maps (it starts with https://).");
+      onChange({ ...value, googleReviews: { enabled: false, url: g.url } });
+      return;
+    }
+    setError(null);
+    onChange({ ...value, googleReviews: norm });
+    onPreview();
+  };
+
+  const fillFromSaved = async () => {
+    setLoading(true);
+    const res = await fetch("/api/seo/business-profile", { cache: "no-store" }).catch(() => null);
+    const j = (res && res.ok ? await res.json().catch(() => ({})) : {}) as { profileUrl?: string | null; reviewUrl?: string | null };
+    setLoading(false);
+    const link = j.profileUrl || j.reviewUrl || "";
+    if (!link) {
+      setError("No Google link saved yet — add it in Sites → SEO & Visibility → Business Profile, or paste it here.");
+      return;
+    }
+    setUrl(link);
+    apply(true, link);
+  };
+
+  return (
+    <div className="space-y-3 rounded-lg border border-border p-3">
+      <label className="flex items-center justify-between gap-3 text-sm">
+        <span className="flex items-start gap-2">
+          <Star className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" aria-hidden />
+          <span>
+            Link to your Google reviews
+            <span className="block text-xs text-muted">Adds a “Read our reviews on Google” button to this section — visitors see your genuine, complete reviews on Google.</span>
+          </span>
+        </span>
+        <Switch checked={g.enabled} onCheckedChange={(on) => apply(on, url)} disabled={!url.trim() && !g.enabled} />
+      </label>
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <Input value={url} onChange={(e) => setUrl(e.target.value)} onBlur={() => url !== g.url && apply(g.enabled || Boolean(url.trim()), url)} placeholder="https://maps.app.goo.gl/…" inputMode="url" aria-label="Google profile link" aria-invalid={Boolean(error)} />
+        <Button type="button" variant="outline" size="sm" className="h-10 shrink-0" disabled={loading} onClick={() => void fillFromSaved()}>
+          Use my saved Google link
+        </Button>
+      </div>
+      {error ? <p className="text-xs text-red-600">{error}</p> : null}
+      {g.enabled && g.url ? (
+        <a href={g.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs text-accent hover:underline">
+          Check the link <ExternalLink className="h-3 w-3" aria-hidden />
+        </a>
+      ) : null}
+      <p className="text-xs text-muted">Shown only while “Show testimonials” is on. Google reviews aren’t copied onto your website.</p>
     </div>
   );
 }

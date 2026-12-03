@@ -36,9 +36,10 @@ export function classifyStatus(status: number, reason: string | null): GoogleErr
   return "invalid";
 }
 
-type ApiCtx = { token: string; transport?: FetchLike; timeoutMs?: number };
+export type ApiCtx = { token: string; transport?: FetchLike; timeoutMs?: number };
 
-async function call<T>(ctx: ApiCtx, method: string, url: string, body?: unknown): Promise<T> {
+/** Shared JSON request helper (also used by the Business Profile client). */
+export async function call<T>(ctx: ApiCtx, method: string, url: string, body?: unknown): Promise<T> {
   const transport = ctx.transport ?? fetch;
   let res: Response;
   try {

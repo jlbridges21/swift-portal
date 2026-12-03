@@ -24,6 +24,9 @@ import { loadBusinessProfile, EMPTY_PROFILE, type BusinessProfileRecord } from "
 import { detectCapabilities, generateDescription, suggestCategories, suggestGoogleAreas, type AreaCandidate } from "@/lib/google-business-profile/recommendations";
 import { loadDiscoveryStatus } from "@/lib/website/discovery/store";
 import { indexNowView, requestAllView, requestedView } from "@/lib/google-seo/indexing-requests";
+import { loadGbpManagement, shootPortalSide } from "@/lib/google-business-profile/overview";
+import { connectionView } from "@/lib/google-business-profile/service";
+import { evaluateChecklist } from "@/lib/google-business-profile/model";
 import type { CityRow, GscView, InspectionView, PageView, PreparedBusinessInfo, ReportsPayload, ReportState, SeoDashboardData } from "@/lib/google-seo/types";
 
 const NEW_CITY_DAYS = 14;
@@ -333,6 +336,24 @@ export async function loadSeoDashboard(businessId: string): Promise<SeoDashboard
   }
 
   const prepared = await prepareBusinessInfo(businessId, settings, scope, inventory, portfolio, profile);
+  // Connected Business Profile (cache only — never calls Google on page load). Any failure falls
+  // back to the manual experience instead of breaking the page.
+  const manage = await loadGbpManagement(businessId, prepared, profile.wizard).catch((err) => {
+    console.error("[gbp] overview failed", err instanceof Error ? err.message.slice(0, 160) : "error");
+    const sp = shootPortalSide(prepared, profile.wizard);
+    return {
+      connection: connectionView(null, false, businessId),
+      sp,
+      profile: null,
+      profileStale: false,
+      sync: [],
+      checklist: evaluateChecklist({ profile: null, sp, media: null, manual: profile.wizard.checklist }),
+      recommendations: [],
+      reviewsSummary: null,
+      photoSuggestion: null,
+      changes: [],
+    };
+  });
   const website = {
     origin: scope.origin,
     hostedOrigin: scope.hostedOrigin,
@@ -364,10 +385,26 @@ export async function loadSeoDashboard(businessId: string): Promise<SeoDashboard
       setupConfirmedAt: profile.setupConfirmedAt,
       verificationConfirmedAt: profile.verificationConfirmedAt,
       prepared,
+      manage,
     },
     checklist: buildSetupChecklist(adviceInput),
     pages,
-    recommendations: visibleRecommendations(buildRecommendations(adviceInput), profile.dismissed),
+    recommendations: visibleRecommendations(
+      [
+        ...buildRecommendations(adviceInput),
+        // Connected Business Profile findings (from cached Google data; same deterministic rules).
+        ...manage.recommendations.map((r) => ({
+          id: r.id,
+          severity: r.kind === "issue" ? ("important" as const) : ("opportunity" as const),
+          category: "local" as const,
+          title: r.title,
+          body: r.body,
+          action: r.action ? { label: r.action.label, target: "gbp" as const } : null,
+          dismissible: r.kind !== "issue",
+        })),
+      ],
+      profile.dismissed
+    ),
     dismissed: profile.dismissed,
     reports,
     indexNow: indexNowView(discovery, scope.published),

@@ -174,6 +174,8 @@ export type SiteView = {
   about: SiteAbout | null;
   /** Visible testimonials when the section is enabled; empty otherwise (never placeholders). */
   testimonials: SiteTestimonial[];
+  /** "Read our reviews on Google" link (testimonials section on + link enabled), else null. */
+  googleReviewsUrl: string | null;
   links: SiteLinks & { showClientLogin: boolean };
   nav: { key: SitePageKey; label: string; href: string }[];
   /** Present only when the FAQ page is on and has at least one complete question. */
@@ -511,5 +513,6 @@ export function buildSiteView(input: {
           .filter((t) => t.visible && t.quote.trim())
           .map((t) => ({ id: t.id, quote: t.quote.trim(), name: t.name.trim(), title: t.title.trim() }))
       : [],
+    googleReviewsUrl: website.testimonials.enabled && website.testimonials.googleReviews?.enabled && website.testimonials.googleReviews.url ? website.testimonials.googleReviews.url : null,
   };
 }

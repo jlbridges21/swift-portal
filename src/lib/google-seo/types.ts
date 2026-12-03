@@ -7,6 +7,7 @@ import type { RangePair } from "@/lib/google-seo/dates";
 import type { InspectionStatusKey, InspectionTone } from "@/lib/google-seo/inspection-status";
 import type { Capability, AreaCandidate, CategorySuggestion } from "@/lib/google-business-profile/recommendations";
 import type { WizardState } from "@/lib/google-business-profile/wizard";
+import type { GbpManagementData } from "@/lib/google-business-profile/overview";
 
 export type ConnectionStatusView =
   | "unavailable"
@@ -67,7 +68,7 @@ export type Recommendation = {
   body: string;
   page?: { name: string; url: string } | null;
   facts?: string[];
-  action: { label: string; href?: string; external?: boolean; target?: "gsc-connect" | "gsc-verify" | "gsc-sitemap" | "gsc-review" | "inspect" } | null;
+  action: { label: string; href?: string; external?: boolean; target?: "gsc-connect" | "gsc-verify" | "gsc-sitemap" | "gsc-review" | "inspect" | "gbp" } | null;
   dismissible: boolean;
 };
 
@@ -132,6 +133,8 @@ export type GbpView = {
   setupConfirmedAt: string | null;
   verificationConfirmedAt: string | null;
   prepared: PreparedBusinessInfo;
+  /** Connected Business Profile (Google API) state — cache only on page load. */
+  manage: GbpManagementData;
 };
 
 export type GscView = {

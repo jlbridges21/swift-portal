@@ -18,5 +18,15 @@ export default async function AdminSitesSeoPage({ searchParams }: { searchParams
   const flag = typeof sp.gsc === "string" ? sp.gsc : null;
   const reason = typeof sp.reason === "string" ? sp.reason.slice(0, 60) : null;
   const tab = typeof sp.tab === "string" ? sp.tab : null;
-  return <SeoVisibilityDashboard initial={data} oauthResult={flag === "connected" || flag === "error" ? { result: flag, reason } : null} initialTab={tab} />;
+  const gbpFlag = typeof sp.gbp === "string" ? sp.gbp : null;
+  const gbpSection = typeof sp.gbpSection === "string" ? sp.gbpSection.slice(0, 20) : null;
+  return (
+    <SeoVisibilityDashboard
+      initial={data}
+      oauthResult={flag === "connected" || flag === "error" ? { result: flag, reason } : null}
+      gbpOauthResult={gbpFlag === "connected" || gbpFlag === "error" ? { result: gbpFlag, reason } : null}
+      initialTab={tab}
+      initialGbpSection={gbpSection}
+    />
+  );
 }

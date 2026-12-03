@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { AlertTriangle, Check, EyeOff, ImageIcon, Loader2, Plus, RotateCcw, Star, Trash2, Video, View } from "lucide-react";
+import { AlertTriangle, Check, EyeOff, ImageIcon, Loader2, MapPin, Plus, RotateCcw, Star, Trash2, Video, View } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -58,6 +58,18 @@ export function PortfolioManager({
   onState: (s: PortfolioState) => void;
 }) {
   const [tab, setTab] = useState<"published" | "suggested" | "dismissed">("published");
+  // "Share to Google Business Profile" shortcut — only when a profile is connected.
+  const [gbpConnected, setGbpConnected] = useState(false);
+  useEffect(() => {
+    let live = true;
+    void fetch("/api/seo/gbp?section=status", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j: { connection?: { status?: string } } | null) => live && setGbpConnected(j?.connection?.status === "connected"))
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, []);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [editing, setEditing] = useState<PortfolioCandidate | null>(null);
 
@@ -196,6 +208,16 @@ export function PortfolioManager({
                       >
                         <Star className={cn("h-4 w-4", e.featured ? "fill-amber-400 text-amber-400" : "text-muted")} />
                       </Button>
+                      {gbpConnected && !c.offline && c.photoCount > 0 ? (
+                        <a
+                          href={`/admin/sites/seo?tab=profile&gbpSection=media&gbpProject=${encodeURIComponent(c.projectId)}`}
+                          className="inline-flex h-9 w-9 items-center justify-center rounded-md text-muted hover:bg-accent-subtle hover:text-heading"
+                          aria-label="Share to Google Business Profile"
+                          title="Share photos to Google Business Profile"
+                        >
+                          <MapPin className="h-4 w-4" />
+                        </a>
+                      ) : null}
                       {!c.offline ? (
                         <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => setEditing(c)}>
                           Edit
