@@ -5,6 +5,7 @@ import { Lock, ReceiptText, Share2 } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { AcceptSetupDefaultButton } from "@/components/admin/accept-setup-default-button";
 import { SectionHeading, useSettingsTab } from "@/components/admin/settings-tabs/shared";
+import { PaymentHistoryImport } from "@/components/admin/payment-history-import";
 
 function CheckoutRow({
   id,
@@ -119,6 +120,8 @@ export function PaymentsTab() {
           />
         </div>
       </div>
+
+      <PaymentHistoryImport />
 
       {!attention.includes("payments") ? null : !settings.setupAcceptedDefaults?.stripe ? (
         <AcceptSetupDefaultButton acceptKey="stripe" />

@@ -347,7 +347,10 @@ export function CommandCenter({
                     (view === "payments"
                       ? "Payments received counts each successful payment (deposits and balances included) on the day it was paid. Bank payments count once they settle."
                       : "Invoices issued counts each payment request on the day it was sent, excluding drafts and cancelled or expired requests.") +
-                    (analytics.refundsTracked ? " Refunds are subtracted on the refund date." : " Refunds issued in Stripe are not recorded yet, so they are not subtracted.")
+                    (analytics.refundsTracked ? " Refunds are subtracted on the refund date." : " Refunds issued in Stripe are not recorded yet, so they are not subtracted.") +
+                    (view === "payments" && analytics.summary.importedCount > 0
+                      ? ` Includes ${formatCents(analytics.summary.importedNetCents)} from past payments you imported in Settings → Payments.`
+                      : "")
                   }
                   aria-label="How revenue is counted"
                   role="img"

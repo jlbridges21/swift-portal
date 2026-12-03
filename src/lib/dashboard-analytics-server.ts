@@ -1,6 +1,7 @@
 import { projectServiceNames } from "@/lib/project-service-names";
 import { createClient } from "@/lib/supabase/server";
 import { listBusinessServices } from "@/lib/business-services";
+import { loadImportedPaymentsForRange } from "@/lib/payment-history-server";
 import {
   aggregateDashboardAnalytics,
   drilldownAttributions,
@@ -142,7 +143,7 @@ async function loadAnalyticsInput(
   const { start, end } = rangeBoundsUtc(range, timeZone);
   const supabase = await createClient();
 
-  const [paidRows, issuedRows, projectRows, leadRows, services] = await Promise.all([
+  const [paidRows, issuedRows, projectRows, leadRows, services, imported] = await Promise.all([
     fetchAllPages<PaymentQueryRow>("payments received", (a, b) =>
       supabase
         .from("payments")
@@ -191,6 +192,11 @@ async function loadAnalyticsInput(
         .range(a, b)
     ),
     loadServiceResolver(businessId),
+    // Past payments imported from a CSV. A failure here must not take the dashboard down.
+    loadImportedPaymentsForRange(businessId, start, end).catch((err) => {
+      console.error("[dashboard-analytics] imported payments", err);
+      return [];
+    }),
   ]);
 
   const projects: AnalyticsProjectRow[] = projectRows.map((p) => {
@@ -223,6 +229,7 @@ async function loadAnalyticsInput(
       payments: [...paymentMap.values()],
       refunds: [],
       refundsTracked: false,
+      imported,
       projects,
       leads,
       services: services.defs,
@@ -339,5 +346,13 @@ export async function loadDashboardDrilldown(
     });
   }
 
-  return { range: input.range, timeZone: input.timeZone, rows, truncated, refundsTracked: input.refundsTracked };
+  let imported: DrilldownResponse["imported"];
+  if (!serviceKeys && input.imported?.length) {
+    const { summary } = aggregateDashboardAnalytics({ ...input, payments: [], projects: [], leads: [] });
+    if (summary.importedCount > 0 || summary.importedNetCents !== 0) {
+      imported = { netCents: summary.importedNetCents, count: summary.importedCount };
+    }
+  }
+
+  return { range: input.range, timeZone: input.timeZone, rows, truncated, refundsTracked: input.refundsTracked, imported };
 }
