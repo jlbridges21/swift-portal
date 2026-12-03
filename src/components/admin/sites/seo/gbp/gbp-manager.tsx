@@ -3,16 +3,18 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Building2, ChevronDown, ExternalLink, Link2, Loader2, LogOut, MapPin, RefreshCw, Repeat, Search, ShieldAlert } from "lucide-react";
+import { Building2, ExternalLink, Link2, Loader2, LogOut, MapPin, MoreHorizontal, RefreshCw, Repeat, Search, ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { GbpView } from "@/lib/google-seo/types";
 import type { GbpProfileView, GbpTarget, LocationChoice, MediaView, ReviewsView } from "@/lib/google-business-profile/types";
 import { buildSyncRows, evaluateChecklist, gbpRecommendations } from "@/lib/google-business-profile/model";
-import { GbpPanel } from "@/components/admin/sites/seo/gbp-panel";
-import { Notice, Section, StatusPill, displayUrl, relTime } from "@/components/admin/sites/seo/ui";
+import { GbpPanel, manualStateLabel } from "@/components/admin/sites/seo/gbp-panel";
+import { GbpWizard } from "@/components/admin/sites/seo/gbp-wizard";
+import { ReviewLinkTools } from "@/components/admin/sites/seo/review-tools";
+import { Disclosure, Notice, Section, StatusPill, displayUrl, relTime } from "@/components/admin/sites/seo/ui";
 import { GbpModal, SectionTabs, gbpFetch } from "@/components/admin/sites/seo/gbp/shared";
-import { GbpOverview } from "@/components/admin/sites/seo/gbp/gbp-overview";
+import { ChecklistPanel, GbpOverview } from "@/components/admin/sites/seo/gbp/gbp-overview";
 import { GbpInfo } from "@/components/admin/sites/seo/gbp/gbp-info";
 import { GbpReviews } from "@/components/admin/sites/seo/gbp/gbp-reviews";
 import { GbpMedia } from "@/components/admin/sites/seo/gbp/gbp-media";
@@ -33,18 +35,19 @@ const OAUTH_ERRORS: Record<string, string> = {
 
 export function BusinessProfileTab({
   gbp,
-  openWizardAt,
-  onWizardOpened,
   oauthResult,
   initialSection,
+  onSectionUsed,
 }: {
   gbp: GbpView;
-  openWizardAt?: number | null;
-  onWizardOpened?: () => void;
   oauthResult?: { result: "connected" | "error"; reason: string | null } | null;
   initialSection?: string | null;
+  onSectionUsed?: () => void;
 }) {
+  const router = useRouter();
   const c = gbp.manage.connection;
+  const [wizardAt, setWizardAt] = useState<number | null>(null);
+  const [manualOpen, setManualOpen] = useState(false);
 
   useEffect(() => {
     if (!oauthResult) return;
@@ -56,16 +59,20 @@ export function BusinessProfileTab({
     window.history.replaceState(null, "", url.toString());
   }, [oauthResult]);
 
-  if (c.status === "connected" || c.status === "api_unavailable") return <ConnectedProfile gbp={gbp} initialSection={initialSection} />;
+  if (c.status === "connected" || c.status === "api_unavailable") return <ConnectedProfile gbp={gbp} initialSection={initialSection} onSectionUsed={onSectionUsed} />;
+
+  const openManual = () => {
+    setManualOpen(true);
+    setTimeout(() => document.getElementById("gbp-manual")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+  };
 
   return (
     <div className="space-y-5">
       {c.status === "setup_required" ? (
         <Notice tone="warn" title="Connected Business Profile management needs a database update">
-          Apply migration v148 (supabase/migration-v148-google-business-profile-api.sql). The guided setup below keeps working.
+          Apply migration v148 (supabase/migration-v148-google-business-profile-api.sql). The setup guide below keeps working.
         </Notice>
       ) : null}
-      {c.status === "authorized" ? <LocationPicker gbp={gbp} /> : null}
       {c.status === "needs_reconnect" ? (
         <Notice
           tone="warn"
@@ -79,42 +86,118 @@ export function BusinessProfileTab({
           Google access expired or was removed. Your profile on Google hasn’t changed.
         </Notice>
       ) : null}
-      {c.status === "disconnected" && c.configured ? <ConnectCard /> : null}
-      <GbpPanel gbp={gbp} openWizardAt={openWizardAt} onWizardOpened={onWizardOpened} />
-      {c.status === "unavailable" ? (
-        <p className="px-1 text-xs text-muted">Connecting your Google Business Profile directly to ShootPortal is coming soon. Until then, the guided setup, checklist and review tools above work without it.</p>
-      ) : null}
+
+      {c.status === "authorized" ? (
+        <>
+          <ConnectSteps step={2} />
+          <LocationPicker gbp={gbp} />
+        </>
+      ) : (
+        <ConnectHero configured={c.configured} onNew={() => setWizardAt(0)} onManual={openManual} />
+      )}
+
+      <SavedLinks gbp={gbp} onEdit={() => setWizardAt(7)} />
+
+      <Section id="reviews" title="Collect more reviews" description="Make it easy for clients to share their honest feedback.">
+        <ReviewLinkTools reviewUrl={gbp.reviewUrl} businessName={gbp.prepared.name} onSaved={() => router.refresh()} />
+      </Section>
+
+      <div id="gbp-manual" className="scroll-mt-4">
+        <Disclosure
+          key={manualOpen ? "open" : "closed"}
+          defaultOpen={manualOpen}
+          title="Manual setup guide"
+          description={manualStateLabel(gbp)}
+        >
+          <GbpPanel gbp={gbp} openWizardAt={wizardAt} onWizardOpened={() => setWizardAt(null)} embedded />
+        </Disclosure>
+      </div>
+      {wizardAt !== null && !manualOpen ? <GbpWizard gbp={gbp} open startStep={wizardAt} onClose={() => (setWizardAt(null), router.refresh())} onChanged={() => router.refresh()} /> : null}
     </div>
   );
 }
 
-function ConnectCard() {
+function ConnectSteps({ step }: { step: 1 | 2 | 3 }) {
+  const steps = ["Connect Google", "Select your profile", "Review your information"];
   return (
-    <Section id="gbp-connect" title="Manage your Google Business Profile from ShootPortal" description="Connect once to see your real Google profile, reply to reviews, add portfolio photos and track how customers find you.">
-      <div className="grid gap-5 md:grid-cols-[1.4fr_1fr] md:items-center">
-        <ul className="grid gap-2 text-sm text-foreground sm:grid-cols-2">
-          {[
-            "Check your profile against ShootPortal automatically",
-            "Publish approved updates to Google",
-            "Read and reply to Google reviews",
-            "Share portfolio photos and posts",
-            "See Search and Maps views, calls and website clicks",
-            "Nothing changes on Google without your approval",
-          ].map((t) => (
-            <li key={t} className="flex gap-2">
-              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-hidden />
-              {t}
-            </li>
-          ))}
-        </ul>
+    <ol className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm" aria-label="Connection steps">
+      {steps.map((label, i) => {
+        const n = i + 1;
+        const state = n < step ? "done" : n === step ? "current" : "todo";
+        return (
+          <li key={label} className="flex items-center gap-2" aria-current={state === "current" ? "step" : undefined}>
+            <span className={cn("flex h-6 w-6 items-center justify-center rounded-full text-xs font-semibold", state === "done" ? "bg-emerald-600 text-white" : state === "current" ? "bg-accent text-accent-foreground" : "bg-subtle text-muted")}>
+              {state === "done" ? "✓" : n}
+            </span>
+            <span className={state === "todo" ? "text-muted" : "font-medium text-heading"}>{label}</span>
+            {n < steps.length ? <span className="hidden h-px w-6 bg-border sm:block" aria-hidden /> : null}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+function ConnectHero({ configured, onNew, onManual }: { configured: boolean; onNew: () => void; onManual: () => void }) {
+  return (
+    <section className="overflow-hidden rounded-2xl bg-gradient-to-br from-accent-subtle via-card to-card p-5 ring-1 ring-inset ring-border sm:p-7" aria-labelledby="gbp-hero">
+      <div className="grid gap-6 md:grid-cols-[1.4fr_1fr] md:items-center">
+        <div>
+          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-card text-accent shadow-sm ring-1 ring-border">
+            <MapPin className="h-5 w-5" aria-hidden />
+          </span>
+          <h2 id="gbp-hero" className="mt-4 text-xl font-semibold tracking-tight text-heading">Manage your Google Business Profile</h2>
+          <p className="mt-1.5 max-w-xl text-sm text-muted">
+            {configured
+              ? "Connect your Google Business Profile to manage your business information, respond to reviews, showcase your latest work, and monitor your visibility on Google."
+              : "Connected Google Business Profile management is not available yet. You can continue managing your profile on Google or use ShootPortal’s setup guide."}
+          </p>
+          {configured ? (
+            <div className="mt-4">
+              <ConnectSteps step={1} />
+            </div>
+          ) : null}
+        </div>
         <div className="flex flex-col gap-2">
-          <a href={GBP_CONNECT_HREF} className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-accent px-4 text-sm font-semibold text-accent-foreground shadow-sm hover:opacity-90">
-            <Link2 className="h-4 w-4" aria-hidden /> Connect Google Business Profile
-          </a>
-          <p className="text-center text-xs text-muted">You’ll sign in with Google and choose which profile to manage. This is separate from Calendar and Search Console.</p>
+          {configured ? (
+            <a href={GBP_CONNECT_HREF} className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-accent px-4 text-sm font-semibold text-accent-foreground shadow-sm hover:opacity-90">
+              <Link2 className="h-4 w-4" aria-hidden /> Connect with Google
+            </a>
+          ) : (
+            <a href="https://business.google.com/" target="_blank" rel="noopener noreferrer" className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-accent px-4 text-sm font-semibold text-accent-foreground shadow-sm hover:opacity-90">
+              Open Business Profile on Google <ExternalLink className="h-4 w-4" aria-hidden />
+            </a>
+          )}
+          <div className="grid grid-cols-2 gap-2">
+            <button type="button" onClick={onNew} className="inline-flex h-10 items-center justify-center rounded-lg border border-border bg-card px-3 text-sm font-medium hover:bg-subtle">
+              Set up a new profile
+            </button>
+            <button type="button" onClick={onManual} className="inline-flex h-10 items-center justify-center rounded-lg border border-border bg-card px-3 text-sm font-medium hover:bg-subtle">
+              Manual setup guide
+            </button>
+          </div>
+          {configured ? <p className="text-center text-xs text-muted">Separate from Calendar and Search Console. Nothing changes on Google without your approval.</p> : null}
         </div>
       </div>
-    </Section>
+    </section>
+  );
+}
+
+function SavedLinks({ gbp, onEdit }: { gbp: GbpView; onEdit: () => void }) {
+  if (!gbp.profileUrl) return null;
+  return (
+    <div className="flex flex-wrap items-center gap-3 rounded-xl px-4 py-3 ring-1 ring-inset ring-border">
+      <div className="min-w-0 flex-1">
+        <p className="text-xs text-muted">Your profile (linked by you)</p>
+        <p className="truncate text-sm font-medium text-heading" title={gbp.profileUrl}>{displayUrl(gbp.profileUrl)}</p>
+      </div>
+      <a href={gbp.profileUrl} target="_blank" rel="noopener noreferrer" className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border px-2.5 text-xs font-medium hover:bg-accent-subtle">
+        View profile <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+      </a>
+      <button type="button" onClick={onEdit} className="text-xs font-medium text-muted hover:text-heading">
+        Edit links
+      </button>
+    </div>
   );
 }
 
@@ -300,11 +383,17 @@ function LocationPicker({ gbp }: { gbp: GbpView }) {
   );
 }
 
-function ConnectedProfile({ gbp, initialSection }: { gbp: GbpView; initialSection?: string | null }) {
+function ConnectedProfile({ gbp, initialSection, onSectionUsed }: { gbp: GbpView; initialSection?: string | null; onSectionUsed?: () => void }) {
   const router = useRouter();
   const m = gbp.manage;
   const c = m.connection;
-  const [section, setSection] = useState<SectionKey>((["overview", "info", "reviews", "media", "performance"].includes(initialSection ?? "") ? initialSection : "overview") as SectionKey);
+  const [section, setSection] = useState<SectionKey>(() => {
+    const s0 = initialSection === "profile" ? "info" : initialSection;
+    return (["overview", "info", "reviews", "media", "performance"].includes(s0 ?? "") ? s0 : "overview") as SectionKey;
+  });
+  useEffect(() => {
+    if (initialSection) onSectionUsed?.();
+  }, [initialSection, onSectionUsed]);
   const [profile, setProfile] = useState<GbpProfileView | null>(m.profile);
   const [loadingProfile, setLoadingProfile] = useState(false);
   const [profileError, setProfileError] = useState<string | null>(null);
@@ -408,33 +497,34 @@ function ConnectedProfile({ gbp, initialSection }: { gbp: GbpView; initialSectio
               </p>
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {profile?.mapsUri ? (
-              <a href={profile.mapsUri} target="_blank" rel="noopener noreferrer" className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border px-3 text-sm font-medium hover:bg-accent-subtle">
-                View on Google <ExternalLink className="h-3.5 w-3.5" aria-hidden />
-              </a>
-            ) : null}
-            <Button variant="outline" size="sm" onClick={() => void loadProfile("manual")} disabled={loadingProfile || Boolean(c.refreshAvailableAt)} title={c.refreshAvailableAt ? "Refreshed recently" : undefined}>
-              <RefreshCw className={cn("h-3.5 w-3.5", loadingProfile && "animate-spin")} aria-hidden /> Refresh
+          <div className="relative self-start">
+            <Button variant="outline" size="sm" onClick={() => setMenu(!menu)} aria-expanded={menu} aria-haspopup="menu" aria-label="Profile actions">
+              <MoreHorizontal className="h-4 w-4" aria-hidden /> <span className="sm:hidden">Actions</span>
             </Button>
-            <div className="relative">
-              <Button variant="ghost" size="sm" onClick={() => setMenu(!menu)} aria-expanded={menu} aria-haspopup="menu">
-                Manage <ChevronDown className="h-3.5 w-3.5" aria-hidden />
-              </Button>
-              {menu ? (
-                <div role="menu" className="absolute right-0 z-30 mt-1 w-56 overflow-hidden rounded-xl border border-border bg-card py-1 shadow-lg" onMouseLeave={() => setMenu(false)}>
+            {menu ? (
+              <>
+                <div className="fixed inset-0 z-20" onClick={() => setMenu(false)} aria-hidden />
+                <div role="menu" className="absolute left-0 z-30 mt-1 w-60 overflow-hidden rounded-xl border border-border bg-card py-1 shadow-lg sm:left-auto sm:right-0" onKeyDown={(e) => e.key === "Escape" && setMenu(false)}>
+                  <button role="menuitem" type="button" disabled={loadingProfile || Boolean(c.refreshAvailableAt)} onClick={() => (setMenu(false), void loadProfile("manual"))} className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-subtle disabled:opacity-50">
+                    <RefreshCw className="h-4 w-4 text-muted" aria-hidden /> {c.refreshAvailableAt ? "Refreshed recently" : "Refresh profile"}
+                  </button>
+                  {profile?.mapsUri ? (
+                    <a role="menuitem" href={profile.mapsUri} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-3 py-2 text-sm hover:bg-subtle">
+                      <ExternalLink className="h-4 w-4 text-muted" aria-hidden /> View on Google
+                    </a>
+                  ) : null}
                   <a role="menuitem" href={GBP_CONNECT_HREF} className="flex items-center gap-2 px-3 py-2 text-sm hover:bg-subtle">
-                    <Repeat className="h-4 w-4 text-muted" aria-hidden /> Reconnect / change profile
+                    <Repeat className="h-4 w-4 text-muted" aria-hidden /> Change profile
                   </a>
-                  <a role="menuitem" href="https://business.google.com/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-3 py-2 text-sm hover:bg-subtle">
-                    <ExternalLink className="h-4 w-4 text-muted" aria-hidden /> Open Business Profile Manager
+                  <a role="menuitem" href={GBP_CONNECT_HREF} className="flex items-center gap-2 px-3 py-2 text-sm hover:bg-subtle">
+                    <Link2 className="h-4 w-4 text-muted" aria-hidden /> Reconnect Google account
                   </a>
-                  <button role="menuitem" type="button" onClick={() => (setMenu(false), setConfirmDisconnect(true))} className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-red-600 hover:bg-subtle">
+                  <button role="menuitem" type="button" onClick={() => (setMenu(false), setConfirmDisconnect(true))} className="flex w-full items-center gap-2 border-t border-border px-3 py-2 text-left text-sm text-red-600 hover:bg-subtle">
                     <LogOut className="h-4 w-4" aria-hidden /> Disconnect
                   </button>
                 </div>
-              ) : null}
-            </div>
+              </>
+            ) : null}
           </div>
         </div>
         <div className="border-t border-border px-3 py-2 sm:px-4">
@@ -444,7 +534,7 @@ function ConnectedProfile({ gbp, initialSection }: { gbp: GbpView; initialSectio
             onChange={(k) => (setSection(k), setFocus(null))}
             tabs={[
               { key: "overview", label: "Overview", badge: recs.filter((r) => r.kind === "issue").length || null },
-              { key: "info", label: "Business info", badge: sync.filter((r) => !r.match).length || null },
+              { key: "info", label: "Profile", badge: sync.filter((r) => !r.match).length || null },
               { key: "reviews", label: "Reviews", badge: unanswered || null },
               { key: "media", label: "Photos & Posts" },
               { key: "performance", label: "Performance" },
@@ -464,8 +554,9 @@ function ConnectedProfile({ gbp, initialSection }: { gbp: GbpView; initialSectio
         </div>
       ) : null}
 
-      {section === "overview" ? <GbpOverview gbp={gbp} profile={profile} recs={recs} checklist={checklist} sync={sync} reviews={reviews} onGo={go} /> : null}
+      {section === "overview" ? <GbpOverview gbp={gbp} profile={profile} recs={recs} sync={sync} reviews={reviews} onGo={go} /> : null}
       {section === "info" && profile ? <GbpInfo gbp={gbp} profile={profile} sync={sync} focus={focus} onProfile={setProfile} onFocusDone={() => setFocus(null)} /> : null}
+      {section === "info" ? <ChecklistPanel gbp={gbp} checklist={checklist} onGo={go} /> : null}
       {section === "reviews" ? <GbpReviews gbp={gbp} reviews={reviews} onReviews={setReviews} profileTitle={title} initialFilter={focus === "reviews:unanswered" ? "unanswered" : null} reviewUrl={gbp.reviewUrl ?? profile?.newReviewUri ?? null} /> : null}
       {section === "media" ? <GbpMedia gbp={gbp} profileTitle={title} media={media} onMedia={setMedia} focus={focus} /> : null}
       {section === "performance" ? <GbpPerformance /> : null}

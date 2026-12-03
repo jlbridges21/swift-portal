@@ -136,3 +136,40 @@ export function nextInspectionDays(key: InspectionStatusKey): number {
 export function isIssue(key: InspectionStatusKey): boolean {
   return INSPECTION_TONE[key] === "issue";
 }
+
+/**
+ * Plain-language status for the Pages table. Keeps real problems separate from normal waiting:
+ * a new page Google hasn't indexed yet is "Awaiting Google", not an error. The exact Google
+ * classification stays available in page details (INSPECTION_LABEL + explanation).
+ */
+export type SimpleGoogleStatus = "indexed" | "awaiting" | "not_checked" | "attention" | "unavailable";
+
+export const SIMPLE_STATUS_META: Record<SimpleGoogleStatus, { label: string; tone: "good" | "info" | "muted" | "warn" | "issue" }> = {
+  indexed: { label: "Indexed on Google", tone: "good" },
+  awaiting: { label: "Awaiting Google", tone: "info" },
+  not_checked: { label: "Not checked yet", tone: "muted" },
+  attention: { label: "Needs attention", tone: "warn" },
+  unavailable: { label: "Status unavailable", tone: "muted" },
+};
+
+export function simpleGoogleStatus(key: InspectionStatusKey): SimpleGoogleStatus {
+  switch (key) {
+    case "indexed":
+      return "indexed";
+    case "discovered_not_indexed":
+    case "crawled_not_indexed":
+    case "unknown_to_google":
+    case "not_indexed":
+      return "awaiting";
+    case "alternate_canonical":
+    case "blocked_robots":
+    case "noindex":
+    case "fetch_error":
+      return "attention";
+    case "not_inspected":
+    case "pending":
+      return "not_checked";
+    default:
+      return "unavailable";
+  }
+}

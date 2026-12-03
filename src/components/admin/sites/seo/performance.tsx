@@ -24,8 +24,8 @@ export function rangeQuery(r: RangeInput): string {
 const HELP: Record<ChartMetric, string> = {
   clicks: "Recorded clicks from Google Search results to your website.",
   impressions: "Times a link to your website appeared in Google Search results.",
-  ctr: "Click-through rate: clicks divided by impressions.",
-  position: "Google’s reported average position of your top result — not a fixed, real-time ranking. Lower is better.",
+  ctr: "Click rate (CTR): clicks divided by impressions.",
+  position: "Average search position: Google’s average for your top result across searches. Not a fixed, real-time ranking — a lower number means a more prominent result.",
 };
 
 export function RangePicker({ value, onChange, latest, earliest, loading }: { value: RangeInput; onChange: (r: RangeInput) => void; latest: string | null; earliest: string; loading: boolean }) {
@@ -118,10 +118,10 @@ export function PerformanceSection({ reports, range, onRange, loading }: { repor
     <div className="space-y-5">
       <Section
         id="performance"
-        title="Google Search performance"
+        title="Website performance"
         description={
           <>
-            Web search results for {displayUrl(r.siteOrigin)} · {formatDay(r.range.current.start)} – {formatDay(r.range.current.end)}
+            How customers find {displayUrl(r.siteOrigin)} on Google · {formatDay(r.range.current.start)} – {formatDay(r.range.current.end)}
             {cmp ? <span className="hidden sm:inline"> · compared with {cmp}</span> : null}
           </>
         }
@@ -138,7 +138,7 @@ export function PerformanceSection({ reports, range, onRange, loading }: { repor
             <MetricTiles cur={r.summary.current} prev={r.summary.previous} active={metric} onSelect={setMetric} compareLabel={cmp} />
             {r.summary.current && r.summary.current.impressions === 0 ? (
               <Notice tone="muted" title="No recorded search activity in this period">
-                Google reported no impressions for your website in these dates. New websites can take weeks to start appearing.
+                Google reported no impressions for your website in these dates. That’s normal for new websites — it can take a few weeks.
               </Notice>
             ) : null}
             {r.chart.state === "ok" && r.chart.points.length ? <PerformanceChart points={r.chart.points} metric={metric} bucket={r.chart.bucket} /> : null}
@@ -154,8 +154,8 @@ export function PerformanceSection({ reports, range, onRange, loading }: { repor
       <div className="grid gap-5 xl:grid-cols-[1.6fr_1fr]">
         <Section
           id="queries"
-          title="Search queries"
-          description="Searches where your website appeared."
+          title="What customers are searching for"
+          description="Google searches where your website appeared."
           actions={
             r.queries.state === "ok" && r.queries.rows.length ? (
               <a href={`/api/seo/export?report=queries&${rangeQuery(range)}`} className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border px-2.5 text-xs font-medium hover:bg-accent-subtle">
@@ -172,11 +172,11 @@ export function PerformanceSection({ reports, range, onRange, loading }: { repor
                 rows={r.queries.rows}
                 rowKey={(x) => x.query}
                 searchText={(x) => x.query}
-                searchPlaceholder="Search queries"
-                initialSort={{ key: "clicks", dir: "desc" }}
+                searchPlaceholder="Search terms"
+                initialSort={{ key: "impressions", dir: "desc" }}
                 pageSize={15}
                 empty="Google hasn’t reported any search queries for this period."
-                columns={[{ key: "query", label: "Query", sort: (x) => x.query, render: (x) => <span className="line-clamp-2 break-words font-medium text-heading">{x.query}</span> }, ...metricColumns<ReportsPayload["queries"]["rows"][number]>((x) => x.cur, r.range.previous ? (x) => x.prev : undefined)]}
+                columns={[{ key: "query", label: "Search term", sort: (x) => x.query, render: (x) => <span className="line-clamp-2 break-words font-medium text-heading">{x.query}</span> }, ...metricColumns<ReportsPayload["queries"]["rows"][number]>((x) => x.cur, r.range.previous ? (x) => x.prev : undefined)]}
               />
               <p className="mt-3 text-xs text-muted">
                 Google hides rare searches for privacy, so queries don’t add up to your totals.{r.queries.truncated ? " Showing Google’s top 1,000 queries." : ""} No search volume or competitor data is estimated.
@@ -185,7 +185,7 @@ export function PerformanceSection({ reports, range, onRange, loading }: { repor
           )}
         </Section>
 
-        <Section id="devices" title="Devices" description="How people searched.">
+        <Section id="devices" title="How customers search" description="Share of impressions by device.">
           {r.devices.state !== "ok" ? (
             loading ? <SkeletonRows rows={3} /> : <p className="text-sm text-muted">Device data will appear after the next update.</p>
           ) : r.devices.rows.length === 0 ? (
@@ -206,7 +206,7 @@ export function PerformanceSection({ reports, range, onRange, loading }: { repor
                     <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-subtle" aria-hidden>
                       <div className="h-full rounded-full bg-accent" style={{ width: `${Math.max(2, share * 100)}%` }} />
                     </div>
-                    <p className="mt-1 text-[11px] text-muted tabular-nums">CTR {fmtPct(d.ctr)} · avg. position {fmtPos(d.position)}{totalDevice ? ` · ${Math.round((d.clicks / totalDevice) * 100)}% of clicks` : ""}</p>
+                    <p className="mt-1 text-[11px] text-muted tabular-nums">{Math.round(share * 100)}% of impressions · click rate {fmtPct(d.ctr)} · avg. position {fmtPos(d.position)}{totalDevice ? ` · ${Math.round((d.clicks / totalDevice) * 100)}% of clicks` : ""}</p>
                   </li>
                 );
               })}

@@ -10,8 +10,8 @@ export type ChartMetric = "clicks" | "impressions" | "ctr" | "position";
 export const METRIC_META: Record<ChartMetric, { label: string; color: string; format: (n: number | null) => string }> = {
   clicks: { label: "Clicks", color: "#2563eb", format: fmtInt },
   impressions: { label: "Impressions", color: "#7c3aed", format: fmtInt },
-  ctr: { label: "CTR", color: "#059669", format: (n) => fmtPct(n) },
-  position: { label: "Avg. position", color: "#ea580c", format: fmtPos },
+  ctr: { label: "Click rate", color: "#059669", format: (n) => fmtPct(n) },
+  position: { label: "Average search position", color: "#ea580c", format: fmtPos },
 };
 
 type Point = Metrics & { date: string; endDate: string };

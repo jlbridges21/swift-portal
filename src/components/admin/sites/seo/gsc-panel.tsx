@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { CheckCircle2, ExternalLink, Loader2, LogOut, RefreshCw, Search, ShieldCheck } from "lucide-react";
+import { CheckCircle2, ExternalLink, Loader2, LogOut, MoreHorizontal, RefreshCw, Search, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Modal } from "@/components/ui/modal";
@@ -254,23 +254,32 @@ export function SearchConsolePanel({ data, compact = false }: { data: SeoDashboa
           </div>
         </dl>
         {!compact ? (
-          <div className="flex flex-wrap gap-2 border-t border-border pt-4">
+          <div className="flex flex-wrap items-center gap-2 border-t border-border pt-4">
             <Button size="sm" variant="outline" disabled={busy !== null || Boolean(g.sync.refreshAvailableAt) || g.sync.syncing} onClick={() => act("refresh", {}, "Search data refreshed")}>
               {busy === "refresh" ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <RefreshCw className="h-4 w-4" aria-hidden />} Refresh data
             </Button>
-            {g.status === "connected" ? (
-              <Button size="sm" variant="outline" disabled={busy !== null} onClick={() => act("sitemap", {}, "Sitemap submitted")}>
-                {busy === "sitemap" ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null} {g.sitemap.status === "submitted" ? "Resubmit sitemap" : "Submit sitemap"}
-              </Button>
-            ) : null}
-            <Button size="sm" variant="outline" disabled={busy !== null} onClick={openPicker}>Change property</Button>
-            <a href={CONNECT_HREF} className="inline-flex h-8 items-center rounded-md border border-border px-3 text-xs font-medium hover:bg-accent-subtle">Change Google account</a>
-            <a href={g.searchConsoleUrl} target="_blank" rel="noopener noreferrer" className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border px-3 text-xs font-medium hover:bg-accent-subtle">
-              Open Search Console <ExternalLink className="h-3.5 w-3.5" aria-hidden />
-            </a>
-            <Button size="sm" variant="ghost" className="text-red-600 hover:bg-red-50" onClick={() => setConfirmDisconnect(true)}>
-              <LogOut className="h-4 w-4" aria-hidden /> Disconnect
-            </Button>
+            <details className="relative">
+              <summary className="inline-flex h-8 cursor-pointer list-none items-center gap-1 rounded-md border border-border px-3 text-xs font-medium hover:bg-subtle [&::-webkit-details-marker]:hidden">
+                <MoreHorizontal className="h-4 w-4" aria-hidden /> More
+              </summary>
+              <div role="menu" className="absolute left-0 z-20 mt-1 w-56 overflow-hidden rounded-xl border border-border bg-card py-1 shadow-lg">
+                {g.status === "connected" ? (
+                  <button role="menuitem" type="button" disabled={busy !== null} onClick={() => act("sitemap", {}, "Sitemap submitted")} className="block w-full px-3 py-2 text-left text-sm hover:bg-subtle disabled:opacity-50">
+                    {g.sitemap.status === "submitted" ? "Resubmit sitemap" : "Submit sitemap"}
+                  </button>
+                ) : null}
+                <button role="menuitem" type="button" disabled={busy !== null} onClick={openPicker} className="block w-full px-3 py-2 text-left text-sm hover:bg-subtle disabled:opacity-50">
+                  Change property
+                </button>
+                <a role="menuitem" href={CONNECT_HREF} className="block px-3 py-2 text-sm hover:bg-subtle">Change Google account</a>
+                <a role="menuitem" href={g.searchConsoleUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 px-3 py-2 text-sm hover:bg-subtle">
+                  Open Search Console <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+                </a>
+                <button role="menuitem" type="button" onClick={() => setConfirmDisconnect(true)} className="flex w-full items-center gap-1.5 border-t border-border px-3 py-2 text-left text-sm text-red-600 hover:bg-subtle">
+                  <LogOut className="h-4 w-4" aria-hidden /> Disconnect
+                </button>
+              </div>
+            </details>
           </div>
         ) : null}
         {g.sync.refreshAvailableAt ? <p className="text-xs text-muted">You can refresh again {fmtDate(g.sync.refreshAvailableAt, true)}.</p> : null}

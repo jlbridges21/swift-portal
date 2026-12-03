@@ -27,6 +27,8 @@ export type WebsiteScope = {
   websiteDomain: string | null;
   verification: VerificationTarget;
   businessActive: boolean;
+  /** The tenant's own business name (businesses.name) — never the platform brand. */
+  tenantName: string | null;
 };
 
 export async function loadWebsiteScope(businessId: string, settings?: AppSettings): Promise<WebsiteScope> {
@@ -36,12 +38,12 @@ export async function loadWebsiteScope(businessId: string, settings?: AppSetting
     loadWebsiteDomainSummary(businessId),
     db.raw
       .from("businesses")
-      .select("slug, status, deleted_at, custom_domain, custom_domain_status, custom_domain_vercel_verified, custom_domain_misconfigured")
+      .select("slug, name, status, deleted_at, custom_domain, custom_domain_status, custom_domain_vercel_verified, custom_domain_misconfigured")
       .eq("id", businessId)
       .maybeSingle(),
   ]);
   const row = (b ?? null) as
-    | { slug: string; status: string; deleted_at: string | null; custom_domain: string | null; custom_domain_status: string | null; custom_domain_vercel_verified: boolean | null; custom_domain_misconfigured: boolean | null }
+    | { slug: string; name?: string | null; status: string; deleted_at: string | null; custom_domain: string | null; custom_domain_status: string | null; custom_domain_vercel_verified: boolean | null; custom_domain_misconfigured: boolean | null }
     | null;
   const slug = row?.slug ?? "";
   const portalOrigin = row ? getBusinessPortalOrigin(row) : null;
@@ -59,6 +61,7 @@ export async function loadWebsiteScope(businessId: string, settings?: AppSetting
     websiteDomain: domain.domain,
     verification: verificationTarget({ origin, businessSlug: slug, platformRoot: getPlatformRootDomain() }),
     businessActive,
+    tenantName: row?.name?.trim() || null,
   };
 }
 

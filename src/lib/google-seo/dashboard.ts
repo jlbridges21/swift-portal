@@ -25,6 +25,7 @@ import { detectCapabilities, generateDescription, suggestCategories, suggestGoog
 import { loadDiscoveryStatus } from "@/lib/website/discovery/store";
 import { indexNowView, requestAllView, requestedView } from "@/lib/google-seo/indexing-requests";
 import { loadGbpManagement, shootPortalSide } from "@/lib/google-business-profile/overview";
+import { customerBusinessName } from "@/lib/google-business-profile/business-name";
 import { connectionView } from "@/lib/google-business-profile/service";
 import { evaluateChecklist } from "@/lib/google-business-profile/model";
 import type { CityRow, GscView, InspectionView, PageView, PreparedBusinessInfo, ReportsPayload, ReportState, SeoDashboardData } from "@/lib/google-seo/types";
@@ -278,7 +279,8 @@ async function prepareBusinessInfo(
   const chosenSlugs = profile.wizard.areaSlugs ?? suggestion.picked.map((a) => a.slug);
   const chosenCities = chosenSlugs.map((s) => areas.find((a) => a.slug === s)).filter((a): a is AreaCandidate => Boolean(a));
   const region = [b.city, b.state].filter(Boolean).join(", ");
-  const name = b.businessName || b.portalName;
+  // The customer's own name — never the platform brand left in default-branded settings.
+  const name = customerBusinessName({ settingsName: b.businessName, portalName: b.portalName, tenantName: scope.tenantName });
   const origin = scope.origin;
   const media = portfolio
     .filter((p) => p.cover)

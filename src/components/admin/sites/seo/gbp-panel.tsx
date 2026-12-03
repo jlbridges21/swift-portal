@@ -39,7 +39,17 @@ function shootPortalNote(key: ChecklistKey, gbp: GbpView): { text: string; ok: b
   }
 }
 
-export function GbpPanel({ gbp, openWizardAt, onWizardOpened }: { gbp: GbpView; openWizardAt?: number | null; onWizardOpened?: () => void }) {
+/** Honest manual-setup status: reviewing guide steps is not the same as a linked or verified profile. */
+export function manualStateLabel(gbp: GbpView): string {
+  if (gbp.profileUrl) return "Profile link saved by you";
+  if (gbp.setupConfirmedAt) return "You confirmed setup on Google";
+  const n = gbp.wizard.completed.length;
+  if (n >= 8) return "Guide reviewed — save your profile link to finish";
+  if (n > 0 || gbp.wizard.businessType) return `Guide in progress · step ${gbp.wizard.step + 1} of 8`;
+  return "Step-by-step help for creating or optimizing a profile on Google";
+}
+
+export function GbpPanel({ gbp, openWizardAt, onWizardOpened, embedded = false }: { gbp: GbpView; openWizardAt?: number | null; onWizardOpened?: () => void; embedded?: boolean }) {
   const router = useRouter();
   const [wizardStep, setWizardStep] = useState<number | null>(null);
   const [checklist, setChecklist] = useState(gbp.wizard.checklist);
@@ -50,13 +60,7 @@ export function GbpPanel({ gbp, openWizardAt, onWizardOpened }: { gbp: GbpView; 
   const finished = gbp.wizard.completed.includes("links") || Boolean(gbp.setupConfirmedAt);
   const doneCount = CHECKLIST_ITEMS.filter((c) => checklist[c.key]).length;
 
-  const status = gbp.profileUrl
-    ? { tone: "good" as const, label: "Linked by you" }
-    : gbp.setupConfirmedAt
-      ? { tone: "info" as const, label: "Setup confirmed by you" }
-      : started
-        ? { tone: "info" as const, label: `In progress · step ${gbp.wizard.step + 1} of ${WIZARD_STEPS.length}` }
-        : { tone: "muted" as const, label: "Not set up" };
+  const status = { tone: gbp.profileUrl ? ("good" as const) : started || gbp.setupConfirmedAt ? ("info" as const) : ("muted" as const), label: manualStateLabel(gbp) };
 
   const toggle = async (key: ChecklistKey) => {
     const next = { ...checklist, [key]: !checklist[key] };
@@ -160,9 +164,11 @@ export function GbpPanel({ gbp, openWizardAt, onWizardOpened }: { gbp: GbpView; 
         </ul>
       </Section>
 
-      <Section id="reviews" title="Google reviews" description="Make it easy for happy clients to leave an honest review.">
-        <ReviewLinkTools reviewUrl={gbp.reviewUrl} businessName={gbp.prepared.name} onSaved={() => router.refresh()} />
-      </Section>
+      {!embedded ? (
+        <Section id="reviews" title="Collect more reviews" description="Make it easy for clients to share their honest feedback.">
+          <ReviewLinkTools reviewUrl={gbp.reviewUrl} businessName={gbp.prepared.name} onSaved={() => router.refresh()} />
+        </Section>
+      ) : null}
 
       {effectiveWizard !== null && effectiveWizard !== undefined ? (
         <GbpWizard gbp={gbp} open startStep={effectiveWizard} onClose={closeWizard} onChanged={() => router.refresh()} />
