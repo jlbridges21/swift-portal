@@ -30,11 +30,13 @@ export default function NewProjectPage() {
   const [clients, setClients] = useState<ClientOption[]>([]);
   const [clientId, setClientId] = useState("");
   const [createClientOpen, setCreateClientOpen] = useState(false);
-  // Property address: Google suggestions on Street Address fill City and ZIP. Typing by hand
-  // still works; the form submits the same fields as before.
+  // Property address: Google suggestions on Street Address fill City and ZIP, and the state is
+  // sent as a hidden field (like the request form) so the saved address includes it. Editing the
+  // street or city by hand drops that state, since it may no longer match.
   const [street, setStreet] = useState("");
   const [city, setCity] = useState("");
   const [zip, setZip] = useState("");
+  const [addressState, setAddressState] = useState("");
   // "+ Add Project" from a pipeline column (New interface) → ?status=<stage>
   const [status, setStatus] = useState<string>(PROJECT_STATUSES[0].value);
   useEffect(() => {
@@ -148,13 +150,18 @@ export default function NewProjectPage() {
                   required
                   placeholder="Start typing the property address"
                   value={street}
-                  onChange={setStreet}
+                  onChange={(v) => {
+                    setStreet(v);
+                    setAddressState("");
+                  }}
                   onPick={(a) => {
                     setStreet(a.street || a.formatted);
                     setCity(a.city);
                     setZip(a.zip);
+                    setAddressState(a.state);
                   }}
                 />
+                {addressState ? <input type="hidden" name="state" value={addressState} /> : null}
               </div>
               <div className="grid gap-5 sm:grid-cols-2">
                 <div className="space-y-2">
@@ -166,7 +173,10 @@ export default function NewProjectPage() {
                     placeholder="Orange Beach"
                     autoComplete="address-level2"
                     value={city}
-                    onChange={(e) => setCity(e.target.value)}
+                    onChange={(e) => {
+                      setCity(e.target.value);
+                      setAddressState("");
+                    }}
                   />
                 </div>
                 <div className="space-y-2">
