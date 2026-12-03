@@ -92,9 +92,13 @@ export function RequestIndexingDialog({ page, propertyUrl, onClose, onMarked }: 
           <li className="flex gap-3">
             <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent-subtle text-xs font-semibold text-accent">1</span>
             <div className="min-w-0 space-y-2">
-              <p>Open this page in Google Search Console. We copy its address for you; paste it in the top search bar there if it doesn’t open on its own.</p>
+              <p>
+                {page.inspection.resultLink
+                  ? "Open this page’s report in Google Search Console. We also copy its address in case you need it."
+                  : "Open Google Search Console. We copy this page’s address for you — paste it into the “Inspect any URL” bar at the top and press Enter."}
+              </p>
               <a
-                href={searchConsoleUiUrl(propertyUrl, page.url)}
+                href={searchConsoleUiUrl(propertyUrl, page.url, page.inspection.resultLink)}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => {
