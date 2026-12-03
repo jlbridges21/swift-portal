@@ -60,7 +60,7 @@ export function gbpErrorState(err: unknown): GbpErrorState {
   if (!(err instanceof GoogleApiError)) return "transient";
   const text = `${err.reason ?? ""} ${err.message}`;
   if (/SERVICE_DISABLED|accessNotConfigured|has not been used in project|is disabled/i.test(text)) return "api_disabled";
-  if ((err.status === 429 || err.kind === "quota") && /limit[^0-9]{0,40}\b0\b|quota_limit_value"?\s*:?\s*"?0\b|Requests per minute.*: 0/i.test(text)) return "api_not_approved";
+  if ((err.status === 429 || err.kind === "quota") && /quota_limit_value\W{0,3}0\b|limit[^0-9]{0,40}\b0\b|Requests per minute.*: 0/i.test(text)) return "api_not_approved";
   return err.kind;
 }
 

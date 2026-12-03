@@ -66,8 +66,11 @@ export async function call<T>(ctx: ApiCtx, method: string, url: string, body?: u
     }
   }
   if (!res.ok) {
-    const err = (json as { error?: { message?: string; status?: string; errors?: { reason?: string }[]; details?: { reason?: string }[] } } | null)?.error;
-    const reason = err?.errors?.[0]?.reason ?? err?.details?.[0]?.reason ?? err?.status ?? null;
+    const err = (json as { error?: { message?: string; status?: string; errors?: { reason?: string }[]; details?: { reason?: string; metadata?: Record<string, string> }[] } } | null)?.error;
+    const baseReason = err?.errors?.[0]?.reason ?? err?.details?.[0]?.reason ?? err?.status ?? null;
+    // Google puts the quota limit in ErrorInfo metadata; 0 means the project isn't approved for the API.
+    const quotaLimit = err?.details?.map((d) => d.metadata?.quota_limit_value).find((v) => typeof v === "string") ?? null;
+    const reason = baseReason && quotaLimit !== null ? `${baseReason} quota_limit_value=${quotaLimit}` : baseReason;
     const ra = Number(res.headers.get("retry-after"));
     throw new GoogleApiError(
       res.status,

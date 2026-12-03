@@ -225,6 +225,25 @@ async function main() {
     assert.equal(api.gbpErrorState(new api.GoogleApiError(401, "auth", "invalid", null, null)), "auth");
     assert.equal(api.isRetryable(new api.GoogleApiError(400, "invalid", "bad", null, null)), false);
   });
+  await test("unapproved project: Google's 429 with quota_limit_value \"0\" metadata → api_not_approved (not retried)", async () => {
+    const { transport, calls } = mockTransport(() => ({
+      status: 429,
+      json: {
+        error: {
+          code: 429,
+          message: "Quota exceeded for quota metric 'Requests' and limit 'Requests per minute' of service 'mybusinessaccountmanagement.googleapis.com' for consumer 'project_number:123'.",
+          status: "RESOURCE_EXHAUSTED",
+          details: [{ "@type": "type.googleapis.com/google.rpc.ErrorInfo", reason: "RATE_LIMIT_EXCEEDED", metadata: { quota_limit_value: "0", quota_metric: "mybusinessaccountmanagement.googleapis.com/default_requests" } }],
+        },
+      },
+    }));
+    const err = await api.withReadRetry(() => api.listAccounts({ token: "t", transport })).catch((e) => e);
+    assert.equal(api.gbpErrorState(err), "api_not_approved");
+    assert.equal(calls.length, 1);
+    // A real rate limit (non-zero quota) stays a retryable quota error.
+    const real = new api.GoogleApiError(429, "quota", "Quota exceeded", null, "RATE_LIMIT_EXCEEDED quota_limit_value=300");
+    assert.equal(api.gbpErrorState(real), "quota");
+  });
   await test("reads retry transient errors with backoff; permanent errors are not retried", async () => {
     let n = 0;
     const v = await api.withReadRetry(async () => {
