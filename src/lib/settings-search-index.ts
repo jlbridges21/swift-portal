@@ -195,6 +195,13 @@ const FIELD_ENTRIES: Omit<SettingsSearchEntry, "href">[] = [
     keywords: ["contact", "phone", "address", "support email", "website", "time zone", "timezone"],
   },
   {
+    id: "payment-history",
+    sectionId: "payments",
+    label: "Import past payments",
+    description: "Upload a Stripe Payments export or spreadsheet so dashboard revenue includes payments from before ShootPortal.",
+    keywords: ["import", "csv", "stripe", "history", "past", "revenue", "export", "spreadsheet", "migrate"],
+  },
+  {
     id: "download-gate",
     sectionId: "payments",
     label: "Require Delivered before download",
@@ -507,6 +514,7 @@ const HASH_BY_ENTRY: Record<string, string> = {
   marketing_kit: "settings-marketing-kit",
   payments: "settings-payments",
   "download-gate": "settings-download-gate",
+  "payment-history": "settings-payment-history",
   new_project_setup: "settings-new-project-setup",
   "media-section-defaults": "settings-media-section-defaults",
   "section-visibility": "settings-media-section-defaults",

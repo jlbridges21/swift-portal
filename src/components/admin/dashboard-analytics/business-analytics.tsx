@@ -403,6 +403,9 @@ export function BusinessAnalytics({
                   : "Invoices issued counts each payment request on the day it was sent, excluding drafts and cancelled or expired requests, so nothing is counted twice."}{" "}
                 Avg revenue per paid project: {AVG_PER_PAID_PROJECT_DEFINITION}
                 {data.refundsTracked ? " Refunds are subtracted on the refund date." : " Refunds issued in Stripe are not recorded in ShootPortal yet, so they are not subtracted."}
+                {view === "payments" && s.importedCount > 0
+                  ? ` Includes ${formatCents(s.importedNetCents)} from past payments you imported in Settings → Payments (not counted in the per-project average).`
+                  : null}
               </p>
             </div>
           </CardContent>

@@ -21,7 +21,12 @@
  *   New requests — client-submitted requests (leads rows) created in the range.
  *   New projects — projects created in the range (any source).
  *   Avg revenue per paid project — net payments received in the range ÷ distinct
- *     projects whose net payments in the range are above zero.
+ *     projects whose net payments in the range are above zero. Imported payments
+ *     are left out of this average (they belong to no project).
+ *   Imported payments (Settings → Payments → Past payments, migration v145) — payments
+ *     taken before ShootPortal, uploaded from a CSV. They count toward Payments received
+ *     on the day paid, with refunds subtracted on the refund date (the paid date when
+ *     the file has none), and toward nothing else.
  */
 
 import { deriveBrandTheme } from "@/lib/brand-color";
@@ -207,6 +212,16 @@ export interface AnalyticsRefundRow {
   project_deleted?: boolean;
 }
 
+export interface AnalyticsImportedRow {
+  id: string;
+  business_id: string;
+  /** Gross cents. */
+  amount: number;
+  refunded_amount: number;
+  paid_at: string;
+  refunded_at: string | null;
+}
+
 export interface AnalyticsProjectRow {
   id: string;
   business_id: string;
@@ -237,6 +252,8 @@ export interface DashboardAnalyticsInput {
   refunds: AnalyticsRefundRow[];
   /** False when the data source cannot report refunds (shown as a note in the UI). */
   refundsTracked: boolean;
+  /** Payments imported from a CSV (no project). Omitted = none. */
+  imported?: AnalyticsImportedRow[];
   projects: AnalyticsProjectRow[];
   leads: AnalyticsLeadRow[];
   services: AnalyticsServiceDef[];
@@ -277,6 +294,9 @@ export interface DashboardAnalytics {
     newProjects: number;
     paidProjects: number;
     avgPerPaidProjectCents: number | null;
+    /** Net imported payments included in paymentsNetCents (0 when none). */
+    importedNetCents: number;
+    importedCount: number;
   };
   services: ServiceBreakdown;
   refundsTracked: boolean;
@@ -357,6 +377,34 @@ export function aggregateDashboardAnalytics(input: DashboardAnalyticsInput): Das
     netByProject.set(r.project_id, (netByProject.get(r.project_id) ?? 0) - amount);
   }
 
+  // Imported payments: received on the paid day; refunds on the refund day (paid day if unknown).
+  let importedNet = 0;
+  let importedCount = 0;
+  const seenImported = new Set<string>();
+  for (const r of own(input.imported ?? [])) {
+    if (seenImported.has(r.id)) continue;
+    seenImported.add(r.id);
+    const amount = Math.max(0, Math.round(Number(r.amount) || 0));
+    const refundAmount = Math.min(amount, Math.max(0, Math.round(Number(r.refunded_amount) || 0)));
+    const paidSlot = slot(r.paid_at);
+    if (paidSlot !== undefined && amount > 0) {
+      paymentsReceived[paidSlot]! += amount;
+      gross += amount;
+      paymentCount++;
+      importedNet += amount;
+      importedCount++;
+    }
+    if (refundAmount > 0) {
+      const refundSlot = slot(r.refunded_at || r.paid_at);
+      if (refundSlot !== undefined) {
+        paymentsReceived[refundSlot]! -= refundAmount;
+        refunded += refundAmount;
+        refundCount++;
+        importedNet -= refundAmount;
+      }
+    }
+  }
+
   const projectsInRange: AnalyticsProjectRow[] = [];
   const seenProjects = new Set<string>();
   for (const p of own(input.projects)) {
@@ -378,6 +426,7 @@ export function aggregateDashboardAnalytics(input: DashboardAnalyticsInput): Das
   }
 
   const net = gross - refunded;
+  const projectNet = net - importedNet;
   const paidProjects = [...netByProject.values()].filter((v) => v > 0).length;
 
   return {
@@ -397,7 +446,9 @@ export function aggregateDashboardAnalytics(input: DashboardAnalyticsInput): Das
       newRequests,
       newProjects: projectsInRange.length,
       paidProjects,
-      avgPerPaidProjectCents: paidProjects > 0 ? Math.round(net / paidProjects) : null,
+      avgPerPaidProjectCents: paidProjects > 0 ? Math.round(projectNet / paidProjects) : null,
+      importedNetCents: importedNet,
+      importedCount,
     },
     services: buildServiceBreakdown(projectsInRange, input.services),
     refundsTracked: input.refundsTracked,
@@ -514,6 +565,8 @@ export interface DrilldownResponse {
   /** More projects matched than the table lists. */
   truncated: boolean;
   refundsTracked: boolean;
+  /** Imported payments (no project) in the same range, so the table can explain the gap. */
+  imported?: { netCents: number; count: number };
 }
 
 const SERVICE_KEY_RE = /^(?:[0-9a-f-]{36}|type:.{1,200}|__none__)$/i;

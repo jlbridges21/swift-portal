@@ -402,6 +402,13 @@ export function DrilldownModal({ request, onClose }: { request: DrilldownRequest
         {data?.truncated ? (
           <p className="text-xs text-muted">Showing the first {rows.length} projects. Narrow the date range to see the rest.</p>
         ) : null}
+        {request.mode === "period" && data?.imported ? (
+          <p className="text-xs text-muted">
+            Payments received also includes {formatCents(data.imported.netCents)} from{" "}
+            {data.imported.count === 1 ? "1 imported past payment" : `${data.imported.count} imported past payments`}, which aren&apos;t tied to a
+            project.
+          </p>
+        ) : null}
         {request.mode === "period" && data && !data.refundsTracked ? (
           <p className="text-xs text-muted">Refunds issued in Stripe are not recorded in ShootPortal yet, so they are not subtracted.</p>
         ) : null}
