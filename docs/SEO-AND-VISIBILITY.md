@@ -80,7 +80,7 @@ Use the **same Google Cloud project as Google Calendar** (one consent screen, on
 |---|---|---|
 | `GOOGLE_SEARCH_CONSOLE_CLIENT_ID` | from step 2.6 | Vercel Production + Preview, `.env.local` |
 | `GOOGLE_SEARCH_CONSOLE_CLIENT_SECRET` | from step 2.6 | Vercel Production + Preview, `.env.local` |
-| `GOOGLE_SEARCH_CONSOLE_ENABLED` | `1` — only once Google has approved the consent screen (or while you test with test users) | Vercel Production |
+| `GOOGLE_SEARCH_CONSOLE_ENABLED` | `1` — once the live test with your own business works | Vercel Production |
 | `GOOGLE_SEARCH_CONSOLE_REDIRECT_URI` | local only: `http://localhost:3000/api/integrations/google-search-console/callback` | `.env.local` only |
 | `GSC_*` budgets | optional overrides (see `src/lib/google-seo/config.ts`) | Vercel |
 
@@ -88,10 +88,7 @@ Reused, already set: `PLATFORM_SESSION_SECRET` (encryption + state), `CRON_SECRE
 Without the client vars the Connect button is hidden ("not available yet"); in production it also stays hidden until `GOOGLE_SEARCH_CONSOLE_ENABLED=1`.
 
 ### 4. Google app verification
-`webmasters` and `siteverification.verify_only` are expected to be **sensitive** scopes (the console labels each scope when added — confirm there). Sensitive scopes need Google's review (scope justification + a demo video showing the consent screen and how each scope is used; typically a few business days). They are **not restricted** scopes, so no paid third-party security assessment is expected. Until approved: testing mode works for listed test users only, and **refresh tokens expire after 7 days** (users will see "Reconnect required").
-Submit: Google Auth Platform → Verification center → Prepare for verification. Suggested justifications:
-- webmasters: "Show the business owner their own website's Google Search performance and indexing status inside ShootPortal, add their website as a Search Console property, and submit its sitemap."
-- siteverification.verify_only: "Verify ownership of the business's own ShootPortal website by publishing Google's HTML meta tag on its homepage, so it can be added to Search Console without manual DNS work."
+Confirmed in the console (2026-12-03): `webmasters`, `siteverification.verify_only`, `openid` and `userinfo.email` are all listed as **non-sensitive** scopes. Search Console therefore adds no sensitive-scope review, demo-video or security-assessment requirement on top of what the project already has for Calendar (`calendar.events` is the project's only sensitive scope). Keep the Branding page (privacy policy, terms, authorized domain) accurate, since Google can still re-check brand details after scope changes. If the app is ever in **Testing** mode, refresh tokens expire after 7 days and only listed test users can connect.
 
 ### 5. Privacy policy (draft — review before publishing)
 Add a subsection to section 3 of `/privacy`:
@@ -107,7 +104,7 @@ Update the "Last updated" date and `LEGAL_LAST_UPDATED` in `src/app/sitemap.ts`.
 - [ ] Migration v146 applied
 - [ ] APIs enabled, OAuth client created, env vars set (Preview first)
 - [ ] Live test with your own business as a test user: connect → automatic verification → sitemap → first data (allow 2–3 days for data)
-- [ ] Google app verification approved
+- [ ] Scope changes saved on Data Access (no new review needed: all Search Console scopes are non-sensitive)
 - [ ] `GOOGLE_SEARCH_CONSOLE_ENABLED=1` in Production → redeploy from latest `main`
 
 ## Costs
