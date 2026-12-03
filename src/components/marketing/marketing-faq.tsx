@@ -1,3 +1,6 @@
+import { faqNode } from "@/lib/marketing-jsonld";
+import { jsonLdString } from "@/lib/blog/structured-data";
+
 const FAQ_ITEMS = [
   {
     q: "Who is ShootPortal for?",
@@ -111,6 +114,7 @@ export function MarketingFaq({
 
   return (
     <div className="mx-auto max-w-3xl divide-y divide-[#E2E8F0] rounded-xl border border-[#E2E8F0] bg-white">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString({ "@context": "https://schema.org", ...faqNode(items.map((i) => ({ q: i.q, a: i.a }))) }) }} />
       {items.map((item) => (
         <details key={item.q} className="group px-5 py-4">
           <summary className="cursor-pointer list-none text-left text-base font-semibold text-[#0F172A] marker:content-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] focus-visible:ring-offset-2 [&::-webkit-details-marker]:hidden">

@@ -33,7 +33,7 @@ export const revalidate = 60;
 export const metadata: Metadata = marketingPageMetadata({
   title: "Pricing",
   description:
-    "One ShootPortal plan with every feature: website and local SEO pages, Instant Booking, client portal, delivery, payments, and property websites you can sell. Free trial, no credit card.",
+    "One ShootPortal plan with every feature: website, city pages, Instant Booking, client portal, delivery, payments and property websites. Free trial.",
   path: "/pricing",
 });
 
@@ -125,7 +125,7 @@ export default async function PricingPage() {
             __html: jsonLdString(
               graph(
                 webPageNode("/pricing", "ShootPortal pricing", "One ShootPortal plan with every feature, monthly or annual.", [{ name: "Pricing", path: "/pricing" }]),
-                softwareNode(monthly, trialDays)
+                softwareNode(monthly, trialDays, annual)
               )
             ),
           }}

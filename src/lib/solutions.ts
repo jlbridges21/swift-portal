@@ -61,7 +61,7 @@ export const SOLUTION_PAGES: readonly SolutionPage[] = [
     navDescription: "Six designs, booking built in, live in minutes.",
     seoTitle: "Real Estate Photography Website Builder",
     description:
-      "A real estate photography website built from your services in minutes: six designs, your portfolio, city pages, and a Book a Shoot button that starts the job. Included in every plan.",
+      "A website for your photography business in minutes: six designs, portfolio, city pages and a Book a Shoot button that starts the job. Included.",
     primaryKeyword: "real estate photography website",
     secondaryKeywords: [
       "real estate photographer website builder",
@@ -82,9 +82,9 @@ export const SOLUTION_PAGES: readonly SolutionPage[] = [
     path: "/local-seo-for-photographers",
     navTitle: "Local SEO & service areas",
     navDescription: "A page and a map for every city you serve.",
-    seoTitle: "Local SEO for Photographers: Service Area Pages",
+    seoTitle: "Local SEO for Photographers: City Pages & Maps",
     description:
-      "Local SEO for real estate photographers and drone pilots: a page and a map for every city you serve, structured data, search-engine notification, and an SEO dashboard with Google Search Console.",
+      "A page and a map for every city you serve, structured data, search-engine notification and an SEO dashboard with Google Search Console. Included.",
     primaryKeyword: "local seo for photographers",
     secondaryKeywords: [
       "real estate photography seo",
@@ -105,9 +105,9 @@ export const SOLUTION_PAGES: readonly SolutionPage[] = [
     path: "/property-websites",
     navTitle: "Property websites",
     navDescription: "A site for every listing, included or sold as an add-on.",
-    seoTitle: "Single Property Websites for Real Estate Photographers",
+    seoTitle: "Single Property Websites for Photographers",
     description:
-      "Single property websites built from your delivered listing photos, in six designs, with a social media kit and flyer. Include them or sell them to agents as add-ons and keep 100%.",
+      "Property websites built from your delivered listings in six designs, with a social media kit and flyer. Include them or sell them to agents and keep 100%.",
     primaryKeyword: "single property website",
     secondaryKeywords: [
       "property website for realtors",
@@ -130,7 +130,7 @@ export const SOLUTION_PAGES: readonly SolutionPage[] = [
     navDescription: "Run listings from request to paid and delivered.",
     seoTitle: "Real Estate Photography Software",
     description:
-      "Real estate photography software for requests, estimates, scheduling, client messages, payments, and photo and video delivery in one branded portal. Try it free.",
+      "Real estate photography software: website and city pages, Instant Booking, estimates, editing, delivery, payments and property websites to sell.",
     primaryKeyword: "real estate photography software",
     secondaryKeywords: [
       "real estate photography business software",
@@ -154,7 +154,7 @@ export const SOLUTION_PAGES: readonly SolutionPage[] = [
     navDescription: "The client side of commercial drone work.",
     seoTitle: "Drone Business Management Software",
     description:
-      "Drone business management software for the client side of aerial work: quotes with travel fees, scheduling, video review, payments, and delivery. Free trial.",
+      "Drone business software for client work: a website and city pages, quotes with travel fees, scheduling, video review, payments and delivery.",
     primaryKeyword: "drone business management software",
     secondaryKeywords: [
       "drone photography business software",
@@ -199,9 +199,9 @@ export const SOLUTION_PAGES: readonly SolutionPage[] = [
     path: "/real-estate-photography-crm",
     navTitle: "Client management",
     navDescription: "Agents, properties, and history in one record.",
-    seoTitle: "Real Estate Photography CRM & Client Management",
+    seoTitle: "Real Estate Photography CRM for Agent Clients",
     description:
-      "A real estate photography CRM that keeps every agent, property, project, message, and balance on one connected record. Built for repeat listing work. Try it free.",
+      "A real estate photography CRM that keeps every agent, property, project, message and balance on one record. Built for repeat listing work. Try it free.",
     primaryKeyword: "real estate photography CRM",
     secondaryKeywords: [
       "CRM for real estate photographers",
@@ -224,7 +224,7 @@ export const SOLUTION_PAGES: readonly SolutionPage[] = [
     navDescription: "Galleries, review rounds, and paid downloads.",
     seoTitle: "Photo and Video Delivery Software",
     description:
-      "Photo and video delivery software with project galleries, time-stamped video review, full-res or MLS downloads, and optional unlock after payment. Try it free.",
+      "Photo and video delivery with branded galleries, time-stamped video review, full-size or MLS downloads, and optional unlock after payment. Try it free.",
     primaryKeyword: "photo and video delivery software",
     secondaryKeywords: [
       "photo delivery software",
@@ -246,9 +246,9 @@ export const SOLUTION_PAGES: readonly SolutionPage[] = [
     path: "/photography-booking-software",
     navTitle: "Booking & scheduling",
     navDescription: "From client request to confirmed shoot.",
-    seoTitle: "Photography Booking Software for Client Requests",
+    seoTitle: "Photography Booking Software: Instant Booking",
     description:
-      "Photography booking software that turns client requests into confirmed shoots: your service menu, estimates, proposed shoot times, and replies in one portal.",
+      "Clients pick a real open time, checked against your hours, drive time and Google or Outlook calendar, with an instant estimate. Free trial.",
     primaryKeyword: "photography booking software",
     secondaryKeywords: [
       "photography scheduling software",
@@ -271,7 +271,7 @@ export const SOLUTION_PAGES: readonly SolutionPage[] = [
     navDescription: "Estimates, deposits, and card payments per job.",
     seoTitle: "Photography Invoicing & Payment Software",
     description:
-      "Photography invoicing software that ties estimates, deposits, payment requests, and receipts to each project, paid by card to your own Stripe account. Try it free.",
+      "Photography invoicing that ties estimates, deposits, payment links and receipts to each project, paid to your own Stripe account. ShootPortal takes 0%.",
     primaryKeyword: "photography invoicing software",
     secondaryKeywords: [
       "photography payment software",
@@ -293,7 +293,7 @@ export const SOLUTION_PAGES: readonly SolutionPage[] = [
     path: "/video-review-approval-software",
     navTitle: "Video review & approval",
     navDescription: "Time-stamped client feedback and versions.",
-    seoTitle: "Video Review & Approval Software for Client Work",
+    seoTitle: "Video Review & Approval Software",
     description:
       "Video review software where clients leave time-stamped comments pinned to the frame, you post new versions, and approved videos are delivered. Free trial.",
     primaryKeyword: "video review software",
@@ -319,7 +319,7 @@ export const SOLUTION_PAGES: readonly SolutionPage[] = [
     navDescription: "What runs on its own, and what stays in one place.",
     seoTitle: "Real Estate Photography Workflow Software",
     description:
-      "Real estate photography workflow software with automatic estimates, status updates, reminders, and payment-unlocked downloads, and every other step in one place.",
+      "Real estate photography workflow software: automatic estimates, status emails, reminders, payment-unlocked downloads and every other step in one place.",
     primaryKeyword: "real estate photography workflow software",
     secondaryKeywords: [
       "real estate photography workflow automation",
@@ -342,7 +342,7 @@ export const SOLUTION_PAGES: readonly SolutionPage[] = [
     navDescription: "Clients, projects, payments, and delivery in one place.",
     seoTitle: "Photography Business Management Software",
     description:
-      "Photography business management software for client-commissioned work: requests, estimates, scheduling, payments, video review, and delivery in one branded portal.",
+      "Photography business management for client work: website, booking, estimates, scheduling, payments, video review and delivery in one portal.",
     primaryKeyword: "photography business management software",
     secondaryKeywords: [
       "all-in-one photography business software",

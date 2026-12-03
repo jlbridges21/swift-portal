@@ -8,7 +8,7 @@ import { marketingPageMetadata } from "@/lib/marketing";
 import { loadBlogRenderContext } from "@/lib/blog/render-context";
 import { getArticle } from "@/lib/blog/registry";
 import { jsonLdString } from "@/lib/blog/structured-data";
-import { faqNode, graph, webAppNode, webPageNode } from "@/lib/marketing-jsonld";
+import { graph, webAppNode, webPageNode } from "@/lib/marketing-jsonld";
 import { getTool } from "@/lib/tools/registry";
 import { calculateRealEstate, formatHours, formatMoney } from "@/lib/tools/pricing-math";
 import { REAL_ESTATE_DEFAULTS as D, REAL_ESTATE_PACKAGES, realEstateInputs, realEstatePriceSheet } from "@/lib/tools/defaults";
@@ -69,8 +69,7 @@ export default async function RealEstatePricingCalculatorPage() {
                   { name: "Free tools", path: "/tools" },
                   { name: "Real estate pricing calculator", path: TOOL.path },
                 ]),
-                webAppNode(TOOL.path, "Real Estate Photography Pricing Calculator", TOOL.description),
-                faqNode(FAQ)
+                webAppNode(TOOL.path, "Real Estate Photography Pricing Calculator", TOOL.description)
               )
             ),
           }}

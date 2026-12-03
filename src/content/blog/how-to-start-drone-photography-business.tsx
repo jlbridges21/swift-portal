@@ -22,7 +22,7 @@ export const article: BlogArticle = {
   title: "How to Start a Drone Photography Business in 2026: Step-by-Step Guide",
   seoTitle: "How to Start a Drone Photography Business (2026 Guide)",
   description:
-    "How to start a drone photography business in 2026: Part 107 steps, registration, Remote ID, insurance, equipment, business setup, pricing, and finding clients.",
+    "How to start a drone photography business in 2026: Part 107, registration, Remote ID, insurance, equipment, business setup, pricing and finding clients.",
   excerpt:
     "A practical, step-by-step path from FAA Part 107 certification to your first paying clients, with a startup checklist, a 90-day plan, and how to launch with a website, booking, payments, delivery, and video review from day one.",
   category: "drone-business",

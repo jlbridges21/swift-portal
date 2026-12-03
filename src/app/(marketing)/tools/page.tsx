@@ -20,7 +20,7 @@ import { FinalCta, SECTION_X } from "@/components/solutions/solution-sections";
 export const revalidate = 300;
 export const metadata: Metadata = marketingPageMetadata({
   title: "Free Tools for Photographers & Drone Pilots",
-  description: "Free pricing calculators and a quote builder for real estate photographers, drone pilots, and videographers. No signup, and your numbers stay in your browser.",
+  description: "Free pricing calculators and a quote builder for real estate photographers, drone pilots and videographers. No signup; your numbers stay in your browser.",
   path: "/tools",
 });
 

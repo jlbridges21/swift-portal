@@ -30,7 +30,7 @@ export const article: BlogArticle = {
   title: "How Much Should You Charge for Drone Photography in 2026? Complete Pricing Guide",
   seoTitle: "Drone Photography Pricing 2026: What to Charge",
   description:
-    "Drone photography pricing for 2026: sourced rate ranges for real estate, commercial, video, inspections, and mapping, plus a cost-plus method to set your rates.",
+    "Drone photography pricing for 2026: sourced rates for real estate, commercial, video, inspections and mapping, plus a cost-plus method for your rates.",
   excerpt:
     "Published drone rates range widely, and most of the numbers online are guesses. This guide separates what clients report paying from what pilots suggest, then shows you how to build a price from your own costs.",
   category: "pricing-payments",

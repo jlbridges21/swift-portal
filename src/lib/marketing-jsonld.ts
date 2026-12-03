@@ -45,29 +45,36 @@ export function websiteNode() {
   return { "@type": "WebSite", "@id": `${base}/#website`, url: base, name: SITE.name, publisher: { "@id": `${base}/#organization` } };
 }
 
-export function softwareNode(monthlyPriceLabel: string | null, trialDays: number) {
+/**
+ * The product as a SoftwareApplication. Offers come from the live plan: monthly, and annual
+ * (billed yearly) when the plan has one. No ratings or reviews.
+ */
+export function softwareNode(monthlyPriceLabel: string | null, trialDays: number, annualPriceLabel?: string | null) {
   const base = getCanonicalSiteUrl();
-  const price = monthlyPriceLabel?.replace(/[^0-9.]/g, "");
+  const num = (l?: string | null) => l?.replace(/[^0-9.]/g, "") || null;
+  const monthly = num(monthlyPriceLabel);
+  const annual = num(annualPriceLabel);
+  const trial = trialDays > 0 ? ` ${trialDays}-day free trial, no credit card required.` : "";
+  const offers = [
+    ...(monthly
+      ? [{ "@type": "Offer", name: "Studio, monthly", price: monthly, priceCurrency: "USD", url: `${base}/pricing`, description: `One plan with every feature, billed monthly.${trial}` }]
+      : []),
+    ...(annual && annual !== monthly
+      ? [{ "@type": "Offer", name: "Studio, annual", price: (Number(annual) * 12).toFixed(2), priceCurrency: "USD", url: `${base}/pricing`, description: `One plan with every feature, billed yearly (USD ${annual} per month).${trial}` }]
+      : []),
+  ];
   return {
     "@type": "SoftwareApplication",
     "@id": `${base}/#software`,
     name: SITE.name,
     url: base,
     applicationCategory: "BusinessApplication",
-    operatingSystem: "Web",
-    description:
-      "Business management and media delivery for photographers, videographers, and drone pilots: requests, estimates, scheduling, client portal, video review, payments, and delivery.",
+    applicationSubCategory: "Photography business management",
+    operatingSystem: "Web, iOS, Android (installable web app)",
+    description: SITE.definition,
+    image: `${base}${SITE_ICONS.ogBrand}`,
     publisher: { "@id": `${base}/#organization` },
-    ...(price
-      ? {
-          offers: {
-            "@type": "Offer",
-            price,
-            priceCurrency: "USD",
-            description: trialDays > 0 ? `Studio plan, billed monthly. ${trialDays}-day free trial.` : "Studio plan, billed monthly.",
-          },
-        }
-      : {}),
+    ...(offers.length ? { offers } : {}),
   };
 }
 
@@ -82,6 +89,38 @@ export function videoNode(video: SolutionVideoAsset, opts: { name: string; descr
     contentUrl: `${base}${video.mp4}`,
     uploadDate: opts.uploadDate,
     duration: opts.duration,
+    publisher: { "@id": `${base}/#organization` },
+  };
+}
+
+/** "1:29" → "PT1M29S". */
+function isoDuration(clock: string): string | null {
+  const m = clock.match(/^(\d+):(\d{2})$/);
+  if (!m) return null;
+  const min = Number(m[1]);
+  const sec = Number(m[2]);
+  return `PT${min ? `${min}M` : ""}${sec}S`;
+}
+
+/**
+ * VideoObject for a titled demo video, from the asset (title, label, length, poster), so the
+ * markup always matches the player. Untitled loops return null.
+ */
+export function demoVideoNode(video: SolutionVideoAsset) {
+  const duration = video.duration ? isoDuration(video.duration) : null;
+  if (!video.title || !duration) return null;
+  const base = getCanonicalSiteUrl();
+  return {
+    "@context": "https://schema.org",
+    "@type": "VideoObject",
+    "@id": `${base}${video.mp4}#video`,
+    name: video.title,
+    description: video.label,
+    thumbnailUrl: `${base}${video.poster}`,
+    contentUrl: `${base}${video.mp4}`,
+    uploadDate: video.uploadDate ?? DEMO_VIDEO_UPLOAD_DATE,
+    duration,
+    inLanguage: "en-US",
     publisher: { "@id": `${base}/#organization` },
   };
 }

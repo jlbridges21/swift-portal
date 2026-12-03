@@ -18,13 +18,14 @@ import { ConsolidationPills } from "@/components/marketing/home/consolidation-pi
 import { HomePainConverge } from "@/components/marketing/home/pain-converge";
 import { FeatureTabs } from "@/components/solutions/feature-tabs";
 import { DemoVideo, LoopVideo, ShowcaseImage } from "@/components/solutions/solution-media";
-import { DemoShowcase, FounderNote, SolutionPreviewCards, TrialFacts } from "@/components/solutions/solution-sections";
+import { DemoShowcase, FounderNote, SolutionPreviewCards, TrialFacts, VideoJsonLd } from "@/components/solutions/solution-sections";
 import { DEMO_LINKS, MEDIA } from "@/lib/solution-media";
 import { AppWindow, CAPTURE_NOTE, DeviceDuo, FlowSteps, LiveExampleLink, WinRunEarn } from "@/components/marketing/growth/growth-parts";
 import { PropertyDesignSwitcher } from "@/components/marketing/growth/property-design-switcher";
 import { AddOnEarnings } from "@/components/marketing/growth/savings-calculator";
 import { jsonLdString } from "@/lib/blog/structured-data";
-import { graph, webPageNode, websiteNode, softwareNode, videoNode, DEMO_VIDEO_UPLOAD_DATE } from "@/lib/marketing-jsonld";
+import { graph, webPageNode, websiteNode, softwareNode } from "@/lib/marketing-jsonld";
+import { SITE } from "@/lib/site-metadata";
 import {
   CalendarCheck,
   CalendarClock,
@@ -113,14 +114,8 @@ export function PlatformLanding({
           __html: jsonLdString(
             graph(
               websiteNode(),
-              softwareNode(studioPlan ? monthlyPriceLabel : null, trialDays),
-              webPageNode("/", "ShootPortal: Website, Booking, Delivery & Payments for Media Businesses", "Your website and local SEO pages, Instant Booking, client portal, video review, delivery, payments, and property websites you can sell, in one plan for real estate photographers and drone pilots."),
-              videoNode(MEDIA.growth.overview, {
-                name: "ShootPortal in 90 seconds",
-                description: "Real ShootPortal screens: the website editor and six designs, service area pages and map, a client booking an open time with an instant estimate, the calendar and pipeline, the client portal, property websites the agent can buy, and delivered work added to the portfolio.",
-                uploadDate: "2026-12-03",
-                duration: "PT89S",
-              })
+              softwareNode(studioPlan ? monthlyPriceLabel : null, trialDays, studioPlan?.price_annual_cents != null ? annualPriceLabel : null),
+              webPageNode("/", SITE.title, SITE.definition)
             )
           ),
         }}
@@ -371,6 +366,7 @@ export function PlatformLanding({
                 <Link href="/property-websites" className="text-sm font-semibold text-white underline-offset-4 hover:underline">How property websites work</Link>
               </div>
             </div>
+            <VideoJsonLd video={MEDIA.growth.propertyVideo} />
             <DemoVideo video={MEDIA.growth.propertyVideo} ctaHint={<span className="text-slate-400">Real screens with sample listings. With music.</span>} />
           </div>
           <div className="mt-12">

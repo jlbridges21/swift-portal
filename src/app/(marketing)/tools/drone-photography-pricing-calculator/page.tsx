@@ -8,7 +8,7 @@ import { marketingPageMetadata } from "@/lib/marketing";
 import { loadBlogRenderContext } from "@/lib/blog/render-context";
 import { getArticle } from "@/lib/blog/registry";
 import { jsonLdString } from "@/lib/blog/structured-data";
-import { faqNode, graph, webAppNode, webPageNode } from "@/lib/marketing-jsonld";
+import { graph, webAppNode, webPageNode } from "@/lib/marketing-jsonld";
 import { getTool } from "@/lib/tools/registry";
 import { calculateDrone, formatHours, formatMoney, formatPct, marginToMarkup, priceFromCost } from "@/lib/tools/pricing-math";
 import { DRONE_DEFAULTS, droneInputs } from "@/lib/tools/defaults";
@@ -71,8 +71,7 @@ export default async function DronePricingCalculatorPage() {
                   { name: "Free tools", path: "/tools" },
                   { name: "Drone pricing calculator", path: TOOL.path },
                 ]),
-                webAppNode(TOOL.path, "Drone Photography Pricing Calculator", TOOL.description),
-                faqNode(FAQ)
+                webAppNode(TOOL.path, "Drone Photography Pricing Calculator", TOOL.description)
               )
             ),
           }}

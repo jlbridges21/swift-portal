@@ -18,9 +18,9 @@ import { loadBlogRenderContext } from "@/lib/blog/render-context";
 export const revalidate = 300;
 
 export const metadata: Metadata = marketingPageMetadata({
-  title: "Blog: Software & Business Guides for Photographers",
+  title: "Blog: Business Guides for Photographers",
   description:
-    "Practical guides for drone pilots, real estate photographers, and videographers: software comparisons, client delivery, booking, payments, and running the business.",
+    "Guides for drone pilots, real estate photographers and videographers: software comparisons, delivery, booking, payments and running the business.",
   path: "/blog",
 });
 

@@ -72,7 +72,17 @@ export function getSiteUrl(): string {
 export const SITE = {
   name: "ShootPortal",
   company: "ShootPortal",
-  title: "ShootPortal | Client & Project Management for Media Professionals",
+  title: "ShootPortal | Software for Real Estate & Drone Photographers",
+  /**
+   * Quotable product definition for marketing pages, JSON-LD and llms.txt. Keep it factual
+   * (see docs/marketing/MARKETING-SITE-AUDIT-2026-12.md §2).
+   */
+  definition:
+    "ShootPortal is all-in-one business software for real estate photographers, drone pilots and videographers. It builds your website and local SEO pages, lets clients book and pay online, and runs every job from request to delivery, plus property websites you can sell to agents, for $29 a month.",
+  /** Short marketing description (≤155 characters) for the platform homepage and listings. */
+  marketingDescription:
+    "Website, local SEO, online booking, client portal, delivery and payments in one $29/month plan. Sell property websites to agents. Free 14-day trial.",
+  /** Tenant fallback: describes a business's own client portal (used when a business has no tagline). */
   description:
     "Manage estimates, scheduling, client communication, media review, payments, and delivery from one professional portal built for photographers, videographers, drone operators, and media teams.",
   tagline: "From request to delivery. One portal.",

@@ -11,6 +11,9 @@ import { getSolutionPage, type SolutionKey } from "@/lib/solutions";
 import type { SolutionImageAsset, SolutionVideoAsset } from "@/lib/solution-media";
 import { DemoVideo, InteractiveTour, LoopVideo, ShowcaseImage } from "@/components/solutions/solution-media";
 import { cn } from "@/lib/utils";
+import { cleanText, nodeText } from "@/lib/react-text";
+import { demoVideoNode, faqNode } from "@/lib/marketing-jsonld";
+import { jsonLdString } from "@/lib/blog/structured-data";
 
 /**
  * Building blocks for the commercial "Solutions" landing pages. Server components;
@@ -458,8 +461,11 @@ export function PricingStrip({ ctx, ctaId }: { ctx: BlogRenderContext; ctaId: st
 }
 
 export function SolutionFaq({ items }: { items: { q: string; a: ReactNode }[] }) {
+  // FAQPage JSON-LD mirrors the visible questions and answers word for word.
+  const ld = { "@context": "https://schema.org", ...faqNode(items.map((f) => ({ q: f.q, a: cleanText(nodeText(f.a)) })).filter((f) => f.a)) };
   return (
     <div className="mx-auto max-w-3xl divide-y divide-[#E2E8F0] rounded-3xl border border-[#E2E8F0] bg-white">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(ld) }} />
       {items.map((f) => (
         <details key={f.q} className="group px-6 py-1">
           <summary className="flex cursor-pointer list-none items-start justify-between gap-4 py-5 [&::-webkit-details-marker]:hidden">
@@ -616,6 +622,13 @@ export function ApproachCompare({
 /** Caption used under real ShootPortal captures. */
 export const REAL_CAPTURE_NOTE = "Real ShootPortal screens, shown with sample client data.";
 
+/** VideoObject JSON-LD for a titled demo video (rendered on the server next to the player). */
+export function VideoJsonLd({ video }: { video: SolutionVideoAsset }) {
+  const node = demoVideoNode(video);
+  if (!node) return null;
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(node) }} />;
+}
+
 /** "See it in action": a click-to-play product demo with what to watch for and a CTA. */
 export function DemoShowcase({
   id,
@@ -641,6 +654,7 @@ export function DemoShowcase({
   return (
     <Section id={id} eyebrow={eyebrow} title={title} intro={intro} tone="dark">
       <div className="mx-auto max-w-5xl">
+        <VideoJsonLd video={video} />
         {video.chapters?.length ? <InteractiveTour video={video} /> : <DemoVideo video={video} />}
         <ul className="mt-8 grid gap-3 sm:grid-cols-3">
           {points.map((pt, i) => (

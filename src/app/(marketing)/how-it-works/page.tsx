@@ -5,11 +5,11 @@ import { MarketingShell } from "@/components/marketing/marketing-chrome";
 import { InteractiveWorkflow } from "@/components/marketing/how-it-works/interactive-workflow";
 import { BeforeAfterConverge } from "@/components/marketing/how-it-works/before-after";
 import { DemoVideo, LoopVideo, ShowcaseImage } from "@/components/solutions/solution-media";
-import { REAL_CAPTURE_NOTE, TrialFacts } from "@/components/solutions/solution-sections";
+import { REAL_CAPTURE_NOTE, TrialFacts, VideoJsonLd } from "@/components/solutions/solution-sections";
 import { DEMO_LINKS, MEDIA } from "@/lib/solution-media";
 import { AppWindow, CAPTURE_NOTE, DeviceDuo, FlowSteps, LiveExampleLink } from "@/components/marketing/growth/growth-parts";
 import { jsonLdString } from "@/lib/blog/structured-data";
-import { graph, webPageNode, videoNode, DEMO_VIDEO_UPLOAD_DATE } from "@/lib/marketing-jsonld";
+import { graph, webPageNode } from "@/lib/marketing-jsonld";
 import { Check } from "lucide-react";
 import { OutcomeCards } from "@/components/marketing/how-it-works/outcome-cards";
 import { platformPortalBrand } from "@/lib/public-host-chrome";
@@ -29,7 +29,7 @@ export const revalidate = 300;
 export const metadata: Metadata = marketingPageMetadata({
   title: "How it works",
   description:
-    "See how ShootPortal keeps every job connected from new request to paid and delivered: estimate, schedule, shoot, review, invoice, and media delivery in one place.",
+    "Clients find your website, book an open time, approve and pay; you shoot, edit and deliver; the finished job feeds your portfolio and a property website.",
   path: "/how-it-works",
 });
 
@@ -90,13 +90,7 @@ export default async function HowItWorksPage() {
           dangerouslySetInnerHTML={{
             __html: jsonLdString(
               graph(
-                webPageNode("/how-it-works", "How ShootPortal works", "How ShootPortal keeps every job connected from new request to paid and delivered.", [{ name: "How it works", path: "/how-it-works" }]),
-                videoNode(MEDIA.realEstate.demo, {
-                  name: "A job from request to paid in ShootPortal",
-                  description: "Step by step on real ShootPortal screens: request, automatic preliminary estimate, scheduling, time-stamped video feedback, and Stripe payment.",
-                  uploadDate: DEMO_VIDEO_UPLOAD_DATE,
-                  duration: "PT37S",
-                })
+                webPageNode("/how-it-works", "How ShootPortal works", "Clients find your website, book an open time, approve and pay; you shoot, edit and deliver; the finished job feeds your portfolio and a property website.", [{ name: "How it works", path: "/how-it-works" }])
               )
             ),
           }}
@@ -144,10 +138,11 @@ export default async function HowItWorksPage() {
                 className="pointer-events-none absolute -inset-x-10 -bottom-10 top-10 rounded-[3rem] bg-gradient-to-b from-[#4F46E5]/25 via-[#7C3AED]/15 to-transparent blur-3xl"
                 aria-hidden
               />
+              <VideoJsonLd video={MEDIA.realEstate.demo} />
               <DemoVideo
                 video={MEDIA.realEstate.demo}
                 className="relative"
-                ctaHint="Watch one job go from the client's request to paid, step by step. Real ShootPortal screens, no sound."
+                ctaHint="Watch one listing go from the client's request to paid and downloaded. Real ShootPortal screens, narrated, with captions."
               />
             </div>
           </div>

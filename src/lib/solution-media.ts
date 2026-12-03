@@ -24,6 +24,8 @@ export type SolutionVideoAsset = {
   hasAudio?: boolean;
   /** The audio is background music, not narration (changes the note under the player). */
   music?: boolean;
+  /** VideoObject uploadDate (YYYY-MM-DD); defaults to DEMO_VIDEO_UPLOAD_DATE. */
+  uploadDate?: string;
 };
 
 const W = { width: 2400, height: 1350 };
@@ -36,7 +38,7 @@ const img = (folder: string, file: string, alt: string, size: { width: number; h
   ...size,
   alt,
 });
-const vid = (folder: string, file: string, label: string, opts: { webm?: boolean; title?: string; duration?: string; chapters?: { t: number; label: string }[]; hasAudio?: boolean; music?: boolean } = {}): SolutionVideoAsset => ({
+const vid = (folder: string, file: string, label: string, opts: { webm?: boolean; title?: string; duration?: string; chapters?: { t: number; label: string }[]; hasAudio?: boolean; music?: boolean; uploadDate?: string } = {}): SolutionVideoAsset => ({
   mp4: `/solutions/${folder}/${file}.mp4`,
   webm: opts.webm ? `/solutions/${folder}/${file}.webm` : undefined,
   poster: `/solutions/${folder}/${file}-poster.webp`,
@@ -46,6 +48,7 @@ const vid = (folder: string, file: string, label: string, opts: { webm?: boolean
   chapters: opts.chapters,
   hasAudio: opts.hasAudio,
   music: opts.music,
+  uploadDate: opts.uploadDate,
 });
 
 export const MEDIA = {
@@ -192,15 +195,15 @@ export const MEDIA = {
     propertyScroll: vid("growth", "property-website-scroll", "Scrolling through a published property website: hero with price, photo slideshow, key facts, features, and agent contact", { webm: true }),
     /** Product videos with music (Remotion, real captures). Click or scroll to play; sound on request. */
     overview: vid("growth", "shootportal-overview", "ShootPortal in 90 seconds: the website editor and six designs, adding service area pages and the map, a client requesting a shoot with an instant estimate and booking an open time, the booking on the calendar and pipeline, the branded client portal, property website designs and the agent's offer, a published property website, and adding delivered work to the portfolio", {
-      title: "ShootPortal in 90 seconds", duration: "1:29", hasAudio: true, music: true,
+      title: "ShootPortal in 90 seconds", duration: "1:29", hasAudio: true, music: true, uploadDate: "2026-12-03",
       chapters: [
         { t: 0, label: "Overview" }, { t: 3.6, label: "Website" }, { t: 18.8, label: "Service areas" }, { t: 34, label: "Booking" },
         { t: 46.6, label: "Calendar" }, { t: 55.6, label: "Deliver" }, { t: 60.8, label: "Property sites" }, { t: 77.8, label: "Portfolio" },
       ],
     }),
-    websiteVideo: vid("growth", "website-and-local-seo", "Website and local SEO: switching between six website designs, the live website on desktop and phone, adding a delivered project to the portfolio, creating service area pages from a ZIP code, a city page, and the SEO & Visibility dashboard", { title: "Your website and local SEO", duration: "0:57", hasAudio: true, music: true }),
-    propertyVideo: vid("growth", "property-websites-video", "Property websites: six designs from the same listing photos, a published property website on desktop and phone, two more live designs, the agent's offer to unlock it, the social media kit, and the add-on math", { title: "Property websites in 50 seconds", duration: "0:49", hasAudio: true, music: true }),
-    bookingVideo: vid("growth", "instant-booking-video", "Instant Booking: a client requests a shoot, sees an instant estimate, picks an open time and confirms it, then the booking appears on the photographer's calendar and project pipeline", { title: "Instant Booking from the client's side", duration: "0:33", hasAudio: true, music: true }),
+    websiteVideo: vid("growth", "website-and-local-seo", "Website and local SEO: switching between six website designs, the live website on desktop and phone, adding a delivered project to the portfolio, creating service area pages from a ZIP code, a city page, and the SEO & Visibility dashboard", { title: "Your website and local SEO", duration: "0:57", hasAudio: true, music: true, uploadDate: "2026-12-03" }),
+    propertyVideo: vid("growth", "property-websites-video", "Property websites: six designs from the same listing photos, a published property website on desktop and phone, two more live designs, the agent's offer to unlock it, the social media kit, and the add-on math", { title: "Property websites in 50 seconds", duration: "0:49", hasAudio: true, music: true, uploadDate: "2026-12-03" }),
+    bookingVideo: vid("growth", "instant-booking-video", "Instant Booking: a client requests a shoot, sees an instant estimate, picks an open time and confirms it, then the booking appears on the photographer's calendar and project pipeline", { title: "Instant Booking from the client's side", duration: "0:33", hasAudio: true, music: true, uploadDate: "2026-12-03" }),
     cityScroll: vid("growth", "city-page-scroll", "Scrolling through a service area page for Orange Beach: headline, local content, services, featured work, reviews, and FAQ", { webm: true }),
     siteScroll: vid("growth", "business-website-scroll", "Scrolling through a ShootPortal business website: hero, recent work, services, testimonials, and booking", { webm: true }),
   },

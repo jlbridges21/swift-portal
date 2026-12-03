@@ -51,6 +51,7 @@ import {
   TrialButton,
   DemoShowcase,
   FilmBand,
+  VideoJsonLd,
 } from "@/components/solutions/solution-sections";
 import { FloatingChip } from "@/components/solutions/solution-visuals";
 import { DemoVideo, LoopVideo, ShowcaseImage } from "@/components/solutions/solution-media";
@@ -561,7 +562,8 @@ export default async function DroneBusinessManagementSoftwarePage() {
           intro="Drone films live or die on pacing. Let clients point to the exact moment."
         >
           <div className="grid items-center gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
-            <DemoVideo video={MEDIA.drone.review} frame="dark" className="mk-reveal" ctaHint="Real ShootPortal video review. No sound." />
+            <VideoJsonLd video={MEDIA.drone.review} />
+              <DemoVideo video={MEDIA.drone.review} frame="dark" className="mk-reveal" ctaHint="Real ShootPortal video review. No sound." />
             <div className="mk-reveal">
               <ul className="space-y-5">
                 {[

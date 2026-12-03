@@ -47,6 +47,7 @@ import {
   TrialButton,
   DemoShowcase,
   FilmBand,
+  VideoJsonLd,
 } from "@/components/solutions/solution-sections";
 import { DemoVideo, LoopVideo, ShowcaseImage } from "@/components/solutions/solution-media";
 import { MEDIA } from "@/lib/solution-media";
@@ -404,7 +405,8 @@ export default async function PhotoVideoDeliverySoftwarePage() {
                 .
               </li>
             </ul>
-            <DemoVideo video={MEDIA.delivery.reviewDemo} className="mk-reveal" ctaHint={<span className="text-slate-400">Real ShootPortal video review: comment, reply, resolve. No sound.</span>} />
+            <VideoJsonLd video={MEDIA.delivery.reviewDemo} />
+              <DemoVideo video={MEDIA.delivery.reviewDemo} className="mk-reveal" ctaHint={<span className="text-slate-400">Real ShootPortal video review: comment, reply, resolve. No sound.</span>} />
           </div>
         </Section>
 

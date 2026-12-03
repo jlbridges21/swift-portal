@@ -20,7 +20,7 @@ import { FinalCta, SECTION_X } from "@/components/solutions/solution-sections";
 export const revalidate = 300;
 export const metadata: Metadata = marketingPageMetadata({
   title: "Free Photography Business Templates",
-  description: "Free photography business templates: pricing sheet, drone quote, invoice, real estate shot list, drone business plan, client questionnaire, and workflow checklist.",
+  description: "Free photography business templates: pricing sheet, drone quote, invoice, shot list, drone business plan, client questionnaire and workflow checklist.",
   path: "/resources",
 });
 
