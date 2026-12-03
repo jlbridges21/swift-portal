@@ -4,6 +4,7 @@ import { noStore, requireSeoOwner } from "@/lib/google-seo/api-auth";
 import { loadConnection, SeoSetupRequiredError } from "@/lib/google-seo/store";
 import { inspectNow } from "@/lib/google-seo/inspection";
 import { loadPagesForApi } from "@/lib/google-seo/dashboard";
+import { loadBusinessProfile } from "@/lib/google-business-profile/store";
 
 const Body = z.object({ url: z.string().url().max(1000) });
 
@@ -30,7 +31,8 @@ export async function POST(request: Request) {
     const { inventory } = await loadPagesForApi(auth.businessId, row);
     const r = await inspectNow(auth.businessId, row, parsed.data.url, inventory);
     if (!r.ok) return NextResponse.json({ error: MESSAGES[r.reason] }, { status: r.reason === "quota" ? 429 : r.reason === "not_eligible" ? 400 : 409 });
-    const { pages } = await loadPagesForApi(auth.businessId, row);
+    const { indexingRequests } = await loadBusinessProfile(auth.businessId);
+    const { pages } = await loadPagesForApi(auth.businessId, row, indexingRequests);
     return noStore(NextResponse.json({ reused: r.reused, page: pages.find((p) => p.url === parsed.data.url) ?? null }));
   } catch (e) {
     if (e instanceof SeoSetupRequiredError) return NextResponse.json({ error: e.message }, { status: 503 });

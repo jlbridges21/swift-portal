@@ -22,6 +22,8 @@ import { buildRecommendations, buildSetupChecklist, visibleRecommendations } fro
 import { sitemapUrlFor } from "@/lib/google-seo/sitemap-check";
 import { loadBusinessProfile, EMPTY_PROFILE, type BusinessProfileRecord } from "@/lib/google-business-profile/store";
 import { detectCapabilities, generateDescription, suggestCategories, suggestGoogleAreas, type AreaCandidate } from "@/lib/google-business-profile/recommendations";
+import { loadDiscoveryStatus } from "@/lib/website/discovery/store";
+import { indexNowView, requestAllView, requestedView } from "@/lib/google-seo/indexing-requests";
 import type { CityRow, GscView, InspectionView, PageView, PreparedBusinessInfo, ReportsPayload, ReportState, SeoDashboardData } from "@/lib/google-seo/types";
 
 const NEW_CITY_DAYS = 14;
@@ -60,7 +62,7 @@ function inspectionView(r: InspectionRow | undefined, connected: boolean): Inspe
   };
 }
 
-function toPageViews(pages: InventoryPage[], inspections: InspectionRow[], connected: boolean, cityCreated: Map<string, string>): PageView[] {
+function toPageViews(pages: InventoryPage[], inspections: InspectionRow[], connected: boolean, cityCreated: Map<string, string>, requests: Record<string, string> = {}): PageView[] {
   const byUrl = new Map(inspections.map((r) => [r.url, r]));
   return pages.map((p) => {
     const created = p.city ? cityCreated.get(p.city.slug) : undefined;
@@ -72,6 +74,7 @@ function toPageViews(pages: InventoryPage[], inspections: InspectionRow[], conne
       inSitemap: p.inSitemap,
       editHref: p.editHref,
       inspection: inspectionView(byUrl.get(p.url), connected),
+      indexingRequestedAt: requestedView(requests[p.url], byUrl.get(p.url)),
       ...(p.city
         ? { city: { ...p.city, isNew: Boolean(created && Date.parse(created) > Date.now() - NEW_CITY_DAYS * 86_400_000) } }
         : {}),
@@ -320,7 +323,8 @@ export async function loadSeoDashboard(businessId: string): Promise<SeoDashboard
   const gsc = gscView(row);
   const connected = gsc.status === "connected" || gsc.status === "limited";
   const cityCreated = new Map(settings.website.serviceAreas.cities.map((c) => [c.slug, c.createdAt]));
-  const pages = toPageViews(inventory, connected ? inspections.filter((r) => r.property_url === row?.property_url) : [], connected, cityCreated);
+  const pages = toPageViews(inventory, connected ? inspections.filter((r) => r.property_url === row?.property_url) : [], connected, cityCreated, profile.indexingRequests);
+  const discovery = await loadDiscoveryStatus(businessId);
 
   let reports: ReportsPayload | null = null;
   if (row && connected) {
@@ -366,17 +370,18 @@ export async function loadSeoDashboard(businessId: string): Promise<SeoDashboard
     recommendations: visibleRecommendations(buildRecommendations(adviceInput), profile.dismissed),
     dismissed: profile.dismissed,
     reports,
-    indexNow: { implemented: false },
+    indexNow: indexNowView(discovery, scope.published),
+    requestAll: requestAllView(profile.allRequestedAt),
   };
 }
 
 /** Pages for API routes that need the current inventory (manual inspection, reports). */
-export async function loadPagesForApi(businessId: string, row: ConnectionRow | null): Promise<{ scope: WebsiteScope; inventory: InventoryPage[]; pages: PageView[] }> {
+export async function loadPagesForApi(businessId: string, row: ConnectionRow | null, requests: Record<string, string> = {}): Promise<{ scope: WebsiteScope; inventory: InventoryPage[]; pages: PageView[] }> {
   const settings = await getAppSettings(businessId);
   const scope = await loadWebsiteScope(businessId, settings);
   const { pages: inventory } = await loadPageInventory(scope, settings);
   const connected = Boolean(row && (row.status === "connected" || row.status === "limited"));
   const inspections = connected ? await loadInspections(businessId) : [];
   const cityCreated = new Map(settings.website.serviceAreas.cities.map((c) => [c.slug, c.createdAt]));
-  return { scope, inventory, pages: toPageViews(inventory, inspections.filter((r) => r.property_url === row?.property_url), connected, cityCreated) };
+  return { scope, inventory, pages: toPageViews(inventory, inspections.filter((r) => r.property_url === row?.property_url), connected, cityCreated, requests) };
 }
