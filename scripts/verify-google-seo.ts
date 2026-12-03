@@ -163,10 +163,13 @@ check("homepageHasToken finds the rendered tag", () => {
   assert.ok(!homepageHasToken('<meta name="description" content="abcDEF123_-xyz456"/>', "abcDEF123_-xyz456"));
 });
 
-check("searchConsoleUiUrl encodes property + inspected URL", () => {
+check("searchConsoleUiUrl: Google's inspection link when known, else the property (never a hand-built inspect URL)", () => {
+  const google = "https://search.google.com/search-console/inspect?resource_id=sc-domain:example.com&id=AbC123xyz&utm_medium=link";
+  assert.equal(searchConsoleUiUrl("sc-domain:example.com", "https://example.com/a", google), google);
   const u = new URL(searchConsoleUiUrl("sc-domain:example.com", "https://example.com/a?b=1"));
+  assert.equal(u.pathname, "/search-console");
   assert.equal(u.searchParams.get("resource_id"), "sc-domain:example.com");
-  assert.equal(u.searchParams.get("id"), "https://example.com/a?b=1");
+  assert.equal(u.searchParams.get("id"), null);
 });
 
 // ── OAuth ──────────────────────────────────────────────────────────────────

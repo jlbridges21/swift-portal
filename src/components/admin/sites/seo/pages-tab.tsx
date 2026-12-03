@@ -12,7 +12,7 @@ import { PerformanceChart } from "@/components/admin/sites/seo/performance-chart
 import { RangePicker, rangeQuery, type RangeInput } from "@/components/admin/sites/seo/performance";
 import { InspectButton, RequestIndexingDialog } from "@/components/admin/sites/seo/indexing";
 import { RecRow } from "@/components/admin/sites/seo/recommendations";
-import { Disclosure, Drawer, Notice, SkeletonRows, StatusPill, displayUrl, fmtDate } from "@/components/admin/sites/seo/ui";
+import { Disclosure, Drawer, Notice, SkeletonRows, StatusPill, copyText, displayUrl, fmtDate } from "@/components/admin/sites/seo/ui";
 import { cn } from "@/lib/utils";
 
 export const TYPE_LABEL: Record<PageTypeView, string> = {
@@ -438,7 +438,7 @@ function PageDrawer({ row, data, range, recs, onRecAction, onClose, onInspected 
                 <p className="rounded-lg bg-subtle/60 px-3 py-2 text-sm text-foreground">{ins.explanation}</p>
                 <div className="flex flex-wrap gap-2">
                   <InspectButton page={p} onDone={onInspected} />
-                  <a href={searchConsoleUiUrl(data.gsc.property?.siteUrl ?? null, p.url)} target="_blank" rel="noopener noreferrer" className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border px-2.5 text-xs font-medium hover:bg-accent-subtle">
+                  <a href={searchConsoleUiUrl(data.gsc.property?.siteUrl ?? null, p.url, ins.resultLink)} onClick={() => (ins.resultLink ? undefined : void copyText(p.url, "Page address copied — paste it into Search Console’s inspect bar"))} target="_blank" rel="noopener noreferrer" className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border px-2.5 text-xs font-medium hover:bg-accent-subtle">
                     Open in Search Console <ExternalLink className="h-3.5 w-3.5" aria-hidden />
                   </a>
                   {ins.key !== "indexed" ? (

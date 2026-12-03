@@ -32,6 +32,18 @@ import type { CityRow, GscView, InspectionView, PageView, PreparedBusinessInfo, 
 
 const NEW_CITY_DAYS = 14;
 
+/** The inspectionResultLink Google returned — only https links on Search Console's own host. */
+function googleInspectionLink(result: Record<string, unknown> | null): string | null {
+  const raw = result && typeof result.link === "string" ? result.link : null;
+  if (!raw) return null;
+  try {
+    const u = new URL(raw);
+    return u.protocol === "https:" && u.hostname === "search.google.com" && u.pathname.startsWith("/search-console") ? u.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
 function inspectionView(r: InspectionRow | undefined, connected: boolean): InspectionView {
   if (!connected) {
     return { key: "unavailable", label: "Connect Search Console", tone: "muted", explanation: "Google indexing status appears after you connect Search Console.", inspectedAt: null, lastCrawlTime: null, googleCanonical: null, userCanonical: null, coverageState: null, nextDueAt: null };
@@ -63,6 +75,7 @@ function inspectionView(r: InspectionRow | undefined, connected: boolean): Inspe
     userCanonical: r.user_canonical,
     coverageState: r.coverage_state,
     nextDueAt: r.next_due_at,
+    resultLink: googleInspectionLink(r.result),
   };
 }
 

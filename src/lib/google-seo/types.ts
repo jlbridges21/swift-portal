@@ -34,6 +34,8 @@ export type InspectionView = {
   userCanonical: string | null;
   coverageState: string | null;
   nextDueAt: string | null;
+  /** Google's own link to this page's URL Inspection report (from the API), when checked. */
+  resultLink?: string | null;
 };
 
 export type PageView = {

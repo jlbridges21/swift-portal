@@ -197,10 +197,15 @@ export function extractMetaToken(tokenOrTag: string | null | undefined): string 
 }
 
 /** Search Console UI link for a property (and optionally a URL to inspect). */
-export function searchConsoleUiUrl(siteUrl: string | null, inspectUrl?: string | null): string {
+/**
+ * Search Console link. For one page, prefer Google's own inspectionResultLink (its `id` is an
+ * opaque inspection id — a page address there 404s). Without one, open the property itself; the
+ * owner pastes the page address into Search Console's inspect bar (ShootPortal copies it for them).
+ */
+export function searchConsoleUiUrl(siteUrl: string | null, inspectUrl?: string | null, resultLink?: string | null): string {
+  if (inspectUrl && resultLink) return resultLink;
   if (!siteUrl) return "https://search.google.com/search-console";
-  const u = new URL(inspectUrl ? "https://search.google.com/search-console/inspect" : "https://search.google.com/search-console");
+  const u = new URL("https://search.google.com/search-console");
   u.searchParams.set("resource_id", siteUrl);
-  if (inspectUrl) u.searchParams.set("id", inspectUrl);
   return u.toString();
 }
