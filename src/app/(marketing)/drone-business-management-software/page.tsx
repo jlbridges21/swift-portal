@@ -85,7 +85,7 @@ const PAINS: { icon: LucideIcon; pain: string; detail: string; fix: string }[] =
     icon: CloudRain,
     pain: "Weather moves the date",
     detail: "Wind or rain grounds the flight and the rescheduling starts over by text.",
-    fix: "Propose a new time on the same project; the client accepts or counters.",
+    fix: "Offer new times on the same project; the client picks one or suggests another.",
   },
   {
     icon: HardDriveUpload,
@@ -118,7 +118,7 @@ const PLAYBOOKS: { icon: LucideIcon; label: string; title: string; steps: string
     steps: [
       "The agent requests your aerial package with the address and a preferred date",
       "A preliminary estimate adds the travel fee for the drive to the listing",
-      "You propose a late-afternoon slot; the agent accepts and it lands in Google Calendar",
+      "You offer late-afternoon slots; the agent picks one and it lands on your calendar",
       "Stills download as Print or MLS (2048px) files, plus the orbit video in the portal",
     ],
   },
@@ -208,7 +208,7 @@ export default async function DroneBusinessManagementSoftwarePage() {
               title="ShootPortal runs the business behind the footage"
               does={[
                 "Requests, estimates, and travel fees from your service catalog",
-                "Proposing shoot times and rescheduling, with Google Calendar push",
+                "Instant Booking or offered times, rescheduling, and Google or Outlook calendar sync",
                 "Client records, project pipeline, and two-way messages",
                 "Deposits and payments through your own Stripe account",
                 "Photo, video, 360 tour, and 3D or map embed delivery",
@@ -353,21 +353,22 @@ export default async function DroneBusinessManagementSoftwarePage() {
         <Section
           eyebrow="Scheduling"
           title="When the wind picks up, the reschedule takes one message"
-          intro="Clients don't book open slots on their own. You propose a time that suits the forecast and the light, and they respond in the portal."
+          intro="Let clients book real open times, or turn Instant Booking off and offer times that suit the forecast and the light. Either way, the reschedule stays on the job."
         >
           <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
             <div className="mk-reveal space-y-4 text-base leading-relaxed text-[#475569]">
-              <h3 className="text-2xl font-semibold tracking-tight text-[#0F172A]">Propose, counter, confirm</h3>
+              <h3 className="text-2xl font-semibold tracking-tight text-[#0F172A]">Offer, pick, confirm</h3>
               <p>
-                Pick a time from the project and the client accepts, declines, or suggests another. If the forecast changes, propose a
-                new time on the same project: the history stays with the job instead of scrolling away in a text thread.
+                Offer up to three times from the project, each checked against your calendar and drive time, and the client picks one or
+                suggests another. If the forecast changes, offer new times on the same project: the history stays with the job instead of
+                scrolling away in a text thread. For simple jobs, Instant Booking lets clients pick a real open time themselves.
               </p>
               <p>
-                Scheduled shoots push to the Google Calendar you choose, and your Google events appear read-only inside the ShootPortal
-                calendar, so a dentist appointment doesn&apos;t collide with a sunrise flight.
+                Scheduled shoots are written to the Google or Outlook calendar you choose, and busy times there block booking, so a dentist
+                appointment doesn&apos;t collide with a sunrise flight.
               </p>
               <ul className="space-y-2 pt-2 text-[0.98rem] text-[#1E293B]">
-                {["Clients accept, decline, or counter your proposed time", "Shoot details, address, and notes on the project", "Assign a second pilot or editor to the job"].map((t) => (
+                {["Clients pick from times you offer, or book an open time", "Shoot details, address, and notes on the project", "Assign a second pilot or editor to the job"].map((t) => (
                   <li key={t} className="flex gap-2.5">
                     <Check className="mt-1 h-4 w-4 shrink-0 text-[#4F46E5]" aria-hidden />
                     {t}
@@ -383,7 +384,7 @@ export default async function DroneBusinessManagementSoftwarePage() {
                 </div>
                 <ol className="mt-5 space-y-3">
                   <li className="rounded-2xl border border-[#E2E8F0] bg-white p-4">
-                    <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#64748B]">You proposed</p>
+                    <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#64748B]">You offered</p>
                     <p className="mt-1 flex items-center gap-2 text-sm text-[#94A3B8] line-through">
                       <CalendarClock className="h-4 w-4" />
                       Tue, 6:45 AM
@@ -391,14 +392,14 @@ export default async function DroneBusinessManagementSoftwarePage() {
                     <p className="mt-1 text-xs text-[#64748B]">Gusts forecast at 25 mph. Moving it.</p>
                   </li>
                   <li className="rounded-2xl border border-[#E2E8F0] bg-white p-4">
-                    <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#64748B]">You proposed a new time</p>
+                    <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#64748B]">You offered a new time</p>
                     <p className="mt-1 flex items-center gap-2 text-sm font-medium text-[#0F172A]">
                       <CalendarClock className="h-4 w-4 text-[#4F46E5]" />
                       Thu, 6:45 AM
                     </p>
                   </li>
                   <li className="rounded-2xl border border-sky-200 bg-sky-50/60 p-4">
-                    <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-sky-700">Client counter-proposed</p>
+                    <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-sky-700">Client suggested another</p>
                     <p className="mt-1 flex items-center gap-2 text-sm font-medium text-[#0F172A]">
                       <CalendarClock className="h-4 w-4 text-sky-600" />
                       Thu, 7:30 AM
@@ -410,7 +411,7 @@ export default async function DroneBusinessManagementSoftwarePage() {
                       <CalendarCheck className="h-4 w-4" />
                       Confirmed · Thu 7:30 AM
                     </span>
-                    <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-medium text-emerald-700 ring-1 ring-emerald-200">Added to Google Calendar</span>
+                    <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-medium text-emerald-700 ring-1 ring-emerald-200">Added to your calendar</span>
                   </li>
                 </ol>
               </div>
@@ -636,7 +637,7 @@ export default async function DroneBusinessManagementSoftwarePage() {
             rows={[
               { task: "Inquiry", before: "DM or email; you copy the address into a spreadsheet", after: "Request form with service, address, date, and notes creates the project" },
               { task: "Quote", before: "Calculator, a guess at mileage, a PDF template", after: "Estimate from your catalog with a driving-distance travel fee" },
-              { task: "Weather delay", before: "New text thread, calendar edited by hand", after: "Propose a new time; client accepts or counters; Google Calendar updated" },
+              { task: "Weather delay", before: "New text thread, calendar edited by hand", after: "Offer new times; the client picks one; your calendar updates" },
               { task: "Big files", before: "Transfer link that expires before the client opens it", after: "Resumable uploads to the project; one portal link for everything" },
               { task: "Revisions", before: "\"Around the middle, the turn\" in an email", after: "Comments at the exact timestamp on numbered versions" },
               { task: "Payment", before: "Invoice app, reminder emails, files already sent", after: "Request payment from the project; downloads unlock when it's paid" },
@@ -773,9 +774,8 @@ export default async function DroneBusinessManagementSoftwarePage() {
                 q: "What happens when weather cancels a flight?",
                 a: (
                   <p>
-                    Propose a new time on the same project. The client accepts, declines, or suggests another time in the portal, and the
-                    confirmed time pushes to your Google Calendar. Clients respond to times you propose; they don&apos;t pick open slots
-                    themselves.
+                    Offer new times on the same project. The client picks one or suggests another in the portal, and the confirmed time is
+                    written to your Google or Outlook calendar. The history stays with the job.
                   </p>
                 ),
               },

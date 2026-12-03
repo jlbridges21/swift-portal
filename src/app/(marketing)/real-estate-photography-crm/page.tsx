@@ -430,7 +430,7 @@ export default async function RealEstatePhotographyCrmPage() {
               {
                 icon: CalendarDays,
                 title: "Scheduling",
-                body: "Propose a shoot time from the project; the agent accepts or counters in the portal, and confirmed shoots push to your Google Calendar.",
+                body: "The agent books a real open time, or picks from up to three times you offer, and confirmed shoots go on your Google or Outlook calendar.",
               },
               {
                 icon: Images,
@@ -533,7 +533,7 @@ export default async function RealEstatePhotographyCrmPage() {
               { task: "Client record", before: "Contacts and deals; properties become custom fields you maintain", after: "Agent record with properties, projects, notes, and balances built in" },
               { task: "Repeat listings", before: "Search old deals and email threads", after: "Property history by address, with revenue per address" },
               { task: "Quotes", before: "A separate quoting tool or template", after: "Estimates from your service catalog with automatic travel fees" },
-              { task: "Shoot scheduling", before: "Meeting links or calendar invites", after: "Propose a shoot time; the agent accepts or counters in the portal" },
+              { task: "Shoot scheduling", before: "Meeting links or calendar invites", after: "The agent books an open time, or picks from times you offer, in the portal" },
               { task: "Getting paid", before: "Needs an invoicing integration", after: "Stripe payment requests on the project; balances update the record" },
               { task: "Delivery", before: "Not included; files go out by link", after: "Photos, video, tours, and downloads on the client's project" },
               { task: "Email marketing", before: "Campaigns, sequences, and lead scoring", after: "Not included; pair with a marketing tool if you rely on it" },

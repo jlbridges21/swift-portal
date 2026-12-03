@@ -33,7 +33,7 @@ export const article: BlogArticle = {
   publishedAt: "2026-10-15",
   updatedAt: "2026-11-16",
   factsVerifiedAt: "2026-10-15",
-  primaryKeyword: "photography invoicing software",
+  primaryKeyword: "best photography invoicing software",
   secondaryKeywords: [
     "invoicing software for photographers",
     "photography payment software",

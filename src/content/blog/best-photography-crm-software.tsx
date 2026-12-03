@@ -30,9 +30,9 @@ export const article: BlogArticle = {
   category: "client-management",
   authorId: "jackson-bridges",
   publishedAt: "2026-10-15",
-  updatedAt: "2026-11-16",
+  updatedAt: "2026-12-03",
   factsVerifiedAt: "2026-10-15",
-  primaryKeyword: "photography CRM software",
+  primaryKeyword: "best photography CRM software",
   secondaryKeywords: [
     "photography CRM",
     "best CRM for photographers",
@@ -119,7 +119,8 @@ export const article: BlogArticle = {
             <li>
               <strong>Editing.</strong> Most CRMs won&apos;t touch your images, so every quick fix means a round-trip
               through another app. ShootPortal is the exception: its built-in photo editor handles one-click Auto,
-              exposure, white balance, HDR looks, and spot removal, and saves straight back to the client&apos;s gallery.
+              exposure, white balance, RAW files, HDR merge, and spot removal, and saves straight back to the client&apos;s
+              gallery.
             </li>
             <li>
               <strong>Accounting.</strong> Most CRMs send invoices and record payments, but bookkeeping still belongs
@@ -374,7 +375,7 @@ export const article: BlogArticle = {
             pros={[
               "Client records with property history, lifetime revenue, outstanding balance, average project value, last payment, last portal login, and notes",
               "Business website and Book a Shoot form that create the client and the project, with an instant estimate for the client",
-              "Proposals with deposits, proposed shoot times the client approves, and an 8-stage pipeline with workflow automation",
+              "Proposals with deposits, Instant Booking or offered shoot times, and an 8-stage pipeline with workflow automation",
               "Built-in photo editor plus video review with time-stamped comments, threaded replies, and numbered versions (no Frame.io or Dropbox Replay needed)",
               "Stripe payments straight to your account (ShootPortal takes 0%), downloads that unlock on payment, and a Marketing Kit you can sell to agents",
               "Unlimited staff accounts with granular permissions, all on one plan",
@@ -394,7 +395,7 @@ export const article: BlogArticle = {
               Here&apos;s what that looks like on an ordinary Tuesday. An agent you&apos;ve shot for a dozen times sends
               a request for a house you photographed two years ago. Open their record and the earlier project at that
               address is right there, with what you charged. You send a versioned estimate, the agent approves it in
-              the portal (a deposit can be collected on approval), you propose a shoot time, and the project moves
+              the portal (a deposit can be collected on approval), books an open shoot time, and the project moves
               along the pipeline. When the finals are uploaded, the payment status, the messages, and the files all
               sit on the same project and roll up to the same client record, so lifetime revenue and outstanding
               balance reflect the job without a spreadsheet on the side.
@@ -628,7 +629,7 @@ export const article: BlogArticle = {
               },
               {
                 who: "Drone and aerial operators",
-                why: "Quote with driving-distance travel fees, propose the flight time, and deliver photos, video, and 3D or mapping embeds on the same client record.",
+                why: "Quote with driving-distance travel fees, offer flight times that suit the forecast, and deliver photos, video, and 3D or mapping embeds on the same client record.",
               },
               {
                 who: "Commercial and video studios",
@@ -654,7 +655,7 @@ export const article: BlogArticle = {
             title="Bring your best repeat client over and watch the record fill in"
             body={
               <>
-                Add an agent you shoot for often, run their next listing through a proposal, a proposed time, video
+                Add an agent you shoot for often, run their next listing through a proposal, a booked shoot time, video
                 review, payment, and delivery, then offer them a property website. You&apos;ll see the client history,
                 revenue, and balance build on their own. The guided setup covers your logo and colors, starter services,
                 and connecting your own Stripe account.
@@ -816,11 +817,12 @@ export const article: BlogArticle = {
     {
       question: "Does ShootPortal edit photos?",
       answerText:
-        "Yes. ShootPortal has a built-in photo editor with one-click Auto, exposure, highlights and shadows, white balance, curves, crop, HDR and black-and-white looks, spot removal, masks, and lens corrections. You can copy adjustments across a batch, originals are never overwritten, and Save to Project updates the client's gallery and downloads instantly.",
+        "Yes. ShootPortal has a built-in photo editor that opens RAW files (about 40 formats) and merges HDR brackets, with one-click Auto, exposure, highlights and shadows, white balance, curves, crop, black-and-white looks, spot removal, masks, and lens corrections. You can copy adjustments across a batch, originals are never overwritten, and Save to Project updates the client's gallery and downloads instantly.",
       answer: (
         <p>
-          Yes. ShootPortal has a built-in photo editor with one-click Auto, exposure, highlights and shadows, white
-          balance, curves, crop, HDR and black-and-white looks, spot removal, masks, and lens corrections. You can copy
+          Yes. ShootPortal has a built-in photo editor that opens RAW files (about 40 formats) and merges HDR brackets,
+          with one-click Auto, exposure, highlights and shadows, white balance, curves, crop, black-and-white looks,
+          spot removal, masks, and lens corrections. You can copy
           adjustments across a batch, originals are never overwritten, and Save to Project updates the client&apos;s
           gallery and downloads instantly.
         </p>

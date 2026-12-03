@@ -25,7 +25,7 @@ export const article: BlogArticle = {
   category: "real-estate-photography",
   authorId: "jackson-bridges",
   publishedAt: "2026-10-15",
-  updatedAt: "2026-11-16",
+  updatedAt: "2026-12-03",
   primaryKeyword: "how to start a real estate photography business",
   secondaryKeywords: [
     "real estate photography business",
@@ -277,10 +277,14 @@ export const article: BlogArticle = {
           <h3>Put it on a real estate photography website</h3>
           <p>
             Agents will look you up before they reply. A website with your portfolio, your packages, and a clear Book a
-            Shoot button turns that look into a request. In ShootPortal, the website builder is part of the same plan:
-            pick a Modern, Luxury, or Minimal template, add portfolio projects and featured services, and publish on your
-            own domain. Book a Shoot opens your branded request form, which creates the agent&apos;s account and the
-            project and shows them a preliminary estimate the moment they submit.
+            Shoot button turns that look into a request. In ShootPortal, the website is part of the same plan: setup
+            builds it from your services and branding in one of six designs (Modern, Luxury, Cinematic, Studio,
+            Architectural, or Minimal), and it&apos;s live right away. Add portfolio projects and featured services, and
+            move it to your own domain when you&apos;re ready. Book a Shoot opens your branded request form, which
+            creates the agent&apos;s account and the project and shows them a preliminary estimate the moment they
+            submit. Our{" "}
+            <SiteLink href="/real-estate-photography-website">real estate photography website</SiteLink> page shows
+            what&apos;s included.
           </p>
           <h3>Package your services</h3>
           <p>
@@ -335,7 +339,9 @@ export const article: BlogArticle = {
             costs you almost no extra time when the software builds it for you. In ShootPortal, every delivered listing
             can come with a single-property website (six designs to choose from, with status from Coming Soon to
             Sold) and a social media kit: five square posts such as Just Listed and Open House, three Stories, an
-            Instagram carousel, and a print-ready flyer with a QR code to the property site.
+            Instagram carousel, and a print-ready flyer with a QR code to the property site. See how{" "}
+            <SiteLink href="/property-websites">property websites</SiteLink> work, including what agents pay and where
+            the money goes.
           </p>
           <Figure caption="Real ShootPortal screens: the Social Media Kit, a print-ready flyer, and the property website, all generated from the listing photos you delivered. Include them free or sell them to the agent as an add-on.">
             <ScreenTrio views={["social-kit", "listing-flyer", "property-website"]} />
@@ -365,7 +371,9 @@ export const article: BlogArticle = {
             Your first clients will most likely come from direct contact with active listing agents: brokerage office
             meetings, open houses, personal outreach that references their listings, and referrals from agents
             you&apos;ve already served. A Google Business Profile set up as a service-area business helps agents find
-            you when they search locally. We cover all of this in depth, including an example outreach email, in our
+            you when they search locally, and a page on your website for each town you serve backs it up (see our
+            guide to <SiteLink href="/local-seo-for-photographers">local SEO for photographers</SiteLink>). We cover
+            all of this in depth, including an example outreach email, in our
             guide on{" "}
             <BlogLink slug="how-to-get-real-estate-photography-clients">how to get real estate photography clients</BlogLink>.
           </p>
@@ -404,7 +412,7 @@ export const article: BlogArticle = {
             package, and preferred dates. Confirm in writing and put every shoot on the calendar you actually check.
             Plan routes so you&apos;re not crossing town between back-to-back shoots.
           </p>
-          <Figure caption="Real ShootPortal screens: the scheduled listing on your side, and the proposed shoot time in the agent's portal with Approve Time and Request a Different Time. One click confirms it, and the shoot pushes to your Google Calendar.">
+          <Figure caption="Real ShootPortal screens: the scheduled listing on your side, and a shoot time you sent in the agent's portal with Approve Time and Request a Different Time. Once confirmed, the shoot goes on your Google or Outlook calendar.">
             <TwoSidedScreens business="project-scheduled" client="portal-shoot-time" />
           </Figure>
           <h3>Invoicing and payment</h3>
@@ -514,8 +522,8 @@ export const article: BlogArticle = {
           </p>
           <ul>
             <li>
-              <strong>Website.</strong> A professional site with your portfolio, services, testimonials, and a Book a
-              Shoot button, on your own domain.
+              <strong>Website.</strong> A professional site in one of six designs with your portfolio, services,
+              testimonials, a page for each town you serve, and a Book a Shoot button, on your own domain.
             </li>
             <li>
               <strong>Requests and estimates.</strong> Agents request shoots from your branded form and pick a package
@@ -523,8 +531,9 @@ export const article: BlogArticle = {
               fee, and you send official estimates (with versions, expiry dates, and a PDF) for custom work.
             </li>
             <li>
-              <strong>Scheduling.</strong> You propose a shoot time, and the agent accepts or counter-proposes in their
-              portal. Shoots push to your Google Calendar.
+              <strong>Scheduling.</strong> With Instant Booking, the agent picks an open time that already accounts for
+              your working hours, other shoots, Google or Outlook busy times, and drive time between shoots. You can
+              also offer up to three checked times, or send one time for them to approve. Shoots go on your calendar.
             </li>
             <li>
               <strong>Editing and review.</strong> A built-in photo editor for finishing passes, and video review with

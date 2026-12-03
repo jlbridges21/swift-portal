@@ -90,7 +90,7 @@ export default async function ResourcesHubPage() {
                           <span className="relative block h-56 overflow-hidden bg-gradient-to-b from-[#EEF2FF] to-[#F8FAFC] px-6 pt-6">
                             <Image
                               src={files.preview.src}
-                              alt=""
+                              alt={`First page of the ${r.name}`}
                               width={files.preview.width}
                               height={files.preview.height}
                               sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw"

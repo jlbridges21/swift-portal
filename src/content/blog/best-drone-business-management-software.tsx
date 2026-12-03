@@ -29,9 +29,9 @@ export const article: BlogArticle = {
   category: "drone-business",
   authorId: "jackson-bridges",
   publishedAt: "2026-10-15",
-  updatedAt: "2026-11-16",
+  updatedAt: "2026-12-03",
   factsVerifiedAt: "2026-10-15",
-  primaryKeyword: "drone business management software",
+  primaryKeyword: "best drone business management software",
   secondaryKeywords: [
     "drone photography business software",
     "drone business software",
@@ -271,8 +271,8 @@ export const article: BlogArticle = {
           <h3>Rescheduling without a phone tag marathon</h3>
           <p>
             Weather means you&apos;ll move shoots. The useful question isn&apos;t &quot;does it have a calendar?&quot;
-            but &quot;how many messages does a reschedule take?&quot; A flow where you propose a new time and the
-            client confirms or counters in one place saves real time over texting.
+            but &quot;how many messages does a reschedule take?&quot; A flow where you offer a few new times and the
+            client picks one in one place saves real time over texting.
           </p>
           <h3>Deposits and payment tied to delivery</h3>
           <p>
@@ -351,7 +351,7 @@ export const article: BlogArticle = {
                 "Flat monthly subscription",
                 <Yes key="a" />,
                 <Yes key="b">Photos, video, 3D/map embeds</Yes>,
-                <Yes key="b1">ZIP-to-ZIP rules</Yes>,
+                <Yes key="b1">By driving distance</Yes>,
                 <Yes key="b2">Pinned to the frame</Yes>,
                 <Yes key="b3">Optional</Yes>,
                 <No key="c" />,
@@ -411,9 +411,9 @@ export const article: BlogArticle = {
             }
             bestFor="Our pick for solo pilots and small teams doing aerial photo, video, mapping, and real estate work who want their website, quoting, rescheduling, video review, payment, and delivery in one place."
             pros={[
-              "Business website with portfolio, services, and a Book a Shoot form on your own domain; every request creates the client, the project, and an instant estimate",
+              "Business website in six designs with portfolio, services, and a Book a Shoot form on your own domain; every request creates the client, the project, and an instant estimate",
               "Versioned proposals with expiry dates and PDFs, plus travel fees from driving distance (mileage tiers, or a free radius plus a per-mile rate with a cap)",
-              "Weather moves handled in the portal: propose a new shoot time and the client accepts or counters; confirmed shoots push to your Google Calendar",
+              "Instant Booking lets clients pick an open time checked against your hours, existing shoots, Google and Outlook busy times, and drive time; for weather moves, offer up to 3 checked times and the client taps one",
               "Video review that replaces Dropbox Replay or Frame.io: comments pinned to the second and the spot on the frame, threaded replies, resolve and reopen, numbered versions",
               "Deliver photos, video, Kuula tours, and 3D or map embeds from DroneDeploy, Pix4D, Agisoft, Matterport, Polycam, ArcGIS, Cesium, and others, with resumable uploads for large files",
               "Deposits on approval and optional download unlock after final payment, paid into your own Stripe account",
@@ -421,6 +421,7 @@ export const article: BlogArticle = {
             ]}
             cons={[
               "Built for the client side of the business; keep your flight-ops app (Aloft, AirData, or similar) alongside it for logs and airspace",
+              "No contracts or e-signatures, so commercial clients who need a signed agreement need a separate tool",
             ]}
           >
             <p>
@@ -433,9 +434,9 @@ export const article: BlogArticle = {
             </p>
             <p>
               Here&apos;s how a typical commercial job moves. The client approves the proposal in one click, and a
-              deposit request can go out automatically. You propose a shoot time; when the wind forecast kills it, you
-              propose a new one and the client accepts or counters, with the exchange kept on the project instead of in
-              a text thread. After the flight, you upload the edit, the stills, and the DroneDeploy or Pix4D link, and
+              deposit request can go out automatically. The client picks an open shoot time with Instant Booking, or you offer up to
+              three checked times. When the wind forecast kills the day, you offer new times and the client picks one,
+              with the exchange kept on the project instead of in a text thread. After the flight, you upload the edit, the stills, and the DroneDeploy or Pix4D link, and
               touch up any stills in the built-in photo editor without leaving the project.
             </p>
             <p>
@@ -685,7 +686,7 @@ export const article: BlogArticle = {
           <TrialCard
             trialDays={ctx.trialDays}
             title="Put your next aerial job through ShootPortal"
-            body="Add your services and travel-fee rule, connect your own Stripe account, publish your website, then send one real proposal, propose the shoot time, and deliver the edit and map embed with frame-pinned review, all through your branded portal."
+            body="Add your services and travel-fee rule, connect your own Stripe account, publish your website, then send one real proposal, book the shoot time, and deliver the edit and map embed with frame-pinned review, all through your branded portal."
           />
           <p>
             See how the client side of drone work runs in ShootPortal on our{" "}
@@ -885,10 +886,11 @@ export const article: BlogArticle = {
     {
       question: "Does ShootPortal include a website for my drone business?",
       answerText:
-        "Yes. The Sites builder includes Modern, Luxury, and Minimal templates with a hero photo or video, portfolio, services, testimonials, and a Book a Shoot form, on your own domain or a free yourstudio.shootportal.app address. Requests from the site become client records and projects automatically.",
+        "Yes. The Sites builder includes six designs (Modern, Luxury, Cinematic, Studio, Architectural, and Minimal) with a hero photo or video, portfolio, services, testimonials, and a Book a Shoot form, on your own domain or a free yourstudio.shootportal.app address. Requests from the site become client records and projects automatically.",
       answer: (
         <p>
-          Yes. The Sites builder includes Modern, Luxury, and Minimal templates with a hero photo or video, portfolio,
+          Yes. The Sites builder includes six designs (Modern, Luxury, Cinematic, Studio, Architectural, and
+          Minimal) with a hero photo or video, portfolio,
           services, testimonials, and a Book a Shoot form, on your own domain or a free yourstudio.shootportal.app
           address. Requests from the site become client records and projects automatically.
         </p>

@@ -144,12 +144,12 @@ export default async function PhotographyBusinessManagementSoftwarePage() {
               {
                 key: "scheduling",
                 title: "Booking & scheduling",
-                summary: "Proposed shoot times, client replies, and Google Calendar.",
+                summary: "Instant Booking, offered times, and Google or Outlook calendars.",
                 visual: <ShowcaseImage image={MEDIA.booking.calendar} sizes="(min-width: 1024px) 640px, 100vw" />,
                 body: (
                   <p>
-                    Propose a shoot time and the client accepts, declines, or counters. Shoots push to your Google Calendar and your Google events show
-                    on the ShootPortal calendar. Details on the{" "}
+                    Clients pick a real open time, checked against your hours, existing shoots, calendar busy times, and drive time. Or offer up to
+                    three checked times and let the client choose. Shoots are written to your Google or Outlook calendar. Details on the{" "}
                     <Link href="/photography-booking-software" className={A}>
                       photography booking software
                     </Link>{" "}
@@ -208,8 +208,8 @@ export default async function PhotographyBusinessManagementSoftwarePage() {
                 visual: <LoopVideo video={MEDIA.shared.editing} frame="dark" />,
                 body: (
                   <p>
-                    Open any photo in the built-in editor: one-click Auto, exposure, tone, white balance, curves, crop, and HDR or black-and-white
-                    looks. Compare before and after, then save the edit back to the project as a new version.
+                    Open any photo in the built-in editor, including RAW files, and merge bracketed exposures into HDR. Use one-click Auto,
+                    exposure, tone, white balance, curves, and crop. Compare before and after, then save the edit back to the project as a new version.
                   </p>
                 ),
               },
@@ -250,7 +250,7 @@ export default async function PhotographyBusinessManagementSoftwarePage() {
             rows={[
               { task: "Inquiries", before: "Email, DMs, and a form tool", after: "One branded request form that creates the project" },
               { task: "Quotes", before: "Typed fresh for every client", after: "Estimates and proposals from your service catalog" },
-              { task: "Scheduling", before: "Text threads and a calendar app", after: "Proposed times the client accepts, pushed to Google Calendar" },
+              { task: "Scheduling", before: "Text threads and a calendar app", after: "The client books an open time, or picks from times you offer; it lands on your Google or Outlook calendar" },
               { task: "Clients", before: "Contacts, spreadsheets, memory", after: "Client records with history, revenue, and balances" },
               { task: "Payments", before: "Separate invoicing app", after: "Card payments on the project, to your own Stripe" },
               { task: "Delivery", before: "File transfer links", after: "Branded portal with review, approvals, and downloads" },

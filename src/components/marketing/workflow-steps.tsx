@@ -68,9 +68,9 @@ export const WORKFLOW_STEPS = [
     key: "schedule",
     title: "Schedule",
     icon: CalendarClock,
-    summary: "Propose shoot times and let clients confirm inside the portal.",
+    summary: "Clients book a real open time, or pick from times you offer.",
     detail:
-      "Stop trading texts about availability. Propose times, get a clear yes/no, and keep the calendar aligned with the project.",
+      "Stop trading texts about availability. Open times are checked against your hours, existing shoots, calendar, and drive time, and the shoot lands on your calendar.",
   },
   {
     key: "shoot",

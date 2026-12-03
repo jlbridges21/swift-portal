@@ -27,7 +27,7 @@ export const article: BlogArticle = {
   category: "software-comparisons",
   authorId: "jackson-bridges",
   publishedAt: "2026-10-15",
-  updatedAt: "2026-11-16",
+  updatedAt: "2026-12-03",
   factsVerifiedAt: "2026-10-15",
   disclosure: true,
   primaryKeyword: "Google Drive alternative for photographers",
@@ -417,7 +417,7 @@ export const article: BlogArticle = {
               ["Client proofing or approvals", <No key="k" />, <No key="l" />, <Yes key="m">Favorites (galleries) or approve/reject (portals)</Yes>, <Yes key="m2">Favorites, plus approve or request changes on each item</Yes>],
               ["Payment tied to downloads", <No key="n" />, <No key="o" />, "Many platforms; check each", <Yes key="o2">Optional unlock after final payment</Yes>],
               ["Print store", <No key="p" />, <No key="q" />, "Gallery platforms, yes; portals and RE tools vary", <No key="q2">Paid project delivery instead</No>],
-              ["Built-in photo editing", <No key="p3" />, <No key="p4" />, "Rare", <Yes key="p5">Auto, light, color, HDR, healing; saves to the gallery</Yes>],
+              ["Built-in photo editing", <No key="p3" />, <No key="p4" />, "Rare", <Yes key="p5">RAW, HDR merge, Auto, light, color, healing; saves to the gallery</Yes>],
               ["Video alongside photos", "Files only", "Files; Replay add-on for review", "Varies; check video limits per plan", <Yes key="q3">Time-stamped review and versions, included</Yes>],
               ["Estimate, schedule, and messages with the delivery", <No key="q4" />, <No key="q5" />, "Integrated portals only", <Yes key="q6">Same project</Yes>],
               ["Client history in one place", <No key="r">Folders and inbox links</No>, <No key="s">Folders and inbox links</No>, <Yes key="t">Client login or gallery list</Yes>, <Yes key="t2">Client login with every project</Yes>],
@@ -492,7 +492,7 @@ export const article: BlogArticle = {
           </p>
           <p>
             Moving from storage to a client workflow means those steps share one record. In ShootPortal, the request
-            from your website, the proposal, the proposed shoot time, the messages, the edits, the files, and the payment
+            from your website, the proposal, the booked shoot time, the messages, the edits, the files, and the payment
             status all sit on the same project. When a client asks &quot;where are we?&quot;, you open one page, and so
             can they.
           </p>
@@ -513,9 +513,9 @@ export const article: BlogArticle = {
               sit with the files, and every past job is in the client&apos;s login instead of an old email.
             </li>
             <li>
-              <strong>Edited in place:</strong> touch-ups happen in the built-in photo editor (one-click Auto, exposure,
-              white balance, curves, HDR and B&amp;W looks, healing, lens corrections), with adjustments copied across a
-              set. Save to Project and the gallery, downloads, and shares update instantly, while originals are kept.
+              <strong>Edited in place:</strong> touch-ups happen in the built-in photo editor (RAW files, HDR merge of
+              brackets, one-click Auto, exposure, white balance, curves, B&amp;W looks, healing, lens corrections), with
+              adjustments copied across a set. Save to Project and the gallery, downloads, and shares update instantly, while originals are kept.
             </li>
             <li>
               <strong>Your part:</strong> uploading the finals, choosing which media sections the client sees, and
@@ -748,13 +748,14 @@ export const article: BlogArticle = {
     {
       question: "Can I edit photos in ShootPortal before delivering them?",
       answerText:
-        "Yes. ShootPortal has a built-in photo editor with one-click Auto, exposure, highlights and shadows, white balance, color, curves, HDR and B&W looks, healing, masks, and lens corrections, and you can copy adjustments to other photos. Save to Project updates the client's gallery, downloads, and shares instantly, and originals are never overwritten. It edits JPEG, PNG, and WebP files.",
+        "Yes. ShootPortal has a built-in photo editor that opens JPEGs and RAW files (about 40 formats, including CR2/CR3, NEF, ARW, DNG, and RAF) and merges bracketed exposures into HDR. It has one-click Auto, exposure, highlights and shadows, white balance, color, curves, B&W looks, healing, masks, and lens corrections, and you can copy adjustments to other photos. Save to Project updates the client's gallery, downloads, and shares instantly, and originals are never overwritten.",
       answer: (
         <p>
-          Yes. ShootPortal has a built-in photo editor with one-click Auto, exposure, highlights and shadows, white
-          balance, color, curves, HDR and B&amp;W looks, healing, masks, and lens corrections, and you can copy
-          adjustments to other photos. Save to Project updates the client&apos;s gallery, downloads, and shares
-          instantly, and originals are never overwritten. It edits JPEG, PNG, and WebP files.
+          Yes. ShootPortal has a built-in photo editor that opens JPEGs and RAW files (about 40 formats, including
+          CR2/CR3, NEF, ARW, DNG, and RAF) and merges bracketed exposures into HDR. It has one-click Auto, exposure,
+          highlights and shadows, white balance, color, curves, B&amp;W looks, healing, masks, and lens corrections, and
+          you can copy adjustments to other photos. Save to Project updates the client&apos;s gallery, downloads, and
+          shares instantly, and originals are never overwritten.
         </p>
       ),
     },

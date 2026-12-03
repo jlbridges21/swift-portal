@@ -36,7 +36,7 @@ export const article: BlogArticle = {
   category: "pricing-payments",
   authorId: "jackson-bridges",
   publishedAt: "2026-10-15",
-  updatedAt: "2026-11-16",
+  updatedAt: "2026-12-03",
   factsVerifiedAt: "2026-10-15",
   primaryKeyword: "drone photography pricing",
   secondaryKeywords: [
@@ -457,9 +457,10 @@ export const article: BlogArticle = {
             you trust your estimates.
           </p>
           <p>
-            Some of that time is easy to win back. ShootPortal&apos;s built-in photo editor handles quick stills fixes
-            (one-click Auto, exposure, highlights and shadows, white balance, HDR looks, crop, and lens and geometry
-            corrections) and copies the same adjustments across a set of up to 200 photos. Save to Project updates the
+            Some of that time is easy to win back. ShootPortal&apos;s built-in photo editor opens RAW files, including
+            DJI DNGs, merges bracketed exposures into HDR, handles quick stills fixes (one-click Auto, exposure,
+            highlights and shadows, white balance, crop, and lens and geometry corrections), and copies the same
+            adjustments across a set of up to 200 photos. Save to Project updates the
             client&apos;s gallery directly, so there&apos;s no export and re-upload step.
           </p>
           <Figure caption="Example numbers for illustration — not market rates. A conceptual breakdown of where a single drone job's price goes.">
@@ -664,16 +665,17 @@ export const article: BlogArticle = {
               still views the media.
             </li>
             <li>
-              <strong>The flight day is agreed, not assumed.</strong> Propose a shoot time and the client approves it or
-              asks for a different one. Confirmed shoots push to your Google Calendar, and your own events show for
-              conflict checks.
+              <strong>The flight day is agreed, not assumed.</strong> With Instant Booking, the client picks an open
+              time that already accounts for your working hours, other shoots, Google or Outlook busy times, and drive
+              time between sites. Or offer up to three checked times, or send one time for them to approve or ask to
+              change. Confirmed shoots go on your calendar.
             </li>
             <li>
               <strong>Revisions stay on the frame.</strong> Aerial video goes through time-stamped review and numbered
               versions on the same project, so a revision round is a list of resolved notes, not a phone call.
             </li>
           </ul>
-          <Figure caption="Real ShootPortal screens: a scheduled aerial shoot with services and client details (left), and the client approving the proposed shoot time or asking for another (right).">
+          <Figure caption="Real ShootPortal screens: a scheduled aerial shoot with services and client details (left), and the client approving a shoot time you sent or asking for another (right).">
             <TwoSidedScreens business="project-scheduled" client="portal-shoot-time" />
           </Figure>
           <Figure caption="ShootPortal's verified features at each stage of a job.">

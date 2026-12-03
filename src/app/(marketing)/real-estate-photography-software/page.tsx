@@ -133,7 +133,7 @@ export default async function RealEstatePhotographySoftwarePage() {
             rows={[
               { task: "New request", before: "Text or email; you retype the address and services", after: "Agent submits your branded request form: service, address, preferred date, notes" },
               { task: "Pricing", before: "Quote from memory, forget the travel fee", after: "Preliminary estimate from your service catalog, with a driving-distance travel fee" },
-              { task: "Scheduling", before: "Texting times back and forth", after: "Propose a time; the agent accepts or counters; it pushes to your Google Calendar" },
+              { task: "Scheduling", before: "Texting times back and forth", after: "The agent books a real open time, or picks from times you offer; it lands on your Google or Outlook calendar" },
               { task: "Updates", before: "\"Any update on Oak Street?\"", after: "The agent sees the project stage in the portal" },
               { task: "Payment", before: "Separate invoice app, manual reminders", after: "Card payment through your own Stripe account, deposit on approval if you want one" },
               { task: "Delivery", before: "Folder links that expire or get lost", after: "One link per property: photos, video, tours, Print or MLS sizes, ZIP download" },
@@ -195,9 +195,9 @@ export default async function RealEstatePhotographySoftwarePage() {
               title="Confirm shoot times without the text-message ping-pong"
               body={
                 <p>
-                  Propose a shoot time from the project. The agent accepts, declines, or suggests another time in the portal, and
-                  confirmed shoots push to your Google Calendar. Your Google events also show inside the ShootPortal calendar, so
-                  you can spot conflicts before you propose.
+                  With Instant Booking, the agent picks an open time that already fits your hours, existing shoots, and the drive
+                  from your last job. Or offer up to three checked times from the project, and the agent picks one in the portal.
+                  Confirmed shoots are written to your Google or Outlook calendar, and busy times there block booking.
                 </p>
               }
               bullets={[
@@ -242,8 +242,8 @@ export default async function RealEstatePhotographySoftwarePage() {
               title="Edit listing photos without leaving ShootPortal"
               body={
                 <p>
-                  Open any photo from the project in the built-in editor. Start with one-click Auto, then fine-tune exposure,
-                  highlights, shadows, whites, and white balance, or try the HDR and black-and-white looks. Flip to before and
+                  Open any photo from the project in the built-in editor, including RAW files, and merge bracketed exposures into
+                  HDR. Start with one-click Auto, then fine-tune exposure, highlights, shadows, whites, and white balance. Flip to before and
                   after to check your work, and save the edit back to the project as a new version the agent sees in the portal.
                 </p>
               }

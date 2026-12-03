@@ -72,7 +72,7 @@ export const SOLUTION_PAGES: readonly SolutionPage[] = [
     relatedArticles: [
       "how-to-get-real-estate-photography-clients",
       "how-to-start-real-estate-photography-business",
-      "best-real-estate-photography-booking-software",
+      "how-to-start-drone-photography-business",
     ],
   },
   {
@@ -95,7 +95,7 @@ export const SOLUTION_PAGES: readonly SolutionPage[] = [
     relatedArticles: [
       "how-to-get-real-estate-photography-clients",
       "how-to-start-drone-photography-business",
-      "how-to-start-real-estate-photography-business",
+      "real-estate-photography-pricing-guide",
     ],
   },
   {

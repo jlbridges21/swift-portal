@@ -25,7 +25,7 @@ export const article: BlogArticle = {
   category: "real-estate-photography",
   authorId: "jackson-bridges",
   publishedAt: "2026-10-15",
-  updatedAt: "2026-11-16",
+  updatedAt: "2026-12-03",
   primaryKeyword: "how to get real estate photography clients",
   secondaryKeywords: [
     "real estate photography marketing",
@@ -174,11 +174,14 @@ export const article: BlogArticle = {
           </Figure>
           <ProductCallout title="Your website and your booking form are one system">
             <p>
-              ShootPortal&apos;s website builder (Modern, Luxury, or Minimal templates) shows your portfolio projects,
-              up to nine featured services, testimonials you paste in, and your social links, on your own domain. Book a
+              ShootPortal builds your website during setup in one of six designs, live right away and ready for your own
+              domain. It shows your portfolio projects, up to nine featured services, testimonials you paste in, and
+              your social links. Book a
               Shoot opens a branded request form where the agent enters their brokerage, picks services from your
               catalog, and sees a preliminary estimate the moment they submit. No account needed, and the client and
-              project are created for you.
+              project are created for you. Our{" "}
+              <SiteLink href="/real-estate-photography-website">real estate photography website</SiteLink> page shows
+              the designs.
             </p>
           </ProductCallout>
           <InlineCta
@@ -319,6 +322,13 @@ export const article: BlogArticle = {
             use your real-world business name without stuffing in keywords, and choose the fewest, most specific
             categories that describe what you do. P.O. boxes and virtual offices aren&apos;t eligible addresses.
           </p>
+          <p>
+            Your website can back up the profile with a page for each town you serve. In ShootPortal you pick towns by
+            ZIP code and radius or by name, and each gets a service area page with a map, the services you sell, and
+            local portfolio work. Our guide to{" "}
+            <SiteLink href="/local-seo-for-photographers">local SEO for photographers</SiteLink> covers how those
+            pages and your profile work together.
+          </p>
           <h3>10. Ask for reviews the right way</h3>
           <p>
             Reviews help agents trust a photographer they haven&apos;t worked with. Google&apos;s{" "}
@@ -345,14 +355,16 @@ export const article: BlogArticle = {
             that link sees who shot the home. It&apos;s free advertising, placed in front of exactly the people who hire
             real estate photographers.
           </p>
-          <Figure caption="Real ShootPortal screens: the property website editor on your side (Modern, Luxury, and Coastal designs), and the finished listing site on a buyer's phone, built automatically from the photos you delivered.">
+          <Figure caption="Real ShootPortal screens: the property website editor on your side (one of six designs), and the finished listing site on a buyer's phone, built automatically from the photos you delivered.">
             <TwoSidedScreens business="property-website-editor" client="phone-property-website" />
           </Figure>
           <p>
             In ShootPortal, property websites are built from the delivered photos and project details, with sections
             for key facts, the gallery, video, floor plans, a virtual tour, open house times, and the agent&apos;s
             contact card. Status updates from Coming Soon to Sold, there&apos;s an unbranded MLS-safe version, and view
-            tracking shows the agent how much attention their listing is getting.
+            tracking shows the agent how much attention their listing is getting. You can include{" "}
+            <SiteLink href="/property-websites">property websites</SiteLink> free or sell them to agents, and the
+            payment goes to your own Stripe account.
           </p>
         </>
       ),
@@ -423,7 +435,7 @@ export const article: BlogArticle = {
             <li>
               <strong>Booking is the same every time.</strong> The agent requests the next listing from your branded
               request form, picks a package from your service list, and gets an estimate to approve in their portal.
-              You propose a shoot time, and they accept it or suggest another.
+              They pick an open time with Instant Booking, choose from times you offer, or approve the one you send.
             </li>
             <li>
               <strong>You remember what they like.</strong> Their client record keeps timestamped notes (usual

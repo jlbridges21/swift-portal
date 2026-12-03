@@ -278,8 +278,8 @@ export default async function PhotographyBookingSoftwarePage() {
               { task: "Inquiry", before: "A text with half the details", after: "A request form with address, service, preferred date, and notes" },
               { task: "Client record", before: "Typed into a spreadsheet later", after: "Created from the request; returning clients request from their portal" },
               { task: "Price", before: "Quoted by email from memory", after: "Preliminary estimate from your catalog, then an official proposal" },
-              { task: "Time", before: "Back-and-forth until someone agrees", after: "Proposed time with accept, decline, or counter" },
-              { task: "Calendar", before: "Entered by hand, sometimes twice", after: "Pushed to Google Calendar from the project" },
+              { task: "Time", before: "Back-and-forth until someone agrees", after: "An open time the client picks, or up to three times you offer" },
+              { task: "Calendar", before: "Entered by hand, sometimes twice", after: "Written to your Google or Outlook calendar" },
               { task: "After the shoot", before: "A new thread for files and invoices", after: "The same project handles review, payment, and delivery" },
             ]}
           />

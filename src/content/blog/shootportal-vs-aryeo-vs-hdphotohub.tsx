@@ -36,7 +36,7 @@ export const article: BlogArticle = {
   category: "software-comparisons",
   authorId: "jackson-bridges",
   publishedAt: "2026-10-15",
-  updatedAt: "2026-11-16",
+  updatedAt: "2026-12-03",
   factsVerifiedAt: "2026-10-15",
   primaryKeyword: "Aryeo vs HDPhotoHub",
   secondaryKeywords: [
@@ -118,8 +118,8 @@ export const article: BlogArticle = {
           <h3>ShootPortal: the all-in-one platform for every job type</h3>
           <p>
             ShootPortal runs the whole job under your brand. Agents find you on your ShootPortal website and request a
-            shoot; they see an instant estimate, approve your proposal in one click, and accept the shoot time you
-            propose. After the shoot you polish finals in the built-in editor, collect frame-pinned feedback on video,
+            shoot; they see an instant estimate, approve your proposal in one click, and pick an open shoot time or
+            one of the times you offer. After the shoot you polish finals in the built-in editor, collect frame-pinned feedback on video,
             get paid into your own Stripe, and deliver Print or MLS files. Then ShootPortal builds a property website,
             social posts, and a print flyer for the listing, which you include or sell to the agent. It was built by a
             drone business owner, so it handles listings, aerials, and commercial video the same way.
@@ -218,9 +218,9 @@ export const article: BlogArticle = {
                 <Yes key="r2a">Free Lite plan</Yes>,
                 "Free account; trial terms not stated",
               ],
-              ["Business website builder", <Yes key="r3a">Templates, portfolio, Book a Shoot form, custom domain</Yes>, "Not stated", "Not stated"],
+              ["Business website builder", <Yes key="r3a">Six designs, portfolio, Book a Shoot form, custom domain</Yes>, "Not stated", "Not stated"],
               ["How jobs come in", "Book a Shoot form with instant preliminary estimate", "Embeddable order forms with add-ons", "Shopping cart with dependent add-ons"],
-              ["Scheduling", "You propose times; client accepts or counters; pushes to Google Calendar", "Territories, booking limits, buffers", "Smart Scheduling with drive time"],
+              ["Scheduling", "Instant Booking of open times (hours, buffers, drive time, Google and Outlook busy times) or up to 3 times you offer", "Territories, booking limits, buffers", "Smart Scheduling with drive time"],
               ["Travel fees", "Driving-distance tiers or per-mile", "Percentage, flat, or by distance/time", "Not stated"],
               ["Project pipeline", "8 stages, request to delivered", "Content dashboard; reporting on Pro", "Not stated"],
               ["Automated branded emails", <Yes key="r5a">At every stage, with reminders</Yes>, "Not stated", "Not stated"],
@@ -228,7 +228,7 @@ export const article: BlogArticle = {
               ["Proposal approval online", <Yes key="r6a">Versioned, with PDF and expiry</Yes>, "Not stated", "Not stated"],
               ["Property history per address", <Yes key="r6b">Projects and revenue per address</Yes>, "Not stated", "Not stated"],
               ["Client messaging on the job", <Yes key="r6c">Two-way, on the project</Yes>, "Not stated", "Not stated"],
-              ["Built-in photo editor", <Yes key="r7a">Auto, tone, color, HDR looks, healing, batch</Yes>, "Not stated", "Not stated"],
+              ["Built-in photo editor", <Yes key="r7a">RAW files, HDR merge of brackets, batch adjustments</Yes>, "Not stated", "Not stated"],
               ["Media delivery", "Print + MLS (2048px), ZIP, video, 3D and tour links", "Delivery center, branded delivery pages", "Login-free pages, MLS resizing, 3D embeds"],
               ["Approve / request changes per file", <Yes key="r8b">With written feedback</Yes>, "Not stated", "Not stated"],
               ["Sharing with people who have no account", <Yes key="r8c">View links; email shares with expiry</Yes>, "Not stated", <Yes key="r8d">Login-free download pages</Yes>],
@@ -237,7 +237,7 @@ export const article: BlogArticle = {
               ["Deposits", <Yes key="r11a" />, <Yes key="r11b" />, <Yes key="r11c" />],
               ["Tips / promo codes", <No key="r12a" />, <Yes key="r12b">Promo codes</Yes>, <Yes key="r12c" />],
               ["Video review", <Yes key="r13a">Frame-pinned comments, numbered versions</Yes>, "Not stated", "Not stated"],
-              ["Property websites", <Yes key="r14a">Per listing, Modern/Luxury/Coastal, MLS-safe version</Yes>, "Marketing center (Pro)", <Yes key="r14c">Full Delivery</Yes>],
+              ["Property websites", <Yes key="r14a">Per listing, six designs, MLS-safe version</Yes>, "Marketing center (Pro)", <Yes key="r14c">Full Delivery</Yes>],
               ["Social graphics and flyers", <Yes key="r14d">Posts, Stories, carousel, print flyer</Yes>, "Not stated", <Yes key="r14e">Full Delivery</Yes>],
               ["Sell marketing to agents as an add-on", <Yes key="r14f">Your price, paid to your Stripe</Yes>, "Not stated", "Not stated"],
               ["Zillow Showcase delivery", <No key="r15a" />, <Yes key="r15b">Aryeo says it&apos;s the only one</Yes>, <No key="r15c">Not offered</No>],
@@ -285,14 +285,17 @@ export const article: BlogArticle = {
             limits, and travel-time buffers. HDPhotoHub&apos;s shopping cart suggests add-ons based on what&apos;s
             already in the order, and Smart Scheduling factors in drive time and job duration.
           </p>
-          <h3>ShootPortal: the client requests from your website, you stay in control</h3>
+          <h3>ShootPortal: the client books from your website, on your terms</h3>
           <p>
             In ShootPortal, booking starts on your own website. The agent clicks Book a Shoot and fills in the
             property, services from your catalog, a preferred date, and notes, with no account needed. They see a
             preliminary estimate the moment they submit, including a travel fee by driving distance, and the request
             creates the client record and the project automatically. You send the official proposal; once it&apos;s
-            approved, you propose a shoot time and the client accepts or counters in one click. Shoots push to your
-            Google Calendar, and your Google events show read-only in ShootPortal so you can spot conflicts.
+            approved, the client gets a shoot time one of two ways. With Instant Booking on, they pick an open time
+            that is checked against your working hours, service durations, buffers, daily limits, existing shoots,
+            Google and Outlook busy times, and the real drive time between shoots. Or you offer up to three checked
+            times and they choose one. Shoots are written to the Google or Outlook calendar you connect, and your
+            Google events show on the ShootPortal calendar so you can spot conflicts.
           </p>
           <Figure caption="Left: your service catalog with starting prices. Right: the Book a Shoot form agents fill in on their phone, which turns your catalog into an instant estimate.">
             <TwoSidedScreens business="services" client="phone-request-form" clientLabel="What the agent sees" />
@@ -301,7 +304,8 @@ export const article: BlogArticle = {
             <BookingFlowDiagram />
           </Figure>
           <p>
-            Proposing times keeps your route and your day in your hands, and it works just as well for a standard
+            You choose how much control to hand over: Instant Booking can be off, optional, or required. Either way the
+            times offered respect your route and your day, and it works just as well for a standard
             listing as for a quoted aerial or commercial job. Our{" "}
             <BlogLink slug="best-real-estate-photography-booking-software">booking software guide</BlogLink> compares
             more scheduling approaches.
@@ -520,7 +524,7 @@ export const article: BlogArticle = {
               you can sell, all at one flat price.
             </li>
             <li>
-              <strong>Trade-offs:</strong> no Showcase delivery. Agents can self-book open slots with Instant Booking, which
+              <strong>Trade-offs:</strong> no Showcase delivery, no MLS syndication, and no contracts or e-signatures. Agents can self-book open slots with Instant Booking, which
               checks your hours and drive time between shoots, or you can turn it off and offer times yourself.
             </li>
           </ul>
@@ -675,12 +679,14 @@ export const article: BlogArticle = {
     {
       question: "Can agents book a time slot themselves in ShootPortal?",
       answerText:
-        "Agents request a shoot from your website's Book a Shoot form with a preferred date and see an instant estimate. You then propose a shoot time that they accept or counter in one click, which keeps your schedule in your control. Aryeo and HDPhotoHub are built around agent-driven ordering.",
+        "Yes, if you turn on Instant Booking. Agents request a shoot from your website's Book a Shoot form and see an instant estimate. With Instant Booking on, they pick an open time that ShootPortal has checked against your hours, buffers, existing shoots, Google and Outlook busy times, and drive time. You can make it optional or required, or turn it off and offer up to three checked times instead. Each client can also get a personal booking link.",
       answer: (
         <p>
-          Agents request a shoot from your website&apos;s Book a Shoot form with a preferred date and see an instant
-          estimate. You then propose a shoot time that they accept or counter in one click, which keeps your schedule
-          in your control. Aryeo and HDPhotoHub are built around agent-driven ordering.
+          Yes, if you turn on Instant Booking. Agents request a shoot from your website&apos;s Book a Shoot form and
+          see an instant estimate. With Instant Booking on, they pick an open time that ShootPortal has checked against
+          your hours, buffers, existing shoots, Google and Outlook busy times, and drive time. You can make it optional
+          or required, or turn it off and offer up to three checked times instead. Each client can also get a
+          personal booking link.
         </p>
       ),
     },

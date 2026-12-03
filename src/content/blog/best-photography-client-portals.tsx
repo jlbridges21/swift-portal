@@ -29,9 +29,9 @@ export const article: BlogArticle = {
   category: "client-management",
   authorId: "jackson-bridges",
   publishedAt: "2026-10-15",
-  updatedAt: "2026-11-16",
+  updatedAt: "2026-12-03",
   factsVerifiedAt: "2026-10-15",
-  primaryKeyword: "photography client portal",
+  primaryKeyword: "best photography client portal",
   secondaryKeywords: [
     "client portal for photographers",
     "videographer client portal",
@@ -394,7 +394,7 @@ export const article: BlogArticle = {
             }
             bestFor="Real estate photographers, drone pilots, and videographers who want clients to approve, pay, and download in one place, with no app to install."
             pros={[
-              "Clients approve proposals in one click (deposit collected automatically), download the PDF, and approve or counter a proposed shoot time",
+              "Clients approve proposals in one click (deposit collected automatically), download the PDF, and pick a shoot time: an open slot with Instant Booking or one of up to 3 times you offer",
               "Photos, video, 360 tours, 3D models, and documents in one place, with hearts for favorites",
               "Approve or flag each deliverable; time-stamped, frame-pinned video comments with numbered versions, replacing Frame.io or Dropbox Replay",
               "Pay by card, Apple Pay, Google Pay, or bank (ACH) straight to your Stripe; ShootPortal takes 0%",
@@ -404,12 +404,14 @@ export const article: BlogArticle = {
             ]}
             cons={[
               "Client updates go out as branded emails (with open and click tracking) rather than texts",
+              "No contracts, e-signatures, or client questionnaires in the portal, and no print sales or online store",
             ]}
           >
             <p>
               ShootPortal&apos;s portal is organized around a project. The client sees where the job stands in
               plain-language stages, approves or requests changes to the estimate (and can download it as a PDF),
-              accepts or counter-proposes the shoot time, and then reviews the deliverables. You decide which media
+              picks a shoot time (an open slot checked against your calendar and drive time with Instant Booking, or one
+              of up to three times you offer), and then reviews the deliverables. You decide which media
               sections each client sees, and you can keep downloads locked until the final payment while still letting
               the client preview everything.
             </p>
@@ -606,8 +608,9 @@ export const article: BlogArticle = {
               can be collected on approval) or request changes, and can download it as a PDF.
             </li>
             <li>
-              <strong>Confirm the shoot time.</strong> You propose a time; they tap Approve Time or request a different
-              one.
+              <strong>Pick the shoot time.</strong> With Instant Booking on, they choose an open time that already
+              accounts for your other shoots, Google or Outlook busy times, and drive time. Otherwise you offer up to
+              three checked times and they tap one.
             </li>
             <li>
               <strong>Review the work.</strong> Photos appear in folders, alongside video, 360 tours, 3D model

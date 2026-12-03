@@ -35,7 +35,7 @@ export const article: BlogArticle = {
   category: "pricing-payments",
   authorId: "jackson-bridges",
   publishedAt: "2026-10-15",
-  updatedAt: "2026-11-16",
+  updatedAt: "2026-12-03",
   factsVerifiedAt: "2026-10-15",
   primaryKeyword: "real estate photography pricing",
   secondaryKeywords: [
@@ -349,7 +349,9 @@ export const article: BlogArticle = {
             In ShootPortal, each product is either Included (free, as a reason to book you) or Paid. The defaults are $49
             for the property website and $29 for the social media kit, with an optional bundle and per-project overrides.
             Those are starting points you change, not market rates. Because the kit is generated from photos you already
-            edited, your cost is a few minutes of review, so almost all of the price is margin.
+            edited, your cost is a few minutes of review, so almost all of the price is margin. The{" "}
+            <SiteLink href="/property-websites">property websites</SiteLink> page shows the six designs, and payment
+            goes to your own Stripe account with no cut taken by ShootPortal.
           </p>
           <p>
             A simple approach: include the kit in your top package to make it the obvious choice, and sell it as an
@@ -433,8 +435,9 @@ export const article: BlogArticle = {
             Agents expect one package price in your core area, so define a home zone and charge travel beyond it. Use
             distance tiers (a flat fee per band of miles) or a free radius plus a per-mile rate with a cap. For
             reference, PFRE&apos;s commercial article used a $1.50-per-mile example in 2021. Set your own rate from your
-            vehicle costs and your time on the road. Calculating distance by ZIP code keeps the fee consistent and
-            explainable.
+            vehicle costs and your time on the road. Calculating the fee from actual driving distance keeps it
+            consistent and explainable, and an &quot;outside our area, quote required&quot; rule covers the far-off
+            jobs.
           </p>
           <h3>Luxury properties</h3>
           <p>
@@ -560,8 +563,10 @@ export const article: BlogArticle = {
             <TwoSidedScreens business="services" client="portal-estimate" />
           </Figure>
           <p>
-            The same platform runs the rest of the listing: your business website with a Book a Shoot button,
-            scheduling, the photo editor, video review, branded delivery in Print or MLS sizes, and the property website
+            The same platform runs the rest of the listing: your{" "}
+            <SiteLink href="/real-estate-photography-website">business website</SiteLink> with a Book a Shoot button
+            and a page for each town you serve (see{" "}
+            <SiteLink href="/local-seo-for-photographers">local SEO for photographers</SiteLink>), scheduling, the photo editor, video review, branded delivery in Print or MLS sizes, and the property website
             and social kit you sell on top. Compare it with other tools in the guide to{" "}
             <BlogLink slug="best-real-estate-photography-software">real estate photography software</BlogLink>. For
             getting paid on approved proposals, see the{" "}
@@ -702,11 +707,12 @@ export const article: BlogArticle = {
     {
       question: "Should I charge real estate agents a travel fee?",
       answerText:
-        "Yes, beyond a defined home zone. Use distance tiers or a free radius plus a per-mile rate with a cap, based on your vehicle cost and time. Calculating distance by ZIP code keeps the fee consistent and easy to explain.",
+        "Yes, beyond a defined home zone. Use distance tiers or a free radius plus a per-mile rate with a cap, based on your vehicle cost and time. Calculating the fee from actual driving distance keeps it consistent and easy to explain.",
       answer: (
         <p>
           Yes, beyond a defined home zone. Use distance tiers or a free radius plus a per-mile rate with a cap, based on
-          your vehicle cost and time. Calculating distance by ZIP code keeps the fee consistent and easy to explain.
+          your vehicle cost and time. Calculating the fee from actual driving distance keeps it consistent and easy to
+          explain.
         </p>
       ),
     },

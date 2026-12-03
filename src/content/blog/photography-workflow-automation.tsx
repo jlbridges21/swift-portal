@@ -26,7 +26,7 @@ export const article: BlogArticle = {
   category: "business-automation",
   authorId: "jackson-bridges",
   publishedAt: "2026-10-15",
-  updatedAt: "2026-11-16",
+  updatedAt: "2026-12-03",
   factsVerifiedAt: "2026-10-15",
   primaryKeyword: "photography workflow automation",
   secondaryKeywords: [
@@ -248,16 +248,17 @@ export const article: BlogArticle = {
           <h3>Scheduling</h3>
           <p>
             Approval should trigger scheduling, not a separate email chain. There are two models. Some tools let clients
-            self-book into open slots, which suits simple, repeatable sessions. Others let you propose a time and the
-            client accepts or counters, which suits work that depends on weather, light, site access, or travel. Many
-            drone and exterior jobs fit the second model better, because the &quot;right&quot; time isn&apos;t only
-            about your availability. Our{" "}
-            <SiteLink href="/photography-booking-software">photography booking software</SiteLink> page shows how the
-            propose-and-confirm model works from request to confirmed shoot.
+            self-book into open slots, which suits simple, repeatable sessions. Others have you choose the times you
+            offer, which suits work that depends on weather, light, site access, or travel. Many drone and exterior jobs
+            need some of the second model, because the &quot;right&quot; time isn&apos;t only about your availability.
+            Self-booking only works if the open slots are real: checked against your hours, buffers, existing shoots,
+            calendar, and the drive between jobs. Our{" "}
+            <SiteLink href="/photography-booking-software">photography booking software</SiteLink> page shows how
+            Instant Booking and offered times work from request to confirmed shoot.
           </p>
           <p>
             Whichever model you use, the confirmed time should land on the calendar you actually look at, and your
-            existing commitments should be visible when you pick a slot.
+            existing commitments should block the times clients can pick.
           </p>
           <Figure caption="Real ShootPortal screen: a ShootPortal calendar with a confirmed shoot alongside other bookings (sample client data).">
             <ProductPreview view="calendar" />
@@ -304,12 +305,13 @@ export const article: BlogArticle = {
             trip is a chance to deliver the wrong version. Doing routine corrections where the job already lives cuts
             that out.
           </p>
-          <Figure caption="Real ShootPortal screen: the built-in photo editor with one-click Auto, exposure, highlights, shadows, white balance, curves, and HDR or B&amp;W looks. Save to Project updates the gallery, downloads, and shares instantly, and the original is never overwritten.">
+          <Figure caption="Real ShootPortal screen: the built-in photo editor with one-click Auto, exposure, highlights, shadows, white balance, curves, and B&amp;W looks. Save to Project updates the gallery, downloads, and shares instantly, and the original is never overwritten.">
             <AppScreen view="photo-editor" />
           </Figure>
           <p>
-            ShootPortal&apos;s editor works on JPEG, PNG, and WebP files you&apos;ve uploaded to the project, with
-            before/after, crop and lens corrections, spot healing, and masks. Copy adjustments from one photo to the rest
+            ShootPortal&apos;s editor works on JPEGs and on RAW files (about 40 formats, including CR3, NEF, ARW, and DJI
+            DNG) you&apos;ve uploaded to the project. It merges bracketed exposures into HDR, with before/after, crop and
+            lens corrections, spot healing, and masks. Copy adjustments from one photo to the rest
             of the set in batch sessions of up to 200 photos. Clients only ever see the saved result.
           </p>
           <h3>Make revisions structured</h3>
@@ -355,7 +357,7 @@ export const article: BlogArticle = {
           <h3>Client communication</h3>
           <p>
             Automated communication should be about status, not chatter. A sensible set of automatic messages covers:
-            request received, estimate ready, shoot time proposed or confirmed, media ready for review, payment
+            request received, estimate ready, shoot booked or confirmed, media ready for review, payment
             requested, payment received, and delivered. Everything else should be a real conversation, ideally kept on
             the project so you and the client can scroll back through decisions.
           </p>
@@ -422,7 +424,7 @@ export const article: BlogArticle = {
               ["3. Estimate", "Scope confirmed", "Build from packages; apply travel fee; set expiry", "Estimate tool", "System + you"],
               ["3a. Estimate reminder", "No approval after a few days", "Send polite reminder", "Email template", "System"],
               ["4. Deposit", "Estimate approved", "Request deposit (percent or fixed)", "Payments", "System"],
-              ["5. Scheduling", "Deposit paid or estimate approved", "Propose or offer time; push to calendar", "Calendar", "You + client"],
+              ["5. Scheduling", "Deposit paid or estimate approved", "Client books an open time, or you offer times; push to calendar", "Calendar", "You + client"],
               ["6. Preparation", "Shoot confirmed", "Attach shot list or brief; check access, weather, airspace", "Project checklist", "You"],
               ["7. Session", "Shoot day", "Shoot; mark complete", "Project status", "You"],
               ["8. Review", "Media uploaded", "Notify client; collect per-item feedback and video comments", "Client portal / review tool", "Client"],
@@ -490,7 +492,7 @@ export const article: BlogArticle = {
               ["3. Estimate", "Preliminary estimate from your service catalog, with a driving-distance travel fee", "Official estimate with versions, expiry, and PDF", "Reviewing and sending the official estimate"],
               ["3a. Estimate reminder", "Reminder emails for proposals", "—", "Deciding when to call instead"],
               ["4. Deposit", "Deposit request on approval (percentage or fixed), if configured", "Payment status on the project", "Choosing your deposit policy"],
-              ["5. Scheduling", "Confirmed shoots pushed to Google Calendar; scheduling reminder emails", "Calendar with your Google events shown read-only", "Proposing the shoot time (client accepts, declines, or counters)"],
+              ["5. Scheduling", "Instant Booking checks hours, buffers, existing shoots, Google or Outlook busy times, and drive time; confirmed shoots written to your calendar; shoot reminders before the day", "Calendar with your Google events shown alongside your shoots", "Choosing Instant Booking or offering up to 3 times; overriding a conflict when you need to"],
               ["6. Preparation", "—", "Address and request notes on the project", "Shot list, gear, weather, airspace, LAANC"],
               ["7. Session", "—", "—", "Shooting; updating the project when you're done"],
               ["8. Review", "Review reminder emails; batched notifications for video comments", "Per-item approve or reject with feedback; time-stamped video comments; numbered versions", "Uploading media; your own final check"],

@@ -29,6 +29,13 @@ Not a live Google rank tracker; directional only.
 - **photo and video delivery software:** demand for photos + video together, video review with
   time-coded comments and versions. → Lead with those; do not claim streaming/transcoding.
 
+## Blog primary keywords (Dec 2026)
+
+Comparison articles carry the "best …" form of the keyword ("best real estate photography software")
+so they never share a primary keyword with a landing page; the landing page keeps the vendor form.
+The client-management guide is titled "How to Manage Real Estate Photography Clients" and targets the
+how-to intent; `/real-estate-photography-crm` owns "real estate photography CRM".
+
 ## Rule: commercial pages vs. articles
 
 | Intent | Owned by | Examples |
@@ -50,8 +57,10 @@ compared" → article). Never point two landing pages at the same primary keywor
 | `/photography-client-portal` | photography client portal | client portal for photographers; branded photography client portal; client portal for videographers; photography client delivery portal | Commercial; client-experience product | Photographers and videographers (any niche) | Trial (`seo:client-portal:*`) | best-photography-client-portals, how-to-create-photography-client-portal, how-to-deliver-real-estate-photos, best-photo-video-delivery-platforms |
 | `/real-estate-photography-crm` | real estate photography CRM | CRM for real estate photographers; real estate photography client management; real estate media client management; photographer CRM software | Commercial; relationship + project tracking (agents, properties) | RE photographers managing many agents | Trial (`seo:crm:*`) | best-photography-crm-software, real-estate-photography-client-management, real-estate-photography-automation, how-to-get-real-estate-photography-clients |
 | `/photo-video-delivery-software` | photo and video delivery software | photo delivery software; video delivery platform; photography client delivery software; professional photo delivery; media delivery platform | Commercial; delivery product | Photographers, videographers, drone operators, RE media | Trial (`seo:media-delivery:*`) | best-photo-video-delivery-platforms, best-real-estate-photography-delivery-software, google-drive-vs-dropbox-photo-delivery, how-to-send-large-video-files-to-clients, best-video-review-approval-software |
-
-| `/photography-booking-software` | photography booking software | photography scheduling software; photographer scheduling software; photography appointment booking; client booking software for photographers | Commercial; request-to-confirmed-shoot booking (**not** self-scheduling into open slots) | Photographers taking client-commissioned shoots | Trial (`seo:booking:*`) | best-real-estate-photography-booking-software, photography-workflow-automation, how-to-get-real-estate-photography-clients |
+| `/real-estate-photography-website` | real estate photography website | real estate photography website builder; drone photography website; photography website with booking; website for real estate photographers | Commercial; website builder included in the plan | RE photographers and drone pilots without a site, or paying for Squarespace/Wix | Trial (`seo:website-builder:*`) | how-to-get-real-estate-photography-clients, how-to-start-real-estate-photography-business, how-to-start-drone-photography-business |
+| `/local-seo-for-photographers` | local seo for photographers | service area pages; local seo for real estate photographers; photographer google search console; city pages for photographers | Commercial/informational; city pages, map, structured data, SEO dashboard. **Never promise rankings.** | Same as above, plus anyone asking "how do I show up in nearby towns" | Trial (`seo:local-seo:*`) | how-to-get-real-estate-photography-clients, how-to-start-drone-photography-business, real-estate-photography-pricing-guide |
+| `/property-websites` | single property website | property website for real estate photographers; real estate listing website; sell property websites to agents; social media kit for listings | Commercial; add-on revenue (six designs, social kit, sell to agents, 0% cut) | RE photographers looking for upsells / Aryeo-style property sites | Trial (`seo:property-websites:*`) | how-to-deliver-real-estate-photos, best-aryeo-alternatives, best-real-estate-photography-delivery-software |
+| `/photography-booking-software` | photography booking software | photography scheduling software; photographer scheduling software; photography appointment booking; client booking software for photographers | Commercial; Instant Booking (clients pick a real open time checked against hours, drive time and Google/Outlook busy times) plus offered times | Photographers taking client-commissioned shoots | Trial (`seo:booking:*`) | best-real-estate-photography-booking-software, photography-workflow-automation, how-to-get-real-estate-photography-clients |
 | `/photography-invoicing-software` | photography invoicing software | photography payment software; invoicing software for photographers; photographer invoice management; real estate photography invoicing; drone photography invoicing software | Commercial; estimates → deposit → payment request → receipt on the project | Photographers and drone pilots | Trial (`seo:invoicing:*`) | best-photography-invoicing-software, get-paid-before-delivering-real-estate-photos, real-estate-photography-pricing-guide |
 | `/video-review-approval-software` | video review software | video approval software; client video review platform; video feedback software; time-stamped video comments; video review software for videographers | Commercial; client feedback + versions + delivery (not an editor, not a frame.io replacement for post teams) | Videographers, drone video, RE media | Trial (`seo:video-review:*`) | best-video-review-approval-software, how-to-send-large-video-files-to-clients, best-photo-video-delivery-platforms |
 | `/real-estate-photography-workflow-software` | real estate photography workflow software | real estate photography workflow automation; automated real estate photography workflow; real estate media workflow software; photography business automation | Commercial; what is automated vs. centralized | RE photographers / growing media teams | Trial (`seo:workflow:*`) | real-estate-photography-automation, photography-workflow-automation, best-real-estate-photography-software |
@@ -68,8 +77,10 @@ compared" → article). Never point two landing pages at the same primary keywor
   and 2. The landing page is the vendor page; the article's title/H1 lead with "Best … (2026)" for
   comparison intent. They link to each other with distinct anchors.
 - **Booking:** "real estate photography booking software" stays with the booking comparison article,
-  not the landing page. SERP is dominated by self-scheduling engines (Appointy, Cal.com, Wix); the
-  page says up front that clients request and respond to proposed times rather than picking open slots.
+  not the landing page. Since Instant Booking shipped (Dec 2026) the page competes for self-scheduling
+  queries too: clients pick a real open time checked against working hours, drive time between shoots
+  and Google or Outlook busy times, or choose from up to 3 offered times. (Before that it described
+  request-and-propose only.)
 - **Business management vs. real estate software (1) vs. CRM (4):** page 10 speaks to any
   client-commissioned photo/video business; page 1 is listing-specific (agents, MLS); page 4 is the
   relationship record. "photography client management software" was dropped from page 10 to avoid
@@ -128,6 +139,8 @@ and link to the calculators; the calculators own the interactive "calculator" in
 | Client portal | `/photography-client-portal` | Client portal guides, client questionnaire |
 | Media delivery | `/photo-video-delivery-software` | Delivery guides, Drive vs Dropbox, large video files |
 | Booking and scheduling | `/photography-booking-software` | Booking software comparison, getting clients |
+| Website and local SEO | `/real-estate-photography-website`, `/local-seo-for-photographers` | Getting clients, start-a-business guides, pricing guide |
+| Property websites and add-ons | `/property-websites` | Delivery guides, Aryeo alternatives, delivery software comparison |
 | Invoicing and payments | `/photography-invoicing-software` | Invoicing comparison, get paid before delivering, invoice template, quote builder |
 | Video review | `/video-review-approval-software` | Video review comparison |
 | Pricing | Tools (calculators) | Both pricing guides, pricing sheet, quote template |

@@ -28,7 +28,7 @@ export const article: BlogArticle = {
   category: "business-automation",
   authorId: "jackson-bridges",
   publishedAt: "2026-10-15",
-  updatedAt: "2026-11-16",
+  updatedAt: "2026-12-03",
   factsVerifiedAt: "2026-10-15",
   primaryKeyword: "real estate photography automation",
   secondaryKeywords: [
@@ -195,7 +195,7 @@ export const article: BlogArticle = {
               ["Acknowledging a new request", "Yes", "Instant confirmation reassures the agent; the wording never changes."],
               ["Preliminary price for a standard package", "Yes", "Package price plus a distance-based travel fee is pure arithmetic."],
               ["Custom quote for a luxury or commercial property", "Partly", "Start from a template, but review scope and price yourself."],
-              ["Proposing a shoot time", "Partly", "Software can send the proposal; you still choose the slot around light and drive time."],
+              ["Booking the shoot time", "Mostly", "Software can check hours, existing shoots, and drive time; you still decide which jobs need a hand-picked slot for light."],
               ["Reminders about pending approvals or payments", "Yes", "Polite, consistent reminders are easier to send from a system than in person."],
               ["Status updates (scheduled, in review, delivered)", "Yes", "Agents want to know where things stand without asking."],
               ["Unlocking downloads once paid", "Yes", "Removes the manual “paid? ok, here’s the link” round trip."],
@@ -272,7 +272,7 @@ export const article: BlogArticle = {
                 title: "Draft your message templates",
                 body: (
                   <>
-                    Request received, estimate ready, shoot time proposed, shoot confirmed, media ready for review,
+                    Request received, estimate ready, shoot booked, shoot reminder, media ready for review,
                     payment requested, payment received, delivered. That&apos;s most of the email a typical listing
                     needs.
                   </>
@@ -312,13 +312,14 @@ export const article: BlogArticle = {
               same moment, and the project advances on its own.
             </li>
             <li>
-              <strong>You propose a shoot time</strong> that works with light and your route. The agent accepts or
-              suggests another time, and the confirmed shoot lands on your calendar.
+              <strong>The shoot gets booked.</strong> The agent picks an open time that already fits your hours,
+              existing shoots, and drive time, or chooses from up to 3 times you offer for light-sensitive jobs. The
+              confirmed shoot lands on your calendar.
             </li>
             <li>
               <strong>You shoot and edit.</strong> The creative work is yours. Software can still shorten it: quick
-              exposure, white balance, and HDR-look fixes can happen in a built-in editor that saves straight back to
-              the project instead of a round trip through another app.
+              exposure, white balance, RAW, and HDR merge work can happen in a built-in editor that saves straight back
+              to the project instead of a round trip through another app.
             </li>
             <li>
               <strong>You upload the media.</strong> The agent is notified, can preview everything, and can request
@@ -403,14 +404,16 @@ export const article: BlogArticle = {
               <ul className="mk-plain-list mt-3 space-y-2 text-sm leading-snug text-[#334155]">
                 <li>Preliminary estimate from the agent&apos;s chosen service, plus a driving-distance travel fee</li>
                 <li>&quot;We received your request&quot; acknowledgment email</li>
-                <li>Branded emails at every step (proposal, shoot time, deliverables, payment request, receipt), each with an editable subject and body</li>
+                <li>Branded emails at every step (proposal, shoot time, deliverables, payment request, receipt), each with an editable subject and body and an optional hold for review</li>
                 <li>Some stage changes as the agent approves, pays, or responds</li>
                 <li>Deposit request when an estimate is approved (if configured)</li>
                 <li>Move to Delivered after payment (if enabled)</li>
                 <li>Unlock downloads after final payment (if enabled)</li>
                 <li>Email receipts for payments</li>
                 <li>Reminder emails for proposals, scheduling, review, and payment</li>
-                <li>Confirmed shoots pushed to your Google Calendar</li>
+                <li>Instant Booking: open times checked against your hours, buffers, existing shoots, Google or Outlook busy times, and drive time, with 10-minute holds</li>
+                <li>Confirmed shoots written to your Google or Outlook calendar</li>
+                <li>Shoot reminders 2, 12, 24, or 48 hours before</li>
                 <li>Batched notifications for video comments</li>
                 <li>Per-stage email, in-app, and push notifications for you and your team</li>
               </ul>
@@ -428,14 +431,14 @@ export const article: BlogArticle = {
                 <li>The listing&apos;s property website and social media kit</li>
                 <li>The estimate, its versions, and its PDF</li>
                 <li>Payment status and outstanding balance</li>
-                <li>Your calendar, with Google events shown read-only</li>
+                <li>Your calendar, with your Google events shown alongside your shoots</li>
               </ul>
             </div>
             <div className="rounded-2xl border border-dashed border-[#CBD5E1] bg-[#F8FAFC] p-5">
               <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#64748B]">Still manual</p>
               <p className="mt-1 text-sm font-semibold text-[#0F172A]">Your judgment, your time</p>
               <ul className="mk-plain-list mt-3 space-y-2 text-sm leading-snug text-[#334155]">
-                <li>Proposing the shoot time (the agent accepts, declines, or counters)</li>
+                <li>Choosing whether agents book instantly or pick from up to 3 times you offer</li>
                 <li>Reviewing and sending the official estimate</li>
                 <li>Shooting, and your creative editing calls</li>
                 <li>Uploading the finals</li>
@@ -476,8 +479,9 @@ export const article: BlogArticle = {
             <ProductPreview view="studio" />
           </Figure>
           <p>
-            Shoot times work by proposal: you pick a slot around light and your route, and the agent approves it in one
-            click or suggests another time. Confirmed shoots push to your Google Calendar.{" "}
+            Booking can be instant: the agent picks an open time that already accounts for your route and existing
+            shoots. For twilight or weather-dependent jobs, you can offer up to 3 checked times instead. Confirmed shoots
+            go on your Google or Outlook calendar.{" "}
             {ctx.studioMonthly ? (
               <>
                 ShootPortal is a flat subscription ({ctx.studioMonthly}/month
@@ -707,11 +711,11 @@ export const article: BlogArticle = {
     {
       question: "What parts of a real estate photography business can be automated?",
       answerText:
-        "Request acknowledgments, preliminary estimates and travel fees, shoot-time proposals, status updates, reminder emails, payment requests and receipts, and download access after payment. The shoot, editing, and relationship conversations stay manual.",
+        "Request acknowledgments, preliminary estimates and travel fees, booking open shoot times, status updates, reminder emails, payment requests and receipts, and download access after payment. The shoot, editing, and relationship conversations stay manual.",
       answer: (
         <p>
-          Request acknowledgments, preliminary estimates and travel fees, shoot-time proposals, status updates, reminder
-          emails, payment requests and receipts, and download access after payment. The shoot, the editing, and the
+          Request acknowledgments, preliminary estimates and travel fees, booking open shoot times, status updates,
+          reminder emails, payment requests and receipts, and download access after payment. The shoot, the editing, and the
           relationship conversations stay manual.
         </p>
       ),
@@ -743,12 +747,14 @@ export const article: BlogArticle = {
     {
       question: "Can ShootPortal let agents book their own time slot?",
       answerText:
-        "In ShootPortal, agents request a shoot through your branded form with their preferred date, and you propose the exact time around light and your route. The agent approves it in one click or suggests another time, and confirmed shoots push to your Google Calendar.",
+        "Yes. With Instant Booking on, agents pick an open time that ShootPortal has checked against your working hours, service lengths, buffers, daily limits, existing shoots, Google and Outlook busy times, and real drive time between shoots. The time is held for 10 minutes while they finish. You can make it optional or required, or turn it off and offer up to 3 checked times instead. Each agent can also get a personal booking link.",
       answer: (
         <p>
-          In ShootPortal, agents request a shoot through your branded form with their preferred date, and you propose
-          the exact time around light and your route. The agent approves it in one click or suggests another time, and
-          confirmed shoots push to your Google Calendar. For more on booking flows, see our{" "}
+          Yes. With Instant Booking on, agents pick an open time that ShootPortal has checked against your working
+          hours, service lengths, buffers, daily limits, existing shoots, Google and Outlook busy times, and real drive
+          time between shoots. The time is held for 10 minutes while they finish. You can make it optional or required,
+          or turn it off and offer up to 3 checked times instead. Each agent can also get a personal booking link. For
+          more on booking flows, see our{" "}
           <BlogLink slug="best-real-estate-photography-booking-software">booking software guide</BlogLink>.
         </p>
       ),

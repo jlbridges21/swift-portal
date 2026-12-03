@@ -165,13 +165,14 @@ export default async function RealEstatePhotographyWorkflowSoftwarePage() {
                 note: "Requires your Stripe account to be connected.",
               },
               {
-                when: "You propose a shoot time",
-                then: "Pick the date and time. Either side can also counter-propose.",
+                when: "It's time to schedule",
+                then: "With Instant Booking on, the agent picks a real open time and it's held for 10 minutes. Otherwise you offer up to three checked times.",
                 kind: "you",
+                note: "Instant Booking can be off, optional, or required.",
               },
               {
-                when: "The agent accepts the time",
-                then: "The shoot date is set, other pending times are declined, your Google Calendar is updated, and the client is notified.",
+                when: "The agent picks a time",
+                then: "The shoot date is set, other pending times are declined, your Google or Outlook calendar is updated, and the client is notified.",
                 kind: "automatic",
               },
               {
@@ -327,7 +328,7 @@ export default async function RealEstatePhotographyWorkflowSoftwarePage() {
               },
               {
                 q: "What still needs me?",
-                a: <p>Sending the official proposal, proposing shoot times, editing, marking the shoot complete, sending media for review, and following up with clients who go quiet.</p>,
+                a: <p>Sending the official proposal, offering shoot times when Instant Booking is off, editing, marking the shoot complete, sending media for review, and following up with clients who go quiet.</p>,
               },
               {
                 q: "Can I turn automations off?",
@@ -335,7 +336,7 @@ export default async function RealEstatePhotographyWorkflowSoftwarePage() {
               },
               {
                 q: "Does it integrate with Zapier or other apps?",
-                a: <p>There is no Zapier integration. ShootPortal connects to Stripe for payments and Google Calendar for scheduling, and the goal is to need fewer connections.</p>,
+                a: <p>There is no Zapier integration. ShootPortal connects to Stripe for payments and to Google Calendar and Outlook for scheduling, and the goal is to need fewer connections.</p>,
               },
               {
                 q: "Is there a free trial?",

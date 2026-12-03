@@ -28,7 +28,7 @@ export const article: BlogArticle = {
   category: "media-delivery",
   authorId: "jackson-bridges",
   publishedAt: "2026-10-15",
-  updatedAt: "2026-11-16",
+  updatedAt: "2026-12-03",
   primaryKeyword: "how to deliver real estate photos to clients",
   secondaryKeywords: [
     "deliver real estate photos to realtors",
@@ -547,7 +547,9 @@ export const article: BlogArticle = {
           </Figure>
           <p>
             An optional &quot;Photography by&quot; credit on the property website puts your business in front of every
-            buyer and agent who opens the link, which is free advertising on every listing you shoot.
+            buyer and agent who opens the link, which is free advertising on every listing you shoot. The{" "}
+            <SiteLink href="/property-websites">property websites</SiteLink> page shows the six designs and how the
+            add-on sale works.
           </p>
         </>
       ),
@@ -637,6 +639,14 @@ export const article: BlogArticle = {
             <li>
               <strong>The listing marketing is one click away.</strong> The property website and social media kit are
               built from the same project&apos;s photos, ready to include or sell.
+            </li>
+            <li>
+              <strong>Delivered work feeds your own marketing.</strong> The project shows up as a portfolio suggestion,
+              and one click publishes the photos you choose to your{" "}
+              <SiteLink href="/real-estate-photography-website">business website</SiteLink> and the matching town page,
+              which helps with{" "}
+              <SiteLink href="/local-seo-for-photographers">getting found locally</SiteLink>. Addresses and client
+              names are never shown.
             </li>
           </ol>
           <h3>What&apos;s automatic, what&apos;s centralized, and what&apos;s still on you</h3>
@@ -783,8 +793,8 @@ export const article: BlogArticle = {
         "Yes. ShootPortal builds a single-property website from the delivered photos and project details, in six designs (Modern, Luxury, Coastal, Architectural, Showcase, or Editorial), with an unbranded MLS-safe version. It comes with a social media kit of posts, Stories, a carousel, and a print flyer. You can include them or sell them to the agent; the defaults are $49 and $29.",
       answer: (
         <p>
-          Yes. ShootPortal builds a single-property website from the delivered photos and project details, in Modern,
-          Luxury, or Coastal designs, with an unbranded MLS-safe version. It comes with a social media kit of posts,
+          Yes. ShootPortal builds a single-property website from the delivered photos and project details, in six
+          designs (Modern, Luxury, Coastal, Architectural, Showcase, or Editorial), with an unbranded MLS-safe version. It comes with a social media kit of posts,
           Stories, a carousel, and a print flyer. You can include them or sell them to the agent; the defaults are $49 and
           $29.
         </p>

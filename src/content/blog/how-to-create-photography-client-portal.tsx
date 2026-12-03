@@ -27,7 +27,7 @@ export const article: BlogArticle = {
   category: "client-management",
   authorId: "jackson-bridges",
   publishedAt: "2026-10-15",
-  updatedAt: "2026-11-16",
+  updatedAt: "2026-12-03",
   primaryKeyword: "client portal for photography business",
   secondaryKeywords: [
     "photography client portal",
@@ -335,7 +335,7 @@ export const article: BlogArticle = {
           <p>
             The difference between a DIY portal and a dedicated one comes down to where the portal gets its
             information. A DIY page shows whatever you last typed into it. A dedicated portal is the client&apos;s view
-            of the project record you already work from: when you send the estimate, propose a shoot time, upload the
+            of the project record you already work from: when you send the estimate, book the shoot, upload the
             finals, or record a payment, the client&apos;s page reflects it because it&apos;s the same record.
           </p>
           <p>
@@ -395,8 +395,9 @@ export const article: BlogArticle = {
                 title: "Publish your business website and Book a Shoot form",
                 body: (
                   <>
-                    Build your business website in the Sites editor (Modern, Luxury, or Minimal templates, with your
-                    portfolio, services, and contact page) and turn on the Book a Shoot form. A client&apos;s request
+                    Setup builds your business website from your services and branding in one of six designs (Modern,
+                    Luxury, Cinematic, Studio, Architectural, or Minimal), and it&apos;s live right away with your
+                    portfolio, services, and contact page, plus a Book a Shoot form. A client&apos;s request
                     (contact details, brokerage, services, preferred date, notes) needs no account: it creates their
                     portal account and a new project, and shows them a preliminary estimate the moment they submit.
                   </>
@@ -415,7 +416,7 @@ export const article: BlogArticle = {
                 title: "Walk through it as a client",
                 body: (
                   <>
-                    Submit a test request, approve the proposal, approve a proposed time, pay, and download on your
+                    Submit a test request, approve the proposal, pick or approve a shoot time, pay, and download on your
                     phone before your first real client does.
                   </>
                 ),
@@ -439,8 +440,9 @@ export const article: BlogArticle = {
               outstanding balance.
             </li>
             <li>
-              <strong>Kept in your hands:</strong> you send the official proposal and propose the shoot time, so pricing
-              and your route stay under your control. You can touch up any photo in the built-in editor before it goes
+              <strong>Kept in your hands:</strong> you send the official proposal and decide how booking works: let
+              clients pick an open time instantly, offer a few times, or set the time yourself. Pricing and your route
+              stay under your control. You can touch up any photo in the built-in editor before it goes
               out, and Save to Project updates the client&apos;s gallery instantly.
             </li>
           </ul>
@@ -493,8 +495,10 @@ export const article: BlogArticle = {
               approves it and creates the deposit payment; or the client requests changes and you send a new version.
             </li>
             <li>
-              <strong>Approve the shoot time.</strong> You propose a time; they tap Approve Time or suggest a different
-              one. The confirmed shoot lands on your Google Calendar.
+              <strong>Book the shoot time.</strong> With Instant Booking on, the client picks an open time that is
+              already checked against your hours, existing shoots, calendar busy times, and drive time. Or you offer up
+              to three checked times, or send one time they approve. The confirmed shoot lands on your Google or Outlook
+              calendar.
             </li>
             <li>
               <strong>Follow progress without asking.</strong> The portal shows the same pipeline you work from, in
@@ -589,7 +593,7 @@ export const article: BlogArticle = {
               ["Request", "Your business website and Book a Shoot form", "Submits a request and sees a preliminary estimate instantly"],
               ["Proposal", "Line items, total, deposit terms, and expiry date", "Clicks Approve Proposal, or requests changes"],
               ["Deposit", "Amount due on approval", "Pays by card"],
-              ["Scheduling", "Your proposed shoot time", "Taps Approve Time or suggests another time"],
+              ["Scheduling", "Open times, or the times you offered", "Picks a time, or approves the one you sent"],
               ["Shoot and editing", "Plain-language status updates", "Nothing; no need to ask for updates"],
               ["Review", "Photos in folders and the video draft (V1, V2)", "Approves items, leaves notes, comments pinned to the video frame"],
               ["Final payment", "Remaining balance", "Pays online; downloads unlock if you use that option"],
@@ -723,11 +727,11 @@ export const article: BlogArticle = {
     {
       question: "Can my client portal connect to my photography business website?",
       answerText:
-        "Yes. ShootPortal includes a business website builder with Modern, Luxury, and Minimal templates, your portfolio and services, and a Book a Shoot form. A request from the website creates the client's portal account and project automatically and shows them an instant estimate.",
+        "Yes. ShootPortal builds your business website during setup in one of six designs (Modern, Luxury, Cinematic, Studio, Architectural, or Minimal), with your portfolio, services, and a Book a Shoot form. A request from the website creates the client's portal account and project automatically and shows them an instant estimate.",
       answer: (
         <p>
-          Yes. ShootPortal includes a business website builder with Modern, Luxury, and Minimal templates, your
-          portfolio and services, and a Book a Shoot form. A request from the website creates the client&apos;s portal
+          Yes. ShootPortal builds your business website during setup in one of six designs (Modern, Luxury,
+          Cinematic, Studio, Architectural, or Minimal), with your portfolio, services, and a Book a Shoot form. A request from the website creates the client&apos;s portal
           account and project automatically and shows them an instant estimate.
         </p>
       ),

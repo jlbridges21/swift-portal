@@ -80,7 +80,7 @@ const STAGE_LABELS = [
 const JOURNEY = [
   { icon: Inbox, title: "Ask", body: "Send a request from your form, or open the project you created for them." },
   { icon: Receipt, title: "Approve", body: "Read the estimate, approve it or ask for changes, download the PDF." },
-  { icon: CalendarCheck, title: "Confirm", body: "Accept the shoot time you proposed, or suggest another." },
+  { icon: CalendarCheck, title: "Confirm", body: "Book an open time, or pick from the times you offer." },
   { icon: FileStack, title: "Review", body: "Approve each deliverable or send written feedback." },
   { icon: CreditCard, title: "Pay", body: "Deposit and balance by card through Stripe Checkout." },
   { icon: Download, title: "Download", body: "Single files or one ZIP, whenever they need them again." },
@@ -428,7 +428,7 @@ export default async function PhotographyClientPortalPage() {
             ]}
             after={[
               "Client approves the estimate in the portal; the deposit request is right there",
-              "You propose Thursday at 9; they accept with one click and it lands on your Google Calendar",
+              "They pick Thursday at 9 from your open times, and it lands on your calendar",
               "The project shows \"Media in Production,\" so nobody needs to ask",
               "Feedback is attached to each photo they approve or reject",
               "Final payment by card; downloads unlock and the project moves to Delivered",
@@ -616,8 +616,9 @@ export default async function PhotographyClientPortalPage() {
                 q: "Can clients choose their own shoot time?",
                 a: (
                   <p>
-                    Clients send a preferred date with their request, then you propose a time. They accept, decline, or suggest another time in
-                    the portal. They don&apos;t pick from open slots on their own.
+                    Yes, if you turn on Instant Booking. Clients pick from real open times, checked against your working hours, service lengths,
+                    buffers, existing shoots, Google or Outlook busy times, and drive time. With it off, you offer up to three checked times and
+                    the client picks one in the portal.
                   </p>
                 ),
               },

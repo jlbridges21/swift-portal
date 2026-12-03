@@ -28,9 +28,9 @@ export const article: BlogArticle = {
   category: "software-comparisons",
   authorId: "jackson-bridges",
   publishedAt: "2026-10-15",
-  updatedAt: "2026-11-16",
+  updatedAt: "2026-12-03",
   factsVerifiedAt: "2026-10-15",
-  primaryKeyword: "real estate photography software",
+  primaryKeyword: "best real estate photography software",
   secondaryKeywords: [
     "real estate photography business software",
     "real estate media software",
@@ -274,7 +274,7 @@ export const article: BlogArticle = {
             ]}
             highlightColumn={undefined}
             rows={[
-              ["ShootPortal", "Flat monthly subscription, no per-listing fees", "Free trial, no card", "Your website and request form, then an estimate the client approves online", <Yes key="a">Optional</Yes>, <Yes key="a2">Frame-pinned comments, numbered versions</Yes>, <Yes key="b">Per listing, plus social kit and flyers; include or sell</Yes>, <Yes key="b2">Built-in editor</Yes>],
+              ["ShootPortal", "Flat monthly subscription, no per-listing fees", "Free trial, no card", "Your website and request form with an instant estimate, plus optional Instant Booking of open times", <Yes key="a">Optional</Yes>, <Yes key="a2">Frame-pinned comments, numbered versions</Yes>, <Yes key="b">Per listing, plus social kit and flyers; include or sell</Yes>, <Yes key="b2">Built-in editor</Yes>],
               ["Aryeo", "Free Lite; Pro from $49/mo with annual listing caps", "Free Lite plan", "Embeddable order forms with add-ons", "Not stated", "Not stated", "Not stated", "Not stated"],
               ["HDPhotoHub", "$5–$10 per delivery, no subscription", "Free account", "Shopping cart with add-ons", <Yes key="c" />, "Not stated (Vimeo integration)", <Yes key="d">Marketing Kit</Yes>, "Not stated"],
               ["Spiro", "$5 per listing, no subscription", "“Start Free” (terms not stated)", "Custom order pages", "Not stated", "Not stated", <Yes key="e" />, "Not stated"],
@@ -333,16 +333,18 @@ export const article: BlogArticle = {
             }
             bestFor="Our overall pick for real estate photographers, drone pilots, and videographers, solo or with a small team, who want one branded platform for every job and flat pricing without per-listing fees."
             pros={[
-              "Business website builder (Modern, Luxury, or Minimal templates) with portfolio, services, and a Book a Shoot form, on your own domain",
+              "Business website builder with six designs (Modern, Luxury, Cinematic, Studio, Architectural, Minimal), portfolio, services, and a Book a Shoot form, on your own domain",
+              "Instant Booking that only offers times you can really make (working hours, buffers, existing shoots, Google and Outlook busy times, drive time), or up to 3 checked times you offer",
               "Request form that creates the client and project and shows an instant preliminary estimate, with driving-distance travel fees",
               "Versioned proposals (with PDF and expiry) the client approves in one click, with deposits created automatically",
-              "Built-in photo editor: one-click Auto, exposure, color, curves, HDR and B&W looks, healing, and batch adjustments, saved straight to the gallery",
+              "Built-in photo editor in the browser: RAW files (about 40 formats), HDR merges of bracketed shots, and batch copy and paste of adjustments, saved straight to the gallery",
               "Video review that replaces Dropbox Replay or Frame.io: time-stamped comments pinned to the frame, threaded replies, and numbered versions",
               "Property website and social media kit (posts, Stories, carousel, print flyer) per listing, included free or sold to the agent as a paid add-on",
               "Payments straight to your own Stripe, plus Print and MLS-size downloads that can unlock automatically once the invoice is paid",
             ]}
             cons={[
               "Built for client-facing work rather than editor plugins: the built-in editor covers RAW, HDR merges, and finishing, not retouching or AI edits",
+              "No contracts or e-signatures, no print sales, and no Zillow Showcase delivery or MLS syndication",
             ]}
           >
             <p>
@@ -355,12 +357,13 @@ export const article: BlogArticle = {
             </p>
             <p>
               Here&apos;s how a typical listing with an aerial add-on runs. The agent finds you on your ShootPortal
-              website (your templates, portfolio, and services on your own domain) and clicks Book a Shoot. They pick
+              website (your design, portfolio, and services on your own domain) and clicks Book a Shoot. They pick
               services from your catalog and enter the address, no account needed, and see a preliminary estimate
               right away, including a travel fee from the driving distance from your base. You send the official proposal;
-              the agent approves it in one click, which can create the deposit request automatically. You propose
-              Thursday at 4 p.m.; the agent counters with Friday morning; you accept, and the shoot lands on your
-              Google Calendar.
+              the agent approves it in one click, which can create the deposit request automatically. With Instant
+              Booking on, the agent picks an open time that already accounts for your other shoots, your Google or
+              Outlook busy times, and the drive between jobs. If you&apos;d rather choose, you offer up to three checked
+              times and they tap one. The shoot lands on your calendar.
             </p>
             <Figure caption="Left: the proposal you build, with line items and deposit terms. Right: what the agent sees, one Approve Proposal button and no account to create.">
               <TwoSidedScreens business="proposals" client="portal-proposal" />
@@ -739,9 +742,10 @@ export const article: BlogArticle = {
           </Figure>
           <h3>A photo editor that saves straight to the gallery</h3>
           <p>
-            The built-in editor handles the last-mile fixes on finals without a round-trip: one-click Auto, exposure,
-            highlights and shadows, white balance, curves, crop, HDR and black-and-white looks, spot healing, and lens
-            corrections. Copy one photo&apos;s adjustments across a whole batch, compare before and after, and click
+            The built-in editor handles the last-mile fixes on finals without a round-trip: RAW files straight from
+            the camera or drone (about 40 formats, including CR2/CR3, NEF, ARW, RAF, and DNG from DJI and Apple
+            ProRAW), HDR merges of bracketed exposures, exposure, white balance, crop, and the other everyday
+            adjustments. Copy one photo&apos;s adjustments and paste them across a whole batch, compare before and after, and click
             Save to Project. The gallery, downloads, and share links update instantly, and the original is never
             overwritten.
           </p>
@@ -750,12 +754,12 @@ export const article: BlogArticle = {
           </Figure>
           <h3>Your business website, connected to your booking form</h3>
           <p>
-            Agents look you up before they book. ShootPortal&apos;s website builder gives you Modern, Luxury, or
-            Minimal templates with a hero photo or video, a portfolio, your featured services, testimonials, and a
+            Agents look you up before they book. ShootPortal&apos;s website builder gives you six designs (Modern,
+            Luxury, Cinematic, Studio, Architectural, and Minimal) with a hero photo or video, a portfolio, your featured services, testimonials, and a
             Book a Shoot form, on your own domain. Every inquiry lands in your leads inbox, and every request becomes
             a client record and a project with an estimate already attached.
           </p>
-          <Figure caption="The website editor: pick a template, add your logo and accent color, and see the live site update beside it. The Book a Shoot button feeds straight into your projects.">
+          <Figure caption="The website editor: pick a design, add your logo and accent color, and see the live site update beside it. The Book a Shoot button feeds straight into your projects.">
             <AppScreen view="website-editor" />
           </Figure>
           <AllInOnePlatform
@@ -1016,10 +1020,11 @@ export const article: BlogArticle = {
     {
       question: "Does ShootPortal include a website for my photography business?",
       answerText:
-        "Yes. The Sites builder includes Modern, Luxury, and Minimal templates with a portfolio, services, testimonials, and a Book a Shoot form, on your own domain or a free yourstudio.shootportal.app address. Inquiries land in a leads inbox and requests become projects automatically.",
+        "Yes. The Sites builder includes six designs (Modern, Luxury, Cinematic, Studio, Architectural, and Minimal) with a portfolio, services, testimonials, and a Book a Shoot form, on your own domain or a free yourstudio.shootportal.app address. Inquiries land in a leads inbox and requests become projects automatically.",
       answer: (
         <p>
-          Yes. The Sites builder includes Modern, Luxury, and Minimal templates with a portfolio, services,
+          Yes. The Sites builder includes six designs (Modern, Luxury, Cinematic, Studio, Architectural, and
+          Minimal) with a portfolio, services,
           testimonials, and a Book a Shoot form, on your own domain or a free yourstudio.shootportal.app address.
           Inquiries land in a leads inbox and requests become projects automatically.
         </p>

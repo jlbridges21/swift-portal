@@ -35,7 +35,7 @@ export const article: BlogArticle = {
   category: "software-comparisons",
   authorId: "jackson-bridges",
   publishedAt: "2026-10-15",
-  updatedAt: "2026-11-16",
+  updatedAt: "2026-12-03",
   factsVerifiedAt: "2026-10-15",
   primaryKeyword: "HDPhotoHub alternatives",
   secondaryKeywords: [
@@ -389,7 +389,7 @@ export const article: BlogArticle = {
               "Flat price, so busy months don't raise your platform bill",
               "Property website, social posts, Stories, carousel, and print flyer per listing, included free or sold to agents as an add-on",
               "Business website with portfolio, services, and a Book a Shoot form on your own domain",
-              "Built-in photo editor with Auto, tone, color, HDR looks, healing, and batch adjustments, saved straight to the gallery",
+              "Built-in photo editor with RAW support (about 40 formats), HDR merge of brackets, Auto, tone, color, healing, and batch adjustments, saved straight to the gallery",
               "Frame-pinned video comments, threaded replies, and numbered versions, replacing Dropbox Replay or Frame.io",
               "Deposits on approval, then downloads that unlock automatically after the final Stripe payment",
             ]}
@@ -567,8 +567,8 @@ export const article: BlogArticle = {
               resolve each note, and email notifications are batched so nobody&apos;s inbox floods.
             </li>
             <li>
-              <strong>Finals fixed in place.</strong> The built-in photo editor handles exposure, color, crop, HDR looks,
-              and spot healing, and Save to Project updates the gallery and downloads instantly.
+              <strong>Finals fixed in place.</strong> The built-in photo editor opens RAW files, merges HDR brackets, and
+              handles exposure, color, crop, and spot healing. Save to Project updates the gallery and downloads instantly.
             </li>
             <li>
               <strong>Every job moves through a pipeline.</strong> Eight stages from new request to delivered, with

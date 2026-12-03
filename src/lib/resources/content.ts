@@ -187,7 +187,7 @@ export const RESOURCE_CONTENT: Record<ResourceId, ResourceContent> = {
     ],
     productBridge: {
       title: "Run the business side from day one",
-      body: "ShootPortal handles the client side of drone work: request forms, estimates with travel fees, proposed flight times clients accept, video review, deposits and card payments, and delivery in a portal branded to your business.",
+      body: "ShootPortal handles the client side of drone work: request forms, estimates with travel fees, booking with open or offered flight times, video review, deposits and card payments, and delivery in a portal branded to your business.",
     },
   },
   "photography-client-questionnaire": {
