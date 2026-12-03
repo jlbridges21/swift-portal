@@ -10,6 +10,8 @@ import type { GbpView } from "@/lib/google-seo/types";
 import type { ReviewView, ReviewsView } from "@/lib/google-business-profile/types";
 import { REPLY_SCENARIOS, replyTemplate, replyWarnings, reviewerFirstName, suggestScenario, type ReplyScenario } from "@/lib/google-business-profile/templates";
 import { Notice, Section, StatusPill } from "@/components/admin/sites/seo/ui";
+import { ReviewLinkTools } from "@/components/admin/sites/seo/review-tools";
+import { useRouter } from "next/navigation";
 import { ApprovalBox, Fresh, GbpModal, Stars, gbpFetch, newApprovalKey } from "@/components/admin/sites/seo/gbp/shared";
 import { cn } from "@/lib/utils";
 
@@ -36,10 +38,11 @@ export function GbpReviews({
   initialFilter: "unanswered" | null;
   reviewUrl: string | null;
 }) {
+  const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [stars, setStars] = useState<number | null>(null);
-  const [unanswered, setUnanswered] = useState(initialFilter === "unanswered");
+  const [reply, setReply] = useState<"all" | "needs" | "responded">(initialFilter === "unanswered" ? "needs" : "all");
   const [q, setQ] = useState("");
   const [sort, setSort] = useState<Sort>("newest");
   const [page, setPage] = useState(1);
@@ -64,13 +67,14 @@ export function GbpReviews({
   const list = useMemo(() => {
     let xs = reviews?.reviews ?? [];
     if (stars) xs = xs.filter((r) => r.stars === stars);
-    if (unanswered) xs = xs.filter((r) => !r.reply);
+    if (reply === "needs") xs = xs.filter((r) => !r.reply);
+    else if (reply === "responded") xs = xs.filter((r) => r.reply);
     const t = q.trim().toLowerCase();
     if (t) xs = xs.filter((r) => `${r.comment} ${r.reviewer} ${r.reply?.comment ?? ""}`.toLowerCase().includes(t));
     const time = (r: ReviewView) => r.createTime ?? r.updateTime ?? "";
     return [...xs].sort((a, b) => (sort === "newest" ? time(b).localeCompare(time(a)) : sort === "oldest" ? time(a).localeCompare(time(b)) : sort === "highest" ? b.stars - a.stars : a.stars - b.stars));
-  }, [reviews, stars, unanswered, q, sort]);
-  useEffect(() => setPage(1), [stars, unanswered, q, sort]);
+  }, [reviews, stars, reply, q, sort]);
+  useEffect(() => setPage(1), [stars, reply, q, sort]);
 
   const replace = (r: ReviewView | null, id: string) => {
     if (!reviews) return;
@@ -141,9 +145,17 @@ export function GbpReviews({
                   <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden />
                   <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search reviews" className="h-9 pl-9" aria-label="Search reviews" />
                 </div>
-                <button type="button" onClick={() => setUnanswered(!unanswered)} aria-pressed={unanswered} className={cn("h-9 rounded-lg border px-3 text-sm font-medium", unanswered ? "border-accent bg-accent text-accent-foreground" : "border-border hover:bg-subtle")}>
-                  Unanswered{unansweredCount ? ` (${unansweredCount})` : ""}
-                </button>
+                <div className="flex rounded-lg bg-subtle p-0.5" role="tablist" aria-label="Reply status">
+                  {([
+                    ["all", "All reviews"],
+                    ["needs", `Needs response${unansweredCount ? ` (${unansweredCount})` : ""}`],
+                    ["responded", "Responded"],
+                  ] as const).map(([k, l]) => (
+                    <button key={k} type="button" role="tab" aria-selected={reply === k} onClick={() => setReply(k)} className={cn("whitespace-nowrap rounded-md px-2.5 py-1.5 text-xs font-medium", reply === k ? "bg-card text-heading shadow-sm" : "text-muted hover:text-heading")}>
+                      {l}
+                    </button>
+                  ))}
+                </div>
                 <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="h-9 rounded-lg border border-border bg-card px-2 text-sm" aria-label="Sort reviews">
                   <option value="newest">Newest</option>
                   <option value="oldest">Oldest</option>
@@ -164,7 +176,7 @@ export function GbpReviews({
                   ))}
                 </ul>
               ) : (
-                <p className="mt-6 text-center text-sm text-muted">{loaded ? "No reviews match these filters." : "No Google reviews yet. Share your review link with happy clients."}</p>
+                <p className="mt-6 text-center text-sm text-muted">{loaded ? reply === "needs" && !stars && !q ? "All available reviews have received responses." : "No reviews match these filters." : "No Google reviews yet. Share your review link with your clients."}</p>
               )}
               {list.length > page * PAGE ? (
                 <div className="mt-3 text-center">
@@ -176,6 +188,10 @@ export function GbpReviews({
             </div>
           </div>
         )}
+      </Section>
+
+      <Section id="collect-reviews" title="Collect more reviews" description="Make it easy for clients to share their honest feedback.">
+        <ReviewLinkTools reviewUrl={gbp.reviewUrl ?? reviewUrl} businessName={gbp.prepared.name} onSaved={() => router.refresh()} />
       </Section>
 
       {editing ? <ReplyEditor review={editing} businessName={gbp.prepared.name} profileTitle={profileTitle} onClose={() => setEditing(null)} onDone={(r) => (replace(r, editing.id), setEditing(null))} /> : null}

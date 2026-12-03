@@ -13,6 +13,8 @@ import { createHash, randomBytes } from "node:crypto";
 import { revokeSeoToken, type FetchLike } from "@/lib/google-seo/oauth";
 import { newPkce } from "@/lib/google-seo/oauth";
 import { getAppSettings, saveAppSettings } from "@/lib/app-settings";
+import { customerBusinessName } from "@/lib/google-business-profile/business-name";
+import { loadWebsiteScope } from "@/lib/google-seo/site-scope";
 import { createTenantServiceClient } from "@/lib/supabase/tenant-service";
 import { loadBusinessProfile, saveBusinessProfile } from "@/lib/google-business-profile/store";
 import { validateProfileUrl, validateReviewUrl } from "@/lib/google-business-profile/links";
@@ -250,7 +252,8 @@ export async function listLocationChoices(businessId: string, opts: { refresh?: 
   try {
     const accounts = await api.withReadRetry(() => api.listAccounts(ctx));
     const settings = await getAppSettings(businessId);
-    const biz = { name: settings.business.businessName || settings.business.portalName || "", website: opts.website ?? null, phone: settings.business.phoneNumber || "" };
+    const scope = await loadWebsiteScope(businessId, settings).catch(() => null);
+    const biz = { name: customerBusinessName({ settingsName: settings.business.businessName, portalName: settings.business.portalName, tenantName: scope?.tenantName }), website: opts.website ?? null, phone: settings.business.phoneNumber || "" };
     const choices: LocationChoice[] = [];
     for (const a of accounts.slice(0, 10)) {
       const locs = await api.withReadRetry(() => api.listLocations(ctx, a.name, 3));

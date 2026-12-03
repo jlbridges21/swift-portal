@@ -123,3 +123,16 @@ No runtime AI, paid SEO/keyword APIs, paid QR services (open-source `qrcode`, al
 - Search Console data lags 2–3 days, history is ~16 months, rare queries are hidden, query lists are capped at Google's top 1,000.
 - Domain-property reports are page-filtered (Google aggregates by page), so totals can differ slightly from Search Console's property view.
 - Custom-domain switch: data from the old property is paused (not mixed); the owner re-runs setup for the new address.
+
+## Layout (redesign, Dec 2026)
+Four tabs plus a settings gear. Old `?tab=` links still resolve: `profile` → Google Business, `indexing` → Pages, `setup` → Overview with Visibility settings open.
+
+| Tab | What it holds |
+|---|---|
+| **Overview** | Dismissible "Get your business discovered" guide (`dismissed["onboarding:v1"]`), headline numbers (impressions, clicks, Google Business interactions when connected, pages confirmed indexed / checked), visibility chart or an honest empty state, top 3 recommendations (all grouped in a drawer: Needs attention / Recommended / Growth), compact Website health |
+| **Website Performance** | Search Console report (renamed sections: "What customers are searching for", "How customers search"); CSV exports kept |
+| **Google Business** | Connect-first experience; manual guide, checklist and wizard behind "Manual setup guide"; connected sections Overview · Profile (incl. checklist) · Reviews (incl. Collect more reviews) · Photos & Posts · Performance |
+| **Pages** | Unified inventory (published pages are the source of truth, merged with Google's page report; old addresses optional). Plain statuses: Indexed on Google / Awaiting Google / Not checked yet / Needs attention / Status unavailable (`simpleGoogleStatus`). Row → details drawer with performance, local content, page suggestions and Technical details (exact Google status, crawl dates, canonicals, Check index status, Open in Search Console, Request indexing guidance) |
+| **⚙ Visibility settings** | Connected accounts, Website health checks, Advanced (canonical, sitemap, robots, resubmit sitemap + IndexNow), Setup guide, Privacy & Google data |
+
+The Google-facing business name comes from `customerBusinessName()`: tenant settings first, then `businesses.name`, never the platform brand.

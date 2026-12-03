@@ -38,6 +38,8 @@ import { projectPostText, replyTemplate, replyWarnings, reviewerFirstName, sugge
 import { resolvePerfRange, seriesFromGoogle, totalsOf } from "../src/lib/google-business-profile/performance";
 import { mergeWebsiteSettings, normalizeGoogleReviewsLink } from "../src/lib/website/settings";
 import { sameOrigin } from "../src/lib/google-business-profile/route-helpers";
+import { customerBusinessName } from "../src/lib/google-business-profile/business-name";
+import { simpleGoogleStatus } from "../src/lib/google-seo/inspection-status";
 import type { FetchLike } from "../src/lib/google-seo/oauth";
 
 let passed = 0;
@@ -418,6 +420,22 @@ async function main() {
     assert.equal(mergeWebsiteSettings(null).testimonials.googleReviews.enabled, false);
     const merged = mergeWebsiteSettings({ testimonials: { enabled: true, items: [], googleReviews: { enabled: true, url: "https://maps.app.goo.gl/AbC123" } } } as never);
     assert.equal(merged.testimonials.googleReviews.url, "https://maps.app.goo.gl/AbC123");
+  });
+
+  console.log("\nRedesign fixes");
+  await test("business name: the platform brand is never suggested as the customer's Google name", () => {
+    assert.equal(customerBusinessName({ settingsName: "ShootPortal", portalName: "ShootPortal", tenantName: "Swift Aerial Media" }), "Swift Aerial Media");
+    assert.equal(customerBusinessName({ settingsName: "Coastal Light Media", tenantName: "Coastal Light LLC" }), "Coastal Light Media");
+    assert.equal(customerBusinessName({ settingsName: "", portalName: "Shoot Portal", tenantName: "" }), "");
+  });
+  await test("Pages status: new pages are 'awaiting', real problems need attention, unchecked isn't 'not indexed'", () => {
+    assert.equal(simpleGoogleStatus("indexed"), "indexed");
+    assert.equal(simpleGoogleStatus("discovered_not_indexed"), "awaiting");
+    assert.equal(simpleGoogleStatus("unknown_to_google"), "awaiting");
+    assert.equal(simpleGoogleStatus("noindex"), "attention");
+    assert.equal(simpleGoogleStatus("fetch_error"), "attention");
+    assert.equal(simpleGoogleStatus("not_inspected"), "not_checked");
+    assert.equal(simpleGoogleStatus("unavailable"), "unavailable");
   });
 
   console.log("\nRequest guard");

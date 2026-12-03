@@ -1,21 +1,15 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import Link from "next/link";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Check, ExternalLink, Loader2, Pencil, ScanSearch, Send } from "lucide-react";
+import { Check, ExternalLink, Loader2, ScanSearch, Send } from "lucide-react";
 import type { IndexNowView, PageView, SeoDashboardData } from "@/lib/google-seo/types";
 import { searchConsoleUiUrl } from "@/lib/google-seo/property";
-import { DataTable } from "@/components/admin/sites/seo/data-table";
 import { Modal } from "@/components/ui/modal";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Button } from "@/components/ui/button";
-import { ExternalLinkText, Notice, Section, StatusPill, copyText, displayUrl, fmtDate, type Tone } from "@/components/admin/sites/seo/ui";
-
-function toneOf(t: string): Tone {
-  return t === "good" || t === "issue" || t === "warn" || t === "info" ? t : "muted";
-}
+import { ExternalLinkText, Section, StatusPill, copyText, displayUrl, fmtDate, type Tone } from "@/components/admin/sites/seo/ui";
 
 export function InspectButton({ page, onDone, compact = false }: { page: PageView; onDone: (p: PageView) => void; compact?: boolean }) {
   const [busy, setBusy] = useState(false);
@@ -44,22 +38,11 @@ export function InspectButton({ page, onDone, compact = false }: { page: PageVie
   );
 }
 
-const FILTERS = [
-  { key: "all", label: "All pages" },
-  { key: "indexed", label: "Indexed" },
-  { key: "not_indexed", label: "Not indexed" },
-  { key: "issues", label: "Issues" },
-  { key: "pending", label: "Awaiting check" },
-  { key: "requested", label: "Requested" },
-] as const;
-
-const NOT_INDEXED_KEYS = ["discovered_not_indexed", "crawled_not_indexed", "unknown_to_google", "not_indexed", "alternate_canonical"];
-
 /**
  * Google only takes per-page indexing requests inside Search Console (there is no API for regular
  * pages), so this walks the owner through it and records the request when they confirm.
  */
-function RequestIndexingDialog({ page, propertyUrl, onClose, onMarked }: { page: PageView | null; propertyUrl: string | null; onClose: () => void; onMarked: (p: PageView) => void }) {
+export function RequestIndexingDialog({ page, propertyUrl, onClose, onMarked }: { page: PageView | null; propertyUrl: string | null; onClose: () => void; onMarked: (p: PageView) => void }) {
   const [opened, setOpened] = useState(false);
   const [busy, setBusy] = useState(false);
   if (!page) return null;
@@ -134,14 +117,14 @@ function RequestIndexingDialog({ page, propertyUrl, onClose, onMarked }: { page:
           </li>
         </ol>
         <p className="text-xs text-muted">
-          Google only accepts indexing requests in Search Console, limits how many you can send each day (roughly 10 per website), and decides whether and when to index a page. To send every page at once, use <strong>Request indexing for all pages</strong>.
+          Google only accepts indexing requests in Search Console, limits how many you can send each day (roughly 10 per website), and decides whether and when to index a page. For the whole website, ShootPortal keeps your sitemap and IndexNow up to date automatically.
         </p>
       </div>
     </Modal>
   );
 }
 
-function RequestAllButton({ data, pageCount }: { data: SeoDashboardData; pageCount: number }) {
+export function RequestAllButton({ data, pageCount }: { data: SeoDashboardData; pageCount: number }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -172,7 +155,7 @@ function RequestAllButton({ data, pageCount }: { data: SeoDashboardData; pageCou
         j.sitemap?.status === "submitted" ? "Sitemap resubmitted to Google Search Console." : j.sitemap?.status === "not_connected" ? null : `Google sitemap: ${j.sitemap?.message ?? "not resubmitted"}`,
         j.indexNow === "queued" ? "Bing and other IndexNow engines are notified within about 10 minutes." : null,
       ].filter(Boolean);
-      toast.success(`Indexing requested for all ${j.pageCount ?? pageCount} pages`, { description: parts.join(" ") });
+      toast.success(j.sitemap?.status === "submitted" ? "Sitemap resubmitted to Google" : "Search engines notified", { description: parts.join(" ") });
       setOpen(false);
       router.refresh();
     } finally {
@@ -189,10 +172,10 @@ function RequestAllButton({ data, pageCount }: { data: SeoDashboardData; pageCou
         className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-accent px-3 text-sm font-semibold text-accent-foreground hover:bg-accent-hover disabled:cursor-not-allowed disabled:bg-subtle disabled:text-muted"
       >
         {waiting ? <Check className="h-4 w-4" aria-hidden /> : <Send className="h-4 w-4" aria-hidden />}
-        {waiting ? `All pages sent ${fmtDate(state.lastAt)}` : "Request indexing for all pages"}
+        {waiting ? `Resubmitted ${fmtDate(state.lastAt)} — available again in 24 h` : "Resubmit sitemap & notify search engines"}
       </button>
-      <ConfirmDialog open={open} onClose={() => setOpen(false)} onConfirm={send} busy={busy} title="Request indexing for all pages" confirmLabel={`Send all ${pageCount} pages`}>
-        <p>ShootPortal will tell search engines about every public page on your website:</p>
+      <ConfirmDialog open={open} onClose={() => setOpen(false)} onConfirm={send} busy={busy} title="Resubmit your sitemap and notify search engines" confirmLabel="Resubmit and notify">
+        <p>ShootPortal already does this automatically when your website changes. Use this only if you’ve made a big change and want to nudge search engines now:</p>
         <ul className="list-disc space-y-1.5 pl-5">
           {connected ? (
             <li>
@@ -207,142 +190,9 @@ function RequestAllButton({ data, pageCount }: { data: SeoDashboardData; pageCou
             <strong>Bing, Yandex and others:</strong> sends all pages through IndexNow within about 10 minutes.
           </li>
         </ul>
-        <p className="text-xs text-muted">Search engines decide whether and when to index each page — usually within days to a few weeks. You can do this once every 24 hours. For one important page, you can also request indexing in Search Console from its row.</p>
+        <p className="text-xs text-muted">Search engines decide whether and when to index each page — usually within days to a few weeks. You can do this once every 24 hours. For one important page, open it under Pages and use Technical details.</p>
       </ConfirmDialog>
     </>
-  );
-}
-
-export function IndexingSection({ data, pages, onInspected }: { data: SeoDashboardData; pages: PageView[]; onInspected: (p: PageView) => void }) {
-  const [filter, setFilter] = useState<(typeof FILTERS)[number]["key"]>("all");
-  const [requestFor, setRequestFor] = useState<PageView | null>(null);
-  const sitemapPages = pages.filter((p) => p.inSitemap).length;
-  const connected = data.gsc.status === "connected" || data.gsc.status === "limited";
-  const counts = useMemo(() => {
-    const c = { total: pages.length, inspected: 0, indexed: 0, notIndexed: 0, issues: 0, pending: 0, requested: 0 };
-    for (const p of pages) {
-      const k = p.inspection.key;
-      if (p.indexingRequestedAt) c.requested++;
-      if (k === "not_inspected" || k === "pending") c.pending++;
-      else if (k !== "unavailable") c.inspected++;
-      if (k === "indexed") c.indexed++;
-      else if (NOT_INDEXED_KEYS.includes(k)) c.notIndexed++;
-      if (p.inspection.tone === "issue") c.issues++;
-    }
-    return c;
-  }, [pages]);
-
-  const filtered = pages.filter((p) => {
-    const k = p.inspection.key;
-    if (filter === "indexed") return k === "indexed";
-    if (filter === "not_indexed") return NOT_INDEXED_KEYS.includes(k);
-    if (filter === "requested") return Boolean(p.indexingRequestedAt);
-    if (filter === "issues") return p.inspection.tone === "issue";
-    if (filter === "pending") return k === "not_inspected" || k === "pending";
-    return true;
-  });
-
-  if (!connected) {
-    return (
-      <Section id="indexing" title="Google indexing" actions={<RequestAllButton data={data} pageCount={sitemapPages} />}>
-        <Notice tone="muted" title="See which pages Google has indexed">Connect Google Search Console and ShootPortal checks each public page of your website with Google, gradually and within Google’s limits.</Notice>
-      </Section>
-    );
-  }
-
-  return (
-    <Section id="indexing" title="Google indexing" description="Google’s last-known status for your website’s current public pages." actions={<RequestAllButton data={data} pageCount={sitemapPages} />}>
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
-        {[
-          ["Public pages", counts.total],
-          ["Checked", counts.inspected],
-          ["Indexed", counts.indexed],
-          ["Not indexed", counts.notIndexed],
-          ["Issues", counts.issues],
-          ["Awaiting check", counts.pending],
-        ].map(([l, v]) => (
-          <div key={l as string} className="rounded-lg border border-border px-3 py-2">
-            <p className="text-xs text-muted">{l}</p>
-            <p className="text-xl font-semibold text-heading tabular-nums">{v}</p>
-          </div>
-        ))}
-      </div>
-      <p className="mt-2 text-xs text-muted">From ShootPortal’s latest checks with Google’s URL Inspection tool — not Google’s full Page Indexing report. Checking a page doesn’t ask Google to index it.</p>
-      <div className="mt-4">
-        <DataTable
-          rows={filtered}
-          rowKey={(p) => p.url}
-          searchText={(p) => `${p.name} ${p.url}`}
-          searchPlaceholder="Search pages"
-          pageSize={20}
-          empty="No pages in this view."
-          toolbar={
-            <div className="flex flex-wrap gap-1">
-              {FILTERS.filter((f) => f.key !== "requested" || counts.requested > 0).map((f) => (
-                <button key={f.key} type="button" onClick={() => setFilter(f.key)} aria-pressed={filter === f.key} className={`h-8 rounded-full px-3 text-xs font-medium ${filter === f.key ? "bg-accent text-accent-foreground" : "border border-border text-muted hover:text-heading"}`}>
-                  {f.label}
-                </button>
-              ))}
-            </div>
-          }
-          columns={[
-            {
-              key: "page",
-              label: "Page",
-              sort: (p) => p.name,
-              render: (p) => (
-                <div className="min-w-0 max-w-[320px]">
-                  <span className="block truncate font-medium text-heading">{p.name}</span>
-                  <a href={p.url} target="_blank" rel="noopener noreferrer" className="block truncate text-xs text-muted hover:text-accent">{displayUrl(p.url)}</a>
-                </div>
-              ),
-            },
-            {
-              key: "status",
-              label: "Status",
-              sort: (p) => p.inspection.label,
-              render: (p) => (
-                <div className="max-w-[260px]">
-                  <div className="flex flex-wrap gap-1">
-                    <StatusPill tone={toneOf(p.inspection.tone)}>{p.inspection.label}</StatusPill>
-                    {p.indexingRequestedAt ? (
-                      <StatusPill tone="accent" dot={false}>
-                        Requested {fmtDate(p.indexingRequestedAt)}
-                      </StatusPill>
-                    ) : null}
-                  </div>
-                  {p.inspection.key !== "indexed" && p.inspection.key !== "not_inspected" && p.inspection.key !== "pending" ? <p className="mt-1 line-clamp-2 text-xs text-muted">{p.inspection.explanation}</p> : null}
-                </div>
-              ),
-            },
-            { key: "crawl", label: <span className="whitespace-nowrap">Last crawl</span>, hideBelow: "md", sort: (p) => p.inspection.lastCrawlTime, render: (p) => <span className="whitespace-nowrap text-xs text-muted">{fmtDate(p.inspection.lastCrawlTime)}</span> },
-            { key: "checked", label: "Checked", hideBelow: "lg", sort: (p) => p.inspection.inspectedAt, render: (p) => <span className="whitespace-nowrap text-xs text-muted">{fmtDate(p.inspection.inspectedAt)}</span> },
-            {
-              key: "actions",
-              label: <span className="sr-only">Actions</span>,
-              render: (p) => (
-                <div className="flex justify-end gap-1">
-                  <InspectButton page={p} onDone={onInspected} compact />
-                  {p.inspection.key !== "indexed" ? (
-                    <button
-                      type="button"
-                      onClick={() => setRequestFor(p)}
-                      className={`hidden h-8 items-center whitespace-nowrap rounded-md px-2 text-xs font-medium sm:inline-flex ${p.indexingRequestedAt ? "text-muted hover:bg-subtle hover:text-heading" : "text-accent hover:bg-accent-subtle"}`}
-                    >
-                      {p.indexingRequestedAt ? "Request again" : "Request indexing"}
-                    </button>
-                  ) : null}
-                  <Link href={p.editHref} aria-label={`Edit ${p.name}`} className="rounded-md p-1.5 text-muted hover:bg-subtle hover:text-heading">
-                    <Pencil className="h-4 w-4" aria-hidden />
-                  </Link>
-                </div>
-              ),
-            },
-          ]}
-        />
-      </div>
-      <RequestIndexingDialog page={requestFor} propertyUrl={data.gsc.property?.siteUrl ?? null} onClose={() => setRequestFor(null)} onMarked={onInspected} />
-    </Section>
   );
 }
 
@@ -366,23 +216,29 @@ function indexNowRow(v: IndexNowView): { value: string; tone: Tone; status: stri
   }
 }
 
-export function DiscoverySection({ data }: { data: SeoDashboardData }) {
+export function DiscoverySection({ data, title = "Search engine discovery", description = "How search engines find your pages." }: { data: SeoDashboardData; title?: string; description?: string }) {
   const w = data.website;
   const g = data.gsc;
   const rows: { label: string; value: React.ReactNode; tone: Tone; status: string }[] = [
     { label: "Website address", value: w.origin ? <ExternalLinkText href={`${w.origin}/`}>{displayUrl(w.origin)}</ExternalLinkText> : "Not available", tone: w.published ? "good" : "warn", status: w.published ? "Live" : "Not published" },
-    { label: "XML sitemap", value: w.sitemapUrl ? <ExternalLinkText href={w.sitemapUrl}>{displayUrl(w.sitemapUrl)}</ExternalLinkText> : "Available once published", tone: w.sitemapUrl ? "good" : "muted", status: w.sitemapUrl ? "Automatic" : "—" },
-    { label: "robots.txt", value: w.robotsUrl ? <ExternalLinkText href={w.robotsUrl}>{displayUrl(w.robotsUrl)}</ExternalLinkText> : "Available once published", tone: w.robotsUrl ? "good" : "muted", status: w.robotsUrl ? "Search crawlers allowed" : "—" },
+    { label: "Sitemap", value: w.sitemapUrl ? <ExternalLinkText href={w.sitemapUrl}>{displayUrl(w.sitemapUrl)}</ExternalLinkText> : "Available once published", tone: w.sitemapUrl ? "good" : "muted", status: w.sitemapUrl ? "Automatic" : "—" },
+    { label: "Search crawlers (robots.txt)", value: w.robotsUrl ? <ExternalLinkText href={w.robotsUrl}>{displayUrl(w.robotsUrl)}</ExternalLinkText> : "Available once published", tone: w.robotsUrl ? "good" : "muted", status: w.robotsUrl ? "Allowed" : "—" },
     {
       label: "Sitemap submitted to Google",
       value: g.sitemap.status === "submitted" ? `Submitted ${fmtDate(g.sitemap.submittedAt)}` : g.status === "connected" || g.status === "limited" ? "Not yet" : "Connect Search Console",
       tone: g.sitemap.status === "submitted" ? "good" : g.sitemap.status === "failed" || g.sitemap.status === "invalid" || g.sitemap.status === "unavailable" ? "issue" : "muted",
       status: g.sitemap.status === "submitted" ? "Submitted" : g.sitemap.status === "none" ? "—" : "Needs attention",
     },
+    {
+      label: "Google ownership",
+      value: g.status === "connected" || g.status === "limited" ? (g.verification.status === "verified" ? `Verified by ShootPortal ${fmtDate(g.verification.verifiedAt)}` : "Verified in your Google account") : "Connect Search Console",
+      tone: g.status === "connected" || g.status === "limited" ? "good" : g.verification.status === "failed" ? "issue" : "muted",
+      status: g.status === "connected" || g.status === "limited" ? "Verified" : g.verification.status === "failed" ? "Needs attention" : "—",
+    },
     { label: "IndexNow (Bing, Yandex and others)", ...indexNowRow(data.indexNow) },
   ];
   return (
-    <Section id="discovery" title="Search engine discovery" description="How search engines find your pages.">
+    <Section id="discovery" title={title} description={description}>
       <dl className="divide-y divide-border">
         {rows.map((r) => (
           <div key={r.label} className="flex flex-wrap items-center justify-between gap-2 py-2.5">

@@ -48,9 +48,9 @@ function ReviewQr({ url, businessName }: { url: string; businessName: string }) 
       <div className="rounded-xl border border-border bg-white p-2 shadow-sm">
         {preview ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={preview} alt="QR code for your Google review link" width={160} height={160} className="h-40 w-40" />
+          <img src={preview} alt="QR code for your Google review link" width={112} height={112} className="h-28 w-28" />
         ) : (
-          <div className="flex h-40 w-40 items-center justify-center text-muted">
+          <div className="flex h-28 w-28 items-center justify-center text-muted">
             <QrCode className="h-8 w-8" aria-hidden />
           </div>
         )}
@@ -169,7 +169,7 @@ export function ReviewLinkTools({ reviewUrl, businessName, onSaved }: { reviewUr
           {REVIEW_REQUEST_COPY} <span className="break-all text-accent">{reviewUrl}</span>
         </p>
       </div>
-      <Notice tone="muted">Ask every client the same way — Google doesn’t allow offering rewards for reviews or only asking happy customers.</Notice>
+      <Notice tone="muted">Ask every client the same way — Google doesn’t allow offering rewards for reviews or asking only some clients.</Notice>
     </div>
   );
 }

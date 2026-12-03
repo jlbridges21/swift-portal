@@ -183,8 +183,8 @@ export function metricColumns<T>(get: (r: T) => Metrics | null, getPrev?: (r: T)
   };
   return [
     { key: "clicks", label: "Clicks", align: "right", sort: (r) => get(r)?.clicks ?? null, render: withChange("clicks", fmtInt) },
-    { key: "impressions", label: "Impr.", align: "right", sort: (r) => get(r)?.impressions ?? null, render: withChange("impressions", fmtInt) },
-    { key: "ctr", label: "CTR", align: "right", hideBelow: "sm", sort: (r) => get(r)?.ctr ?? null, render: withChange("ctr", (n) => fmtPct(n)) },
-    { key: "position", label: "Position", align: "right", hideBelow: "sm", sort: (r) => get(r)?.position ?? null, render: withChange("position", fmtPos) },
+    { key: "impressions", label: "Impressions", align: "right", sort: (r) => get(r)?.impressions ?? null, render: withChange("impressions", fmtInt) },
+    { key: "ctr", label: "Click rate", align: "right", hideBelow: "lg", sort: (r) => get(r)?.ctr ?? null, render: withChange("ctr", (n) => fmtPct(n)) },
+    { key: "position", label: "Avg. position", align: "right", hideBelow: "lg", sort: (r) => get(r)?.position ?? null, render: withChange("position", fmtPos) },
   ];
 }
