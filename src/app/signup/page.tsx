@@ -78,19 +78,24 @@ export default async function SignupPage({
   const oauthAllowed = isOAuthAllowedHostname(hostname);
   void warnOAuthCustomDomainAllowlistGaps();
 
+  // The outer <div> gives Next's router a real element to scroll to on arrival. Without it the first
+  // nodes are BrandProvider's zero-size <style> and display:contents wrapper, so Next walks on to the
+  // next sibling (the toast region at the end of <body>), focuses it, and opens the page at the bottom.
   return (
-    <BrandProvider brand={platformPortalBrand()}>
-      <SignupForm
-        platformRootDomain={getPlatformRootDomain()}
-        trialDays={trialDays}
-        oauthAllowed={oauthAllowed}
-        initialIntent={intent}
-        pricing={pricing}
-        offer={offer}
-        adminDemo={demo?.ok ? { adminEmail: demo.actorEmail } : null}
-      />
-      <MarketingScrollReset />
-      <MarketingAnalytics eventType="signup_start" />
-    </BrandProvider>
+    <div>
+      <BrandProvider brand={platformPortalBrand()}>
+        <SignupForm
+          platformRootDomain={getPlatformRootDomain()}
+          trialDays={trialDays}
+          oauthAllowed={oauthAllowed}
+          initialIntent={intent}
+          pricing={pricing}
+          offer={offer}
+          adminDemo={demo?.ok ? { adminEmail: demo.actorEmail } : null}
+        />
+        <MarketingScrollReset />
+        <MarketingAnalytics eventType="signup_start" />
+      </BrandProvider>
+    </div>
   );
 }
