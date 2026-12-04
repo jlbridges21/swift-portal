@@ -54,9 +54,12 @@ export function intentFromSearchParams(params: {
   const interval = parseSignupInterval(first(params.plan));
   const explicit = first(params.intent);
   const source = parseSignupSource(first(params.source));
+  // The page opens in the mode the visitor clicked: trial buttons link to plain /signup (free trial),
+  // Subscribe links carry ?plan=monthly|annual (pay now). ?intent=trial always wins.
   if (explicit === "trial") return { path: "trial", interval: null, source };
-  // Default view is the plan picker (annual preselected); ?intent=trial opens the trial form.
-  return { path: "subscribe", interval: interval ?? "annual", source };
+  const plan = first(params.plan);
+  if (plan) return { path: "subscribe", interval: interval ?? "annual", source };
+  return { path: "trial", interval: null, source };
 }
 
 /** Normalize a POST body / untrusted object into an intent. Unknown ⇒ trial (today's default). */

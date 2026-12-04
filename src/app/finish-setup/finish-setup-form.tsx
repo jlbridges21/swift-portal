@@ -2,11 +2,10 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Header } from "@/components/layout/header";
+import { SignupHeader } from "@/components/auth/signup-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { suggestSlugFromName } from "@/lib/signup-validation";
 
 export function FinishSetupForm({
@@ -19,7 +18,9 @@ export function FinishSetupForm({
   email: string;
 }) {
   const [name, setName] = useState("");
-  const [ownerName, setOwnerName] = useState(defaultOwnerName);
+  // Google already gave us the owner's name; it's sent along without asking again.
+  const ownerName = defaultOwnerName;
+  const [editingSlug, setEditingSlug] = useState(false);
   const [slug, setSlug] = useState("");
   const [slugTouched, setSlugTouched] = useState(false);
   const [slugStatus, setSlugStatus] = useState<{
@@ -102,82 +103,114 @@ export function FinishSetupForm({
     }
   }
 
+  const portalHost = slug.trim()
+    ? (slugStatus?.ok && slugStatus.preview) || `${slug.trim().toLowerCase()}.${platformRootDomain}`
+    : null;
+
   return (
-    <div className="min-h-screen flex flex-col bg-background">
-      <Header />
-      <main className="flex-1 flex items-center justify-center px-4 py-16">
-        <Card className="w-full max-w-md">
-          <CardHeader className="text-center">
-            <CardTitle>Finish setting up your studio</CardTitle>
-            <CardDescription>
-              You signed in with Google as {email}. Choose a name and subdomain for your
-              ShootPortal, then continue to onboarding.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={onSubmit} className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="name">Studio name</Label>
-                <Input
-                  id="name"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  required
-                  minLength={2}
-                  maxLength={120}
-                  placeholder="Acme Media"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="ownerName">Your name</Label>
-                <Input
-                  id="ownerName"
-                  value={ownerName}
-                  onChange={(e) => setOwnerName(e.target.value)}
-                  required
-                  placeholder="Jordan Lee"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="slug">Subdomain</Label>
-                <div className="flex items-center gap-2">
-                  <Input
-                    id="slug"
-                    value={slug}
-                    onChange={(e) => {
-                      setSlugTouched(true);
-                      setSlug(e.target.value.toLowerCase());
-                    }}
-                    required
-                    className="font-mono text-sm"
-                  />
-                  <span className="shrink-0 text-sm text-muted">.{platformRootDomain}</span>
-                </div>
-                {slugStatus && !slugStatus.ok && (
-                  <p className="text-sm text-red-600">{slugStatus.error}</p>
-                )}
-                {slugStatus?.ok && (
-                  <p className="text-sm text-muted">
-                    {slugStatus.preview || `${slug}.${platformRootDomain}`}
+    <div className="min-h-screen flex flex-col bg-card sm:bg-background">
+      <SignupHeader />
+      <main className="flex flex-1 justify-center px-4 pb-16 pt-6 sm:px-6 sm:pt-12">
+        <div className="w-full max-w-[440px] sm:rounded-2xl sm:border sm:border-border sm:bg-card sm:p-8 sm:shadow-[0_24px_50px_-40px_rgba(79,70,229,0.45)]">
+          <h1 className="text-2xl font-bold tracking-tight text-heading">One last thing</h1>
+          <p className="mt-2 text-[0.95rem] leading-relaxed text-muted">
+            Signed in as {email}. What&apos;s your business called?
+          </p>
+          <form onSubmit={onSubmit} className="mt-6 space-y-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="name">Business name</Label>
+              <Input
+                id="name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                required
+                minLength={2}
+                maxLength={120}
+                autoComplete="organization"
+                placeholder="Coastal Light Media"
+                className="min-h-11 text-base"
+              />
+              {editingSlug ? (
+                <div className="space-y-1.5">
+                  <div className="flex items-center overflow-hidden rounded-lg border border-border bg-card focus-within:ring-2 focus-within:ring-accent/40">
+                    <input
+                      id="slug"
+                      aria-label="Portal address"
+                      value={slug}
+                      onChange={(e) => {
+                        setSlugTouched(true);
+                        setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""));
+                      }}
+                      autoCapitalize="none"
+                      autoComplete="off"
+                      spellCheck={false}
+                      className="min-h-10 min-w-0 flex-1 bg-transparent px-3 text-[0.95rem] text-heading outline-none"
+                    />
+                    <span className="self-stretch border-l border-border bg-background px-2.5 text-[0.8rem] leading-10 text-muted">
+                      .{platformRootDomain}
+                    </span>
+                  </div>
+                  <p className="text-[0.8rem] text-muted">
+                    {slugStatus?.ok ? <span className="text-emerald-700">Available. </span> : null}
+                    You can change this later in Settings.{" "}
+                    <button type="button" className="font-semibold text-accent hover:underline" onClick={() => setEditingSlug(false)}>
+                      Done
+                    </button>
                   </p>
-                )}
-              </div>
+                </div>
+              ) : portalHost ? (
+                <p className="flex flex-wrap items-center gap-x-1.5 text-[0.8rem] text-muted">
+                  Your portal: <span className="break-all font-semibold text-heading">{portalHost}</span> ·{" "}
+                  <button
+                    type="button"
+                    className="font-semibold text-accent hover:underline"
+                    onClick={() => {
+                      setSlugTouched(true);
+                      setEditingSlug(true);
+                    }}
+                  >
+                    Change
+                  </button>
+                </p>
+              ) : (
+                <p className="text-[0.8rem] text-muted">Your portal address is created from your business name.</p>
+              )}
+              {slugStatus && !slugStatus.ok && (
+                <p className="text-[0.8rem] text-red-600">
+                  {slugStatus.error}
+                  {slugStatus.suggestion ? (
+                    <>
+                      {" "}
+                      <button
+                        type="button"
+                        className="font-semibold text-accent hover:underline"
+                        onClick={() => {
+                          setSlugTouched(true);
+                          setSlug(slugStatus.suggestion!);
+                        }}
+                      >
+                        Use {slugStatus.suggestion}
+                      </button>
+                    </>
+                  ) : null}
+                </p>
+              )}
+            </div>
 
-              {error && <p className="text-sm text-red-600">{error}</p>}
+            {error && <p className="text-sm text-red-600">{error}</p>}
 
-              <Button type="submit" variant="accent" className="w-full min-h-11" disabled={busy}>
-                {busy ? "Creating studio..." : "Create studio and continue"}
-              </Button>
+            <Button type="submit" variant="accent" className="w-full min-h-12 text-base font-bold" disabled={busy}>
+              {busy ? "Setting up your portal…" : "Continue"}
+            </Button>
 
-              <p className="text-center text-sm text-muted">
-                Prefer email and password?{" "}
-                <Link href="/signup" className="text-accent hover:underline">
-                  Start a free trial
-                </Link>
-              </p>
-            </form>
-          </CardContent>
-        </Card>
+            <p className="text-center text-sm text-muted">
+              Prefer email and password?{" "}
+              <Link href="/signup" className="text-accent hover:underline">
+                Sign up with email
+              </Link>
+            </p>
+          </form>
+        </div>
       </main>
     </div>
   );

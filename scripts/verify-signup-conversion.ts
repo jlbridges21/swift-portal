@@ -65,7 +65,7 @@ const iso = (ms: number) => new Date(ms).toISOString();
 // ---------------------------------------------------------------------------
 {
   const def = intentFromSearchParams({});
-  assert(def.path === "subscribe" && def.interval === "annual", "plain /signup ⇒ plan picker, annual preselected");
+  assert(def.path === "trial" && def.interval === null, "plain /signup ⇒ free trial (what every trial button promises)");
   const trial = intentFromSearchParams({ intent: "trial", source: "demo" });
   assert(trial.path === "trial" && trial.interval === null && trial.source === "demo", "?intent=trial ⇒ free trial view");
   const annual = intentFromSearchParams({ plan: "annual", source: "demo" });
@@ -84,7 +84,7 @@ const iso = (ms: number) => new Date(ms).toISOString();
   assert(signupIntentCookieDomain("localhost", "localhost:3000") === null, "localhost cookie stays host-only");
   assert(signupIntentCookieDomain("evil.com", "shootportal.app") === null, "foreign host never gets a Domain cookie");
   assert(signupHref({ interval: "annual", source: "demo" }) === "/signup?plan=annual&source=demo", "signupHref builds subscribe link");
-  assert(signupHref() === "/signup", "trial buttons land on plain /signup (plan picker)");
+  assert(signupHref() === "/signup", "trial buttons land on plain /signup (free trial)");
   assert(signupHref({ source: "demo" }) === "/signup?source=demo", "trial link keeps attribution");
 }
 

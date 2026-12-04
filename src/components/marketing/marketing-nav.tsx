@@ -204,7 +204,7 @@ const ownsBottomBar = (pathname: string | null) => pathname?.startsWith("/tools/
 export function HeaderTrialButton({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   return (
-    <Link href="/signup" data-cta-id="header:trial" className={ownsBottomBar(pathname) ? undefined : "hidden sm:block"}>
+    <Link href="/signup" data-sp-cta="header:trial" className={ownsBottomBar(pathname) ? undefined : "hidden sm:block"}>
       {children}
     </Link>
   );
@@ -281,7 +281,7 @@ export function MarketingMobileNav({ trialHref = "/signup" }: { trialHref?: stri
         <Link
           href={trialHref}
           onClick={close}
-          data-cta-id="mobile-menu:trial"
+          data-sp-cta="mobile-menu:trial"
           className="mt-4 flex min-h-11 items-center justify-center rounded-lg bg-[#4F46E5] text-sm font-semibold text-white hover:bg-[#4338CA]"
         >
           Start your 14-day free trial
@@ -299,7 +299,7 @@ export function MarketingMobileNav({ trialHref = "/signup" }: { trialHref?: stri
       >
         <Link
           href={trialHref}
-          data-cta-id="mobile-sticky:trial"
+          data-sp-cta="mobile-sticky:trial"
           className="flex min-h-11 items-center justify-center rounded-lg bg-[#4F46E5] text-sm font-semibold text-white hover:bg-[#4338CA]"
         >
           Start free trial
