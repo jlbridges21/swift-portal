@@ -205,11 +205,13 @@ export const MEDIA = {
     siteScroll: vid("growth", "business-website-scroll", "Scrolling through a ShootPortal business website: hero, recent work, services, testimonials, and booking", { webm: true }),
   },
   team: {
+    video: vid("team", "team-and-pay-video", "Team and pay: a photographer's profile with the services she can be booked for, the team calendar with a color per photographer and drive times, a pay plan by the hour with driving and mileage, and a pay period ready to approve with pay stub and export", { title: "Team scheduling and pay in 37 seconds", duration: "0:37", hasAudio: true, music: true, uploadDate: "2026-12-03" }),
     period: img("team", "team-pay-period", "Team pay for Nov 16 to 30: Maya Reyes's two shoots with time on site, drive time and miles, $134.62 ready to approve, and a pay stub button", APP),
     plans: img("team", "team-pay-plans", "Team pay settings: a Photographer pay plan at $35 an hour on site, $20 an hour driving and $0.70 a mile, who is on which plan, and twice-a-month pay periods", APP),
     availability: img("team", "team-availability", "Team & Availability: Maya Reyes's profile with her title, phone, the services she can be booked for, and working hours", APP),
   },
   analytics: {
+    video: vid("analytics", "analytics-video", "Business analytics on sample data: revenue against the prior 90 days, the pipeline from new requests to awaiting payment, and projects by service", { title: "Business analytics in 24 seconds", duration: "0:24", hasAudio: true, music: true, uploadDate: "2026-12-03" }),
     revenueChart: img("analytics", "revenue-chart", "Revenue card: $8,118.50 in payments received over 90 days, up 359% on the prior 90 days, with a daily chart of revenue and new projects", { width: 831, height: 770 }),
     byService: img("analytics", "projects-by-service", "Projects by service: 32 projects split across listing photography, aerial photography, aerial videography, commercial drone and luxury listing packages", { width: 736, height: 480 }),
     pipeline: img("analytics", "pipeline", "Summary and pipeline cards: revenue, projects, clients and storage, then new requests, quotes, upcoming shoots, editing, in review and awaiting payment", { width: 2255, height: 490 }),

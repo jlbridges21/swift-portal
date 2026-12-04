@@ -5,6 +5,7 @@ import { getAllArticles } from "@/lib/blog/registry";
 import { SOLUTION_PAGES } from "@/lib/solutions";
 import { TOOLS } from "@/lib/tools/registry";
 import { RESOURCES } from "@/lib/resources/registry";
+import { COMPETITORS, comparePath } from "@/lib/compare/competitors";
 
 /**
  * /sitemap.xml for Google Search Console: public, indexable marketing pages and
@@ -60,6 +61,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...TOOLS.map((t): Entry => ({ url: `${base}${t.path}`, changeFrequency: "monthly", priority: 0.8 })),
     { url: `${base}/resources`, changeFrequency: "monthly", priority: 0.8 },
     ...RESOURCES.map((r): Entry => ({ url: `${base}${r.path}`, changeFrequency: "monthly", priority: 0.7 })),
+    // "ShootPortal vs X" comparisons (src/lib/compare/competitors.ts); lastmod = facts checked date.
+    { url: `${base}/compare`, changeFrequency: "monthly", priority: 0.8 },
+    ...COMPETITORS.map((c): Entry => ({ url: `${base}${comparePath(c.slug)}`, lastModified: day(c.checkedAt), changeFrequency: "monthly", priority: 0.8 })),
     {
       url: `${base}/blog`,
       ...(newestArticle ? { lastModified: day(newestArticle) } : {}),

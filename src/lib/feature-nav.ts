@@ -58,11 +58,12 @@ export const AUDIENCE_MENU: readonly NavLink[] = [
   { href: "/photography-business-management-software", title: "Photography businesses", description: "Any client-commissioned photo or video work." },
 ];
 
-/** Comparisons; point at the /compare pages once they exist. */
+/** Comparisons: the /compare pages (src/lib/compare/competitors.ts). */
 export const COMPARE_MENU: readonly NavLink[] = [
-  { href: "/blog/shootportal-vs-aryeo-vs-hdphotohub", title: "vs Aryeo and HDPhotoHub", description: "Side by side, with prices." },
-  { href: "/blog/best-aryeo-alternatives", title: "Aryeo alternatives", description: "Seven options compared." },
-  { href: "/blog/best-real-estate-photography-software", title: "Best real estate photography software", description: "Ten platforms compared." },
+  { href: "/compare/aryeo", title: "vs Aryeo", description: "Listing caps, Showcase, websites." },
+  { href: "/compare/hdphotohub", title: "vs HDPhotoHub", description: "Flat price vs per delivery." },
+  { href: "/compare/honeybook", title: "vs HoneyBook", description: "CRM vs shoot-to-delivery." },
+  { href: "/compare", title: "All comparisons", description: "Dubsado, Tonomo, Spiro and more." },
 ];
 
 export const RESOURCE_MENU: readonly NavLink[] = [

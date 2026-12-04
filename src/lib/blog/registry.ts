@@ -27,6 +27,9 @@ import { article as realEstatePhotographyPricingGuide } from "@/content/blog/rea
 import { article as howToStartDronePhotographyBusiness } from "@/content/blog/how-to-start-drone-photography-business";
 import { article as howToGetRealEstatePhotographyClients } from "@/content/blog/how-to-get-real-estate-photography-clients";
 import { article as howToStartRealEstatePhotographyBusiness } from "@/content/blog/how-to-start-real-estate-photography-business";
+import { article as howToSellPropertyWebsitesToAgents } from "@/content/blog/how-to-sell-property-websites-to-agents";
+import { article as localSeoForRealEstatePhotographers } from "@/content/blog/local-seo-for-real-estate-photographers";
+import { article as bestWebsiteBuilderForRealEstatePhotographers } from "@/content/blog/best-website-builder-for-real-estate-photographers";
 
 /**
  * To publish an article: add its module under src/content/blog/, add the slug
@@ -58,6 +61,9 @@ const ARTICLES: readonly BlogArticle[] = [
   howToStartDronePhotographyBusiness,
   howToGetRealEstatePhotographyClients,
   howToStartRealEstatePhotographyBusiness,
+  howToSellPropertyWebsitesToAgents,
+  localSeoForRealEstatePhotographers,
+  bestWebsiteBuilderForRealEstatePhotographers,
 ];
 
 function validate(list: readonly BlogArticle[]) {

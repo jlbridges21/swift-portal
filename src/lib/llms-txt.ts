@@ -4,6 +4,7 @@ import { getCanonicalSiteUrl, SITE } from "@/lib/site-metadata";
 import { SOLUTION_GROUPS, SOLUTION_PAGES } from "@/lib/solutions";
 import { TOOLS } from "@/lib/tools/registry";
 import { RESOURCES } from "@/lib/resources/registry";
+import { COMPETITORS, comparePath } from "@/lib/compare/competitors";
 import { getAllArticles } from "@/lib/blog/registry";
 import { resolveSeoHost } from "@/lib/website/metadata-routes";
 import { NOT_INCLUDED, PRODUCT_FACT_GROUPS, pricingSentence, type PriceFacts } from "@/lib/product-facts";
@@ -70,6 +71,14 @@ export async function buildLlmsTxt(full: boolean): Promise<string> {
     if (!pages.length) continue;
     out.push(`### ${g.label}`, "", ...pages.map((p) => link(p.navTitle, p.path, p.description)), "");
   }
+
+  out.push(
+    "## Comparisons",
+    "",
+    link("All comparisons", "/compare", "ShootPortal vs other tools, with dated prices and where each one wins"),
+    ...COMPETITORS.map((c) => link(`ShootPortal vs ${c.name}`, comparePath(c.slug), `${c.description} Facts checked ${c.checkedAt}.`)),
+    "",
+  );
 
   out.push("## Free tools", "", ...TOOLS.map((t) => link(t.name, t.path, t.summary)), "");
   out.push("## Templates", "", ...RESOURCES.map((r) => link(r.name, r.path, r.summary)), "");

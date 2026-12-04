@@ -19,6 +19,7 @@ import { getSolutionPage, solutionCtaId, type CtaPlacement } from "@/lib/solutio
 import { solutionJsonLd, solutionMetadata } from "@/lib/solutions-seo";
 import { jsonLdString } from "@/lib/blog/structured-data";
 import {
+  DemoShowcase,
   FeatureCards,
   FeatureSpotlight,
   FinalCta,
@@ -77,6 +78,15 @@ export default async function PhotographyBusinessAnalyticsPage() {
               </figcaption>
             </figure>
           }
+        />
+
+        <DemoShowcase
+          title="Business analytics in 24 seconds"
+          intro="Real ShootPortal screens from a demo business, with music."
+          video={MEDIA.analytics.video}
+          points={["Revenue against the prior period", "The pipeline that needs you today", "Projects by service, by day, week or month"]}
+          ctaId={cta("demo")}
+          trialDays={ctx.trialDays}
         />
 
         <Section

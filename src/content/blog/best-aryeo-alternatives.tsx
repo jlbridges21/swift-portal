@@ -451,7 +451,7 @@ export const article: BlogArticle = {
             pricing={
               <>
                 $140/month (200 listings a year, 1 photographer) or $250/month (425 listings, unlimited photographers,
-                white-label), billed annually. <Ext href="https://www.tonomo.io/pricing">Official pricing</Ext>
+                white-label), month to month (checked December 3, 2026). <Ext href="https://www.tonomo.io/pricing">Official pricing</Ext>
               </>
             }
             bestFor="Teams where dispatch, drive time, and photographer assignment are the daily headache."

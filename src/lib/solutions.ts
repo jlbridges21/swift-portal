@@ -73,9 +73,9 @@ export const SOLUTION_PAGES: readonly SolutionPage[] = [
       "real estate photography website template",
     ],
     relatedArticles: [
+      "best-website-builder-for-real-estate-photographers",
       "how-to-get-real-estate-photography-clients",
       "how-to-start-real-estate-photography-business",
-      "how-to-start-drone-photography-business",
     ],
   },
   {
@@ -95,9 +95,9 @@ export const SOLUTION_PAGES: readonly SolutionPage[] = [
       "seo for drone photography business",
     ],
     relatedArticles: [
+      "local-seo-for-real-estate-photographers",
       "how-to-get-real-estate-photography-clients",
       "how-to-start-drone-photography-business",
-      "real-estate-photography-pricing-guide",
     ],
   },
   {
@@ -118,9 +118,9 @@ export const SOLUTION_PAGES: readonly SolutionPage[] = [
       "listing marketing kit",
     ],
     relatedArticles: [
+      "how-to-sell-property-websites-to-agents",
       "how-to-deliver-real-estate-photos",
       "best-aryeo-alternatives",
-      "best-real-estate-photography-delivery-software",
     ],
   },
   {

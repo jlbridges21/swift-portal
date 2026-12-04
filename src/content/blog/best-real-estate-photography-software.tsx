@@ -278,7 +278,7 @@ export const article: BlogArticle = {
               ["Aryeo", "Free Lite; Pro from $49/mo with annual listing caps", "Free Lite plan", "Embeddable order forms with add-ons", "Not stated", "Not stated", "Not stated", "Not stated"],
               ["HDPhotoHub", "$5–$10 per delivery, no subscription", "Free account", "Shopping cart with add-ons", <Yes key="c" />, "Not stated (Vimeo integration)", <Yes key="d">Marketing Kit</Yes>, "Not stated"],
               ["Spiro", "$5 per listing, no subscription", "“Start Free” (terms not stated)", "Custom order pages", "Not stated", "Not stated", <Yes key="e" />, "Not stated"],
-              ["Tonomo", "$140 or $250/mo with listing caps", "Demo only", "Branded booking flows", <Yes key="f" />, "Not stated", "Not stated", "Not stated"],
+              ["Tonomo", "$140 or $250/mo with listing caps", "Demo only", "Branded booking flows", <Yes key="f" />, "Not stated", <Yes key="tw">Listing websites</Yes>, "Not stated"],
               ["Rela", "$49 or $99/mo + per-site fees", "14 days, no card", "Order form (Storefront add-on)", <Yes key="g">With add-on</Yes>, "Not stated", <Yes key="h" />, "Not stated"],
               ["Fotello", "Free tier; paid priced per listing (editing)", "Free tier", "Bookings on the free tier", "Not stated", "Not stated", <Yes key="i" />, "AI editing, priced per listing"],
               ["Tourbuzz", "Pay per item, no monthly fee", "Full access, no card", "Online ordering ($0.15/order)", "Not stated", "Not stated", <Yes key="j" />, "Not stated"],

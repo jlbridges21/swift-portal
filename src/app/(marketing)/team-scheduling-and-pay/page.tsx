@@ -9,6 +9,7 @@ import { getSolutionPage, solutionCtaId, type CtaPlacement } from "@/lib/solutio
 import { solutionJsonLd, solutionMetadata } from "@/lib/solutions-seo";
 import { jsonLdString } from "@/lib/blog/structured-data";
 import {
+  DemoShowcase,
   FeatureCards,
   FeatureSpotlight,
   FinalCta,
@@ -58,6 +59,15 @@ export default async function TeamSchedulingAndPayPage() {
           ctaId={cta("hero")}
           ctx={ctx}
           visual={<AppWindow image={MEDIA.team.period} url="yourbusiness.shootportal.app/admin/team-pay" priority />}
+        />
+
+        <DemoShowcase
+          title="Team scheduling and pay in 37 seconds"
+          intro="Real ShootPortal screens from a demo business, with music."
+          video={MEDIA.team.video}
+          points={["Services and hours per photographer", "One calendar, a color each, drive times shown", "Pay statements, pay stubs and CSV exports"]}
+          ctaId={cta("demo")}
+          trialDays={ctx.trialDays}
         />
 
         <Section eyebrow="How it works" title="From a new hire to an approved pay period" tone="cloud">
