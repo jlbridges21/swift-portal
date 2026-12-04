@@ -241,6 +241,15 @@ export async function POST(request: Request) {
             });
           }
         }
+        if (event.type === "invoice.paid" && invoiceBusinessId && (invoice.amount_paid ?? 0) > 0) {
+          // Customer referral: the referred business paid → reward paid, referrer gets a free
+          // month (Stripe balance credit, idempotent by reward id). Never throws.
+          const { handleCustomerReferralPayment } = await import("@/lib/customer-referral-server");
+          await handleCustomerReferralPayment({
+            businessId: invoiceBusinessId,
+            amountPaidCents: invoice.amount_paid ?? 0,
+          });
+        }
         if (invoiceBusinessId) {
           const { recordInvoiceConversion } = await import("@/lib/billing-subscriptions");
           await recordInvoiceConversion({

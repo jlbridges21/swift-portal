@@ -1,0 +1,735 @@
+/**
+ * Lifecycle email rendering: the "designed" product email and the "letter" founder note.
+ *
+ * Email-client safe: table layout, inline styles, no external CSS beyond an optional web font
+ * and one mobile media query. Design tokens follow docs/email-automation/PLAN.md ("New email
+ * design system"): page #F6F7FB, white card with a #E6E8F0 border and 16 px radius, indigo
+ * #4F46E5 accents, 600 px outer width.
+ *
+ * Every variable value is HTML-escaped. Markdown is parsed BEFORE variables are filled in, so a
+ * value can never inject a link or formatting.
+ */
+import { getSiteUrl } from "@/lib/site-metadata";
+import { formatMoney, type LifecycleContext } from "@/lib/lifecycle/context";
+import type { EmailBlock, EmailContent, EmailStep, LifecycleLinkKey, LifecycleVariable } from "@/lib/lifecycle/types";
+
+// ── Tokens ───────────────────────────────────────────────────────────────────
+
+export const EMAIL_TOKENS = {
+  page: "#F6F7FB",
+  card: "#FFFFFF",
+  border: "#E6E8F0",
+  heading: "#0B1020",
+  body: "#3B4256",
+  small: "#6B7280",
+  accent: "#4F46E5",
+  success: "#059669",
+  offerFill: "#EEF2FF",
+  offerBorder: "#A5B4FC",
+  font: "Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+} as const;
+
+const T = EMAIL_TOKENS;
+
+// ── Escaping and variables ───────────────────────────────────────────────────
+
+export function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+const VARIABLE_FALLBACKS: Partial<Record<LifecycleVariable, string>> = {
+  firstName: "there",
+  businessName: "your studio",
+  planName: "Studio",
+  price: "$29",
+  partnerName: "there",
+};
+
+/** Fill {{variable}} placeholders (raw text, not escaped). Unknown or empty values use a fallback or "". */
+export function interpolate(text: string, vars: Partial<Record<string, string>>): string {
+  return text.replace(/\{\{\s*([a-zA-Z][a-zA-Z0-9_]*)\s*\}\}/g, (_m, name: string) => {
+    const v = (vars[name] ?? "").trim();
+    if (v) return v;
+    return VARIABLE_FALLBACKS[name as LifecycleVariable] ?? "";
+  });
+}
+
+/**
+ * {{variables}} in `text` that would render empty (no value and no fallback). The engine skips an
+ * email whose subject has any, rather than sending "deliveries with ShootPortal" with a hole.
+ */
+export function emptyVariablesIn(text: string, vars: Partial<Record<string, string>>): string[] {
+  const out: string[] = [];
+  for (const m of text.matchAll(/\{\{\s*([a-zA-Z][a-zA-Z0-9_]*)\s*\}\}/g)) {
+    const name = m[1];
+    if ((vars[name] ?? "").trim()) continue;
+    if (VARIABLE_FALLBACKS[name as LifecycleVariable]) continue;
+    if (!out.includes(name)) out.push(name);
+  }
+  return out;
+}
+
+/** Tidy whitespace left by an empty variable ("Hi ," → "Hi,"). */
+function tidy(s: string): string {
+  return s.replace(/[ \t]+([,.;:!?])/g, "$1").replace(/[ \t]{2,}/g, " ").trim();
+}
+
+// ── Tiny markdown ────────────────────────────────────────────────────────────
+
+type LinkResolver = (key: LifecycleLinkKey) => string;
+
+type Inline =
+  | { t: "text"; v: string }
+  | { t: "bold"; v: string }
+  | { t: "link"; text: string; href: string | null };
+
+function parseInline(src: string, link: LinkResolver): Inline[] {
+  const out: Inline[] = [];
+  const re = /\[([^\]]+)\]\(([^)\s]+)\)|\*\*([^*]+)\*\*/g;
+  let last = 0;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(src))) {
+    if (m.index > last) out.push({ t: "text", v: src.slice(last, m.index) });
+    if (m[1] != null) {
+      const target = m[2];
+      let href: string | null = null;
+      if (target.startsWith("link:")) href = link(target.slice(5) as LifecycleLinkKey);
+      else if (/^https?:\/\//i.test(target) || /^mailto:/i.test(target)) href = target;
+      out.push({ t: "link", text: m[1], href });
+    } else {
+      out.push({ t: "bold", v: m[3] });
+    }
+    last = re.lastIndex;
+  }
+  if (last < src.length) out.push({ t: "text", v: src.slice(last) });
+  return out;
+}
+
+function inlineHtml(src: string, vars: Record<string, string>, link: LinkResolver): string {
+  return parseInline(src, link)
+    .map((p) => {
+      if (p.t === "text") return escapeHtml(interpolate(p.v, vars));
+      if (p.t === "bold") return `<strong style="color:${T.heading};font-weight:600;">${escapeHtml(interpolate(p.v, vars))}</strong>`;
+      const text = escapeHtml(interpolate(p.text, vars));
+      if (!p.href) return text;
+      return `<a href="${escapeHtml(p.href)}" style="color:${T.accent};text-decoration:underline;">${text}</a>`;
+    })
+    .join("");
+}
+
+function inlineText(src: string, vars: Record<string, string>, link: LinkResolver): string {
+  return parseInline(src, link)
+    .map((p) => {
+      if (p.t === "text" || p.t === "bold") return interpolate(p.v, vars);
+      const text = interpolate(p.text, vars);
+      return p.href ? `${text} (${p.href})` : text;
+    })
+    .join("");
+}
+
+type MdBlock = { kind: "p"; lines: string[] } | { kind: "ul"; items: string[] };
+
+function parseBlocks(body: string): MdBlock[] {
+  const blocks: MdBlock[] = [];
+  for (const para of body.replace(/\r\n/g, "\n").split(/\n\s*\n/)) {
+    const lines = para.split("\n").map((l) => l.trimEnd()).filter((l) => l.trim() !== "");
+    let current: MdBlock | null = null;
+    for (const line of lines) {
+      const bullet = /^\s*[-*]\s+(.*)$/.exec(line);
+      if (bullet) {
+        if (!current || current.kind !== "ul") {
+          current = { kind: "ul", items: [] };
+          blocks.push(current);
+        }
+        current.items.push(bullet[1]);
+      } else {
+        if (!current || current.kind !== "p") {
+          current = { kind: "p", lines: [] };
+          blocks.push(current);
+        }
+        current.lines.push(line.trim());
+      }
+    }
+  }
+  return blocks;
+}
+
+const P_STYLE = `margin:0 0 16px 0;font-family:${T.font};font-size:16px;line-height:26px;color:${T.body};`;
+
+export function markdownToHtml(body: string, vars: Record<string, string>, link: LinkResolver): string {
+  return parseBlocks(body)
+    .map((b) => {
+      if (b.kind === "p") {
+        return `<p style="${P_STYLE}">${b.lines.map((l) => inlineHtml(l, vars, link)).join("<br>")}</p>`;
+      }
+      const items = b.items
+        .map(
+          (i) =>
+            `<tr><td valign="top" style="width:20px;padding:0 0 10px 0;font-family:${T.font};font-size:16px;line-height:26px;color:${T.accent};">&#8226;</td><td style="padding:0 0 10px 0;font-family:${T.font};font-size:16px;line-height:26px;color:${T.body};">${inlineHtml(i, vars, link)}</td></tr>`
+        )
+        .join("");
+      return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:0 0 16px 0;">${items}</table>`;
+    })
+    .join("\n");
+}
+
+export function markdownToText(body: string, vars: Record<string, string>, link: LinkResolver): string {
+  return parseBlocks(body)
+    .map((b) => (b.kind === "p" ? b.lines.map((l) => tidy(inlineText(l, vars, link))).join("\n") : b.items.map((i) => `- ${tidy(inlineText(i, vars, link))}`).join("\n")))
+    .join("\n\n");
+}
+
+// ── Pieces ───────────────────────────────────────────────────────────────────
+
+function site(): string {
+  return getSiteUrl().replace(/\/$/, "");
+}
+
+export function headshotUrl(): string {
+  return `${site()}/email/jackson-96.jpg`;
+}
+
+function iconUrl(): string {
+  return `${site()}/icons/sp-app-icon.png`;
+}
+
+function mailingAddress(): string {
+  return process.env.PLATFORM_MAILING_ADDRESS?.trim() ?? "";
+}
+
+function preheaderHtml(preheader: string): string {
+  if (!preheader) return "";
+  // Pad with zero-width spaces so clients don't pull body text into the preview line.
+  const pad = "&#8203;&#847;&zwnj;&nbsp;".repeat(60);
+  return `<div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;color:${T.page};">${escapeHtml(preheader)}${pad}</div>`;
+}
+
+function headHtml(title: string): string {
+  return `<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="color-scheme" content="light only">
+<meta name="supported-color-schemes" content="light only">
+<meta name="x-apple-disable-message-reformatting">
+<title>${escapeHtml(title)}</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+body { margin:0; padding:0; -webkit-text-size-adjust:100%; -ms-text-size-adjust:100%; }
+table { border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; }
+img { border:0; outline:none; text-decoration:none; -ms-interpolation-mode:bicubic; }
+a { color:${T.accent}; }
+@media only screen and (max-width:620px) {
+  .sp-outer { width:100% !important; }
+  .sp-card { padding:24px !important; }
+  .sp-headline { font-size:22px !important; line-height:28px !important; }
+  .sp-gutter { padding-left:12px !important; padding-right:12px !important; }
+}
+</style>
+</head>`;
+}
+
+/** Full-width indigo button (48 px tall) with a plain text link under it. */
+export function buttonHtml(label: string, href: string): string {
+  const l = escapeHtml(label);
+  const h = escapeHtml(href);
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:8px 0 0 0;">
+<tr><td align="center" bgcolor="${T.accent}" style="background:${T.accent};border-radius:12px;">
+<a href="${h}" target="_blank" style="display:block;padding:14px 20px;font-family:${T.font};font-size:16px;line-height:20px;font-weight:600;color:#FFFFFF;text-decoration:none;border-radius:12px;text-align:center;">${l}</a>
+</td></tr>
+</table>
+<p style="margin:10px 0 0 0;font-family:${T.font};font-size:13px;line-height:20px;color:${T.small};text-align:center;">Button not working? <a href="${h}" style="color:${T.accent};text-decoration:underline;">${l}</a></p>`;
+}
+
+function smallLinkHtml(label: string, href: string, align: "left" | "center" = "center"): string {
+  return `<p style="margin:14px 0 0 0;font-family:${T.font};font-size:15px;line-height:22px;text-align:${align};"><a href="${escapeHtml(href)}" style="color:${T.accent};text-decoration:underline;">${escapeHtml(label)}</a></p>`;
+}
+
+function signoffHtml(letter: boolean): string {
+  const img = `<img src="${escapeHtml(headshotUrl())}" width="48" height="48" alt="Jackson, founder of ShootPortal" style="display:block;width:48px;height:48px;border-radius:24px;">`;
+  const tagline = letter
+    ? `<br><span style="font-size:13px;line-height:19px;color:${T.small};">Drone and real estate photographer on the Gulf Coast</span>`
+    : "";
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:${letter ? "8px" : "28px"} 0 0 0;">
+<tr>
+<td valign="middle" style="padding:0 12px 0 0;width:48px;">${img}</td>
+<td valign="middle" style="font-family:${T.font};font-size:15px;line-height:21px;color:${T.heading};"><strong style="font-weight:600;">Jackson</strong><br><span style="font-size:13px;line-height:19px;color:${T.small};">Founder, ShootPortal</span>${tagline}</td>
+</tr>
+</table>`;
+}
+
+function psHtml(ps: string, vars: Record<string, string>, link: LinkResolver): string {
+  return `<p style="margin:20px 0 0 0;font-family:${T.font};font-size:15px;line-height:24px;color:${T.body};"><strong style="color:${T.heading};font-weight:600;">P.S.</strong> ${inlineHtml(ps, vars, link)}</p>`;
+}
+
+export type FooterInput = {
+  /** Why they got it, one sentence. */
+  reason: string;
+  /** Marketing mail only: preferences + unsubscribe links. */
+  preferencesUrl?: string | null;
+  unsubscribeUrl?: string | null;
+  /** Account notices: a line saying it is sent regardless of marketing preferences. */
+  accountNote?: string | null;
+};
+
+function footerHtml(f: FooterInput, align: "left" | "center"): string {
+  const s = `margin:0 0 6px 0;font-family:${T.font};font-size:12px;line-height:18px;color:${T.small};text-align:${align};`;
+  const parts = [`<p style="${s}">${escapeHtml(f.reason)}</p>`];
+  if (f.accountNote) parts.push(`<p style="${s}">${escapeHtml(f.accountNote)}</p>`);
+  if (f.preferencesUrl || f.unsubscribeUrl) {
+    const links = [
+      f.preferencesUrl ? `<a href="${escapeHtml(f.preferencesUrl)}" style="color:${T.small};text-decoration:underline;">Email preferences</a>` : "",
+      f.unsubscribeUrl ? `<a href="${escapeHtml(f.unsubscribeUrl)}" style="color:${T.small};text-decoration:underline;">Unsubscribe</a>` : "",
+    ].filter(Boolean);
+    parts.push(`<p style="${s}">${links.join(" &nbsp;&middot;&nbsp; ")}</p>`);
+  }
+  const addr = mailingAddress();
+  if (addr) parts.push(`<p style="${s}">ShootPortal &middot; ${escapeHtml(addr)}</p>`);
+  return parts.join("\n");
+}
+
+function footerText(f: FooterInput): string {
+  const lines = [f.reason];
+  if (f.accountNote) lines.push(f.accountNote);
+  if (f.preferencesUrl) lines.push(`Email preferences: ${f.preferencesUrl}`);
+  if (f.unsubscribeUrl) lines.push(`Unsubscribe: ${f.unsubscribeUrl}`);
+  const addr = mailingAddress();
+  if (addr) lines.push(`ShootPortal, ${addr}`);
+  return lines.join("\n");
+}
+
+// ── Shells ───────────────────────────────────────────────────────────────────
+
+export type DesignedShellInput = {
+  title: string;
+  preheader: string;
+  eyebrow?: string | null;
+  headline?: string | null;
+  /** Already-safe HTML for the card body (paragraphs, blocks, buttons). */
+  contentHtml: string;
+  /** Founder sign-off with photo under the content. */
+  signoff?: boolean;
+  psHtml?: string;
+  footer: FooterInput;
+};
+
+/** The designed product email: slim white header, white card, grey footer. */
+export function renderDesignedShell(input: DesignedShellInput): string {
+  const eyebrow = input.eyebrow
+    ? `<p style="margin:0 0 10px 0;font-family:${T.font};font-size:12px;line-height:16px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:${T.accent};">${escapeHtml(input.eyebrow)}</p>`
+    : "";
+  const headline = input.headline
+    ? `<h1 class="sp-headline" style="margin:0 0 20px 0;font-family:${T.font};font-size:26px;line-height:32px;font-weight:700;color:${T.heading};">${escapeHtml(input.headline)}</h1>`
+    : "";
+  return `${headHtml(input.title)}
+<body style="margin:0;padding:0;background:${T.page};">
+${preheaderHtml(input.preheader)}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${T.page}" style="background:${T.page};">
+<tr><td align="center" class="sp-gutter" style="padding:16px 16px 32px 16px;">
+<table role="presentation" class="sp-outer" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;">
+<tr><td style="padding:0 4px;height:56px;" height="56" valign="middle">
+<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+<td valign="middle" style="padding:0 10px 0 0;"><img src="${escapeHtml(iconUrl())}" width="28" height="28" alt="" style="display:block;width:28px;height:28px;border-radius:7px;"></td>
+<td valign="middle" style="font-family:${T.font};font-size:17px;line-height:20px;font-weight:700;color:${T.heading};letter-spacing:-0.01em;">ShootPortal</td>
+</tr></table>
+</td></tr>
+<tr><td class="sp-card" bgcolor="${T.card}" style="background:${T.card};border:1px solid ${T.border};border-radius:16px;padding:40px;">
+${eyebrow}${headline}${input.contentHtml}
+${input.signoff ? signoffHtml(false) : ""}${input.psHtml ?? ""}
+</td></tr>
+<tr><td style="padding:24px 8px 0 8px;">
+${footerHtml(input.footer, "center")}
+</td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>`;
+}
+
+/** The founder letter: plain left-aligned text on white, like a personal message. */
+function renderLetterShell(input: { title: string; preheader: string; contentHtml: string; psHtml?: string; footer: FooterInput }): string {
+  return `${headHtml(input.title)}
+<body style="margin:0;padding:0;background:#FFFFFF;">
+${preheaderHtml(input.preheader)}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#FFFFFF" style="background:#FFFFFF;">
+<tr><td align="left" class="sp-gutter" style="padding:24px 20px 32px 20px;">
+<table role="presentation" class="sp-outer" width="560" cellpadding="0" cellspacing="0" border="0" style="width:560px;max-width:560px;">
+<tr><td style="font-family:${T.font};">
+${input.contentHtml}
+${signoffHtml(true)}${input.psHtml ?? ""}
+</td></tr>
+<tr><td style="padding:32px 0 0 0;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="border-top:1px solid ${T.border};padding:16px 0 0 0;">
+${footerHtml(input.footer, "left")}
+</td></tr></table>
+</td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>`;
+}
+
+// ── Blocks ───────────────────────────────────────────────────────────────────
+
+const CELL_NUM = `font-family:${T.font};font-size:24px;line-height:30px;font-weight:700;color:${T.heading};`;
+const CELL_LABEL = `font-family:${T.font};font-size:12px;line-height:16px;color:${T.small};`;
+const BOX = `border:1px solid ${T.border};border-radius:12px;`;
+
+function statCells(items: { value: string; label: string }[]): string {
+  const width = Math.floor(100 / items.length);
+  const cells = items
+    .map(
+      (i) =>
+        `<td width="${width}%" valign="top" style="padding:14px 8px;text-align:center;${BOX}"><div style="${CELL_NUM}">${escapeHtml(i.value)}</div><div style="${CELL_LABEL}">${escapeHtml(i.label)}</div></td>`
+    )
+    .join(`<td width="8" style="width:8px;font-size:0;line-height:0;">&nbsp;</td>`);
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 20px 0;border-collapse:separate;"><tr>${cells}</tr></table>`;
+}
+
+function offerCard(title: string, lines: string[], note: string): string {
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 20px 0;border-collapse:separate;">
+<tr><td bgcolor="${T.offerFill}" style="background:${T.offerFill};border:1.5px dashed ${T.offerBorder};border-radius:12px;padding:20px;">
+<p style="margin:0 0 6px 0;font-family:${T.font};font-size:18px;line-height:24px;font-weight:700;color:${T.heading};">${escapeHtml(title)}</p>
+${lines.map((l) => `<p style="margin:0 0 6px 0;font-family:${T.font};font-size:15px;line-height:22px;color:${T.body};">${escapeHtml(l)}</p>`).join("")}
+<p style="margin:8px 0 0 0;font-family:${T.font};font-size:13px;line-height:18px;color:${T.small};">${escapeHtml(note)}</p>
+</td></tr></table>`;
+}
+
+function outlineButtons(items: { label: string; href: string }[]): string {
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 20px 0;border-collapse:separate;">${items
+    .map(
+      (i) =>
+        `<tr><td style="padding:0 0 8px 0;"><a href="${escapeHtml(i.href)}" style="display:block;${BOX}border-color:#C7D2FE;padding:12px 16px;font-family:${T.font};font-size:15px;line-height:20px;font-weight:600;color:${T.accent};text-decoration:none;">${escapeHtml(i.label)}</a></td></tr>`
+    )
+    .join("")}</table>`;
+}
+
+type BlockOut = { html: string; text: string };
+
+function pct(cur: number, prev: number): string {
+  if (!prev) return cur ? "new" : "";
+  const d = Math.round(((cur - prev) / prev) * 100);
+  return d === 0 ? "same" : `${d > 0 ? "+" : ""}${d}%`;
+}
+
+export function renderBlock(block: EmailBlock, ctx: LifecycleContext, link: LinkResolver): BlockOut {
+  const v = ctx.vars;
+  const meta = ctx.meta;
+  switch (block) {
+    case "stats": {
+      const items = [
+        { value: String(ctx.stats.projects), label: "Projects" },
+        { value: String(ctx.stats.deliveries), label: "Deliveries" },
+        { value: String(ctx.stats.clients), label: "Clients" },
+        { value: String(ctx.stats.bookingRequests), label: "Booking requests" },
+      ];
+      return { html: statCells(items), text: items.map((i) => `${i.label}: ${i.value}`).join("\n") };
+    }
+    case "setup": {
+      const steps = [
+        { label: "Branding", done: ctx.setup.branding },
+        { label: "First project", done: ctx.setup.project },
+        { label: "First delivery", done: ctx.setup.delivery },
+        { label: "Booking page", done: ctx.setup.booking },
+        { label: "Payments", done: ctx.setup.payments },
+      ];
+      const done = steps.filter((s) => s.done).length;
+      const bar = steps
+        .map((s) => `<td width="20%" style="padding:0 2px;"><div style="height:6px;line-height:6px;font-size:0;border-radius:3px;background:${s.done ? T.success : T.border};">&nbsp;</div></td>`)
+        .join("");
+      const list = steps
+        .map(
+          (s) =>
+            `<tr><td width="24" valign="top" style="padding:4px 0;font-family:${T.font};font-size:15px;line-height:20px;font-weight:700;color:${s.done ? T.success : "#C4C8D4"};">${s.done ? "&#10003;" : "&#9675;"}</td><td style="padding:4px 0;font-family:${T.font};font-size:15px;line-height:20px;color:${s.done ? T.small : T.heading};">${escapeHtml(s.label)}</td></tr>`
+        )
+        .join("");
+      const html = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 20px 0;border-collapse:separate;"><tr><td style="${BOX}padding:16px 18px;">
+<p style="margin:0 0 10px 0;font-family:${T.font};font-size:13px;line-height:18px;font-weight:600;color:${T.small};">Your setup: ${done} of 5 done</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 10px 0;"><tr>${bar}</tr></table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${list}</table>
+</td></tr></table>`;
+      const text = [`Your setup: ${done} of 5 done`, ...steps.map((s) => `[${s.done ? "x" : " "}] ${s.label}`)].join("\n");
+      return { html, text };
+    }
+    case "offerIntro": {
+      if (meta?.partnerReferred) {
+        const lines = ["Your partner discount is applied automatically when you subscribe."];
+        const note = v.trialEndDate ? `Subscribe before ${v.trialEndDate} to keep everything live.` : "Subscribe anytime from Billing.";
+        return { html: offerCard("Your partner discount is ready", lines, note), text: ["Your partner discount is ready", ...lines, note].join("\n") };
+      }
+      const title = "Subscribe during your trial and save";
+      const lines = ["$24/mo for your first 3 months, then $29/mo.", "Or go annual: $263 for your first year (normally $288)."];
+      const note = `${v.trialEndDate ? `Ends ${v.trialEndDate}. ` : ""}Applied automatically at checkout.`;
+      return { html: offerCard(title, lines, note), text: [title, ...lines, note].join("\n") };
+    }
+    case "offerComeback": {
+      const title = "Come back for $9";
+      const lines = ["Your first month back is $9, then $29/mo.", "Your projects, galleries and settings are right where you left them."];
+      const note = "Applied automatically at checkout. Cancel anytime.";
+      return { html: offerCard(title, lines, note), text: [title, ...lines, note].join("\n") };
+    }
+    case "offerAnnual": {
+      const title = "Annual: $288 a year";
+      const lines = ["That's $24 a month instead of $29. You save $60 a year.", "Same plan, same features, one bill a year."];
+      const note = "Switch anytime from Billing. We credit what's left of your current month.";
+      return { html: offerCard(title, lines, note), text: [title, ...lines, note].join("\n") };
+    }
+    case "reasons": {
+      const items = [
+        { label: "The price", href: link("reason:price") },
+        { label: "I didn't have time", href: link("reason:time") },
+        { label: "It's missing something I need", href: link("reason:feature") },
+        { label: "I went with something else", href: link("reason:switch") },
+      ];
+      return { html: outlineButtons(items), text: items.map((i) => `${i.label}: ${i.href}`).join("\n") };
+    }
+    case "nps": {
+      const scores = Array.from({ length: 11 }, (_, i) => i);
+      const cells = scores
+        .map(
+          (n) =>
+            `<td width="9%" align="center" style="padding:0 2px;"><a href="${escapeHtml(link(`nps:${n}` as LifecycleLinkKey))}" style="display:block;${BOX}padding:9px 0;font-family:${T.font};font-size:15px;line-height:18px;font-weight:600;color:${T.accent};text-decoration:none;text-align:center;">${n}</a></td>`
+        )
+        .join("");
+      const html = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 6px 0;border-collapse:separate;"><tr>${cells}</tr></table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 20px 0;"><tr><td style="${CELL_LABEL}">Not likely</td><td align="right" style="${CELL_LABEL}text-align:right;">Very likely</td></tr></table>`;
+      const text = ["How likely are you to recommend ShootPortal? (0 = not likely, 10 = very likely)", ...scores.map((n) => `${n}: ${link(`nps:${n}` as LifecycleLinkKey)}`)].join("\n");
+      return { html, text };
+    }
+    case "milestone": {
+      const n = v.milestone || String(ctx.stats.deliveries);
+      const html = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 20px 0;border-collapse:separate;"><tr><td align="center" bgcolor="${T.offerFill}" style="background:${T.offerFill};border-radius:16px;padding:28px 16px;">
+<div style="font-family:${T.font};font-size:56px;line-height:60px;font-weight:700;color:${T.accent};">${escapeHtml(n)}</div>
+<div style="margin-top:6px;font-family:${T.font};font-size:15px;line-height:20px;font-weight:600;color:${T.heading};">deliveries with ShootPortal</div>
+<div style="margin-top:4px;font-family:${T.font};font-size:13px;line-height:18px;color:${T.success};">&#10003; ${escapeHtml(v.photoCount || "0")} photos delivered</div>
+</td></tr></table>`;
+      return { html, text: `${n} deliveries with ShootPortal (${v.photoCount || "0"} photos delivered)` };
+    }
+    case "report": {
+      const r = meta?.report;
+      const rowsData = r
+        ? [
+            { label: "Deliveries", cur: String(r.current.deliveries), chg: pct(r.current.deliveries, r.previous.deliveries) },
+            { label: "New clients", cur: String(r.current.newClients), chg: pct(r.current.newClients, r.previous.newClients) },
+            { label: "Payments collected", cur: formatMoney(r.current.paymentsCollectedCents) || "$0", chg: pct(r.current.paymentsCollectedCents, r.previous.paymentsCollectedCents) },
+            { label: "Booking requests", cur: String(r.current.bookingRequests), chg: pct(r.current.bookingRequests, r.previous.bookingRequests) },
+            { label: "New projects", cur: String(r.current.projects), chg: pct(r.current.projects, r.previous.projects) },
+          ]
+        : [
+            { label: "Deliveries", cur: String(ctx.stats.deliveries), chg: "" },
+            { label: "Clients", cur: String(ctx.stats.clients), chg: "" },
+            { label: "Payments collected", cur: v.paymentsCollected || "$0", chg: "" },
+            { label: "Booking requests", cur: String(ctx.stats.bookingRequests), chg: "" },
+            { label: "Projects", cur: String(ctx.stats.projects), chg: "" },
+          ];
+      const heading = r ? r.current.label : "So far";
+      const head = `<tr><td style="padding:10px 14px;${CELL_LABEL}font-weight:600;border-bottom:1px solid ${T.border};">${escapeHtml(heading)}</td><td align="right" style="padding:10px 14px;${CELL_LABEL}font-weight:600;border-bottom:1px solid ${T.border};text-align:right;">${r ? "vs month before" : ""}</td></tr>`;
+      const body = rowsData
+        .map(
+          (x, i) =>
+            `<tr><td style="padding:10px 14px;font-family:${T.font};font-size:15px;line-height:20px;color:${T.body};${i < rowsData.length - 1 ? `border-bottom:1px solid ${T.border};` : ""}">${escapeHtml(x.label)}</td><td align="right" style="padding:10px 14px;font-family:${T.font};font-size:15px;line-height:20px;text-align:right;${i < rowsData.length - 1 ? `border-bottom:1px solid ${T.border};` : ""}"><strong style="color:${T.heading};">${escapeHtml(x.cur)}</strong>${x.chg ? ` <span style="font-size:12px;color:${x.chg.startsWith("-") ? T.small : T.success};">${escapeHtml(x.chg)}</span>` : ""}</td></tr>`
+        )
+        .join("");
+      const html = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 20px 0;border-collapse:separate;${BOX}">${head}${body}</table>`;
+      const text = [heading, ...rowsData.map((x) => `${x.label}: ${x.cur}${x.chg ? ` (${x.chg})` : ""}`)].join("\n");
+      return { html, text };
+    }
+    case "yearReview": {
+      const items = [
+        { value: String(ctx.stats.deliveries), label: "Deliveries" },
+        { value: String(ctx.stats.clients), label: "Clients" },
+        { value: v.paymentsCollected || "$0", label: "Collected" },
+      ];
+      return { html: statCells(items), text: ["Your year in numbers", ...items.map((i) => `${i.label}: ${i.value}`)].join("\n") };
+    }
+    case "featureCards": {
+      const f = meta?.features ?? { delivery: ctx.setup.delivery, branding: ctx.setup.branding, booking: ctx.setup.booking, payments: ctx.setup.payments, website: false, team: false };
+      const tools: { name: string; why: string; on: boolean; link: LifecycleLinkKey }[] = [
+        { name: "Delivery", why: "Branded galleries your clients open in one tap", on: f.delivery, link: "newProject" },
+        { name: "Branding", why: "Your logo and colors on everything a client sees", on: f.branding, link: "branding" },
+        { name: "Booking", why: "Clients book and get a price without the back-and-forth", on: f.booking, link: "bookingPage" },
+        { name: "Payments", why: "Clients pay, then the downloads unlock", on: f.payments, link: "payments" },
+        { name: "Website", why: "Your site, town pages and service-area map", on: f.website, link: "website" },
+        { name: "Team", why: "Assign shoots and track team pay", on: f.team, link: "team" },
+      ];
+      const rowsHtml = tools
+        .map(
+          (t, i) =>
+            `<tr><td style="padding:12px 14px;${i < tools.length - 1 ? `border-bottom:1px solid ${T.border};` : ""}"><div style="font-family:${T.font};font-size:15px;line-height:20px;font-weight:600;color:${T.heading};">${escapeHtml(t.name)}</div><div style="font-family:${T.font};font-size:13px;line-height:18px;color:${T.small};">${escapeHtml(t.why)}</div></td><td align="right" valign="middle" style="padding:12px 14px;white-space:nowrap;${i < tools.length - 1 ? `border-bottom:1px solid ${T.border};` : ""}">${
+              t.on
+                ? `<span style="font-family:${T.font};font-size:13px;font-weight:600;color:${T.success};">&#10003; In use</span>`
+                : `<a href="${escapeHtml(link(t.link))}" style="font-family:${T.font};font-size:13px;font-weight:600;color:${T.accent};text-decoration:underline;">Set it up</a>`
+            }</td></tr>`
+        )
+        .join("");
+      const html = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 20px 0;border-collapse:separate;${BOX}">${rowsHtml}</table>`;
+      const text = tools.map((t) => `${t.on ? "[x]" : "[ ]"} ${t.name}: ${t.why}${t.on ? "" : ` (${link(t.link)})`}`).join("\n");
+      return { html, text };
+    }
+    case "partnerStats": {
+      const p = meta?.partner;
+      const items = [
+        { value: v.clicks || String(p?.clicks ?? 0), label: "Clicks" },
+        { value: v.trials || String(p?.trials ?? 0), label: "Trials" },
+        { value: String(p?.paying ?? 0), label: "Paying" },
+        { value: v.earned || "$0", label: "Earned" },
+      ];
+      return { html: statCells(items), text: items.map((i) => `${i.label}: ${i.value}`).join("\n") };
+    }
+    default:
+      return { html: "", text: "" };
+  }
+}
+
+// ── Lifecycle email ──────────────────────────────────────────────────────────
+
+export type RenderedLifecycleEmail = { subject: string; preheader: string; html: string; text: string };
+
+function footerFor(step: EmailStep, ctx: LifecycleContext, footer?: { preferences: string; unsubscribe: string } | null): FooterInput {
+  const who =
+    ctx.audience === "partner"
+      ? "You're getting this because you're a ShootPortal partner."
+      : `You're getting this because ${ctx.vars.businessName ? ctx.vars.businessName : "your studio"} has a ShootPortal account.`;
+  if (step.stream === "billing") {
+    return { reason: who, accountNote: "This is an account email about your billing, so it's sent even if you've turned off tips and offers." };
+  }
+  return { reason: who, preferencesUrl: footer?.preferences ?? null, unsubscribeUrl: footer?.unsubscribe ?? null };
+}
+
+export function renderLifecycleEmail(input: {
+  step: EmailStep;
+  content: EmailContent;
+  ctx: LifecycleContext;
+  link: (key: LifecycleLinkKey) => string;
+  /** Preferences + unsubscribe URLs for the footer (marketing). Omitted: derived from `link`. */
+  footer?: { preferences: string; unsubscribe: string } | null;
+}): RenderedLifecycleEmail {
+  const { step, content, ctx, link } = input;
+  const vars = ctx.vars as Record<string, string>;
+  const subject = tidy(interpolate(content.subject, vars));
+  const preheader = tidy(interpolate(content.preheader, vars));
+  const footerLinks = input.footer ?? (step.stream === "marketing" ? { preferences: `${site()}/email-preferences`, unsubscribe: link("stopEmails") } : null);
+  const footer = footerFor(step, ctx, footerLinks);
+
+  const bodyHtml = markdownToHtml(content.body, vars, link);
+  const bodyText = markdownToText(content.body, vars, link);
+  const blocks = (content.blocks ?? []).map((b) => renderBlock(b, ctx, link));
+  const blocksHtml = blocks.map((b) => b.html).join("\n");
+  const blocksText = blocks.map((b) => b.text).filter(Boolean).join("\n\n");
+  const ps = content.ps ? psHtml(content.ps, vars, link) : "";
+  const psText = content.ps ? `P.S. ${tidy(inlineText(content.ps, vars, link))}` : "";
+
+  const ctaLabel = content.cta ? tidy(interpolate(content.cta.label, vars)) : "";
+  const ctaHref = content.cta ? link(content.cta.link) : "";
+  const secLabel = content.secondary ? tidy(interpolate(content.secondary.label, vars)) : "";
+  const secHref = content.secondary ? link(content.secondary.link) : "";
+
+  let html: string;
+  const textParts: string[] = [];
+
+  if (step.template === "letter") {
+    const ctaPara = content.cta
+      ? `<p style="${P_STYLE}"><a href="${escapeHtml(ctaHref)}" style="color:${T.accent};text-decoration:underline;font-weight:600;">${escapeHtml(ctaLabel)}</a></p>`
+      : "";
+    const secPara = content.secondary
+      ? `<p style="${P_STYLE}"><a href="${escapeHtml(secHref)}" style="color:${T.accent};text-decoration:underline;">${escapeHtml(secLabel)}</a></p>`
+      : "";
+    html = renderLetterShell({
+      title: subject,
+      preheader,
+      contentHtml: `${bodyHtml}\n${blocksHtml}\n${ctaPara}${secPara}`,
+      psHtml: ps,
+      footer,
+    });
+    textParts.push(bodyText);
+    if (blocksText) textParts.push(blocksText);
+    if (content.cta) textParts.push(`${ctaLabel}: ${ctaHref}`);
+    if (content.secondary) textParts.push(`${secLabel}: ${secHref}`);
+    textParts.push("Jackson\nFounder, ShootPortal\nDrone and real estate photographer on the Gulf Coast");
+  } else {
+    const cta = content.cta ? buttonHtml(ctaLabel, ctaHref) : "";
+    const sec = content.secondary ? smallLinkHtml(secLabel, secHref) : "";
+    html = renderDesignedShell({
+      title: subject,
+      preheader,
+      eyebrow: content.eyebrow ? tidy(interpolate(content.eyebrow, vars)) : null,
+      headline: content.headline ? tidy(interpolate(content.headline, vars)) : null,
+      contentHtml: `${bodyHtml}\n${blocksHtml}\n${cta}${sec}`,
+      signoff: true,
+      psHtml: ps,
+      footer,
+    });
+    if (content.headline) textParts.push(tidy(interpolate(content.headline, vars)));
+    textParts.push(bodyText);
+    if (blocksText) textParts.push(blocksText);
+    if (content.cta) textParts.push(`${ctaLabel}: ${ctaHref}`);
+    if (content.secondary) textParts.push(`${secLabel}: ${secHref}`);
+    textParts.push("Jackson\nFounder, ShootPortal");
+  }
+  if (psText) textParts.push(psText);
+  textParts.push(`--\n${footerText(footer)}`);
+
+  return { subject, preheader, html, text: textParts.filter(Boolean).join("\n\n") };
+}
+
+// ── Plain platform notices (src/lib/platform-email.ts) ──────────────────────
+
+function linkify(escaped: string): string {
+  return escaped.replace(/https?:\/\/(?:(?!&quot;|&lt;|&gt;|&#39;)[^\s<])+/g, (match) => {
+    const trailing = /[.,;:!?)]+$/.exec(match)?.[0] ?? "";
+    const url = trailing ? match.slice(0, -trailing.length) : match;
+    return `<a href="${url}" style="color:${T.accent};text-decoration:underline;word-break:break-all;">${url}</a>${trailing}`;
+  });
+}
+
+/**
+ * The designed shell for existing platform notices (trial, billing, partner, sign-in mail): plain
+ * text body, optional button, small secondary note. No founder sign-off and no marketing links.
+ */
+export function renderPlatformNoticeHtml(input: {
+  title: string;
+  body: string;
+  ctaLabel?: string;
+  ctaUrl?: string;
+  secondaryInfo?: string;
+  preheader?: string;
+  footerReason?: string;
+}): string {
+  const paragraphs = input.body
+    .replace(/\r\n/g, "\n")
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter(Boolean)
+    .map((p) => `<p style="${P_STYLE}">${linkify(escapeHtml(p)).replace(/\n/g, "<br>")}</p>`)
+    .join("\n");
+  const cta = input.ctaLabel && input.ctaUrl ? buttonHtml(input.ctaLabel, input.ctaUrl) : "";
+  const secondary = input.secondaryInfo
+    ? `<p style="margin:20px 0 0 0;font-family:${T.font};font-size:13px;line-height:20px;color:${T.small};">${linkify(escapeHtml(input.secondaryInfo)).replace(/\n/g, "<br>")}</p>`
+    : "";
+  const firstLine = input.body.split("\n").find((l) => l.trim())?.trim() ?? "";
+  return renderDesignedShell({
+    title: input.title,
+    preheader: input.preheader ?? (firstLine.length > 90 ? `${firstLine.slice(0, 87).trimEnd()}...` : firstLine),
+    headline: input.title,
+    contentHtml: `${paragraphs}\n${cta}${secondary}`,
+    signoff: false,
+    footer: { reason: input.footerReason ?? "You received this email because you have a ShootPortal account." },
+  });
+}
+
+export function renderPlatformNoticeText(input: { title: string; body: string; ctaLabel?: string; ctaUrl?: string; secondaryInfo?: string; footerReason?: string }): string {
+  const parts = [input.title, input.body.trim()];
+  if (input.ctaLabel && input.ctaUrl) parts.push(`${input.ctaLabel}: ${input.ctaUrl}`);
+  if (input.secondaryInfo) parts.push(input.secondaryInfo);
+  parts.push(`--\n${footerText({ reason: input.footerReason ?? "You received this email because you have a ShootPortal account." })}`);
+  return parts.join("\n\n");
+}

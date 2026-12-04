@@ -1,0 +1,94 @@
+/**
+ * D. Long-term nurture: expired 90+ days ago and still subscribed to news.
+ *
+ * Two "before the busy season" pushes with the comeback offer and a welcome-back letter, spaced
+ * with plain day waits. The plan times the pushes to late February and early September; the
+ * step types have no calendar wait, so the copy is written to read right in any month. The
+ * monthly newsletter is a manual broadcast and not part of this sequence.
+ */
+import type { SequenceDefinition } from "@/lib/lifecycle/types";
+import { email, exit, waitDays } from "./helpers";
+
+export const nurture: SequenceDefinition = {
+  key: "nurture",
+  letter: "D",
+  name: "Long-term nurture",
+  description: "Keeps dormant expired trials warm with two busy-season pushes and a welcome-back note, each with the $9 comeback offer.",
+  audience: "business",
+  trigger: "dormant",
+  goal: "reactivated",
+  goalLabel: "Reopened or subscribed",
+  entry: "d_wait_push1",
+  steps: [
+    waitDays("d_wait_push1", 30, "d1_season"),
+    email({
+      key: "d1_season",
+      code: "D1",
+      label: "Busy season push",
+      template: "designed",
+      stream: "marketing",
+      category: "offers",
+      content: {
+        subject: "Get set up before your next busy season",
+        preheader: "Galleries, booking page and website ready before the rush. $9 to start.",
+        eyebrow: "Busy season",
+        headline: "Set up while it's quiet, deliver fast when it's not",
+        body: [
+          "Listing season always arrives faster than it seems. The week it does, nobody wants to be building a booking page or sorting out delivery.",
+          "Your ShootPortal account is still saved. Come back while it's quiet and have everything ready before the calls start:",
+          "- branded delivery galleries for every shoot\n- a booking page that quotes your prices instantly\n- a website with a page for every town you cover",
+          "Your first month back is **$9**, then $29 a month.",
+        ].join("\n\n"),
+        blocks: ["offerComeback"],
+        cta: { label: "Come back for $9", link: "checkoutComeback" },
+      },
+      next: "d_wait_welcome",
+    }),
+    waitDays("d_wait_welcome", 120, "d2_welcome_back"),
+    email({
+      key: "d2_welcome_back",
+      code: "D2",
+      label: "Welcome back",
+      template: "letter",
+      stream: "marketing",
+      category: "account",
+      content: {
+        subject: "Thinking about picking back up, {{firstName}}?",
+        preheader: "Your account is saved. Reopen it for 7 days with one click.",
+        body: [
+          "Hi {{firstName}},",
+          "Just checking in. If you've been meaning to sort out your delivery and booking, your ShootPortal account is right where you left it, with every project and photo saved.",
+          "You can reopen it for 7 days with one click and see what's changed. No card needed.",
+        ].join("\n\n"),
+        cta: { label: "Reopen my account for 7 days", link: "reopen" },
+        secondary: { label: "Already used your reopen? Come back for $9", link: "checkoutComeback" },
+      },
+      next: "d_wait_push2",
+    }),
+    waitDays("d_wait_push2", 60, "d3_season"),
+    email({
+      key: "d3_season",
+      code: "D3",
+      label: "Before the rush",
+      template: "designed",
+      stream: "marketing",
+      category: "offers",
+      content: {
+        subject: "Get your setup done before the rush",
+        preheader: "A quiet afternoon now saves a hectic week later. $9 for the first month.",
+        eyebrow: "Before the rush",
+        headline: "The best time to switch is a slow week",
+        body: [
+          "Changing how you deliver in the middle of a busy month is no fun. Doing it in a slow week takes an afternoon.",
+          "Here's what an afternoon in ShootPortal gets you:",
+          "- your logo and colors on every gallery and client email\n- your services and prices on a booking page agents use without texting you\n- payments that unlock downloads, so the invoice and the delivery are one step",
+          "Everything you set up during your trial is still there, so you're not starting from zero.",
+        ].join("\n\n"),
+        blocks: ["offerComeback"],
+        cta: { label: "Come back for $9", link: "checkoutComeback" },
+      },
+      next: "d_exit",
+    }),
+    exit("d_exit", "End of nurture"),
+  ],
+};

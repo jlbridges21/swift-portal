@@ -80,6 +80,7 @@ async function generateAndSendAdminInviteEmail(args: {
 
   const emailResult = await sendBrandedEmail({
     businessId: args.businessId,
+    deliveredWith: false,
     to: args.email,
     subject: "You're invited to manage your studio",
     title: "Set up your admin account",
@@ -480,13 +481,19 @@ export async function createBusinessForPlatform(
       actor: input.skipPartnerAttribution,
     });
   } else {
-    await tryAttributeNewBusiness({
+    const partnerAttributed = await tryAttributeNewBusiness({
       businessId,
       source,
       adminEmail,
       signupUserId: input.existingUserId ?? null,
       referredByPartnerId: source === "platform" ? input.referredByPartnerId : null,
     });
+    // Customer referral (sp_customer_ref cookie from /r/<code>): only when no partner was
+    // attributed. Partner referrals always win. No-op before migration v150; never throws.
+    if (source === "signup" && !partnerAttributed) {
+      const { captureCustomerReferralAtSignup } = await import("@/lib/customer-referral-server");
+      await captureCustomerReferralAtSignup({ businessId, adminEmail });
+    }
   }
 
   // First-party marketing attribution (docs/ANALYTICS.md). Self-serve only; never throws.

@@ -21,7 +21,9 @@ import {
   Search,
   Sparkles,
   Tags,
+  TrendingUp,
   Wallet,
+  Workflow,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -46,6 +48,8 @@ const ICONS: Record<ConsoleIcon, LucideIcon> = {
   economics: Calculator,
   plans: Tags,
   analytics: ChartColumn,
+  growth: TrendingUp,
+  automations: Workflow,
   partners: Handshake,
   lifecycle: MailCheck,
   sent: Send,

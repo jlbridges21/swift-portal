@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Lock, ReceiptText, Share2 } from "lucide-react";
+import { Lock, ReceiptText, Share2, Sparkles } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { AcceptSetupDefaultButton } from "@/components/admin/accept-setup-default-button";
 import { SectionHeading, useSettingsTab } from "@/components/admin/settings-tabs/shared";
@@ -117,6 +117,15 @@ export function PaymentsTab() {
             checked={settings.videoSharing.allowClientPublicSharing}
             onChange={(v) => patchVideoSharing({ allowClientPublicSharing: v })}
             description="Public link and embed code for one video at a time. Turning this off also stops links clients already shared."
+          />
+          <CheckoutRow
+            id="settings-delivered-with"
+            toggleId="showDeliveredWithShootPortal"
+            icon={<Sparkles className="h-4 w-4" />}
+            title="Show “Delivered with ShootPortal”"
+            checked={settings.deliveredWith?.enabled !== false}
+            onChange={(v) => setSettings((prev) => ({ ...prev, deliveredWith: { enabled: v } }))}
+            description="A small link at the bottom of client galleries and client emails. It uses your referral link, so a photographer who signs up from it gets $25 off and you earn a free month."
           />
         </div>
       </div>

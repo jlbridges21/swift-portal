@@ -7,8 +7,8 @@
  */
 
 import { Resend } from "resend";
-import { buildPremiumEmailHtml } from "@/lib/email-templates";
-import { BRAND, LOGO_URL } from "@/lib/brand";
+import { LOGO_URL } from "@/lib/brand";
+import { renderPlatformNoticeHtml, renderPlatformNoticeText } from "@/lib/lifecycle/render";
 import { SITE, getSiteUrl } from "@/lib/site-metadata";
 import {
   formatFromHeader,
@@ -134,27 +134,33 @@ export type SendPlatformEmailOptions = {
   keepCopy?: boolean;
 };
 
-/** The exact HTML sendPlatformEmail hands to Resend. Also used to rebuild old emails for preview. */
+/**
+ * The exact HTML sendPlatformEmail hands to Resend. Also used to rebuild old emails for preview.
+ * Renders through the lifecycle "designed" template (slim header, white card, grey footer); see
+ * src/lib/lifecycle/render.ts.
+ */
 export function buildPlatformEmailHtml(options: Omit<SendPlatformEmailOptions, "to" | "subject" | "keepCopy">): string {
   const body = options.isTest
-    ? `[TEST MESSAGE — not a real lifecycle send]\n\n${options.body}`
+    ? `[TEST MESSAGE: not a real lifecycle send]\n\n${options.body}`
     : options.body;
 
-  return buildPremiumEmailHtml({
+  return renderPlatformNoticeHtml({
     title: options.isTest ? `[TEST] ${options.title}` : options.title,
     body,
     secondaryInfo: options.secondaryInfo,
     ctaLabel: options.ctaLabel,
     ctaUrl: options.ctaUrl,
-    branding: {
-      portalName: BRAND.portalName,
-      businessName: BRAND.name,
-      logoUrl: platformEmailLogoUrl(),
-      footerText: "You received this email because you have a ShootPortal account.",
-      accentColor: SITE_THEME_ACCENT,
-      primaryColor: "#0F172A",
-      portalUrl: getSiteUrl(),
-    },
+  });
+}
+
+/** Plain-text part sent alongside buildPlatformEmailHtml. */
+export function buildPlatformEmailText(options: Omit<SendPlatformEmailOptions, "to" | "subject" | "keepCopy">): string {
+  return renderPlatformNoticeText({
+    title: options.isTest ? `[TEST] ${options.title}` : options.title,
+    body: options.isTest ? `[TEST MESSAGE: not a real lifecycle send]\n\n${options.body}` : options.body,
+    secondaryInfo: options.secondaryInfo,
+    ctaLabel: options.ctaLabel,
+    ctaUrl: options.ctaUrl,
   });
 }
 
@@ -196,6 +202,7 @@ export async function sendPlatformEmail(
       to: options.to,
       subject,
       html,
+      text: buildPlatformEmailText(options),
       replyTo,
       tags: [
         { name: "email_identity", value: "platform" },
@@ -232,6 +239,3 @@ export async function sendPlatformEmail(
     return { ...base, error: errorMessage, at: new Date().toISOString() };
   }
 }
-
-/** Brand guide Portal Indigo — platform email accent (not tenant brand). */
-const SITE_THEME_ACCENT = "#4F46E5";

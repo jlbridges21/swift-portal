@@ -21,7 +21,11 @@ import {
   StartTrialInsteadButton,
 } from "@/components/billing/billing-actions";
 import { offerDisplayForBusiness } from "@/lib/intro-offer-server";
-import { introCountdownLabel, quotePlan, requestNowMs, subscribeSaveLabel, type OfferDisplay } from "@/lib/intro-offer";
+import { introCountdownLabel, quotePlan, quoteWithDiscount, requestNowMs, subscribeSaveLabel, type OfferDisplay } from "@/lib/intro-offer";
+import { COMEBACK_OFFER_FLAG, COMEBACK_OFFER_TERMS } from "@/lib/comeback-offer";
+import { loadComebackOfferDecision } from "@/lib/comeback-offer-server";
+import { loadReferralSummary, type ReferralSummary } from "@/lib/customer-referral-server";
+import { ReferralCard } from "@/components/billing/referral-card";
 import { BillingPlansWithPromo } from "@/components/billing/billing-plans-with-promo";
 import {
   customerIdForMode,
@@ -66,6 +70,8 @@ type BillingSearchParams = {
   session_id?: string;
   plan?: string;
   attempt?: string;
+  /** "comeback": lifecycle email link, $9 first month when the account qualifies. */
+  offer?: string;
 };
 
 export default async function BillingPage({
@@ -178,6 +184,46 @@ export default async function BillingPage({
       introEndsAt = null;
     }
   }
+  // Comeback offer ($9 first month), only when the email link asked for it and nothing else applies.
+  // Display check is DB only; checkout re-checks with Stripe and refuses a price it can't honor.
+  let comebackLive = false;
+  if (sp.offer === COMEBACK_OFFER_FLAG && billingRow && !sub.isComped && offerKind === "none") {
+    try {
+      const decision = await loadComebackOfferDecision({
+        ...billingRow,
+        subscription_status: bizState.subscription_status,
+        trial_ends_at: bizState.trial_ends_at,
+      });
+      if (decision.eligible) {
+        for (const plan of publicPlans) {
+          const regular = quotePlan({ monthlyCents: plan.price_monthly_cents, annualPerMonthCents: plan.price_annual_cents }, false);
+          if (plan.price_monthly_cents != null) {
+            regular.monthly = quoteWithDiscount("monthly", plan.price_monthly_cents, {
+              amountOffCents: COMEBACK_OFFER_TERMS.amountOffCents,
+              invoices: 1,
+            });
+          }
+          offersByPlan.set(plan.key, { kind: "comeback", quotes: regular, endsAt: null });
+        }
+        offerKind = "comeback";
+        comebackLive = true;
+      }
+    } catch (err) {
+      console.error("[billing] comeback offer display failed — regular prices", err);
+    }
+  }
+
+  // Customer referral card ("give $25, get a free month"). Hidden while impersonating (creating
+  // the code is a write), for comped accounts (no invoices to credit) and before migration v150.
+  let referral: ReferralSummary | null = null;
+  if (!tenant.impersonating && !sub.isComped) {
+    try {
+      referral = await loadReferralSummary(tenant.businessId);
+    } catch {
+      referral = null;
+    }
+  }
+
   const introMsLeft = introEndsAt ? new Date(introEndsAt).getTime() - requestNowMs() : 0;
   const introLive = offerKind === "intro" && introMsLeft > 0;
   // "up to $85": annual savings vs. paying monthly for a year, plus the intro coupon.
@@ -362,6 +408,11 @@ export default async function BillingPage({
                 Free Trial — {sub.daysLeftInTrial} Day{sub.daysLeftInTrial === 1 ? "" : "s"} Remaining
               </p>
             ) : null}
+            {comebackLive && showPicker ? (
+              <p className="mt-3 ml-0 inline-flex rounded-full bg-emerald-50 px-3 py-1 text-sm font-semibold text-emerald-800 sm:ml-2">
+                Welcome back: your first month is {formatUsd((currentPlan?.price_monthly_cents ?? 2900) - COMEBACK_OFFER_TERMS.amountOffCents)} on the monthly plan
+              </p>
+            ) : null}
             {introLive && showPicker && introEndsAt ? (
               <p className="mt-3 ml-0 inline-flex rounded-full bg-emerald-50 px-3 py-1 text-sm font-semibold text-emerald-800 sm:ml-2">
                 Save {save} — offer ends {formatBillingDate(introEndsAt)}
@@ -487,6 +538,15 @@ export default async function BillingPage({
               )}
             </>
           )}
+
+          {referral ? (
+            <ReferralCard
+              url={referral.url}
+              signups={referral.signups}
+              paid={referral.paid}
+              monthsEarned={referral.monthsEarned}
+            />
+          ) : null}
         </main>
       </div>
     </BrandProvider>

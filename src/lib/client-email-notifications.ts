@@ -6,6 +6,7 @@ import {
   type EmailPreviewDraft,
 } from "@/lib/email";
 import { getAppSettings, type AppSettings, type NotificationEventKey } from "@/lib/app-settings";
+import { deliveredWithUrlForBusiness } from "@/lib/customer-referral-server";
 import { getStatusOrder } from "@/lib/constants";
 import type { PremiumEmailContent, PremiumEmailTemplate } from "@/lib/email-templates";
 import type { NotificationType } from "@/lib/types";
@@ -370,6 +371,7 @@ export async function renderDeliverablesEmailPreviewHtml(
   return composeBrandedEmailHtml({
     settings: appSettings,
     portalUrl: await getBusinessPortalOriginById(businessId),
+    deliveredWithUrl: await deliveredWithUrlForBusiness(businessId, appSettings),
     title: presentation.title,
     body: presentation.body,
     projectName: PREVIEW_PROJECT_NAME,
@@ -513,6 +515,7 @@ export async function renderAutomatedEmailPreview(
   const html = composeBrandedEmailHtml({
     settings: appSettings,
     portalUrl: origin,
+    deliveredWithUrl: await deliveredWithUrlForBusiness(businessId, appSettings),
     ...content,
     draft: { ...input.draft, businessName, portalName },
   });
@@ -602,6 +605,7 @@ export async function sendClientEmailNotification(
     const html = composeBrandedEmailHtml({
       settings: appSettings,
       portalUrl: portalOrigin,
+      deliveredWithUrl: await deliveredWithUrlForBusiness(options.businessId, appSettings),
       title: sendOptions.title,
       body: sendOptions.body,
       projectName: sendOptions.projectName,

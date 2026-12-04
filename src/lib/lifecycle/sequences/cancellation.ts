@@ -1,0 +1,115 @@
+/**
+ * G. Cancellation: a confirmation from Jackson, a "keep my account" reminder 3 days before access
+ * ends, and the $9 comeback offer 30 days after. The first two are account notices (billing
+ * stream); the comeback offer is marketing and respects preferences. Undoing the cancellation
+ * ends the sequence (goal "cancel_reverted").
+ *
+ * G9 (no login for 21 days while paying) has its own trigger ("low_usage") but no SequenceKey, so
+ * its finished step is exported below as G9_LOW_USAGE for the integrator to wire up.
+ */
+import type { EmailStep, SequenceDefinition } from "@/lib/lifecycle/types";
+import { email, exit, waitUntil } from "./helpers";
+
+export const cancellation: SequenceDefinition = {
+  key: "cancellation",
+  letter: "G",
+  name: "Cancellation",
+  description: "Confirms a cancellation warmly, offers a one-click undo before access ends, then the $9 comeback offer a month later.",
+  audience: "business",
+  trigger: "subscription_canceled",
+  goal: "cancel_reverted",
+  goalLabel: "Kept their account",
+  entry: "g6_confirmed",
+  replacesLegacy: ["subscription_canceled"],
+  steps: [
+    email({
+      key: "g6_confirmed",
+      code: "G6",
+      label: "Sorry to see you go",
+      template: "letter",
+      stream: "billing",
+      category: "account",
+      content: {
+        subject: "Sorry to see you leave ShootPortal, {{firstName}}",
+        preheader: "Your work stays saved. Here's how to come back anytime.",
+        body: [
+          "Hi {{firstName}},",
+          "Your cancellation is confirmed. You keep full access until **{{endDate}}**, so nothing changes for your clients before then.",
+          "After that, your client galleries, booking page and website go offline. Your projects and photos stay saved for 12 months, and you can switch everything back on by subscribing again.",
+          "Thank you for giving ShootPortal a real shot. If there's one thing we should fix, reply and tell me. I read every one.",
+        ].join("\n\n"),
+        cta: { label: "Changed your mind? Keep my account", link: "keepAccount" },
+      },
+      next: "g_wait_3_days_before_end",
+    }),
+    waitUntil("g_wait_3_days_before_end", "period_end", -3, "g7_pauses_soon"),
+    email({
+      key: "g7_pauses_soon",
+      code: "G7",
+      label: "Pauses in 3 days",
+      template: "designed",
+      stream: "billing",
+      category: "account",
+      content: {
+        subject: "{{businessName}} pauses on {{endDate}}",
+        preheader: "Galleries, booking page and website go offline then. One click keeps them.",
+        eyebrow: "3 days left",
+        headline: "Your account pauses in 3 days",
+        body: [
+          "Your ShootPortal plan ends on **{{endDate}}**. After that:",
+          "- clients can't open their galleries or download photos\n- your booking page stops taking requests\n- your website goes offline",
+          "Your projects and photos stay saved. If you'd rather keep everything running, one click undoes the cancellation and your plan carries on as it was.",
+        ].join("\n\n"),
+        cta: { label: "Keep my account", link: "keepAccount" },
+      },
+      next: "g_wait_30_days_after_end",
+    }),
+    waitUntil("g_wait_30_days_after_end", "period_end", 30, "g8_comeback"),
+    email({
+      key: "g8_comeback",
+      code: "G8",
+      label: "$9 comeback offer",
+      template: "designed",
+      stream: "marketing",
+      category: "offers",
+      content: {
+        subject: "Your ShootPortal account is still here",
+        preheader: "Come back for $9 for your first month. Everything is where you left it.",
+        eyebrow: "Comeback offer",
+        headline: "Pick up where {{businessName}} left off",
+        body: [
+          "It's been a month since your ShootPortal plan ended. Your projects, photos and client details are still saved.",
+          "If you're ready to switch your galleries, booking page and website back on, your first month back is **$9**, then $29 a month. Everything comes back as you left it.",
+          "And if something we did, or didn't do, made you leave, reply and tell me. It comes straight to me.",
+        ].join("\n\n"),
+        blocks: ["offerComeback"],
+        cta: { label: "Come back for $9", link: "checkoutComeback" },
+      },
+      next: "g_exit_dormant",
+    }),
+    exit("g_exit_dormant", "On to D", "nurture"),
+  ],
+};
+
+/**
+ * G9, low usage. Not in SEQUENCES: trigger "low_usage" needs its own SequenceKey.
+ * Intended path: one email on entry, then exit. Marketing stream, category account.
+ */
+export const G9_LOW_USAGE: EmailStep = email({
+  key: "g9_low_usage",
+  code: "G9",
+  label: "Everything OK?",
+  template: "letter",
+  stream: "marketing",
+  category: "account",
+  content: {
+    subject: "Everything OK with ShootPortal, {{firstName}}?",
+    preheader: "You haven't logged in for 3 weeks. Can I help with anything?",
+    body: [
+      "Hi {{firstName}},",
+      "I noticed you haven't logged in to ShootPortal for about three weeks. Could be a slow stretch, could be something isn't working the way you need. Either way, I'd like to know.",
+      "If something's in the way, reply and tell me, or grab 15 minutes with me and we'll sort it out together.",
+    ].join("\n\n"),
+    cta: { label: "Book a 15-minute call", link: "setupCall" },
+  },
+});

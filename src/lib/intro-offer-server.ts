@@ -57,7 +57,7 @@ export async function isBusinessPartnerReferred(businessId: string): Promise<boo
 }
 
 /** Paid ShootPortal invoices in the platform ledger. null = unknown. */
-async function ledgerPaidInvoiceCount(businessId: string): Promise<number | null> {
+export async function ledgerPaidInvoiceCount(businessId: string): Promise<number | null> {
   try {
     const db = await createServiceClient();
     const { count, error } = await db
@@ -77,7 +77,7 @@ async function ledgerPaidInvoiceCount(businessId: string): Promise<number | null
 }
 
 /** Paid ShootPortal subscription invoices on the Stripe customer (authoritative). null = unknown. */
-async function stripePaidInvoiceCount(business: BillingBusinessRow): Promise<number | null> {
+export async function stripePaidInvoiceCount(business: BillingBusinessRow): Promise<number | null> {
   const customerId = customerIdForMode(business);
   if (!customerId) return 0;
   try {
@@ -131,7 +131,10 @@ async function loadWindowInputs(
 
 export type IntroOfferContext = {
   decision: IntroOfferDecision;
+  /** Partner attribution (partner pricing). */
   referred: boolean;
+  /** Customer referral not yet used: $25 off the first payment replaces the intro offer. */
+  friend: boolean;
 };
 
 /**
@@ -148,7 +151,7 @@ export async function loadIntroOfferContext(
     liveSubscription?: { status: string; hasDiscount: boolean } | null;
   } = {}
 ): Promise<IntroOfferContext> {
-  const [referred, ledger, redeemed, windowInputs, stripeCount] = await Promise.all([
+  const [referred, ledger, redeemed, windowInputs, stripeCount, friendPending] = await Promise.all([
     isBusinessPartnerReferred(business.id),
     ledgerPaidInvoiceCount(business.id),
     loadRedemption(business.id),
@@ -156,6 +159,9 @@ export async function loadIntroOfferContext(
     options.authoritative && "stripe_customer_id" in business
       ? stripePaidInvoiceCount(business as BillingBusinessRow)
       : Promise.resolve(0),
+    import("@/lib/customer-referral-server")
+      .then((m) => m.hasPendingCustomerReferral(business.id))
+      .catch(() => false),
   ]);
   const paidInvoiceCount =
     ledger == null || stripeCount == null ? null : Math.max(ledger, stripeCount);
@@ -164,13 +170,15 @@ export async function loadIntroOfferContext(
     trial_ends_at: business.trial_ends_at,
     created_at: windowInputs.created_at,
     windowDays: windowInputs.windowDays,
-    // Unknown referral state ⇒ treat as referred (never risk stacking).
-    referred: referred !== false,
+    // Unknown referral state ⇒ treat as referred (never risk stacking). A pending customer
+    // referral also replaces the intro offer ($25 off the first payment instead).
+    referred: referred !== false || friendPending,
     paidInvoiceCount,
     redeemed,
     liveSubscription: options.liveSubscription ?? null,
   });
-  return { decision, referred: referred === true };
+  const friend = referred === false && friendPending && paidInvoiceCount === 0;
+  return { decision, referred: referred === true, friend };
 }
 
 export function subscriptionHasDiscount(sub: Stripe.Subscription): boolean {
@@ -336,6 +344,15 @@ export async function offerDisplayForBusiness(
       warn("referral display failed — regular prices", err);
     }
     return { kind: "referral", quotes: referralQuotes(pricing, monthly, annual), endsAt: null, intro };
+  }
+  if (intro.friend) {
+    // Customer referral: $25 off the first payment (monthly or annual), the same coupon checkout uses.
+    const { CUSTOMER_REFERRAL_DISCOUNT_CENTS } = await import("@/lib/customer-referral");
+    const off: DiscountTerms = { amountOffCents: CUSTOMER_REFERRAL_DISCOUNT_CENTS, invoices: 1 };
+    const quotes: OfferDisplay["quotes"] = {};
+    if (pricing.monthlyCents != null) quotes.monthly = quoteWithDiscount("monthly", pricing.monthlyCents, off);
+    if (pricing.annualPerMonthCents != null) quotes.annual = quoteWithDiscount("annual", pricing.annualPerMonthCents * 12, off);
+    return { kind: "friend", quotes, endsAt: null, intro };
   }
   const withIntro = intro.decision.eligible;
   return {

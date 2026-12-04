@@ -1,7 +1,8 @@
 /**
- * /platform → Sent emails: every email ShootPortal sent as itself, from the two send logs
- * (platform_email_sends for trial and billing emails, partner_email_sends for partner emails),
- * and the exact copy of each one for "Preview email".
+ * /platform → Sent emails: every email ShootPortal sent as itself, from three send logs
+ * (platform_email_sends for trial and billing emails, partner_email_sends for partner emails,
+ * lifecycle_step_events kind "sent" for automation emails), and the exact copy of each one for
+ * "Preview email".
  */
 import { createServiceClient } from "@/lib/supabase/server";
 import {
@@ -14,8 +15,9 @@ import {
   savePlatformEmailSnapshot,
 } from "@/lib/platform-email-snapshots";
 import type { LifecycleBusinessRow, PlatformEmailTemplateRow } from "@/lib/platform-lifecycle";
+import { SEQUENCES } from "@/lib/lifecycle/sequences";
 
-export type SentEmailSource = "business" | "partner";
+export type SentEmailSource = "business" | "partner" | "automation";
 
 export type SentEmailRow = {
   /** `${source}:${row id}` — stable key for lists and the preview URL. */
@@ -33,6 +35,10 @@ export type SentEmailRow = {
   businessName: string | null;
   partnerId: string | null;
   partnerName: string | null;
+  /** Automation sends: the sequence and step code ("A1"). */
+  sequenceKey?: string | null;
+  sequenceName?: string | null;
+  stepCode?: string | null;
 };
 
 /** Partner payout keys carry a suffix (partner_payout_skipped:2026-08:reason). */
@@ -74,16 +80,29 @@ export async function loadSentEmails(options: {
     .limit(limit + 1);
   if (options.partnerId) partnerQuery = partnerQuery.eq("partner_id", options.partnerId);
 
-  const [biz, partner, templates] = await Promise.all([
+  // Automation sends (v150). A missing table just means none yet.
+  let autoQuery = supabase
+    .from("lifecycle_step_events")
+    .select("id, sequence_key, step_key, subject_id, recipient, subject_line, resend_email_id, created_at")
+    .eq("kind", "sent")
+    .order("created_at", { ascending: false })
+    .limit(limit + 1);
+  if (options.businessId) autoQuery = autoQuery.eq("subject_id", options.businessId);
+  if (options.partnerId) autoQuery = autoQuery.eq("subject_id", options.partnerId);
+
+  const [biz, partner, templates, auto] = await Promise.all([
     wantBusiness ? bizQuery : Promise.resolve({ data: [], error: null }),
     wantPartner ? partnerQuery : Promise.resolve({ data: [], error: null }),
     supabase.from("platform_email_templates").select("key, name"),
+    autoQuery,
   ]);
 
   type BizSend = { id: string; business_id: string; template_key: string; is_test: boolean; recipient: string; subject: string; resend_message_id: string | null; created_at: string };
   type PartnerSend = { id: string; partner_id: string | null; application_id: string | null; template_key: string; is_test: boolean; recipient: string; subject: string; resend_message_id: string | null; created_at: string };
   const bizRows = ((biz.error ? [] : biz.data) ?? []) as BizSend[];
   const partnerRows = ((partner.error ? [] : partner.data) ?? []) as PartnerSend[];
+  type AutoSend = { id: number | string; sequence_key: string; step_key: string; subject_id: string; recipient: string | null; subject_line: string | null; resend_email_id: string | null; created_at: string };
+  const autoRows = ((auto.error ? [] : auto.data) ?? []) as AutoSend[];
 
   const names = new Map<string, string>(((templates.data ?? []) as { key: string; name: string | null }[]).map((t) => [t.key, t.name || humanKey(t.key)]));
   const templateName = (key: string) => {
@@ -91,8 +110,9 @@ export async function loadSentEmails(options: {
     return names.get(key) ?? names.get(base) ?? FALLBACK_NAMES[base] ?? humanKey(base);
   };
 
-  const businessIds = [...new Set(bizRows.map((r) => r.business_id))];
-  const partnerIds = [...new Set(partnerRows.map((r) => r.partner_id).filter((v): v is string => Boolean(v)))];
+  const autoSubjectIds = autoRows.map((r) => r.subject_id);
+  const businessIds = [...new Set([...bizRows.map((r) => r.business_id), ...autoSubjectIds])];
+  const partnerIds = [...new Set([...partnerRows.map((r) => r.partner_id).filter((v): v is string => Boolean(v)), ...autoSubjectIds])];
   const applicationIds = [...new Set(partnerRows.filter((r) => !r.partner_id && r.application_id).map((r) => r.application_id as string))];
   const [bizNames, partnerNames, applicationNames] = await Promise.all([
     businessIds.length ? supabase.from("businesses").select("id, name").in("id", businessIds) : Promise.resolve({ data: [] }),
@@ -140,9 +160,39 @@ export async function loadSentEmails(options: {
       partnerId: r.partner_id,
       partnerName: r.partner_id ? partnerById.get(r.partner_id) ?? "Partner" : r.application_id ? applicationById.get(r.application_id) ?? "Applicant" : "Partner",
     })),
+    ...autoRows.map((r) => {
+      const seq = SEQUENCES.find((s) => s.key === r.sequence_key);
+      const step = seq?.steps.find((s) => s.key === r.step_key);
+      const code = step?.kind === "email" ? step.code : null;
+      const stepLabel = step?.kind === "email" ? step.label : humanKey(r.step_key);
+      const isBusiness = bizById.has(r.subject_id);
+      const isPartner = !isBusiness && partnerById.has(r.subject_id);
+      return {
+        key: `automation:${r.id}`,
+        source: "automation" as const,
+        id: String(r.id),
+        templateKey: `${r.sequence_key}:${r.step_key}`,
+        templateName: `${code ? `${code} ` : ""}${stepLabel}`,
+        subject: r.subject_line ?? "",
+        recipient: r.recipient ?? "",
+        isTest: false,
+        sentAt: r.created_at,
+        hasMessageId: Boolean(r.resend_email_id),
+        businessId: isBusiness ? r.subject_id : null,
+        businessName: isBusiness ? bizById.get(r.subject_id) ?? null : null,
+        partnerId: isPartner ? r.subject_id : null,
+        partnerName: isPartner ? partnerById.get(r.subject_id) ?? null : null,
+        sequenceKey: r.sequence_key,
+        sequenceName: seq ? `${seq.letter} · ${seq.name}` : humanKey(r.sequence_key),
+        stepCode: code,
+      };
+    }),
   ].sort((a, b) => (a.sentAt < b.sentAt ? 1 : a.sentAt > b.sentAt ? -1 : 0));
 
-  return { rows: rows.slice(0, limit), truncated: rows.length > limit || bizRows.length > limit || partnerRows.length > limit };
+  return {
+    rows: rows.slice(0, limit),
+    truncated: rows.length > limit || bizRows.length > limit || partnerRows.length > limit || autoRows.length > limit,
+  };
 }
 
 export type SentEmailPreview =
@@ -164,6 +214,7 @@ const LIFECYCLE_BUSINESS_FIELDS =
 
 /** The exact email behind one send-log row. Super-admin callers only. */
 export async function loadSentEmailPreview(source: SentEmailSource, id: string): Promise<SentEmailPreview> {
+  if (source === "automation") return loadAutomationEmailPreview(id);
   const supabase = await createServiceClient();
   const table = source === "business" ? "platform_email_sends" : "partner_email_sends";
   const { data: row } = await supabase
@@ -209,6 +260,28 @@ export async function loadSentEmailPreview(source: SentEmailSource, id: string):
     status: 404,
     error: "No copy of this email was kept. Emails sent from now on are saved and can always be previewed.",
   };
+}
+
+/** The exact copy of an automation send, by its resend_email_id in platform_email_snapshots. */
+async function loadAutomationEmailPreview(id: string): Promise<SentEmailPreview> {
+  if (!/^\d+$/.test(id)) return { ok: false, status: 404, error: "This email isn't in the send log." };
+  const supabase = await createServiceClient();
+  const { data, error } = await supabase
+    .from("lifecycle_step_events")
+    .select("id, recipient, subject_line, resend_email_id, created_at")
+    .eq("id", Number(id))
+    .eq("kind", "sent")
+    .maybeSingle();
+  const send = (error ? null : data) as { recipient: string | null; subject_line: string | null; resend_email_id: string | null; created_at: string } | null;
+  if (!send) return { ok: false, status: 404, error: "This email isn't in the send log." };
+  const messageId = send.resend_email_id?.trim() || null;
+  if (messageId) {
+    const [saved, resend] = await Promise.all([loadSavedPlatformEmail(messageId), loadPlatformEmailFromResend(messageId)]);
+    const lastEvent = resend.delivery?.lastEvent ?? null;
+    if (saved) return { ok: true, ...saved, origin: "saved", lastEvent };
+    if (resend.copy) return { ok: true, ...resend.copy, origin: "resend", lastEvent };
+  }
+  return { ok: false, status: 404, error: "No copy of this email was kept." };
 }
 
 async function rebuildLifecycleEmail(send: {

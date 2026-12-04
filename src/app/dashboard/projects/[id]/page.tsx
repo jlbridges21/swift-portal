@@ -38,6 +38,7 @@ import type {
 } from "@/lib/types";
 import { ProjectPageClient } from "@/components/projects/project-page-client";
 import { ClientPortalProject } from "@/components/client-portal/client-portal-project";
+import { DeliveredWithShootPortal } from "@/components/client-portal/delivered-with-shootportal";
 import { getClientPortalInterfaceFor } from "@/lib/ui-rollout-server";
 import { loadMarketingPaymentLinks } from "@/lib/marketing/payment-links";
 import { resolveTourEmbedMap } from "@/lib/tour-embed-server";
@@ -297,6 +298,11 @@ async function ProjectContent({
         clientFavoriteIds={clientFavoriteIds}
         marketingPaymentLinks={marketingPaymentLinks}
         tourEmbedUrls={tourEmbedUrls}
+      />
+      <DeliveredWithShootPortal
+        businessId={tenant.businessId}
+        settings={appSettings}
+        className={useNewPortal ? "bg-slate-50 surface-dark:bg-background" : undefined}
       />
     </>
   );

@@ -23,6 +23,8 @@ export type ConsoleIcon =
   | "economics"
   | "plans"
   | "analytics"
+  | "growth"
+  | "automations"
   | "lifecycle"
   | "sent"
   | "audit"
@@ -72,8 +74,10 @@ export const CONSOLE_GROUPS: ConsoleGroup[] = [
     label: "Growth",
     sections: [
       { id: "analytics", label: "Analytics", href: "/platform/analytics", icon: "analytics", match: under("/platform/analytics") },
-      { id: "lifecycle-emails", label: "Lifecycle emails", href: "/platform/lifecycle-emails", icon: "lifecycle", match: under("/platform/lifecycle-emails") },
+      { id: "growth", label: "Lifecycle metrics", href: "/platform/growth", icon: "growth", match: under("/platform/growth") },
+      { id: "automations", label: "Automations", href: "/platform/automations", icon: "automations", match: under("/platform/automations") },
       { id: "sent-emails", label: "Sent emails", href: "/platform/emails", icon: "sent", match: under("/platform/emails") },
+      { id: "lifecycle-emails", label: "Legacy email templates", href: "/platform/lifecycle-emails", icon: "lifecycle", match: under("/platform/lifecycle-emails") },
     ],
   },
   {
@@ -114,7 +118,9 @@ export const CONSOLE_PAGES: { label: string; group: string; href: string; keywor
   { label: "SEO", group: "Growth", href: "/platform/analytics/seo", keywords: "search console google" },
   { label: "Analytics definitions", group: "Growth", href: "/platform/analytics/definitions" },
   { label: "Analytics diagnostics", group: "Growth", href: "/platform/analytics/diagnostics" },
-  { label: "Lifecycle emails", group: "Growth", href: "/platform/lifecycle-emails", keywords: "trial reminders templates" },
+  { label: "Lifecycle metrics", group: "Growth", href: "/platform/growth", keywords: "trial to paid conversion first gallery won back annual referrals kpis targets" },
+  { label: "Automations", group: "Growth", href: "/platform/automations", keywords: "email sequences workflows drip lifecycle canvas enrolled campaigns" },
+  { label: "Legacy email templates", group: "Growth", href: "/platform/lifecycle-emails", keywords: "lifecycle emails trial reminders templates" },
   { label: "Sent emails", group: "Growth", href: "/platform/emails", keywords: "email log outbox preview delivered inbox activity" },
   { label: "Audit log", group: "Settings", href: "/platform/audit", keywords: "activity history events" },
   { label: "Interface rollout", group: "Settings", href: "/platform/ui-rollout", keywords: "new experience classic" },

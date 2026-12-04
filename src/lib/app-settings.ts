@@ -191,6 +191,12 @@ export interface MediaSectionDefaultsSettings {
   payments: boolean;
 }
 
+/** Client-facing "Delivered with ShootPortal" footer (galleries, delivery pages, client emails). */
+export interface DeliveredWithSettings {
+  /** On by default. Links to the business's referral link (/r/<code>?src=gallery). */
+  enabled: boolean;
+}
+
 /** Optional setup items a studio may keep as ShootPortal defaults (persisted). */
 export type SetupAcceptDefaultKey = "logo" | "colors" | "stripe" | "custom_domain" | "travel";
 
@@ -232,6 +238,8 @@ export interface AppSettings {
    * Persisted in business_settings so the checklist banner can clear across devices.
    */
   setupAcceptedDefaults: SetupAcceptedDefaults;
+  /** "Delivered with ShootPortal" footer on client galleries and client emails. */
+  deliveredWith: DeliveredWithSettings;
 }
 
 export const NOTIFICATION_EVENT_DEFINITIONS: {
@@ -372,6 +380,7 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
     custom_domain: false,
     travel: false,
   },
+  deliveredWith: { enabled: true },
 };
 
 /**
@@ -505,6 +514,7 @@ export function mergeAppSettings(stored: Partial<AppSettings> | null | undefined
       ...DEFAULT_APP_SETTINGS.setupAcceptedDefaults,
       ...(stored.setupAcceptedDefaults ?? {}),
     },
+    deliveredWith: { enabled: stored.deliveredWith?.enabled !== false },
   };
   merged.workflow.businessDefaults.timezone = effectiveBusinessTimeZone({
     mode: merged.workflow.businessDefaults.timezoneMode,

@@ -4,6 +4,7 @@ import { createServiceClient } from "@/lib/supabase/server";
 import { mapResendWebhookType, recordEmailEvent } from "@/lib/email-analytics";
 import { getClientEmailPresentation } from "@/lib/client-email-notifications";
 import type { NotificationType } from "@/lib/types";
+import { findSentEventByResendId, markUnsubscribed, recordStepEvent } from "@/lib/lifecycle/store";
 
 interface ResendWebhookPayload {
   type: string;
@@ -105,6 +106,30 @@ export async function POST(request: Request) {
 
     if (eventType === "sent") {
       return NextResponse.json({ received: true, skipped: "sent_recorded_on_dispatch" });
+    }
+
+    // Lifecycle automation mail (ShootPortal → business / partner) carries no business_id tag.
+    // Bounces and complaints are logged on the step (kind "failed"); a complaint also unsubscribes
+    // the address from marketing. Clicks are recorded by /api/lifecycle/c, so Resend's own click
+    // events are ignored here to avoid counting them twice. Best-effort: missing v150 is fine.
+    if (tags.email_identity === "platform" && tags.email_type === "lifecycle") {
+      if ((eventType === "bounced" || eventType === "complained") && data?.email_id) {
+        const sent = await findSentEventByResendId(data.email_id);
+        if (sent) {
+          await recordStepEvent({
+            enrollmentId: sent.enrollmentId,
+            sequenceKey: sent.sequenceKey,
+            stepKey: sent.stepKey,
+            subjectId: sent.subjectId,
+            kind: "failed",
+            detail: { reason: eventType, bounceMessage: data?.bounce?.message ?? null, at: occurredAt },
+            resendEmailId: data.email_id,
+            recipient: sent.recipient ?? recipient,
+          });
+        }
+        if (eventType === "complained") await markUnsubscribed(sent?.recipient ?? recipient);
+      }
+      return NextResponse.json({ received: true, lifecycle: eventType });
     }
 
     if (!taggedBusinessId) {

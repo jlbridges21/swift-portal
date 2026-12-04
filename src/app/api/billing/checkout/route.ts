@@ -23,6 +23,8 @@ import { INTRO_OFFER_META_KEY, introOfferMetaValue, introOfferSavingsLabel } fro
 import { loadBillingJourney, recordConversionEvent, upsertBillingJourney } from "@/lib/billing-journey";
 import { parseSignupSource } from "@/lib/signup-intent";
 import { DAY_MS } from "@/lib/trial-conversion";
+import { COMEBACK_OFFER_FLAG, COMEBACK_OFFER_META_KEY, comebackAppliesToInterval, comebackOfferMetaValue } from "@/lib/comeback-offer";
+import { CUSTOMER_REFERRAL_META_KEY } from "@/lib/customer-referral";
 import type Stripe from "stripe";
 
 export const runtime = "nodejs";
@@ -46,6 +48,8 @@ export async function POST(request: Request) {
        * honor a shown intro price we stop with 409 offer_unavailable instead of charging more.
        */
       expectedOffer?: string;
+      /** "comeback": $20 off the first monthly invoice for expired trials / canceled accounts, when eligible. */
+      offer?: string;
     };
 
     const planKey = typeof body.planKey === "string" ? body.planKey.trim() : "";
@@ -240,6 +244,59 @@ export async function POST(request: Request) {
       });
     }
 
+    // Customer referral ("give $25, get a free month"): $25 off the first payment. Partner
+    // referral / promo discounts above win; never stacked with any other offer.
+    let friendApplied = false;
+    if (!checkoutDiscounts) {
+      try {
+        const { resolveCustomerReferralDiscount } = await import("@/lib/customer-referral-server");
+        const friend = await resolveCustomerReferralDiscount(business);
+        if (friend.eligible) {
+          checkoutDiscounts = [{ coupon: friend.couponId }];
+          friendApplied = true;
+          subscriptionData.metadata[CUSTOMER_REFERRAL_META_KEY] = "v1";
+          console.info("[billing/checkout] customer referral discount attached", {
+            businessId: business.id,
+            interval,
+            mode,
+            couponId: friend.couponId,
+          });
+        } else if (friend.reason === "coupon_unavailable") {
+          console.error("[billing/checkout] ALERT customer referral coupon unavailable", { businessId: business.id, mode });
+        }
+      } catch (err) {
+        console.error("[billing/checkout] customer referral resolution FAILED (checkout continues)", {
+          businessId: business.id,
+          error: err instanceof Error ? err.message : String(err),
+        });
+      }
+    }
+
+    // Comeback offer ($9 first month): only when requested (lifecycle email → /billing?offer=comeback),
+    // monthly only, and only for an expired unpaid trial or a canceled account. Otherwise normal price.
+    const wantsComeback = body.offer === COMEBACK_OFFER_FLAG || body.expectedOffer === COMEBACK_OFFER_FLAG;
+    let comebackApplied = false;
+    if (!checkoutDiscounts && wantsComeback && comebackAppliesToInterval(interval)) {
+      const { ensureComebackOfferCoupon, loadComebackOfferDecision } = await import("@/lib/comeback-offer-server");
+      const comeback = await loadComebackOfferDecision(business, { authoritative: true });
+      if (comeback.eligible) {
+        const couponId = await ensureComebackOfferCoupon();
+        if (couponId) {
+          checkoutDiscounts = [{ coupon: couponId }];
+          comebackApplied = true;
+          subscriptionData.metadata[COMEBACK_OFFER_META_KEY] = comebackOfferMetaValue();
+          console.info("[billing/checkout] comeback offer attached", { businessId: business.id, mode, couponId, kind: comeback.kind });
+        } else {
+          console.error("[billing/checkout] ALERT comeback coupon unavailable", { businessId: business.id, mode });
+        }
+      } else {
+        console.info("[billing/checkout] comeback offer not eligible — normal price", {
+          businessId: business.id,
+          reason: comeback.reason,
+        });
+      }
+    }
+
     // Subscribe & Save: only without any partner referral (the referral offer always wins and
     // never stacks), only inside the original trial window, only for never-paid accounts.
     // Checked AFTER promo attribution above so a promo code entered here counts as a referral.
@@ -275,6 +332,20 @@ export async function POST(request: Request) {
       }
     }
     const expectedOffer = typeof body.expectedOffer === "string" ? body.expectedOffer : null;
+    // A shown friend / comeback price we can no longer honor: stop instead of charging more.
+    if (
+      (expectedOffer === "friend" && !friendApplied) ||
+      (expectedOffer === COMEBACK_OFFER_FLAG && comebackAppliesToInterval(interval) && !comebackApplied)
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            "That discount is no longer available for this account, so your price has been updated. Review it and try again. You haven't been charged.",
+          code: "offer_unavailable",
+        },
+        { status: 409 }
+      );
+    }
     if (expectedOffer === "intro" && !introApplied) {
       return NextResponse.json(
         {
@@ -308,6 +379,17 @@ export async function POST(request: Request) {
     try {
       session = await stripe.checkout.sessions.create(buildParams(checkoutDiscounts));
     } catch (createErr) {
+      if ((friendApplied || comebackApplied) && isStripeDiscountApplyError(createErr)) {
+        // Never silently drop a promised discount.
+        logStripeError("billing/checkout", createErr, { businessId: business.id, interval, mode, friendApplied, comebackApplied });
+        return NextResponse.json(
+          {
+            error: "We couldn't apply your discount just now. Please try again in a moment. You haven't been charged.",
+            code: "offer_unavailable",
+          },
+          { status: 503 }
+        );
+      }
       if (introApplied && isStripeDiscountApplyError(createErr)) {
         // Never silently drop a promised intro price.
         logStripeError("billing/checkout", createErr, { businessId: business.id, interval, mode, intro: true });
@@ -351,6 +433,15 @@ export async function POST(request: Request) {
       last_checkout_session_id: session.id,
       last_checkout_at: new Date().toISOString(),
     });
+    const appliedOffer = introApplied
+      ? "intro"
+      : friendApplied
+        ? "friend"
+        : comebackApplied
+          ? "comeback"
+          : checkoutDiscounts
+            ? "referral"
+            : "none";
     const context = parseSignupSource(body.context);
     const source = journey?.signup_source ?? null;
     const trialStart = journey?.trial_started_at ? new Date(journey.trial_started_at).getTime() : NaN;
@@ -361,7 +452,7 @@ export async function POST(request: Request) {
       context,
       checkout_kind: "pay_now",
       checkout_from: checkoutFrom,
-      offer: introApplied ? "intro" : checkoutDiscounts ? "referral" : "none",
+      offer: appliedOffer,
       trial_day:
         checkoutFrom === "trial" && Number.isFinite(trialStart)
           ? Math.floor((Date.now() - trialStart) / DAY_MS) + 1
@@ -385,7 +476,7 @@ export async function POST(request: Request) {
     return NextResponse.json({
       url: session.url,
       mode,
-      offer: introApplied ? "intro" : checkoutDiscounts ? "referral" : "none",
+      offer: appliedOffer,
       ...(promoAttributionMessage ? { attributionMessage: promoAttributionMessage } : {}),
     });
   } catch (err) {

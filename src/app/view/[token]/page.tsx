@@ -14,6 +14,7 @@ import {
 } from "@/lib/project-link-access";
 import { resolveProjectAccess } from "@/lib/project-access";
 import { ClientPortalProject } from "@/components/client-portal/client-portal-project";
+import { DeliveredWithShootPortal } from "@/components/client-portal/delivered-with-shootportal";
 import { BrandProvider } from "@/components/brand/brand-provider";
 import { parseSurfaceMode, surfaceChrome } from "@/lib/brand-color";
 
@@ -115,6 +116,7 @@ export default async function PublicProjectViewPage({ params }: PageProps) {
           }}
         />
       </Suspense>
+      <DeliveredWithShootPortal businessId={data.ctx.businessId} settings={settings} className="bg-slate-50 surface-dark:bg-background" />
     </BrandProvider>
   );
 }
