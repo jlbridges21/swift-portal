@@ -263,12 +263,15 @@ export function SignupForm({
   const subline = subscribing
     ? "Create your account, then pay securely with Stripe. Same full product as the trial."
     : "No credit card. Your website, booking link and client portal are ready in about 10 minutes.";
+  // Tag on the Pay now option, from the prices this visitor would actually be charged (Subscribe & Save
+  // or their partner's discount): "Save up to $85" when monthly and annual save different amounts.
+  const savingsTag = Object.values(quotes).some((q) => q != null && totalSavingsCents(q) > 0) ? `Save ${save}` : null;
   const payLabel =
-    offerKind === "intro" && save
-      ? `Save ${save}`
-      : offerKind === "referral" && referralHasDiscount
-        ? "Partner discount"
-        : "Subscribe today";
+    offerKind === "referral" && referralHasDiscount
+      ? offer?.partnerName
+        ? `${offer.partnerName} discount`
+        : "Partner discount"
+      : "Subscribe today";
 
   function fieldError(field: "name" | "email" | "password"): string | null {
     if (!submitted) return null;
@@ -336,7 +339,7 @@ export function SignupForm({
 
           {trialDays > 0 && (
             <div
-              className="mt-5 grid grid-cols-2 gap-1 rounded-xl border border-border bg-background p-1"
+              className="mt-6 grid grid-cols-2 gap-1 rounded-xl border border-border bg-background p-1"
               role="radiogroup"
               aria-label="How do you want to start?"
             >
@@ -356,14 +359,17 @@ export function SignupForm({
                       : chooseInterval(intent.interval ?? "annual")
                   }
                   className={cn(
-                    "flex min-h-12 flex-col items-center justify-center rounded-lg px-2 py-2 text-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                    "relative flex min-h-12 flex-col items-center justify-center rounded-lg px-2 py-2 text-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
                     o.on ? "bg-card text-heading shadow-sm ring-[1.5px] ring-accent" : "text-muted hover:text-heading"
                   )}
                 >
+                  {o.key === "pay" && savingsTag ? (
+                    <span className="pointer-events-none absolute -top-3 right-2 whitespace-nowrap rounded-full bg-emerald-600 px-2.5 py-0.5 text-xs font-bold text-white shadow-sm">
+                      {savingsTag}
+                    </span>
+                  ) : null}
                   <span className="text-sm font-bold">{o.title}</span>
-                  <span className={cn("text-xs", o.key === "pay" && offerKind === "intro" && save ? "font-bold text-emerald-700" : "text-muted")}>
-                    {o.sub}
-                  </span>
+                  <span className="max-w-full truncate text-xs text-muted">{o.sub}</span>
                 </button>
               ))}
             </div>
