@@ -1,11 +1,24 @@
 /**
  * B. Trial conversion: from value to subscription.
  *
- * Entered on the first delivery (or day 5 of the trial if nothing was delivered). It opens with
- * the A5 celebration when a delivery is what brought them here, then runs on the trial's own
- * clock: every wait is "until N days before trial ends", so a trial extended by A6 shifts the
- * whole schedule. A 14-day trial maps to day 5 = end -9, day 6 = -8, day 7 = -7, day 8 = -6,
- * day 10 = -4, then -3, -1 and 0. The intro offer is in every email from day 7 on.
+ * Entered on the first delivery (or day 5 of the trial if nothing was delivered). Every wait is
+ * "until N days before trial ends", so a trial extended by A6 shifts the whole schedule (the
+ * engine re-checks an `until` wait when it wakes). A 14-day trial maps -9 = day 5, -7 = day 7,
+ * -5 = day 9, -3 = day 11, -1 = day 13, 0 = day 14. Sends go out at the hour of day the trial
+ * started (the trial clock), never two on the same day.
+ *
+ * Two paths, one email every other day at most:
+ * - Delivered (activated): A5 celebration on the delivery, then the next missing feature on day 5
+ *   (booking page), the founder check-in on day 7, then one more on day 9: payments if they're not
+ *   connected, else the website if it's untouched, else the price math (B5). Offer from day 11.
+ * - Not delivered: no feature emails (A is still working on the first delivery and sends the
+ *   7-more-days offer on day 9). Founder check-in on day 7, then the offer from day 11.
+ * Both: B6 on day 11 (what you keep, the intro offer), B7 the day before, B8 when it ends (two
+ * versions: work saved, or never got started).
+ *
+ * Late enrollees: the engine skips any email whose wait passed more than 24 hours ago, or whose
+ * next wait has also passed, so someone entering on day 13 gets only B7, not a burst.
+ * The intro offer is in every email from day 7 on.
  */
 import type { SequenceDefinition } from "@/lib/lifecycle/types";
 import { condition, email, exit, waitUntil } from "./helpers";
@@ -14,7 +27,7 @@ export const trialConversion: SequenceDefinition = {
   key: "trial_conversion",
   letter: "B",
   name: "Trial conversion",
-  description: "Turns an activated trial into a subscription: the next features to try, a founder check-in, then the intro offer as the trial ends.",
+  description: "Turns an activated trial into a subscription: the next feature to try, a founder check-in, then the intro offer as the trial ends.",
   audience: "business",
   trigger: "trial_activated",
   goal: "paid",
@@ -22,7 +35,7 @@ export const trialConversion: SequenceDefinition = {
   entry: "b_if_delivered",
   replacesLegacy: ["trial_ending_7d", "trial_ending_3d", "trial_ending_1d", "trial_ended"],
   steps: [
-    condition("b_if_delivered", "Delivered a gallery?", "has_delivery", "a5_first_delivery", "b_wait_day5"),
+    condition("b_if_delivered", "Delivered a gallery?", "has_delivery", "a5_first_delivery", "b_wait_day6"),
     email({
       key: "a5_first_delivery",
       code: "A5",
@@ -32,22 +45,21 @@ export const trialConversion: SequenceDefinition = {
       category: "tips",
       content: {
         subject: "Your first ShootPortal gallery is out 🎉",
-        preheader: "Your client has it now. Here is what happens next.",
+        preheader: "Your client has a gallery with your name on it. Here's what gets you paid next.",
         eyebrow: "First delivery",
         headline: "That's how {{businessName}} delivers now",
         body: [
-          "Your first gallery just went out through ShootPortal. Your client has a link to a gallery with your name on it, not a shared folder.",
-          "Two things worth knowing from here:",
-          "- **Payments can unlock the downloads.** Connect payments and the full-size files open when the client pays. No chasing invoices after the shoot.\n- **Your booking page is the next step.** Agents pick a service, get an instant quote from your prices and send you a booking request. It's the step that brings the next job in.",
+          "Your first gallery went out through ShootPortal. Your client has a link to a gallery with your name on it, not a shared folder.",
+          "The next step is the one that brings the next job in: **your booking page.** Agents pick a service, see an instant quote from your prices and send you the request with the property details. No back-and-forth texts.",
         ].join("\n\n"),
         blocks: ["setup"],
         cta: { label: "Set up my booking page", link: "bookingPage" },
-        secondary: { label: "Connect payments first", link: "payments" },
+        ps: "Proud of how it looks? Send the gallery link to an agent you'd like to work with more. A good delivery is the best pitch you have.",
       },
       next: "b_wait_day5",
     }),
     waitUntil("b_wait_day5", "trial_end", -9, "b_if_booking"),
-    condition("b_if_booking", "Booking page live?", "has_booking_page", "b_wait_day6", "b1_booking_page"),
+    condition("b_if_booking", "Booking page live?", "has_booking_page", "b_wait_day7", "b1_booking_page"),
     email({
       key: "b1_booking_page",
       code: "B1",
@@ -57,7 +69,7 @@ export const trialConversion: SequenceDefinition = {
       category: "tips",
       content: {
         subject: "Let agents book you without the back-and-forth",
-        preheader: "Your booking page with your prices, ready to share.",
+        preheader: "Agents pick services, see your price instantly and send the property details.",
         eyebrow: "Booking page",
         headline: "Quotes in seconds, not text threads",
         body: [
@@ -67,31 +79,10 @@ export const trialConversion: SequenceDefinition = {
         ].join("\n\n"),
         cta: { label: "Publish my booking page", link: "bookingPage" },
       },
-      next: "b_wait_day6",
-    }),
-    waitUntil("b_wait_day6", "trial_end", -8, "b_if_payments"),
-    condition("b_if_payments", "Payments connected?", "has_payments", "b_wait_day7", "b2_payments"),
-    email({
-      key: "b2_payments",
-      code: "B2",
-      label: "Pay to unlock",
-      template: "designed",
-      stream: "marketing",
-      category: "tips",
-      content: {
-        subject: "Get paid before the gallery unlocks",
-        preheader: "Clients pay, the photos open. No more chasing invoices.",
-        eyebrow: "Payments",
-        headline: "Stop chasing invoices after the shoot",
-        body: [
-          "Deliver first, invoice later, and some weeks you spend more time chasing payments than editing.",
-          "With payments connected, you can lock a gallery's downloads until the client pays. The full-size files open the moment the payment goes through, and the money goes to your own Stripe account.",
-          "It's a quiet way to get paid on time without having to ask twice.",
-        ].join("\n\n"),
-        cta: { label: "Connect payments", link: "payments" },
-      },
       next: "b_wait_day7",
     }),
+    // Not-delivered path: straight to the day-7 check-in (A covers activation until then).
+    waitUntil("b_wait_day6", "trial_end", -7, "b3_check_in"),
     waitUntil("b_wait_day7", "trial_end", -7, "b3_check_in"),
     email({
       key: "b3_check_in",
@@ -102,18 +93,42 @@ export const trialConversion: SequenceDefinition = {
       category: "account",
       content: {
         subject: "A quick question about ShootPortal, {{firstName}}",
-        preheader: "What would make it a yes for you? Just hit reply.",
+        preheader: "You're halfway through your trial. What would make it a yes? Just hit reply.",
         body: [
           "Hi {{firstName}},",
           "You're about halfway through your trial, so I'll ask straight out: what would make ShootPortal a yes for you?",
           "Just hit reply with whatever comes to mind. A missing feature, the price, something confusing, or that you haven't had time yet. Every reply comes to me, and I read all of them.",
-          "And if you already know it's a yes, [subscribing before your trial ends](link:checkoutIntro) saves you $15.",
+          "And if you already know it's a yes, [subscribing before your trial ends](link:checkoutIntro) takes $5 off each of your first 3 months.",
         ].join("\n\n"),
       },
-      next: "b_wait_day8",
+      next: "b_if_delivered_mid",
     }),
-    waitUntil("b_wait_day8", "trial_end", -6, "b_if_website"),
-    condition("b_if_website", "Website edited?", "website_edited", "b_wait_day10", "b4_website"),
+    condition("b_if_delivered_mid", "Delivered by mid-trial?", "has_delivery", "b_wait_day8", "b_wait_3_days_left"),
+    waitUntil("b_wait_day8", "trial_end", -5, "b_if_payments"),
+    condition("b_if_payments", "Payments connected?", "has_payments", "b_if_website", "b2_payments"),
+    email({
+      key: "b2_payments",
+      code: "B2",
+      label: "Pay to unlock",
+      template: "designed",
+      stream: "marketing",
+      category: "tips",
+      content: {
+        subject: "Get paid before the gallery unlocks",
+        preheader: "Clients pay, the full-size photos open. The money goes to your own Stripe.",
+        eyebrow: "Payments",
+        headline: "Stop chasing invoices after the shoot",
+        body: [
+          "Deliver first, invoice later, and some weeks you spend more time chasing payments than editing.",
+          "With payments connected, you can lock a gallery's downloads until the client pays. The full-size files open the moment the payment goes through, and the money goes to your own Stripe account.",
+          "It's a quiet way to get paid on time without having to ask twice.",
+        ].join("\n\n"),
+        blocks: ["offerIntro"],
+        cta: { label: "Connect payments", link: "payments" },
+      },
+      next: "b_wait_day10",
+    }),
+    condition("b_if_website", "Website edited?", "website_edited", "b5_story", "b4_website"),
     email({
       key: "b4_website",
       code: "B4",
@@ -122,8 +137,8 @@ export const trialConversion: SequenceDefinition = {
       stream: "marketing",
       category: "tips",
       content: {
-        subject: "Your {{businessName}} website is already live",
-        preheader: "Add the towns you cover and it builds a page for each one.",
+        subject: "Your {{businessName}} website is ready",
+        preheader: "Add the towns you cover and it builds a page for each one, plus a service map.",
         eyebrow: "Your website",
         headline: "A real website, without building one",
         body: [
@@ -132,34 +147,33 @@ export const trialConversion: SequenceDefinition = {
           "Open it, swap in your best shots and it's ready to share.",
         ].join("\n\n"),
         blocks: ["offerIntro"],
-        cta: { label: "See my website", link: "website" },
+        cta: { label: "Open my website", link: "website" },
       },
       next: "b_wait_day10",
     }),
-    waitUntil("b_wait_day10", "trial_end", -4, "b5_story"),
     email({
       key: "b5_story",
       code: "B5",
-      label: "Founder story",
+      label: "The price math",
       template: "designed",
       stream: "marketing",
       category: "offers",
       content: {
-        subject: "How one photographer stopped using Google Drive",
-        preheader: "Faster delivery, and fewer \"where are my photos\" texts.",
-        eyebrow: "A photographer's story",
-        headline: "The Drive link was costing me more than I thought",
+        subject: "What ShootPortal costs you per shoot",
+        preheader: "$24 a month for your first 3 months. One extra booking covers months of it.",
+        eyebrow: "The math",
+        headline: "You've set up everything. Here's the price, plainly",
         body: [
-          "The photographer is me. I'm Jackson, I shoot real estate and drone on the Gulf Coast, and my delivery used to be a Google Drive link.",
-          "It worked, technically. But agents texted asking where the photos were, which folder had the twilights and whether the drone shots were coming. The photos were good. The handoff made them look ordinary.",
-          "Moving delivery into a branded gallery changed how clients talked about my work. They started complimenting the delivery process more than the photos. That's the whole reason ShootPortal exists.",
-          "You've already seen it work with your own shoots. Keep it going, and lock in the trial discount while you're still in your trial.",
+          "You've delivered, connected payments and set up your website, so you've seen what ShootPortal does. Here's what it costs:",
+          "- **Subscribe during your trial:** $24 a month for your first 3 months, then $29.\n- **Or go annual:** $263 for your first year, then $288 a year.\n- **Per shoot:** at 8 shoots a month, $24 is about $3 a shoot.",
+          "If your booking page brings in one extra shoot, it has covered months of ShootPortal. The trial price only applies while your trial is running.",
         ].join("\n\n"),
-        blocks: ["offerIntro"],
-        cta: { label: "Keep ShootPortal and save $15", link: "checkoutIntro" },
+        cta: { label: "Subscribe for $24 a month", link: "checkoutIntro" },
+        secondary: { label: "Or pay $263 for the first year", link: "checkoutAnnual" },
       },
-      next: "b_wait_3_days_left",
+      next: "b_wait_day10",
     }),
+    waitUntil("b_wait_day10", "trial_end", -3, "b6_offer"),
     waitUntil("b_wait_3_days_left", "trial_end", -3, "b6_offer"),
     email({
       key: "b6_offer",
@@ -169,17 +183,17 @@ export const trialConversion: SequenceDefinition = {
       stream: "marketing",
       category: "offers",
       content: {
-        subject: "Keep {{businessName}} live and save $15",
-        preheader: "Your trial ends {{trialEndDay}}. Lock in the discount before it does.",
+        subject: "Your trial price ends {{trialEndDay}}, {{firstName}}",
+        preheader: "$24 a month for 3 months if you subscribe before then. Here's what you keep.",
         eyebrow: "3 days left in your trial",
-        headline: "Here's what you've built so far",
+        headline: "Keep {{businessName}} running for $24 a month",
         body: [
-          "Your trial ends on **{{trialEndDay}}, {{trialEndDate}}**. Here's what {{businessName}} has in ShootPortal so far, all of it still working for your clients when you subscribe.",
-          "Subscribe before then and the trial discount applies automatically: **$24 a month for your first 3 months**, then $29. Or go annual and pay **$263 for your first year**, which saves up to $85.",
+          "Your trial ends on **{{trialEndDay}}, {{trialEndDate}}**. Subscribe before then and the trial price applies automatically: **$24 a month for your first 3 months**, then $29. Or pay **$263 for your first year**, up to $85 less than a year of monthly.",
+          "Everything you've set up keeps working for your clients the moment you subscribe.",
         ].join("\n\n"),
         blocks: ["stats", "offerIntro"],
-        cta: { label: "Keep my account", link: "checkoutIntro" },
-        secondary: { label: "Prefer annual? $263 for your first year", link: "checkoutAnnual" },
+        cta: { label: "Subscribe for $24 a month", link: "checkoutIntro" },
+        secondary: { label: "Or pay $263 for the first year", link: "checkoutAnnual" },
       },
       next: "b_wait_1_day_left",
     }),
@@ -193,19 +207,20 @@ export const trialConversion: SequenceDefinition = {
       category: "offers",
       content: {
         subject: "Your ShootPortal trial ends tomorrow",
-        preheader: "Your work is kept for 90 days either way. Here's what pauses and when.",
+        preheader: "Here's what pauses, what's kept for 90 days, and the $24 price that ends with it.",
         eyebrow: "Last day tomorrow",
         headline: "What happens when your trial ends",
         body: [
           "The short version, so nothing surprises you:",
-          "- **What stays:** every project, photo and client you've added, for 90 days after your trial ends. If you haven't subscribed by then, they're permanently deleted. Your login and branding always stay.\n- **What pauses:** your client galleries and your booking page, until you subscribe.\n- **What ends:** the trial discount. Subscribe now and your first 3 months are $24 instead of $29.",
+          "- **What pauses:** your client galleries and your booking page, until you subscribe.\n- **What's kept:** every project, photo and client you've added, for 90 days. After that they're permanently deleted. Your login and branding always stay.\n- **What ends:** the trial price. Subscribe today and your first 3 months are $24 instead of $29.",
         ].join("\n\n"),
         blocks: ["offerIntro"],
-        cta: { label: "Subscribe and save $15", link: "checkoutIntro" },
+        cta: { label: "Subscribe for $24 a month", link: "checkoutIntro" },
       },
       next: "b_wait_trial_end",
     }),
-    waitUntil("b_wait_trial_end", "trial_end", 0, "b8_trial_ended"),
+    waitUntil("b_wait_trial_end", "trial_end", 0, "b_if_project_end"),
+    condition("b_if_project_end", "Has any projects?", "has_project", "b8_trial_ended", "b8b_trial_ended_empty"),
     email({
       key: "b8_trial_ended",
       code: "B8",
@@ -215,15 +230,36 @@ export const trialConversion: SequenceDefinition = {
       category: "account",
       content: {
         subject: "Your trial ended, but your work is saved",
-        preheader: "Everything is kept until {{deletionDate}}. Pick up where you left off before then.",
+        preheader: "Everything is kept until {{deletionDate}}. Subscribe and it's back as you left it.",
         body: [
           "Hi {{firstName}},",
-          "Your ShootPortal trial ended today. Nothing is deleted today. Your projects, photos and clients are all still there, and we keep them for 90 days, until **{{deletionDate}}**. If you haven't subscribed by then, they're permanently deleted. Your login and branding stay either way.",
-          "Your account is locked until you subscribe, and everything comes back exactly as you left it the moment you do, as long as it's before {{deletionDate}}.",
+          "Your ShootPortal trial has ended. Nothing is deleted today. Your projects, photos and clients are all still there, and we keep them until **{{deletionDate}}**. If you haven't subscribed by then, they're permanently deleted. Your login and branding stay either way.",
+          "Your galleries and booking page are paused until you subscribe, and everything comes back exactly as you left it the moment you do.",
           "Monthly is $29, or $24 a month billed yearly.",
         ].join("\n\n"),
-        cta: { label: "Pick up where I left off", link: "checkoutIntro" },
+        cta: { label: "Subscribe and switch it back on", link: "checkoutIntro" },
         ps: "If ShootPortal wasn't the right fit, reply and tell me why. It genuinely helps.",
+      },
+      next: "b_exit_expired",
+    }),
+    email({
+      key: "b8b_trial_ended_empty",
+      code: "B8b",
+      label: "Trial ended, never started",
+      template: "letter",
+      stream: "marketing",
+      category: "account",
+      content: {
+        subject: "Your trial ended before you got started",
+        preheader: "Two weeks goes fast. Here's how to still give ShootPortal a real try.",
+        body: [
+          "Hi {{firstName}},",
+          "Your ShootPortal trial has ended, and it looks like you never got to deliver a gallery. That's on the calendar, not on you. Two weeks goes fast when you're out shooting.",
+          "So here's a second chance: one click reopens your account for 7 more days, no card needed. You can do it once, so use it when you have a shoot to deliver. Your login and branding are right where you left them.",
+        ].join("\n\n"),
+        cta: { label: "Reopen my trial for 7 days", link: "reopen" },
+        secondary: { label: "Ready now? Subscribe for $29 a month", link: "checkoutIntro" },
+        ps: "If something got in the way, reply and tell me what. I read every reply.",
       },
       next: "b_exit_expired",
     }),

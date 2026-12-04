@@ -29,7 +29,7 @@ function firstClicks(key: string, next: string): EmailStep {
       eyebrow: "Your link is working",
       headline: "Photographers are clicking your link",
       body: [
-        "Your ShootPortal partner link has its first visitors. So far: **{{clicks}}** clicks.",
+        "Your ShootPortal partner link has its first visitors. Clicks so far: **{{clicks}}**.",
         "Here's how it goes from here: a click becomes a trial when someone signs up, and a trial becomes a commission when they subscribe. You earn **{{commissionRatePct}}%** of every payment they make.",
         "Sharing more than once is what turns clicks into trials. A second post a week later, a story or a reply in a group thread all add up.",
       ].join("\n\n"),
@@ -64,10 +64,10 @@ function monthlyReport(n: number, next: string): SequenceStep[] {
       category: "account",
       content: {
         subject: "Your {{month}} ShootPortal partner report",
-        preheader: "Clicks: {{clicks}}. Trials: {{trials}}. Earned: {{earned}}. Plus one tip for next month.",
+        preheader: "Totals so far. Clicks: {{clicks}}. Trials: {{trials}}. Earned: {{earned}}. Plus one tip.",
         eyebrow: "Partner report",
         headline: "Your {{month}} as a ShootPortal partner",
-        body: ["Here's how your link did last month, {{partnerName}}.", REPORT_TIPS[n - 1]].join("\n\n"),
+        body: ["Here's where your partner link stands, {{partnerName}}. These are your totals so far.", REPORT_TIPS[n - 1]].join("\n\n"),
         blocks: ["partnerStats"],
         cta: { label: "Open my partner dashboard", link: "partnerDashboard" },
       },
@@ -125,7 +125,7 @@ const steps: SequenceStep[] = [
       preheader: "Reply with your audience and I'll write your post for you.",
       body: [
         "Hi {{partnerName}},",
-        "It's been about a month since you joined the partner program, and your link hasn't had any clicks yet. That's normal. Everyone's busy, and the kit ends up sitting in a tab.",
+        "Your partner link hasn't had any clicks yet. That's normal. Everyone's busy, and the kit ends up sitting in a tab.",
         "So let me make it easy. Reply and tell me who follows you, like real estate photographers, drone pilots, agents or a local group, and I'll write a post that fits them. If video works better for your audience, I can record a short demo with you instead.",
         "Your kit is still here whenever you want it.",
       ].join("\n\n"),

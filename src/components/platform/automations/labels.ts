@@ -86,29 +86,87 @@ export function waitForLabel(step: WaitForStep): string {
   return `Wait for ${(GOAL_LABELS[step.event] ?? step.event).toLowerCase()}, up to ${plural(step.timeout.days, "day")}`;
 }
 
-/** Overview canvas: stage positions (column, row) and the transitions between sequences. */
-export const STAGE_POSITIONS: Partial<Record<SequenceKey, { col: number; row: number }>> = {
-  trial_activation: { col: 1, row: 0 },
-  trial_conversion: { col: 1, row: 1 },
-  customer_onboarding: { col: 0, row: 2 },
-  customer_growth: { col: 0, row: 3 },
-  dunning: { col: -0.5, row: 4 },
-  cancellation: { col: 0.5, row: 4 },
-  winback: { col: 2, row: 2 },
-  nurture: { col: 2, row: 3 },
-  partners: { col: 3.4, row: 0 },
-  data_retention: { col: 1.5, row: 5 },
+/* ---------------------------------------------------------------- enrollment rules in plain English */
+
+/** "Who enters", one or two sentences per trigger (mirrors src/lib/lifecycle/triggers.ts). */
+export const TRIGGER_DETAILS: Record<TriggerKey, string> = {
+  trial_started: "Every business that is on a free trial right now: trial end date set, not paying yet, not comped.",
+  trial_activated: "A trial business enters on its first client delivery, or on day 5 of its trial if it hasn't delivered yet, whichever comes first.",
+  trial_expired: "A business whose trial end date has passed and that has never paid.",
+  dormant: "An expired trial that ended 90 or more days ago, never paid, and still gets tips (not unsubscribed).",
+  became_paying: "A business on its first successful subscription payment that is still active or past due.",
+  paying_60_days: "A paying business 60 days after its first successful payment.",
+  payment_failed: "A subscription that goes past due after a failed payment. Each new failure starts a new cycle.",
+  card_expiring: "The card on file expires within 30 days. Card expiry isn't read from Stripe yet, so this never fires.",
+  subscription_canceled: "A business that asks to cancel (cancel at period end) or whose subscription is canceled. One cycle per billing period.",
+  low_usage: "A paying business whose admins haven't signed in or done anything for 21 days. At most once a month.",
+  partner_approved: "A partner as soon as they are approved.",
+  access_ended: "A business that lost access (trial ended unpaid, subscription ended, or unpaid) and is counting down to the 90-day data deletion.",
 };
 
-export const STAGE_TRANSITIONS: { from: SequenceKey; to: SequenceKey; label: string; dashed?: boolean }[] = [
-  { from: "trial_activation", to: "trial_conversion", label: "Trial continues" },
-  { from: "trial_conversion", to: "customer_onboarding", label: "Pays" },
-  { from: "trial_conversion", to: "winback", label: "Trial expires" },
-  { from: "winback", to: "nurture", label: "No reply" },
-  { from: "winback", to: "customer_onboarding", label: "Comes back", dashed: true },
-  { from: "customer_onboarding", to: "customer_growth", label: "60 days paying" },
-  { from: "customer_growth", to: "dunning", label: "Payment fails", dashed: true },
-  { from: "customer_growth", to: "cancellation", label: "Cancels", dashed: true },
-  { from: "winback", to: "data_retention", label: "90-day deletion clock", dashed: true },
-  { from: "cancellation", to: "data_retention", label: "Access ends", dashed: true },
-];
+/** Short "who it's for" line for the sequence list. */
+export const AUDIENCE_LINE: Record<TriggerKey, string> = {
+  trial_started: "New trials",
+  trial_activated: "Trials that delivered (or day 5)",
+  trial_expired: "Expired trials",
+  dormant: "Trials expired 90+ days",
+  became_paying: "New customers",
+  paying_60_days: "Customers after 60 days",
+  payment_failed: "Customers with a failed payment",
+  card_expiring: "Customers with an expiring card",
+  subscription_canceled: "Customers who canceled",
+  low_usage: "Quiet customers",
+  partner_approved: "Approved partners",
+  access_ended: "Accounts without access",
+};
+
+/** Why an email was skipped or failed, or why someone left. */
+export const REASON_LABELS: Record<string, string> = {
+  unsubscribed: "Unsubscribed",
+  tips_off: "Tips turned off",
+  offers_off: "Offers turned off",
+  capped: "Send cap (retries in 20 hours)",
+  missing_variable: "Missing personal detail",
+  past_due_notice: "Too late to send (date passed)",
+  superseded: "Replaced by a later email",
+  retention_exempt: "Exempt from deletion",
+  no_recipient: "No email address",
+  suppressed: "Lifecycle emails turned off",
+  subject_missing: "Account deleted",
+  unknown_step: "Step removed from the sequence",
+  removed_by_admin: "Removed by a super admin",
+  end_of_sequence: "Reached the end",
+  bounced: "Bounced",
+  complained: "Marked as spam",
+  sending_disabled_outside_production: "Sending off outside production",
+  missing_api_key: "Email provider not configured",
+  send_failed: "Email provider error",
+  unknown: "Unknown",
+};
+
+export function reasonLabel(reason: string | null | undefined): string {
+  if (!reason) return "Unknown";
+  return REASON_LABELS[reason] ?? (GOAL_LABELS as Record<string, string>)[reason] ?? reason.replace(/_/g, " ");
+}
+
+/** Lifecycle stage of each sequence, for grouping and the story map. */
+export type Stage = "trial" | "paying" | "at_risk" | "lost" | "partners";
+export const STAGE_OF: Record<SequenceKey, Stage> = {
+  trial_activation: "trial",
+  trial_conversion: "trial",
+  customer_onboarding: "paying",
+  customer_growth: "paying",
+  dunning: "at_risk",
+  cancellation: "at_risk",
+  winback: "lost",
+  nurture: "lost",
+  data_retention: "lost",
+  partners: "partners",
+};
+export const STAGE_LABELS: Record<Stage, string> = {
+  trial: "Trial",
+  paying: "Paying customer",
+  at_risk: "At risk",
+  lost: "Lost or expired",
+  partners: "Partners",
+};

@@ -76,6 +76,25 @@ export function emptyVariablesIn(text: string, vars: Partial<Record<string, stri
   return out;
 }
 
+/**
+ * For one-line fields (subject, preheader, headline, button labels): with no first name, drop the
+ * ", {{firstName}}" address instead of falling back to "there", so "Want 7 more days, there?"
+ * reads "Want 7 more days?". Body copy keeps the "Hi there," fallback.
+ */
+export function dropEmptyNames(text: string, vars: Partial<Record<string, string>>): string {
+  let out = text;
+  for (const name of ["firstName", "partnerName"]) {
+    if ((vars[name] ?? "").trim()) continue;
+    out = out.replace(new RegExp(`,\\s*\\{\\{\\s*${name}\\s*\\}\\}`, "g"), "");
+  }
+  return out;
+}
+
+/** interpolate() for a one-line field, without a "there" fallback for a missing name. */
+function line(text: string, vars: Record<string, string>): string {
+  return tidy(interpolate(dropEmptyNames(text, vars), vars));
+}
+
 /** Tidy whitespace left by an empty variable ("Hi ," → "Hi,"). */
 function tidy(s: string): string {
   return s.replace(/[ \t]+([,.;:!?])/g, "$1").replace(/[ \t]{2,}/g, " ").trim();
@@ -213,7 +232,7 @@ function preheaderHtml(preheader: string): string {
 
 function headHtml(title: string): string {
   return `<!DOCTYPE html>
-<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -222,12 +241,14 @@ function headHtml(title: string): string {
 <meta name="supported-color-schemes" content="light only">
 <meta name="x-apple-disable-message-reformatting">
 <title>${escapeHtml(title)}</title>
+<!--[if mso]><noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript><style>td,p,a,span,div,h1{font-family:Arial,Helvetica,sans-serif !important;}</style><![endif]-->
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
 body { margin:0; padding:0; -webkit-text-size-adjust:100%; -ms-text-size-adjust:100%; }
 table { border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; }
 img { border:0; outline:none; text-decoration:none; -ms-interpolation-mode:bicubic; }
 a { color:${T.accent}; }
+a[x-apple-data-detectors] { color:inherit !important; text-decoration:none !important; }
 @media only screen and (max-width:620px) {
   .sp-outer { width:100% !important; }
   .sp-card { padding:24px !important; }
@@ -238,16 +259,23 @@ a { color:${T.accent}; }
 </head>`;
 }
 
-/** Full-width indigo button (48 px tall) with a plain text link under it. */
+/**
+ * Full-width indigo button, 48 px tall. Bulletproof: a VML roundrect for Outlook on Windows (which
+ * ignores padding on links), a padded table cell plus a block link everywhere else, so the whole
+ * button is clickable in Gmail, Apple Mail and Outlook alike. No "button not working?" duplicate
+ * link: it doubled the link count and pushed the sign-off below the first mobile screen.
+ */
 export function buttonHtml(label: string, href: string): string {
   const l = escapeHtml(label);
   const h = escapeHtml(href);
   return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:8px 0 0 0;">
-<tr><td align="center" bgcolor="${T.accent}" style="background:${T.accent};border-radius:12px;">
+<tr><td align="center">
+<!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="${h}" style="height:48px;v-text-anchor:middle;width:520px;" arcsize="25%" stroke="f" fillcolor="${T.accent}"><w:anchorlock/><center style="color:#FFFFFF;font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:bold;">${l}</center></v:roundrect><![endif]-->
+<!--[if !mso]><!-- --><table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"><tr><td align="center" bgcolor="${T.accent}" style="background:${T.accent};border-radius:12px;">
 <a href="${h}" target="_blank" style="display:block;padding:14px 20px;font-family:${T.font};font-size:16px;line-height:20px;font-weight:600;color:#FFFFFF;text-decoration:none;border-radius:12px;text-align:center;">${l}</a>
+</td></tr></table><!--<![endif]-->
 </td></tr>
-</table>
-<p style="margin:10px 0 0 0;font-family:${T.font};font-size:13px;line-height:20px;color:${T.small};text-align:center;">Button not working? <a href="${h}" style="color:${T.accent};text-decoration:underline;">${l}</a></p>`;
+</table>`;
 }
 
 function smallLinkHtml(label: string, href: string, align: "left" | "center" = "center"): string {
@@ -331,7 +359,7 @@ export function renderDesignedShell(input: DesignedShellInput): string {
     ? `<h1 class="sp-headline" style="margin:0 0 20px 0;font-family:${T.font};font-size:26px;line-height:32px;font-weight:700;color:${T.heading};">${escapeHtml(input.headline)}</h1>`
     : "";
   return `${headHtml(input.title)}
-<body style="margin:0;padding:0;background:${T.page};">
+<body id="body" style="margin:0;padding:0;background:${T.page};">
 ${preheaderHtml(input.preheader)}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${T.page}" style="background:${T.page};">
 <tr><td align="center" class="sp-gutter" style="padding:16px 16px 32px 16px;">
@@ -359,7 +387,7 @@ ${footerHtml(input.footer, "center")}
 /** The founder letter: plain left-aligned text on white, like a personal message. */
 function renderLetterShell(input: { title: string; preheader: string; contentHtml: string; psHtml?: string; footer: FooterInput }): string {
   return `${headHtml(input.title)}
-<body style="margin:0;padding:0;background:#FFFFFF;">
+<body id="body" style="margin:0;padding:0;background:#FFFFFF;">
 ${preheaderHtml(input.preheader)}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#FFFFFF" style="background:#FFFFFF;">
 <tr><td align="left" class="sp-gutter" style="padding:24px 20px 32px 20px;">
@@ -428,6 +456,8 @@ export function renderBlock(block: EmailBlock, ctx: LifecycleContext, link: Link
   const meta = ctx.meta;
   switch (block) {
     case "stats": {
+      // A row of zeros reads as "you did nothing". Show it only when there's something to show.
+      if (!ctx.stats.projects && !ctx.stats.deliveries && !ctx.stats.clients && !ctx.stats.bookingRequests) return { html: "", text: "" };
       const items = [
         { value: String(ctx.stats.projects), label: "Projects" },
         { value: String(ctx.stats.deliveries), label: "Deliveries" },
@@ -446,7 +476,7 @@ export function renderBlock(block: EmailBlock, ctx: LifecycleContext, link: Link
       ];
       const done = steps.filter((s) => s.done).length;
       const bar = steps
-        .map((s) => `<td width="20%" style="padding:0 2px;"><div style="height:6px;line-height:6px;font-size:0;border-radius:3px;background:${s.done ? T.success : T.border};">&nbsp;</div></td>`)
+        .map((s) => `<td width="20%" style="padding:0 2px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td height="6" bgcolor="${s.done ? T.success : T.border}" style="height:6px;line-height:6px;font-size:0;border-radius:3px;background:${s.done ? T.success : T.border};">&nbsp;</td></tr></table></td>`)
         .join("");
       const list = steps
         .map(
@@ -470,19 +500,19 @@ export function renderBlock(block: EmailBlock, ctx: LifecycleContext, link: Link
       }
       const title = "Subscribe during your trial and save";
       const lines = ["$24/mo for your first 3 months, then $29/mo.", "Or go annual: $263 for your first year (normally $288)."];
-      const note = `${v.trialEndDate ? `Ends ${v.trialEndDate}. ` : ""}Applied automatically at checkout.`;
+      const note = `${v.trialEndDate ? `Ends with your trial on ${v.trialEndDate}. ` : ""}Applied automatically at checkout.`;
       return { html: offerCard(title, lines, note), text: [title, ...lines, note].join("\n") };
     }
     case "offerComeback": {
       const title = "Come back for $9";
-      const lines = ["Your first month back is $9, then $29/mo.", "Your projects, galleries and settings are right where you left them."];
+      const lines = ["Your first month back is $9, then $29/mo.", "Your login, branding and settings are still here, and anything not yet deleted comes back as you left it."];
       const note = "Applied automatically at checkout. Cancel anytime.";
       return { html: offerCard(title, lines, note), text: [title, ...lines, note].join("\n") };
     }
     case "offerAnnual": {
       const title = "Annual: $288 a year";
       const lines = ["That's $24 a month instead of $29. You save $60 a year.", "Same plan, same features, one bill a year."];
-      const note = "Switch anytime from Billing. We credit what's left of your current month.";
+      const note = "Switch from Billing whenever you like. Same account, nothing to set up again.";
       return { html: offerCard(title, lines, note), text: [title, ...lines, note].join("\n") };
     }
     case "reasons": {
@@ -605,12 +635,18 @@ function deletionNoticeBlock(ctx: LifecycleContext, link: LinkResolver): BlockOu
   const date = v.deletionDate || VARIABLE_FALLBACKS.deletionDate || "";
   const days = v.daysUntilDeletion;
   const daysLine = days ? (days === "0" ? "Scheduled for today" : days === "1" ? "1 day left" : `${days} days left`) : "";
+  const n = (s: string, fallback: number) => Number((s || String(fallback)).replace(/,/g, "")) || 0;
+  const counted = (count: number, shown: string, one: string, many: string) => `${shown || count} ${count === 1 ? one : many}`;
+  const projects = n(v.projectCount, ctx.stats.projects);
+  const photos = n(v.photoCount, ctx.stats.photos);
+  const clients = n(v.clientCount, ctx.stats.clients);
   const items = [
-    `${v.projectCount || String(ctx.stats.projects)} projects`,
-    `${v.photoCount || String(ctx.stats.photos)} photos, plus videos and other uploads`,
-    `${v.clientCount || String(ctx.stats.clients)} clients and their details`,
-    ...(v.storageSize ? [`About ${v.storageSize} of storage`] : []),
+    ...(projects ? [counted(projects, v.projectCount, "project", "projects")] : []),
+    ...(photos ? [`${counted(photos, v.photoCount, "photo", "photos")}, plus videos and other uploads`] : []),
+    ...(clients ? [`${counted(clients, v.clientCount, "client", "clients")} and their details`] : []),
+    ...(v.storageSize && photos ? [`About ${v.storageSize} of storage`] : []),
   ];
+  if (!items.length) items.push("Any client details, projects and uploads in your account");
   const canReopen = ctx.meta?.retention?.reason === "trial_expired" && !ctx.flags.trial_reopened;
   const ways: { label: string; note: string; href: string }[] = [
     { label: "Subscribe", note: "Everything stays exactly as it is.", href: link("checkoutComeback") },
@@ -659,7 +695,8 @@ function footerFor(step: EmailStep, ctx: LifecycleContext, footer?: { preference
       ? "You're getting this because you're a ShootPortal partner."
       : `You're getting this because ${ctx.vars.businessName ? ctx.vars.businessName : "your studio"} has a ShootPortal account.`;
   if (step.stream === "billing") {
-    return { reason: who, accountNote: "This is an account email about your billing, so it's sent even if you've turned off tips and offers." };
+    const about = step.code.startsWith("H") ? "about the data stored in your account" : "about your billing";
+    return { reason: who, accountNote: `This is an account notice ${about}, so it's sent even if you've turned off tips and offers.` };
   }
   return { reason: who, preferencesUrl: footer?.preferences ?? null, unsubscribeUrl: footer?.unsubscribe ?? null };
 }
@@ -674,8 +711,8 @@ export function renderLifecycleEmail(input: {
 }): RenderedLifecycleEmail {
   const { step, content, ctx, link } = input;
   const vars = ctx.vars as Record<string, string>;
-  const subject = tidy(interpolate(content.subject, vars));
-  const preheader = tidy(interpolate(content.preheader, vars));
+  const subject = line(content.subject, vars);
+  const preheader = line(content.preheader, vars);
   const footerLinks = input.footer ?? (step.stream === "marketing" ? { preferences: `${site()}/email-preferences`, unsubscribe: link("stopEmails") } : null);
   const footer = footerFor(step, ctx, footerLinks);
 
@@ -687,9 +724,9 @@ export function renderLifecycleEmail(input: {
   const ps = content.ps ? psHtml(content.ps, vars, link) : "";
   const psText = content.ps ? `P.S. ${tidy(inlineText(content.ps, vars, link))}` : "";
 
-  const ctaLabel = content.cta ? tidy(interpolate(content.cta.label, vars)) : "";
+  const ctaLabel = content.cta ? line(content.cta.label, vars) : "";
   const ctaHref = content.cta ? link(content.cta.link) : "";
-  const secLabel = content.secondary ? tidy(interpolate(content.secondary.label, vars)) : "";
+  const secLabel = content.secondary ? line(content.secondary.label, vars) : "";
   const secHref = content.secondary ? link(content.secondary.link) : "";
 
   let html: string;
@@ -720,14 +757,14 @@ export function renderLifecycleEmail(input: {
     html = renderDesignedShell({
       title: subject,
       preheader,
-      eyebrow: content.eyebrow ? tidy(interpolate(content.eyebrow, vars)) : null,
-      headline: content.headline ? tidy(interpolate(content.headline, vars)) : null,
+      eyebrow: content.eyebrow ? line(content.eyebrow, vars) : null,
+      headline: content.headline ? line(content.headline, vars) : null,
       contentHtml: `${bodyHtml}\n${blocksHtml}\n${cta}${sec}`,
       signoff: true,
       psHtml: ps,
       footer,
     });
-    if (content.headline) textParts.push(tidy(interpolate(content.headline, vars)));
+    if (content.headline) textParts.push(line(content.headline, vars));
     textParts.push(bodyText);
     if (blocksText) textParts.push(blocksText);
     if (content.cta) textParts.push(`${ctaLabel}: ${ctaHref}`);

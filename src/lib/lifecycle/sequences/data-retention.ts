@@ -10,6 +10,14 @@
  * sets to access end + 90 days but never less than 30 days after the first notice. So the plan's
  * timeline (day 30, 60, 76, 83, 87, 89 after access ends, then day 91) shifts with it.
  *
+ * Accounts that never made a project (nothing much to lose) get two notices, not six: H1 and the
+ * final notice H6, which the purge requires. H2 to H5 and the H7 follow-up are for accounts with
+ * work in them. The has-project checks run before the purge, while the projects still exist.
+ *
+ * The designed notices keep the body short and let the red deletion card carry the facts: the date,
+ * the days left, what gets deleted (only the non-zero counts) and the ways to keep it (the reopen
+ * link only when the account can still reopen). The body no longer repeats the card.
+ *
  * These are legally necessary account notices: billing stream, category account, so they send
  * even to people who unsubscribed from marketing. The copy stays calm and factual. Urgency
  * rises in the subject and eyebrow only. Subscribing or reopening ends the sequence (goal
@@ -18,17 +26,13 @@
 import type { SequenceDefinition } from "@/lib/lifecycle/types";
 import { condition, email, exit, waitUntil } from "./helpers";
 
-/** What gets deleted, with the counts. Shared by every notice so the facts never drift. */
+/** What gets deleted. The counts live in the deletion card, so a zero never reads "0 projects". */
 const WHAT_IS_DELETED =
-  "On **{{deletionDate}}**, ShootPortal permanently deletes the client information, projects, photos, videos and other uploaded media in your account. Right now that's **{{projectCount}} projects**, **{{photoCount}} photos** and **{{clientCount}} clients**, about **{{storageSize}}** in all.";
-
-/** The two ways to keep it. */
-const HOW_TO_KEEP =
-  "- **Subscribe** and everything stays exactly as it is. If your trial ended or you canceled, your first month back is $9.\n- **Download your photos.** If your trial ended without a subscription, you can [reopen your account free for 7 days](link:reopen), once, and download what you want to keep.";
+  "On **{{deletionDate}}**, ShootPortal permanently deletes the client information, projects, photos, videos and other uploaded media in your account. The card below shows what that includes and how to keep it.";
 
 /** What stays, and the fine print. */
 const WHAT_STAYS =
-  "Your login, business name and branding stay, so you can always come back and start fresh. Deleted projects and media can't be recovered, and reopening is for downloading: the deletion only stops for good when you subscribe.";
+  "Your login, business name and branding stay either way. Reopening is for downloading: the deletion only stops for good when you subscribe.";
 
 export const dataRetention: SequenceDefinition = {
   key: "data_retention",
@@ -53,23 +57,22 @@ export const dataRetention: SequenceDefinition = {
       stream: "billing",
       category: "account",
       content: {
-        subject: "Your photos will be deleted on {{deletionDate}}",
-        preheader: "ShootPortal keeps your data for 90 days after access ends. Here's how to keep it.",
+        subject: "Notice: your data is deleted on {{deletionDate}}",
+        preheader: "We keep an account's data for 90 days after access ends. Here's how to keep yours.",
         eyebrow: "Account notice",
         headline: "Your ShootPortal data is kept until {{deletionDate}}",
         body: [
           "Your access to ShootPortal ended on {{accessEndedDate}}. When an account doesn't have an active plan, we keep its data for 90 days and then delete it, so we're letting you know well ahead of time.",
           WHAT_IS_DELETED,
-          "There are two ways to keep it:",
-          HOW_TO_KEEP,
           WHAT_STAYS,
         ].join("\n\n"),
         blocks: ["deletionNotice"],
         cta: { label: "Subscribe and keep everything", link: "checkoutComeback" },
-        secondary: { label: "Reopen free for 7 days to download", link: "reopen" },
       },
-      next: "h_wait_30",
+      next: "h_if_has_data",
     }),
+    // No projects: skip the countdown, send only the final notice.
+    condition("h_if_has_data", "Has projects?", "has_project", "h_wait_30", "h_wait_1"),
 
     waitUntil("h_wait_30", "deletion", -30, "h2_30_days"),
     email({
@@ -84,7 +87,7 @@ export const dataRetention: SequenceDefinition = {
         preheader: "Your projects, photos and clients are deleted on {{deletionDate}} unless you act.",
         body: [
           "Hi {{firstName}},",
-          "A straight heads-up from me: in 30 days, on **{{deletionDate}}**, the work in your ShootPortal account is deleted for good. That's {{projectCount}} projects, {{photoCount}} photos and {{clientCount}} clients, about {{storageSize}}, along with any videos and other files you uploaded.",
+          "A straight heads-up from me: in 30 days, on **{{deletionDate}}**, the work in your ShootPortal account is deleted for good. That's your projects, photos, videos, client details and other uploads. The card below has the numbers.",
           "I'd much rather you keep it. You can subscribe and carry on exactly where you left off. If your trial ended or you canceled, your first month back is $9. Or, if your trial ended without a subscription, you can [reopen your account free for 7 days](link:reopen), once, and download your photos.",
           "Either way, your login, business name and branding stay, so the door is always open. But once the photos and projects are deleted, I can't get them back.",
         ].join("\n\n"),
@@ -109,15 +112,12 @@ export const dataRetention: SequenceDefinition = {
         eyebrow: "2 weeks left",
         headline: "2 weeks until your data is deleted",
         body: [
-          "This is a reminder that your ShootPortal data is scheduled for deletion.",
+          "This is a reminder that your ShootPortal data is scheduled for deletion. You can still keep it.",
           WHAT_IS_DELETED,
-          "You can still keep it, two ways:",
-          HOW_TO_KEEP,
           WHAT_STAYS,
         ].join("\n\n"),
         blocks: ["deletionNotice"],
         cta: { label: "Subscribe and keep everything", link: "checkoutComeback" },
-        secondary: { label: "Reopen free for 7 days to download", link: "reopen" },
       },
       next: "h_wait_7",
     }),
@@ -136,15 +136,12 @@ export const dataRetention: SequenceDefinition = {
         eyebrow: "7 days left",
         headline: "Your data is deleted in 7 days",
         body: [
-          "One week from today your ShootPortal data is deleted.",
+          "One week from today your ShootPortal data is deleted. To keep it, act before {{deletionDate}}.",
           WHAT_IS_DELETED,
-          "To keep it, do one of these before {{deletionDate}}:",
-          HOW_TO_KEEP,
           WHAT_STAYS,
         ].join("\n\n"),
         blocks: ["deletionNotice"],
         cta: { label: "Subscribe and keep everything", link: "checkoutComeback" },
-        secondary: { label: "Reopen free for 7 days to download", link: "reopen" },
       },
       next: "h_wait_3",
     }),
@@ -159,19 +156,16 @@ export const dataRetention: SequenceDefinition = {
       category: "account",
       content: {
         subject: "3 days until your ShootPortal photos are deleted",
-        preheader: "{{photoCount}} photos and {{projectCount}} projects are deleted on {{deletionDate}}.",
+        preheader: "Your projects, photos and client details are deleted on {{deletionDate}}.",
         eyebrow: "3 days left",
         headline: "Your data is deleted in 3 days",
         body: [
-          "Your ShootPortal data is deleted in 3 days.",
+          "Your ShootPortal data is deleted in 3 days. There's still time to keep it.",
           WHAT_IS_DELETED,
-          "There's still time to keep it:",
-          HOW_TO_KEEP,
           WHAT_STAYS,
         ].join("\n\n"),
         blocks: ["deletionNotice"],
         cta: { label: "Subscribe and keep everything", link: "checkoutComeback" },
-        secondary: { label: "Reopen free for 7 days to download", link: "reopen" },
       },
       next: "h_wait_1",
     }),
@@ -185,19 +179,21 @@ export const dataRetention: SequenceDefinition = {
       stream: "billing",
       category: "account",
       content: {
-        subject: "Final notice: your photos are deleted tomorrow",
+        subject: "Final notice: your data is deleted tomorrow",
         preheader: "On {{deletionDate}}, your ShootPortal projects, photos and clients are deleted for good.",
         body: [
           "Hi {{firstName}},",
-          "This is the last notice before your ShootPortal data is deleted. Tomorrow, **{{deletionDate}}**, we permanently delete the client information, projects, photos, videos and other uploaded media in your account: {{projectCount}} projects, {{photoCount}} photos and {{clientCount}} clients, about {{storageSize}}.",
+          "This is the last notice before your ShootPortal data is deleted. Tomorrow, **{{deletionDate}}**, we permanently delete the client information, projects, photos, videos and other uploaded media in your account. The card below shows what that includes.",
           "If you want to keep any of it, today is the day. Subscribe and everything stays as it is (if your trial ended or you canceled, your first month back is $9). Or, if your trial ended without a subscription, [reopen your account free for 7 days](link:reopen), once, and download your photos.",
           "If you'd rather let it go, you don't need to do anything. Your login, business name and branding stay, and you're welcome back anytime to start fresh. Deleted data can't be recovered.",
         ].join("\n\n"),
         blocks: ["deletionNotice"],
         cta: { label: "Keep my account for $9", link: "checkoutComeback" },
       },
-      next: "h_wait_after",
+      next: "h_if_data_final",
     }),
+    // Checked before the purge runs. No projects: no "your data was deleted" follow-up.
+    condition("h_if_data_final", "Has projects?", "has_project", "h_wait_after", "h_exit_done"),
 
     waitUntil("h_wait_after", "deletion", 1, "h_if_purged"),
     condition("h_if_purged", "Data deleted?", "data_purged", "h7_deleted", "h_exit_not_purged"),

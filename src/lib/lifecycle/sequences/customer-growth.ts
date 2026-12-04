@@ -1,8 +1,9 @@
 /**
  * F. Customer growth: paying 60+ days. A straight, loop-free path over about 12 months.
  *
- * Month 2: the annual offer (monthly payers only), then a review ask and a referral ask for
- * promoters (NPS 9 or 10, asked in E6). A usage report every 30 days from month 3 to month 12,
+ * Month 2: the annual offer (monthly payers only), then a review ask for promoters (NPS 9 or 10,
+ * asked in E6) and a referral ask for promoters and for anyone who didn't answer. Detractors and
+ * passives (0 to 8) get neither ask: Jackson follows up on low scores personally. A usage report every 30 days from month 3 to month 12,
  * the annual offer again in month 5, one delivery-milestone email in month 6, and for annual
  * payers a renewal reminder 30 and 7 days before the renewal date (which replaces their last
  * two reports, since the renewal email carries the year in review).
@@ -21,7 +22,7 @@ function monthlyReport(month: number, next: string): EmailStep {
     category: "account",
     content: {
       subject: "Your {{month}} report from ShootPortal",
-      preheader: "Deliveries: {{deliveryCount}}. Collected: {{paymentsCollected}}. Your month at a glance.",
+      preheader: "Your {{month}} deliveries, new clients and payments, next to the month before.",
       eyebrow: "Monthly report",
       headline: "{{businessName}} in {{month}}",
       body: "Here's what went through ShootPortal last month, with the change from the month before.",
@@ -50,7 +51,7 @@ const steps: SequenceStep[] = [
       body: [
         "You've been on ShootPortal monthly for a couple of months now, so here's the simple math:",
         "- **Monthly:** $29 x 12 = $348 a year\n- **Annual:** $288 a year, which is $24 a month",
-        "Same features, same account, one charge a year instead of twelve. Switching takes one click.",
+        "Same features, same account, one charge a year instead of twelve. You can switch from Billing in about a minute.",
       ].join("\n\n"),
       blocks: ["offerAnnual"],
       cta: { label: "Switch to annual", link: "switchAnnual" },
@@ -58,7 +59,10 @@ const steps: SequenceStep[] = [
     next: "f_wait_review",
   }),
   waitDays("f_wait_review", 3, "f_if_promoter"),
-  condition("f_if_promoter", "Scored 9 or 10?", "nps_promoter", "f5_review", "f_wait_m3"),
+  condition("f_if_promoter", "Scored 9 or 10?", "nps_promoter", "f5_review", "f_if_nps_answered"),
+  // Didn't answer the NPS question: still worth one referral ask. Answered 0 to 8: no asks.
+  condition("f_if_nps_answered", "Answered NPS?", "nps_answered", "f_wait_m3", "f_wait_referral_quiet"),
+  waitDays("f_wait_referral_quiet", 10, "f4_referral"),
   email({
     key: "f5_review",
     code: "F5",
@@ -73,7 +77,8 @@ const steps: SequenceStep[] = [
         "Hi {{firstName}},",
         "Thank you for the high score. Honestly, it made my day.",
         "Could I ask one more favor? A short Google review is the most helpful thing for a small business like ShootPortal. Other photographers read them before they ever try us.",
-        "Two or three sentences is plenty. What you use it for and what changed for your clients is perfect.",
+        "Two or three sentences is plenty. If you're stuck, answer one of these:",
+        "- What were you using before ShootPortal?\n- What do your clients say about the galleries?\n- Which feature would you miss most?",
       ].join("\n\n"),
       cta: { label: "Leave a Google review", link: "review" },
     },
@@ -94,8 +99,9 @@ const steps: SequenceStep[] = [
       headline: "Know a photographer still sending Drive links?",
       body: [
         "You probably know a few photographers who'd get a lot out of ShootPortal. Share your link and they get **$25 off** their first payment. When they subscribe, you get **a free month**.",
-        "That's for every photographer who joins, not just the first.",
-        "Your link is ready to drop into a text, a Facebook group or your Instagram story.",
+        "That's for every photographer who joins, not just the first. Two places it works best:",
+        "- **A text to a photographer friend.** \"This is what I use to deliver to agents. Here's $25 off.\"\n- **A Facebook group** when someone asks how other photographers deliver or take bookings.",
+        "Your link is on your Billing page, ready to copy.",
       ].join("\n\n"),
       cta: { label: "Get my referral link", link: "referral" },
     },
@@ -149,7 +155,8 @@ const steps: SequenceStep[] = [
       body: [
         "**{{businessName}}** has passed **{{milestone}} deliveries** through ShootPortal. That's {{milestone}} times a client opened a branded gallery instead of digging through a shared folder.",
         "Thank you for building your business on ShootPortal.",
-        "Know another photographer who'd want this? Share your link. They get $25 off, and you get a free month when they subscribe.",
+        "Worth sharing: a screenshot of this email or your gallery count makes a good post for your Instagram or Facebook. Agents like working with photographers who deliver a lot.",
+        "And if you know another photographer who'd want this, share your link. They get $25 off, and you get a free month when they subscribe.",
       ].join("\n\n"),
       blocks: ["milestone"],
       cta: { label: "Share my referral link", link: "referral" },

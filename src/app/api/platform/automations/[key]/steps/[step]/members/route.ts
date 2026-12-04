@@ -4,8 +4,7 @@ import { getSequence, getStep } from "@/lib/lifecycle/registry";
 import { END_NODE, GOAL_NODE, TRIGGER_NODE, loadStepMembers } from "@/lib/lifecycle/console-data";
 
 /**
- * GET — who is on one step of a sequence right now (or, with ?finished=1, who finished there),
- * plus the step's latest sends. `__trigger` lists the latest entries, `__goal` those who
+ * GET — who is on one step of a sequence right now (or, with ?finished=1, who finished there). `__trigger` lists the latest entries, `__goal` those who
  * reached the goal and `__end` those who finished the whole sequence. Read-only; super admins only.
  */
 export async function GET(request: Request, { params }: { params: Promise<{ key: string; step: string }> }) {

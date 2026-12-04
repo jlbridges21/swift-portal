@@ -29,6 +29,22 @@ export function email(step: Omit<EmailStep, "kind">): EmailStep {
   return { kind: "email", ...step };
 }
 
+/**
+ * "Wait 20 hours", then the next 9:30 AM local. Used right after an email that goes out on entry
+ * (at whatever time the trigger fired), so the next one never lands within the 20-hour marketing
+ * cap and gets pushed to an odd hour.
+ */
+export function waitNextMorning(key: string, next?: string): WaitStep {
+  return {
+    kind: "wait",
+    key,
+    label: "Next morning, at least 20 hours later",
+    wait: { hours: 20 },
+    alignToMorning: true,
+    ...(next ? { next } : {}),
+  };
+}
+
 /** "Wait 3 days". Lands at 9:30 AM local time (engine default for day waits). */
 export function waitDays(key: string, days: number, next?: string): WaitStep {
   return {

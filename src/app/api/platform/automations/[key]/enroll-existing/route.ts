@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { requireSuperAdminApi } from "@/lib/api-auth";
 import { getSequence } from "@/lib/lifecycle/registry";
 import { getSequenceStates } from "@/lib/lifecycle/store";
-import { countEligibleExisting, enrollExisting } from "@/lib/lifecycle/engine";
+import { enrollExisting } from "@/lib/lifecycle/engine";
+import { loadEligibility } from "@/lib/lifecycle/console-data";
 
 type Ctx = { params: Promise<{ key: string }> };
 
@@ -14,7 +15,10 @@ export async function GET(_request: Request, { params }: Ctx) {
   const seq = getSequence(key);
   if (!seq) return NextResponse.json({ error: "Unknown sequence." }, { status: 404 });
   try {
-    return NextResponse.json({ eligible: await countEligibleExisting(seq.key) }, { headers: { "Cache-Control": "private, no-store" } });
+    const res = await loadEligibility({ keys: [seq.key] });
+    const eligible = res.items[0]?.eligible;
+    if (eligible == null) return NextResponse.json({ error: "Couldn't count." }, { status: 500 });
+    return NextResponse.json({ eligible }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (err) {
     return NextResponse.json({ error: err instanceof Error ? err.message : "Couldn't count." }, { status: 500 });
   }

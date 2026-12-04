@@ -1,6 +1,8 @@
 /**
  * G. Cancellation: a confirmation from Jackson, a "keep my account" reminder 3 days before access
- * ends, and the $9 comeback offer 30 days after. The first two are account notices (billing
+ * ends, and the $9 comeback offer 21 days after (the wait key still says 30: it moved to day 21 so
+ * it never lands on the same day as H1, the first deletion notice, which goes out 30 days after
+ * access ends). The first two are account notices (billing
  * stream); the comeback offer is marketing and respects preferences. Undoing the cancellation
  * ends the sequence (goal "cancel_reverted").
  *
@@ -8,7 +10,7 @@
  * its finished step is exported below as G9_LOW_USAGE for the integrator to wire up.
  *
  * Data retention: after access ends, data is kept 90 days, then deleted (sequence H sends the
- * dated notices). G6 and G7 say "90 days after {{endDate}}"; G8, 30 days after the end, gives the
+ * dated notices). G6 and G7 say "90 days after {{endDate}}"; G8, 3 weeks after the end, gives the
  * {{deletionDate}} and the days left.
  */
 import type { EmailStep, SequenceDefinition } from "@/lib/lifecycle/types";
@@ -68,7 +70,7 @@ export const cancellation: SequenceDefinition = {
       },
       next: "g_wait_30_days_after_end",
     }),
-    waitUntil("g_wait_30_days_after_end", "period_end", 30, "g8_comeback"),
+    waitUntil("g_wait_30_days_after_end", "period_end", 21, "g8_comeback"),
     email({
       key: "g8_comeback",
       code: "G8",
@@ -82,7 +84,7 @@ export const cancellation: SequenceDefinition = {
         eyebrow: "Comeback offer",
         headline: "Pick up where {{businessName}} left off",
         body: [
-          "It's been a month since your ShootPortal plan ended. Your account is still here, and your projects, photos and client details are saved until **{{deletionDate}}**, {{daysUntilDeletion}} days from now. After that they're permanently deleted, and only your login and branding stay.",
+          "It's been a few weeks since your ShootPortal plan ended. Your account is still here, and your projects, photos and client details are saved until **{{deletionDate}}**, {{daysUntilDeletion}} days from now. After that they're permanently deleted, and only your login and branding stay.",
           "If you're ready to switch your galleries, booking page and website back on, your first month back is **$9**, then $29 a month. Come back before {{deletionDate}} and everything comes back as you left it.",
           "And if something we did, or didn't do, made you leave, reply and tell me. It comes straight to me.",
         ].join("\n\n"),

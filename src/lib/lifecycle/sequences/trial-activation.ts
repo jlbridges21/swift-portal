@@ -1,13 +1,25 @@
 /**
  * A. Trial activation: get the first client delivery out.
  *
- * Day 0 founder welcome, then one nudge a day for the setup step they're missing, a founder
- * story on day 3 and a "take 7 more days" letter on day 9. The goal is the first delivery:
- * the moment it happens the enrollment ends here, and the celebration email (A5) is sent from
- * B (trial_conversion), whose trigger fires on that same first delivery.
+ * One job per email, and every email is about the first delivery:
+ * - Day 0: founder welcome. Two versions: "create a project" for a blank account, "deliver the
+ *   project you made" for a trial that already has one (late enrollees, fast starters).
+ * - Next morning (at least 20 hours after the welcome, so the marketing cap never pushes it to an
+ *   odd hour): the 3-step how-to, only if there's still no project.
+ * - Day 2: branding, only for trials that have a project but no logo (a blank account already got
+ *   the how-to; branding before a first project is the wrong job).
+ * - Day 3: the founder story about delivery, only if nothing has been delivered.
+ * - 5 days before the trial ends (day 9 of 14): one click for 7 more days, once.
+ *
+ * Volume: at most 3 emails in the first week (A2 and A3 rarely both apply), which leaves room
+ * under the 4-per-7-days cap for B's check-in on day 7. B's no-delivery path sends no feature
+ * emails, so a stuck trial hears about one thing: the first delivery.
+ *
+ * The goal is the first delivery: the moment it happens the enrollment ends here, and the
+ * celebration email (A5) is sent from B (trial_conversion), whose trigger fires on that delivery.
  */
 import type { SequenceDefinition } from "@/lib/lifecycle/types";
-import { condition, email, exit, waitDays } from "./helpers";
+import { condition, email, exit, waitDays, waitNextMorning, waitUntil } from "./helpers";
 
 export const trialActivation: SequenceDefinition = {
   key: "trial_activation",
@@ -18,8 +30,9 @@ export const trialActivation: SequenceDefinition = {
   trigger: "trial_started",
   goal: "first_delivery",
   goalLabel: "Delivered a first client gallery",
-  entry: "a1_welcome",
+  entry: "a_if_project_start",
   steps: [
+    condition("a_if_project_start", "Already has a project?", "has_project", "a1b_welcome_project", "a1_welcome"),
     email({
       key: "a1_welcome",
       code: "A1",
@@ -29,19 +42,39 @@ export const trialActivation: SequenceDefinition = {
       category: "account",
       content: {
         subject: "Welcome to ShootPortal, {{firstName}}. Start here",
-        preheader: "One thing to do first. It takes about 5 minutes.",
+        preheader: "One 5-minute test that shows you exactly what your agents will see.",
         body: [
           "Hi {{firstName}},",
           "Thanks for trying ShootPortal. I'm Jackson. I shoot real estate and drone on the Gulf Coast, and I built this because a Google Drive link was making my work look cheaper than it was.",
-          "Here's the one thing I'd do today: create a project and deliver a test gallery to yourself. Put your own email in as the client. You'll see exactly what your agents will see, and it takes about 5 minutes.",
-          "If you'd rather watch first, here's a [short walkthrough video](link:walkthroughVideo).",
+          "Here's the one thing I'd do today: **create a project and deliver a test gallery to yourself.** Put your own email in as the client and drop in a few photos from any recent shoot. In about 5 minutes you'll see exactly what an agent sees when you deliver.",
+          "Prefer to watch first? Here's a [short walkthrough video](link:walkthroughVideo).",
         ].join("\n\n"),
-        cta: { label: "Create your first project", link: "newProject" },
-        ps: "Reply and tell me what you shoot most. I'll send you the setup that fits.",
+        cta: { label: "Create my first project", link: "newProject" },
+        ps: "Reply and tell me what you shoot most (listings, drone, video). I read every reply and I'll point you at the setup that fits.",
       },
       next: "a_wait_day1",
     }),
-    waitDays("a_wait_day1", 1, "a_if_project"),
+    email({
+      key: "a1b_welcome_project",
+      code: "A1b",
+      label: "Welcome, project started",
+      template: "letter",
+      stream: "marketing",
+      category: "account",
+      content: {
+        subject: "One step to your first gallery, {{firstName}}",
+        preheader: "You've already made a project. Here's how to send it and see what agents see.",
+        body: [
+          "Hi {{firstName}},",
+          "Thanks for trying ShootPortal. I'm Jackson, a real estate and drone photographer on the Gulf Coast. I built ShootPortal because a Google Drive link was making my work look cheaper than it was.",
+          "You've already made a project, so you're one step away from the part that matters: **delivering it.** Upload the finished photos, then hit Deliver. Use your own email as the client if you want a test run first. You'll get the same email and gallery your agents will.",
+        ].join("\n\n"),
+        cta: { label: "Deliver my first gallery", link: "dashboard" },
+        ps: "Stuck on anything? Reply and tell me where. I read every reply.",
+      },
+      next: "a_wait_day1",
+    }),
+    waitNextMorning("a_wait_day1", "a_if_project"),
     condition("a_if_project", "Has a project?", "has_project", "a_wait_day2", "a2_first_delivery"),
     email({
       key: "a2_first_delivery",
@@ -51,9 +84,9 @@ export const trialActivation: SequenceDefinition = {
       stream: "marketing",
       category: "tips",
       content: {
-        subject: "Your first delivery, start to finish in 5 minutes",
-        preheader: "Upload, pick a client, send. Here is exactly how.",
-        eyebrow: "Day 1 of your trial",
+        subject: "Your first delivery in 3 steps, about 5 minutes",
+        preheader: "Create a project, upload, deliver. Use yourself as the client for a test run.",
+        eyebrow: "Your first delivery",
         headline: "Three steps between you and a delivered gallery",
         body: [
           "Your first delivery is the moment ShootPortal clicks. Here's the whole thing:",
@@ -62,12 +95,13 @@ export const trialActivation: SequenceDefinition = {
         ].join("\n\n"),
         blocks: ["setup"],
         cta: { label: "Create my first project", link: "newProject" },
-        secondary: { label: "Watch how it works first", link: "walkthroughVideo" },
+        secondary: { label: "Watch the 2-minute walkthrough first", link: "walkthroughVideo" },
       },
       next: "a_wait_day2",
     }),
     waitDays("a_wait_day2", 1, "a_if_branding"),
-    condition("a_if_branding", "Branding set?", "has_branding", "a_wait_day3", "a3_branding"),
+    condition("a_if_branding", "Branding set?", "has_branding", "a_wait_day3", "a_if_project_for_branding"),
+    condition("a_if_project_for_branding", "Has a project to brand?", "has_project", "a3_branding", "a_wait_day3"),
     email({
       key: "a3_branding",
       code: "A3",
@@ -76,14 +110,14 @@ export const trialActivation: SequenceDefinition = {
       stream: "marketing",
       category: "tips",
       content: {
-        subject: "Make every gallery look like {{businessName}}",
-        preheader: "Your logo and colors on everything a client sees.",
-        eyebrow: "Day 2 of your trial",
+        subject: "Put your logo on your first gallery, {{firstName}}",
+        preheader: "Two minutes now, and every delivery email and gallery carries your brand.",
+        eyebrow: "Before you deliver",
         headline: "Your clients should see your brand, not ours",
         body: [
-          "Right now your galleries and client emails use the default ShootPortal look. Add your logo and brand color once and they show up everywhere a client looks:",
+          "Your project is set up. Before it goes to a client, add your logo and brand color. They show up everywhere a client looks:",
           "- the delivery email in their inbox\n- the gallery page they open\n- your booking page and website",
-          "Agents remember the photographer whose name is on the link. Setting it up takes about two minutes.",
+          "Agents remember the photographer whose name is on the link. It takes about two minutes.",
         ].join("\n\n"),
         blocks: ["setup"],
         cta: { label: "Add my logo", link: "branding" },
@@ -101,19 +135,21 @@ export const trialActivation: SequenceDefinition = {
       category: "tips",
       content: {
         subject: "Why agents notice your delivery first",
-        preheader: "They see the link before they see a single photo.",
+        preheader: "A Drive link made my photos look like a side gig. Here's what changed that.",
         body: [
           "Hi {{firstName}},",
           "Something I learned the slow way: an agent sees how you deliver before they see a single photo.",
           "For a while I sent galleries as Google Drive links. The photos were good. The link made them look like a side gig. When I moved to a proper branded gallery, clients started complimenting the delivery more than the photos. That's when I realized it was part of what they were paying for.",
           "You haven't sent a gallery through ShootPortal yet. Pick any recent shoot, even one you already delivered another way, and send it to yourself so you see it the way your client will.",
         ].join("\n\n"),
-        cta: { label: "Deliver your first gallery", link: "newProject" },
+        cta: { label: "Send a test gallery to myself", link: "newProject" },
         ps: "If something is getting in the way, just reply. I read every one.",
       },
       next: "a_wait_day9",
     }),
-    waitDays("a_wait_day9", 6, "a_if_delivered_day9"),
+    // On the trial's own clock (day 9 of 14), so a late enrollee or an extended trial still gets
+    // it at the right moment. Stale by more than a day: the engine skips A6 instead.
+    waitUntil("a_wait_day9", "trial_end", -5, "a_if_delivered_day9"),
     condition("a_if_delivered_day9", "Delivered yet?", "has_delivery", "a_exit_delivered", "a_if_extended"),
     condition("a_if_extended", "Already extended?", "trial_extended", "a_exit_done", "a6_extend"),
     email({
@@ -125,14 +161,14 @@ export const trialActivation: SequenceDefinition = {
       category: "account",
       content: {
         subject: "Want 7 more days with ShootPortal, {{firstName}}?",
-        preheader: "No card needed. One click adds a week to your trial.",
+        preheader: "No card needed. One click adds a week, so you can try it on a real shoot.",
         body: [
           "Hi {{firstName}},",
-          "The photographers who get the most out of ShootPortal send their first gallery early, because that's when it clicks. If your week got busy, that's normal. Shoots don't plan themselves around a free trial.",
+          "Your trial ends {{trialEndDay}}, and you haven't sent a gallery yet. That's normal. Shoots don't plan themselves around a free trial.",
           "So take another week. One click adds 7 days to your trial, no card needed. You can only do it once, so use it when you have a shoot to deliver.",
         ].join("\n\n"),
         cta: { label: "Add 7 days to my trial", link: "extend" },
-        secondary: { label: "Or book a 15-minute setup call with me", link: "setupCall" },
+        secondary: { label: "Or book a free 15-minute setup call with me", link: "setupCall" },
         ps: "If something in ShootPortal got in the way, reply and tell me. I'd rather fix it than lose you.",
       },
       next: "a_exit_done",
