@@ -664,7 +664,7 @@ export const article: BlogArticle = {
             steps={[
               {
                 title: "Create your business",
-                body: "Sign up with Google or a five-field form, choose your portal address, and publish your business website.",
+                body: "Sign up with Google or your email, and publish your business website.",
               },
               {
                 title: "Add your first services",

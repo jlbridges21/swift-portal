@@ -1,4 +1,5 @@
 import { MAX_LOGO_DATA_URL } from "@/lib/tools/brand";
+import { todayIso } from "@/lib/tools/quote-model";
 
 /**
  * Reads a logo the visitor picked and returns a PNG (or JPEG) data URL sized for documents.
@@ -83,4 +84,22 @@ export function fileSlug(...parts: string[]): string {
       .replace(/^-+|-+$/g, "")
       .slice(0, 80) || "document"
   );
+}
+
+/**
+ * Descriptive download name: `quote-harbor-realty-2026-12-04.pdf`. Uses the first non-empty
+ * name (client, then business). With no name at all, returns `fallback` (already a file name).
+ */
+export function docFileName(kind: string, names: string[], date: string, fallback: string): string {
+  const who = (names.find((n) => n.trim()) ?? "")
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 50)
+    .replace(/-+$/, "");
+  if (!who) return fallback;
+  const day = /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : todayIso();
+  return `${kind}-${who}-${day}.pdf`;
 }

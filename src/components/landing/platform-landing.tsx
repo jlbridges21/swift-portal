@@ -149,9 +149,9 @@ export function PlatformLanding({
               "radial-gradient(ellipse 80% 50% at 50% -10%, rgba(79,70,229,0.14), transparent 55%), linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 72%, #F1F5F9 100%)",
           }}
         />
-        <div className="relative mx-auto max-w-6xl px-4 pb-6 pt-14 sm:px-6 sm:pt-20 lg:px-8 lg:pb-10 lg:pt-24">
-          <div className="mx-auto max-w-3xl text-center">
-            <h1 className="text-[2.125rem] font-bold leading-[1.12] tracking-tight text-[#0F172A] sm:text-5xl sm:leading-[1.08] lg:text-[3.5rem] lg:leading-[1.05]">
+        <div className="relative mx-auto max-w-6xl px-4 pb-6 pt-14 sm:px-6 sm:pt-16 lg:px-8 lg:pb-10 lg:pt-16">
+          <div className="mx-auto max-w-4xl text-center">
+            <h1 className="mx-auto max-w-[17ch] text-balance text-[2.125rem] font-bold leading-[1.12] tracking-tight text-[#0F172A] sm:max-w-none sm:text-5xl sm:leading-[1.08] lg:text-[3.25rem] lg:leading-[1.05]">
               The business app for real estate and drone photographers.
             </h1>
             <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-[#475569] sm:text-lg sm:leading-relaxed">
@@ -181,7 +181,7 @@ export function PlatformLanding({
             <PhoneFrame image={MEDIA.growth.bookingEstimatePhone} />
             <figcaption className="mt-3 text-center text-xs text-[#64748B]">What your client sees: an instant estimate, then an open time to book.</figcaption>
           </figure>
-          <figure className="relative mx-auto mt-14 hidden max-w-5xl sm:block lg:mt-16">
+          <figure className="relative mx-auto mt-10 hidden max-w-5xl sm:block lg:mt-12">
             <div
               className="pointer-events-none absolute -inset-x-10 -bottom-10 top-10 rounded-[3rem] bg-gradient-to-b from-[#4F46E5]/25 via-[#7C3AED]/15 to-transparent blur-3xl"
               aria-hidden

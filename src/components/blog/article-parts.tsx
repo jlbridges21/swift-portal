@@ -119,6 +119,11 @@ export function ComparisonTable({
 }) {
   return (
     <figure className="!mt-8">
+      {columns.length > 2 ? (
+        <p className="!mb-2 text-xs text-[#64748B] sm:hidden" aria-hidden>
+          Swipe the table sideways to see every column.
+        </p>
+      ) : null}
       <div className="mk-table-wrap" tabIndex={0} role="region" aria-label={caption}>
         <table className="mk-table">
           <caption className="sr-only">{caption}</caption>

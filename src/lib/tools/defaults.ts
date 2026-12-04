@@ -155,15 +155,19 @@ export type RealEstateState = {
   note: string;
 };
 
+/**
+ * Starting values chosen so the default small-to-large packages land inside the published
+ * range in the blog pricing guide (about $150–$310 per listing shoot). Examples, not rates.
+ */
 export const REAL_ESTATE_DEFAULTS: RealEstateState = {
-  hourlyRate: 60,
+  hourlyRate: 50,
   travelMiles: 25,
   editMode: "inhouse",
   addOns: ["drone", "video", "twilight"],
-  editMinutesPerPhoto: 3,
+  editMinutesPerPhoto: 2,
   outsourcedCostPerPhoto: 2,
   businessCostPerShoot: 30,
-  profitPct: 25,
+  profitPct: 20,
   mileageRate: 0.7,
   travelMinutes: 40,
   roundTo: 5,
@@ -174,14 +178,14 @@ export const REAL_ESTATE_DEFAULTS: RealEstateState = {
 export function sanitizeRealEstateState(st: RealEstateState): RealEstateState {
   const ids = REAL_ESTATE_ADDONS.map((a) => a.id);
   return {
-    hourlyRate: clampNumber(st.hourlyRate, 0, 10_000, 60),
+    hourlyRate: clampNumber(st.hourlyRate, 0, 10_000, 50),
     travelMiles: clampNumber(st.travelMiles, 0, 10_000),
     editMode: st.editMode === "outsourced" ? "outsourced" : "inhouse",
     addOns: (Array.isArray(st.addOns) ? st.addOns : []).filter((a) => ids.includes(a)),
-    editMinutesPerPhoto: clampNumber(st.editMinutesPerPhoto, 0, 240, 3),
+    editMinutesPerPhoto: clampNumber(st.editMinutesPerPhoto, 0, 240, 2),
     outsourcedCostPerPhoto: clampNumber(st.outsourcedCostPerPhoto, 0, 1000, 2),
     businessCostPerShoot: clampNumber(st.businessCostPerShoot, 0, 1_000_000, 30),
-    profitPct: clampNumber(st.profitPct, 0, 90, 25),
+    profitPct: clampNumber(st.profitPct, 0, 90, 20),
     mileageRate: clampNumber(st.mileageRate, 0, 50, 0.7),
     travelMinutes: clampNumber(st.travelMinutes, 0, 1440, 40),
     roundTo: roundStep(st.roundTo),

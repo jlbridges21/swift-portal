@@ -10,6 +10,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { signupHref } from "@/lib/signup-intent";
+import { introOfferTerms } from "@/lib/intro-offer";
 
 type BillingInterval = "monthly" | "annual";
 
@@ -38,6 +39,10 @@ export function MarketingHomePricing({
   const monthlyLabel = formatPlanPrice(monthlyCents);
   const annualMonthlyLabel = formatPlanPrice(annualMonthlyCents);
   const savingsLabel = formatAnnualSavingsLabel(monthlyCents, annualMonthlyCents);
+  // Subscribe & Save on annual: $25 off the first year ($288 - $25 = $263), same terms checkout applies.
+  const annualIntro = introOfferTerms("annual");
+  const annualFirstYearCents =
+    annualMonthlyCents != null && annualIntro ? annualMonthlyCents * 12 - annualIntro.amountOffCents : null;
   // One plan, so no plan name to learn: the heading says what you get.
   const planName = "Every feature, one price";
   const description = STUDIO_DESCRIPTION;
@@ -143,6 +148,18 @@ export function MarketingHomePricing({
                 </Button>
               </Link>
               <p className="mt-2 text-center text-xs text-[#475569]">No credit card required.</p>
+              {/* Annual view: the same pay-today offer /signup shows, as a quiet second option. */}
+              {interval === "annual" && annualFirstYearCents != null ? (
+                <p className="mt-3 text-center text-sm">
+                  <Link
+                    href={signupHref({ interval: "annual" })}
+                    className="font-semibold text-[#4F46E5] underline-offset-4 hover:underline"
+                    data-sp-cta={ctaId ? `${ctaId}_subscribe_annual` : undefined}
+                  >
+                    Or subscribe today: {formatPlanPrice(annualFirstYearCents)} for your first year
+                  </Link>
+                </p>
+              ) : null}
             </>
           ) : null}
           {/* Paying today is offered inside the trial (Subscribe & Save), where it applies. Without a trial, subscribe here. */}

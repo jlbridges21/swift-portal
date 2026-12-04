@@ -211,7 +211,8 @@ export default async function DronePricingCalculatorPage() {
           </ul>
           <p>
             The calculator makes a branded quote for you: add your logo and the client&apos;s details and click Download PDF. For a quote with several
-            services, use the <Link href="/resources/drone-photography-quote-template">drone photography quote template</Link>.
+            services, use the free <Link href="/tools/photography-quote-builder">photography quote builder</Link> (tap Drone aerials), or download the
+            blank <Link href="/resources/drone-photography-quote-template">drone photography quote template</Link>.
           </p>
         </Guide>
 

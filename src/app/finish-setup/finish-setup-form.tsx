@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { SignupHeader } from "@/components/auth/signup-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { suggestSlugFromName } from "@/lib/signup-validation";
+import { parseSignupIntentCookie, SIGNUP_INTENT_COOKIE } from "@/lib/signup-intent";
 
 export function FinishSetupForm({
   platformRootDomain,
@@ -31,6 +31,14 @@ export function FinishSetupForm({
   } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [submitted, setSubmitted] = useState(false);
+  // The trial / pay-now choice made on /signup travels in a cookie through Google sign-in.
+  const [paying, setPaying] = useState(false);
+  useEffect(() => {
+    const raw = document.cookie.split(/;\s*/).find((c) => c.startsWith(`${SIGNUP_INTENT_COOKIE}=`))?.split("=")[1];
+    const intent = parseSignupIntentCookie(raw ? decodeURIComponent(raw) : null);
+    setPaying(intent?.path === "subscribe");
+  }, []);
 
   useEffect(() => {
     if (!slugTouched) {
@@ -66,6 +74,11 @@ export function FinishSetupForm({
 
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
+    setSubmitted(true);
+    if (name.trim().length < 2) {
+      document.getElementById("name")?.focus();
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
@@ -110,26 +123,30 @@ export function FinishSetupForm({
   return (
     <div className="min-h-screen flex flex-col bg-card sm:bg-background">
       <SignupHeader />
-      <main className="flex flex-1 justify-center px-4 pb-16 pt-6 sm:px-6 sm:pt-12">
+      <main className="flex flex-1 items-start justify-center px-4 pb-16 pt-6 sm:px-6 sm:pt-12">
         <div className="w-full max-w-[440px] sm:rounded-2xl sm:border sm:border-border sm:bg-card sm:p-8 sm:shadow-[0_24px_50px_-40px_rgba(79,70,229,0.45)]">
           <h1 className="text-2xl font-bold tracking-tight text-heading">One last thing</h1>
           <p className="mt-2 text-[0.95rem] leading-relaxed text-muted">
             Signed in as {email}. What&apos;s your business called?
           </p>
-          <form onSubmit={onSubmit} className="mt-6 space-y-4">
+          <form onSubmit={onSubmit} className="mt-6 space-y-4" noValidate>
             <div className="space-y-1.5">
               <Label htmlFor="name">Business name</Label>
               <Input
                 id="name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                required
                 minLength={2}
                 maxLength={120}
                 autoComplete="organization"
-                placeholder="Coastal Light Media"
+                placeholder="Your business name"
+                aria-invalid={submitted && name.trim().length < 2 ? true : undefined}
+                aria-describedby={submitted && name.trim().length < 2 ? "name-error" : undefined}
                 className="min-h-11 text-base"
               />
+              {submitted && name.trim().length < 2 ? (
+                <p id="name-error" className="text-[0.8rem] text-red-600">Enter your business name (at least 2 characters).</p>
+              ) : null}
               {editingSlug ? (
                 <div className="space-y-1.5">
                   <div className="flex items-center overflow-hidden rounded-lg border border-border bg-card focus-within:ring-2 focus-within:ring-accent/40">
@@ -176,7 +193,7 @@ export function FinishSetupForm({
                 <p className="text-[0.8rem] text-muted">Your portal address is created from your business name.</p>
               )}
               {slugStatus && !slugStatus.ok && (
-                <p className="text-[0.8rem] text-red-600">
+                <p className="text-[0.8rem] text-amber-700" role="status">
                   {slugStatus.error}
                   {slugStatus.suggestion ? (
                     <>
@@ -197,18 +214,19 @@ export function FinishSetupForm({
               )}
             </div>
 
-            {error && <p className="text-sm text-red-600">{error}</p>}
+            {error && <p className="text-sm text-red-600" role="alert">{error}</p>}
 
             <Button type="submit" variant="accent" className="w-full min-h-12 text-base font-bold" disabled={busy}>
-              {busy ? "Setting up your portal…" : "Continue"}
+              {busy ? (paying ? "Taking you to secure checkout…" : "Setting up your portal…") : paying ? "Continue to secure payment" : "Start my free trial"}
             </Button>
 
-            <p className="text-center text-sm text-muted">
-              Prefer email and password?{" "}
-              <Link href="/signup" className="text-accent hover:underline">
-                Sign up with email
-              </Link>
-            </p>
+          </form>
+          {/* Already signed in with Google: offer to switch accounts, not a second sign-up. */}
+          <form action="/api/auth/signout" method="POST" className="mt-4 text-center text-sm text-muted">
+            Not {email}?{" "}
+            <button type="submit" className="font-semibold text-accent hover:underline">
+              Sign out
+            </button>
           </form>
         </div>
       </main>

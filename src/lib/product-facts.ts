@@ -1,6 +1,6 @@
 /**
  * The product fact sheet: one sentence per feature, grouped the way the marketing site tells the
- * story (Win the job, Run the job, Earn more, Team and business). It feeds /llms.txt,
+ * story (Get booked, Run the job, Get paid, Grow). It feeds /llms.txt,
  * /llms-full.txt and /features, so every claim lives in one place. Source of truth:
  * docs/marketing/MARKETING-SITE-AUDIT-2026-12.md §2. Keep each fact true of the code on main;
  * never add rankings promises, ratings or customer counts here.
@@ -28,7 +28,7 @@ export type ProductFactGroup = {
 export const PRODUCT_FACT_GROUPS: readonly ProductFactGroup[] = [
   {
     key: "win",
-    label: "Win the job",
+    label: "Get booked",
     blurb: "Get found on Google, look professional, and let clients book.",
     facts: [
       {
@@ -60,10 +60,10 @@ export const PRODUCT_FACT_GROUPS: readonly ProductFactGroup[] = [
         id: "technical-seo",
         name: "Technical SEO",
         summary:
-          "Every website gets a sitemap, canonical URLs, structured data and social sharing cards, and search engines are notified when pages change.",
+          "Every website gets a sitemap, share images for social posts, and the behind-the-scenes markup search engines read, and search engines are told when pages change.",
         details: [
-          "Structured data: ProfessionalService, Service, FAQPage and BreadcrumbList.",
-          "IndexNow notifications go to Bing and other engines on change; Google reads the sitemap.",
+          "Pages describe your business, services and FAQs in the format Google reads for local businesses.",
+          "Bing and other engines are notified the moment a page changes; Google picks changes up from your sitemap.",
         ],
         href: "/local-seo-for-photographers",
       },
@@ -219,7 +219,7 @@ export const PRODUCT_FACT_GROUPS: readonly ProductFactGroup[] = [
   },
   {
     key: "earn",
-    label: "Earn more",
+    label: "Get paid",
     blurb: "Get paid faster and sell more on every listing.",
     facts: [
       {
@@ -243,7 +243,7 @@ export const PRODUCT_FACT_GROUPS: readonly ProductFactGroup[] = [
           "Designs: Modern, Luxury, Coastal, Architectural, Showcase and Editorial.",
           "9 sections you can reorder, status labels from Coming Soon to Sold, and view counts.",
           "Each agent's branding is saved, and there is an unbranded, MLS-safe version.",
-          "Lives at listings.yourdomain.com/{slug} or on your portal address.",
+          "Lives at its own address, such as listings.yourbusiness.com/27-harbor-light-lane, or on your portal address.",
         ],
         href: "/property-websites",
       },
@@ -271,7 +271,7 @@ export const PRODUCT_FACT_GROUPS: readonly ProductFactGroup[] = [
   },
   {
     key: "team",
-    label: "Team and business",
+    label: "Grow",
     blurb: "Grow from solo to a team without new software.",
     facts: [
       {

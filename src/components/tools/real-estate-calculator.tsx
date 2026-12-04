@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { formatMoney } from "@/lib/tools/pricing-math";
 import { todayIso } from "@/lib/tools/quote-model";
-import { fileSlug, saveFile } from "@/lib/tools/logo";
+import { docFileName, fileSlug, saveFile } from "@/lib/tools/logo";
 import { trackEngagement } from "@/lib/analytics/engagement";
 import {
   REAL_ESTATE_ADDONS,
@@ -15,7 +16,7 @@ import {
 import { useToolState } from "@/components/tools/use-tool-state";
 import { NumberField, Segmented, TextField } from "@/components/tools/controls";
 import { BrandFields, useBrand } from "@/components/tools/brand-fields";
-import { ChipToggles, MoreOptions, Step, ToolStudio } from "@/components/tools/studio";
+import { ChipToggles, missingNamesNotice, MoreOptions, Step, ToolStudio } from "@/components/tools/studio";
 import { PriceSheetDocument, sizeRange } from "@/components/tools/price-sheet-document";
 
 export function RealEstateCalculator() {
@@ -42,7 +43,7 @@ export function RealEstateCalculator() {
     setError(null);
     try {
       const { buildPriceSheetPdf } = await import("@/lib/tools/price-sheet-pdf");
-      saveFile(await buildPriceSheetPdf({ brand, sheet, title: st.title, note: st.note, issued }), `${fileSlug(brand.name, "price-list")}.pdf`);
+      saveFile(await buildPriceSheetPdf({ brand, sheet, title: st.title, note: st.note, issued }), docFileName("price-list", [brand.name], issued, `${fileSlug(brand.name, "price-list")}.pdf`));
       trackEngagement("tool:real-estate-calculator:pdf", { once: false });
     } catch {
       setError("The PDF couldn't be created. Please try again.");
@@ -119,6 +120,13 @@ export function RealEstateCalculator() {
             A {mid.name.toLowerCase()} shoot costs you about {formatMoney(Math.round(mid.cost), { whole: true })} and leaves{" "}
             <span className="font-semibold text-white">{formatMoney(Math.round(mid.profit), { whole: true })} profit</span>.
           </p>
+          <p className="mt-2 text-xs leading-relaxed text-slate-400">
+            Our{" "}
+            <Link href="/blog/real-estate-photography-pricing-guide" className="font-medium text-slate-200 underline underline-offset-2 hover:text-white">
+              pricing guide
+            </Link>{" "}
+            finds published prices mostly between about $150 and $310 per listing shoot; large homes take longer, so they can price above that.
+          </p>
         </div>
       </Step>
 
@@ -145,6 +153,7 @@ export function RealEstateCalculator() {
       onDownload={download}
       busy={busy}
       error={error}
+      notice={missingNamesNotice("price list", brand.name, null)}
       onReset={() => {
         reset();
         trackEngagement("tool:real-estate-calculator:reset", { once: false });

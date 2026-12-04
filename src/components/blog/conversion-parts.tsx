@@ -60,7 +60,7 @@ export function ProductCallout({
 
 /**
  * Trial card. Offer details are verified: trial length comes from the live
- * plan, no card is collected at signup, signup is five fields or Google, and
+ * plan, no card is collected at signup, signup is three fields or Google, and
  * onboarding is a guided, skippable setup.
  */
 export function TrialCard({
@@ -79,7 +79,7 @@ export function TrialCard({
   const points = [
     trialDays > 0 ? `${trialDays}-day free trial` : "Free to start",
     "No credit card required",
-    "Sign up with Google or a five-field form",
+    "Sign up with Google or your email",
     "Guided setup for branding, services, and payments",
   ];
   return (
@@ -216,7 +216,7 @@ export function WorkflowCoverageMap({ highlight = [] }: { highlight?: string[] }
 /** A realistic first-week plan for evaluating ShootPortal during the trial. */
 export function TrialPlan({ steps }: { steps?: { title: string; body: ReactNode }[] }) {
   const items = steps ?? [
-    { title: "Create your studio", body: "Sign up with Google or five fields, then pick your portal address." },
+    { title: "Create your studio", body: "Sign up with Google or your email. Your portal address comes from your business name." },
     { title: "Run the guided setup", body: "Add your logo and brand color, start from a service template, and connect Stripe. Any step can be skipped and finished later." },
     { title: "Put one real job through it", body: "Create a project, send the estimate, propose the shoot time, and upload the finals." },
     { title: "Look at it as your client", body: "Open the portal the way your client would: approve, review, pay, and download." },

@@ -171,7 +171,7 @@ export default async function PhotographyBusinessAnalyticsPage() {
           links={[
             { href: "/photography-invoicing-software", label: "Payments" },
             { href: "/real-estate-photography-crm", label: "Client CRM" },
-            { href: "/photography-business-management-software", label: "Business management" },
+            { href: "/features", label: "All features" },
           ]}
         />
 

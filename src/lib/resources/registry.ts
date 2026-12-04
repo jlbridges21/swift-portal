@@ -38,6 +38,8 @@ export type ResourceEntry = {
   solution: SolutionKey;
   tools: readonly ("drone-pricing" | "real-estate-pricing" | "quote-builder")[];
   articles: readonly BlogSlug[];
+  /** The template page has a builder to fill it in online (shows an "Online" badge on /resources). */
+  online?: boolean;
 };
 
 export const RESOURCES: readonly ResourceEntry[] = [
@@ -61,12 +63,12 @@ export const RESOURCES: readonly ResourceEntry[] = [
     slug: "drone-photography-quote-template",
     path: "/resources/drone-photography-quote-template",
     name: "Drone photography quote template",
-    seoTitle: "Free Drone Photography Quote Template (Online + PDF)",
-    description: "Fill in a free drone photography quote online with your logo, prices, and deposit, see it update live, and download a polished PDF. Word version included.",
+    seoTitle: "Free Drone Photography Quote Template (Word + PDF)",
+    description: "A free drone photography quote template in Word and PDF: services, add-ons, deposit and terms. Or fill it in with the free online quote builder and download a PDF.",
     primaryKeyword: "drone photography quote template",
     category: "pricing-quotes",
     audience: "Commercial drone pilots quoting photo and video work",
-    summary: "Fill it in online with your logo and prices, then download a polished PDF.",
+    summary: "Blank Word and PDF quote, or fill it in online with the free quote builder.",
     solution: "drone-software",
     tools: ["drone-pricing", "quote-builder"],
     articles: ["drone-photography-pricing-guide", "how-to-start-drone-photography-business"],
@@ -85,6 +87,7 @@ export const RESOURCES: readonly ResourceEntry[] = [
     solution: "invoicing",
     tools: ["quote-builder"],
     articles: ["best-photography-invoicing-software", "get-paid-before-delivering-real-estate-photos"],
+    online: true,
   },
   {
     id: "real-estate-photography-shot-list",

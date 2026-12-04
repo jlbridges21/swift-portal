@@ -139,8 +139,14 @@ export class PdfWriter {
     const top = this.y;
     const logoH = await this.logo(brand.logo, M, top, 170, 56);
     let ly = top - (logoH ? logoH + 16 : 4);
-    for (const l of wrap(brand.name || "Your business name", this.bold, 14, 290).slice(0, 2)) {
-      this.text(l, M, ly, 14, this.bold);
+    if (brand.name) {
+      for (const l of wrap(brand.name, this.bold, 14, 290).slice(0, 2)) {
+        this.text(l, M, ly, 14, this.bold);
+        ly -= 17;
+      }
+    } else {
+      // No business name: a blank line to write it on, never placeholder words.
+      this.rule(ly - 2, M, M + 200, MUTED, 0.75);
       ly -= 17;
     }
     for (const info of [brand.address, [brand.phone, brand.email].filter(Boolean).join("  ·  "), brand.website].filter(Boolean)) {
@@ -164,18 +170,26 @@ export class PdfWriter {
     this.y -= 24;
   }
 
-  /** Two labelled columns (e.g. "Bill to" and "Project"). */
+  /**
+   * Two labelled columns (e.g. "Bill to" and "Project"). An empty first line (the name) prints
+   * as a blank line to fill in by hand.
+   */
   parties(left: { label: string; lines: string[] }, right: { label: string; lines: string[] }) {
     const col2 = M + (PAGE_W - 2 * M) / 2 + 10;
     this.text(left.label, M, this.y, 8.5, this.regular, MUTED);
     this.text(right.label, col2, this.y, 8.5, this.regular, MUTED);
     this.y -= 15;
-    const rows = Math.max(left.lines.length, right.lines.length);
+    const rows = Math.max(1, left.lines.length, right.lines.length);
     for (let i = 0; i < rows; i++) {
       const font = i ? this.regular : this.bold;
       const color = i ? BODY : INK;
-      if (left.lines[i]) this.text(wrap(left.lines[i]!, font, 10, 230)[0] ?? "", M, this.y, 10, font, color);
-      if (right.lines[i]) this.text(wrap(right.lines[i]!, font, 10, 230)[0] ?? "", col2, this.y, 10, font, color);
+      for (const [lines, x] of [
+        [left.lines, M],
+        [right.lines, col2],
+      ] as const) {
+        if (lines[i]) this.text(wrap(lines[i]!, font, 10, 230)[0] ?? "", x, this.y, 10, font, color);
+        else if (i === 0) this.rule(this.y - 2, x, x + 200, MUTED, 0.75);
+      }
       this.y -= 14;
     }
     this.y -= 10;

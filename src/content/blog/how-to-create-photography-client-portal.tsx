@@ -348,9 +348,9 @@ export const article: BlogArticle = {
                 title: "Create your account and pick your portal address",
                 body: (
                   <>
-                    Sign up with Google, or fill in five fields: business name, your name, portal address, email, and
-                    password. The portal address becomes <em>yourstudio.shootportal.app</em>. No credit card is
-                    requested to start the trial.
+                    Sign up with Google, or enter your business name, email and a password. Your portal address is
+                    made from your business name, such as <em>yourstudio.shootportal.app</em>, and you can change it. No
+                    credit card is requested to start the trial.
                   </>
                 ),
               },

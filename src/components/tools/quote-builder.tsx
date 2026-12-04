@@ -15,12 +15,12 @@ import {
   type Quote,
   type QuoteTemplateKey,
 } from "@/lib/tools/quote-model";
-import { fileSlug, saveFile } from "@/lib/tools/logo";
+import { docFileName, fileSlug, saveFile } from "@/lib/tools/logo";
 import { trackEngagement } from "@/lib/analytics/engagement";
 import { useToolState } from "@/components/tools/use-tool-state";
 import { NumberField, Segmented, TextField, Toggle } from "@/components/tools/controls";
 import { BrandFields, useBrand } from "@/components/tools/brand-fields";
-import { MoreOptions, Step, ToolStudio } from "@/components/tools/studio";
+import { missingNamesNotice, MoreOptions, Step, ToolStudio } from "@/components/tools/studio";
 import { QuoteDocument } from "@/components/tools/quote-document";
 import { cn } from "@/lib/utils";
 
@@ -65,6 +65,8 @@ function LineRow({ l, i, kind, total, onChange, onRemove }: { l: Line; i: number
                 const n = Number(e.target.value.replace(/[$,\s]/g, ""));
                 if (Number.isFinite(n)) onChange({ unitPrice: Math.min(10_000_000, Math.max(0, n)) });
               }}
+              /* Show exactly the price being used (negative → 0, over the cap → the cap). */
+              onBlur={() => setPriceText(l.unitPrice ? String(l.unitPrice) : "")}
             />
           </div>
         </div>
@@ -144,7 +146,7 @@ export function DocumentBuilder({ kind = "quote", template = "real-estate", stor
     setError(null);
     try {
       const { buildQuotePdf } = await import("@/lib/tools/quote-pdf");
-      saveFile(await buildQuotePdf(doc), `${fileSlug(brand.name, q.number || label, q.client.name)}.pdf`);
+      saveFile(await buildQuotePdf(doc), docFileName(label, [q.client.name, brand.name], q.issued, `${fileSlug(brand.name, q.number || label, q.client.name)}.pdf`));
       trackEngagement(`tool:${analyticsId}:pdf`, { once: false });
     } catch {
       setError("The PDF couldn't be created. Please try again.");
@@ -203,14 +205,14 @@ export function DocumentBuilder({ kind = "quote", template = "real-estate", stor
 
         {isInvoice ? (
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
-            <NumberField label="Already paid" prefix="$" value={q.amountPaid} onChange={(amountPaid) => update({ amountPaid })} max={10000000} hint="A deposit or earlier payment. Use 0 if none." />
-            <NumberField label="Payment due in" suffix="days" value={q.dueDays} onChange={(n) => update({ dueDays: Math.round(n) })} max={365} />
+            <NumberField label="Already paid" prefix="$" value={q.amountPaid} onChange={(amountPaid) => update({ amountPaid })} max={10000000} hint="A deposit or earlier payment, up to the total. Use 0 if none." />
+            <NumberField label="Payment due in" suffix="days" value={q.dueDays} onChange={(dueDays) => update({ dueDays })} max={365} integer />
             <TextField label="How to pay" value={q.paymentInfo} onChange={(paymentInfo) => update({ paymentInfo })} multiline maxLength={600} placeholder="e.g. Pay online at yourbusiness.com/pay, or make checks payable to Skyline Aerial Media." wide />
           </div>
         ) : (
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             <NumberField label="Deposit to book" suffix="%" value={q.depositType === "percent" ? q.depositValue : 0} onChange={(n) => update({ depositType: n > 0 ? "percent" : "none", depositValue: n })} max={100} hint="Use 0 for no deposit." />
-            <NumberField label="Quote valid for" suffix="days" value={q.validDays} onChange={(n) => update({ validDays: Math.round(n) })} max={365} />
+            <NumberField label="Quote valid for" suffix="days" value={q.validDays} onChange={(validDays) => update({ validDays })} max={365} integer />
           </div>
         )}
 
@@ -233,6 +235,7 @@ export function DocumentBuilder({ kind = "quote", template = "real-estate", stor
               value={q.discountValue}
               onChange={(discountValue) => update({ discountValue })}
               max={q.discountType === "percent" ? 100 : 10000000}
+              hint={q.discountType === "amount" ? "Never more than the subtotal." : undefined}
             />
           ) : (
             <span className="hidden sm:block" />
@@ -258,6 +261,7 @@ export function DocumentBuilder({ kind = "quote", template = "real-estate", stor
       onDownload={download}
       busy={busy}
       error={error}
+      notice={missingNamesNotice(label, brand.name, q.client.name)}
       onReset={() => {
         reset();
         trackEngagement(`tool:${analyticsId}:reset`, { once: false });

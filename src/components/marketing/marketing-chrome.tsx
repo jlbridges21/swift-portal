@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import Image from "next/image";
 import { SITE, SITE_ICONS } from "@/lib/site-metadata";
 import { MARKETING_BRAND } from "@/lib/marketing";
@@ -60,6 +61,19 @@ export function MarketingHeader({ className }: { className?: string }) {
   );
 }
 
+function FooterHeading({ children, className }: { children: ReactNode; className?: string }) {
+  return <p className={cn("text-sm font-semibold text-white", className)}>{children}</p>;
+}
+
+/** Footer links get a 36px-tall tap area on phones (they were ~17px). */
+function FooterLink({ href, children, strong }: { href: string; children: ReactNode; strong?: boolean }) {
+  return (
+    <Link href={href} className={cn("inline-flex min-h-9 items-center hover:text-white sm:min-h-8", strong && "font-medium text-white hover:underline")}>
+      {children}
+    </Link>
+  );
+}
+
 export function MarketingFooter() {
   const year = new Date().getFullYear();
   return (
@@ -78,35 +92,41 @@ export function MarketingFooter() {
           </p>
         </div>
         <div className="lg:col-span-2">
-          <p className="text-sm font-semibold text-white">Features</p>
-          <ul className="mt-3 grid gap-x-6 gap-y-2 text-sm lg:grid-cols-2">
+          <FooterHeading>Features</FooterHeading>
+          <ul className="mt-2 grid gap-x-6 text-sm lg:grid-cols-2">
             {FOOTER_FEATURES.map((l) => (
               <li key={l.href}>
-                <Link href={l.href} className="hover:text-white">
-                  {l.title}
-                </Link>
+                <FooterLink href={l.href}>{l.title}</FooterLink>
               </li>
             ))}
             <li>
-              <Link href="/features" className="font-medium text-white hover:underline">
+              <FooterLink href="/features" strong>
                 All features
-              </Link>
+              </FooterLink>
             </li>
           </ul>
         </div>
         <div>
-          <p className="text-sm font-semibold text-white">Who it&apos;s for</p>
-          <ul className="mt-3 space-y-2 text-sm">
-            {[...AUDIENCE_MENU, ...COMPARE_MENU].map((l) => (
+          <FooterHeading>Who it&apos;s for</FooterHeading>
+          <ul className="mt-2 text-sm">
+            {AUDIENCE_MENU.map((l) => (
               <li key={l.href}>
-                <Link href={l.href} className="hover:text-white">
-                  {l.title}
-                </Link>
+                <FooterLink href={l.href}>{l.title}</FooterLink>
               </li>
             ))}
           </ul>
-          <p className="mt-6 text-sm font-semibold text-white">Resources</p>
-          <ul className="mt-3 space-y-2 text-sm">
+          <FooterHeading className="mt-5">Compare</FooterHeading>
+          <ul className="mt-2 text-sm">
+            {COMPARE_MENU.map((l) => (
+              <li key={l.href}>
+                <FooterLink href={l.href}>{l.title}</FooterLink>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <FooterHeading>Resources</FooterHeading>
+          <ul className="mt-2 text-sm">
             {[
               { href: "/how-it-works", label: "How it works" },
               { href: "/pricing", label: "Pricing" },
@@ -115,60 +135,41 @@ export function MarketingFooter() {
               { href: "/resources", label: "Templates" },
             ].map((l) => (
               <li key={l.href}>
-                <Link href={l.href} className="hover:text-white">
-                  {l.label}
-                </Link>
+                <FooterLink href={l.href}>{l.label}</FooterLink>
               </li>
             ))}
           </ul>
+          <FooterHeading className="mt-5">Your account</FooterHeading>
+          <ul className="mt-2 text-sm">
+            <li>
+              <FooterLink href="/signup">Start free trial</FooterLink>
+            </li>
+            <li>
+              <FooterLink href="/login">Log in</FooterLink>
+            </li>
+          </ul>
         </div>
         <div>
-          <p className="text-sm font-semibold text-white">Company</p>
-          <ul className="mt-3 space-y-2 text-sm">
+          <FooterHeading>Company</FooterHeading>
+          <ul className="mt-2 text-sm">
             {[
               { href: "/about", label: "About" },
               { href: "/contact", label: "Contact" },
               { href: "/partners", label: "Partner program" },
               { href: "/strategic-partners", label: "Strategic partners" },
-              { href: "/signup", label: "Start free trial" },
+              { href: "/privacy", label: "Privacy Policy" },
+              { href: "/terms", label: "Terms of Service" },
             ].map((l) => (
               <li key={l.href}>
-                <Link href={l.href} className="hover:text-white">
-                  {l.label}
-                </Link>
+                <FooterLink href={l.href}>{l.label}</FooterLink>
               </li>
             ))}
-            <li>
-              <a href="mailto:hello@shootportal.app" className="hover:text-white">
-                hello@shootportal.app
-              </a>
-            </li>
-            <li>
-              <a href="mailto:support@shootportal.app" className="hover:text-white">
-                support@shootportal.app
-              </a>
-            </li>
           </ul>
-        </div>
-        <div>
-          <p className="text-sm font-semibold text-white">Legal</p>
-          <ul className="mt-3 space-y-2 text-sm">
-            <li>
-              <Link href="/privacy" className="hover:text-white">
-                Privacy Policy
-              </Link>
-            </li>
-            <li>
-              <Link href="/terms" className="hover:text-white">
-                Terms of Service
-              </Link>
-            </li>
-            <li>
-              <Link href="/login" className="hover:text-white">
-                Log in
-              </Link>
-            </li>
-          </ul>
+          <p className="mt-4 text-sm text-slate-400">
+            <span className="select-all">hello@shootportal.app</span>
+            <br />
+            <span className="select-all">support@shootportal.app</span>
+          </p>
         </div>
       </div>
       <div className="border-t border-white/10 pb-20 sm:pb-0">

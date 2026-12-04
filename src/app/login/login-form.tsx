@@ -19,6 +19,11 @@ import { AuthDivider, GoogleSignInButton } from "@/components/auth/google-sign-i
 import { getCanonicalAuthConfirmUrl } from "@/lib/auth-confirm";
 import { resolvePostLoginRedirect } from "@/lib/auth-post-login-client";
 import { safeRelativePath } from "@/lib/safe-relative-path";
+import { SignupHeader } from "@/components/auth/signup-form";
+import { cn } from "@/lib/utils";
+
+/** Platform /login header: same as /signup, with a way to start a trial instead of "Log in". */
+const PLATFORM_HEADER_CTA = { text: "New to ShootPortal?", linkLabel: "Start free trial", href: "/signup" };
 
 /** Installed-app sign-in (/app): the business's own identity instead of the website header. */
 export type AppLoginBranding = { name: string; logoUrl: string | null };
@@ -54,10 +59,16 @@ export function LoginForm({
   showRequestLink,
   oauthAllowed,
   app,
+  platform = false,
 }: {
   showRequestLink: boolean;
   oauthAllowed?: boolean;
   app?: AppLoginBranding;
+  /**
+   * ShootPortal's own sign-in (not a business portal host): the /signup look. Business portal
+   * hosts never set this, so their branded client login is unchanged.
+   */
+  platform?: boolean;
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -70,6 +81,7 @@ export function LoginForm({
   const [resetSent, setResetSent] = useState(false);
   const [linkErrorKind, setLinkErrorKind] = useState<AuthLinkErrorKind>("generic");
   const [linkDescription, setLinkDescription] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
 
   const queryError = searchParams.get("error");
   const queryCode = searchParams.get("code");
@@ -276,7 +288,7 @@ export function LoginForm({
   if (mode === "oauth_error") {
     return (
       <div className="min-h-screen flex flex-col bg-background">
-        {app ? <AppBrandTop app={app} /> : <Header />}
+        {app ? <AppBrandTop app={app} /> : platform ? <SignupHeader cta={PLATFORM_HEADER_CTA} /> : <Header />}
         <main className={app ? "flex flex-1 items-start justify-center px-4 pt-8 pb-[max(2rem,env(safe-area-inset-bottom))]" : "flex-1 flex items-center justify-center px-4 py-16"}>
           <Card className="w-full max-w-md">
             <CardHeader className="text-center">
@@ -320,7 +332,7 @@ export function LoginForm({
   if (mode === "link_help") {
     return (
       <div className="min-h-screen flex flex-col bg-background">
-        {app ? <AppBrandTop app={app} /> : <Header />}
+        {app ? <AppBrandTop app={app} /> : platform ? <SignupHeader cta={PLATFORM_HEADER_CTA} /> : <Header />}
         <main className={app ? "flex flex-1 items-start justify-center px-4 pt-8 pb-[max(2rem,env(safe-area-inset-bottom))]" : "flex-1 flex items-center justify-center px-4 py-16"}>
           <AuthLinkHelpCard
             errorKind={linkErrorKind}
@@ -333,6 +345,198 @@ export function LoginForm({
             }}
             dismissLabel="Back to sign in"
           />
+        </main>
+      </div>
+    );
+  }
+
+  if (platform && !app) {
+    const fieldClass = "min-h-11 text-base";
+    const linkButton = "font-semibold text-accent hover:underline";
+    const errorLine = error ? (
+      <p role="alert" className="text-sm text-red-600">
+        {error}
+      </p>
+    ) : null;
+    const noticeLine = notice ? (
+      <p role="status" className="text-sm text-muted">
+        {notice}
+      </p>
+    ) : null;
+    const emailInput = (id: string) => (
+      <Input
+        id={id}
+        type="email"
+        inputMode="email"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        required
+        autoComplete="email"
+        autoCapitalize="none"
+        spellCheck={false}
+        placeholder="you@example.com"
+        className={fieldClass}
+      />
+    );
+    const backToLogin = (label: string) => (
+      <p className="text-center text-sm">
+        <button
+          type="button"
+          className={linkButton}
+          onClick={() => {
+            setMode("login");
+            setError("");
+            setNotice("");
+          }}
+        >
+          {label}
+        </button>
+      </p>
+    );
+
+    return (
+      <div className="min-h-screen flex flex-col bg-card sm:bg-background">
+        <SignupHeader cta={PLATFORM_HEADER_CTA} />
+        <main className="flex flex-1 items-start justify-center px-4 pb-16 pt-6 sm:px-6 sm:pt-12">
+          <div className="w-full max-w-[440px] sm:rounded-2xl sm:border sm:border-border sm:bg-card sm:p-8 sm:shadow-[0_24px_50px_-40px_rgba(79,70,229,0.45)]">
+            <h1 className="text-balance text-2xl font-bold tracking-tight text-heading sm:text-[1.65rem] sm:leading-tight">
+              {mode === "forgot" ? "Reset your password" : mode === "email_link" ? "Email me a sign-in link" : "Log in to ShootPortal"}
+            </h1>
+            <p className="mt-2 text-[0.95rem] leading-relaxed text-muted">
+              {mode === "forgot"
+                ? "We’ll email you a link to choose a new password."
+                : mode === "email_link"
+                  ? "Enter the email you gave us. We’ll send a link that opens your project — no password needed."
+                  : "Manage your projects, clients, bookings and deliveries."}
+            </p>
+
+            {mode === "login" ? (
+              <>
+                {oauthAllowed !== false && (
+                  <div className="mt-5">
+                    <GoogleSignInButton label="Continue with Google" disabled={loading} allowed={oauthAllowed} tone="dark" />
+                    <AuthDivider label="or use email" />
+                  </div>
+                )}
+                <form onSubmit={handleLogin} className="mt-1 space-y-4">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="email">Email</Label>
+                    {emailInput("email")}
+                  </div>
+                  <div className="space-y-1.5">
+                    <div className="flex items-baseline justify-between gap-3">
+                      <Label htmlFor="password">Password</Label>
+                      <button
+                        type="button"
+                        className="text-sm font-semibold text-accent hover:underline"
+                        onClick={() => {
+                          setMode("forgot");
+                          setError("");
+                          setNotice("");
+                          setResetSent(false);
+                        }}
+                      >
+                        Forgot password?
+                      </button>
+                    </div>
+                    <div className="relative">
+                      <Input
+                        id="password"
+                        type={showPassword ? "text" : "password"}
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        required
+                        autoComplete="current-password"
+                        className={cn(fieldClass, "pr-16")}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword((v) => !v)}
+                        aria-pressed={showPassword}
+                        aria-controls="password"
+                        className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-md px-2.5 py-1.5 text-sm font-semibold text-muted hover:bg-background hover:text-heading"
+                      >
+                        {showPassword ? "Hide" : "Show"}
+                      </button>
+                    </div>
+                  </div>
+
+                  {errorLine}
+
+                  <Button type="submit" variant="accent" className="w-full min-h-12 text-base font-bold" disabled={loading}>
+                    {loading ? "Logging in…" : "Log in"}
+                  </Button>
+
+                  {showRequestLink && (
+                    <div className="rounded-lg border border-border bg-accent-subtle/40 p-3 text-center text-sm">
+                      <p className="text-muted">Getting photos or videos from us?</p>
+                      <button
+                        type="button"
+                        className={cn("mt-1", linkButton)}
+                        onClick={() => {
+                          setMode("email_link");
+                          setError("");
+                          setNotice("");
+                          setLinkSent(false);
+                        }}
+                      >
+                        Email me a sign-in link instead
+                      </button>
+                    </div>
+                  )}
+                </form>
+              </>
+            ) : mode === "email_link" ? (
+              <form onSubmit={handleEmailLink} className="mt-6 space-y-4">
+                <div className="space-y-1.5">
+                  <Label htmlFor="link-email">Email</Label>
+                  {emailInput("link-email")}
+                </div>
+                {errorLine}
+                {noticeLine}
+                <Button type="submit" variant="accent" className="w-full min-h-12 text-base font-bold" disabled={loading || linkSent}>
+                  {loading ? "Sending…" : linkSent ? "Link sent — check your email" : "Email me a link"}
+                </Button>
+                {backToLogin("Log in with a password instead")}
+              </form>
+            ) : (
+              <form onSubmit={handleForgot} className="mt-6 space-y-4">
+                <div className="space-y-1.5">
+                  <Label htmlFor="reset-email">Email</Label>
+                  {emailInput("reset-email")}
+                </div>
+                {errorLine}
+                {noticeLine}
+                <Button
+                  type="submit"
+                  variant="accent"
+                  className="w-full min-h-12 text-base font-bold"
+                  disabled={loading || resetSent}
+                >
+                  {loading ? "Sending…" : resetSent ? "Email sent" : "Send reset link"}
+                </Button>
+                {backToLogin("Back to log in")}
+              </form>
+            )}
+
+            <p className="mt-6 text-center text-sm text-muted">
+              {showRequestLink ? (
+                <>
+                  Need aerial media?{" "}
+                  <Link href="/request" className={linkButton}>
+                    Request a shoot
+                  </Link>
+                </>
+              ) : (
+                <>
+                  Don’t have an account?{" "}
+                  <Link href="/signup" className={linkButton}>
+                    Start your 14-day free trial
+                  </Link>
+                </>
+              )}
+            </p>
+          </div>
         </main>
       </div>
     );

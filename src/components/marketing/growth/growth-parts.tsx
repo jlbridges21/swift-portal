@@ -91,12 +91,12 @@ export function DeviceDuo({
 
 export const CAPTURE_NOTE = "Real ShootPortal screens, shown with sample client data.";
 
-/** The three halves of the product story: Win the job, Run the job, Earn more. */
+/** The four parts of the product story: Get booked, Run the job, Get paid, Grow. */
 export function WinRunEarn({ className }: { className?: string }) {
   const cols: { icon: LucideIcon; label: string; title: string; items: string[]; href: string; link: string }[] = [
     {
       icon: Search,
-      label: "Win the job",
+      label: "Get booked",
       title: "Get found and booked",
       items: ["Business website in six designs", "A page for every city you serve", "Search engines notified automatically", "Portfolio from delivered work", "Instant Booking with drive time"],
       href: "/real-estate-photography-website",
@@ -106,13 +106,13 @@ export function WinRunEarn({ className }: { className?: string }) {
       icon: Workflow,
       label: "Run the job",
       title: "Request to delivered, on one project",
-      items: ["Instant estimates and proposals", "Calendar, team, and reminders", "Photo editor with RAW and HDR", "Time-stamped video review", "Branded delivery and client portal"],
+      items: ["Instant estimates and proposals", "Calendar, team, and reminders", "Photo editor: opens RAW, merges HDR", "Time-stamped video review", "Branded delivery and client portal"],
       href: "/how-it-works",
       link: "See the workflow",
     },
     {
       icon: Wallet,
-      label: "Earn more",
+      label: "Get paid",
       title: "Get paid, then sell the next thing",
       items: ["Deposits and payments to your Stripe", "Downloads unlock when paid", "Property website for every listing", "Social Media Kit and print flyer", "Sell them as add-ons; keep 100%"],
       href: "/property-websites",
@@ -120,7 +120,7 @@ export function WinRunEarn({ className }: { className?: string }) {
     },
     {
       icon: Users,
-      label: "Team & business",
+      label: "Grow",
       title: "Grow past a one-person shop",
       items: ["Staff accounts with permissions", "Team schedules and a color each", "Team pay statements and exports", "Revenue and pipeline analytics", "An installable app with your brand"],
       href: "/team-scheduling-and-pay",

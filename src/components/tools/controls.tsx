@@ -21,9 +21,33 @@ export function Fieldset({ legend, hint, children, className }: { legend: string
   );
 }
 
+/** "$0–$10,000", "0–90%", "0–500 hours", or "0–100,000". */
+function formatRange(min: number, max: number, prefix?: string, suffix?: string): string {
+  const n = (v: number) => v.toLocaleString("en-US", { maximumFractionDigits: 2 });
+  if (prefix) return `${prefix}${n(min)}–${prefix}${n(max)}`;
+  if (suffix === "%") return `${n(min)}–${n(max)}%`;
+  if (suffix) return `${n(min)}–${n(max)} ${suffix}`;
+  return `${n(min)}–${n(max)}`;
+}
+
+/** "$10,000", "90%", "500 hours". */
+function formatValue(v: number, prefix?: string, suffix?: string): string {
+  const n = v.toLocaleString("en-US", { maximumFractionDigits: 2 });
+  if (prefix) return `${prefix}${n}`;
+  if (suffix === "%") return `${n}%`;
+  return suffix ? `${n} ${suffix}` : n;
+}
+
+/** Text the visitor is still typing ("", "-", ".") that isn't a number yet. */
+const IN_PROGRESS = /^\s*-?\.?\s*$/;
+const parseNumber = (raw: string) => Number(raw.replace(/[$,%\s]/g, ""));
+const clampField = (n: number, min: number, max: number, integer?: boolean) => Math.min(max, Math.max(min, integer ? Math.round(n) : n));
+
 /**
- * Numeric input that keeps the user's in-progress text (e.g. "1." or "") while typing and
- * only commits a clamped number. Shows inline guidance instead of silently rejecting input.
+ * Numeric input that keeps the user's in-progress text (e.g. "1." or "") while typing. The
+ * allowed range is always shown under the field. A number outside it is clamped straight away
+ * and a note says which number is being used; when the field loses focus the text is replaced
+ * with that number, so what's on screen is always what the tool uses.
  */
 export function NumberField({
   label,
@@ -33,7 +57,7 @@ export function NumberField({
   suffix,
   min = 0,
   max = 1_000_000,
-  step = "any",
+  integer,
   hint,
   wide,
   name,
@@ -45,44 +69,49 @@ export function NumberField({
   suffix?: string;
   min?: number;
   max?: number;
-  step?: number | "any";
+  /** Whole numbers only (days, counts). */
+  integer?: boolean;
   hint?: ReactNode;
   wide?: boolean;
   name?: string;
 }) {
   const id = useId();
   const [text, setText] = useState(String(value));
-  const [error, setError] = useState<string | null>(null);
+  const [note, setNote] = useState<{ error: boolean; text: string } | null>(null);
+  const range = formatRange(min, max, prefix, suffix);
 
-  // Sync when the value changes from outside (reset, preset, shared link).
+  const clamp = (n: number) => clampField(n, min, max, integer);
+
+  // Sync when the value changes from outside (reset, preset, saved draft). Text that already
+  // maps to the value (e.g. "1,000" for 1000) is left alone so typing isn't interrupted.
   useEffect(() => {
-    setText((t) => (Number(t) === value ? t : String(value)));
-  }, [value]);
+    setText((t) => {
+      const n = parseNumber(t);
+      return t.trim() !== "" && Number.isFinite(n) && clampField(n, min, max, integer) === value ? t : String(value);
+    });
+  }, [value, min, max, integer]);
 
-  function commit(raw: string) {
+  function onType(raw: string) {
     setText(raw);
-    if (raw.trim() === "") {
-      setError(null);
-      onChange(0);
+    if (IN_PROGRESS.test(raw)) {
+      // Empty means the lowest allowed value; "-" or "." waits for the next keystroke.
+      setNote(null);
+      if (raw.trim() === "") onChange(clamp(0));
       return;
     }
-    const n = Number(raw.replace(/[$,\s]/g, ""));
+    const n = parseNumber(raw);
     if (!Number.isFinite(n)) {
-      setError("Enter a number, like 2 or 2.5.");
+      setNote({ error: true, text: `Enter a number, like 2 or 2.5. Still using ${formatValue(value, prefix, suffix)}.` });
       return;
     }
-    if (n < min) {
-      setError(`Use ${min} or more.`);
-      onChange(min);
-      return;
+    const used = clamp(n);
+    if (used !== n) {
+      const why = n < min ? "the lowest allowed" : n > max ? "the highest allowed" : "rounded to a whole number";
+      setNote({ error: false, text: `Using ${formatValue(used, prefix, suffix)} (${why}). Range: ${range}.` });
+    } else {
+      setNote(null);
     }
-    if (n > max) {
-      setError(`Use ${max.toLocaleString("en-US")} or less.`);
-      onChange(max);
-      return;
-    }
-    setError(null);
-    onChange(n);
+    onChange(used);
   }
 
   return (
@@ -95,28 +124,44 @@ export function NumberField({
         <input
           id={id}
           name={name ?? id}
+          aria-label={label}
           type="text"
           inputMode="decimal"
           autoComplete="off"
           spellCheck={false}
           value={text}
-          step={step}
-          onChange={(e) => commit(e.target.value)}
+          onChange={(e) => onType(e.target.value)}
           onBlur={() => {
-            if (text.trim() === "" || !Number.isFinite(Number(text.replace(/[$,\s]/g, "")))) setText(String(value));
-            setError(null);
+            // Show exactly the number the tool is using.
+            setText(String(value));
+            setNote(null);
           }}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={error || hint ? `${id}-desc` : undefined}
-          className={cn(FIELD, prefix && "pl-7", suffix && "pr-14", error && "border-rose-300 focus-visible:border-rose-400 focus-visible:ring-rose-500/15")}
+          aria-invalid={note?.error ? true : undefined}
+          aria-describedby={`${id}-desc`}
+          className={cn(
+            FIELD,
+            prefix && "pl-7",
+            suffix && "pr-14",
+            note?.error && "border-rose-300 focus-visible:border-rose-400 focus-visible:ring-rose-500/15",
+            note && !note.error && "border-amber-300 focus-visible:border-amber-400 focus-visible:ring-amber-500/15"
+          )}
         />
         {suffix ? <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-[#64748B]">{suffix}</span> : null}
       </div>
-      {error || hint ? (
-        <p id={`${id}-desc`} className={cn("mt-1.5 text-xs leading-relaxed", error ? "text-rose-600" : "text-[#64748B]")} aria-live={error ? "polite" : undefined}>
-          {error ?? hint}
-        </p>
-      ) : null}
+      <p
+        id={`${id}-desc`}
+        className={cn("mt-1.5 text-xs leading-relaxed", note ? (note.error ? "text-rose-600" : "text-amber-700") : "text-[#64748B]")}
+        aria-live={note ? "polite" : undefined}
+      >
+        {note ? (
+          note.text
+        ) : (
+          <>
+            {hint ? <>{hint} </> : null}
+            <span className="whitespace-nowrap">Range: {range}.</span>
+          </>
+        )}
+      </p>
     </div>
   );
 }

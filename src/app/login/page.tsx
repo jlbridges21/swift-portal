@@ -24,7 +24,12 @@ export default async function LoginPage() {
 
   return (
     <Suspense fallback={null}>
-      <LoginForm showRequestLink={isActivePublicTenant(host)} oauthAllowed={oauthAllowed} />
+      <LoginForm
+        showRequestLink={isActivePublicTenant(host)}
+        oauthAllowed={oauthAllowed}
+        // ShootPortal's own sign-in (apex, www, unmatched hosts). Business portal hosts keep the branded client login.
+        platform={host.kind !== "tenant"}
+      />
     </Suspense>
   );
 }

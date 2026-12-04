@@ -22,7 +22,6 @@ import {
 } from "@/lib/signup-intent";
 import { formatUsd } from "@/lib/trial-conversion";
 import {
-  quoteCompareAtCents,
   quotePlan,
   quoteTotalSavingsCents,
   subscribeSaveLabel,
@@ -66,7 +65,6 @@ export function SignupForm({
   const offerKind = offer?.kind ?? "intro";
   const quotes = offer?.quotes ?? (pricing ? quotePlan(pricing, true) : {});
   // Savings vs. paying monthly: annual $348 − $263 = $85, monthly $15.
-  const annualListCents = (q: IntervalQuote) => quoteCompareAtCents(q, quotes);
   const totalSavingsCents = (q: IntervalQuote) => quoteTotalSavingsCents(q, quotes);
   const save = subscribeSaveLabel(quotes);
   const selectedQuote = quotes[intent.interval === "monthly" ? "monthly" : "annual"] ?? null;
@@ -82,6 +80,10 @@ export function SignupForm({
       /* cookies blocked — the POST body still carries the choice */
     }
   }, [intent, platformRootDomain]);
+
+  useEffect(() => {
+    document.title = subscribing ? "Subscribe to ShootPortal | ShootPortal" : "Start Your 14-Day Free Trial | ShootPortal";
+  }, [subscribing]);
 
   const [skipReferral, setSkipReferral] = useState(true);
   function toggleSkipReferral(next: boolean) {
@@ -112,10 +114,13 @@ export function SignupForm({
   const [submitted, setSubmitted] = useState(false);
   const [editingSlug, setEditingSlug] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  // When the address made from the business name is taken, we switch to the suggestion and say so.
+  const [takenNote, setTakenNote] = useState<string | null>(null);
 
   useEffect(() => {
     if (!slugTouched) {
       setSlug(suggestSlugFromName(name));
+      setTakenNote(null);
     }
   }, [name, slugTouched]);
 
@@ -136,6 +141,11 @@ export function SignupForm({
             suggestion?: string;
             preview?: string | null;
           };
+          if (!data.ok && data.suggestion && !slugTouched) {
+            setTakenNote(`${slug}.${platformRootDomain} is taken, so we picked the closest free address.`);
+            setSlug(data.suggestion);
+            return;
+          }
           setSlugStatus(data);
         } catch {
           setSlugStatus(null);
@@ -143,7 +153,7 @@ export function SignupForm({
       })();
     }, 300);
     return () => window.clearTimeout(t);
-  }, [slug, name]);
+  }, [slug, name, slugTouched, platformRootDomain]);
 
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
@@ -277,7 +287,6 @@ export function SignupForm({
     if (!submitted) return null;
     if (field === "name") {
       if (name.trim().length < 2) return "Enter your business name (at least 2 characters).";
-      if (slugStatus && !slugStatus.ok) return "Pick a different portal address below.";
       return null;
     }
     if (field === "email") {
@@ -292,7 +301,7 @@ export function SignupForm({
     event.preventDefault();
     setSubmitted(true);
     const firstBad = (["name", "email", "password"] as const).find((f) => {
-      if (f === "name") return name.trim().length < 2 || (slugStatus != null && !slugStatus.ok);
+      if (f === "name") return name.trim().length < 2;
       if (f === "email") return !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim());
       return password.length < 8;
     });
@@ -303,6 +312,18 @@ export function SignupForm({
     void onSubmit(event);
   }
 
+  /** Arrow keys move between options in a radio group (and select them), like native radios. */
+  function radioKeys(event: React.KeyboardEvent<HTMLDivElement>) {
+    if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return;
+    const radios = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="radio"]'));
+    const i = radios.findIndex((r) => r === document.activeElement);
+    if (i < 0) return;
+    event.preventDefault();
+    const next = radios[(i + (event.key === "ArrowLeft" || event.key === "ArrowUp" ? radios.length - 1 : 1)) % radios.length];
+    next.focus();
+    next.click();
+  }
+
   const nameErr = fieldError("name");
   const emailErr = fieldError("email");
   const passwordErr = fieldError("password");
@@ -311,7 +332,7 @@ export function SignupForm({
   return (
     <div className="min-h-screen flex flex-col bg-card sm:bg-background">
       <SignupHeader />
-      <main className="flex flex-1 justify-center px-4 pb-16 pt-6 sm:px-6 sm:pt-12">
+      <main className="flex flex-1 items-start justify-center px-4 pb-16 pt-6 sm:px-6 sm:pt-12">
         <div className="w-full max-w-[440px] sm:rounded-2xl sm:border sm:border-border sm:bg-card sm:p-8 sm:shadow-[0_24px_50px_-40px_rgba(79,70,229,0.45)]">
           <h1 className="text-balance text-2xl font-bold tracking-tight text-heading sm:text-[1.65rem] sm:leading-tight">{headline}</h1>
           <p className="mt-2 text-[0.95rem] leading-relaxed text-muted">{subline}</p>
@@ -342,6 +363,7 @@ export function SignupForm({
               className="mt-6 grid grid-cols-2 gap-1 rounded-xl border border-border bg-background p-1"
               role="radiogroup"
               aria-label="How do you want to start?"
+              onKeyDown={radioKeys}
             >
               {([
                 { key: "trial", title: `${trialDays}-day free trial`, sub: "No card needed", on: !subscribing },
@@ -352,6 +374,7 @@ export function SignupForm({
                   type="button"
                   role="radio"
                   aria-checked={o.on}
+                  tabIndex={o.on ? 0 : -1}
                   data-sp-cta={o.key === "trial" ? "signup:path_trial" : "signup:path_subscribe"}
                   onClick={() =>
                     o.key === "trial"
@@ -377,11 +400,13 @@ export function SignupForm({
 
           {subscribing && (
             <div className="mt-4">
-              <div className="grid grid-cols-2 gap-2.5" role="radiogroup" aria-label="Billing">
+              <div className="grid grid-cols-2 gap-2.5" role="radiogroup" aria-label="Billing" onKeyDown={radioKeys}>
                 {(["monthly", "annual"] as const).map((option) => {
                   const q = quotes[option];
                   const total = q ? totalSavingsCents(q) : 0;
-                  const listCents = q ? (option === "annual" ? annualListCents(q) : q.regularCents) : 0;
+                  // Strike-through only ever shows a price this plan really costs: $29/mo, or $288/yr before the
+                  // first-year discount. Savings against paying monthly are stated in words, not as a fake list price.
+                  const strikeCents = q && q.savingsCents > 0 ? q.regularCents : 0;
                   const firstPeriod = q && q.introInvoices > 0;
                   return (
                     <button
@@ -389,6 +414,7 @@ export function SignupForm({
                       type="button"
                       role="radio"
                       aria-checked={intent.interval === option}
+                      tabIndex={intent.interval === option ? 0 : -1}
                       onClick={() => chooseInterval(option)}
                       className={cn(
                         "flex min-h-11 flex-col items-start gap-0.5 rounded-xl border-[1.5px] p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
@@ -402,7 +428,7 @@ export function SignupForm({
                       {q ? (
                         <>
                           <span className="text-xl font-extrabold tracking-tight text-heading tabular-nums">
-                            {total > 0 && <span className="mr-1 text-sm font-medium text-muted line-through">{formatUsd(listCents)}</span>}
+                            {strikeCents > 0 && <span className="mr-1 text-sm font-medium text-muted line-through">{formatUsd(strikeCents)}</span>}
                             {formatUsd(option === "monthly" ? q.introChargeCents : q.firstChargeCents)}
                             <span className="text-xs font-medium text-muted">
                               {option === "monthly" ? "/mo" : firstPeriod ? " first year" : "/yr"}
@@ -417,7 +443,7 @@ export function SignupForm({
                           </span>
                           {total > 0 && (
                             <span className="mt-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-px text-xs font-bold text-emerald-700">
-                              Save {formatUsd(total)}
+                              {option === "annual" && total > q.savingsCents ? `Save ${formatUsd(total)} vs monthly` : `Save ${formatUsd(total)}`}
                             </span>
                           )}
                         </>
@@ -465,11 +491,12 @@ export function SignupForm({
                 onChange={(e) => setName(e.target.value)}
                 minLength={2}
                 autoComplete="organization"
-                placeholder="Coastal Light Media"
+                placeholder="Your business name"
                 aria-invalid={nameErr ? true : undefined}
+                aria-describedby={nameErr ? "name-error portal-line" : "portal-line"}
                 className={cn("min-h-11 text-base", nameErr && inputBad)}
               />
-              {nameErr && <p className="text-[0.8rem] text-red-600">{nameErr}</p>}
+              {nameErr && <p id="name-error" className="text-[0.8rem] text-red-600">{nameErr}</p>}
               {editingSlug ? (
                 <div className="space-y-1.5">
                   <div className="flex items-center overflow-hidden rounded-lg border border-border bg-card focus-within:ring-2 focus-within:ring-accent/40">
@@ -498,24 +525,9 @@ export function SignupForm({
                     </button>
                   </p>
                 </div>
-              ) : portalHost ? (
-                <p className="flex flex-wrap items-center gap-x-1.5 text-[0.8rem] text-muted">
-                  Your portal: <span className="break-all font-semibold text-heading">{portalHost}</span>
-                  {slugValid && (
-                    <>
-                      ·{" "}
-                      <button type="button" className="font-semibold text-accent hover:underline" onClick={() => { setSlugTouched(true); setEditingSlug(true); }}>
-                        Change
-                      </button>
-                    </>
-                  )}
-                </p>
-              ) : (
-                <p className="text-[0.8rem] text-muted">Your portal address is created from your business name.</p>
-              )}
-              {slugStatus && !slugStatus.ok && !editingSlug && (
-                <p className="text-[0.8rem] text-amber-700">
-                  {slugStatus.error}{" "}
+              ) : slugStatus && !slugStatus.ok ? (
+                <p id="portal-line" className="text-[0.8rem] text-amber-700" role="status">
+                  {slug.trim()}.{platformRootDomain} is taken.{" "}
                   {slugStatus.suggestion ? (
                     <>
                       <button
@@ -532,9 +544,21 @@ export function SignupForm({
                     </>
                   ) : null}
                   <button type="button" className="font-semibold text-accent hover:underline" onClick={() => { setSlugTouched(true); setEditingSlug(true); }}>
-                    change it
+                    choose another
                   </button>
                 </p>
+              ) : portalHost ? (
+                <div id="portal-line" className="space-y-0.5">
+                  <p className="flex flex-wrap items-center gap-x-1.5 text-[0.8rem] text-muted">
+                    Your portal: <span className="break-all font-semibold text-heading">{portalHost}</span> ·{" "}
+                    <button type="button" className="font-semibold text-accent hover:underline" onClick={() => { setSlugTouched(true); setEditingSlug(true); }}>
+                      Change
+                    </button>
+                  </p>
+                  {takenNote ? <p className="text-[0.8rem] text-muted" role="status">{takenNote}</p> : null}
+                </div>
+              ) : (
+                <p id="portal-line" className="text-[0.8rem] text-muted">Your portal address is created from your business name.</p>
               )}
             </div>
             <div className="space-y-1.5">
@@ -550,9 +574,10 @@ export function SignupForm({
                 spellCheck={false}
                 placeholder="you@example.com"
                 aria-invalid={emailErr ? true : undefined}
+                aria-describedby={emailErr ? "email-error" : undefined}
                 className={cn("min-h-11 text-base", emailErr && inputBad)}
               />
-              {emailErr && <p className="text-[0.8rem] text-red-600">{emailErr}</p>}
+              {emailErr && <p id="email-error" className="text-[0.8rem] text-red-600">{emailErr}</p>}
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="password">Password</Label>
@@ -584,7 +609,7 @@ export function SignupForm({
                 </p>
               )}
             </div>
-            {error && <p className="text-sm text-red-600">{error}</p>}
+            {error && <p className="text-sm text-red-600" role="alert">{error}</p>}
             <Button
               type="submit"
               variant="accent"
@@ -636,14 +661,21 @@ export function SignupForm({
             </Link>
             .
           </p>
+          <p className="mt-2 text-center text-xs text-muted">
+            Questions? Email <span className="select-all font-medium text-heading">hello@shootportal.app</span>
+          </p>
         </div>
       </main>
     </div>
   );
 }
 
-/** Sign-up header: the ShootPortal logo and a way back to log in. No navigation competes with the form. */
-export function SignupHeader() {
+/** Sign-up header: the ShootPortal logo and one link (log in by default). No navigation competes with the form. */
+export function SignupHeader({
+  cta = { text: "Have an account?", linkLabel: "Log in", href: "/login" },
+}: {
+  cta?: { text: string; linkLabel: string; href: string };
+} = {}) {
   return (
     <header className="border-b border-border bg-card">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
@@ -651,9 +683,9 @@ export function SignupHeader() {
           <Image src={SITE_ICONS.logoMark} alt="ShootPortal" width={140} height={36} className="h-8 w-auto object-contain" priority />
         </Link>
         <p className="text-sm text-muted">
-          <span className="hidden sm:inline">Have an account? </span>
-          <Link href="/login" className="font-semibold text-accent hover:underline">
-            Log in
+          <span className="hidden sm:inline">{cta.text} </span>
+          <Link href={cta.href} className="font-semibold text-accent hover:underline">
+            {cta.linkLabel}
           </Link>
         </p>
       </div>
