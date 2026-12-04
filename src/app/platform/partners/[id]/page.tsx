@@ -7,6 +7,8 @@ import { PartnerEarningsChart } from "@/components/partner/partner-earnings-char
 import { PartnerPayoutSummary } from "@/components/platform/partner-payout-summary";
 import { usd } from "@/components/platform/partner-owner-copy";
 import { loadPartnerPayoutSummary } from "./_lib/payout-summary";
+import { loadSentEmails } from "@/lib/platform-email-log";
+import { SentEmailsActivity } from "@/components/platform/emails/sent-emails-activity";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +18,10 @@ export default async function PlatformPartnerSummaryPage({ params }: { params: P
   const detail = await loadPlatformPartnerDetail(id);
   if (!detail) notFound();
 
-  const summary = await loadPartnerPayoutSummary(detail, { live: true });
+  const [summary, emails] = await Promise.all([
+    loadPartnerPayoutSummary(detail, { live: true }),
+    loadSentEmails({ partnerId: id, limit: 200 }).catch(() => ({ rows: [], truncated: false })),
+  ]);
   const { balance } = detail;
   const owed = summary.owedCents > 0;
 
@@ -81,6 +86,24 @@ export default async function PlatformPartnerSummaryPage({ params }: { params: P
 
       <ConsoleSection title="Earnings by month" description="Commissions earned and refund reversals, last 12 months.">
         <PartnerEarningsChart buckets={detail.monthly} />
+      </ConsoleSection>
+
+      <ConsoleSection
+        title="Emails from ShootPortal"
+        description="Approval, payout and other emails this partner was sent. Open one to see it exactly as it arrived."
+        actions={
+          <Link href="/platform/emails" className="text-sm font-medium text-accent hover:underline">
+            All sent emails →
+          </Link>
+        }
+      >
+        <SentEmailsActivity
+          rows={emails.rows}
+          pageSize={5}
+          showWho={false}
+          showFilters={emails.rows.length > 5}
+          emptyText="ShootPortal hasn't emailed this partner yet."
+        />
       </ConsoleSection>
     </>
   );

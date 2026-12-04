@@ -12,6 +12,8 @@ import { ConfirmAction } from "@/components/platform/console/confirm-action";
 import { DataTable, type TableColumn, type TableRow } from "@/components/platform/console/data-table";
 import { consoleDate, consoleDateTime } from "@/lib/platform-time";
 import { cn } from "@/lib/utils";
+import Link from "next/link";
+import { PlatformEmailPreviewProvider, useOpenPlatformEmail } from "@/components/platform/emails/sent-email-modal";
 
 export type LifecycleTemplateView = {
   id: string;
@@ -558,9 +560,6 @@ function RecentSends({
   templates: LifecycleTemplateView[];
   businesses: LifecycleBusinessOption[];
 }) {
-  const [openId, setOpenId] = useState<string | null>(null);
-  const row = recent.find((r) => r.id === openId) ?? null;
-
   const columns: TableColumn[] = [
     { key: "template", header: "Email", className: "min-w-[10rem]" },
     { key: "to", header: "Sent to", type: "link", className: "min-w-[12rem]" },
@@ -571,11 +570,7 @@ function RecentSends({
       key: "open",
       header: "",
       sortable: false,
-      render: (r) => (
-        <button type="button" onClick={() => setOpenId(String(r._id))} className="text-sm font-medium text-accent hover:underline">
-          View
-        </button>
-      ),
+      render: (r) => <PreviewSendButton id={String(r._id)} />,
     },
   ];
 
@@ -598,7 +593,16 @@ function RecentSends({
   }));
 
   return (
-    <ConsoleSection title="Recent sends" description="The newest sends, real and test. Open one to see what it said.">
+    <PlatformEmailPreviewProvider>
+    <ConsoleSection
+      title="Recent sends"
+      description="The newest sends, real and test. Preview shows the email exactly as it arrived."
+      actions={
+        <Link href="/platform/emails" className="text-sm font-medium text-accent hover:underline">
+          All sent emails →
+        </Link>
+      }
+    >
       {rows.length ? (
         <DataTable
           id="lifecycle-recent-sends"
@@ -618,95 +622,20 @@ function RecentSends({
       ) : (
         <EmptyLine>No emails sent yet.</EmptyLine>
       )}
-      <SendDetail row={row} onClose={() => setOpenId(null)} templateName={row ? nameByKey.get(row.template_key) ?? row.template_key : ""} templates={templates} businesses={businesses} />
     </ConsoleSection>
+    </PlatformEmailPreviewProvider>
   );
 }
 
-function SendDetail({
-  row,
-  onClose,
-  templateName,
-  templates,
-  businesses,
-}: {
-  row: LifecycleSendView | null;
-  onClose: () => void;
-  templateName: string;
-  templates: LifecycleTemplateView[];
-  businesses: LifecycleBusinessOption[];
-}) {
-  const [body, setBody] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
-  const template = row ? templates.find((t) => t.key === row.template_key) : null;
-  const canRender = Boolean(row && template && row.kind === "business" && row.target_id && businesses.some((b) => b.id === row.target_id));
-
-  useEffect(() => {
-    setBody(null);
-  }, [row?.id]);
-
-  async function render() {
-    if (!row || !template || !row.target_id) return;
-    setLoading(true);
-    try {
-      const res = await fetch(`/api/platform/lifecycle-emails/${template.id}`, {
-        method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "preview", businessId: row.target_id }),
-      });
-      const data = (await res.json()) as { rendered?: { body: string }; error?: string };
-      setBody(res.ok ? data.rendered?.body ?? "" : data.error || "Couldn't render it.");
-    } finally {
-      setLoading(false);
-    }
-  }
-
+/** "b:<id>" / "p:<id>" → opens the exact email in the shared preview modal. */
+function PreviewSendButton({ id }: { id: string }) {
+  const open = useOpenPlatformEmail();
+  const [kind, rowId] = id.split(":");
+  if (!open) return null;
   return (
-    <Modal open={row !== null} onClose={onClose} title={templateName || "Email"}>
-      {row ? (
-        <div className="space-y-3 text-sm">
-          <dl className="grid gap-2 sm:grid-cols-2">
-            <div className="min-w-0">
-              <dt className="text-muted">Sent to</dt>
-              <dd className="break-words text-heading">
-                {row.target_name}
-                <span className="block text-xs text-muted">{row.recipient}</span>
-              </dd>
-            </div>
-            <div>
-              <dt className="text-muted">Sent</dt>
-              <dd className="text-heading">{consoleDateTime(row.created_at)}</dd>
-            </div>
-            {row.event_date ? (
-              <div>
-                <dt className="text-muted">For the event on</dt>
-                <dd className="text-heading">{consoleDate(`${row.event_date}T12:00:00Z`)}</dd>
-              </div>
-            ) : null}
-            <div>
-              <dt className="text-muted">Status</dt>
-              <dd className="text-heading">{row.is_test ? "Test send" : row.delivered ? "Accepted by the email provider" : "Not confirmed by the email provider"}</dd>
-            </div>
-          </dl>
-          <div>
-            <p className="text-muted">Subject</p>
-            <p className="break-words font-medium text-heading">{row.subject}</p>
-          </div>
-          <div className="space-y-2">
-            <p className="text-muted">Message</p>
-            <p className="text-xs text-muted">The exact text sent isn&apos;t stored. You can see it as the current template would write it today.</p>
-            {body != null ? (
-              <pre className="max-h-72 overflow-y-auto whitespace-pre-wrap break-words rounded-lg border border-border bg-subtle/50 p-3 font-sans text-sm">{body}</pre>
-            ) : canRender ? (
-              <Button type="button" variant="outline" onClick={() => void render()} disabled={loading} className="min-h-10">
-                {loading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
-                Show message
-              </Button>
-            ) : null}
-          </div>
-        </div>
-      ) : null}
-    </Modal>
+    <button type="button" onClick={() => open(`${kind === "b" ? "business" : "partner"}:${rowId}`)} className="text-sm font-medium text-accent hover:underline">
+      Preview
+    </button>
   );
 }
+

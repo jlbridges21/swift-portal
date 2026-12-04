@@ -15,6 +15,7 @@ import {
   getPlatformFromAddress,
 } from "@/lib/email-sender-policy";
 import { renderEmailTemplate } from "@/lib/email-template-render";
+import { savePlatformEmailSnapshot } from "@/lib/platform-email-snapshots";
 
 export type PlatformEmailSendResult = {
   sent: boolean;
@@ -126,7 +127,36 @@ export type SendPlatformEmailOptions = {
   secondaryInfo?: string;
   /** Prefixed in subject when true (test-send from /platform). */
   isTest?: boolean;
+  /**
+   * Save an exact copy for /platform → Sent emails (default true). Pass false for
+   * anything carrying a login token, such as sign-in links.
+   */
+  keepCopy?: boolean;
 };
+
+/** The exact HTML sendPlatformEmail hands to Resend. Also used to rebuild old emails for preview. */
+export function buildPlatformEmailHtml(options: Omit<SendPlatformEmailOptions, "to" | "subject" | "keepCopy">): string {
+  const body = options.isTest
+    ? `[TEST MESSAGE — not a real lifecycle send]\n\n${options.body}`
+    : options.body;
+
+  return buildPremiumEmailHtml({
+    title: options.isTest ? `[TEST] ${options.title}` : options.title,
+    body,
+    secondaryInfo: options.secondaryInfo,
+    ctaLabel: options.ctaLabel,
+    ctaUrl: options.ctaUrl,
+    branding: {
+      portalName: BRAND.portalName,
+      businessName: BRAND.name,
+      logoUrl: platformEmailLogoUrl(),
+      footerText: "You received this email because you have a ShootPortal account.",
+      accentColor: SITE_THEME_ACCENT,
+      primaryColor: "#0F172A",
+      portalUrl: getSiteUrl(),
+    },
+  });
+}
 
 /**
  * Platform-identity send only. Never loads tenant app_settings branding.
@@ -156,26 +186,7 @@ export async function sendPlatformEmail(
     };
   }
 
-  const body = options.isTest
-    ? `[TEST MESSAGE — not a real lifecycle send]\n\n${options.body}`
-    : options.body;
-
-  const html = buildPremiumEmailHtml({
-    title: options.isTest ? `[TEST] ${options.title}` : options.title,
-    body,
-    secondaryInfo: options.secondaryInfo,
-    ctaLabel: options.ctaLabel,
-    ctaUrl: options.ctaUrl,
-    branding: {
-      portalName: BRAND.portalName,
-      businessName: BRAND.name,
-      logoUrl: platformEmailLogoUrl(),
-      footerText: "You received this email because you have a ShootPortal account.",
-      accentColor: SITE_THEME_ACCENT,
-      primaryColor: "#0F172A",
-      portalUrl: getSiteUrl(),
-    },
-  });
+  const html = buildPlatformEmailHtml(options);
 
   const replyTo = getPlatformLifecycleReplyTo();
 
@@ -199,6 +210,16 @@ export async function sendPlatformEmail(
     }
 
     console.info("[platform-email] sent:", subject, "→", options.to, "from:", from, data?.id ?? "");
+    if (options.keepCopy !== false) {
+      await savePlatformEmailSnapshot({
+        resendEmailId: data?.id ?? null,
+        recipient: options.to,
+        from,
+        subject,
+        html,
+        emailType: options.isTest ? "platform_lifecycle_test" : "platform_lifecycle",
+      });
+    }
     return {
       ...base,
       sent: true,
