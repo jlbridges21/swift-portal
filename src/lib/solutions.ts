@@ -22,7 +22,10 @@ export type SolutionKey =
   | "business-management"
   | "website-builder"
   | "property-websites"
-  | "local-seo";
+  | "local-seo"
+  | "team"
+  | "analytics"
+  | "photo-editor";
 
 /** Menu groups (nav dropdown, mobile panel, footer). */
 export type SolutionGroup = "business" | "growth" | "operations" | "experience";
@@ -355,6 +358,74 @@ export const SOLUTION_PAGES: readonly SolutionPage[] = [
       "best-photography-crm-software",
       "how-to-start-real-estate-photography-business",
       "how-to-start-drone-photography-business",
+    ],
+  },
+  {
+    key: "team",
+    group: "operations",
+    slug: "team-scheduling-and-pay",
+    path: "/team-scheduling-and-pay",
+    navTitle: "Team & pay",
+    navDescription: "Staff, team schedules and pay statements.",
+    seoTitle: "Photography Team Scheduling & Pay Software",
+    description:
+      "Add photographers and editors with their own permissions, book shoots across your team, and pay them with pay plans, statements and pay stub PDFs.",
+    primaryKeyword: "photography team management software",
+    secondaryKeywords: [
+      "pay photographers per shoot",
+      "photographer pay statements",
+      "real estate photography team scheduling",
+      "second shooter pay",
+    ],
+    relatedArticles: [
+      "how-to-start-real-estate-photography-business",
+      "photography-workflow-automation",
+      "real-estate-photography-client-management",
+    ],
+  },
+  {
+    key: "analytics",
+    group: "operations",
+    slug: "photography-business-analytics",
+    path: "/photography-business-analytics",
+    navTitle: "Business analytics",
+    navDescription: "Revenue, pipeline and trends at a glance.",
+    seoTitle: "Photography Business Analytics Dashboard",
+    description:
+      "See revenue against the prior period, your pipeline from new request to awaiting payment, projects by service, and revenue by day, week or month.",
+    primaryKeyword: "photography business analytics",
+    secondaryKeywords: [
+      "photography business dashboard",
+      "photography revenue tracking",
+      "real estate photography KPIs",
+    ],
+    relatedArticles: [
+      "real-estate-photography-pricing-guide",
+      "get-paid-before-delivering-real-estate-photos",
+      "how-to-start-real-estate-photography-business",
+    ],
+  },
+  {
+    key: "photo-editor",
+    group: "operations",
+    slug: "real-estate-photo-editor",
+    path: "/real-estate-photo-editor",
+    navTitle: "Photo editor",
+    navDescription: "RAW files and HDR merge in the browser.",
+    seoTitle: "Real Estate Photo Editor: RAW & HDR Merge",
+    description:
+      "Edit listing photos in the browser: RAW files from about 40 formats, HDR merge of bracketed shots, batch adjustments, and saving back to the project.",
+    primaryKeyword: "real estate photo editing software",
+    secondaryKeywords: [
+      "HDR merge online",
+      "edit RAW photos in browser",
+      "real estate HDR editing",
+      "DJI DNG editor",
+    ],
+    relatedArticles: [
+      "how-to-deliver-real-estate-photos",
+      "real-estate-photography-pricing-guide",
+      "photography-workflow-automation",
     ],
   },
 ];

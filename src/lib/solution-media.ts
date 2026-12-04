@@ -203,6 +203,20 @@ export const MEDIA = {
     cityScroll: vid("growth", "city-page-scroll", "Scrolling through a service area page for Orange Beach: headline, local content, services, featured work, reviews, and FAQ", { webm: true }),
     siteScroll: vid("growth", "business-website-scroll", "Scrolling through a ShootPortal business website: hero, recent work, services, testimonials, and booking", { webm: true }),
   },
+  team: {
+    period: img("team", "team-pay-period", "Team pay for Nov 16 to 30: Maya Reyes's two shoots with time on site, drive time and miles, $134.62 ready to approve, and a pay stub button", APP),
+    plans: img("team", "team-pay-plans", "Team pay settings: a Photographer pay plan at $35 an hour on site, $20 an hour driving and $0.70 a mile, who is on which plan, and twice-a-month pay periods", APP),
+    availability: img("team", "team-availability", "Team & Availability: Maya Reyes's profile with her title, phone, the services she can be booked for, and working hours", APP),
+  },
+  analytics: {
+    revenueChart: img("analytics", "revenue-chart", "Revenue card: $8,118.50 in payments received over 90 days, up 359% on the prior 90 days, with a daily chart of revenue and new projects", { width: 831, height: 770 }),
+    byService: img("analytics", "projects-by-service", "Projects by service: 32 projects split across listing photography, aerial photography, aerial videography, commercial drone and luxury listing packages", { width: 736, height: 480 }),
+    pipeline: img("analytics", "pipeline", "Summary and pipeline cards: revenue, projects, clients and storage, then new requests, quotes, upcoming shoots, editing, in review and awaiting payment", { width: 2255, height: 490 }),
+    commandCenter: img("analytics", "command-center", "The Command Center for the last 90 days: revenue up 359% on the prior period, projects, clients and storage, pipeline counts, a daily revenue chart, projects by service and recent activity", APP),
+  },
+  editor: {
+    screen: img("shared", "photo-editor-screen", "The ShootPortal photo editor on a great-room photo: the Light panel with exposure, contrast, highlights and shadows, Auto, B&W and HDR buttons, and Save to Project", { width: 1920, height: 1200 }),
+  },
 } as const;
 
 /** Public URLs of the live demo pages the marketing site links to as examples. */

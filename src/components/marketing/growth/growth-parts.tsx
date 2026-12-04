@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArrowRight, Globe, MapPinned, PanelsTopLeft, Search, Wallet, Workflow } from "lucide-react";
+import { ArrowRight, Globe, MapPinned, PanelsTopLeft, Search, Wallet, Workflow, Users } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { ShowcaseImage } from "@/components/solutions/solution-media";
 import type { SolutionImageAsset } from "@/lib/solution-media";
@@ -118,9 +118,17 @@ export function WinRunEarn({ className }: { className?: string }) {
       href: "/property-websites",
       link: "Property websites",
     },
+    {
+      icon: Users,
+      label: "Team & business",
+      title: "Grow past a one-person shop",
+      items: ["Staff accounts with permissions", "Team schedules and a color each", "Team pay statements and exports", "Revenue and pipeline analytics", "An installable app with your brand"],
+      href: "/team-scheduling-and-pay",
+      link: "Team and pay",
+    },
   ];
   return (
-    <div className={cn("grid gap-4 md:grid-cols-3", className)}>
+    <div className={cn("grid gap-4 md:grid-cols-2 xl:grid-cols-4", className)}>
       {cols.map((c) => {
         const Icon = c.icon;
         return (

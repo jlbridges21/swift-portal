@@ -13,12 +13,10 @@ import {
 } from "@/components/marketing/marketing-chrome";
 import { MarketingHomePricing } from "@/components/marketing/marketing-home-pricing";
 import { MarketingFaq } from "@/components/marketing/marketing-faq";
-import { HomepageWorkflowMarquee } from "@/components/marketing/home/workflow-marquee";
 import { ConsolidationPills } from "@/components/marketing/home/consolidation-pills";
-import { HomePainConverge } from "@/components/marketing/home/pain-converge";
 import { FeatureTabs } from "@/components/solutions/feature-tabs";
 import { DemoVideo, LoopVideo, ShowcaseImage } from "@/components/solutions/solution-media";
-import { DemoShowcase, FounderNote, SolutionPreviewCards, TrialFacts, VideoJsonLd } from "@/components/solutions/solution-sections";
+import { DemoShowcase, FounderNote, TrialFacts, VideoJsonLd } from "@/components/solutions/solution-sections";
 import { DEMO_LINKS, MEDIA } from "@/lib/solution-media";
 import { AppWindow, CAPTURE_NOTE, DeviceDuo, FlowSteps, LiveExampleLink, WinRunEarn } from "@/components/marketing/growth/growth-parts";
 import { PropertyDesignSwitcher } from "@/components/marketing/growth/property-design-switcher";
@@ -26,46 +24,18 @@ import { AddOnEarnings } from "@/components/marketing/growth/savings-calculator"
 import { jsonLdString } from "@/lib/blog/structured-data";
 import { graph, webPageNode, websiteNode, softwareNode } from "@/lib/marketing-jsonld";
 import { SITE } from "@/lib/site-metadata";
-import {
-  CalendarCheck,
-  CalendarClock,
-  CreditCard,
-  FileText,
-  Globe,
-  Images,
-  MapPinned,
-  MessageSquare,
-  Palette,
-  PanelsTopLeft,
-  Rocket,
-  Search,
-  SlidersHorizontal,
-  Users,
-  Wand2,
-} from "lucide-react";
+import { Testimonials } from "@/components/marketing/testimonials";
+import { ArrowRight, Globe, MapPinned, Palette, Rocket, Search, Wand2 } from "lucide-react";
 
-const FEATURES = [
-  { icon: Globe, title: "Business website", body: "Six designs, built from your services and branding during setup. Your portfolio, services, FAQ, and Book a Shoot button included." },
-  { icon: MapPinned, title: "Service area pages", body: "Pick the cities you serve and ShootPortal writes a page for each one, with a map, your services, and your local work." },
-  { icon: Search, title: "SEO & Visibility", body: "Sitemaps, structured data, and automatic search-engine notifications. Connect Search Console to see what's getting found." },
-  { icon: CalendarCheck, title: "Instant Booking", body: "Clients pick an open time that fits your hours, the shoot length, and the drive from your last job." },
-  { icon: FileText, title: "Estimates and proposals", body: "An instant estimate when the request arrives, then an official proposal the client approves online." },
-  { icon: CalendarClock, title: "Calendar and team", body: "Google and Outlook calendars, drive time between shoots, reminders, and each photographer's availability." },
-  { icon: SlidersHorizontal, title: "Photo editing", body: "Edit RAW files, merge HDR brackets, and finish photos in the browser, then save them back to the project." },
-  { icon: MessageSquare, title: "Review and messages", body: "Time-stamped video comments, photo approvals, and every message kept on the job." },
-  { icon: CreditCard, title: "Payments", body: "Deposits, invoices, and payment links paid to your own Stripe. Downloads can wait until the client pays." },
-  { icon: Images, title: "Branded delivery", body: "Photos, video, tours, and documents in your client portal, with full-size, MLS-size, and ZIP downloads." },
-  { icon: PanelsTopLeft, title: "Property websites", body: "A website and social kit for every listing, built from the delivered photos. Include it or sell it to the agent." },
-  { icon: Users, title: "Clients and team", body: "Agent records with every project and balance, staff permissions, and team pay statements." },
+const AUDIENCE_LINKS = [
+  { href: "/real-estate-photography-software", label: "For real estate photographers" },
+  { href: "/drone-business-management-software", label: "For drone pilots" },
+  { href: "/photography-business-management-software", label: "For photography businesses" },
+  { href: "/video-review-approval-software", label: "For videographers" },
+  { href: "/team-scheduling-and-pay", label: "For teams with staff photographers" },
+  { href: "/photography-client-portal", label: "For a branded client experience" },
 ] as const;
 
-const PAIN_POINTS = [
-  "No more hunting through old texts and emails for project details.",
-  "No more wondering which jobs still need payment.",
-  "No more sending clients five different links.",
-  "No more keeping your calendar separate from your projects.",
-  "No more building your own workflow out of disconnected software.",
-] as const;
 
 function SectionEyebrow({ children }: { children: React.ReactNode }) {
   return (
@@ -155,12 +125,12 @@ export function PlatformLanding({
               </a>
             </div>
             <TrialFacts trialDays={trialDays} className="mt-5 justify-center" />
-            <p className="mt-3 text-sm text-[#475569]">
-              Already know you want it?{" "}
-              <a href="#pricing" className="font-semibold text-[#4F46E5] underline-offset-4 hover:underline">
-                Choose a plan and subscribe now
-              </a>
-            </p>
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm">
+              <span className="text-[#64748B]">See a live example:</span>
+              <LiveExampleLink href={DEMO_LINKS.website}>Business website</LiveExampleLink>
+              <LiveExampleLink href={DEMO_LINKS.cityPage}>City page</LiveExampleLink>
+              <LiveExampleLink href={DEMO_LINKS.propertyWebsite}>Property website</LiveExampleLink>
+            </div>
           </div>
 
           <figure className="relative mx-auto mt-14 max-w-5xl lg:mt-16">
@@ -302,35 +272,6 @@ export function PlatformLanding({
         </div>
       </section>
 
-      <section className="border-b border-[#E2E8F0] bg-[#F8FAFC]">
-        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-          <div className="max-w-2xl">
-            <SectionEyebrow>RUN THE JOB</SectionEyebrow>
-            <h2 className="mt-3 text-3xl font-semibold tracking-tight text-[#0F172A] sm:text-4xl">
-              Every part of the job, on real screens.
-            </h2>
-            <p className="mt-3 text-base leading-relaxed text-[#475569]">
-              Pick an area. Each view is ShootPortal as it runs today, shown with sample client data.
-            </p>
-          </div>
-          <div className="mt-10">
-            <FeatureTabs
-              label="ShootPortal product areas"
-              tabs={[
-                { key: "requests", title: "Requests", summary: "Clients request a shoot from your branded form.", visual: <ShowcaseImage image={MEDIA.booking.twoViews} sizes="(min-width: 1024px) 640px, 100vw" />, body: <p>The request form captures the address, the service from your catalog, a preferred date, and notes, then creates the project and the client&apos;s account.</p> },
-                { key: "estimates", title: "Estimates & approvals", summary: "Send the proposal; the client approves online.", visual: <ShowcaseImage image={MEDIA.realEstate.twoSided} sizes="(min-width: 1024px) 640px, 100vw" />, body: <p>Preliminary estimates can go out automatically. You send the official proposal and the client approves it or requests changes in their portal.</p> },
-                { key: "calendar", title: "Scheduling", summary: "Shoots on your calendar, next to Google or Outlook.", visual: <ShowcaseImage image={MEDIA.booking.calendar} sizes="(min-width: 1024px) 640px, 100vw" />, body: <p>Clients book open times themselves, or you offer up to three times. Shoots are written to your Google or Outlook calendar, busy times there block booking, and each photographer on your team has their own availability and color.</p> },
-                { key: "pipeline", title: "Projects", summary: "Every job on one board, from request to delivered.", visual: <ShowcaseImage image={MEDIA.workflow.stages} sizes="(min-width: 1024px) 640px, 100vw" />, body: <p>Projects move through clear stages, and your client follows the same progress in their portal.</p> },
-                { key: "editing", title: "Photo editing", summary: "Edit and finish photos without leaving the app.", visual: <LoopVideo video={MEDIA.shared.editing} frame="dark" />, body: <p>Open any photo from the project in the built-in editor, including RAW files from your camera or drone. Merge bracketed exposures into HDR, use one-click Auto, exposure, white balance, curves, and crop, compare before and after, then save the edit back to the project.</p> },
-                { key: "review", title: "Video review", summary: "Feedback pinned to the exact second.", visual: <ShowcaseImage image={MEDIA.videoReview.features} sizes="(min-width: 1024px) 640px, 100vw" />, body: <p>Clients comment at a timestamp; you reply, resolve, and upload numbered versions.</p> },
-                { key: "payments", title: "Payments", summary: "Clients pay in one tap; files unlock.", visual: <LoopVideo video={MEDIA.shared.checkout} frame="dark" />, body: <p>Clients tap Pay Now and pay by card or wallet (or bank account, if you turn it on) in a checkout with your brand on it, straight to your own Stripe account. They get a receipt, and their downloads unlock.</p> },
-                { key: "delivery", title: "Delivery", summary: "Photos and video in a branded portal.", visual: <ShowcaseImage image={MEDIA.delivery.gallery} sizes="(min-width: 1024px) 640px, 100vw" />, body: <p>Deliver photos, video, tours, and documents with full-size or 2048px downloads and ZIP files. Downloads can wait for payment.</p> },
-              ]}
-            />
-          </div>
-        </div>
-      </section>
-
       {/* Earn more: property websites and the Marketing Kit */}
       <section id="earn-more" className="relative scroll-mt-20 overflow-hidden border-b border-white/10 bg-[#0B1124]">
         <div className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(ellipse 60% 50% at 20% 0%, rgba(99,102,241,0.32), transparent 60%)" }} aria-hidden />
@@ -377,6 +318,36 @@ export function PlatformLanding({
         </div>
       </section>
 
+      {/* Run the job: every area on real screens */}
+      <section className="border-b border-[#E2E8F0] bg-[#F8FAFC]">
+        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+          <div className="max-w-2xl">
+            <SectionEyebrow>RUN THE JOB</SectionEyebrow>
+            <h2 className="mt-3 text-3xl font-semibold tracking-tight text-[#0F172A] sm:text-4xl">
+              Every part of the job, on real screens.
+            </h2>
+            <p className="mt-3 text-base leading-relaxed text-[#475569]">
+              Pick an area. Each view is ShootPortal as it runs today, shown with sample client data.
+            </p>
+          </div>
+          <div className="mt-10">
+            <FeatureTabs
+              label="ShootPortal product areas"
+              tabs={[
+                { key: "requests", title: "Requests", summary: "Clients request a shoot from your branded form.", visual: <ShowcaseImage image={MEDIA.booking.twoViews} sizes="(min-width: 1024px) 640px, 100vw" />, body: <p>The request form captures the address, the service from your catalog, a preferred date, and notes, then creates the project and the client&apos;s account.</p> },
+                { key: "estimates", title: "Estimates & approvals", summary: "Send the proposal; the client approves online.", visual: <ShowcaseImage image={MEDIA.realEstate.twoSided} sizes="(min-width: 1024px) 640px, 100vw" />, body: <p>Preliminary estimates can go out automatically. You send the official proposal and the client approves it or requests changes in their portal.</p> },
+                { key: "calendar", title: "Scheduling", summary: "Shoots on your calendar, next to Google or Outlook.", visual: <ShowcaseImage image={MEDIA.booking.calendar} sizes="(min-width: 1024px) 640px, 100vw" />, body: <p>Clients book open times themselves, or you offer up to three times. Shoots are written to your Google or Outlook calendar, busy times there block booking, and each photographer on your team has their own availability and color.</p> },
+                { key: "pipeline", title: "Projects", summary: "Every job on one board, from request to delivered.", visual: <ShowcaseImage image={MEDIA.workflow.stages} sizes="(min-width: 1024px) 640px, 100vw" />, body: <p>Projects move through clear stages, and your client follows the same progress in their portal.</p> },
+                { key: "editing", title: "Photo editing", summary: "Edit and finish photos without leaving the app.", visual: <LoopVideo video={MEDIA.shared.editing} frame="dark" />, body: <p>Open any photo from the project in the built-in editor, including RAW files from your camera or drone. Merge bracketed exposures into HDR, use one-click Auto, exposure, white balance, curves, and crop, compare before and after, then save the edit back to the project.</p> },
+                { key: "review", title: "Video review", summary: "Feedback pinned to the exact second.", visual: <ShowcaseImage image={MEDIA.videoReview.features} sizes="(min-width: 1024px) 640px, 100vw" />, body: <p>Clients comment at a timestamp; you reply, resolve, and upload numbered versions.</p> },
+                { key: "payments", title: "Payments", summary: "Clients pay in one tap; files unlock.", visual: <LoopVideo video={MEDIA.shared.checkout} frame="dark" />, body: <p>Clients tap Pay Now and pay by card or wallet (or bank account, if you turn it on) in a checkout with your brand on it, straight to your own Stripe account. They get a receipt, and their downloads unlock.</p> },
+                { key: "delivery", title: "Delivery", summary: "Photos and video in a branded portal.", visual: <ShowcaseImage image={MEDIA.delivery.gallery} sizes="(min-width: 1024px) 640px, 100vw" />, body: <p>Deliver photos, video, tours, and documents with full-size or 2048px downloads and ZIP files. Downloads can wait for payment.</p> },
+              ]}
+            />
+          </div>
+        </div>
+      </section>
+
       {/* Your first 10 minutes */}
       <section className="border-b border-[#E2E8F0] bg-white">
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
@@ -400,124 +371,28 @@ export function PlatformLanding({
         </div>
       </section>
 
-      {/* Workflow */}
+      {/* Who it's for: compact links to the audience and feature pages */}
       <section className="border-b border-[#E2E8F0] bg-white">
-        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-          <SectionEyebrow>ONE SIMPLE WORKFLOW</SectionEyebrow>
-          <h2 className="mt-3 text-3xl font-semibold tracking-tight text-[#0F172A] sm:text-4xl">
-            The path every job follows.
-          </h2>
-          <p className="mt-3 max-w-2xl text-base text-[#475569]">
-            From the first request to final delivery and payment, every step stays connected to the
-            same project.
-          </p>
-          <div className="mt-10">
-            <HomepageWorkflowMarquee />
-          </div>
-          <div className="mt-8">
-            <Link
-              href="/how-it-works"
-              className="text-sm font-semibold text-[#4F46E5] hover:underline"
-            >
-              See the full workflow
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* Who it's for */}
-      <section className="border-b border-[#E2E8F0] bg-white">
-        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-          <div className="max-w-2xl">
-            <SectionEyebrow>BUILT FOR YOUR KIND OF WORK</SectionEyebrow>
-            <h2 className="mt-3 text-3xl font-semibold tracking-tight text-[#0F172A] sm:text-4xl">
-              Real estate, drone, and video businesses run on ShootPortal.
-            </h2>
-            <p className="mt-3 text-base leading-relaxed text-[#475569]">
-              One platform, shaped around how commissioned media work actually happens. See it through your lens.
-            </p>
-          </div>
-          <div className="mt-10">
-            <SolutionPreviewCards
-              items={[
-                { key: "real-estate-software", image: MEDIA.realEstate.twoSided, blurb: "Agents request from your menu, approve online, and download MLS-ready files." },
-                { key: "drone-software", image: MEDIA.drone.dashboard, blurb: "Quotes with travel fees, weather reschedules, video review, and paid delivery." },
-                { key: "video-review", image: MEDIA.videoReview.hero, blurb: "Client feedback pinned to the second, numbered versions, and approval per deliverable." },
-                { key: "client-portal", image: MEDIA.portal.twoSided, blurb: "One branded link for every client: estimate, schedule, messages, payment, and files." },
-                { key: "invoicing", image: MEDIA.invoicing.dashboard, blurb: "Deposits, payment links, and receipts tied to each job, paid to your own Stripe." },
-                { key: "crm", image: MEDIA.crm.dashboard, blurb: "Every agent, property, project, and balance in one connected record." },
-              ]}
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* Features */}
-      <section className="border-b border-[#E2E8F0] bg-[#F8FAFC]">
-        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-          <SectionEyebrow>BUILT FOR THE WAY YOU WORK</SectionEyebrow>
-          <h2 className="mt-3 text-3xl font-semibold tracking-tight text-[#0F172A] sm:text-4xl">
-            What ShootPortal actually does for your business.
-          </h2>
-          <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#475569]">
-            From the first Google search to the final download, without stitching together five
-            different apps.
-          </p>
-          <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {FEATURES.map((f) => {
-              const Icon = f.icon;
-              return (
-                <div
-                  key={f.title}
-                  className="group rounded-xl border border-[#E2E8F0] bg-white p-5 transition hover:-translate-y-0.5 hover:border-[#C7D2FE] hover:bg-[#FAFBFF] hover:shadow-md"
+        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+          <h2 className="text-center text-sm font-semibold uppercase tracking-[0.16em] text-[#64748B]">Built for your kind of work</h2>
+          <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {AUDIENCE_LINKS.map((l) => (
+              <li key={l.href}>
+                <Link
+                  href={l.href}
+                  className="group flex items-center justify-between rounded-xl border border-[#E2E8F0] bg-white px-5 py-4 text-sm font-semibold text-[#0F172A] transition hover:border-[#C7D2FE] hover:bg-[#FAFBFF]"
                 >
-                  <Icon
-                    className="h-5 w-5 text-[#4F46E5] transition group-hover:scale-110"
-                    aria-hidden
-                  />
-                  <h3 className="mt-3 text-sm font-semibold text-[#0F172A]">{f.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[#475569]">{f.body}</p>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* Pain */}
-      <section className="border-b border-[#E2E8F0] bg-white">
-        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-          <div className="grid gap-10 lg:grid-cols-2 lg:items-center lg:gap-12">
-            <div>
-              <SectionEyebrow>LESS ADMIN. MORE SHOOTING.</SectionEyebrow>
-              <h2 className="mt-3 text-3xl font-semibold tracking-tight text-[#0F172A] sm:text-4xl">
-                Your business should not feel held together with duct tape.
-              </h2>
-              <p className="mt-4 text-base leading-relaxed text-[#475569]">
-                A lot of media businesses start with texts, calendar apps, Dropbox, Stripe,
-                spreadsheets, and whatever else gets the job done. That works until the business gets
-                busy.
-              </p>
-              <p className="mt-4 text-base leading-relaxed text-[#475569]">
-                ShootPortal gives you one system for the entire job so you spend less time searching
-                for information, following up on payments, sending links, and trying to remember what
-                happens next.
-              </p>
-              <ul className="mt-8 space-y-3">
-                {PAIN_POINTS.map((point) => (
-                  <li key={point} className="flex gap-3 text-base text-[#0F172A]">
-                    <span
-                      className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#4F46E5]"
-                      aria-hidden
-                    />
-                    {point}
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-8 text-lg font-semibold text-[#0F172A]">Shoot more. Manage less.</p>
-            </div>
-            <HomePainConverge />
-          </div>
+                  {l.label}
+                  <ArrowRight className="h-4 w-4 text-[#4F46E5] transition group-hover:translate-x-0.5" aria-hidden />
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-6 text-center text-sm">
+            <Link href="/features" className="font-semibold text-[#4F46E5] underline-offset-4 hover:underline">
+              See every feature
+            </Link>
+          </p>
         </div>
       </section>
 
@@ -539,6 +414,8 @@ export function PlatformLanding({
           <LoopVideo video={MEDIA.drone.film} frame="dark" />
         </div>
       </section>
+
+      <Testimonials />
 
       {/* Pricing */}
       <section id="pricing" className="scroll-mt-20 border-b border-[#E2E8F0] bg-[#F8FAFC]">

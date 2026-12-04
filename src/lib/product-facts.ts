@@ -174,9 +174,10 @@ export const PRODUCT_FACT_GROUPS: readonly ProductFactGroup[] = [
         id: "photo-editor",
         name: "Photo editor",
         summary:
-          "Edit in the browser, including RAW files and HDR merges of bracketed shots, and save back to the project.",
+          "Edit in the browser, open RAW files, merge bracketed shots into HDR, and save back to the project.",
         details: [
-          "About 40 RAW formats, including CR2, CR3, NEF, ARW, RAF and DNG (DJI and Apple ProRAW).",
+          "Opens about 40 RAW formats, including CR2, CR3, NEF, ARW, RAF and DNG (DJI and Apple ProRAW), by editing the full-size image the camera stores in the file. The RAW original is kept.",
+          "HDR merge of 2 to 9 bracketed photos, with auto-align and deghosting.",
           "Copy and paste adjustments across a batch, and compare before and after.",
           "Keeps the original plus the 5 most recent edits.",
         ],
@@ -263,7 +264,7 @@ export const PRODUCT_FACT_GROUPS: readonly ProductFactGroup[] = [
       {
         id: "staff",
         name: "Staff accounts",
-        summary: "Add photographers and editors with about 25 permissions, presets, and assignments per project.",
+        summary: "Add photographers and editors with more than two dozen permissions, presets, and assignments per project. Staff accounts are not limited.",
         details: [],
       },
       {

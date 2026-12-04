@@ -56,6 +56,9 @@ const SOLUTION_CLUSTER: Record<SolutionKey, string> = {
   "website-builder": "Website builder",
   "local-seo": "Local SEO",
   "property-websites": "Property websites",
+  "team": "Team and pay",
+  "analytics": "Business analytics",
+  "photo-editor": "Photo editing",
 };
 
 const CATEGORY_CLUSTER: Record<string, string> = {
