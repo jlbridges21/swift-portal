@@ -226,24 +226,26 @@ export function resolveEffectiveReferralDiscount(
   };
 }
 
-/** Offer copy for co-branded landing pages — null when discount is off or invalid. */
+/**
+ * Offer copy for co-branded landing pages (null when the discount is off or invalid). The page
+ * puts "Your discount from {partner}:" in front and "Applied automatically when you subscribe." after.
+ */
 export function formatPartnerReferralLandingOffer(config: EffectiveReferralDiscount): string | null {
   if (!config.enabled) return null;
-  const parts: string[] = [];
-  if (config.amountOffCents > 0 && config.durationMonths > 0) {
-    const amt = formatCents(config.amountOffCents);
-    const months = config.durationMonths;
-    parts.push(
-      `${amt}/month off your first ${months} paid month${months === 1 ? "" : "s"} on monthly billing`
-    );
-  }
-  if (config.annualEnabled && config.annualAmountOffCents > 0) {
-    parts.push(
-      `${formatCents(config.annualAmountOffCents)} off your first annual invoice (once) on annual billing`
-    );
-  }
-  if (parts.length === 0) return null;
-  return `Get ${parts.join("; ")} when you subscribe through this page.`;
+  const monthly =
+    config.amountOffCents > 0 && config.durationMonths > 0
+      ? config.durationMonths === 1
+        ? `${formatCents(config.amountOffCents)} off your first month`
+        : `${formatCents(config.amountOffCents)} off each of your first ${config.durationMonths} months`
+      : null;
+  const annual =
+    config.annualEnabled && config.annualAmountOffCents > 0
+      ? `${formatCents(config.annualAmountOffCents)} off your first year`
+      : null;
+  if (monthly && annual) return `${monthly}, or ${annual} if you pay annually.`;
+  if (monthly) return `${monthly} on monthly billing.`;
+  if (annual) return `${annual} when you pay annually.`;
+  return null;
 }
 
 /**

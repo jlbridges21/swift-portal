@@ -17,14 +17,17 @@ export const PARTNER_LANDING_LIMITS = {
 export const DEFAULT_PARTNER_CTA_LABEL = "Start your free trial";
 
 export const DEFAULT_PARTNER_SUBHEADLINE =
-  "ShootPortal gives photographers and drone professionals one place to manage clients, schedule shoots, deliver media, send invoices, and get paid.";
+  "ShootPortal is the business app for real estate and drone photographers. You get a website that helps local clients find you, a portal with your logo for delivering photos, and payments that come in without chasing.";
 
 export const DEFAULT_PARTNER_LANDING_BENEFITS = [
-  "Request → estimate → schedule → deliver on one project timeline",
-  "Branded client portal your customers actually use",
-  "Secure Stripe payments and organized media delivery",
-  "Less email back-and-forth — everything stays on the job",
+  "A website with a page for every town you serve, so local clients can find you",
+  "Deliver photos and video in a portal with your logo",
+  "Get paid by card. ShootPortal takes 0% of what clients pay.",
+  "Reminders, receipts and payment links go out on their own",
 ] as const;
+
+/** Default H1. The partner's name moves to the "Recommended by" line above it. */
+export const DEFAULT_PARTNER_HEADLINE = "Book shoots, deliver photos and get paid, all in one app";
 
 export const SHOOTPORTAL_LANDING_PRIMARY = "#0F172A";
 export const SHOOTPORTAL_LANDING_ACCENT = "#4F46E5";
@@ -92,9 +95,16 @@ export function resolvePartnerLandingPhotoLayout(
   };
 }
 
-export function defaultPartnerLandingHeadline(brandName: string): string {
-  const name = brandName.trim() || "Our studio";
-  return `${name} recommends ShootPortal`;
+export function defaultPartnerLandingHeadline(_brandName?: string): string {
+  return DEFAULT_PARTNER_HEADLINE;
+}
+
+/**
+ * Saved headlines like "Acme recommends ShootPortal" (the old default, sometimes retyped as
+ * "Shoot Portal") repeat the "Recommended by" line, so they render as the default headline.
+ */
+export function isLegacyRecommendsHeadline(headline: string): boolean {
+  return /^.+\s+recommends\s+shoot\s?portal[.!]?$/i.test(headline.trim());
 }
 
 export type PartnerLandingDefaults = {

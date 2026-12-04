@@ -1,5 +1,4 @@
-import { assertActivePlanKey, resolvePlanTrialDays } from "@/lib/entitlements";
-import { FALLBACK_TRIAL_DAYS, formatPlanPrice } from "@/lib/plan-catalog";
+import { loadPriceFacts } from "@/lib/price-facts-server";
 import { getCanonicalSiteUrl, SITE } from "@/lib/site-metadata";
 import { SOLUTION_GROUPS, SOLUTION_PAGES } from "@/lib/solutions";
 import { TOOLS } from "@/lib/tools/registry";
@@ -7,29 +6,13 @@ import { RESOURCES } from "@/lib/resources/registry";
 import { COMPETITORS, comparePath } from "@/lib/compare/competitors";
 import { getAllArticles } from "@/lib/blog/registry";
 import { resolveSeoHost } from "@/lib/website/metadata-routes";
-import { NOT_INCLUDED, PRODUCT_FACT_GROUPS, pricingSentence, type PriceFacts } from "@/lib/product-facts";
+import { NOT_INCLUDED, PRODUCT_FACT_GROUPS, pricingSentence } from "@/lib/product-facts";
 
 /**
  * /llms.txt (https://llmstxt.org): a Markdown map of the marketing site for AI assistants, and
  * /llms-full.txt with every feature's details. Built from the same registries as the sitemap and
  * the fact sheet in product-facts.ts, with the price from the live plan.
  */
-
-async function loadPriceFacts(): Promise<PriceFacts> {
-  try {
-    const studio = await assertActivePlanKey("studio");
-    const limits = (studio.limits ?? {}) as Record<string, unknown>;
-    return {
-      monthly: studio.price_monthly_cents != null ? formatPlanPrice(studio.price_monthly_cents) : null,
-      annual: studio.price_annual_cents != null ? formatPlanPrice(studio.price_annual_cents) : null,
-      trialDays: resolvePlanTrialDays(studio, "marketing"),
-      storageGb: typeof limits.storage_gb === "number" ? limits.storage_gb : null,
-      unlimitedProjects: limits.projects_per_month === null,
-    };
-  } catch {
-    return { monthly: null, annual: null, trialDays: FALLBACK_TRIAL_DAYS, storageGb: null, unlimitedProjects: false };
-  }
-}
 
 /** Only the platform's own host serves llms.txt; business websites and portals get a 404. */
 export async function isPlatformHost(): Promise<boolean> {

@@ -782,11 +782,11 @@ export function PartnerLandingEditorForm({
           <p className="text-sm text-muted">
             {defaults.offerText
               ? defaults.offerText
-              : "No active referral discount for your account — the offer block stays hidden even when enabled."}
+              : "No active referral discount for your account, so the offer block stays hidden even when enabled."}
           </p>
           <FieldHelp>
-            Highlight box above the signup button (accent border). Copy comes from your live referral
-            discount settings and cannot be edited here.
+            Highlight box above the signup button, starting with &ldquo;Your discount from {brandName}&rdquo;. Copy comes from
+            your live referral discount settings and cannot be edited here.
           </FieldHelp>
         </div>
 
@@ -802,7 +802,7 @@ export function PartnerLandingEditorForm({
             placeholder={`Why ${brandName} recommends ShootPortal`}
             maxLength={PARTNER_LANDING_LIMITS.testimonialQuote}
           />
-          <FieldHelp>Optional quote block at the bottom of the left column. Leave blank to hide.</FieldHelp>
+          <FieldHelp>Shows under your photo, in your own words. Leave blank to hide.</FieldHelp>
         </div>
 
         <div className="space-y-2">

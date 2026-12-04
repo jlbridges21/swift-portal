@@ -15,6 +15,7 @@ import {
   SHOOTPORTAL_LANDING_ACCENT,
   SHOOTPORTAL_LANDING_PRIMARY,
   buildPartnerLandingDefaultsFromConstants,
+  isLegacyRecommendsHeadline,
   resolvePartnerLandingPhotoLayout,
   type PartnerLandingDefaults,
 } from "@/lib/partner-landing.constants";
@@ -33,6 +34,8 @@ export type ResolvedPartnerLandingContent = {
   photoUrl: string;
   photoWidth: number | null;
   photoHeight: number | null;
+  /** True when the partner has not uploaded a photo (shared default image). */
+  photoIsDefault: boolean;
   testimonialQuote: string | null;
   testimonialAttribution: string | null;
   accentColor: string;
@@ -91,8 +94,9 @@ export function resolvePartnerLandingContentSync(args: {
   const brandName = args.brandName.trim() || "Our studio";
   const defaults = args.defaults ?? buildPartnerLandingDefaultsFromConstants(brandName);
 
+  const storedHeadline = sanitizePlainText(args.headline ?? "", PARTNER_LANDING_LIMITS.headline);
   const headline =
-    sanitizePlainText(args.headline ?? "", PARTNER_LANDING_LIMITS.headline) || defaults.headline;
+    storedHeadline && !isLegacyRecommendsHeadline(storedHeadline) ? storedHeadline : defaults.headline;
   const subheadline =
     sanitizePlainText(args.subheadline ?? "", PARTNER_LANDING_LIMITS.subheadline) ||
     defaults.subheadline;
@@ -142,6 +146,7 @@ export function resolvePartnerLandingContentSync(args: {
     photoUrl: photoLayout.src,
     photoWidth: photoLayout.width,
     photoHeight: photoLayout.height,
+    photoIsDefault: photoLayout.isDefault,
     testimonialQuote: testimonialQuote || null,
     testimonialAttribution: testimonialAttribution || null,
     accentColor: theme.accent,
