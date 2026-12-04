@@ -2,229 +2,262 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import type { BusinessEconomicsRow } from "@/lib/platform-economics";
-import { formatBytes, formatPct, formatUsd } from "@/lib/economics/assumptions";
-import { Input } from "@/components/ui/input";
+import { formatBytes, formatPct } from "@/lib/economics/assumptions";
+import { subscriptionLabel } from "@/lib/platform-labels";
 import { Modal } from "@/components/ui/modal";
+import {
+  DataTable,
+  money,
+  type TableColumn,
+  type TableFilter,
+  type TableRow,
+} from "@/components/platform/console/data-table";
+import { ConsoleBadge } from "@/components/platform/console/status-badge";
 import { StorageCell, marginTone } from "@/components/platform/economics/ui";
 import { BusinessEconomicsSummary } from "@/components/platform/economics/business-summary";
 import { BusinessEconomicsHistoryCharts } from "@/components/platform/economics/business-history";
 import { cn } from "@/lib/utils";
 
-type SortKey = "name" | "plan" | "mrr" | "storage" | "utilization" | "growth" | "egress" | "cost" | "contribution" | "margin";
+const FILTERS: TableFilter[] = [
+  { id: "live", label: "Live", field: "isLive", values: [true] },
+  { id: "paying", label: "Paying", field: "isPaying", values: [true] },
+  {
+    id: "near_limit",
+    label: "Over 75% of allowance",
+    field: "nearLimit",
+    values: [true],
+  },
+  {
+    id: "low_margin",
+    label: "Margin under 50%",
+    field: "lowMargin",
+    values: [true],
+  },
+  {
+    id: "heavy_downloads",
+    label: "Downloads over 2× stored",
+    field: "heavyDownloads",
+    values: [true],
+  },
+  { id: "growing", label: "Growing", field: "growing", values: [true] },
+];
 
-const VIEWS = [
-  { key: "all", label: "All live" },
-  { key: "paying", label: "Paying" },
-  { key: "near_limit", label: "≥ 75% of allowance" },
-  { key: "low_margin", label: "Margin < 50%" },
-  { key: "heavy_downloads", label: "Downloads > 2× stored" },
-  { key: "growing", label: "Growing" },
-  { key: "include_inactive", label: "Include inactive" },
-] as const;
-type View = (typeof VIEWS)[number]["key"];
-
-const SORTS: Record<SortKey, (r: BusinessEconomicsRow) => number | string> = {
-  name: (r) => r.name.toLowerCase(),
-  plan: (r) => r.planName.toLowerCase(),
-  mrr: (r) => r.mrr,
-  storage: (r) => r.storageBytes,
-  utilization: (r) => r.utilization ?? -1,
-  growth: (r) => r.storageGrowthBytes ?? -Infinity,
-  egress: (r) => r.monthlyEgressBytes,
-  cost: (r) => r.cost.total + r.stripeFees,
-  contribution: (r) => r.contribution,
-  margin: (r) => r.margin ?? Infinity,
-};
-
+/** Business economics table: DataTable with filters, plan picker, CSV, and a detail drawer per row. */
 export function BusinessComparison({
   rows,
   windowDays,
   initialFocus,
+  initialView,
+  hasGrowth,
 }: {
   rows: BusinessEconomicsRow[];
   windowDays: number;
   initialFocus?: string | null;
+  initialView?: string | null;
+  /** Show the 30-day storage change column (only once a 30-day-old snapshot exists). */
+  hasGrowth: boolean;
 }) {
-  const [q, setQ] = useState("");
-  const [view, setView] = useState<View>("all");
   const [plan, setPlan] = useState("all");
-  const [sort, setSort] = useState<{ key: SortKey; dir: "asc" | "desc" }>({ key: "cost", dir: "desc" });
   const [focus, setFocus] = useState<string | null>(initialFocus ?? null);
+  const plans = useMemo(
+    () => [...new Map(rows.map((r) => [r.plan, r.planName])).entries()],
+    [rows],
+  );
+  const byId = useMemo(() => new Map(rows.map((r) => [r.id, r])), [rows]);
 
-  const plans = useMemo(() => [...new Map(rows.map((r) => [r.plan, r.planName])).entries()], [rows]);
-
-  const filtered = useMemo(() => {
-    const needle = q.trim().toLowerCase();
-    const out = rows.filter((r) => {
-      const isLive = r.status === "active" && !r.deleted;
-      if (view !== "include_inactive" && !isLive) return false;
-      if (plan !== "all" && r.plan !== plan) return false;
-      if (needle && !r.name.toLowerCase().includes(needle) && !r.slug.toLowerCase().includes(needle)) return false;
-      switch (view) {
-        case "paying":
-          return r.isPaying;
-        case "near_limit":
-          return (r.utilization ?? 0) >= 0.75;
-        case "low_margin":
-          return r.isPaying && (r.margin ?? 1) < 0.5;
-        case "heavy_downloads":
-          return r.storageBytes > 0 && r.monthlyEgressBytes > r.storageBytes * 2;
-        case "growing":
-          return (r.storageGrowthBytes ?? 0) > 0;
-        default:
-          return true;
-      }
-    });
-    const get = SORTS[sort.key];
-    return out.sort((x, y) => {
-      const a = get(x);
-      const b = get(y);
-      const c = typeof a === "string" ? a.localeCompare(String(b)) : (a as number) - (b as number);
-      return sort.dir === "asc" ? c : -c;
-    });
-  }, [rows, q, view, plan, sort]);
-
-  const totals = filtered.reduce(
-    (acc, r) => ({
-      mrr: acc.mrr + r.mrr,
-      storage: acc.storage + r.storageBytes,
-      egress: acc.egress + r.monthlyEgressBytes,
-      cost: acc.cost + r.cost.total + r.stripeFees,
-      contribution: acc.contribution + r.contribution,
-    }),
-    { mrr: 0, storage: 0, egress: 0, cost: 0, contribution: 0 }
+  const tableRows: TableRow[] = useMemo(
+    () =>
+      rows
+        .filter((r) => plan === "all" || r.plan === plan)
+        .map((r) => {
+          const s = subscriptionLabel(
+            r.isComped ? "comped" : r.subscriptionStatus,
+          );
+          return {
+            _id: r.id,
+            business: r.name,
+            plan: r.planName,
+            status: { label: s.label, tone: s.tone },
+            billing:
+              r.interval === "annual"
+                ? "Annual"
+                : r.interval === "monthly"
+                  ? "Monthly"
+                  : null,
+            mrr: Math.round(r.mrr * 100),
+            storage: r.storageBytes,
+            growth: r.storageGrowthBytes,
+            delivered: r.monthlyEgressBytes,
+            cost: Math.round((r.cost.total + r.stripeFees) * 100),
+            contribution: Math.round(r.contribution * 100),
+            margin:
+              r.margin == null ? null : Math.round(r.margin * 1000) / 10 + 0,
+            isLive: r.status === "active" && !r.deleted,
+            isPaying: r.isPaying,
+            nearLimit: (r.utilization ?? 0) >= 0.75,
+            lowMargin: r.isPaying && (r.margin ?? 1) < 0.5,
+            heavyDownloads:
+              r.storageBytes > 0 && r.monthlyEgressBytes > r.storageBytes * 2,
+            growing: (r.storageGrowthBytes ?? 0) > 0,
+          };
+        }),
+    [rows, plan],
   );
 
-  const focused = focus ? rows.find((r) => r.id === focus) ?? null : null;
-
-  const th = (key: SortKey, label: string, title?: string) => {
-    const active = sort.key === key;
-    const Icon = active ? (sort.dir === "asc" ? ArrowUp : ArrowDown) : ArrowUpDown;
-    return (
-      <th className="py-2 pr-3 font-medium" aria-sort={active ? (sort.dir === "asc" ? "ascending" : "descending") : "none"}>
+  const columns: TableColumn[] = [
+    {
+      key: "business",
+      header: "Business",
+      className: "min-w-[12rem]",
+      render: (row) => (
         <button
           type="button"
-          title={title}
-          className={cn("inline-flex items-center gap-1 whitespace-nowrap hover:text-heading", active && "text-heading")}
-          onClick={() => setSort((s) => ({ key, dir: s.key === key && s.dir === "desc" ? "asc" : "desc" }))}
+          className="text-left font-medium text-heading underline-offset-2 hover:text-accent hover:underline"
+          onClick={() => setFocus(String(row._id))}
         >
-          {label}
-          <Icon className="h-3 w-3" aria-hidden />
+          {String(row.business)}
         </button>
-      </th>
-    );
-  };
+      ),
+    },
+    { key: "plan", header: "Plan" },
+    { key: "status", header: "Status", type: "badge" },
+    { key: "billing", header: "Billing", defaultHidden: true },
+    {
+      key: "mrr",
+      header: "MRR",
+      type: "money",
+      hint: "List price per month (annual ÷ 12)",
+    },
+    {
+      key: "storage",
+      header: "Storage",
+      type: "bytes",
+      render: (row) => {
+        const r = byId.get(String(row._id));
+        return r ? (
+          <StorageCell
+            bytes={r.storageBytes}
+            allowanceGb={r.allowanceGb}
+            utilization={r.utilization}
+          />
+        ) : null;
+      },
+    },
+    ...(hasGrowth
+      ? [
+          {
+            key: "growth",
+            header: "30-day change",
+            type: "bytes" as const,
+            hint: "Change vs the storage measurement about 30 days ago",
+            render: (row: TableRow) => {
+              const v = row.growth as number | null;
+              return v == null ? (
+                <span className="text-muted">—</span>
+              ) : (
+                <span className="tabular-nums text-muted">{`${v >= 0 ? "+" : "−"}${formatBytes(Math.abs(v))}`}</span>
+              );
+            },
+          },
+        ]
+      : []),
+    {
+      key: "delivered",
+      header: `Delivered (${windowDays} days)`,
+      type: "bytes",
+    },
+    {
+      key: "cost",
+      header: "Cost / month",
+      type: "money",
+      hint: "Own infrastructure + Stripe fees (no share of fixed costs)",
+    },
+    {
+      key: "contribution",
+      header: "Contribution",
+      type: "money",
+      render: (row) => {
+        const r = byId.get(String(row._id));
+        return (
+          <span
+            className={cn(
+              "tabular-nums",
+              r?.mrr ? marginTone(r.margin) : "text-muted",
+            )}
+          >
+            {money(Number(row.contribution))}
+          </span>
+        );
+      },
+    },
+    {
+      key: "margin",
+      header: "Margin",
+      type: "number",
+      hint: "Contribution ÷ MRR",
+      render: (row) => {
+        const r = byId.get(String(row._id));
+        return (
+          <span
+            className={cn(
+              "font-medium tabular-nums",
+              marginTone(r?.margin ?? null),
+            )}
+          >
+            {formatPct(r?.margin ?? null, 0)}
+          </span>
+        );
+      },
+    },
+  ];
+
+  const focused = focus ? (byId.get(focus) ?? null) : null;
+  const focusedStatus = focused
+    ? subscriptionLabel(
+        focused.isComped ? "comped" : focused.subscriptionStatus,
+      )
+    : null;
+  const validView =
+    initialView && FILTERS.some((f) => f.id === initialView)
+      ? initialView
+      : "live";
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <Input className="lg:max-w-xs" placeholder="Search businesses…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search businesses" />
-        <div className="flex flex-wrap items-center gap-1.5">
-          {VIEWS.map((v) => (
-            <button
-              key={v.key}
-              type="button"
-              onClick={() => setView(v.key)}
-              className={cn(
-                "rounded-full border px-2.5 py-1 text-xs font-medium transition",
-                view === v.key ? "border-heading bg-heading text-white" : "border-border text-muted hover:text-heading"
-              )}
+      <DataTable
+        id="economics-businesses"
+        exportName="business-economics"
+        searchPlaceholder="Search businesses"
+        emptyText="No businesses match."
+        filters={FILTERS}
+        defaultFilter={validView}
+        defaultSort={{ key: "cost", dir: "desc" }}
+        columns={columns}
+        rows={tableRows}
+        toolbar={
+          <label className="inline-flex items-center">
+            <span className="sr-only">Plan</span>
+            <select
+              aria-label="Filter by plan"
+              className="h-10 rounded-lg border border-border bg-card px-3 text-sm text-heading"
+              value={plan}
+              onChange={(e) => setPlan(e.target.value)}
             >
-              {v.label}
-            </button>
-          ))}
-          <select
-            aria-label="Filter by plan"
-            className="rounded-lg border border-border bg-card px-2 py-1 text-xs text-heading"
-            value={plan}
-            onChange={(e) => setPlan(e.target.value)}
-          >
-            <option value="all">All plans</option>
-            {plans.map(([key, name]) => (
-              <option key={key} value={key}>
-                {name}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
-
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[980px] text-left text-sm">
-          <thead>
-            <tr className="border-b border-border text-xs text-muted">
-              {th("name", "Business")}
-              {th("plan", "Plan")}
-              {th("mrr", "MRR", "Subscription list price, monthly equivalent")}
-              {th("storage", "Storage")}
-              {th("growth", "30d Δ", "Change vs the snapshot ~30 days ago")}
-              {th("egress", `Delivered ${windowDays}d`)}
-              {th("cost", "Cost / mo", "Marginal infrastructure + Stripe fees")}
-              {th("contribution", "Contribution")}
-              {th("margin", "Margin")}
-            </tr>
-          </thead>
-          <tbody>
-            {filtered.map((r) => (
-              <tr
-                key={r.id}
-                className="cursor-pointer border-b border-border last:border-0 hover:bg-subtle/60"
-                onClick={() => setFocus(r.id)}
-              >
-                <td className="py-2.5 pr-3">
-                  <button type="button" className="text-left font-medium text-heading underline-offset-2 hover:underline" onClick={() => setFocus(r.id)}>
-                    {r.name}
-                  </button>
-                  <div className="text-xs text-muted">
-                    {r.isComped ? "comped" : r.subscriptionStatus}
-                    {r.interval === "annual" ? " · annual" : ""}
-                  </div>
-                </td>
-                <td className="py-2.5 pr-3">{r.planName}</td>
-                <td className="py-2.5 pr-3 tabular-nums">{r.mrr ? formatUsd(r.mrr) : <span className="text-muted">—</span>}</td>
-                <td className="py-2.5 pr-3">
-                  <StorageCell bytes={r.storageBytes} allowanceGb={r.allowanceGb} utilization={r.utilization} />
-                </td>
-                <td className="py-2.5 pr-3 tabular-nums text-muted">
-                  {r.storageGrowthBytes != null ? `${r.storageGrowthBytes >= 0 ? "+" : "−"}${formatBytes(Math.abs(r.storageGrowthBytes))}` : "—"}
-                </td>
-                <td className="py-2.5 pr-3 tabular-nums">{formatBytes(r.monthlyEgressBytes)}</td>
-                <td className="py-2.5 pr-3 tabular-nums">{formatUsd(r.cost.total + r.stripeFees)}</td>
-                <td className={cn("py-2.5 pr-3 tabular-nums", r.mrr ? marginTone(r.margin) : "text-muted")}>{formatUsd(r.contribution)}</td>
-                <td className={cn("py-2.5 tabular-nums font-medium", marginTone(r.margin))}>{formatPct(r.margin, 0)}</td>
-              </tr>
-            ))}
-            {filtered.length === 0 && (
-              <tr>
-                <td colSpan={9} className="py-8 text-center text-muted">
-                  No businesses match.
-                </td>
-              </tr>
-            )}
-          </tbody>
-          {filtered.length > 1 && (
-            <tfoot>
-              <tr className="border-t-2 border-border text-xs font-medium text-heading">
-                <td className="py-2 pr-3" colSpan={2}>
-                  {filtered.length} businesses
-                </td>
-                <td className="py-2 pr-3 tabular-nums">{formatUsd(totals.mrr)}</td>
-                <td className="py-2 pr-3 tabular-nums">{formatBytes(totals.storage)}</td>
-                <td />
-                <td className="py-2 pr-3 tabular-nums">{formatBytes(totals.egress)}</td>
-                <td className="py-2 pr-3 tabular-nums">{formatUsd(totals.cost)}</td>
-                <td className="py-2 pr-3 tabular-nums">{formatUsd(totals.contribution)}</td>
-                <td className="py-2 tabular-nums">{totals.mrr ? formatPct(totals.contribution / totals.mrr, 0) : "—"}</td>
-              </tr>
-            </tfoot>
-          )}
-        </table>
-      </div>
+              <option value="all">All plans</option>
+              {plans.map(([key, name]) => (
+                <option key={key} value={key}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </label>
+        }
+      />
       <p className="text-xs text-muted">
-        Costs are marginal (no share of included quotas or fixed fees), so the column total is an upper bound on usage cost. Click a row for
-        details.
+        Costs are each business&apos;s own usage at list rates, before the
+        platform&apos;s included quotas and fixed fees, so the total is an upper
+        bound. Open a business for its breakdown and history.
       </p>
 
       <Modal
@@ -234,11 +267,25 @@ export function BusinessComparison({
         className="sm:max-w-5xl"
         footer={
           focused ? (
-            <div className="flex w-full justify-between gap-2 text-sm">
-              <Link href={`/platform/businesses/${focused.id}`} className="text-accent underline">
-                Open business record
-              </Link>
-              <button type="button" className="text-muted hover:text-heading" onClick={() => setFocus(null)}>
+            <div className="flex w-full flex-wrap items-center justify-between gap-2 text-sm">
+              <span className="inline-flex items-center gap-2">
+                {focusedStatus ? (
+                  <ConsoleBadge tone={focusedStatus.tone}>
+                    {focusedStatus.label}
+                  </ConsoleBadge>
+                ) : null}
+                <Link
+                  href={`/platform/businesses/${focused.id}`}
+                  className="text-accent underline"
+                >
+                  Open business record
+                </Link>
+              </span>
+              <button
+                type="button"
+                className="text-muted hover:text-heading"
+                onClick={() => setFocus(null)}
+              >
                 Close
               </button>
             </div>

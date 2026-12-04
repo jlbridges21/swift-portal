@@ -29,7 +29,7 @@ export function ArticleTable({ rows, rangeQuery }: { rows: ArticleRow[]; rangeQu
   const [q, setQ] = useState("");
   const [model, setModel] = useState<Model>("first");
   const [sort, setSort] = useState<{ key: SortKey; dir: "asc" | "desc" }>({ key: "pageviews", dir: "desc" });
-  const [onlyActive, setOnlyActive] = useState(false);
+  const [onlyActive, setOnlyActive] = useState(true);
 
   const data = useMemo(() => {
     const term = q.trim().toLowerCase();
@@ -124,7 +124,7 @@ export function ArticleTable({ rows, rangeQuery }: { rows: ArticleRow[]; rangeQu
         </div>
       </div>
       {model === "assisted" ? (
-        <p className="mb-3 text-xs text-muted">Assisted counts overlap: one registration can be assisted by several articles. Do not add them up.</p>
+        <p className="mb-3 text-xs text-muted">Assisted counts overlap: one sign-up can be helped by several articles, so don’t add them up.</p>
       ) : null}
       <div className="overflow-x-auto">
         <table className="w-full min-w-[68rem] text-sm">
@@ -134,13 +134,13 @@ export function ArticleTable({ rows, rangeQuery }: { rows: ArticleRow[]; rangeQu
               {header("visitors", "Visitors")}
               {header("sessions", "Sessions")}
               {header("pageviews", "Views")}
-              {header("ctaClicks", "CTA clicks")}
-              {header("registrations", "Reg.")}
+              {header("ctaClicks", "Button clicks")}
+              {header("registrations", "Sign-ups")}
               {header("trials", "Trials")}
               {header("activated", "Activated")}
               {header("paid", "Paying")}
-              {header("signupRate", "Signup rate", "Credited registrations ÷ consented article visitors (the only visitors attribution can link). Not shown for Assisted.")}
-              {header("paidRate", "Paid rate", "Paying ÷ credited registrations")}
+              {header("signupRate", "Signup rate", "Credited sign-ups ÷ article visitors who allowed tracking (the only visitors a sign-up can be linked to). Not shown for Assisted.")}
+              {header("paidRate", "Paid rate", "Paying ÷ credited sign-ups")}
               {header("revenueCents", "Revenue")}
             </tr>
           </thead>
@@ -168,7 +168,11 @@ export function ArticleTable({ rows, rangeQuery }: { rows: ArticleRow[]; rangeQu
             ))}
           </tbody>
         </table>
-        {!data.length ? <p className="py-8 text-center text-sm text-muted">No articles match.</p> : null}
+        {!data.length ? (
+          <p className="py-6 text-center text-sm text-muted">
+            {onlyActive && !q.trim() ? "No article had views or sign-ups in this range. Untick “Hide articles with no activity” to list them all." : "No articles match."}
+          </p>
+        ) : null}
       </div>
     </div>
   );

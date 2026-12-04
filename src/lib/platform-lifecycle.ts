@@ -237,8 +237,15 @@ export async function buildLifecycleVariables(
   }
 
   const sub = getSubscriptionState(business, now);
+  // Whole days left, rounded DOWN for email copy: the reminder cron runs a few hours before the
+  // exact 7/3/1-day mark, and rounding up made "7 days" emails say "ends in 8 days".
+  // (sub.daysLeftInTrial rounds up for in-app banners; that behaviour is unchanged.)
+  const trialEndMs = business.trial_ends_at ? new Date(business.trial_ends_at).getTime() : NaN;
+  const nowMs = (now ?? new Date()).getTime();
   const daysRemaining =
-    sub.daysLeftInTrial != null ? String(sub.daysLeftInTrial) : "";
+    sub.daysLeftInTrial != null
+      ? String(Number.isFinite(trialEndMs) ? Math.max(1, Math.floor((trialEndMs - nowMs) / 86_400_000)) : sub.daysLeftInTrial)
+      : "";
   const trialEndDate = business.trial_ends_at
     ? new Date(business.trial_ends_at).toLocaleDateString("en-US", {
         year: "numeric",

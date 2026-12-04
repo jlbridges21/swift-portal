@@ -23,8 +23,8 @@ type Props = {
 };
 
 /**
- * Super-admin landing editor — full slug / is_active control.
- * Supplies the same partner-detail section nav used on other /platform/partners/[id]/* pages.
+ * Owner's landing page editor for one partner (full address and on/off control). Opens full
+ * screen from Profile → Landing page; the left rail keeps the partner's tabs reachable.
  */
 export function PartnerLandingEditor({
   partnerId,
@@ -51,13 +51,22 @@ export function PartnerLandingEditor({
           <span className="mx-1" aria-hidden>
             /
           </span>
-          <span className="text-heading">{brandName}</span>
+          <Link href={`/platform/partners/${partnerId}/settings`} className="hover:text-heading">
+            {brandName}
+          </Link>
+          <span className="mx-1" aria-hidden>
+            /
+          </span>
+          <span className="text-heading">Landing page</span>
         </nav>
         <p className="mt-2 text-sm font-semibold text-heading">{brandName}</p>
-        <p className="mt-0.5 text-xs leading-relaxed text-muted">
-          {partnerName} · {partnerEmail} ·{" "}
-          <span className="font-mono">{referralCode}</span> · {commissionRatePct}% · {status}
+        <p className="mt-0.5 break-words text-xs leading-relaxed text-muted">
+          {partnerName} · {partnerEmail} · <span className="font-mono">{referralCode}</span> · {commissionRatePct}% ·{" "}
+          {status === "active" ? "Active" : "Suspended"}
         </p>
+        <Link href={`/platform/partners/${partnerId}/settings#landing`} className="mt-2 inline-block text-xs font-medium text-accent hover:underline">
+          ← Back to profile
+        </Link>
       </div>
       <PlatformPartnerDetailNav partnerId={partnerId} />
     </div>

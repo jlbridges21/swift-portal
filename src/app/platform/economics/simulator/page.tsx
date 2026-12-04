@@ -3,6 +3,7 @@ import { listSavedScenarios, loadEconomicsDataset } from "@/lib/platform-economi
 import { GB, formatPct } from "@/lib/economics/assumptions";
 import type { SimBaseline } from "@/lib/economics/simulator";
 import { Notice } from "@/components/platform/analytics/ui";
+import { ConsolePage, ConsolePageHeader } from "@/components/platform/console/page-header";
 import { PricingSimulator, type ActualSnapshot, type CurrentPlan } from "@/components/platform/economics/pricing-simulator";
 
 export const dynamic = "force-dynamic";
@@ -55,8 +56,15 @@ export default async function SimulatorPage() {
         }
       : null;
 
+  const payingRows = ds.rows.filter((r) => r.isPaying);
+  const referralShare = payingRows.length ? payingRows.filter((r) => r.referredByPartner).length / payingRows.length : null;
+
   return (
-    <div className="space-y-4">
+    <ConsolePage>
+      <ConsolePageHeader
+        title="Pricing simulator"
+        description="Try prices, storage tiers, growth and partner costs and see what they do to revenue and margin. Nothing here changes real plans or Stripe."
+      />
       <div className="text-sm text-muted">
         Baseline from today&apos;s {p.live} live businesses:{" "}
         {baseline.avgUtilization != null ? <>average utilization <strong className="text-heading">{formatPct(baseline.avgUtilization, 1)}</strong></> : "no storage measured yet"}
@@ -73,9 +81,9 @@ export default async function SimulatorPage() {
         {p.live < 20 ? " Small sample — treat the baseline as directional." : ""}
       </div>
       {saved === null ? (
-        <Notice tone="warn">Saving scenarios needs migration V112. You can still model; open scenarios are kept in this browser.</Notice>
+        <Notice tone="warn">Saving scenarios is not set up on this database yet. You can still model; open scenarios are kept in this browser.</Notice>
       ) : null}
-      <PricingSimulator baseline={baseline} assumptions={a} actual={actual} currentPlans={currentPlans} saved={saved} />
-    </div>
+      <PricingSimulator baseline={baseline} assumptions={a} actual={actual} currentPlans={currentPlans} saved={saved} referralShare={referralShare} />
+    </ConsolePage>
   );
 }

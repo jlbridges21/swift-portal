@@ -9,7 +9,7 @@ import {
   ChartColumn,
   FileText,
   Handshake,
-  LayoutDashboard,
+  House,
   LogOut,
   MailCheck,
   Menu,
@@ -17,11 +17,14 @@ import {
   PanelLeftOpen,
   Receipt,
   ScrollText,
+  Search,
   Sparkles,
   Tags,
+  Wallet,
   X,
   type LucideIcon,
 } from "lucide-react";
+import { CommandPalette } from "@/components/platform/console/command-palette";
 import { cn } from "@/lib/utils";
 import { SITE_ICONS } from "@/lib/site-metadata";
 import {
@@ -35,8 +38,9 @@ import {
 } from "@/lib/platform-console-nav";
 
 const ICONS: Record<ConsoleIcon, LucideIcon> = {
-  dashboard: LayoutDashboard,
-  "new-business": Building2,
+  home: House,
+  businesses: Building2,
+  money: Wallet,
   revenue: Receipt,
   economics: Calculator,
   plans: Tags,
@@ -71,6 +75,17 @@ export function PlatformConsoleShell({
   const pathname = usePathname() ?? "/platform";
   const [collapsed, setCollapsed] = useState(initialCollapsed);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  // Tablets (768–1023px): icon-only sidebar so content keeps its width. Set after mount.
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 768px) and (max-width: 1023px)");
+    const sync = () => setNarrow(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+  const railCollapsed = collapsed || narrow;
   const rootRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
 
@@ -123,15 +138,15 @@ export function PlatformConsoleShell({
       ref={rootRef}
       data-platform-console=""
       className="flex min-h-dvh"
-      style={{ ["--platform-sidebar-w" as string]: `${collapsed ? SIDEBAR_W_COLLAPSED : SIDEBAR_W}px` }}
+      style={{ ["--platform-sidebar-w" as string]: `${railCollapsed ? SIDEBAR_W_COLLAPSED : SIDEBAR_W}px` }}
     >
       {/* Desktop sidebar */}
       <aside
         className="sticky top-0 z-40 hidden h-dvh shrink-0 transition-[width] duration-200 ease-out md:block"
-        style={{ width: collapsed ? SIDEBAR_W_COLLAPSED : SIDEBAR_W }}
+        style={{ width: railCollapsed ? SIDEBAR_W_COLLAPSED : SIDEBAR_W }}
         aria-label="Platform console"
       >
-        <SidebarBody pathname={pathname} collapsed={collapsed} onToggleCollapsed={toggleCollapsed} />
+        <SidebarBody pathname={pathname} collapsed={railCollapsed} onToggleCollapsed={narrow ? undefined : toggleCollapsed} onSearch={() => setSearchOpen(true)} />
       </aside>
 
       {/* Mobile drawer */}
@@ -144,7 +159,7 @@ export function PlatformConsoleShell({
             onClick={() => setMobileOpen(false)}
           />
           <div className="absolute inset-y-0 left-0 w-72 max-w-[85vw] shadow-2xl">
-            <SidebarBody pathname={pathname} collapsed={false} onClose={() => setMobileOpen(false)} />
+            <SidebarBody pathname={pathname} collapsed={false} onClose={() => setMobileOpen(false)} onSearch={() => { setMobileOpen(false); setSearchOpen(true); }} />
           </div>
         </div>
       ) : null}
@@ -176,12 +191,25 @@ export function PlatformConsoleShell({
                     <TopTabs pathname={pathname} tabs={tabs.tabs} ariaLabel={tabs.ariaLabel} />
                   </Suspense>
                 </>
-              ) : null}
+              ) : (
+                <div className="flex-1" />
+              )}
+              <button
+                type="button"
+                onClick={() => setSearchOpen(true)}
+                className="ml-auto inline-flex h-9 shrink-0 items-center gap-2 rounded-lg border border-border bg-subtle px-2.5 text-sm text-muted hover:text-heading sm:px-3"
+                aria-label="Search the console"
+              >
+                <Search className="h-4 w-4" aria-hidden />
+                <span className="hidden lg:inline">Search</span>
+                <kbd className="hidden rounded border border-border bg-card px-1.5 py-0.5 font-sans text-[11px] text-muted lg:inline">⌘K</kbd>
+              </button>
             </div>
           </div>
         </div>
         <div className="min-w-0 flex-1">{children}</div>
       </div>
+      <CommandPalette open={searchOpen} onOpenChange={setSearchOpen} />
     </div>
   );
 }
@@ -191,11 +219,13 @@ function SidebarBody({
   collapsed,
   onToggleCollapsed,
   onClose,
+  onSearch,
 }: {
   pathname: string;
   collapsed: boolean;
   onToggleCollapsed?: () => void;
   onClose?: () => void;
+  onSearch?: () => void;
 }) {
   return (
     <div className="flex h-full flex-col bg-slate-950 text-slate-300">
@@ -225,15 +255,34 @@ function SidebarBody({
         ) : null}
       </div>
 
+      {/* Search */}
+      {onSearch ? (
+        <div className="px-3 pt-3">
+          <button
+            type="button"
+            onClick={onSearch}
+            title={collapsed ? "Search (⌘K)" : undefined}
+            className={cn(
+              "flex h-10 w-full items-center gap-3 rounded-lg border border-white/10 bg-white/5 text-sm text-slate-400 transition-colors hover:bg-white/10 hover:text-white",
+              collapsed ? "justify-center" : "px-3"
+            )}
+          >
+            <Search className="h-[18px] w-[18px] shrink-0" aria-hidden />
+            {collapsed ? <span className="sr-only">Search</span> : <span className="flex-1 text-left">Find anything</span>}
+            {!collapsed ? <kbd className="font-sans text-[11px] text-slate-500">⌘K</kbd> : null}
+          </button>
+        </div>
+      ) : null}
+
       {/* Sections */}
-      <nav aria-label="Platform sections" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-4">
+      <nav aria-label="Platform sections" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-4 [scrollbar-color:rgb(51_65_85)_transparent] [scrollbar-width:thin]">
         {CONSOLE_GROUPS.map((group, gi) => (
-          <div key={group.label} className={cn(gi > 0 && "mt-5")}>
+          <div key={group.label || "home"} className={cn(gi > 0 && "mt-5")}>
             {collapsed ? (
               gi > 0 ? <div className="mx-2 mb-3 border-t border-white/10" aria-hidden /> : null
-            ) : (
+            ) : group.label ? (
               <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">{group.label}</p>
-            )}
+            ) : null}
             <ul className="space-y-0.5">
               {group.sections.map((s) => {
                 const Icon = ICONS[s.icon];

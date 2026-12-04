@@ -1,7 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { loadBusinessAttribution } from "@/lib/analytics/report-data";
 import { channelLabel } from "@/components/platform/analytics/ui";
-import { formatDate } from "@/lib/utils";
+import { consoleDate as formatDate } from "@/lib/platform-time";
 
 /** Super-admin only: acquisition context for one business (/platform/businesses/[id]). */
 export async function BusinessAcquisitionCard({

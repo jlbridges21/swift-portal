@@ -1,12 +1,16 @@
 import Link from "next/link";
 import { requireSuperAdminPage } from "@/lib/admin-access";
 import { loadEconomicsDataset, loadEconomicsHistory, loadPublicVideoTraffic } from "@/lib/platform-economics";
-import { bytesToGb, formatBytes, formatPct, formatUsd } from "@/lib/economics/assumptions";
+import { bytesToGb, formatBytes, formatPct } from "@/lib/economics/assumptions";
 import { egressSplitGb } from "@/lib/economics/cost-model";
+import { allowanceSummary } from "@/lib/platform-money";
 import { KpiCard, Notice, Panel } from "@/components/platform/analytics/ui";
-import { BarList, ColumnChart, TrendChart } from "@/components/platform/analytics/charts";
+import { BarList } from "@/components/platform/analytics/charts";
+import { ConsolePage, ConsolePageHeader } from "@/components/platform/console/page-header";
+import { BarChart } from "@/components/platform/economics/bar-chart";
 import { DataStatus } from "@/components/platform/economics/data-status";
-import { SourceTag, StatLine, StorageCell } from "@/components/platform/economics/ui";
+import { SegmentLinks, SourceTag, StatLine, StorageCell, usd } from "@/components/platform/economics/ui";
+import { dayLabels, monthLabels } from "@/lib/platform-format";
 
 export const dynamic = "force-dynamic";
 
@@ -26,8 +30,21 @@ const BUCKET_LABELS: Record<string, string> = {
   "business-logos": "Logos & landing images",
 };
 
-export default async function StoragePage() {
+export default async function StoragePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   await requireSuperAdminPage();
+  const sp = await searchParams;
+  const scope = (Array.isArray(sp.scope) ? sp.scope[0] : sp.scope) === "all" ? "all" : "paying";
+  const keep = new URLSearchParams();
+  for (const k of ["period", "from", "to"]) {
+    const v = sp[k];
+    if (typeof v === "string") keep.set(k, v);
+  }
+  const scopeHref = (s: "paying" | "all") => {
+    const q = new URLSearchParams(keep);
+    if (s === "all") q.set("scope", "all");
+    const qs = q.toString();
+    return `/platform/economics/storage${qs ? `?${qs}` : ""}`;
+  };
   const ds = await loadEconomicsDataset();
   const [history, publicVideo] = await Promise.all([
     loadEconomicsHistory(ds.settings, 12),
@@ -36,7 +53,10 @@ export default async function StoragePage() {
   const p = ds.platform;
   const a = ds.settings.assumptions;
   const live = ds.rows.filter((r) => r.status === "active" && !r.deleted);
-  const withLimit = live.filter((r) => r.utilization != null);
+  const allowance = allowanceSummary(ds.rows, scope);
+  const scopeRows = scope === "paying" ? ds.rows.filter((r) => r.isPaying) : live;
+  const withLimit = scopeRows.filter((r) => r.utilization != null);
+  const expensive = [...live].sort((x, y) => y.cost.total - x.cost.total).filter((r) => r.cost.total > 0).slice(0, 8);
 
   const dist = BUCKETS.map((b) => ({
     ...b,
@@ -86,7 +106,20 @@ export default async function StoragePage() {
     publicVideoCachedGb * a.cachedEgressPerGb + (publicVideoGb - publicVideoCachedGb) * a.uncachedEgressPerGb;
 
   return (
-    <div className="space-y-6">
+    <ConsolePage>
+      <ConsolePageHeader
+        title="Usage"
+        description="Storage and bandwidth: who uses the most, how full allowances are, and what delivery costs."
+        actions={
+          <SegmentLinks
+            label="Which businesses count toward allowances"
+            options={[
+              { key: "paying", label: "Paying", href: scopeHref("paying"), active: scope === "paying" },
+              { key: "all", label: "All live", href: scopeHref("all"), active: scope === "all" },
+            ]}
+          />
+        }
+      />
       <DataStatus
         migrated={ds.settings.migrated}
         source={ds.snapshot.source}
@@ -97,15 +130,15 @@ export default async function StoragePage() {
       />
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-        <KpiCard label="Total stored" value={formatBytes(p.storageBytes)} hint={`${formatUsd(bytesToGb(p.storageBytes) * a.storagePerGbMonth)}/mo at list rate`} />
+        <KpiCard label="Total stored" value={formatBytes(p.storageBytes)} hint={`${usd(bytesToGb(p.storageBytes) * a.storagePerGbMonth)}/mo at list rate`} />
         <KpiCard label="Average / business" value={formatBytes(p.avgStorageBytes)} hint={`median ${formatBytes(p.medianStorageBytes)}`} definition="Across live businesses (active, not deleted)." />
         <KpiCard
-          label="Allowance consumed"
-          value={formatPct(p.allocatedUtilization, 1)}
-          hint={`${formatBytes(p.attributedBytes)} of ${formatBytes(p.allowanceBytes)}`}
-          definition="Attributed storage ÷ sum of plan allowances for live businesses."
+          label="Allowance used"
+          value={formatPct(allowance.consumed, 1)}
+          hint={`${formatBytes(allowance.usedBytes)} of ${formatBytes(allowance.allowanceBytes)} · ${scope === "paying" ? "paying only" : "all live"}`}
+          definition="Storage used ÷ the storage allowances sold. Paying = paying businesses only; All live also counts trials and free access."
         />
-        <KpiCard label="At ≥ 75% of allowance" value={approaching.length.toLocaleString()} hint={`of ${withLimit.length} with a limit`} />
+        <KpiCard label="Over 75% of allowance" value={approaching.length.toLocaleString("en-US")} hint={`of ${withLimit.length} with a limit`} />
         <KpiCard
           label="Projected in 12 months"
           value={projected12 != null ? formatBytes(projected12) : "—"}
@@ -117,7 +150,7 @@ export default async function StoragePage() {
       <div className="grid gap-6 lg:grid-cols-2">
         <Panel
           title="How full are allowances?"
-          description="Businesses by share of their plan's storage allowance in use."
+          description={`${scope === "paying" ? "Paying" : "Live"} businesses by share of their plan's storage allowance in use.`}
           actions={<SourceTag kind="measured" />}
         >
           <BarList
@@ -164,26 +197,16 @@ export default async function StoragePage() {
           description="Measured snapshots where available; earlier months reconstructed from upload dates of media still stored."
           actions={<SourceTag kind="estimated" title="Reconstruction excludes deleted files and derivatives (thumbnails)." />}
         >
-          <TrendChart
-            xMode="month"
-            points={pts.map((m) => ({
-              day: m.month,
-              stored: +bytesToGb(m.snapshotStorageBytes ?? m.reconstructedStorageBytes).toFixed(2),
-              perBiz: live.length ? +bytesToGb((m.snapshotStorageBytes ?? m.reconstructedStorageBytes) / live.length).toFixed(2) : 0,
-            }))}
-            series={[
-              { key: "stored", label: "Total stored (GB)", color: "#4F46E5", type: "decimal" },
-              { key: "perBiz", label: "Per live business today (GB)", color: "#A855F7", type: "decimal" },
-            ]}
-          />
-          <div className="mt-4">
-            <ColumnChart
-              xMode="month"
-              label="GB added"
-              type="decimal"
-              color="#14B8A6"
-              points={pts.map((m) => ({ day: m.month, added: +bytesToGb(m.uploadedBytes).toFixed(2) }))}
-              valueKey="added"
+          <div className="grid gap-6 lg:grid-cols-2">
+            <BarChart
+              ariaLabel="Total GB stored by month"
+              series={[{ key: "stored", label: "Total stored", color: "#4F46E5", type: "gb" }]}
+              points={pts.map((m) => ({ key: m.month, ...monthLabels(m.month), stored: +bytesToGb(m.snapshotStorageBytes ?? m.reconstructedStorageBytes).toFixed(2) }))}
+            />
+            <BarChart
+              ariaLabel="GB added by month"
+              series={[{ key: "added", label: "Added that month", color: "#14B8A6", type: "gb" }]}
+              points={pts.map((m) => ({ key: m.month, ...monthLabels(m.month), added: +bytesToGb(m.uploadedBytes).toFixed(2) }))}
             />
           </div>
         </Panel>
@@ -231,7 +254,30 @@ export default async function StoragePage() {
         </Panel>
       </div>
 
-      <h2 className="pt-2 text-lg font-semibold text-heading">Bandwidth &amp; egress</h2>
+      <Panel title="Most expensive to serve" description="Each business's own infrastructure cost per month (storage + delivery + image resizing).">
+        <BarList
+          type="money"
+          metric="Cost / month"
+          empty="No measurable usage yet."
+          rows={expensive.map((r) => ({
+            key: r.id,
+            label: r.name,
+            value: Math.round(r.cost.total * 100),
+            sub: formatBytes(r.storageBytes),
+            color: "#F59E0B",
+            details: [
+              { label: "Storage", value: Math.round(r.cost.storage * 100), type: "money" },
+              { label: "Bandwidth", value: Math.round((r.cost.supabaseEgress + r.cost.vercelTransfer) * 100), type: "money" },
+              { label: "MRR", value: Math.round(r.mrr * 100), type: "money" },
+            ],
+          }))}
+        />
+        <Link href="/platform/economics/businesses" className="mt-3 inline-block text-sm text-accent underline">
+          Compare all businesses
+        </Link>
+      </Panel>
+
+      <h2 className="pt-2 text-lg font-semibold text-heading">Bandwidth</h2>
       <Notice>
         <strong>What is and isn&apos;t measured.</strong> Supabase does not report egress per file or per customer, so ShootPortal meters what
         it can see: bytes it streams to viewers (single downloads, MLS downloads, ZIPs — exact) and full-size signed URLs it hands to browsers
@@ -241,9 +287,9 @@ export default async function StoragePage() {
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <KpiCard label={`Delivered (${ds.egressWindow.windowDays}d)`} value={formatBytes(p.egressBytes)} hint={p.downloadRatio != null ? `${p.downloadRatio.toFixed(2)}× stored` : undefined} definition="Downloads ÷ stored = how many times the stored library was downloaded this month." />
-        <KpiCard label="Uncached (origin)" value={`${split.uncachedGb.toFixed(1)} GB`} hint={`${formatUsd(split.uncachedGb * a.uncachedEgressPerGb)} at list`} definition="App-streamed bytes are always origin reads. Signed deliveries are split by the cache-hit assumption." />
+        <KpiCard label="Uncached (from storage)" value={`${split.uncachedGb.toFixed(1)} GB`} hint={`${usd(split.uncachedGb * a.uncachedEgressPerGb)} at list`} definition="App-streamed bytes are always origin reads. Signed deliveries are split by the cache-hit assumption." />
         <KpiCard label="Cached (CDN)" value={`${split.cachedGb.toFixed(1)} GB`} hint={`assumes ${formatPct(a.signedDeliveryCachedShare)} of direct hits cache`} />
-        <KpiCard label="Through Vercel" value={`${split.proxiedGb.toFixed(1)} GB`} hint={`${formatUsd(split.proxiedGb * a.vercelTransferPerGb)} at list`} />
+        <KpiCard label="Through Vercel" value={`${split.proxiedGb.toFixed(1)} GB`} hint={`${usd(split.proxiedGb * a.vercelTransferPerGb)} at list`} />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
@@ -276,13 +322,11 @@ export default async function StoragePage() {
           <StatLine label={<>Before metering: download log × size <SourceTag kind="estimated" /></>} value={formatBytes(channelTotals.backfill)} />
           {history.available ? (
             <div className="mt-4">
-              <ColumnChart
-                xMode="month"
-                label="GB downloaded"
-                type="decimal"
-                color="#0EA5E9"
-                points={pts.map((m) => ({ day: m.month, gb: +bytesToGb(m.downloadBytes).toFixed(2) }))}
-                valueKey="gb"
+              <BarChart
+                height={140}
+                ariaLabel="GB downloaded by month"
+                series={[{ key: "gb", label: "Downloaded", color: "#0EA5E9", type: "gb" }]}
+                points={pts.map((m) => ({ key: m.month, ...monthLabels(m.month), gb: +bytesToGb(m.downloadBytes).toFixed(2) }))}
               />
               <p className="mt-1 text-xs text-muted">Months before metering use logged single-file downloads × file size (ZIPs not logged).</p>
             </div>
@@ -294,8 +338,8 @@ export default async function StoragePage() {
       <h2 className="pt-2 text-lg font-semibold text-heading">Public video streaming</h2>
       {!publicVideo.available ? (
         <Notice>
-          <strong>Not tracking yet.</strong> Apply migration v116 (public video sharing) to record views, plays and estimated
-          bandwidth for publicly shared and embedded videos.
+          <strong>Not tracking yet.</strong> Views, plays and bandwidth for publicly shared and embedded videos appear here once public video
+          sharing is switched on.
         </Notice>
       ) : (
         <>
@@ -305,18 +349,18 @@ export default async function StoragePage() {
             and is costed like signed deliveries. Kept separate from project downloads above.
           </Notice>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-            <KpiCard label="Public videos" value={publicVideo.activePublicVideos.toLocaleString()} hint="sharing on right now" />
+            <KpiCard label="Public videos" value={publicVideo.activePublicVideos.toLocaleString("en-US")} hint="sharing on right now" />
             <KpiCard
               label={`Views (${publicVideo.windowDays}d)`}
-              value={publicVideo.totals.views.toLocaleString()}
-              hint={`${publicVideo.totals.embedViews.toLocaleString()} from website embeds`}
+              value={publicVideo.totals.views.toLocaleString("en-US")}
+              hint={`${publicVideo.totals.embedViews.toLocaleString("en-US")} from website embeds`}
               definition="Watch-page loads plus embed loads (an embed load counts even if the visitor never presses play)."
             />
-            <KpiCard label={`Plays (${publicVideo.windowDays}d)`} value={publicVideo.totals.plays.toLocaleString()} />
+            <KpiCard label={`Plays (${publicVideo.windowDays}d)`} value={publicVideo.totals.plays.toLocaleString("en-US")} />
             <KpiCard label="Est. streamed" value={formatBytes(publicVideo.totals.estBytes)} hint={`${publicVideoGb.toFixed(1)} GB metered in egress`} />
             <KpiCard
               label="Est. egress cost"
-              value={formatUsd(publicVideoCostUsd)}
+              value={usd(publicVideoCostUsd)}
               hint={`assumes ${formatPct(a.signedDeliveryCachedShare)} CDN cache hits`}
               definition="Estimated public-video GB split by the signed-delivery cache-hit assumption, at list cached/uncached egress rates."
             />
@@ -331,7 +375,7 @@ export default async function StoragePage() {
                   key: v.shareId,
                   label: `${v.title} · ${v.businessName}${v.enabled ? "" : " (sharing off)"}`,
                   value: +bytesToGb(v.estBytes).toFixed(2),
-                  sub: `${v.plays.toLocaleString()} plays`,
+                  sub: `${v.plays.toLocaleString("en-US")} plays`,
                   color: "#10B981",
                   details: [
                     { label: "Views", value: v.views },
@@ -351,18 +395,17 @@ export default async function StoragePage() {
                   key: b.businessId,
                   label: b.businessName,
                   value: +bytesToGb(b.estBytes).toFixed(2),
-                  sub: `${b.videos} ${b.videos === 1 ? "video" : "videos"} · ${b.plays.toLocaleString()} plays`,
+                  sub: `${b.videos} ${b.videos === 1 ? "video" : "videos"} · ${b.plays.toLocaleString("en-US")} plays`,
                   color: "#14B8A6",
                 }))}
               />
               {publicVideo.daily.length > 1 ? (
                 <div className="mt-4">
-                  <ColumnChart
-                    label="GB streamed"
-                    type="decimal"
-                    color="#10B981"
-                    points={publicVideo.daily.map((d) => ({ day: d.day, gb: +bytesToGb(d.estBytes).toFixed(3) }))}
-                    valueKey="gb"
+                  <BarChart
+                    height={140}
+                    ariaLabel="GB of public video streamed per day"
+                    series={[{ key: "gb", label: "Streamed", color: "#10B981", type: "gb" }]}
+                    points={publicVideo.daily.map((d) => ({ key: d.day, ...dayLabels(d.day), gb: +bytesToGb(d.estBytes).toFixed(3) }))}
                   />
                 </div>
               ) : null}
@@ -370,6 +413,6 @@ export default async function StoragePage() {
           </div>
         </>
       )}
-    </div>
+    </ConsolePage>
   );
 }

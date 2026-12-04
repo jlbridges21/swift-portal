@@ -15,6 +15,7 @@ import type { ExpenseEntry } from "@/lib/platform-economics";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { consoleDateTime } from "@/lib/platform-time";
 
 const GROUPS: { key: AssumptionField["group"]; title: string; note: string }[] = [
   { key: "storage", title: "Storage", note: "Supabase Storage. Included quotas apply once to the platform." },
@@ -129,9 +130,9 @@ export function AssumptionsForm({ initial, migrated, updatedAt, updatedBy }: { i
         </Button>
         <p className="text-xs text-muted">
           {!migrated
-            ? "Saving needs migration V112."
+            ? "Saving is not set up on this database yet."
             : updatedAt
-              ? `Last saved ${new Date(updatedAt).toLocaleString()}${updatedBy ? ` by ${updatedBy}` : ""}.`
+              ? `Last saved ${consoleDateTime(updatedAt)}${updatedBy ? ` by ${updatedBy}` : ""}.`
               : "Using defaults."}{" "}
           Affects estimates only — never prices, plans or billing.
         </p>

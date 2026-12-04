@@ -9,7 +9,8 @@ import type {
   ReferralRemovalPreview,
   ReferralRemovalRow,
 } from "@/lib/partner-referral-admin";
-import { formatCurrency, formatDate } from "@/lib/utils";
+import { formatCurrency } from "@/lib/utils";
+import { consoleDate as formatDate } from "@/lib/platform-time";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Modal } from "@/components/ui/modal";
@@ -171,7 +172,6 @@ export function PlatformPartnerReferralsManager({
                   >
                     {r.businessName}
                   </Link>
-                  <p className="mt-0.5 break-all font-mono text-xs text-muted">{r.businessId}</p>
                 </div>
                 <Button
                   type="button"

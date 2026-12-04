@@ -1,204 +1,138 @@
 import { requireSuperAdminPage } from "@/lib/admin-access";
-import { listPartnerApplications, listPartners } from "@/lib/partners";
-import { PARTNER_COMMISSION_HOLD_DAYS } from "@/lib/partner-commissions";
-import {
-  loadPartnerProgramCharts,
-  loadPartnerProgramMetrics,
-  loadPartnerTableRows,
-} from "@/lib/partner-program";
-import {
-  loadPartnerProgramSettings,
-  loadReferralDiscountStripeCoupons,
-  listPartnerReferralDiscountWarnings,
-} from "@/lib/partner-referral-discount";
-import { loadPartnerPayoutAutomationSettings } from "@/lib/partner-payout-automation";
-import { PartnerPayoutAutomationPanel } from "@/components/platform/partner-payout-automation-panel";
-import { getStripeMode } from "@/lib/stripe";
-import { listActivePlans } from "@/lib/entitlements";
-import { PartnersManager } from "@/components/platform/partners-manager";
-import { PartnersPerformanceTable } from "@/components/platform/partners-performance-table";
-import { PartnerProgramCharts } from "@/components/platform/partner-program-charts";
-import { PartnerReferralDiscountSettings } from "@/components/platform/partner-referral-discount-settings";
-import { PartnerProgramCommissionSettings } from "@/components/platform/partner-program-commission-settings";
-import { PartnerReferralDiscountOverrideWarnings } from "@/components/platform/partner-referral-discount-override-warnings";
+import { listPartners } from "@/lib/partners";
+import { isPartnerCommissionEligible } from "@/lib/partner-commissions";
+import { loadPartnerTableRows } from "@/lib/partner-program";
+import { loadPartnerPayoutAutomationSettings, nextScheduledPayoutRunDate } from "@/lib/partner-payout-automation";
+import { ConsolePage, ConsolePageHeader, EmptyLine } from "@/components/platform/console/page-header";
+import { ConsoleBadge } from "@/components/platform/console/status-badge";
+import { DataTable, type TableColumn, type TableRow } from "@/components/platform/console/data-table";
 import { PlatformPartnersProgramShell } from "@/components/platform/platform-partners-program-shell";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { formatCurrency } from "@/lib/utils";
-import { cookies } from "next/headers";
-import { PARTNER_REF_COOKIE, verifyPartnerRefCookie } from "@/lib/partner-referral";
-import { AdminDemoSignupTools } from "@/components/platform/admin-demo-signup-tools";
+import { partnerStatusLabel, payoutAccountLabel, payoutAccountState, usd } from "@/components/platform/partner-owner-copy";
+import { plural } from "@/lib/platform-labels";
+import { consoleDate } from "@/lib/platform-time";
 
 export const dynamic = "force-dynamic";
 
-function Metric({
-  label,
-  value,
-  hint,
-}: {
-  label: string;
-  value: string;
-  hint?: string;
-}) {
-  return (
-    <Card>
-      <CardHeader className="pb-2">
-        <CardTitle className="text-sm font-medium text-muted">{label}</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <p className="text-2xl font-semibold text-heading">{value}</p>
-        {hint ? <p className="mt-1 text-xs text-muted">{hint}</p> : null}
-      </CardContent>
-    </Card>
-  );
-}
+const COLUMNS: TableColumn[] = [
+  { key: "partner", header: "Partner", type: "link", className: "min-w-[12rem]" },
+  { key: "status", header: "Status", type: "badge" },
+  { key: "referrals", header: "Referrals", type: "number", hint: "Businesses that signed up through this partner" },
+  { key: "paying", header: "Paying referrals", type: "number", hint: "Referred businesses with an active paid subscription" },
+  { key: "earned", header: "Earned", type: "money", hint: "All commissions earned, before refunds" },
+  { key: "paid", header: "Paid", type: "money" },
+  { key: "owed", header: "Owed now", type: "money", hint: "Past the 30-day hold and not yet paid" },
+  { key: "hold", header: "On hold", type: "money", hint: "Still inside the 30-day hold" },
+  {
+    key: "next",
+    header: "Next payout",
+    type: "date",
+    hint: "Next automatic monthly run, shown when automation is on and this partner would be paid. Blank = pay manually, or nothing to pay.",
+  },
+  { key: "account", header: "Payout account", type: "badge", defaultHidden: true },
+  { key: "rate", header: "Commission %", type: "number", defaultHidden: true },
+  { key: "revenue", header: "Revenue from referrals", type: "money", defaultHidden: true },
+  { key: "monthly", header: "Monthly commission", type: "money", defaultHidden: true },
+  { key: "code", header: "Referral code", defaultHidden: true },
+];
 
 export default async function PlatformPartnersPage() {
   await requireSuperAdminPage();
-  const [
-    applications,
-    partners,
-    metrics,
-    charts,
-    tableRows,
-    discountSettings,
-    discountCoupons,
-    discountWarnings,
-    plans,
-    payoutAutomation,
-  ] = await Promise.all([
-    listPartnerApplications("all"),
-    listPartners("all"),
-    loadPartnerProgramMetrics(),
-    loadPartnerProgramCharts(12),
+  // Only the partner table loads here; every other tab fetches its own data when opened.
+  const [tableRows, partners, automation] = await Promise.all([
     loadPartnerTableRows(),
-    loadPartnerProgramSettings(),
-    loadReferralDiscountStripeCoupons(),
-    listPartnerReferralDiscountWarnings(),
-    listActivePlans(),
+    listPartners("all"),
     loadPartnerPayoutAutomationSettings(),
   ]);
-  const deployMode = getStripeMode();
-  const primaryPlan = plans[0];
-  const planTrialDays = primaryPlan?.trial_days ?? 14;
-  const planTrialName = primaryPlan?.name;
+  const byId = new Map(partners.map((p) => [p.id, p]));
+  const nextRunIso = nextScheduledPayoutRunDate().toISOString();
+
+  const rows: TableRow[] = tableRows.map((r) => {
+    const p = byId.get(r.id);
+    const connectStatus = p?.stripe_connect_account_status ?? null;
+    const accountReady = connectStatus === "ready" && p?.stripe_connect_payouts_enabled !== false;
+    const willAutoPay =
+      automation.automated_payouts_enabled &&
+      r.status === "active" &&
+      (!p || isPartnerCommissionEligible(p)) &&
+      accountReady &&
+      r.payableCents > 0 &&
+      r.payableCents >= automation.automated_payouts_minimum_cents;
+    return {
+      _id: r.id,
+      _href: `/platform/partners/${r.id}`,
+      partner: { label: r.brandName || r.name, href: `/platform/partners/${r.id}`, sub: r.brandName && r.name !== r.brandName ? r.name : r.email },
+      status: partnerStatusLabel(r.status),
+      referrals: r.referredCustomers,
+      paying: r.activeCustomers,
+      earned: r.commissionEarnedCents,
+      paid: r.amountPaidCents,
+      owed: r.payableCents,
+      hold: r.pendingCents,
+      next: willAutoPay ? nextRunIso : null,
+      account: payoutAccountLabel(payoutAccountState(connectStatus)),
+      rate: r.commissionRatePct,
+      revenue: r.revenueGeneratedCents,
+      monthly: r.currentRecurringCommissionCents,
+      code: r.referralCode,
+      owedFlag: r.payableCents > 0 ? "yes" : "no",
+    };
+  });
+
+  const owedTotal = tableRows.reduce((s, r) => s + r.payableCents, 0);
+  const owedCount = tableRows.filter((r) => r.payableCents > 0).length;
+  const holdTotal = tableRows.reduce((s, r) => s + r.pendingCents, 0);
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
-      <h1 className="mb-2 text-2xl font-bold text-heading">Partners</h1>
-      <p className="mb-8 text-sm text-muted">
-        Program metrics, partner performance, applications, manual payouts, and automated payout
-        runs (OFF by default).
-      </p>
-
-      <div className="mb-8">
-        <AdminDemoSignupTools
-          browserReferralCode={verifyPartnerRefCookie((await cookies()).get(PARTNER_REF_COOKIE)?.value)?.code ?? null}
-        />
-      </div>
-
-      <PlatformPartnersProgramShell
-        overview={
-          <div className="space-y-8">
-            <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-              <Metric label="Total partners" value={String(metrics.totalPartners)} />
-              <Metric label="Pending applications" value={String(metrics.pendingApplications)} />
-              <Metric label="Active partners" value={String(metrics.activePartners)} />
-              <Metric
-                label="Customers generated"
-                value={String(metrics.totalCustomersGenerated)}
-              />
-              <Metric
-                label="Active referred customers"
-                value={String(metrics.activePartnerReferredCustomers)}
-              />
-              <Metric
-                label="Revenue generated"
-                value={formatCurrency(metrics.revenueGeneratedCents)}
-                hint="ShootPortal subscription payments from partner-referred businesses"
-              />
-              <Metric
-                label="Commissions earned"
-                value={formatCurrency(metrics.totalCommissionsEarnedCents)}
-              />
-              <Metric
-                label="Pending commissions"
-                value={formatCurrency(metrics.pendingCommissionsCents)}
-                hint={`Still in the ${PARTNER_COMMISSION_HOLD_DAYS}-day hold`}
-              />
-              <Metric
-                label="Commissions paid"
-                value={formatCurrency(metrics.totalCommissionsPaidCents)}
-              />
-              <Metric
-                label="Partner-generated MRR"
-                value={formatCurrency(metrics.partnerGeneratedMrrCents)}
-                hint={metrics.mrrDefinition}
-              />
-              <Metric
-                label="Active referral discounts"
-                value={String(metrics.activeDiscountedReferrals)}
-                hint="Referred businesses still in their configured discount window"
-              />
-              <Metric
-                label="Referral discount given"
-                value={formatCurrency(metrics.totalReferralDiscountGivenCents)}
-                hint="Estimated list price minus collected on discounted invoices (deploy mode)"
-              />
-            </section>
-            <section>
-              <h3 className="mb-3 text-base font-semibold text-heading">Trends</h3>
-              <PartnerProgramCharts buckets={charts} />
-            </section>
-          </div>
+    <ConsolePage>
+      <ConsolePageHeader
+        title="Partners"
+        description="People who refer businesses to ShootPortal, and the commissions you owe them."
+        meta={
+          <>
+            <ConsoleBadge tone={owedTotal > 0 ? "warn" : "neutral"}>
+              Owed {usd(owedTotal)}
+              {owedCount ? ` · ${plural(owedCount, "partner")}` : ""}
+            </ConsoleBadge>
+            <ConsoleBadge tone="neutral">On hold {usd(holdTotal)}</ConsoleBadge>
+            <ConsoleBadge tone={automation.automated_payouts_enabled ? "good" : "neutral"}>
+              {automation.automated_payouts_enabled ? `Automatic payouts on · next ${consoleDate(nextRunIso)}` : "Automatic payouts off"}
+            </ConsoleBadge>
+          </>
         }
-        performance={
-          <Card>
-            <CardContent className="pt-6">
-              <PartnersPerformanceTable rows={tableRows} />
-            </CardContent>
-          </Card>
-        }
-        applications={
-          <PartnersManager
-            initialApplications={applications}
-            initialPartners={partners}
-            defaultCommissionRatePct={Number(discountSettings.default_commission_rate_pct ?? 30)}
-          />
-        }
-        payouts={
-          <Card>
-            <CardContent className="pt-6">
-              <PartnerPayoutAutomationPanel
-                initial={payoutAutomation}
-                deployMode={deployMode}
-              />
-            </CardContent>
-          </Card>
-        }
-        referralDiscount={
-          <div className="space-y-4">
-            <PartnerReferralDiscountOverrideWarnings warnings={discountWarnings} />
-            <Card>
-              <CardContent className="pt-6">
-                <PartnerReferralDiscountSettings
-                  initial={discountSettings}
-                  initialCoupons={discountCoupons}
-                  deployMode={deployMode}
-                  planTrialDays={planTrialDays}
-                  planTrialName={planTrialName}
-                />
-              </CardContent>
-            </Card>
-          </div>
-        }
-        programSettings={
-          <Card>
-            <CardContent className="pt-6">
-              <PartnerProgramCommissionSettings initial={discountSettings} />
-            </CardContent>
-          </Card>
+        actions={
+          owedTotal > 0 ? (
+            // Plain anchor: a hash-only change must fire "hashchange" so the tab switches.
+            <a
+              href="#partners-payouts"
+              className="inline-flex min-h-10 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
+            >
+              Pay partners
+            </a>
+          ) : null
         }
       />
-    </main>
+
+      <PlatformPartnersProgramShell
+        partners={
+          rows.length ? (
+            <DataTable
+              id="platform-partners"
+              columns={COLUMNS}
+              rows={rows}
+              defaultSort={{ key: "owed", dir: "desc" }}
+              searchPlaceholder="Search partners"
+              exportName="partners"
+              filters={[
+                { id: "owed", label: "Owed money", field: "owedFlag", values: ["yes"] },
+                { id: "active", label: "Active", field: "status", values: ["Active"] },
+                { id: "suspended", label: "Suspended", field: "status", values: ["Suspended"] },
+              ]}
+            />
+          ) : (
+            <EmptyLine>No partners yet. Approve an application or add one from the Applications tab.</EmptyLine>
+          )
+        }
+      />
+    </ConsolePage>
   );
 }

@@ -1,9 +1,11 @@
 import { requireSuperAdminPage } from "@/lib/admin-access";
 import { listExpenseEntries, loadEconomicsHistory, loadEconomicsSettings } from "@/lib/platform-economics";
-import { formatUsd } from "@/lib/economics/assumptions";
 import { Notice, Panel } from "@/components/platform/analytics/ui";
 import { AssumptionsForm, ExpensesManager } from "@/components/platform/economics/costs-manager";
 import { SourceTag } from "@/components/platform/economics/ui";
+import { ConsolePage, ConsolePageHeader } from "@/components/platform/console/page-header";
+import { DataTable } from "@/components/platform/console/data-table";
+import { monthLabels } from "@/lib/platform-format";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +17,8 @@ const COVERAGE: { item: string; status: "measured" | "estimated" | "not_attribut
   { item: "Supabase image transformations", status: "estimated", how: "Renders ShootPortal requests (MLS downloads, share previews). Supabase bills unique origin images per month, so this overstates." },
   { item: "Supabase database & compute", status: "not_attributable", how: "Shared. Enter the plan / compute cost as a fixed assumption; record the invoice line." },
   { item: "Vercel hosting & transfer", status: "estimated", how: "Transfer for bytes ShootPortal streams is attributed; hosting is a fixed, shared cost." },
+  { item: "Partner commissions", status: "measured", how: "From the partner commission ledger: commissions earned minus reversals in the selected period. Shown on Margin as a monthly average." },
+  { item: "Referral discounts", status: "estimated", how: "For each paying partner-referred business: its list price minus its last invoice (monthly equivalent)." },
   { item: "Stripe subscription fees", status: "estimated", how: "Card % + fixed fee + Billing % applied to each paying business's invoice amount. Directly attributable." },
 ];
 
@@ -27,7 +31,11 @@ export default async function CostsPage() {
   for (const e of entries ?? []) recordedByMonth.set(e.month, (recordedByMonth.get(e.month) ?? 0) + e.amountCents / 100);
 
   return (
-    <div className="space-y-6">
+    <ConsolePage>
+      <ConsolePageHeader
+        title="Cost assumptions"
+        description="The unit prices behind every cost estimate, the provider invoices you recorded, and how each cost is measured."
+      />
       {!settings.migrated ? (
         <Notice tone="warn">
           Apply <code className="text-xs">supabase/migration-v112-platform-economics.sql</code> to save assumptions and record invoices. Defaults are
@@ -53,33 +61,28 @@ export default async function CostsPage() {
 
       {history.available ? (
         <Panel title="Estimate vs. invoice" description="Platform-level estimate (after included quotas, incl. fixed fees) next to what you recorded.">
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[520px] text-left text-sm">
-              <thead>
-                <tr className="border-b border-border text-xs text-muted">
-                  <th className="py-2 pr-3 font-medium">Month</th>
-                  <th className="py-2 pr-3 font-medium">Estimated</th>
-                  <th className="py-2 pr-3 font-medium">Recorded</th>
-                  <th className="py-2 font-medium">Difference</th>
-                </tr>
-              </thead>
-              <tbody>
-                {[...history.points].reverse().map((m) => {
-                  const rec = recordedByMonth.get(m.month);
-                  return (
-                    <tr key={m.month} className="border-b border-border last:border-0">
-                      <td className="py-2 pr-3 tabular-nums">{m.month.slice(0, 7)}</td>
-                      <td className="py-2 pr-3 tabular-nums">{formatUsd(m.estimatedInfraCost)}</td>
-                      <td className="py-2 pr-3 tabular-nums">{rec != null ? formatUsd(rec) : <span className="text-muted">—</span>}</td>
-                      <td className="py-2 tabular-nums text-muted">
-                        {rec != null ? `${rec - m.estimatedInfraCost >= 0 ? "+" : "−"}${formatUsd(Math.abs(rec - m.estimatedInfraCost))}` : ""}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+          <DataTable
+            id="economics-estimate-vs-invoice"
+            searchable={false}
+            exportName="estimate-vs-invoice"
+            columns={[
+              { key: "month", header: "Month" },
+              { key: "estimated", header: "Estimated", type: "money" },
+              { key: "recorded", header: "Recorded", type: "money" },
+              { key: "difference", header: "Difference", type: "money", hint: "Recorded minus estimated" },
+            ]}
+            rows={[...history.points].reverse().map((m) => {
+              const rec = recordedByMonth.get(m.month);
+              const est = Math.round(m.estimatedInfraCost * 100);
+              return {
+                _id: m.month,
+                month: monthLabels(m.month).title,
+                estimated: est,
+                recorded: rec != null ? Math.round(rec * 100) : null,
+                difference: rec != null ? Math.round(rec * 100) - est : null,
+              };
+            })}
+          />
           <p className="mt-2 text-xs text-muted">
             A positive difference usually means delivery ShootPortal cannot see (thumbnails, cached playback) or shared compute. Recorded lines
             include every cost type, so compare like with like.
@@ -104,6 +107,6 @@ export default async function CostsPage() {
           ))}
         </ul>
       </Panel>
-    </div>
+    </ConsolePage>
   );
 }

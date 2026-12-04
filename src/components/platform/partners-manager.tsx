@@ -1,5 +1,6 @@
 "use client";
 
+import { consoleDate, consoleDateTime } from "@/lib/platform-time";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -419,7 +420,7 @@ export function PartnersManager({
                         <p className="mt-2 whitespace-pre-wrap text-sm text-heading">{app.promotion_plan}</p>
                       ) : null}
                       <p className="mt-2 text-xs uppercase tracking-wide text-muted">
-                        {app.status} · {new Date(app.created_at).toLocaleString()}
+                        {app.status} · {consoleDateTime(app.created_at)}
                       </p>
                     </div>
                     {app.status === "pending" ? (
@@ -930,10 +931,7 @@ function PartnerInviteBadge({ partner }: { partner: PartnerRow }) {
   const status = partner.invite_status;
   if (!status) return null;
   const expires = partner.invite_expires_at
-    ? new Date(partner.invite_expires_at).toLocaleDateString(undefined, {
-        month: "short",
-        day: "numeric",
-      })
+    ? consoleDate(partner.invite_expires_at)
     : null;
   const map = {
     accepted: { label: "Account set up", cls: "border-emerald-200 bg-emerald-50 text-emerald-800" },

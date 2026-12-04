@@ -1,122 +1,250 @@
 import Link from "next/link";
-import { Suspense } from "react";
 import { requireSuperAdminPage } from "@/lib/admin-access";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { listShootPortalSubscriptionPayments } from "@/lib/platform-revenue";
-import { createServiceClient } from "@/lib/supabase/server";
-import { formatCurrency, formatDate } from "@/lib/utils";
-import { RevenueFilters } from "@/components/platform/revenue-filters";
+import { parsePeriod, periodQuery } from "@/lib/platform-period";
+import { changeLabel, paymentLabel, plural } from "@/lib/platform-labels";
+import { loadEconomicsDataset } from "@/lib/platform-economics";
+import {
+  listSubscriptionLedger,
+  loadMoneyOverview,
+} from "@/lib/platform-money";
+import {
+  ConsolePage,
+  ConsolePageHeader,
+  EmptyLine,
+} from "@/components/platform/console/page-header";
+import { PeriodPicker } from "@/components/platform/console/period-picker";
+import { DataTable, type TableColumn, type TableFilter } from "@/components/platform/console/data-table";
+import { MoneyTile, invertTone, usd } from "@/components/platform/economics/ui";
 
 export const dynamic = "force-dynamic";
+
+const dollars = (cents: number) => usd(cents / 100);
 
 export default async function PlatformSubscriptionRevenuePage({
   searchParams,
 }: {
-  searchParams: Promise<{ business?: string; from?: string; to?: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   await requireSuperAdminPage();
-  const params = await searchParams;
-  const rows = await listShootPortalSubscriptionPayments({
-    businessId: params.business,
-    from: params.from,
-    to: params.to,
-  });
-  const totalCents = rows.reduce((s, r) => s + r.amountPaidCents, 0);
+  const sp = await searchParams;
+  const first = (v: string | string[] | undefined) =>
+    Array.isArray(v) ? v[0] : v;
+  const period = parsePeriod(
+    sp as { period?: string; from?: string; to?: string },
+  );
+  const businessFilter = first(sp.business) || null;
+  const status = first(sp.status);
 
-  const raw = await createServiceClient();
-  const { data: businesses } = await raw
-    .from("businesses")
-    .select("id, name")
-    .is("deleted_at", null)
-    .order("name");
+  const [{ rows: allRows, failedAvailable }, overview, ds] = await Promise.all([
+    listSubscriptionLedger(period),
+    loadMoneyOverview(period, []),
+    loadEconomicsDataset().catch(() => null),
+  ]);
+  const rows = businessFilter
+    ? allRows.filter((r) => r.businessId === businessFilter)
+    : allRows;
+  const hasTest = rows.some((r) => r.stripeMode === "test");
+  const paidRows = rows.filter((r) => r.status === "paid");
+  const collected = paidRows.reduce((s, r) => s + r.amountPaidCents, 0);
+  const failedCount = rows.filter((r) => r.status === "failed").length;
+  const mrrCents =
+    ds && overview.periodEndsToday
+      ? Math.round(ds.platform.mrr * 100)
+      : overview.mrrEndCents;
+
+  const columns: TableColumn[] = [
+    { key: "date", header: "Date", type: "date" },
+    {
+      key: "business",
+      header: "Business",
+      type: "link",
+      className: "min-w-[12rem]",
+    },
+    { key: "plan", header: "Plan", defaultHidden: true },
+    {
+      key: "billing",
+      header: "Billing",
+      hint: "Annual invoices are charged once for 12 months, so they look large in the month paid and nothing in the 11 months after.",
+    },
+    {
+      key: "charged",
+      header: "Charged",
+      type: "money",
+      hint: "What Stripe actually charged on the invoice (after discounts).",
+    },
+    {
+      key: "monthly",
+      header: "Monthly equivalent",
+      type: "money",
+      hint: "Charged ÷ months covered (annual ÷ 12). Comparable across monthly and annual plans.",
+    },
+    {
+      key: "catalog",
+      header: "List price / mo",
+      type: "money",
+      defaultHidden: true,
+      hint: "The plan's current list price. Older subscribers may still pay a previous price.",
+    },
+    { key: "status", header: "Status", type: "badge" },
+    { key: "invoice", header: "Invoice", type: "link", sortable: false },
+    ...(hasTest
+      ? [{ key: "mode", header: "Mode", type: "badge" as const }]
+      : []),
+  ];
+
+  const filters: TableFilter[] = [
+    { id: "paid", label: "Paid", field: "status", values: ["Paid"] },
+    ...(failedAvailable
+      ? [{ id: "failed", label: "Failed", field: "status", values: ["Failed"] }]
+      : []),
+    {
+      id: "monthly",
+      label: "Monthly",
+      field: "billingKind",
+      values: ["monthly"],
+    },
+    { id: "annual", label: "Annual", field: "billingKind", values: ["annual"] },
+    ...(hasTest
+      ? [{ id: "test", label: "Test mode", field: "modeKey", values: ["test"] }]
+      : []),
+  ];
+
+  const pq = periodQuery(period);
+  const businessName = businessFilter
+    ? (allRows.find((r) => r.businessId === businessFilter)?.businessName ??
+      "one business")
+    : null;
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mb-6">
-        <Link href="/platform" className="text-sm text-muted hover:text-heading">
-          ← Platform dashboard
-        </Link>
-        <h1 className="mt-2 text-2xl font-bold text-heading">ShootPortal revenue</h1>
-        <p className="text-muted">
-          Subscription payments businesses pay ShootPortal. <strong>Charged</strong> is the Stripe
-          invoice amount (what was actually billed). Catalog list price is shown for comparison —
-          they can differ when a subscriber is still on an older Price.
+    <ConsolePage>
+      <ConsolePageHeader
+        title="Subscription revenue"
+        description="Every ShootPortal subscription invoice businesses paid, plus charges that failed."
+        actions={
+          <PeriodPicker
+            value={period.key}
+            fromDay={period.fromDay}
+            toDay={period.toDay}
+          />
+        }
+      />
+
+      <section
+        aria-label="Key figures"
+        className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-3"
+      >
+        <MoneyTile
+          accent
+          label="Monthly recurring revenue"
+          value={dollars(mrrCents)}
+          change={changeLabel(
+            Math.round(overview.mrrEndCents / 100),
+            Math.round(overview.mrrStartCents / 100),
+          )}
+          hint="vs start of period"
+          href={`/platform/money?${pq}`}
+        />
+        <MoneyTile
+          label="Collected"
+          value={dollars(collected)}
+          change={
+            businessFilter
+              ? null
+              : changeLabel(
+                  Math.round(overview.collected.current / 100),
+                  overview.collected.previous == null
+                    ? null
+                    : Math.round(overview.collected.previous / 100),
+                )
+          }
+          hint={plural(paidRows.length, "invoice")}
+        />
+        <MoneyTile
+          label="Failed payments"
+          value={
+            failedAvailable
+              ? failedCount.toLocaleString("en-US")
+              : "Not tracked"
+          }
+          change={
+            failedAvailable && !businessFilter
+              ? invertTone(
+                  changeLabel(
+                    overview.failedPayments.current,
+                    overview.failedPayments.previous,
+                  ),
+                )
+              : null
+          }
+        />
+      </section>
+
+      {businessName ? (
+        <p className="text-sm text-muted">
+          Showing {businessName} only ·{" "}
+          <Link
+            href={`/platform/revenue/subscriptions?${pq}`}
+            className="text-accent underline"
+          >
+            Show all businesses
+          </Link>
         </p>
-      </div>
+      ) : null}
 
-      <Suspense fallback={null}>
-        <RevenueFilters businesses={businesses ?? []} />
-      </Suspense>
+      {!rows.length && !businessFilter ? (
+        <EmptyLine>
+          No subscription payments in {period.label.toLowerCase()}.
+        </EmptyLine>
+      ) : null}
 
-      <Card className="mb-6">
-        <CardHeader>
-          <CardTitle className="text-sm font-medium text-muted">Filtered total (charged)</CardTitle>
-        </CardHeader>
-        <CardContent className="text-3xl font-semibold">{formatCurrency(totalCents)}</CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Subscription payments ({rows.length})</CardTitle>
-        </CardHeader>
-        <CardContent className="overflow-x-auto">
-          <table className="w-full min-w-[900px] text-left text-sm">
-            <thead>
-              <tr className="border-b border-border text-muted">
-                <th className="py-2 pr-3 font-medium">Business</th>
-                <th className="py-2 pr-3 font-medium">Plan</th>
-                <th className="py-2 pr-3 font-medium">Charged</th>
-                <th className="py-2 pr-3 font-medium">Catalog /mo</th>
-                <th className="py-2 pr-3 font-medium">Paid</th>
-                <th className="py-2 pr-3 font-medium">Stripe invoice</th>
-                <th className="py-2 font-medium">Mode</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row) => (
-                <tr key={row.id} className="border-b border-border/60">
-                  <td className="py-2.5 pr-3">
-                    <Link
-                      href={`/platform/businesses/${row.businessId}`}
-                      className="font-medium text-heading hover:underline"
-                    >
-                      {row.businessName}
-                    </Link>
-                  </td>
-                  <td className="py-2.5 pr-3">{row.plan}</td>
-                  <td className="py-2.5 pr-3 font-medium">{formatCurrency(row.amountPaidCents)}</td>
-                  <td className="py-2.5 pr-3 text-muted">
-                    {row.catalogMonthlyCents != null
-                      ? formatCurrency(row.catalogMonthlyCents)
-                      : "—"}
-                  </td>
-                  <td className="py-2.5 pr-3">{formatDate(row.paidAt)}</td>
-                  <td className="py-2.5 pr-3 font-mono text-xs">{row.stripeInvoiceId}</td>
-                  <td className="py-2.5">{row.stripeMode}</td>
-                </tr>
-              ))}
-              {!rows.length && (
-                <tr>
-                  <td colSpan={7} className="py-8 text-center text-muted">
-                    No subscription payments in this range.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-            {rows.length > 0 && (
-              <tfoot>
-                <tr className="border-t border-border font-semibold">
-                  <td className="py-3 pr-3" colSpan={2}>
-                    Sum charged
-                  </td>
-                  <td className="py-3 pr-3">{formatCurrency(totalCents)}</td>
-                  <td colSpan={4} />
-                </tr>
-              </tfoot>
-            )}
-          </table>
-        </CardContent>
-      </Card>
-    </main>
+      <DataTable
+        id="revenue-subscriptions"
+        exportName={`subscription-revenue-${period.fromDay ?? "all"}-${period.toDay}`}
+        searchPlaceholder="Search business, plan or invoice"
+        emptyText="No subscription payments in this period."
+        defaultSort={{ key: "date", dir: "desc" }}
+        defaultFilter={
+          status === "failed" || status === "paid" ? status : undefined
+        }
+        filters={filters}
+        columns={columns}
+        rows={rows.map((r) => {
+          const label = paymentLabel(r.status);
+          return {
+            _id: r.id,
+            date: r.paidAt,
+            business: {
+              label: r.businessName,
+              href: `/platform/businesses/${r.businessId}`,
+            },
+            plan: r.plan,
+            billing:
+              r.billing === "annual" ? "Annual (covers 12 months)" : "Monthly",
+            billingKind: r.billing,
+            charged: r.amountPaidCents,
+            monthly: r.monthlyEquivalentCents,
+            catalog: r.catalogMonthlyCents,
+            status: { label: label.label, tone: label.tone },
+            invoice: r.invoiceUrl
+              ? {
+                  label: "View in Stripe",
+                  href: r.invoiceUrl,
+                  sub: r.stripeInvoiceId,
+                }
+              : r.stripeInvoiceId || null,
+            mode:
+              r.stripeMode === "test"
+                ? { label: "Test", tone: "warn" }
+                : { label: "Live", tone: "neutral" },
+            modeKey: r.stripeMode,
+          };
+        })}
+      />
+      <p className="text-xs text-muted">
+        Free-access (comped) businesses never pay, so they do not appear here.
+        Failed charges come from Stripe&apos;s payment-failed notices; the
+        amount is what was due.
+      </p>
+    </ConsolePage>
   );
 }

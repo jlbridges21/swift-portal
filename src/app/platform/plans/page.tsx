@@ -1,6 +1,7 @@
 import { requireSuperAdminPage } from "@/lib/admin-access";
 import { listAllPlans } from "@/lib/entitlements";
 import { PlansManager } from "@/components/platform/plans-manager";
+import { ConsolePage, ConsolePageHeader } from "@/components/platform/console/page-header";
 import { PlanStripePriceConsistencyAlert } from "@/components/platform/plan-stripe-price-consistency-alert";
 import { getPlanSubscriberPriceBreakdown } from "@/lib/plan-subscriber-prices";
 import { checkPlanStripePriceConsistency } from "@/lib/sync-plan-stripe-prices";
@@ -21,18 +22,13 @@ export default async function PlatformPlansPage() {
   const subscriberBreakdowns = Object.fromEntries(breakdownEntries);
 
   return (
-    <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
-      <h1 className="mb-2 text-2xl font-bold text-heading">Plans</h1>
-      <p className="mb-8 text-muted">
-        Catalog prices sync to Stripe for new Checkout sessions. Existing subscribers keep their
-        Stripe Price until they change plans. Only custom branding, custom services, and custom
-        domain are enforced today; other flags are marked “not yet enforced”.
-      </p>
-      <PlanStripePriceConsistencyAlert
-        mode={consistency.modeChecked}
-        mismatches={consistency.mismatches}
+    <ConsolePage width="narrow">
+      <ConsolePageHeader
+        title="Plans"
+        description="The plans businesses can buy. A new price applies to new checkouts only; existing subscribers keep the price they signed up at until they change plans. Features marked “not yet enforced” are not switched off for anyone yet."
       />
+      <PlanStripePriceConsistencyAlert mode={consistency.modeChecked} mismatches={consistency.mismatches} />
       <PlansManager initialPlans={plans} subscriberBreakdowns={subscriberBreakdowns} />
-    </main>
+    </ConsolePage>
   );
 }

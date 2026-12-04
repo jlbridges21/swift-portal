@@ -1,98 +1,87 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireSuperAdminPage } from "@/lib/admin-access";
 import { loadPlatformPartnerDetail } from "@/lib/partner-program";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { formatCurrency } from "@/lib/utils";
+import { ConsoleSection } from "@/components/platform/console/page-header";
 import { PartnerEarningsChart } from "@/components/partner/partner-earnings-chart";
+import { PartnerPayoutSummary } from "@/components/platform/partner-payout-summary";
+import { usd } from "@/components/platform/partner-owner-copy";
+import { loadPartnerPayoutSummary } from "./_lib/payout-summary";
 
 export const dynamic = "force-dynamic";
 
-function Metric({
-  label,
-  value,
-  hint,
-}: {
-  label: string;
-  value: string;
-  hint?: string;
-}) {
-  return (
-    <Card>
-      <CardHeader className="pb-2">
-        <CardTitle className="text-sm font-medium text-muted">{label}</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <p className="text-2xl font-semibold text-heading">{value}</p>
-        {hint ? <p className="mt-1 text-xs text-muted">{hint}</p> : null}
-      </CardContent>
-    </Card>
-  );
-}
-
-export default async function PlatformPartnerOverviewPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+export default async function PlatformPartnerSummaryPage({ params }: { params: Promise<{ id: string }> }) {
   await requireSuperAdminPage();
   const { id } = await params;
   const detail = await loadPlatformPartnerDetail(id);
   if (!detail) notFound();
 
+  const summary = await loadPartnerPayoutSummary(detail, { live: true });
   const { balance } = detail;
+  const owed = summary.owedCents > 0;
+
+  const numbers: Array<{ label: string; value: string; sub?: string; href?: string }> = [
+    { label: "Referrals", value: detail.totalReferredCustomers.toLocaleString("en-US"), href: `/platform/partners/${id}/referrals` },
+    { label: "Paying referrals", value: detail.activePayingReferrals.toLocaleString("en-US") },
+    { label: "Revenue from referrals", value: usd(detail.totalRevenueGeneratedCents) },
+    {
+      label: "Earned",
+      value: usd(balance.lifetimeEarnedCents),
+      sub: balance.reversedCents > 0 ? `${usd(balance.reversedCents)} reversed by refunds` : undefined,
+    },
+    { label: "Paid", value: usd(balance.paidCents), href: `/platform/partners/${id}/payouts#payout-history` },
+    { label: "Monthly commission", value: usd(balance.recurringMonthlyEstimateCents), sub: "Latest commission from each paying referral" },
+  ];
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h2 className="text-lg font-semibold text-heading">Overview</h2>
-        <p className="mt-1 text-sm text-muted">
-          All money figures use the same <code className="text-xs">computePartnerBalance</code>{" "}
-          helper as the partner dashboard — the two views must agree exactly.
-        </p>
-      </div>
+    <>
+      <PartnerPayoutSummary
+        data={summary}
+        actions={
+          <div className="flex flex-wrap items-center gap-3">
+            {owed ? (
+              <Link
+                href={`/platform/partners/${id}/payouts`}
+                className="inline-flex min-h-11 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
+              >
+                Pay {usd(summary.owedCents)}
+              </Link>
+            ) : (
+              <span className="inline-flex min-h-11 cursor-not-allowed items-center rounded-lg border border-border px-4 text-sm font-medium text-muted" aria-disabled="true">
+                Nothing to pay
+              </span>
+            )}
+            <Link href={`/platform/partners/${id}/payouts`} className="text-sm text-muted hover:text-heading hover:underline">
+              Commissions, payouts and adjustments
+            </Link>
+          </div>
+        }
+      />
 
-      <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        <Metric label="Referred customers" value={String(detail.totalReferredCustomers)} />
-        <Metric label="Active paying" value={String(detail.activePayingReferrals)} />
-        <Metric
-          label="Revenue generated"
-          value={formatCurrency(detail.totalRevenueGeneratedCents)}
-        />
-        <Metric
-          label="Commissions earned"
-          value={formatCurrency(balance.lifetimeEarnedCents)}
-          hint={
-            balance.reversedCents > 0
-              ? `${formatCurrency(balance.reversedCents)} reversed`
-              : undefined
-          }
-        />
-        <Metric label="Pending hold" value={formatCurrency(balance.pendingCents)} />
-        <Metric
-          label="Payable (open net)"
-          value={formatCurrency(balance.openNetCents)}
-          hint={
-            balance.openNetCents < 0
-              ? "Negative — carries forward; payout blocked"
-              : `Payout amount: ${formatCurrency(balance.payableCents)}`
-          }
-        />
-        <Metric label="Total paid" value={formatCurrency(balance.paidCents)} />
-        <Metric
-          label="Recurring commission"
-          value={formatCurrency(balance.recurringMonthlyEstimateCents)}
-          hint="Latest commission per active paying referral"
-        />
+      <section aria-label="Key numbers" className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6">
+        {numbers.map((n) => {
+          const body = (
+            <>
+              <p className="text-xs font-medium uppercase tracking-wide text-muted">{n.label}</p>
+              <p className="mt-1 text-xl font-semibold tabular-nums text-heading">{n.value}</p>
+              {n.sub ? <p className="mt-0.5 text-xs text-muted">{n.sub}</p> : null}
+            </>
+          );
+          return n.href ? (
+            <Link key={n.label} href={n.href} className="min-w-0 rounded-xl border border-border bg-card p-4 hover:border-accent/40 hover:bg-subtle/50">
+              {body}
+            </Link>
+          ) : (
+            <div key={n.label} className="min-w-0 rounded-xl border border-border bg-card p-4">
+              {body}
+            </div>
+          );
+        })}
       </section>
 
-      <section>
-        <h3 className="mb-3 text-base font-semibold text-heading">Earnings over time</h3>
-        <Card>
-          <CardContent className="pt-6">
-            <PartnerEarningsChart buckets={detail.monthly} />
-          </CardContent>
-        </Card>
-      </section>
-    </div>
+      <ConsoleSection title="Earnings by month" description="Commissions earned and refund reversals, last 12 months.">
+        <PartnerEarningsChart buckets={detail.monthly} />
+      </ConsoleSection>
+    </>
   );
 }

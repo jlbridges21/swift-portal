@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { EmptyChart } from "@/components/platform/analytics/ui";
 import {
@@ -266,6 +267,10 @@ export type BarRow = {
   sub?: string;
   /** Extra metrics shown in the tooltip (e.g. impressions, CTR, position). */
   details?: { label: string; value: number | null; type?: ValueType }[];
+  /** Makes the row a link (e.g. an article's page). */
+  href?: string;
+  /** Screen-reader text when the row is clickable. */
+  actionLabel?: string;
 };
 
 export function BarList({
@@ -273,12 +278,15 @@ export function BarList({
   type = "int",
   metric = "Value",
   empty = "No data in this range yet.",
+  onSelect,
 }: {
   rows: BarRow[];
   type?: ValueType;
   /** Metric name shown in the tooltip, e.g. "Sessions" or "Clicks". */
   metric?: string;
   empty?: string;
+  /** Client only: called when a row is clicked (opens a drill-down). */
+  onSelect?: (row: BarRow) => void;
 }) {
   const { tip, active, show: showTip, clear, hostRef } = useChartTooltip<string>();
   const max = Math.max(1, ...rows.map((r) => r.value));
@@ -298,24 +306,26 @@ export function BarList({
   return (
     <div ref={hostRef}>
       <ul className="space-y-1">
-        {rows.map((r) => (
-          <li key={r.key}>
-            <button
-              type="button"
-              aria-label={`${r.label}: ${formatValue(r.value, type)} ${metric.toLowerCase()}`}
-              className={cn(
-                "block w-full cursor-default rounded-lg px-1.5 py-1 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/60",
-                active === r.key ? "bg-subtle" : "bg-transparent"
-              )}
-              onPointerEnter={(e) => show(r, anchorFor(e, e.currentTarget))}
-              onPointerMove={(e) => e.pointerType === "mouse" && show(r, { x: e.clientX, y: e.clientY })}
-              onPointerDown={(e) => show(r, anchorFor(e, e.currentTarget))}
-              onPointerLeave={(e) => e.pointerType === "mouse" && clear()}
-              onFocus={(e) => show(r, anchorFor(e, e.currentTarget))}
-              onBlur={clear}
-            >
+        {rows.map((r) => {
+          const clickable = !!(r.href || onSelect);
+          const handlers = {
+            "aria-label": r.actionLabel ?? `${r.label}: ${formatValue(r.value, type)} ${metric.toLowerCase()}`,
+            className: cn(
+              "block w-full rounded-lg px-1.5 py-1 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/60",
+              clickable ? "cursor-pointer hover:bg-subtle" : "cursor-default",
+              active === r.key ? "bg-subtle" : "bg-transparent"
+            ),
+            onPointerEnter: (e: ReactPointerEvent<HTMLElement>) => show(r, anchorFor(e, e.currentTarget)),
+            onPointerMove: (e: ReactPointerEvent<HTMLElement>) => e.pointerType === "mouse" && show(r, { x: e.clientX, y: e.clientY }),
+            onPointerDown: (e: ReactPointerEvent<HTMLElement>) => show(r, anchorFor(e, e.currentTarget)),
+            onPointerLeave: (e: ReactPointerEvent<HTMLElement>) => e.pointerType === "mouse" && clear(),
+            onFocus: (e: React.FocusEvent<HTMLElement>) => show(r, anchorFor(e, e.currentTarget)),
+            onBlur: clear,
+          };
+          const body = (
+            <>
               <span className="flex items-baseline justify-between gap-3 text-sm">
-                <span className="truncate text-heading">{r.label}</span>
+                <span className={cn("truncate text-heading", clickable && "underline-offset-2 group-hover/bar:underline")}>{r.label}</span>
                 <span className="shrink-0 tabular-nums text-muted">
                   {formatValue(r.value, type)}
                   {r.sub ? <span className="ml-1.5 text-xs">{r.sub}</span> : null}
@@ -331,16 +341,40 @@ export function BarList({
                   }}
                 />
               </span>
-            </button>
-          </li>
-        ))}
+            </>
+          );
+          return (
+            <li key={r.key} className="group/bar">
+              {r.href ? (
+                <Link href={r.href} {...handlers}>
+                  {body}
+                </Link>
+              ) : (
+                <button type="button" onClick={onSelect ? () => onSelect(r) : undefined} {...handlers}>
+                  {body}
+                </button>
+              )}
+            </li>
+          );
+        })}
       </ul>
       <ChartTooltip tip={tip} />
     </div>
   );
 }
 
-export function FunnelChart({ stages }: { stages: { key: string; label: string; unit: string; count: number }[] }) {
+type FunnelStageProp = { key: string; label: string; unit: string; count: number };
+
+export function FunnelChart({
+  stages,
+  onSelect,
+  actionLabel,
+}: {
+  stages: FunnelStageProp[];
+  /** Client only: opens the step's drill-down. */
+  onSelect?: (stage: FunnelStageProp) => void;
+  actionLabel?: (stage: FunnelStageProp) => string;
+}) {
   const { tip, active, show: showTip, clear, hostRef } = useChartTooltip<string>();
   const max = Math.max(1, ...stages.map((s) => s.count));
 
@@ -354,9 +388,11 @@ export function FunnelChart({ stages }: { stages: { key: string; label: string; 
           <li key={s.key}>
             <button
               type="button"
-              aria-label={`${s.label}: ${formatValue(s.count, "int")} ${s.unit}`}
+              aria-label={actionLabel?.(s) ?? `${s.label}: ${formatValue(s.count, "int")} ${s.unit}`}
+              onClick={onSelect ? () => onSelect(s) : undefined}
               className={cn(
-                "block w-full cursor-default rounded-lg px-1.5 py-1 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/60",
+                "block w-full rounded-lg px-1.5 py-1 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/60",
+                onSelect ? "cursor-pointer hover:bg-subtle" : "cursor-default",
                 active === s.key ? "bg-subtle" : "bg-transparent"
               )}
               onPointerEnter={(e) => show(s, i, anchorFor(e, e.currentTarget))}
@@ -384,6 +420,107 @@ export function FunnelChart({ stages }: { stages: { key: string; label: string; 
           </li>
         ))}
       </ol>
+      <ChartTooltip tip={tip} />
+    </div>
+  );
+}
+
+/** Nice integer ticks for small counts: 0..max with steps of 1, 2, 5, 10, … */
+export function integerTicks(maxValue: number): number[] {
+  const max = Math.max(1, Math.ceil(maxValue));
+  const target = max <= 5 ? max : 4;
+  const raw = max / target;
+  const pow = 10 ** Math.floor(Math.log10(raw));
+  const step = Math.max(1, [1, 2, 5, 10].map((m) => m * pow).find((s) => s >= raw) ?? pow * 10);
+  const top = Math.ceil(max / step) * step;
+  const out: number[] = [];
+  for (let v = 0; v <= top; v += step) out.push(v);
+  return out;
+}
+
+/**
+ * Daily counts with a y-axis and clickable bars (used for New trials / New paid customers).
+ * Bars with a value call `onSelect(day)`; empty days only show their tooltip.
+ */
+export function CountColumnChart({
+  points,
+  label,
+  color = "#4F46E5",
+  onSelect,
+  actionLabel,
+}: {
+  points: { day: string; value: number }[];
+  /** Plural noun for tooltips, e.g. "Trials". */
+  label: string;
+  color?: string;
+  onSelect?: (day: string) => void;
+  actionLabel?: (day: string, value: number) => string;
+}) {
+  const { tip, active, show: showTip, clear, hostRef } = useChartTooltip<number>();
+  const total = points.reduce((a, p) => a + p.value, 0);
+  if (!total) return <EmptyChart>No {label.toLowerCase()} in this range.</EmptyChart>;
+  const ticks = integerTicks(Math.max(...points.map((p) => p.value)));
+  const top = ticks[ticks.length - 1]!;
+  const labelEvery = Math.max(1, Math.ceil(points.length / 8));
+  const show = (i: number, anchor: { x: number; y: number }) =>
+    showTip(i, { x: anchor.x, y: anchor.y, title: formatDay(points[i]!.day), rows: [{ label, value: formatValue(points[i]!.value, "int"), color }] });
+
+  return (
+    <div ref={hostRef} className="flex gap-2">
+      <div className="relative h-36 w-6 shrink-0 text-right text-[10px] tabular-nums text-muted" aria-hidden>
+        {ticks.map((t) => (
+          <span key={t} className="absolute right-0 translate-y-1/2 leading-none" style={{ bottom: `${(t / top) * 100}%` }}>
+            {t}
+          </span>
+        ))}
+      </div>
+      <div className="min-w-0 flex-1">
+        <div className="relative h-36">
+          {ticks.map((t) => (
+            <span key={t} className="pointer-events-none absolute inset-x-0 border-t border-dashed border-border" style={{ bottom: `${(t / top) * 100}%` }} aria-hidden />
+          ))}
+          <div
+            className={cn("relative flex h-full items-end touch-pan-y", points.length > 45 ? "gap-0" : "gap-[2px]")}
+            role="group"
+            aria-label={`${label} per day, total ${formatValue(total, "int")}`}
+          >
+            {points.map((p, i) => {
+              const clickable = !!onSelect && p.value > 0;
+              return (
+                <button
+                  key={p.day}
+                  type="button"
+                  aria-label={clickable && actionLabel ? actionLabel(p.day, p.value) : `${formatDay(p.day)}: ${p.value} ${label.toLowerCase()}`}
+                  aria-disabled={!clickable || undefined}
+                  className={cn(
+                    "group relative flex h-full flex-1 items-end rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/60",
+                    clickable ? "cursor-pointer" : "cursor-default"
+                  )}
+                  onClick={clickable ? () => onSelect!(p.day) : undefined}
+                  onPointerEnter={(e) => show(i, anchorFor(e, e.currentTarget.lastElementChild ?? e.currentTarget))}
+                  onPointerMove={(e) => e.pointerType === "mouse" && show(i, { x: e.clientX, y: e.clientY })}
+                  onPointerLeave={(e) => e.pointerType === "mouse" && clear()}
+                  onFocus={(e) => show(i, anchorFor(e, e.currentTarget.lastElementChild ?? e.currentTarget))}
+                  onBlur={clear}
+                >
+                  <span className={cn("absolute inset-0 rounded-sm transition-colors", active === i ? (clickable ? "bg-indigo-50" : "bg-slate-100/70") : "bg-transparent")} aria-hidden />
+                  <span
+                    className={cn("relative w-full rounded-t-sm transition", clickable && "group-hover:brightness-110")}
+                    style={{ height: `${(p.value / top) * 100}%`, minHeight: p.value ? 3 : 0, background: color, opacity: active === null || active === i ? 1 : 0.55 }}
+                  />
+                </button>
+              );
+            })}
+          </div>
+        </div>
+        <div className={cn("mt-1 flex text-[10px] text-muted", points.length > 45 ? "gap-0" : "gap-[2px]")} aria-hidden>
+          {points.map((p, i) => (
+            <span key={p.day} className="w-0 flex-1 overflow-visible whitespace-nowrap text-center">
+              {i % labelEvery === 0 ? axisLabel(p.day, "day") : ""}
+            </span>
+          ))}
+        </div>
+      </div>
       <ChartTooltip tip={tip} />
     </div>
   );

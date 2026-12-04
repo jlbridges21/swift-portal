@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { RefreshCw } from "lucide-react";
 import { Notice } from "@/components/platform/analytics/ui";
+import { consoleDateTime } from "@/lib/platform-time";
 
 /** Freshness line + "Re-measure storage" button + migration / metering notices. */
 export function DataStatus({
@@ -40,11 +41,10 @@ export function DataStatus({
     }
   }
 
-  const fmt = (iso: string) =>
-    new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
+  const fmt = (iso: string) => consoleDateTime(iso);
 
   return (
-    <div className="mb-6 space-y-3">
+    <div className="space-y-3">
       {!migrated ? (
         <Notice tone="warn">
           Apply <code className="text-xs">supabase/migration-v112-platform-economics.sql</code> to enable exact storage

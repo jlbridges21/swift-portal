@@ -1,33 +1,35 @@
+import { cookies } from "next/headers";
 import { requireSuperAdminPage } from "@/lib/admin-access";
-import { NewBusinessForm } from "@/components/platform/new-business-form";
 import { listActivePlans } from "@/lib/entitlements";
 import { listActivePartnersForSelect } from "@/lib/partners";
-import { cookies } from "next/headers";
 import { PARTNER_REF_COOKIE, verifyPartnerRefCookie } from "@/lib/partner-referral";
+import { NewBusinessForm } from "@/components/platform/new-business-form";
 import { AdminDemoSignupTools } from "@/components/platform/admin-demo-signup-tools";
+import { ConsolePage, ConsolePageHeader } from "@/components/platform/console/page-header";
 
 export const dynamic = "force-dynamic";
 
 export default async function NewBusinessPage() {
   await requireSuperAdminPage();
-  const [plans, partners] = await Promise.all([
-    listActivePlans(),
-    listActivePartnersForSelect(),
-  ]);
+  const [plans, partners, jar] = await Promise.all([listActivePlans(), listActivePartnersForSelect(), cookies()]);
+  const browserReferralCode = verifyPartnerRefCookie(jar.get(PARTNER_REF_COOKIE)?.value)?.code ?? null;
+
   return (
-    <main className="mx-auto max-w-2xl px-4 py-8 sm:px-6 lg:px-8">
-      <h1 className="mb-2 text-2xl font-bold text-heading">Onboard a business</h1>
-      <p className="mb-8 text-muted">
-        Creates the tenant row, valid platform-generic settings, Stripe stub, starter catalog, and
-        invites the first admin. Does not copy another business&apos;s sender email. Optional partner
-        attribution is written once at create (manual source).
-      </p>
-      <div className="mb-8">
-        <AdminDemoSignupTools
-          browserReferralCode={verifyPartnerRefCookie((await cookies()).get(PARTNER_REF_COOKIE)?.value)?.code ?? null}
-        />
-      </div>
+    <ConsolePage width="narrow">
+      <ConsolePageHeader
+        crumbs={[{ label: "Businesses", href: "/platform/businesses" }, { label: "New business" }]}
+        title="New business"
+        description="Set up a studio and email its first admin an invite."
+      />
       <NewBusinessForm plans={plans} partners={partners} />
-    </main>
+
+      <section aria-labelledby="demo-signups" className="space-y-2 pt-2">
+        <h2 id="demo-signups" className="text-sm font-semibold text-heading">
+          Demo sign-ups
+        </h2>
+        <p className="text-sm text-muted">Walk through the public sign-up yourself, for demos and testing.</p>
+        <AdminDemoSignupTools browserReferralCode={browserReferralCode} />
+      </section>
+    </ConsolePage>
   );
 }

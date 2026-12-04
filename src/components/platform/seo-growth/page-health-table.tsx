@@ -1,5 +1,6 @@
 "use client";
 
+import { consoleDate } from "@/lib/platform-time";
 import { Fragment, useMemo, useState } from "react";
 import { ChevronDown, ExternalLink, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -11,7 +12,7 @@ const select = "h-8 rounded-md border border-border bg-card px-2 text-xs text-he
 const STATUS_ORDER: Record<HealthStatus, number> = { critical: 0, attention: 1, unknown: 2, healthy: 3 };
 
 function day(iso: string | null) {
-  return iso ? iso.slice(0, 10) : "—";
+  return iso ? consoleDate(iso) : "—";
 }
 
 export function PageHealthTable({ rows }: { rows: PageHealth[] }) {

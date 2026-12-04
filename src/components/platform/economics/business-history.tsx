@@ -3,8 +3,9 @@
 import { useEffect, useState } from "react";
 import type { BusinessEconomicsHistory } from "@/lib/platform-economics";
 import { bytesToGb, formatUsd } from "@/lib/economics/assumptions";
-import { ColumnChart, TrendChart } from "@/components/platform/analytics/charts";
+import { BarChart, dayLabels, monthLabels } from "@/components/platform/economics/bar-chart";
 import { EmptyChart } from "@/components/platform/analytics/ui";
+import { consoleDate } from "@/lib/platform-time";
 
 /** Storage / download / payment trends for one business, fetched on open. */
 export function BusinessEconomicsHistoryCharts({ businessId }: { businessId: string }) {
@@ -35,22 +36,21 @@ export function BusinessEconomicsHistoryCharts({ businessId }: { businessId: str
       <div>
         <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted">Stored (daily snapshots)</p>
         {data.storage.length > 1 ? (
-          <TrendChart
-            height={150}
-            points={data.storage.map((s) => ({ day: s.day, gb: +bytesToGb(s.bytes).toFixed(2) }))}
-            series={[{ key: "gb", label: "GB stored", color: "#4F46E5", type: "decimal" }]}
+          <BarChart
+            height={140}
+            ariaLabel="GB stored per day"
+            series={[{ key: "gb", label: "Stored", color: "#4F46E5", type: "gb" }]}
+            points={data.storage.map((s) => ({ key: s.day, ...dayLabels(s.day), gb: +bytesToGb(s.bytes).toFixed(2) }))}
           />
         ) : data.uploadsByMonth.length ? (
           <>
-            <ColumnChart
-              xMode="month"
-              label="GB uploaded"
-              type="decimal"
-              color="#14B8A6"
-              valueKey="gb"
-              points={data.uploadsByMonth.map((m) => ({ day: m.month, gb: +bytesToGb(m.bytes).toFixed(2) }))}
+            <BarChart
+              height={140}
+              ariaLabel="GB uploaded per month"
+              series={[{ key: "gb", label: "Uploaded", color: "#14B8A6", type: "gb" }]}
+              points={data.uploadsByMonth.map((m) => ({ key: m.month, ...monthLabels(m.month), gb: +bytesToGb(m.bytes).toFixed(2) }))}
             />
-            <p className="mt-1 text-xs text-muted">Uploads by month (media still stored). Daily snapshots start with migration V112.</p>
+            <p className="mt-1 text-xs text-muted">Uploads by month (media still stored). Daily measurements are not set up yet.</p>
           </>
         ) : (
           <EmptyChart>No storage history yet.</EmptyChart>
@@ -59,12 +59,11 @@ export function BusinessEconomicsHistoryCharts({ businessId }: { businessId: str
       <div>
         <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted">Delivered per day (metered)</p>
         {data.egress.length ? (
-          <ColumnChart
-            label="GB delivered"
-            type="decimal"
-            color="#0EA5E9"
-            valueKey="gb"
-            points={data.egress.map((e) => ({ day: e.day, gb: +bytesToGb(e.bytes).toFixed(3) }))}
+          <BarChart
+            height={140}
+            ariaLabel="GB delivered per day"
+            series={[{ key: "gb", label: "Delivered", color: "#0EA5E9", type: "gb" }]}
+            points={data.egress.map((e) => ({ key: e.day, ...dayLabels(e.day), gb: +bytesToGb(e.bytes).toFixed(3) }))}
           />
         ) : (
           <EmptyChart>No metered downloads yet.</EmptyChart>
@@ -76,7 +75,7 @@ export function BusinessEconomicsHistoryCharts({ businessId }: { businessId: str
           <ul className="max-h-40 space-y-1 overflow-auto text-sm">
             {data.payments.map((p) => (
               <li key={p.paidAt} className="flex justify-between border-b border-border pb-1 last:border-0">
-                <span className="text-muted">{new Date(p.paidAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</span>
+                <span className="text-muted">{consoleDate(p.paidAt)}</span>
                 <span className="tabular-nums text-heading">{formatUsd(p.amountCents / 100)}</span>
               </li>
             ))}
