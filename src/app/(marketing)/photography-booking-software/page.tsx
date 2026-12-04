@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { BrandProvider } from "@/components/brand/brand-provider";
 import { MarketingShell } from "@/components/marketing/marketing-chrome";
-import { AlsoIncluded, DeviceDuo } from "@/components/marketing/growth/growth-parts";
+import { AlsoIncluded, DeviceDuo, AppWindow } from "@/components/marketing/growth/growth-parts";
 import { platformPortalBrand } from "@/lib/public-host-chrome";
 import { requirePlatformMarketingHost } from "@/lib/marketing-host";
 import { loadBlogRenderContext } from "@/lib/blog/render-context";
@@ -81,9 +81,9 @@ export default async function PhotographyBookingSoftwarePage() {
           secondary={{ href: "#instant-booking", label: "See Instant Booking" }}
           visual={
             <div className="relative pb-12 pt-4">
-              <ShowcaseImage image={MEDIA.booking.hero} frame="none" priority sizes="(min-width: 1024px) 50vw, 100vw" />
+              <AppWindow image={MEDIA.booking.hero} url="yourbusiness.shootportal.app/admin/calendar" priority />
               <FloatingChip icon={Inbox} title="New request" detail="Project created" tone="sky" className="-left-1 top-[8%] hidden sm:-left-6 sm:flex" />
-              <FloatingChip icon={CalendarCheck} title="Time accepted" detail="Synced to your calendar" tone="emerald" className="-right-1 bottom-0 sm:right-2" delayMs={900} />
+              <FloatingChip icon={CalendarCheck} title="Time booked" detail="On your calendar" tone="emerald" className="-right-1 bottom-0 sm:right-2" delayMs={900} />
             </div>
           }
         />
@@ -265,12 +265,16 @@ export default async function PhotographyBookingSoftwarePage() {
             Instant Booking can be off, optional, or required. Leave it off for jobs you&apos;d rather confirm by hand, and use offered times instead.
             A time is held for 10 minutes while the client confirms, and two clients can never book the same slot.
           </p>
+          <figure className="mk-reveal mx-auto mt-10 max-w-4xl">
+            <AppWindow image={MEDIA.booking.settings} url="yourbusiness.shootportal.app/admin/settings" />
+            <figcaption className="mt-3 text-center text-xs text-[#64748B]">Your rules: booking mode, calendars that block time, working hours, notice, buffers and a daily limit. {REAL_CAPTURE_NOTE}</figcaption>
+          </figure>
         </Section>
 
         <Section eyebrow="Before and after" title="What booking looks like with one system" tone="cloud">
           <figure className="mk-reveal mx-auto mb-10 max-w-4xl">
-            <ShowcaseImage image={MEDIA.booking.twoViews} sizes="(min-width: 1024px) 896px, 100vw" />
-            <figcaption className="mt-3 text-center text-xs text-[#64748B]">The client requests on their phone; the shoot lands in your calendar workflow. Real ShootPortal screens.</figcaption>
+            <AppWindow image={MEDIA.growth.messages} url="yourbusiness.shootportal.app/admin/messages" />
+            <figcaption className="mt-3 text-center text-xs text-[#64748B]">The conversation, the proposal, the payment and the confirmed shoot, all on one project. {REAL_CAPTURE_NOTE}</figcaption>
           </figure>
           <ToolsVsPlatform
             leftTitle="Texts, email, and a calendar app"

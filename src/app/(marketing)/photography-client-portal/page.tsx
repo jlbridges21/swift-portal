@@ -24,7 +24,7 @@ import {
 } from "lucide-react";
 import { BrandProvider } from "@/components/brand/brand-provider";
 import { MarketingShell } from "@/components/marketing/marketing-chrome";
-import { AlsoIncluded, AppWindow, CAPTURE_NOTE } from "@/components/marketing/growth/growth-parts";
+import { AlsoIncluded, AppWindow, CAPTURE_NOTE, DeviceDuo } from "@/components/marketing/growth/growth-parts";
 import { platformPortalBrand } from "@/lib/public-host-chrome";
 import { requirePlatformMarketingHost } from "@/lib/marketing-host";
 import { loadBlogRenderContext } from "@/lib/blog/render-context";
@@ -466,8 +466,8 @@ export default async function PhotographyClientPortalPage() {
 
         <Section eyebrow="Who benefits" title="Better for you, better for them" tone="cloud">
           <figure className="mk-reveal mx-auto mb-12 max-w-4xl">
-            <ShowcaseImage image={MEDIA.portal.phones} frame="dark" sizes="(min-width: 1024px) 896px, 100vw" />
-            <figcaption className="mt-3 text-center text-xs text-[#64748B]">{REAL_CAPTURE_NOTE}</figcaption>
+            <AppWindow image={MEDIA.growth.messages} url="yourbusiness.shootportal.app/admin/messages" />
+            <figcaption className="mt-3 text-center text-xs text-[#64748B]">Client messages sit on the project, next to what happened on it. {REAL_CAPTURE_NOTE}</figcaption>
           </figure>
           <AudienceSplit
             items={[
@@ -504,8 +504,8 @@ export default async function PhotographyClientPortalPage() {
         >
           <div className="grid items-center gap-10 lg:grid-cols-[1.15fr_1fr]">
             <figure>
-              <ShowcaseImage image={MEDIA.portal.responsive} frame="none" />
-              <figcaption className="mt-3 text-center text-xs text-[#64748B]">One portal on laptop, tablet, and phone: landing page, request form, and sign-in. Real ShootPortal screens.</figcaption>
+              <DeviceDuo desktop={MEDIA.portal.desktop} phone={MEDIA.portal.phone} url="yourbusiness.shootportal.app/dashboard/projects" />
+              <figcaption className="mt-3 text-center text-xs text-[#64748B]">A delivered listing in the client&apos;s portal, on a laptop and a phone. {REAL_CAPTURE_NOTE}</figcaption>
             </figure>
             <div className="space-y-4">
               {[

@@ -641,7 +641,7 @@ export const article: BlogArticle = {
               },
             ]}
           />
-          <Figure caption="Real ShootPortal screen: the Marketing Kit tab on a delivered project, where you offer the agent a property website and social media kit, free or as a paid add-on.">
+          <Figure caption="Real ShootPortal screen: Marketing Kit settings, where you offer agents a property website and social media kit as included extras or paid add-ons, at prices you set.">
             <AppScreen view="marketing-kit-tab" />
           </Figure>
           <AllInOnePlatform intro="The CRM is one part. The same subscription covers the website that brings the lead in and every step until the listing is marketed." />

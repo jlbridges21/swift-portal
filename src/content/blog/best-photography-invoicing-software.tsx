@@ -859,7 +859,7 @@ export const article: BlogArticle = {
             pays by check outside Stripe, you mark the payment as received on the project. The client record keeps their
             outstanding balance, last payment, and lifetime revenue.
           </p>
-          <Figure caption="Real ShootPortal screen: payment settings with your own Stripe account connected. Payments land in your account, not ShootPortal's.">
+          <Figure caption="Real ShootPortal screen: payment settings for cards and bank transfers, the optional card fee, and unlocking downloads after delivery. Payments land in your own Stripe account, not ShootPortal's.">
             <AppScreen view="payment-settings" />
           </Figure>
           <h3>What runs on its own</h3>

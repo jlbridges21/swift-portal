@@ -624,7 +624,7 @@ export const article: BlogArticle = {
             the invoice. An optional &quot;Photography by&quot; credit on the site advertises your business to every
             buyer who visits.
           </p>
-          <Figure caption="Real ShootPortal screen: the project's Marketing Kit tab, where you offer the agent a property website and social media kit as included extras or paid add-ons.">
+          <Figure caption="Real ShootPortal screen: Marketing Kit settings, where you offer agents a property website and social media kit as included extras or paid add-ons, at prices you set.">
             <AppScreen view="marketing-kit-tab" />
           </Figure>
           <p>

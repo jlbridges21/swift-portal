@@ -402,7 +402,7 @@ export const article: BlogArticle = {
             the agent win their next listing, and agents remember who did that. It&apos;s retention and referrals in
             one, and it can be paid: offer the kit free to your best accounts and sell it as an add-on to everyone else.
           </p>
-          <Figure caption="Real ShootPortal screen: the Marketing Kit tab on a listing project, offering the agent a Property Website and Social Media Kit, each set to included or paid. A new revenue stream on work you've already done.">
+          <Figure caption="Real ShootPortal screen: Marketing Kit settings, offering agents a Property Website and Social Media Kit, each set to included or paid. A new revenue stream on work you've already done.">
             <AppScreen view="marketing-kit-tab" />
           </Figure>
           <h3>13. Make rebooking effortless</h3>

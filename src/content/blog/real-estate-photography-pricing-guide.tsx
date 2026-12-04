@@ -360,7 +360,7 @@ export const article: BlogArticle = {
             listing, and an optional &quot;Photography by&quot; credit on the site puts your name in front of buyers and
             other agents.
           </p>
-          <Figure caption="Real ShootPortal screen: the Marketing Kit tab on a listing project, offering the agent a property website and social media kit at prices you set.">
+          <Figure caption="Real ShootPortal screen: Marketing Kit settings, where you offer agents a property website and social media kit as included extras or paid add-ons, at prices you set.">
             <AppScreen view="marketing-kit-tab" />
           </Figure>
           <Figure caption="Real ShootPortal screens: a Just Listed post, a print-ready flyer, and a property website, all generated from the delivered listing photos.">

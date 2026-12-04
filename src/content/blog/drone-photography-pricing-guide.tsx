@@ -300,7 +300,7 @@ export const article: BlogArticle = {
             print flyer). You set each as included or paid, with defaults of $49 for the website and $29 for the kit, and
             the agent adds it to the invoice or checks out through your Stripe.
           </p>
-          <Figure caption="Real ShootPortal screen: the property website editor, with Modern, Luxury, and Coastal designs and a live preview built from the listing's delivered media. Sell it to the agent or include it.">
+          <Figure caption="Real ShootPortal screen: the property website editor, with six designs and a live preview built from the listing's delivered media. Sell it to the agent or include it.">
             <AppScreen view="property-website-editor" />
           </Figure>
           <h3>Commercial property</h3>

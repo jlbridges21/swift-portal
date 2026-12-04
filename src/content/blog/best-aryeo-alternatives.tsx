@@ -579,7 +579,7 @@ export const article: BlogArticle = {
               staff accounts.
             </li>
           </ul>
-          <Figure caption="The Marketing Kit tab on a listing project: turn on the property website and social kit, choose Included or Paid, and the agent can order it from their portal.">
+          <Figure caption="Real ShootPortal screen: Marketing Kit settings, where you offer agents a property website and social media kit as included extras or paid add-ons, at prices you set.">
             <AppScreen view="marketing-kit-tab" />
           </Figure>
           <h3>What your agents get</h3>
