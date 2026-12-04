@@ -36,7 +36,7 @@ export function OneTimeVsRecurring({ commissionRatePct }: { commissionRatePct: n
       <div className="grid gap-5 lg:grid-cols-2">
         <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-sm sm:p-6">
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#94A3B8]">
-            One time referral program
+            One-time referral program
           </p>
           <ul className="mt-5 space-y-3">
             {ONE_TIME.map((item, i) => {

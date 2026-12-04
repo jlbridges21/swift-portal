@@ -18,8 +18,8 @@ import { AllInOnePlatform, AppScreen, ScreenTrio, TwoSidedScreens } from "@/comp
 
 export const article: BlogArticle = {
   slug: "real-estate-photography-client-management",
-  title: "How to Manage Multiple Real Estate Photography Clients Without Losing Track of Projects",
-  seoTitle: "Real Estate Photography Client Management System",
+  title: "How to Manage Real Estate Photography Clients",
+  seoTitle: "How to Manage Real Estate Photography Clients",
   description:
     "Real estate photography client management: agent profiles, property history, pipeline stages, revisions, and listing marketing that keeps agents loyal.",
   excerpt:
@@ -27,7 +27,7 @@ export const article: BlogArticle = {
   category: "client-management",
   authorId: "jackson-bridges",
   publishedAt: "2026-10-15",
-  updatedAt: "2026-11-16",
+  updatedAt: "2026-12-03",
   primaryKeyword: "real estate photography client management",
   secondaryKeywords: [
     "manage real estate photography clients",
@@ -286,10 +286,11 @@ export const article: BlogArticle = {
           <p>
             Shoots, personal commitments, and staff availability need to be visible in one view, or double-bookings are
             inevitable. If your business tool has its own calendar, connect it to the calendar you already live in.
-            ShootPortal pushes scheduled shoots to the Google Calendar you choose and shows your Google events read-only
-            inside its calendar, so conflicts are visible in both places. You propose a time that fits your route and
-            the agent taps Approve Time or suggests another, so you never end up with three shoots on opposite sides
-            of town. Our{" "}
+            ShootPortal writes scheduled shoots to the Google Calendar you choose and shows your Google events inside
+            its calendar. Outlook and Microsoft 365 work too. Busy times on those calendars block booking. With Instant
+            Booking, agents pick only times that fit your hours, existing shoots, and real drive time between them, so
+            you never end up with three shoots on opposite sides of town. For light-sensitive jobs, you can offer up to
+            3 checked times instead. Our{" "}
             <BlogLink slug="best-real-estate-photography-booking-software">
               real estate photography booking software comparison
             </BlogLink>{" "}
@@ -379,7 +380,7 @@ export const article: BlogArticle = {
           <ul>
             <li>
               <strong>A property website for each listing,</strong> built automatically from the photos and project
-              details, in Modern, Luxury, or Coastal designs, with key facts, gallery, video, floor plans, virtual tour,
+              details, in six designs, with key facts, gallery, video, floor plans, virtual tour,
               open house, and agent contact. Status updates from For Sale to Pending to Sold, and there&apos;s an
               unbranded MLS-safe version.
             </li>

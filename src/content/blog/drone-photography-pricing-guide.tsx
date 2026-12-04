@@ -30,13 +30,13 @@ export const article: BlogArticle = {
   title: "How Much Should You Charge for Drone Photography in 2026? Complete Pricing Guide",
   seoTitle: "Drone Photography Pricing 2026: What to Charge",
   description:
-    "Drone photography pricing for 2026: sourced rate ranges for real estate, commercial, video, inspections, and mapping, plus a cost-plus method to set your rates.",
+    "Drone photography pricing for 2026: sourced rates for real estate, commercial, video, inspections and mapping, plus a cost-plus method for your rates.",
   excerpt:
     "Published drone rates range widely, and most of the numbers online are guesses. This guide separates what clients report paying from what pilots suggest, then shows you how to build a price from your own costs.",
   category: "pricing-payments",
   authorId: "jackson-bridges",
   publishedAt: "2026-10-15",
-  updatedAt: "2026-11-16",
+  updatedAt: "2026-12-03",
   factsVerifiedAt: "2026-10-15",
   primaryKeyword: "drone photography pricing",
   secondaryKeywords: [
@@ -300,7 +300,7 @@ export const article: BlogArticle = {
             print flyer). You set each as included or paid, with defaults of $49 for the website and $29 for the kit, and
             the agent adds it to the invoice or checks out through your Stripe.
           </p>
-          <Figure caption="Real ShootPortal screen: the property website editor, with Modern, Luxury, and Coastal designs and a live preview built from the listing's delivered media. Sell it to the agent or include it.">
+          <Figure caption="Real ShootPortal screen: the property website editor, with six designs and a live preview built from the listing's delivered media. Sell it to the agent or include it.">
             <AppScreen view="property-website-editor" />
           </Figure>
           <h3>Commercial property</h3>
@@ -457,12 +457,13 @@ export const article: BlogArticle = {
             you trust your estimates.
           </p>
           <p>
-            Some of that time is easy to win back. ShootPortal&apos;s built-in photo editor handles quick stills fixes
-            (one-click Auto, exposure, highlights and shadows, white balance, HDR looks, crop, and lens and geometry
-            corrections) and copies the same adjustments across a set of up to 200 photos. Save to Project updates the
+            Some of that time is easy to win back. ShootPortal&apos;s built-in photo editor opens RAW files, including
+            DJI DNGs, merges bracketed exposures into HDR, handles quick stills fixes (one-click Auto, exposure,
+            highlights and shadows, white balance, crop, and lens and geometry corrections), and copies the same
+            adjustments across a set of up to 200 photos. Save to Project updates the
             client&apos;s gallery directly, so there&apos;s no export and re-upload step.
           </p>
-          <Figure caption="Example numbers for illustration — not market rates. A conceptual breakdown of where a single drone job's price goes.">
+          <Figure caption="Example numbers for illustration, not market rates. A conceptual breakdown of where a single drone job's price goes.">
             <CostBreakdown
               totalLabel="Example drone job price"
               items={[
@@ -571,9 +572,9 @@ export const article: BlogArticle = {
             </li>
           </ul>
           <p>
-            A practical way to apply either method is by ZIP code: calculate the distance from your base ZIP to the
-            job&apos;s ZIP and look up the fee automatically. Straight-line ZIP distance is shorter than actual driving
-            distance, so set tier bands or per-mile rates with that in mind. Remember that the cost of travel is your
+            A practical way to apply either method is to measure the driving distance from your base to the job and look
+            up the fee automatically. Use driving miles, not straight-line distance, so the fee matches the trip you
+            actually make. Remember that the cost of travel is your
             time as well as fuel. A two-hour round trip on a one-hour shoot is a three-hour job.
           </p>
         </>
@@ -590,7 +591,7 @@ export const article: BlogArticle = {
             assumptions in writing, and it makes saying yes easy. Break the price into deliverables, list travel on its
             own line, say how many revisions are included, set an expiry date, and state the deposit up front.
           </p>
-          <Figure caption="Example numbers for illustration — not market rates. A sample commercial drone estimate with deliverable line items, a ZIP-based travel fee, and a deposit due on approval.">
+          <Figure caption="Example numbers for illustration, not market rates. A sample commercial drone estimate with deliverable line items, a distance-based travel fee, and a deposit due on approval.">
             <SampleEstimate
               title="Aerial package: Northgate business park"
               client="Atlas Build"
@@ -599,7 +600,7 @@ export const article: BlogArticle = {
                 { label: "Aerial stills: 25 edited images", detail: "Multiple elevations, all four sides, site context", amount: 450 },
                 { label: "Aerial video: 60-second edit", detail: "Licensed music, one revision round", amount: 550 },
                 { label: "Flight planning and airspace authorization", detail: "Controlled airspace, LAANC request", amount: 75 },
-                { label: "Travel fee: 26–50 mile tier", detail: "Calculated from your ZIP to the site ZIP", amount: 60 },
+                { label: "Travel fee: 26–50 mile tier", detail: "Driving miles from your base to the site", amount: 60 },
               ]}
             />
           </Figure>
@@ -647,7 +648,7 @@ export const article: BlogArticle = {
             <li>
               <strong>Travel is calculated, not remembered.</strong> When a client picks a service on your request
               form and enters the site address, ShootPortal can produce a preliminary estimate that already includes a
-              travel fee from ZIP-to-ZIP distance. You set the rule once: mileage tiers, or a free radius plus a
+              travel fee from driving distance. You set the rule once: mileage tiers, or a free radius plus a
               per-mile rate with a cap. The same job 40 miles out gets the same fee every time.
             </li>
             <li>
@@ -664,16 +665,17 @@ export const article: BlogArticle = {
               still views the media.
             </li>
             <li>
-              <strong>The flight day is agreed, not assumed.</strong> Propose a shoot time and the client approves it or
-              asks for a different one. Confirmed shoots push to your Google Calendar, and your own events show for
-              conflict checks.
+              <strong>The flight day is agreed, not assumed.</strong> With Instant Booking, the client picks an open
+              time that already accounts for your working hours, other shoots, Google or Outlook busy times, and drive
+              time between sites. Or offer up to three checked times, or send one time for them to approve or ask to
+              change. Confirmed shoots go on your calendar.
             </li>
             <li>
               <strong>Revisions stay on the frame.</strong> Aerial video goes through time-stamped review and numbered
               versions on the same project, so a revision round is a list of resolved notes, not a phone call.
             </li>
           </ul>
-          <Figure caption="Real ShootPortal screens: a scheduled aerial shoot with services and client details (left), and the client approving the proposed shoot time or asking for another (right).">
+          <Figure caption="Real ShootPortal screens: a scheduled aerial shoot with services and client details (left), and the client approving a shoot time you sent or asking for another (right).">
             <TwoSidedScreens business="project-scheduled" client="portal-shoot-time" />
           </Figure>
           <Figure caption="ShootPortal's verified features at each stage of a job.">
@@ -868,7 +870,7 @@ export const article: BlogArticle = {
   ],
   cta: {
     title: "Quote every flight the same way, and keep the margin you priced in.",
-    body: "Turn your rate card into instant estimates with ZIP-distance travel fees, take the deposit on approval, run video revisions with time-stamped comments, and sell listing marketing on real estate jobs. ShootPortal takes 0% of your payments.",
+    body: "Turn your rate card into instant estimates with driving-distance travel fees, take the deposit on approval, run video revisions with time-stamped comments, and sell listing marketing on real estate jobs. ShootPortal takes 0% of your payments.",
     secondaryHref: "/how-it-works",
     secondaryLabel: "See how it works",
   },

@@ -32,7 +32,7 @@ export const article: BlogArticle = {
   publishedAt: "2026-10-15",
   updatedAt: "2026-11-16",
   factsVerifiedAt: "2026-10-15",
-  primaryKeyword: "video review software",
+  primaryKeyword: "best video review software",
   secondaryKeywords: [
     "video approval software",
     "Frame.io alternatives",

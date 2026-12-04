@@ -26,6 +26,8 @@ import {
 import type { LucideIcon } from "lucide-react";
 import { BrandProvider } from "@/components/brand/brand-provider";
 import { MarketingShell } from "@/components/marketing/marketing-chrome";
+import { AlsoIncluded, AppWindow } from "@/components/marketing/growth/growth-parts";
+import { Testimonials } from "@/components/marketing/testimonials";
 import { platformPortalBrand } from "@/lib/public-host-chrome";
 import { requirePlatformMarketingHost } from "@/lib/marketing-host";
 import { loadBlogRenderContext } from "@/lib/blog/render-context";
@@ -398,7 +400,7 @@ export default async function RealEstatePhotographyCrmPage() {
             title="Every quote and payment tied to the agent who ordered it"
             body={
               <p>
-                Estimates come from your service catalog, with travel fees calculated by ZIP-code distance. When the agent approves, you can
+                Estimates come from your service catalog, with travel fees calculated by driving distance. When the agent approves, you can
                 take a deposit, then request the balance later through Stripe. Each payment rolls up into the client&apos;s lifetime revenue and
                 outstanding balance, so billing questions have one answer.
               </p>
@@ -413,7 +415,7 @@ export default async function RealEstatePhotographyCrmPage() {
                   { label: "Listing photos (up to 30)", amount: 225 },
                   { label: "Walkthrough video", amount: 150 },
                   { label: "Drone aerials (5 stills)", amount: 95 },
-                  { label: "Travel fee", detail: "Within 25 miles of base ZIP", amount: 0 },
+                  { label: "Travel fee", detail: "Within 25 miles of your base", amount: 0 },
                 ]}
               />
             }
@@ -429,12 +431,12 @@ export default async function RealEstatePhotographyCrmPage() {
               {
                 icon: CalendarDays,
                 title: "Scheduling",
-                body: "Propose a shoot time from the project; the agent accepts or counters in the portal, and confirmed shoots push to your Google Calendar.",
+                body: "The agent books a real open time, or picks from up to three times you offer, and confirmed shoots go on your Google or Outlook calendar.",
               },
               {
                 icon: Images,
                 title: "Media delivery",
-                body: "Photos, video, tours, and Print or MLS-size downloads on the same project, visible from the agent's record.",
+                body: "Photos, video, tours, and full-size (original), MLS-size (2048px) and ZIP downloads on the same project, visible from the agent's record.",
               },
             ].map((it) => {
               const Icon = it.icon;
@@ -525,14 +527,19 @@ export default async function RealEstatePhotographyCrmPage() {
           title="General-purpose CRM vs. a CRM built into your media workflow"
           intro="Tools like HubSpot or Pipedrive are built around contacts and deals. They're strong at sales, but the photos, the shoot, and the payment still live somewhere else."
         >
-          <ShowcaseImage image={MEDIA.crm.comparison} className="mk-reveal mx-auto mb-10 max-w-4xl" sizes="(min-width: 1024px) 896px, 100vw" />
+          <figure className="mk-reveal mx-auto mb-10 max-w-4xl">
+            <AppWindow image={MEDIA.growth.messages} url="yourbusiness.shootportal.app/admin/messages" />
+            <figcaption className="mt-3 text-center text-xs text-[#64748B]">
+              An agent&apos;s messages next to what happened on the project: proposal approved, payment received, shoot confirmed. {REAL_CAPTURE_NOTE}
+            </figcaption>
+          </figure>
           <ToolsVsPlatform
             leftTitle="General-purpose CRM"
             rows={[
               { task: "Client record", before: "Contacts and deals; properties become custom fields you maintain", after: "Agent record with properties, projects, notes, and balances built in" },
               { task: "Repeat listings", before: "Search old deals and email threads", after: "Property history by address, with revenue per address" },
               { task: "Quotes", before: "A separate quoting tool or template", after: "Estimates from your service catalog with automatic travel fees" },
-              { task: "Shoot scheduling", before: "Meeting links or calendar invites", after: "Propose a shoot time; the agent accepts or counters in the portal" },
+              { task: "Shoot scheduling", before: "Meeting links or calendar invites", after: "The agent books an open time, or picks from times you offer, in the portal" },
               { task: "Getting paid", before: "Needs an invoicing integration", after: "Stripe payment requests on the project; balances update the record" },
               { task: "Delivery", before: "Not included; files go out by link", after: "Photos, video, tours, and downloads on the client's project" },
               { task: "Email marketing", before: "Campaigns, sequences, and lead scoring", after: "Not included; pair with a marketing tool if you rely on it" },
@@ -679,6 +686,10 @@ export default async function RealEstatePhotographyCrmPage() {
         </Section>
 
         <RelatedNext heading="Free tools and templates" tools={["real-estate-pricing"]} resources={["photography-client-questionnaire"]} />
+
+        <AlsoIncluded />
+
+        <Testimonials only={["CV Drone and Photo"]} title="What a photographer says" />
 
         <FinalCta
           ctaId={cta("final")}

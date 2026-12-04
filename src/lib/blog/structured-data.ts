@@ -9,7 +9,22 @@ export function organization(base: string) {
     "@id": `${base}/#organization`,
     name: SITE.name,
     url: base,
+    description: SITE.definition,
     logo: { "@type": "ImageObject", url: `${base}${SITE_ICONS.logoMark}` },
+    founder: founderPerson(base),
+    email: "hello@shootportal.app",
+  };
+}
+
+/** The founder as a schema.org Person; facts come from the blog author record. */
+export function founderPerson(base: string) {
+  return {
+    "@type": "Person",
+    "@id": `${base}/about#founder`,
+    name: "Jackson Bridges",
+    jobTitle: "Founder & Developer, ShootPortal",
+    url: `${base}/about`,
+    hasCredential: "FAA Part 107 Certified Remote Pilot",
   };
 }
 
@@ -26,10 +41,10 @@ export function articleJsonLd(article: BlogArticle, author: BlogAuthor, category
         description: article.description,
         url,
         mainEntityOfPage: { "@type": "WebPage", "@id": url },
-        image: [`${base}${SITE_ICONS.ogBrand}`],
+        image: [`${url}/opengraph-image`],
         datePublished: article.publishedAt,
         dateModified: article.updatedAt ?? article.publishedAt,
-        author: { "@type": "Person", name: author.name, jobTitle: author.role },
+        author: { "@type": "Person", name: author.name, jobTitle: author.role, url: `${base}/about` },
         publisher: { "@id": `${base}/#organization` },
         articleSection: categoryLabel,
         keywords: [article.primaryKeyword, ...article.secondaryKeywords].join(", "),
@@ -44,6 +59,15 @@ export function articleJsonLd(article: BlogArticle, author: BlogAuthor, category
           { "@type": "ListItem", position: 3, name: article.title, item: url },
         ],
       },
+      ...(article.faqs?.length
+        ? [
+            {
+              "@type": "FAQPage",
+              "@id": `${url}#faq`,
+              mainEntity: article.faqs.map((f) => ({ "@type": "Question", name: f.question, acceptedAnswer: { "@type": "Answer", text: f.answerText } })),
+            },
+          ]
+        : []),
       organization(base),
     ],
   };

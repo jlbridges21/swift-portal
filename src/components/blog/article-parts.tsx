@@ -36,7 +36,10 @@ export function SiteLink({
     | "/photography-invoicing-software"
     | "/video-review-approval-software"
     | "/real-estate-photography-workflow-software"
-    | "/photography-business-management-software";
+    | "/photography-business-management-software"
+    | "/real-estate-photography-website"
+    | "/local-seo-for-photographers"
+    | "/property-websites";
   children: ReactNode;
 }) {
   return <Link href={href}>{children}</Link>;

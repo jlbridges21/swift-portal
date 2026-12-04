@@ -181,7 +181,7 @@ export function DeliveryPathDiagram({ showPaywall = true }: { showPaywall?: bool
 export function BookingFlowDiagram() {
   const rows: { icon: LucideIcon; who: "Client" | "You" | "System"; title: string; body: string }[] = [
     { icon: ClipboardList, who: "Client", title: "Submits a request", body: "Picks a service from your catalog, adds the property address, preferred date, and notes." },
-    { icon: MapPin, who: "System", title: "Preliminary estimate", body: "Package price plus a travel fee calculated from ZIP-to-ZIP distance, if you enable it." },
+    { icon: MapPin, who: "System", title: "Preliminary estimate", body: "Package price plus a travel fee calculated from driving distance, if you enable it." },
     { icon: FileText, who: "You", title: "Official estimate", body: "Adjust line items and send. The client approves or asks for changes in the portal." },
     { icon: CalendarClock, who: "You", title: "Propose a shoot time", body: "The client accepts, declines, or counter-proposes. No text-message ping-pong." },
     { icon: CreditCard, who: "Client", title: "Deposit (optional)", body: "Collect a percentage or flat deposit on approval through your own Stripe account." },

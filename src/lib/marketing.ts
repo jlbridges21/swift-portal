@@ -23,6 +23,8 @@ export function marketingPageMetadata(options: {
   title: string;
   description: string;
   path: string;
+  /** The route has its own opengraph-image file: leave images out so Next.js uses it. */
+  fileOgImage?: boolean;
 }): Metadata {
   const base = getCanonicalSiteUrl();
   const url = `${base}${options.path === "/" ? "" : options.path}`;
@@ -31,7 +33,7 @@ export function marketingPageMetadata(options: {
       ? options.title
       : `${options.title} | ${SITE.name}`;
 
-  return {
+  const meta: Metadata = {
     title: options.path === "/" ? { absolute: options.title } : options.title,
     description: options.description,
     alternates: { canonical: url },
@@ -47,7 +49,7 @@ export function marketingPageMetadata(options: {
           url: SITE_ICONS.ogBrand,
           width: 1200,
           height: 630,
-          alt: `${SITE.name} — ${SITE.tagline}`,
+          alt: `${SITE.name}: from request to delivery, one portal.`,
         },
       ],
     },
@@ -62,4 +64,10 @@ export function marketingPageMetadata(options: {
       follow: true,
     },
   };
+  if (options.fileOgImage) {
+    const { images: _og, ...openGraph } = meta.openGraph ?? {};
+    const { images: _tw, ...twitter } = meta.twitter ?? {};
+    return { ...meta, openGraph, twitter };
+  }
+  return meta;
 }

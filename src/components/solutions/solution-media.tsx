@@ -244,9 +244,11 @@ export function DemoVideo({
     if (!started) return;
     const v = ref.current;
     if (!v) return;
+    // Started by a click, so browsers allow sound: play with audio when the video has any.
+    if (video.hasAudio) v.muted = false;
     v.load();
     void v.play().catch(() => {});
-  }, [started]);
+  }, [started, video.hasAudio]);
 
   return (
     <figure className={className}>
@@ -295,7 +297,9 @@ export function DemoVideo({
  * moment stays highlighted with its own progress bar, and any chapter jumps straight to that step.
  * Nothing downloads until the player is near the viewport.
  */
-export function InteractiveTour({ video, className }: { video: SolutionVideoAsset; className?: string }) {
+/** tone: "dark" for dark sections (default), "light" when the tour sits on a white or cloud background. */
+export function InteractiveTour({ video, className, tone = "dark" }: { video: SolutionVideoAsset; className?: string; tone?: "dark" | "light" }) {
+  const light = tone === "light";
   const chapters = video.chapters ?? [];
   const ref = useRef<HTMLVideoElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -305,6 +309,7 @@ export function InteractiveTour({ video, className }: { video: SolutionVideoAsse
   const [time, setTime] = useState(0);
   const [dur, setDur] = useState(chapters.length ? chapters[chapters.length - 1].t + 6 : 60);
   const autoTried = useRef(false);
+  const visible = useRef(false);
   const [muted, setMuted] = useState(true);
   const unmute = () => { if (!video.hasAudio) return; const v = ref.current; if (v) v.muted = false; setMuted(false); };
 
@@ -316,9 +321,11 @@ export function InteractiveTour({ video, className }: { video: SolutionVideoAsse
     const seen = new IntersectionObserver(
       ([e]) => {
         const v = ref.current;
+        visible.current = e.isIntersecting;
         if (!v) return;
         if (!e.isIntersecting) { v.pause(); return; }
-        if (!autoTried.current && !reduced) { autoTried.current = true; void v.play().catch(() => {}); }
+        // Only count the autoplay attempt once a source is attached; otherwise the load effect plays it.
+        if (!autoTried.current && !reduced && v.querySelector("source")) { autoTried.current = true; void v.play().catch(() => {}); }
       },
       { threshold: 0.6 }
     );
@@ -328,8 +335,13 @@ export function InteractiveTour({ video, className }: { video: SolutionVideoAsse
   }, [reduced]);
 
   useEffect(() => {
-    if (loaded) ref.current?.load();
-  }, [loaded]);
+    if (!loaded) return;
+    const v = ref.current;
+    if (!v) return;
+    v.load();
+    // Opened straight at the player (e.g. #product-demo): it was visible before the source attached.
+    if (visible.current && !autoTried.current && !reduced) { autoTried.current = true; void v.play().catch(() => {}); }
+  }, [loaded, reduced]);
 
   const active = chapters.reduce((acc, c, i) => (time >= c.t - 0.05 ? i : acc), 0);
 
@@ -418,13 +430,19 @@ export function InteractiveTour({ video, className }: { video: SolutionVideoAsse
                     aria-current={on ? "step" : undefined}
                     className={cn(
                       "relative w-full overflow-hidden rounded-xl border px-3 py-2.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A5B4FC]",
-                      on ? "border-[#A5B4FC]/60 bg-[#4F46E5]/25 text-white" : "border-white/10 bg-white/[0.04] text-slate-300 hover:border-white/25 hover:text-white"
+                      light
+                        ? on
+                          ? "border-[#4F46E5] bg-[#EEF2FF] text-[#1E1B4B] shadow-sm"
+                          : "border-[#E2E8F0] bg-white text-[#334155] hover:border-[#C7D2FE] hover:text-[#0F172A]"
+                        : on
+                          ? "border-[#A5B4FC]/60 bg-[#4F46E5]/25 text-white"
+                          : "border-white/10 bg-white/[0.04] text-slate-300 hover:border-white/25 hover:text-white"
                     )}
                   >
-                    <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-[#A5B4FC]">{String(i + 1).padStart(2, "0")}</span>
+                    <span className={cn("block text-[10px] font-semibold uppercase tracking-[0.14em]", light ? "text-[#4F46E5]" : "text-[#A5B4FC]")}>{String(i + 1).padStart(2, "0")}</span>
                     <span className="block whitespace-nowrap text-sm font-semibold">{c.label}</span>
-                    <span className="absolute inset-x-0 bottom-0 h-0.5 bg-white/10" aria-hidden>
-                      <span className="block h-full bg-[#A5B4FC]" style={{ width: `${pct}%` }} />
+                    <span className={cn("absolute inset-x-0 bottom-0 h-0.5", light ? "bg-[#E2E8F0]" : "bg-white/10")} aria-hidden>
+                      <span className={cn("block h-full", light ? "bg-[#4F46E5]" : "bg-[#A5B4FC]")} style={{ width: `${pct}%` }} />
                     </span>
                   </button>
                 </li>

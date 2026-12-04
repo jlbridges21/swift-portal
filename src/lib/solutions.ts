@@ -19,13 +19,20 @@ export type SolutionKey =
   | "invoicing"
   | "video-review"
   | "workflow"
-  | "business-management";
+  | "business-management"
+  | "website-builder"
+  | "property-websites"
+  | "local-seo"
+  | "team"
+  | "analytics"
+  | "photo-editor";
 
 /** Menu groups (nav dropdown, mobile panel, footer). */
-export type SolutionGroup = "business" | "operations" | "experience";
+export type SolutionGroup = "business" | "growth" | "operations" | "experience";
 
 export const SOLUTION_GROUPS: readonly { key: SolutionGroup; label: string }[] = [
   { key: "business", label: "By business" },
+  { key: "growth", label: "Get found and earn more" },
   { key: "operations", label: "Run the business" },
   { key: "experience", label: "Client experience" },
 ];
@@ -49,6 +56,74 @@ export type SolutionPage = {
 
 export const SOLUTION_PAGES: readonly SolutionPage[] = [
   {
+    key: "website-builder",
+    group: "growth",
+    slug: "real-estate-photography-website",
+    path: "/real-estate-photography-website",
+    navTitle: "Website builder",
+    navDescription: "Six designs, booking built in, live in minutes.",
+    seoTitle: "Real Estate Photography Website Builder",
+    description:
+      "A website for your photography business in minutes: six designs, portfolio, city pages and a Book a Shoot button that starts the job. Included.",
+    primaryKeyword: "real estate photography website",
+    secondaryKeywords: [
+      "real estate photographer website builder",
+      "photography website builder with booking",
+      "drone photography website",
+      "real estate photography website template",
+    ],
+    relatedArticles: [
+      "best-website-builder-for-real-estate-photographers",
+      "how-to-get-real-estate-photography-clients",
+      "how-to-start-real-estate-photography-business",
+    ],
+  },
+  {
+    key: "local-seo",
+    group: "growth",
+    slug: "local-seo-for-photographers",
+    path: "/local-seo-for-photographers",
+    navTitle: "Local SEO & service areas",
+    navDescription: "A page and a map for every city you serve.",
+    seoTitle: "Local SEO for Photographers: City Pages & Maps",
+    description:
+      "A page and a map for every city you serve, structured data, search-engine notification and an SEO dashboard with Google Search Console. Included.",
+    primaryKeyword: "local seo for photographers",
+    secondaryKeywords: [
+      "real estate photography seo",
+      "photographer service area pages",
+      "seo for drone photography business",
+    ],
+    relatedArticles: [
+      "local-seo-for-real-estate-photographers",
+      "how-to-get-real-estate-photography-clients",
+      "how-to-start-drone-photography-business",
+    ],
+  },
+  {
+    key: "property-websites",
+    group: "growth",
+    slug: "property-websites",
+    path: "/property-websites",
+    navTitle: "Property websites",
+    navDescription: "A site for every listing, included or sold as an add-on.",
+    seoTitle: "Single Property Websites for Photographers",
+    description:
+      "Property websites built from your delivered listings in six designs, with a social media kit and flyer. Include them or sell them to agents and keep 100%.",
+    primaryKeyword: "single property website",
+    secondaryKeywords: [
+      "property website for realtors",
+      "real estate listing website",
+      "property websites for real estate photographers",
+      "listing marketing kit",
+    ],
+    relatedArticles: [
+      "how-to-sell-property-websites-to-agents",
+      "how-to-deliver-real-estate-photos",
+      "best-aryeo-alternatives",
+    ],
+  },
+  {
     key: "real-estate-software",
     group: "business",
     slug: "real-estate-photography-software",
@@ -57,7 +132,7 @@ export const SOLUTION_PAGES: readonly SolutionPage[] = [
     navDescription: "Run listings from request to paid and delivered.",
     seoTitle: "Real Estate Photography Software",
     description:
-      "Real estate photography software for requests, estimates, scheduling, client messages, payments, and photo and video delivery in one branded portal. Try it free.",
+      "Real estate photography software: website and city pages, Instant Booking, estimates, editing, delivery, payments and property websites to sell.",
     primaryKeyword: "real estate photography software",
     secondaryKeywords: [
       "real estate photography business software",
@@ -81,7 +156,7 @@ export const SOLUTION_PAGES: readonly SolutionPage[] = [
     navDescription: "The client side of commercial drone work.",
     seoTitle: "Drone Business Management Software",
     description:
-      "Drone business management software for the client side of aerial work: quotes with travel fees, scheduling, video review, payments, and delivery. Free trial.",
+      "Drone business software for client work: a website and city pages, quotes with travel fees, scheduling, video review, payments and delivery.",
     primaryKeyword: "drone business management software",
     secondaryKeywords: [
       "drone photography business software",
@@ -126,9 +201,9 @@ export const SOLUTION_PAGES: readonly SolutionPage[] = [
     path: "/real-estate-photography-crm",
     navTitle: "Client management",
     navDescription: "Agents, properties, and history in one record.",
-    seoTitle: "Real Estate Photography CRM & Client Management",
+    seoTitle: "Real Estate Photography CRM for Agent Clients",
     description:
-      "A real estate photography CRM that keeps every agent, property, project, message, and balance on one connected record. Built for repeat listing work. Try it free.",
+      "A real estate photography CRM that keeps every agent, property, project, message and balance on one record. Built for repeat listing work. Try it free.",
     primaryKeyword: "real estate photography CRM",
     secondaryKeywords: [
       "CRM for real estate photographers",
@@ -151,7 +226,7 @@ export const SOLUTION_PAGES: readonly SolutionPage[] = [
     navDescription: "Galleries, review rounds, and paid downloads.",
     seoTitle: "Photo and Video Delivery Software",
     description:
-      "Photo and video delivery software with project galleries, time-stamped video review, full-res or MLS downloads, and optional unlock after payment. Try it free.",
+      "Photo and video delivery with branded galleries, time-stamped video review, full-size or MLS downloads, and optional unlock after payment. Try it free.",
     primaryKeyword: "photo and video delivery software",
     secondaryKeywords: [
       "photo delivery software",
@@ -173,9 +248,9 @@ export const SOLUTION_PAGES: readonly SolutionPage[] = [
     path: "/photography-booking-software",
     navTitle: "Booking & scheduling",
     navDescription: "From client request to confirmed shoot.",
-    seoTitle: "Photography Booking Software for Client Requests",
+    seoTitle: "Photography Booking Software: Instant Booking",
     description:
-      "Photography booking software that turns client requests into confirmed shoots: your service menu, estimates, proposed shoot times, and replies in one portal.",
+      "Clients pick a real open time, checked against your hours, drive time and Google or Outlook calendar, with an instant estimate. Free trial.",
     primaryKeyword: "photography booking software",
     secondaryKeywords: [
       "photography scheduling software",
@@ -198,7 +273,7 @@ export const SOLUTION_PAGES: readonly SolutionPage[] = [
     navDescription: "Estimates, deposits, and card payments per job.",
     seoTitle: "Photography Invoicing & Payment Software",
     description:
-      "Photography invoicing software that ties estimates, deposits, payment requests, and receipts to each project, paid by card to your own Stripe account. Try it free.",
+      "Photography invoicing that ties estimates, deposits, payment links and receipts to each project, paid to your own Stripe account. ShootPortal takes 0%.",
     primaryKeyword: "photography invoicing software",
     secondaryKeywords: [
       "photography payment software",
@@ -220,7 +295,7 @@ export const SOLUTION_PAGES: readonly SolutionPage[] = [
     path: "/video-review-approval-software",
     navTitle: "Video review & approval",
     navDescription: "Time-stamped client feedback and versions.",
-    seoTitle: "Video Review & Approval Software for Client Work",
+    seoTitle: "Video Review & Approval Software",
     description:
       "Video review software where clients leave time-stamped comments pinned to the frame, you post new versions, and approved videos are delivered. Free trial.",
     primaryKeyword: "video review software",
@@ -246,7 +321,7 @@ export const SOLUTION_PAGES: readonly SolutionPage[] = [
     navDescription: "What runs on its own, and what stays in one place.",
     seoTitle: "Real Estate Photography Workflow Software",
     description:
-      "Real estate photography workflow software with automatic estimates, status updates, reminders, and payment-unlocked downloads, and every other step in one place.",
+      "Real estate photography workflow software: automatic estimates, status emails, reminders, payment-unlocked downloads and every other step in one place.",
     primaryKeyword: "real estate photography workflow software",
     secondaryKeywords: [
       "real estate photography workflow automation",
@@ -269,7 +344,7 @@ export const SOLUTION_PAGES: readonly SolutionPage[] = [
     navDescription: "Clients, projects, payments, and delivery in one place.",
     seoTitle: "Photography Business Management Software",
     description:
-      "Photography business management software for client-commissioned work: requests, estimates, scheduling, payments, video review, and delivery in one branded portal.",
+      "Photography business management for client work: website, booking, estimates, scheduling, payments, video review and delivery in one portal.",
     primaryKeyword: "photography business management software",
     secondaryKeywords: [
       "all-in-one photography business software",
@@ -282,6 +357,74 @@ export const SOLUTION_PAGES: readonly SolutionPage[] = [
       "best-photography-crm-software",
       "how-to-start-real-estate-photography-business",
       "how-to-start-drone-photography-business",
+    ],
+  },
+  {
+    key: "team",
+    group: "operations",
+    slug: "team-scheduling-and-pay",
+    path: "/team-scheduling-and-pay",
+    navTitle: "Team & pay",
+    navDescription: "Staff, team schedules and pay statements.",
+    seoTitle: "Photography Team Scheduling & Pay Software",
+    description:
+      "Add photographers and editors with their own permissions, book shoots across your team, and pay them with pay plans, statements and pay stub PDFs.",
+    primaryKeyword: "photography team management software",
+    secondaryKeywords: [
+      "pay photographers per shoot",
+      "photographer pay statements",
+      "real estate photography team scheduling",
+      "second shooter pay",
+    ],
+    relatedArticles: [
+      "how-to-start-real-estate-photography-business",
+      "photography-workflow-automation",
+      "real-estate-photography-client-management",
+    ],
+  },
+  {
+    key: "analytics",
+    group: "operations",
+    slug: "photography-business-analytics",
+    path: "/photography-business-analytics",
+    navTitle: "Business analytics",
+    navDescription: "Revenue, pipeline and trends at a glance.",
+    seoTitle: "Photography Business Analytics Dashboard",
+    description:
+      "See revenue against the prior period, your pipeline from new request to awaiting payment, projects by service, and revenue by day, week or month.",
+    primaryKeyword: "photography business analytics",
+    secondaryKeywords: [
+      "photography business dashboard",
+      "photography revenue tracking",
+      "real estate photography KPIs",
+    ],
+    relatedArticles: [
+      "real-estate-photography-pricing-guide",
+      "get-paid-before-delivering-real-estate-photos",
+      "how-to-start-real-estate-photography-business",
+    ],
+  },
+  {
+    key: "photo-editor",
+    group: "operations",
+    slug: "real-estate-photo-editor",
+    path: "/real-estate-photo-editor",
+    navTitle: "Photo editor",
+    navDescription: "RAW files and HDR merge in the browser.",
+    seoTitle: "Real Estate Photo Editor: RAW & HDR Merge",
+    description:
+      "Edit listing photos in the browser: RAW files from about 40 formats, HDR merge of bracketed shots, batch adjustments, and saving back to the project.",
+    primaryKeyword: "real estate photo editing software",
+    secondaryKeywords: [
+      "HDR merge online",
+      "edit RAW photos in browser",
+      "real estate HDR editing",
+      "DJI DNG editor",
+    ],
+    relatedArticles: [
+      "how-to-deliver-real-estate-photos",
+      "real-estate-photography-pricing-guide",
+      "photography-workflow-automation",
     ],
   },
 ];

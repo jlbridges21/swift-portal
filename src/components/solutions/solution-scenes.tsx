@@ -38,7 +38,7 @@ function Card({ children, className }: { children: ReactNode; className?: string
 function FieldRow({ label, value, icon: Icon }: { label: string; value: string; icon?: LucideIcon }) {
   return (
     <div>
-      <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#94A3B8]">{label}</p>
+      <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#64748B]">{label}</p>
       <p className="mt-1 flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1.5 text-xs text-[#0F172A]">
         {Icon ? <Icon className="h-3.5 w-3.5 text-[#64748B]" /> : null}
         <span className="truncate">{value}</span>
@@ -86,7 +86,7 @@ export function ShootProposalCard({ className, state = "pending" }: { className?
   return (
     <Card className={cn("p-5", className)}>
       <div aria-hidden>
-        <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#94A3B8]">Proposed shoot time</p>
+        <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#64748B]">Proposed shoot time</p>
         <div className="mt-2 flex items-center gap-3">
           <span className="flex h-11 w-11 flex-col items-center justify-center rounded-xl bg-[#EEF2FF] text-[#4F46E5]">
             <span className="text-[9px] font-bold uppercase leading-none">Oct</span>
@@ -124,14 +124,14 @@ export function CheckoutCard({ className, amount = "$162.00", label = "Deposit (
           <p className="text-[11px] text-indigo-200">214 Oak Street · {label}</p>
         </div>
         <div className="space-y-2.5 p-5">
-          <div className="h-8 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 text-[11px] leading-8 text-[#94A3B8]">avery@northsiderealty.com</div>
-          <div className="flex h-8 items-center gap-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 text-[11px] text-[#94A3B8]">
+          <div className="h-8 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 text-[11px] leading-8 text-[#64748B]">avery@northsiderealty.com</div>
+          <div className="flex h-8 items-center gap-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 text-[11px] text-[#64748B]">
             <CreditCard className="h-3.5 w-3.5" /> Card number
           </div>
           <div className="flex h-9 items-center justify-center gap-1.5 rounded-lg bg-[#4F46E5] text-xs font-semibold text-white">
             <Lock className="h-3 w-3" /> Pay {amount}
           </div>
-          <p className="text-center text-[10px] text-[#94A3B8]">Secure checkout by Stripe · paid to your Stripe account</p>
+          <p className="text-center text-[10px] text-[#64748B]">Secure checkout by Stripe · paid to your Stripe account</p>
         </div>
       </div>
     </Card>
@@ -273,7 +273,7 @@ export function DeliverableDecisionCard({ className }: { className?: string }) {
   return (
     <Card className={cn("p-5", className)}>
       <div aria-hidden>
-        <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#94A3B8]">Deliverable review</p>
+        <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#64748B]">Deliverable review</p>
         <ul className="mt-3 space-y-2">
           {[
             { name: "Property_Film_v2.mp4", s: "approved" as const },
@@ -338,7 +338,7 @@ export function AutomationLedger({
             <p className="font-semibold text-[#0F172A]">{r.when}</p>
             <div className="text-sm leading-relaxed text-[#475569]">
               {r.then}
-              {r.note ? <span className="mt-1 block text-xs text-[#94A3B8]">{r.note}</span> : null}
+              {r.note ? <span className="mt-1 block text-xs text-[#64748B]">{r.note}</span> : null}
             </div>
             <AutomationBadge kind={r.kind} />
           </li>
@@ -411,7 +411,7 @@ export function BusinessHubCard({ className }: { className?: string }) {
         </div>
         <div className="grid gap-4 p-5 sm:grid-cols-[1.2fr_1fr]">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#94A3B8]">Projects by stage</p>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#64748B]">Projects by stage</p>
             <ul className="mt-2.5 space-y-2">
               {stages.map((st) => (
                 <li key={st.s} className="flex items-center gap-2 text-[11px]">

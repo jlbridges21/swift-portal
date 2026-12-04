@@ -27,7 +27,7 @@ export const article: BlogArticle = {
   category: "software-comparisons",
   authorId: "jackson-bridges",
   publishedAt: "2026-10-15",
-  updatedAt: "2026-11-16",
+  updatedAt: "2026-12-03",
   factsVerifiedAt: "2026-10-15",
   primaryKeyword: "Aryeo alternatives",
   secondaryKeywords: [
@@ -244,7 +244,7 @@ export const article: BlogArticle = {
           <ProductCallout title="Switching to ShootPortal takes an afternoon, not a season">
             <p>
               Import your agents from a CSV, start your service menu from a template with &quot;starting at&quot;
-              prices, connect Stripe, and set your ZIP-distance travel fees. The guided setup walks you through
+              prices, connect Stripe, and set your driving-distance travel fees. The guided setup walks you through
               branding and payments, and your new website&apos;s Book a Shoot form replaces the old order-form embed
               in one step.
             </p>
@@ -339,21 +339,23 @@ export const article: BlogArticle = {
             bestFor="Our pick for real estate photographers, drone pilots, and videographers leaving Aryeo who want one flat price, their own brand, and property websites and marketing kits they can sell."
             pros={[
               "One flat price with no annual listing cap, so a busy spring doesn't push you up a tier",
-              "Property website per listing (Modern, Luxury, or Coastal), with an unbranded MLS-safe version and view tracking",
+              "Property website per listing (six designs), with an unbranded MLS-safe version and view tracking",
               "Marketing Kit with Just Listed and Open House posts, Stories, an Instagram carousel, and a print flyer, included free or sold as an add-on",
               "Business website builder with portfolio, services, and a Book a Shoot form that creates the project and an instant estimate",
-              "Built-in photo editor that saves finals straight to the gallery, plus frame-pinned video review with numbered versions",
+              "Built-in photo editor for RAW files and HDR merges that saves finals straight to the gallery, plus frame-pinned video review with numbered versions",
               "Deposits on approval, payments into your own Stripe, and Print or MLS downloads that unlock automatically once paid",
             ]}
             cons={[
-              "You propose shoot times and agents accept or counter, which keeps your route in your hands rather than open self-booking",
+              "No Zillow Showcase delivery",
+              "No contracts or e-signatures, and no MLS syndication",
             ]}
           >
             <p>
               Where Aryeo is built around an agent storefront, ShootPortal is built around the whole business. An
               agent finds you on your ShootPortal website, requests a shoot with no account needed, and sees a
-              preliminary estimate right away. You send the proposal, they approve it in one click, and you propose a
-              shoot time they can accept or counter. After the shoot they review photos and video, pay, and download
+              preliminary estimate right away. You send the proposal, they approve it in one click, and they pick an open
+              shoot time with Instant Booking (checked against your hours, existing shoots, Google and Outlook busy
+              times, and drive time) or choose from up to three times you offer. After the shoot they review photos and video, pay, and download
               Print (full-resolution) or MLS (2048px) files in the same place.
             </p>
             <p>
@@ -369,7 +371,7 @@ export const article: BlogArticle = {
             <p>
               It also handles the jobs a listing storefront struggles with. A builder asks for twilight photos of a
               model home plus a drone progress video of the subdivision. In ShootPortal it&apos;s one project: the
-              estimate (with a ZIP-distance travel fee) is approved online, a deposit is collected on approval, the
+              estimate (with a driving-distance travel fee) is approved online, a deposit is collected on approval, the
               builder comments on the video at the exact second they want changed, and the final files unlock when the
               balance is paid.
             </p>
@@ -449,7 +451,7 @@ export const article: BlogArticle = {
             pricing={
               <>
                 $140/month (200 listings a year, 1 photographer) or $250/month (425 listings, unlimited photographers,
-                white-label), billed annually. <Ext href="https://www.tonomo.io/pricing">Official pricing</Ext>
+                white-label), month to month (checked December 3, 2026). <Ext href="https://www.tonomo.io/pricing">Official pricing</Ext>
               </>
             }
             bestFor="Teams where dispatch, drive time, and photographer assignment are the daily headache."
@@ -542,18 +544,24 @@ export const article: BlogArticle = {
           <h3>What you gain</h3>
           <ul>
             <li>
-              <strong>Listing marketing you can charge for.</strong> Property websites and a social media kit (posts,
+              <strong>Listing marketing you can charge for.</strong>{" "}
+              <SiteLink href="/property-websites">Property websites</SiteLink> and a social media kit (posts,
               Stories, carousel, print flyer) for every delivered listing. You set each product to Included or Paid,
               with your own price, and the agent buys it in their portal through your Stripe or adds it to the invoice.
               An optional &quot;Photography by&quot; credit on each site advertises you to every buyer who visits.
             </li>
             <li>
-              <strong>Your own business website.</strong> Modern, Luxury, or Minimal templates with portfolio, services,
-              testimonials, and a Book a Shoot form, on your own domain. No separate Squarespace or Wix bill.
+              <strong>Your own business website.</strong> A{" "}
+              <SiteLink href="/real-estate-photography-website">real estate photography website</SiteLink> in six
+              designs (Modern, Luxury, Cinematic, Studio, Architectural, Minimal) with portfolio, services,
+              testimonials, and a Book a Shoot form, on your own domain. No separate Squarespace or Wix bill. It also
+              builds a page for each town you serve, part of the{" "}
+              <SiteLink href="/local-seo-for-photographers">local SEO tools</SiteLink> that help nearby agents find
+              you.
             </li>
             <li>
               <strong>Jobs that need a quote.</strong> ShootPortal starts with a request, generates a preliminary
-              estimate including a distance-based travel fee, and lets you send a versioned proposal with a PDF. That
+              estimate including a driving-distance travel fee, and lets you send a versioned proposal with a PDF. That
               suits aerial, construction, and commercial work that doesn&apos;t fit a listing package.
             </li>
             <li>
@@ -562,15 +570,16 @@ export const article: BlogArticle = {
               version, on the same project as the invoice.
             </li>
             <li>
-              <strong>Editing without the round-trip.</strong> The built-in photo editor fixes exposure, color, and
-              geometry on finals and saves straight back to the gallery.
+              <strong>Editing without the round-trip.</strong> The built-in photo editor opens RAW files (about 40
+              formats, including DJI and Apple ProRAW DNG), merges bracketed exposures into HDR, and copies adjustments
+              across a batch, then saves straight back to the gallery.
             </li>
             <li>
               <strong>Volume without tiers.</strong> One flat subscription, no annual listing cap, no seat limits on
               staff accounts.
             </li>
           </ul>
-          <Figure caption="The Marketing Kit tab on a listing project: turn on the property website and social kit, choose Included or Paid, and the agent can order it from their portal.">
+          <Figure caption="Real ShootPortal screen: Marketing Kit settings, where you offer agents a property website and social media kit as included extras or paid add-ons, at prices you set.">
             <AppScreen view="marketing-kit-tab" />
           </Figure>
           <h3>What your agents get</h3>
@@ -685,7 +694,7 @@ export const article: BlogArticle = {
               {
                 who: "You also need a website",
                 pick: "ShootPortal Sites",
-                why: "Templates, portfolio, services, and a Book a Shoot form on your own domain, in the same plan.",
+                why: "Six designs, portfolio, services, and a Book a Shoot form on your own domain, in the same plan.",
               },
               {
                 who: "Video revisions live in email",
@@ -769,11 +778,11 @@ export const article: BlogArticle = {
     {
       question: "Is there an Aryeo alternative with property websites?",
       answerText:
-        "Yes. ShootPortal builds a property website for each listing from the delivered photos, in Modern, Luxury, or Coastal designs, with an unbranded MLS-safe version. Its Marketing Kit adds social posts, Stories, an Instagram carousel, and a print flyer. You can include them free or sell them to agents as a paid add-on.",
+        "Yes. ShootPortal builds a property website for each listing from the delivered photos, in six designs (Modern, Luxury, Coastal, Architectural, Showcase, or Editorial), with an unbranded MLS-safe version. Its Marketing Kit adds social posts, Stories, an Instagram carousel, and a print flyer. You can include them free or sell them to agents as a paid add-on.",
       answer: (
         <p>
-          Yes. ShootPortal builds a property website for each listing from the delivered photos, in Modern, Luxury, or
-          Coastal designs, with an unbranded MLS-safe version. Its Marketing Kit adds social posts, Stories, an
+          Yes. ShootPortal builds a property website for each listing from the delivered photos, in six designs (Modern,
+          Luxury, Coastal, Architectural, Showcase, or Editorial), with an unbranded MLS-safe version. Its Marketing Kit adds social posts, Stories, an
           Instagram carousel, and a print flyer. You can include them free or sell them to agents as a paid add-on.
         </p>
       ),

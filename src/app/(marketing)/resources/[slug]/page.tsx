@@ -11,7 +11,7 @@ import { loadBlogRenderContext } from "@/lib/blog/render-context";
 import { getArticle } from "@/lib/blog/registry";
 import { jsonLdString } from "@/lib/blog/structured-data";
 import { getCanonicalSiteUrl } from "@/lib/site-metadata";
-import { faqNode, graph, webPageNode } from "@/lib/marketing-jsonld";
+import { graph, webPageNode } from "@/lib/marketing-jsonld";
 import { RESOURCES } from "@/lib/resources/registry";
 import { RESOURCE_FILES } from "@/lib/resources/files";
 import { RESOURCE_CONTENT } from "@/lib/resources/content";
@@ -133,8 +133,7 @@ export default async function ResourcePage({ params }: { params: Promise<{ slug:
                           ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                           : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                   })),
-                },
-                faqNode(c.faq),
+                }
               ),
             ),
           }}

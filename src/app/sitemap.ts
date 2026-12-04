@@ -5,6 +5,7 @@ import { getAllArticles } from "@/lib/blog/registry";
 import { SOLUTION_PAGES } from "@/lib/solutions";
 import { TOOLS } from "@/lib/tools/registry";
 import { RESOURCES } from "@/lib/resources/registry";
+import { COMPETITORS, comparePath } from "@/lib/compare/competitors";
 
 /**
  * /sitemap.xml for Google Search Console: public, indexable marketing pages and
@@ -50,6 +51,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pages: Entry[] = [
     { url: `${base}/`, changeFrequency: "weekly", priority: 1 },
     { url: `${base}/how-it-works`, changeFrequency: "monthly", priority: 0.9 },
+    { url: `${base}/features`, changeFrequency: "monthly", priority: 0.9 },
+    { url: `${base}/about`, changeFrequency: "yearly", priority: 0.6 },
     { url: `${base}/pricing`, changeFrequency: "monthly", priority: 0.9 },
     // Commercial "Solutions" landing pages (src/lib/solutions.ts).
     ...SOLUTION_PAGES.map((p): Entry => ({ url: `${base}${p.path}`, changeFrequency: "monthly", priority: 0.9 })),
@@ -58,6 +61,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...TOOLS.map((t): Entry => ({ url: `${base}${t.path}`, changeFrequency: "monthly", priority: 0.8 })),
     { url: `${base}/resources`, changeFrequency: "monthly", priority: 0.8 },
     ...RESOURCES.map((r): Entry => ({ url: `${base}${r.path}`, changeFrequency: "monthly", priority: 0.7 })),
+    // "ShootPortal vs X" comparisons (src/lib/compare/competitors.ts); lastmod = facts checked date.
+    { url: `${base}/compare`, changeFrequency: "monthly", priority: 0.8 },
+    ...COMPETITORS.map((c): Entry => ({ url: `${base}${comparePath(c.slug)}`, lastModified: day(c.checkedAt), changeFrequency: "monthly", priority: 0.8 })),
     {
       url: `${base}/blog`,
       ...(newestArticle ? { lastModified: day(newestArticle) } : {}),
@@ -65,7 +71,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8,
     },
     { url: `${base}/partners`, changeFrequency: "monthly", priority: 0.6 },
-    { url: `${base}/strategic-partners`, changeFrequency: "monthly", priority: 0.5 },
     { url: `${base}/contact`, changeFrequency: "yearly", priority: 0.5 },
     { url: `${base}/privacy`, lastModified: day(LEGAL_LAST_UPDATED["/privacy"]), changeFrequency: "yearly", priority: 0.2 },
     { url: `${base}/terms`, lastModified: day(LEGAL_LAST_UPDATED["/terms"]), changeFrequency: "yearly", priority: 0.2 },

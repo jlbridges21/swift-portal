@@ -29,6 +29,9 @@ export const BLOG_SLUGS = [
   "how-to-start-drone-photography-business",
   "how-to-get-real-estate-photography-clients",
   "how-to-start-real-estate-photography-business",
+  "how-to-sell-property-websites-to-agents",
+  "local-seo-for-real-estate-photographers",
+  "best-website-builder-for-real-estate-photographers",
 ] as const;
 
 export type BlogSlug = (typeof BLOG_SLUGS)[number];

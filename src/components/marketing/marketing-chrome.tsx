@@ -4,13 +4,8 @@ import { SITE, SITE_ICONS } from "@/lib/site-metadata";
 import { MARKETING_BRAND } from "@/lib/marketing";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import {
-  MarketingMobileNav,
-  MarketingPartnersDesktop,
-} from "@/components/marketing/marketing-partners-nav";
-import { MarketingSolutionsDesktop } from "@/components/marketing/marketing-solutions-nav";
-import { MarketingResourcesDesktop } from "@/components/marketing/marketing-resources-nav";
-import { SOLUTION_PAGES } from "@/lib/solutions";
+import { MarketingDesktopNav, MarketingMobileNav } from "@/components/marketing/marketing-nav";
+import { AUDIENCE_MENU, COMPARE_MENU, FEATURE_MENU } from "@/lib/feature-nav";
 import {
   AnalyticsConsentBanner,
   AnalyticsPreferencesLink,
@@ -18,15 +13,8 @@ import {
 } from "@/components/analytics/marketing-analytics";
 import { MarketingScrollReset } from "@/components/marketing/marketing-scroll-reset";
 
-const NAV = [
-  { href: "/#product-demo", label: "Product" },
-  { href: "#solutions", label: "Solutions" },
-  { href: "/how-it-works", label: "How it works" },
-  { href: "/pricing", label: "Pricing" },
-  { href: "/partners", label: "Partners" },
-  { href: "#resources", label: "Resources" },
-  { href: "/contact", label: "Contact" },
-] as const;
+/** Footer feature links: each page once, in menu order (anchors on /features are covered by "All features"). */
+const FOOTER_FEATURES = FEATURE_MENU.flatMap((c) => c.links).filter((l) => !l.href.includes("#"));
 
 export function MarketingHeader({ className }: { className?: string }) {
   return (
@@ -49,25 +37,7 @@ export function MarketingHeader({ className }: { className?: string }) {
           <span className="sr-only">{SITE.name}</span>
         </Link>
 
-        <nav className="relative hidden items-center gap-6 whitespace-nowrap lg:flex" aria-label="Primary">
-          {NAV.map((item) =>
-            item.href === "/partners" ? (
-              <MarketingPartnersDesktop key={item.href} />
-            ) : item.href === "#solutions" ? (
-              <MarketingSolutionsDesktop key={item.href} />
-            ) : item.href === "#resources" ? (
-              <MarketingResourcesDesktop key={item.href} />
-            ) : (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="text-sm font-medium text-[#475569] transition hover:text-[#0F172A]"
-              >
-                {item.label}
-              </Link>
-            )
-          )}
-        </nav>
+        <MarketingDesktopNav />
 
         <div className="flex items-center gap-2">
           <Link href="/login" className="hidden sm:block">
@@ -83,10 +53,9 @@ export function MarketingHeader({ className }: { className?: string }) {
               Start free trial
             </Button>
           </Link>
+          <MarketingMobileNav />
         </div>
       </div>
-
-      <MarketingMobileNav items={NAV} />
     </header>
   );
 }
@@ -109,70 +78,66 @@ export function MarketingFooter() {
           </p>
         </div>
         <div className="lg:col-span-2">
-          <p className="text-sm font-semibold text-white">Solutions</p>
+          <p className="text-sm font-semibold text-white">Features</p>
           <ul className="mt-3 grid gap-x-6 gap-y-2 text-sm lg:grid-cols-2">
-            {SOLUTION_PAGES.map((page) => (
-              <li key={page.path}>
-                <Link href={page.path} className="hover:text-white">
-                  {page.primaryKeyword.charAt(0).toUpperCase() + page.primaryKeyword.slice(1)}
+            {FOOTER_FEATURES.map((l) => (
+              <li key={l.href}>
+                <Link href={l.href} className="hover:text-white">
+                  {l.title}
+                </Link>
+              </li>
+            ))}
+            <li>
+              <Link href="/features" className="font-medium text-white hover:underline">
+                All features
+              </Link>
+            </li>
+          </ul>
+        </div>
+        <div>
+          <p className="text-sm font-semibold text-white">Who it&apos;s for</p>
+          <ul className="mt-3 space-y-2 text-sm">
+            {[...AUDIENCE_MENU, ...COMPARE_MENU].map((l) => (
+              <li key={l.href}>
+                <Link href={l.href} className="hover:text-white">
+                  {l.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-6 text-sm font-semibold text-white">Resources</p>
+          <ul className="mt-3 space-y-2 text-sm">
+            {[
+              { href: "/how-it-works", label: "How it works" },
+              { href: "/pricing", label: "Pricing" },
+              { href: "/blog", label: "Blog" },
+              { href: "/tools", label: "Free tools" },
+              { href: "/resources", label: "Templates" },
+            ].map((l) => (
+              <li key={l.href}>
+                <Link href={l.href} className="hover:text-white">
+                  {l.label}
                 </Link>
               </li>
             ))}
           </ul>
         </div>
         <div>
-          <p className="text-sm font-semibold text-white">Product</p>
-          <ul className="mt-3 space-y-2 text-sm">
-            <li>
-              <Link href="/how-it-works" className="hover:text-white">
-                How it works
-              </Link>
-            </li>
-            <li>
-              <Link href="/pricing" className="hover:text-white">
-                Pricing
-              </Link>
-            </li>
-            <li>
-              <Link href="/tools" className="hover:text-white">
-                Free tools
-              </Link>
-            </li>
-            <li>
-              <Link href="/resources" className="hover:text-white">
-                Free templates
-              </Link>
-            </li>
-            <li>
-              <Link href="/partners" className="hover:text-white">
-                Partner Program
-              </Link>
-            </li>
-            <li>
-              <Link href="/strategic-partners" className="hover:text-white">
-                Strategic Partners
-              </Link>
-            </li>
-            <li>
-              <Link href="/signup" className="hover:text-white">
-                Start free trial
-              </Link>
-            </li>
-          </ul>
-        </div>
-        <div>
           <p className="text-sm font-semibold text-white">Company</p>
           <ul className="mt-3 space-y-2 text-sm">
-            <li>
-              <Link href="/blog" className="hover:text-white">
-                Blog
-              </Link>
-            </li>
-            <li>
-              <Link href="/contact" className="hover:text-white">
-                Contact
-              </Link>
-            </li>
+            {[
+              { href: "/about", label: "About" },
+              { href: "/contact", label: "Contact" },
+              { href: "/partners", label: "Partner program" },
+              { href: "/strategic-partners", label: "Strategic partners" },
+              { href: "/signup", label: "Start free trial" },
+            ].map((l) => (
+              <li key={l.href}>
+                <Link href={l.href} className="hover:text-white">
+                  {l.label}
+                </Link>
+              </li>
+            ))}
             <li>
               <a href="mailto:hello@shootportal.app" className="hover:text-white">
                 hello@shootportal.app
@@ -206,7 +171,7 @@ export function MarketingFooter() {
           </ul>
         </div>
       </div>
-      <div className="border-t border-white/10">
+      <div className="border-t border-white/10 pb-20 sm:pb-0">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-5 text-xs text-slate-400 sm:px-6 lg:px-8">
           <p>© {year} ShootPortal. All rights reserved.</p>
           <AnalyticsPreferencesLink className="hover:text-white" />
@@ -218,7 +183,8 @@ export function MarketingFooter() {
 
 export function MarketingShell({
   children,
-  trialNote,
+  // Kept for compatibility; the trial facts are already visible on every page.
+  trialNote: _trialNote,
 }: {
   children: React.ReactNode;
   trialNote?: string | null;
@@ -227,11 +193,6 @@ export function MarketingShell({
     <div className="flex min-h-screen flex-col bg-[#F8FAFC] text-[#0F172A]">
       <MarketingHeader />
       <main className="flex-1">{children}</main>
-      {trialNote ? (
-        <p className="sr-only" aria-live="polite">
-          {trialNote}
-        </p>
-      ) : null}
       <MarketingFooter />
       <MarketingScrollReset />
       <MarketingAnalytics />

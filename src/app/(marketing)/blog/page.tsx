@@ -18,9 +18,10 @@ import { loadBlogRenderContext } from "@/lib/blog/render-context";
 export const revalidate = 300;
 
 export const metadata: Metadata = marketingPageMetadata({
-  title: "Blog: Software & Business Guides for Photographers",
+    fileOgImage: true,
+  title: "Blog: Business Guides for Photographers",
   description:
-    "Practical guides for drone pilots, real estate photographers, and videographers: software comparisons, client delivery, booking, payments, and running the business.",
+    "Guides for drone pilots, real estate photographers and videographers: software comparisons, delivery, booking, payments and running the business.",
   path: "/blog",
 });
 
@@ -62,6 +63,24 @@ export default async function BlogIndexPage() {
               <div className="mx-auto mt-12 max-w-6xl">
                 <FeaturedArticleCard post={toCardData(featured)} />
               </div>
+            </div>
+          </section>
+
+          {/* Slim CTA right after the featured post, so phones see an offer before the long list. */}
+          <section aria-label="Try ShootPortal" className="border-b border-[#E2E8F0] bg-[#EEF2FF]">
+            <div className="mx-auto flex max-w-6xl flex-col items-start gap-4 px-4 py-6 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
+              <p className="max-w-3xl text-base leading-relaxed text-[#1E293B]">
+                <strong className="font-semibold text-[#0F172A]">Run the business behind the shoot:</strong> website, booking, delivery and
+                payments {ctx.studioMonthly ? <>for {ctx.studioMonthly}/month</> : <>in one plan</>}.
+                {ctx.trialDays > 0 ? <> Try it free for {ctx.trialDays} days.</> : null}
+              </p>
+              <Link
+                href="/signup"
+                data-sp-cta="blog:index-band"
+                className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg bg-[#4F46E5] px-5 text-sm font-semibold text-white shadow-lg shadow-indigo-500/25 transition hover:bg-[#4338CA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] focus-visible:ring-offset-2"
+              >
+                {ctx.trialDays > 0 ? "Start your free trial" : "Start free"} <ArrowRight className="h-4 w-4" aria-hidden />
+              </Link>
             </div>
           </section>
 

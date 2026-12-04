@@ -35,7 +35,7 @@ export const article: BlogArticle = {
   category: "software-comparisons",
   authorId: "jackson-bridges",
   publishedAt: "2026-10-15",
-  updatedAt: "2026-11-16",
+  updatedAt: "2026-12-03",
   factsVerifiedAt: "2026-10-15",
   primaryKeyword: "HDPhotoHub alternatives",
   secondaryKeywords: [
@@ -335,8 +335,8 @@ export const article: BlogArticle = {
           <p>
             HDPhotoHub&apos;s cart plus Smart Scheduling is built for standard listings, RTV and PhotoFounder offer agent
             self-booking, and Tonomo auto-assigns teams. ShootPortal starts with your website&apos;s Book a Shoot form:
-            the agent picks services and a preferred date, sees an instant estimate with travel fees, and you propose
-            the shoot time, which they accept or counter in one click. See the{" "}
+            the agent picks services, sees an instant estimate with travel fees, and books an open time that fits your
+            route with Instant Booking, or you offer times they accept in one click. See the{" "}
             <BlogLink slug="best-real-estate-photography-booking-software">booking software guide</BlogLink> for more.
           </p>
           <h3>Delivery and payments</h3>
@@ -389,12 +389,11 @@ export const article: BlogArticle = {
               "Flat price, so busy months don't raise your platform bill",
               "Property website, social posts, Stories, carousel, and print flyer per listing, included free or sold to agents as an add-on",
               "Business website with portfolio, services, and a Book a Shoot form on your own domain",
-              "Built-in photo editor with Auto, tone, color, HDR looks, healing, and batch adjustments, saved straight to the gallery",
+              "Built-in photo editor with RAW support (about 40 formats), HDR merge of brackets, Auto, tone, color, healing, and batch adjustments, saved straight to the gallery",
               "Frame-pinned video comments, threaded replies, and numbered versions, replacing Dropbox Replay or Frame.io",
               "Deposits on approval, then downloads that unlock automatically after the final Stripe payment",
             ]}
             cons={[
-              "You propose shoot times and agents accept or counter, which keeps your route in your hands rather than open self-booking",
               "Payments run through Stripe (card, wallets, and optional bank payments) rather than Square",
             ]}
           >
@@ -548,7 +547,7 @@ export const article: BlogArticle = {
           <h3>What you gain</h3>
           <ul>
             <li>
-              <strong>Marketing you can sell.</strong> Set the property website (Modern, Luxury, or Coastal designs, with
+              <strong>Marketing you can sell.</strong> Set the property website (six designs, with
               an unbranded MLS-safe version) and the social kit to Included or Paid, with your own price or a bundle.
               The agent previews it, adds it to their cart, and pays through your Stripe. Their headshot, brokerage
               logo, and colors are saved for next time.
@@ -568,8 +567,8 @@ export const article: BlogArticle = {
               resolve each note, and email notifications are batched so nobody&apos;s inbox floods.
             </li>
             <li>
-              <strong>Finals fixed in place.</strong> The built-in photo editor handles exposure, color, crop, HDR looks,
-              and spot healing, and Save to Project updates the gallery and downloads instantly.
+              <strong>Finals fixed in place.</strong> The built-in photo editor opens RAW files, merges HDR brackets, and
+              handles exposure, color, crop, and spot healing. Save to Project updates the gallery and downloads instantly.
             </li>
             <li>
               <strong>Every job moves through a pipeline.</strong> Eight stages from new request to delivered, with
@@ -765,10 +764,10 @@ export const article: BlogArticle = {
     {
       question: "Which HDPhotoHub alternative includes property websites and a marketing kit?",
       answerText:
-        "ShootPortal includes a property website for each listing (Modern, Luxury, or Coastal designs), plus social posts, Stories, an Instagram carousel, and a print flyer, in its flat plan. You can include them free or sell them to agents as an add-on. Spiro, Rela, RTV, and PhotoFounder also offer property sites.",
+        "ShootPortal includes a property website for each listing (six designs), plus social posts, Stories, an Instagram carousel, and a print flyer, in its flat plan. You can include them free or sell them to agents as an add-on. Spiro, Rela, RTV, and PhotoFounder also offer property sites.",
       answer: (
         <p>
-          ShootPortal includes a property website for each listing (Modern, Luxury, or Coastal designs), plus social
+          ShootPortal includes a property website for each listing (six designs), plus social
           posts, Stories, an Instagram carousel, and a print flyer, in its flat plan. You can include them free or sell
           them to agents as an add-on. Spiro, Rela, RTV, and PhotoFounder also offer property sites.
         </p>

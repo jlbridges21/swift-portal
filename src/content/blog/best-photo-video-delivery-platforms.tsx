@@ -29,9 +29,9 @@ export const article: BlogArticle = {
   category: "media-delivery",
   authorId: "jackson-bridges",
   publishedAt: "2026-10-15",
-  updatedAt: "2026-11-16",
+  updatedAt: "2026-12-03",
   factsVerifiedAt: "2026-10-15",
-  primaryKeyword: "photo and video delivery platform",
+  primaryKeyword: "best photo and video delivery platform",
   secondaryKeywords: [
     "client video delivery",
     "photo delivery software",
@@ -501,8 +501,8 @@ export const article: BlogArticle = {
               <strong>Large uploads:</strong> resumable uploads, so a big file can recover from a dropped connection.
             </li>
             <li>
-              <strong>Editing:</strong> a built-in photo editor with one-click Auto, exposure, white balance, curves,
-              HDR and B&amp;W looks, healing, and lens corrections. Copy adjustments across a set, and save straight back
+              <strong>Editing:</strong> a built-in photo editor that opens RAW files and merges HDR brackets, with
+              one-click Auto, exposure, white balance, curves, B&amp;W looks, healing, and lens corrections. Copy adjustments across a set, and save straight back
               to the gallery; originals are never overwritten.
             </li>
             <li>

@@ -29,9 +29,9 @@ export const article: BlogArticle = {
   category: "business-automation",
   authorId: "jackson-bridges",
   publishedAt: "2026-10-15",
-  updatedAt: "2026-11-16",
+  updatedAt: "2026-12-03",
   factsVerifiedAt: "2026-10-15",
-  primaryKeyword: "real estate photography booking software",
+  primaryKeyword: "best real estate photography booking software",
   secondaryKeywords: [
     "real estate photography scheduling software",
     "real estate photography ordering system",
@@ -54,11 +54,12 @@ export const article: BlogArticle = {
       <>
         <strong>Best real estate photography booking software for most solo operators and small teams:</strong>{" "}
         ShootPortal (our product). Booking starts on your own business website with a Book a Shoot form, and the client
-        sees an instant estimate, including travel fees by ZIP distance, the moment they submit.
+        sees an instant estimate, including travel fees by driving distance, the moment they submit.
       </>,
       <>
-        <strong>You stay in control of the calendar.</strong> Instead of letting agents grab any open slot, you propose
-        a time that fits your route, the weather, and the sun, and the client approves it in one tap.
+        <strong>You stay in control of the calendar.</strong> With Instant Booking, agents can only pick times that fit
+        your hours, existing shoots, calendar busy times, and real drive time. For weather or twilight jobs, you offer up
+        to three checked times and the client picks one.
       </>,
       <>
         <strong>The booking becomes the whole job.</strong> The same project carries the proposal, deposit, shoot,
@@ -82,13 +83,13 @@ export const article: BlogArticle = {
       <p>
         <strong>Real estate photography booking software</strong> is meant to absorb that. But the market splits into
         three very different approaches: general-purpose appointment schedulers, real estate ordering platforms with
-        self-booking storefronts, and request-and-estimate workflows where you confirm the price and propose the time.
+        self-booking storefronts, and request-and-estimate workflows where you confirm the price and the time.
       </p>
       <p>
-        ShootPortal, our product, takes the third approach and starts it earlier: on your own business website. An
-        agent clicks Book a Shoot, picks services from your catalog, and sees a preliminary estimate immediately. You
-        send the official proposal, propose a time that fits your day, and the agent approves both from one branded
-        portal{ctx.trialDays > 0 ? <>. You can try it free for {ctx.trialDays} days</> : null}.
+        ShootPortal, our product, starts the booking earlier: on your own business website. An agent clicks Book a
+        Shoot, picks services from your catalog, and sees a preliminary estimate immediately. With Instant Booking on,
+        they pick a real open time that fits your route. With it off, you offer up to three checked times and they pick
+        one in your branded portal{ctx.trialDays > 0 ? <>. You can try it free for {ctx.trialDays} days</> : null}.
       </p>
       <p>
         This guide is about the front half of the job, from the first request to a confirmed shoot on your calendar.
@@ -170,8 +171,8 @@ export const article: BlogArticle = {
           </p>
           <h3>Calendar management</h3>
           <p>
-            Most photographers live in Google Calendar. Check whether booked shoots appear there, whether your personal
-            events block availability, and whether the sync is one-way or two-way.
+            Most photographers live in Google Calendar or Outlook. Check whether booked shoots appear there, whether your
+            personal events block availability, and whether the sync is one-way or two-way.
           </p>
           <h3>Deposits and payment timing</h3>
           <p>
@@ -207,12 +208,13 @@ export const article: BlogArticle = {
               on submit, the agent gets that answer right away, and you still decide when and where your day goes.
             </p>
           </Callout>
-          <ProductCallout title="Request and propose, without the back-and-forth">
+          <ProductCallout title="Both models in one tool">
             <p>
               In ShootPortal, the agent&apos;s request creates the client and the project, and they see a preliminary
-              estimate built from your catalog and ZIP-distance travel fees as soon as they submit. You propose a time
-              with your Google events visible for conflicts; they tap Approve Time or request a different one, and the
-              shoot pushes to your Google Calendar.
+              estimate built from your catalog and driving-distance travel fees as soon as they submit. With Instant
+              Booking on, they then pick an open time that already accounts for your hours, the shoot length, your drive
+              from the previous job, and your Google or Outlook busy times. Turn it off and you offer up to three times
+              instead; either way the shoot lands on your calendar.
             </p>
           </ProductCallout>
         </>
@@ -242,7 +244,7 @@ export const article: BlogArticle = {
               "Starting price",
             ]}
             rows={[
-              ["ShootPortal", "Website + request + estimate", "You propose; client approves in one tap", <Yes key="b">Service catalog</Yes>, <Yes key="c">ZIP-to-ZIP distance</Yes>, <Yes key="c1">Instant estimate + official proposal</Yes>, <Yes key="d">% or flat</Yes>, <Yes key="d1">Same project: review, pay, download, marketing</Yes>, ctx.studioMonthly ? `${ctx.studioMonthly}/mo, every feature` : <SiteLink key="e" href="/pricing">See pricing</SiteLink>],
+              ["ShootPortal", "Website + request + estimate", "Instant Booking with drive time, or offered times", <Yes key="b">Service catalog</Yes>, <Yes key="c">driving distance</Yes>, <Yes key="c1">Instant estimate + official proposal</Yes>, <Yes key="d">% or flat</Yes>, <Yes key="d1">Same project: review, pay, download, marketing</Yes>, ctx.studioMonthly ? `${ctx.studioMonthly}/mo, every feature` : <SiteLink key="e" href="/pricing">See pricing</SiteLink>],
               ["Aryeo", "RE ordering", <Yes key="f" />, <Yes key="g" />, <Yes key="h">%, flat, or metered</Yes>, "Price at checkout", <Yes key="i" />, <Yes key="i1">Delivery platform</Yes>, "Free Lite; Pro $49/mo"],
               ["HDPhotoHub", "RE ordering", <Yes key="j">Smart Scheduling</Yes>, <Yes key="k">Cart + add-ons</Yes>, "Not stated", "Price at checkout", <Yes key="l" />, <Yes key="l1">Pay to Download</Yes>, "$5–$10 per delivery"],
               ["Spiro", "RE ordering", <Yes key="m">Automated scheduling</Yes>, <Yes key="n" />, <Yes key="o">Optional trip fees</Yes>, "Price at checkout", "Not stated", <Yes key="o1">Delivery included</Yes>, "$5 per job"],
@@ -294,15 +296,16 @@ export const article: BlogArticle = {
             bestFor="Real estate photographers, drone pilots, and videographers, solo or with a small team, who want bookings, pricing, and the rest of the job in one system."
             pros={[
               "Business website builder with a Book a Shoot form: services, brokerage, preferred date, and notes, with no account needed",
-              "Instant preliminary estimate on submit, with travel fees from ZIP distance (tiers or free radius plus per-mile)",
+              "Instant preliminary estimate on submit, with travel fees from driving distance (tiers or free radius plus per-mile)",
               "Official proposals with line items, versions, PDF, expiry, reminders, and one-click Approve Proposal",
-              "You propose the time with your Google events visible; the client taps Approve Time, and the shoot pushes to Google Calendar",
+              "Instant Booking (off, optional, or required) offers only open times checked against your hours, buffers, daily limits, existing shoots, Google and Outlook busy times, and drive time, with 10-minute holds",
+              "Or offer up to three checked times, and give each client a personal booking link; shoots are written to your Google or Outlook calendar",
               "Deposits on approval (percentage or fixed) into your own Stripe; ShootPortal takes 0%",
               "The same project then handles editing, video review, payment, Print or MLS downloads, and the Marketing Kit",
             ]}
             cons={[
-              "Times are proposed by you rather than picked from open slots, which keeps your route and drive time in your hands",
-              "Calendar sync is one-way to Google, with your Google events shown read-only for conflict checks",
+              "Editing an event in Google or Outlook doesn't move the shoot; reschedule it in ShootPortal",
+              "Outlook and Microsoft 365 connect on the owner's account; team members connect personal Google calendars",
             ]}
           />
 
@@ -456,7 +459,7 @@ export const article: BlogArticle = {
             confirmation and a weather-aware time before anyone commits. Here&apos;s the path from first contact to a
             confirmed shoot.
           </p>
-          <Figure caption="Conceptual diagram: ShootPortal's request, estimate, and proposed-time booking flow.">
+          <Figure caption="Conceptual diagram: ShootPortal's request, estimate, and booking flow.">
             <BookingFlowDiagram />
           </Figure>
           <Figure caption="Real ShootPortal screens: your business website with its Book a Shoot button (left), and the branded request form on an agent's phone (right). No app and no account needed to book.">
@@ -471,7 +474,7 @@ export const article: BlogArticle = {
             </li>
             <li>
               <strong>Instant estimate.</strong> The moment they submit, the agent sees a preliminary estimate built from
-              your catalog prices plus a travel fee based on ZIP-code distance, using mileage tiers or a free radius plus
+              your catalog prices plus a travel fee based on driving distance, using mileage tiers or a free radius plus
               a per-mile rate.
             </li>
             <li>
@@ -480,27 +483,29 @@ export const article: BlogArticle = {
               reminders on their own.
             </li>
             <li>
-              <strong>Proposed time.</strong> You propose a shoot time that fits your route; the agent taps Approve Time
-              or requests a different one. Your own Google Calendar events appear read-only on the ShootPortal calendar,
-              so you can spot conflicts before proposing.
+              <strong>Shoot time.</strong> With Instant Booking on, the agent picks an open time computed from your
+              working hours, service lengths, buffers, daily limits, existing shoots, Google and Outlook busy times, and
+              real drive time between shoots. The time is held for 10 minutes while they finish, so two agents can&apos;t
+              book the same slot. With it off, you offer up to three checked times and the agent picks one.
             </li>
             <li>
-              <strong>Deposit and calendar.</strong> Optionally collect a deposit on approval. Confirmed shoots push to
-              the Google calendar you choose.
+              <strong>Deposit and calendar.</strong> Optionally collect a deposit on approval. Confirmed shoots are
+              written to the Google or Outlook calendar you choose, and shoot reminders go out 2, 12, 24, or 48 hours
+              before.
             </li>
           </ol>
           <h3>What a weather reschedule looks like</h3>
           <p>
             Say an agent requests photos plus aerials for Thursday. You approve the estimate, the deposit is paid, and
-            you propose Thursday at 10 a.m. On Wednesday night the forecast shows sustained wind. Instead of a text
-            thread, you propose Friday morning from the same project; the agent accepts or counters with a time that
-            suits the seller, and the confirmed time pushes to your Google Calendar. The estimate, deposit, access
+            the shoot is set for Thursday at 10 a.m. On Wednesday night the forecast shows sustained wind. Instead of a
+            text thread, you offer Friday morning times from the same project; the agent picks one or suggests a time
+            that suits the seller, and the confirmed time goes on your calendar. The estimate, deposit, access
             notes, and every message stay on the one record, so nothing has to be re-entered.
           </p>
           <Figure caption="Real ShootPortal client screen: the instant preliminary estimate an agent sees right after requesting a shoot, built from your prices and travel fees.">
             <AppScreen view="portal-estimate" />
           </Figure>
-          <Figure caption="Real ShootPortal client screen: a proposed shoot time with Approve Time and Request a Different Time. One tap confirms it, and the shoot lands on your Google Calendar.">
+          <Figure caption="Real ShootPortal client screen: a shoot time you set, with Approve Time and Request a Different Time. One tap confirms it, and the shoot lands on your calendar.">
             <AppScreen view="portal-shoot-time" />
           </Figure>
           <Figure caption="Real ShootPortal screen, the calendar: a month view with a confirmed shoot (sample client data).">
@@ -509,11 +514,14 @@ export const article: BlogArticle = {
           <p>
             What&apos;s automated: the client account and project, the instant estimate, the travel fee, the branded
             emails, the deposit on approval, and reminders at 24 hours, 3 days, or 7 days for pending proposals and
-            scheduling. What stays yours: choosing the time, and when to move it.
+            scheduling. What stays yours: whether agents book instantly or pick from times you offer, and when to move a
+            shoot.
           </p>
-          <h3>Why proposed times work better for location shoots</h3>
+          <h3>Why checked times work better for location shoots</h3>
           <p>
-            Proposing times means you only commit to slots you can actually deliver. You can group Tuesday&apos;s
+            Checked times mean you only commit to slots you can actually deliver. Instant Booking already blocks a shoot
+            that leaves no time for the drive from your last one. When light or weather matters, offering the times
+            yourself goes further. You can group Tuesday&apos;s
             listings on the north side of town, put the twilight at sunset, and hold the aerial for the calm morning.
             Agents get the price instantly and a confirmed time with one tap, and you never wake up to a calendar
             someone else filled with back-to-back shoots 40 minutes apart.
@@ -521,7 +529,7 @@ export const article: BlogArticle = {
           <InlineCta
             trialDays={ctx.trialDays}
             title="Let your website take the booking"
-            body="Publish your ShootPortal website, turn on Book a Shoot with your services and travel fees, and send one test request. You'll see the instant estimate, the proposal, and the one-tap time approval from your client's side."
+            body="Publish your ShootPortal website, turn on Book a Shoot with your services and travel fees, and send one test request. You'll see the instant estimate, the open times, and the proposal from your client's side."
           />
         </>
       ),
@@ -543,11 +551,11 @@ export const article: BlogArticle = {
             fits={[
               {
                 who: "Listing shooters who also fly drones",
-                why: "Aerials depend on wind and rain. Proposing the time, and re-proposing it when the forecast turns, means you never commit to a slot the weather will cancel.",
+                why: "Aerials depend on wind and rain. Offering the times yourself, and offering new ones when the forecast turns, means you never commit to a slot the weather will cancel.",
               },
               {
                 who: "Commercial, land, and custom jobs",
-                why: "Scope and distance change the price. A preliminary estimate with a ZIP-based travel fee, then a versioned official estimate, comes before anyone picks a date.",
+                why: "Scope and distance change the price. A preliminary estimate with a distance-based travel fee, then a versioned official estimate, comes before anyone picks a date.",
               },
               {
                 who: "Solo operators who want one record",
@@ -568,13 +576,13 @@ export const article: BlogArticle = {
             ]}
           />
           <p>
-            Want to see request-based booking in action, from the request form to an accepted shoot time? Our{" "}
+            Want to see booking in action, from the request form to a confirmed shoot time? Our{" "}
             <SiteLink href="/photography-booking-software">photography booking software</SiteLink> page walks through each step.
           </p>
           <TrialCard
             trialDays={ctx.trialDays}
             title="Run your next booking through it"
-            body="Add your services and travel-fee rule, publish your website's Book a Shoot form, connect Stripe for deposits, then send one real proposal and propose the shoot time. See whether one record beats the text thread."
+            body="Add your services and travel-fee rule, publish your website's Book a Shoot form, connect Stripe for deposits, then send one real proposal and book the shoot. See whether one record beats the text thread."
           />
         </>
       ),
@@ -643,7 +651,7 @@ export const article: BlogArticle = {
               {
                 who: "Real estate, drone, and video businesses",
                 pick: "ShootPortal",
-                why: "Website booking with an instant estimate and travel fees, proposed times you control, deposits, and the same project through delivery and listing marketing.",
+                why: "Website booking with an instant estimate and travel fees, Instant Booking that checks drive time, deposits, and the same project through delivery and listing marketing.",
               },
               {
                 who: "Brand new, a few fixed packages",
@@ -659,7 +667,7 @@ export const article: BlogArticle = {
           />
           <KeyTakeaways
             items={[
-              "Decide self-booking vs. request-and-propose first; proposing times keeps your route, the weather, and your drive time under your control.",
+              "Decide self-booking vs. request-and-propose first, or pick a tool that does both; self-booking should check your drive time between shoots.",
               "Start the booking on your own website, with an instant estimate, so leads don't wait for a reply to learn the price.",
               "Generic schedulers are cheap but don't understand properties, add-ons, or travel fees.",
               "Collect access notes in the booking form so they travel with the job.",
@@ -697,13 +705,13 @@ export const article: BlogArticle = {
     {
       question: "What is the best booking software for real estate photographers?",
       answerText:
-        "For most solo real estate photographers and small teams, ShootPortal: booking starts on your own business website with an instant estimate and travel fees, you propose times that fit your route, and the same project runs through payment, delivery, and listing marketing. HDPhotoHub, Aryeo, Spiro, and Tonomo are self-booking ordering platforms, and generic tools like Acuity work for very simple setups.",
+        "For most solo real estate photographers and small teams, ShootPortal: booking starts on your own business website with an instant estimate and travel fees, agents can book an open time that fits your route (or you offer times), and the same project runs through payment, delivery, and listing marketing. HDPhotoHub, Aryeo, Spiro, and Tonomo are ordering platforms built around agent carts, and generic tools like Acuity work for very simple setups.",
       answer: (
         <p>
           For most solo real estate photographers and small teams, ShootPortal: booking starts on your own business
-          website with an instant estimate and travel fees, you propose times that fit your route, and the same project
-          runs through payment, delivery, and listing marketing. HDPhotoHub, Aryeo, Spiro, and Tonomo are self-booking
-          ordering platforms, and generic tools like Acuity work for very simple setups.
+          website with an instant estimate and travel fees, agents can book an open time that fits your route (or you
+          offer times), and the same project runs through payment, delivery, and listing marketing. HDPhotoHub, Aryeo, Spiro, and Tonomo are ordering
+          platforms built around agent carts, and generic tools like Acuity work for very simple setups.
         </p>
       ),
     },
@@ -745,13 +753,13 @@ export const article: BlogArticle = {
     {
       question: "How do clients schedule a shoot in ShootPortal?",
       answerText:
-        "Clients submit a Book a Shoot request with a preferred date and see an instant estimate. You then propose a shoot time that fits your route and the weather, and they approve it in one tap or request a different time. Confirmed shoots push to your Google Calendar, and your Google events display read-only in ShootPortal so you can see conflicts.",
+        "Clients submit a Book a Shoot request and see an instant estimate. With Instant Booking on, they pick an open time that fits your working hours, the shoot length, the drive from your previous shoot, and your Google or Outlook busy times. With it off, you offer up to three times and they pick one. Confirmed shoots are written to your Google or Outlook calendar.",
       answer: (
         <p>
-          Clients submit a Book a Shoot request with a preferred date and see an instant estimate. You then propose a
-          shoot time that fits your route and the weather, and they approve it in one tap or request a different time.
-          Confirmed shoots push to your Google Calendar, and your Google events display read-only in ShootPortal so you
-          can see conflicts.
+          Clients submit a Book a Shoot request and see an instant estimate. With Instant Booking on, they pick an open
+          time that fits your working hours, the shoot length, the drive from your previous shoot, and your Google or
+          Outlook busy times. With it off, you offer up to three times and they pick one. Confirmed shoots are written
+          to your Google or Outlook calendar.
         </p>
       ),
     },
@@ -771,7 +779,7 @@ export const article: BlogArticle = {
   related: ["best-real-estate-photography-software", "best-real-estate-photography-delivery-software", "best-photography-crm-software"],
   cta: {
     title: "Book from your website. Schedule on your terms.",
-    body: "A Book a Shoot form on your own website, instant estimates with travel fees, proposed times agents approve in one tap, deposits to your own Stripe, and one project that runs through delivery and listing marketing.",
+    body: "A Book a Shoot form on your own website, instant estimates with travel fees, open times checked against your route, deposits to your own Stripe, and one project that runs through delivery and listing marketing.",
     secondaryHref: "/how-it-works",
     secondaryLabel: "See how it works",
   },

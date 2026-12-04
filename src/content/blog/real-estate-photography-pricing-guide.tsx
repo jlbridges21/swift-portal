@@ -35,7 +35,7 @@ export const article: BlogArticle = {
   category: "pricing-payments",
   authorId: "jackson-bridges",
   publishedAt: "2026-10-15",
-  updatedAt: "2026-11-16",
+  updatedAt: "2026-12-03",
   factsVerifiedAt: "2026-10-15",
   primaryKeyword: "real estate photography pricing",
   secondaryKeywords: [
@@ -247,7 +247,7 @@ export const article: BlogArticle = {
             whole industry, but it suggests video and aerial belong in your middle and top packages, with 3D tours and
             twilight close behind.
           </p>
-          <Figure caption="Example numbers for illustration — not market rates. An example good/better/best package menu with add-ons. Package names, contents, and prices are placeholders to show the structure.">
+          <Figure caption="Example numbers for illustration, not market rates. An example good/better/best package menu with add-ons. Package names, contents, and prices are placeholders to show the structure.">
             <ServiceMenu
               packages={[
                 {
@@ -280,7 +280,7 @@ export const article: BlogArticle = {
                 { name: "Property website", price: "$49" },
                 { name: "Social media kit (posts, Stories, flyer)", price: "$29" },
                 { name: "Rush delivery", price: "$50" },
-                { name: "Travel beyond home zone", price: "By ZIP distance" },
+                { name: "Travel beyond home zone", price: "By driving distance" },
               ]}
             />
           </Figure>
@@ -334,7 +334,7 @@ export const article: BlogArticle = {
           <ul>
             <li>
               <strong>Property website:</strong> a listing site built automatically from the delivered photos and
-              project details, in Modern, Luxury, or Coastal designs, with key facts, gallery, video, floor plans,
+              project details, in six designs, with key facts, gallery, video, floor plans,
               virtual tour, open house, and agent contact. Status updates from For Sale to Pending to Sold, and an
               unbranded MLS-safe version is available.
             </li>
@@ -349,7 +349,9 @@ export const article: BlogArticle = {
             In ShootPortal, each product is either Included (free, as a reason to book you) or Paid. The defaults are $49
             for the property website and $29 for the social media kit, with an optional bundle and per-project overrides.
             Those are starting points you change, not market rates. Because the kit is generated from photos you already
-            edited, your cost is a few minutes of review, so almost all of the price is margin.
+            edited, your cost is a few minutes of review, so almost all of the price is margin. The{" "}
+            <SiteLink href="/property-websites">property websites</SiteLink> page shows the six designs, and payment
+            goes to your own Stripe account with no cut taken by ShootPortal.
           </p>
           <p>
             A simple approach: include the kit in your top package to make it the obvious choice, and sell it as an
@@ -358,7 +360,7 @@ export const article: BlogArticle = {
             listing, and an optional &quot;Photography by&quot; credit on the site puts your name in front of buyers and
             other agents.
           </p>
-          <Figure caption="Real ShootPortal screen: the Marketing Kit tab on a listing project, offering the agent a property website and social media kit at prices you set.">
+          <Figure caption="Real ShootPortal screen: Marketing Kit settings, where you offer agents a property website and social media kit as included extras or paid add-ons, at prices you set.">
             <AppScreen view="marketing-kit-tab" />
           </Figure>
           <Figure caption="Real ShootPortal screens: a Just Listed post, a print-ready flyer, and a property website, all generated from the delivered listing photos.">
@@ -433,8 +435,9 @@ export const article: BlogArticle = {
             Agents expect one package price in your core area, so define a home zone and charge travel beyond it. Use
             distance tiers (a flat fee per band of miles) or a free radius plus a per-mile rate with a cap. For
             reference, PFRE&apos;s commercial article used a $1.50-per-mile example in 2021. Set your own rate from your
-            vehicle costs and your time on the road. Calculating distance by ZIP code keeps the fee consistent and
-            explainable.
+            vehicle costs and your time on the road. Calculating the fee from actual driving distance keeps it
+            consistent and explainable, and an &quot;outside our area, quote required&quot; rule covers the far-off
+            jobs.
           </p>
           <h3>Luxury properties</h3>
           <p>
@@ -514,7 +517,7 @@ export const article: BlogArticle = {
             anything with unusual scope), send a formal estimate that lists each item, the travel fee, and how long
             the price is valid.
           </p>
-          <Figure caption="Example numbers for illustration — not market rates. A sample listing estimate with a square-footage-tiered package, add-ons, and a ZIP-based travel fee.">
+          <Figure caption="Example numbers for illustration, not market rates. A sample listing estimate with a square-footage-tiered package, add-ons, and a distance-based travel fee.">
             <SampleEstimate
               title="412 Riverbend Ln: 3,100 sq ft listing"
               client="Maya Ortiz, listing agent"
@@ -522,7 +525,7 @@ export const article: BlogArticle = {
                 { label: "Listing Plus package", detail: "3,000–3,999 sq ft tier, up to 35 photos", amount: 395 },
                 { label: "Virtual twilight", detail: "2 images", amount: 70 },
                 { label: "3D tour", detail: "Quoted for 3,100 sq ft", amount: 225 },
-                { label: "Travel fee: Zone 2", detail: "Based on ZIP-to-ZIP distance", amount: 40 },
+                { label: "Travel fee: Zone 2", detail: "Based on driving distance", amount: 40 },
               ]}
             />
           </Figure>
@@ -545,7 +548,7 @@ export const article: BlogArticle = {
               at&quot; label, an includes list, and line items. Mark Listing Plus as recommended, hide pricing on
               commercial or luxury work you quote individually, and start from the built-in starter templates if you
               don&apos;t have a menu yet. When an agent picks a package on your request form and enters the address,
-              the agent sees a preliminary estimate the moment they submit, with a travel fee from ZIP distance, using
+              the agent sees a preliminary estimate the moment they submit, with a travel fee from driving distance, using
               your mileage tiers or a free radius plus a per-mile rate. No back-and-forth texts, and no account for the
               agent to create.
             </p>
@@ -560,8 +563,10 @@ export const article: BlogArticle = {
             <TwoSidedScreens business="services" client="portal-estimate" />
           </Figure>
           <p>
-            The same platform runs the rest of the listing: your business website with a Book a Shoot button,
-            scheduling, the photo editor, video review, branded delivery in Print or MLS sizes, and the property website
+            The same platform runs the rest of the listing: your{" "}
+            <SiteLink href="/real-estate-photography-website">business website</SiteLink> with a Book a Shoot button
+            and a page for each town you serve (see{" "}
+            <SiteLink href="/local-seo-for-photographers">local SEO for photographers</SiteLink>), scheduling, the photo editor, video review, branded delivery in Print or MLS sizes, and the property website
             and social kit you sell on top. Compare it with other tools in the guide to{" "}
             <BlogLink slug="best-real-estate-photography-software">real estate photography software</BlogLink>. For
             getting paid on approved proposals, see the{" "}
@@ -702,11 +707,12 @@ export const article: BlogArticle = {
     {
       question: "Should I charge real estate agents a travel fee?",
       answerText:
-        "Yes, beyond a defined home zone. Use distance tiers or a free radius plus a per-mile rate with a cap, based on your vehicle cost and time. Calculating distance by ZIP code keeps the fee consistent and easy to explain.",
+        "Yes, beyond a defined home zone. Use distance tiers or a free radius plus a per-mile rate with a cap, based on your vehicle cost and time. Calculating the fee from actual driving distance keeps it consistent and easy to explain.",
       answer: (
         <p>
           Yes, beyond a defined home zone. Use distance tiers or a free radius plus a per-mile rate with a cap, based on
-          your vehicle cost and time. Calculating distance by ZIP code keeps the fee consistent and easy to explain.
+          your vehicle cost and time. Calculating the fee from actual driving distance keeps it consistent and easy to
+          explain.
         </p>
       ),
     },
@@ -726,12 +732,12 @@ export const article: BlogArticle = {
     {
       question: "How do I give agents an instant real estate photography quote?",
       answerText:
-        "Publish your packages and add-ons as a service catalog and let agents order from a request form. In ShootPortal, the agent sees a preliminary estimate as soon as they submit, built from your catalog prices with a travel fee calculated from ZIP distance. You then send the official proposal for approval.",
+        "Publish your packages and add-ons as a service catalog and let agents order from a request form. In ShootPortal, the agent sees a preliminary estimate as soon as they submit, built from your catalog prices with a travel fee calculated from driving distance. You then send the official proposal for approval.",
       answer: (
         <p>
           Publish your packages and add-ons as a service catalog and let agents order from a request form. In
           ShootPortal, the agent sees a preliminary estimate as soon as they submit, built from your catalog prices with a
-          travel fee calculated from ZIP distance. You then send the official proposal for approval.
+          travel fee calculated from driving distance. You then send the official proposal for approval.
         </p>
       ),
     },

@@ -22,7 +22,7 @@ export function PartnerProgramFaq({
 
   const payoutAnswer = automatedPayoutsEnabled
     ? `Connect a Stripe Express payout account in your partner dashboard (bank details stay with Stripe). After commissions clear the ${holdDays}-day hold and your payable balance reaches ${payoutMinimumLabel}, ShootPortal pays that balance to your Stripe Express account as a Stripe transfer ${payoutScheduleLabel}.`
-    : `Connect a Stripe Express payout account in your partner dashboard (bank details stay with Stripe). After commissions clear the ${holdDays}-day hold and your payable balance reaches ${payoutMinimumLabel}, ShootPortal pays that balance to your Stripe Express account as a Stripe transfer. Automated monthly transfers are not enabled yet — ShootPortal sends transfers when an operator processes your payout.`;
+    : `Connect a Stripe Express payout account in your partner dashboard (bank details stay with Stripe). After commissions clear the ${holdDays}-day hold and your payable balance reaches ${payoutMinimumLabel}, ShootPortal pays that balance to your Stripe Express account as a Stripe transfer. Automated monthly transfers are not on yet. ShootPortal sends a transfer when we process your payout.`;
 
   const items = [
     {
@@ -53,7 +53,7 @@ export function PartnerProgramFaq({
     },
     {
       q: "Can I promote ShootPortal in a course or community?",
-      a: "Yes. Many partners share ShootPortal inside courses, communities, YouTube descriptions, newsletters, resource pages, and social content. Tell us how you plan to introduce it when you apply.",
+      a: "Yes. Courses, communities, YouTube descriptions and newsletters all work. Tell us how you plan to introduce it when you apply.",
     },
     {
       q: "Do I need a large audience?",

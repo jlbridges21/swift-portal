@@ -1,7 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BadgeCheck, Ban, CreditCard, HardDrive, Infinity as InfinityIcon, Percent } from "lucide-react";
+import {
+  BadgeCheck,
+  Ban,
+  Check,
+  CornerDownRight,
+  CreditCard,
+  FileSpreadsheet,
+  Globe,
+  GraduationCap,
+  HardDrive,
+  Infinity as InfinityIcon,
+  Percent,
+} from "lucide-react";
 import { BrandProvider } from "@/components/brand/brand-provider";
+import { Testimonials } from "@/components/marketing/testimonials";
 import { MarketingShell } from "@/components/marketing/marketing-chrome";
 import { MarketingHomePricing } from "@/components/marketing/marketing-home-pricing";
 import { platformPortalBrand } from "@/lib/public-host-chrome";
@@ -9,30 +22,48 @@ import { requirePlatformMarketingHost } from "@/lib/marketing-host";
 import { marketingPageMetadata } from "@/lib/marketing";
 import { assertActivePlanKey, listPublicPlans, resolvePlanTrialDays, FALLBACK_TRIAL_DAYS } from "@/lib/entitlements";
 import { formatAnnualSavingsLongLabel, formatPlanPrice, type PlanRow } from "@/lib/plan-catalog";
+import { introOfferTerms } from "@/lib/intro-offer";
+import { formatUsd } from "@/lib/trial-conversion";
 import {
-  DemoShowcase,
+  FeatureCards,
   FinalCta,
   GradientText,
   Section,
   SolutionFaq,
   StepTimeline,
+  TrialButton,
   TrialFacts,
 } from "@/components/solutions/solution-sections";
 import { ShowcaseImage } from "@/components/solutions/solution-media";
-import { WorkflowCoverageMap } from "@/components/blog/conversion-parts";
-import { MEDIA } from "@/lib/solution-media";
+import { DEMO_LINKS, MEDIA } from "@/lib/solution-media";
+import { AppWindow, CAPTURE_NOTE, LiveExampleLink } from "@/components/marketing/growth/growth-parts";
+import { AddOnEarnings, SavingsCalculator } from "@/components/marketing/growth/savings-calculator";
 import { jsonLdString } from "@/lib/blog/structured-data";
 import { graph, webPageNode, softwareNode } from "@/lib/marketing-jsonld";
 
 /** Revalidate so /platform plan edits show up without a redeploy. */
 export const revalidate = 60;
 
-export const metadata: Metadata = marketingPageMetadata({
-  title: "Pricing",
-  description:
-    "One ShootPortal plan with every feature, monthly or annual. Live prices from our plan catalog. Start a free trial with no credit card required.",
-  path: "/pricing",
-});
+const PRICING_DESCRIPTION =
+  "One ShootPortal plan with every feature: website, city pages, Instant Booking, client portal, delivery, payments and property websites. Free trial.";
+
+/** Title uses the live monthly price, so it can never disagree with the plan card. */
+export async function generateMetadata(): Promise<Metadata> {
+  let price: string | null = null;
+  try {
+    const plans = await listPublicPlans();
+    const studio = plans.find((p) => p.key === "studio") ?? plans.find((p) => p.key !== "founding") ?? plans[0] ?? null;
+    price = studio?.price_monthly_cents != null ? formatPlanPrice(studio.price_monthly_cents) : null;
+  } catch {
+    /* fall back to a title without a price */
+  }
+  return marketingPageMetadata({
+    fileOgImage: true,
+    title: price ? `Pricing: ${price}/month, Every Feature, Free Trial` : "Pricing: One Plan, Every Feature, Free Trial",
+    description: PRICING_DESCRIPTION,
+    path: "/pricing",
+  });
+}
 
 /** Public plan limits. Admin seat caps are dormant on the public catalog, so they are not advertised. */
 function planLimits(plan: PlanRow | null) {
@@ -45,11 +76,62 @@ function planLimits(plan: PlanRow | null) {
   };
 }
 
-const INCLUDED: { group: string; items: string[] }[] = [
-  { group: "Win the job", items: ["Branded request form and service catalog", "Automatic preliminary estimates with travel fees", "Official proposals with versions, expiry, and PDF"] },
-  { group: "Run the job", items: ["Proposed shoot times clients accept or counter", "Google Calendar push and conflict view", "Project pipeline, client records, and messaging"] },
-  { group: "Finish the job", items: ["Time-stamped video review with versions", "Deposits and card payments to your own Stripe", "Branded delivery with Print, MLS, and ZIP downloads"] },
-  { group: "Your brand, your team", items: ["Your logo, colors, and custom domain", "Staff accounts with granular permissions", "Installable web app for your phone"] },
+/** Each item links to its entry on /features (or the page that covers it in depth). */
+const INCLUDED: { group: string; items: { label: string; href: string }[] }[] = [
+  {
+    group: "Win the job",
+    items: [
+      { label: "Business website in six designs, on your own domain", href: "/features#website" },
+      { label: "Service area pages and map for every city you serve", href: "/features#service-areas" },
+      { label: "Sitemaps, structured data, and automatic search-engine notification", href: "/features#technical-seo" },
+      { label: "SEO & Visibility dashboard with Google Search Console", href: "/features#seo-dashboard" },
+      { label: "Portfolio from delivered projects in one click", href: "/features#portfolio" },
+      { label: "Instant Booking with drive time and calendar busy times", href: "/features#instant-booking" },
+      { label: "Instant estimates with travel fees by driving distance", href: "/features#request-form" },
+    ],
+  },
+  {
+    group: "Run the job",
+    items: [
+      { label: "Official proposals with versions, expiry, and PDF", href: "/features#proposals" },
+      { label: "Google and Outlook calendars, reminders, team availability", href: "/features#calendar" },
+      { label: "Project pipeline, client records, and messaging", href: "/features#pipeline" },
+      { label: "Photo editor with RAW files and HDR merge", href: "/features#photo-editor" },
+      { label: "Time-stamped video review with versions", href: "/features#video-review" },
+    ],
+  },
+  {
+    group: "Earn more",
+    items: [
+      { label: "Deposits, invoices, and payments to your own Stripe", href: "/features#payments" },
+      { label: "Downloads that unlock when the client pays", href: "/features#delivery" },
+      { label: "Property website for every listing, in six designs", href: "/features#property-websites" },
+      { label: "Social Media Kit: posts, Stories, carousel, print flyer", href: "/features#social-kit" },
+      { label: "Sell them as add-ons and keep 100%", href: "/features#add-ons" },
+    ],
+  },
+  {
+    group: "Your brand, your team",
+    items: [
+      { label: "Your logo, colors, domains, and email sender", href: "/features#branding" },
+      { label: "Branded delivery with Print, MLS, and ZIP downloads", href: "/features#delivery" },
+      { label: "Staff permissions and team pay statements", href: "/team-scheduling-and-pay" },
+      { label: "Revenue, pipeline, and import of past payments", href: "/features#analytics" },
+      { label: "Installable app for your phone, plus the ShootPortal Academy", href: "/features#app" },
+    ],
+  },
+];
+
+/** "How we compare": categories only, never competitor names or prices. */
+const COMPARE_ROWS: { category: string; typical: string; href: string }[] = [
+  { category: "Website builder", typical: "A website builder subscription", href: "/features#website" },
+  { category: "Booking and scheduling", typical: "A scheduling app", href: "/features#instant-booking" },
+  { category: "CRM and proposals", typical: "A CRM or client management tool", href: "/features#crm" },
+  { category: "Invoicing and payment links", typical: "An invoicing or payments app", href: "/features#payments" },
+  { category: "Gallery and file delivery", typical: "A gallery or file delivery service", href: "/features#delivery" },
+  { category: "Video review", typical: "A separate video review tool", href: "/features#video-review" },
+  { category: "Property websites", typical: "A single-property website service", href: "/features#property-websites" },
+  { category: "Team pay", typical: "Spreadsheets or a payroll add-on", href: "/features#team-pay" },
 ];
 
 export default async function PricingPage() {
@@ -68,22 +150,39 @@ export default async function PricingPage() {
 
   const monthly = studioPlan?.price_monthly_cents != null ? formatPlanPrice(studioPlan.price_monthly_cents) : null;
   const annual = studioPlan?.price_annual_cents != null ? formatPlanPrice(studioPlan.price_annual_cents) : null;
-  const startingAt = annual ?? monthly;
+  // One price anchor: the monthly price. Annual savings are shown on the plan card.
+  const startingAt = monthly ?? annual;
   const savings = studioPlan ? formatAnnualSavingsLongLabel(studioPlan.price_monthly_cents, studioPlan.price_annual_cents) : null;
   const limits = planLimits(studioPlan);
 
   const ctx = { trialDays, studioMonthly: monthly, studioAnnual: annual };
 
+  // Explains the "Subscribe & Save" button on the plan card, from the same terms checkout applies.
+  const introMonthly = introOfferTerms("monthly");
+  const introAnnual = introOfferTerms("annual");
+  const introParts = [
+    introMonthly && studioPlan?.price_monthly_cents != null
+      ? `${formatUsd(introMonthly.amountOffCents)} off each of your first ${introMonthly.discountedInvoices} monthly bills`
+      : null,
+    introAnnual && studioPlan?.price_annual_cents != null ? `${formatUsd(introAnnual.amountOffCents)} off your first annual bill` : null,
+  ].filter(Boolean);
+  const annualSavingsWords = savings ? savings.replace(/^Save /, "").replace(/ per year with annual billing$/, "") : null;
+  const introNote = introParts.length
+    ? `Subscribe & Save: new accounts that subscribe today, or before their free trial ends, get ${introParts.join(", or ")}.${
+        introAnnual && annualSavingsWords ? ` On annual, that comes on top of the ${annualSavingsWords} a year that annual billing saves.` : ""
+      } Not combined with partner referral pricing.`
+    : null;
+
   return (
     <BrandProvider brand={platformPortalBrand()}>
-      <MarketingShell trialNote={trialDays > 0 ? `${trialDays} days free. No credit card required.` : null}>
+      <MarketingShell>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             __html: jsonLdString(
               graph(
                 webPageNode("/pricing", "ShootPortal pricing", "One ShootPortal plan with every feature, monthly or annual.", [{ name: "Pricing", path: "/pricing" }]),
-                softwareNode(monthly, trialDays)
+                softwareNode(monthly, trialDays, annual)
               )
             ),
           }}
@@ -100,12 +199,15 @@ export default async function PricingPage() {
               <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[#4F46E5]">Pricing</p>
               <h1 className="mt-4 text-[2.15rem] font-bold leading-[1.08] tracking-tight text-[#0F172A] sm:text-5xl lg:text-[3.25rem]">
                 One plan. Every feature.{" "}
-                {startingAt ? <GradientText>From {startingAt} a month.</GradientText> : <GradientText>No add-ons.</GradientText>}
+                {startingAt ? <GradientText>{startingAt} a month.</GradientText> : <GradientText>No add-ons.</GradientText>}
               </h1>
               <p className="mt-5 text-lg leading-relaxed text-[#475569]">
-                Requests, estimates, scheduling, client portal, video review, payments, and delivery in one subscription, instead of a
-                stack of separate tools.
+                Your website and city pages, online booking, estimates, client portal, video review, delivery, payments, and property
+                websites to sell, in one subscription instead of a stack of separate tools.
               </p>
+              <div className="mt-6 lg:hidden">
+                <TrialButton ctaId="pricing:hero" trialDays={trialDays} />
+              </div>
               <ul className="mt-7 grid gap-3 sm:grid-cols-2">
                 {[
                   { icon: BadgeCheck, text: trialDays > 0 ? `${trialDays}-day free trial` : "Start free" },
@@ -127,9 +229,11 @@ export default async function PricingPage() {
             <div>
               <MarketingHomePricing plan={studioPlan} trialDays={trialDays} ctaId="pricing:card" headingLevel="h2" />
               <p className="mx-auto mt-4 max-w-lg text-center text-xs leading-relaxed text-[#64748B]">
-                Prices load from the live plan catalog, the same source checkout uses. Client card payments go to your own Stripe
-                account at Stripe&apos;s standard rates.
+                Client card payments go to your own Stripe account at Stripe&apos;s standard rates.
               </p>
+              {introNote ? (
+                <p className="mx-auto mt-2 max-w-lg text-center text-xs leading-relaxed text-[#64748B]">{introNote}</p>
+              ) : null}
             </div>
           </div>
         </section>
@@ -140,17 +244,18 @@ export default async function PricingPage() {
           title="No tiers. No feature hunting."
           intro="Every ShootPortal account gets the whole platform. Here's what the one plan covers."
         >
-          <div className="grid items-center gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-14">
-            <ShowcaseImage image={MEDIA.shared.allInOne} frame="dark" className="mk-reveal mx-auto w-full max-w-md" sizes="(min-width: 1024px) 448px, 100vw" />
-            <div className="grid gap-6 sm:grid-cols-2">
+          <div>
+            <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
               {INCLUDED.map((g) => (
                 <div key={g.group} className="mk-reveal">
                   <h3 className="text-sm font-bold uppercase tracking-[0.12em] text-[#4F46E5]">{g.group}</h3>
                   <ul className="mt-3 space-y-2">
                     {g.items.map((it) => (
-                      <li key={it} className="flex gap-2.5 text-sm leading-relaxed text-[#1E293B]">
+                      <li key={it.label} className="flex gap-2.5 text-sm leading-relaxed text-[#1E293B]">
                         <BadgeCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#4F46E5]" aria-hidden />
-                        {it}
+                        <Link href={it.href} className="underline decoration-[#C7D2FE] underline-offset-[3px] transition-colors hover:text-[#4F46E5] hover:decoration-[#4F46E5]">
+                          {it.label}
+                        </Link>
                       </li>
                     ))}
                   </ul>
@@ -160,47 +265,137 @@ export default async function PricingPage() {
           </div>
         </Section>
 
-        {/* Replace the stack */}
+        {/* Earn more: the Marketing Kit pays for the plan */}
+        <section className="relative overflow-hidden border-b border-white/10 bg-[#0B1124]">
+          <div className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(ellipse 60% 50% at 80% 0%, rgba(99,102,241,0.3), transparent 60%)" }} aria-hidden />
+          <div className="relative mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+            <div className="grid items-center gap-10 lg:grid-cols-2">
+              <div>
+                <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#A5B4FC]">Earn more</p>
+                <h2 className="mt-3 text-3xl font-semibold tracking-tight text-white sm:text-4xl">The plan that pays for itself on one listing</h2>
+                <p className="mt-4 text-base leading-relaxed text-slate-300">
+                  Every delivered listing gets a property website and a social media kit, built from your photos. Offer them to the agent as
+                  paid add-ons (the defaults are $49 and $29, and you set the price), or include them to win the account. One property website
+                  sale covers a month of ShootPortal.
+                </p>
+                <LiveExampleLink href={DEMO_LINKS.propertyWebsite} className="mt-5 text-[#A5B4FC]">Open a live property website</LiveExampleLink>
+              </div>
+              <AppWindow image={MEDIA.growth.kitPricing} url="yourbusiness.shootportal.app/admin/settings" tone="dark" />
+            </div>
+            <AddOnEarnings planMonthly={studioPlan?.price_monthly_cents ? studioPlan.price_monthly_cents / 100 : 29} className="mx-auto mt-12 max-w-3xl" />
+            <p className="mt-4 text-center text-xs text-slate-400">Example numbers; your prices and results will vary. {CAPTURE_NOTE}</p>
+          </div>
+        </section>
+
+        {/* What it replaces */}
         <Section
+          id="what-it-replaces"
           eyebrow="Compare the alternative"
-          title="One subscription instead of five apps"
-          intro="Most media businesses pay for a booking tool, an invoicing app, file delivery, a CRM, and a spreadsheet, then stitch them together by hand."
+          title="What ShootPortal can replace"
+          intro="Most media businesses pay for a website builder, a booking tool, a CRM, invoicing, galleries, and a property website tool, then stitch them together by hand. Add up what you pay today."
           tone="cloud"
         >
-          <ShowcaseImage image={MEDIA.business.comparison} className="mk-reveal mx-auto max-w-4xl" sizes="(min-width: 1024px) 896px, 100vw" />
-          <div className="mx-auto mt-10 max-w-4xl">
-            <WorkflowCoverageMap />
+          <SavingsCalculator planMonthly={studioPlan?.price_monthly_cents ? studioPlan.price_monthly_cents / 100 : 29} className="mx-auto max-w-3xl" />
+          <div className="mx-auto mt-12 max-w-4xl">
+            <h3 className="text-center text-xl font-semibold tracking-tight text-[#0F172A]">How ShootPortal compares to a typical tool stack</h3>
+            {/* Phones: one card per row instead of a table that scrolls sideways. */}
+            <ul className="mt-5 space-y-3 sm:hidden">
+              {COMPARE_ROWS.map((r) => (
+                <li key={r.category} className="rounded-2xl border border-[#E2E8F0] bg-white p-4">
+                  <Link href={r.href} className="font-semibold text-[#0F172A] hover:text-[#4F46E5] hover:underline">
+                    {r.category}
+                  </Link>
+                  <p className="mt-1 text-sm text-[#475569]">Typical tool stack: {r.typical}</p>
+                  <p className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-[#1E293B]">
+                    <Check className="h-4 w-4 text-emerald-600" strokeWidth={3} aria-hidden />
+                    Included in ShootPortal
+                  </p>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-5 hidden overflow-x-auto rounded-2xl border border-[#E2E8F0] bg-white sm:block">
+              <table className="w-full min-w-[520px] text-left text-sm">
+                <thead className="bg-[#F8FAFC] text-xs font-semibold uppercase tracking-[0.08em] text-[#64748B]">
+                  <tr>
+                    <th scope="col" className="px-4 py-3">What you need</th>
+                    <th scope="col" className="px-4 py-3">Typical tool stack</th>
+                    <th scope="col" className="px-4 py-3 text-[#4F46E5]">ShootPortal</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#E2E8F0]">
+                  {COMPARE_ROWS.map((r) => (
+                    <tr key={r.category}>
+                      <th scope="row" className="px-4 py-3 font-semibold text-[#0F172A]">
+                        <Link href={r.href} className="hover:text-[#4F46E5] hover:underline">{r.category}</Link>
+                      </th>
+                      <td className="px-4 py-3 text-[#475569]">{r.typical}</td>
+                      <td className="px-4 py-3">
+                        <span className="inline-flex items-center gap-1.5 font-medium text-[#1E293B]">
+                          <Check className="h-4 w-4 text-emerald-600" strokeWidth={3} aria-hidden />
+                          Included
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="mt-3 text-center text-xs leading-relaxed text-[#64748B]">
+              Keep your accounting software, and your favorite editor if you like.{" "}
+              <Link href="/features#not-included" className="font-medium text-[#4F46E5] hover:underline">See what ShootPortal doesn&apos;t do</Link>.
+            </p>
           </div>
-          <p className="mx-auto mt-6 max-w-2xl text-center text-sm leading-relaxed text-[#64748B]">
-            Keep your accounting software, and your favorite editor if you like. ShootPortal edits photos too, and runs the client side of the business around it all.
-          </p>
         </Section>
 
-        <DemoShowcase
-          eyebrow="See what you get"
-          title="The whole plan, in under a minute"
-          intro="A 90-second narrated tour of real ShootPortal screens, from the client's request to payment and delivery under your own brand."
-          video={MEDIA.shared.tour}
-          points={["Requests, proposals, and scheduling", "Video review, payments, and share links", "Your own brand and domain"]}
-          ctaId="pricing:demo"
-          trialDays={trialDays}
-        />
+        {/* Switching */}
+        <Section
+          id="switching"
+          eyebrow="Switching?"
+          title="Bring your business with you"
+          intro="Moving from another set of tools doesn't mean starting over."
+        >
+          <FeatureCards
+            columns={4}
+            items={[
+              {
+                icon: FileSpreadsheet,
+                title: "Import past payments",
+                body: "Upload a Stripe payments export or any spreadsheet with dates and amounts (Square, PayPal, QuickBooks). Past revenue shows in your Command Center charts.",
+              },
+              {
+                icon: Globe,
+                title: "Keep your domain",
+                body: "Connect the domain you already own to your ShootPortal website. Your portal and property websites can use your domain too.",
+              },
+              {
+                icon: CornerDownRight,
+                title: "Redirect old pages",
+                body: "Point up to 30 old page addresses to their new pages, so existing links and bookmarks still work.",
+              },
+              {
+                icon: GraduationCap,
+                title: "Learn it with the Academy",
+                body: "Short video lessons inside the app walk you through setup, your domain, Stripe, projects, delivery, and your team.",
+              },
+            ]}
+          />
+        </Section>
 
         {/* First week */}
         <Section eyebrow="How the trial works" title={trialDays > 0 ? `Your ${trialDays} days, step by step` : "Getting started, step by step"}>
           <StepTimeline
             steps={[
               { tag: "No card", title: "Create your studio", body: "Sign up with Google or a five-field form and pick your portal address. No card." },
-              { tag: "Guided", title: "Add your brand and services", body: "Upload your logo, set colors, and start from service templates with your prices." },
+              { tag: "Guided", title: "Add your brand and services", body: "Upload your logo, set colors, and start from service templates with your prices. Your website is built from them and goes live." },
+              { tag: "5 minutes", title: "Add the cities you serve", body: "Enter your ZIP code and a radius. Each city gets its own page, and search engines are notified." },
               { tag: "Optional", title: "Connect Stripe", body: "Link your own Stripe account so clients can pay deposits and balances by card." },
               { tag: "Real job", title: "Send your request link", body: "Run one real client job from request to paid and delivered before you decide." },
             ]}
           />
-          {trialDays === 14 ? (
-            <ShowcaseImage image={MEDIA.shared.trialCard} frame="dark" className="mk-reveal mx-auto mt-12 max-w-3xl" sizes="(min-width: 768px) 768px, 100vw" />
-          ) : null}
           <TrialFacts trialDays={trialDays} className="mt-8 justify-center" />
         </Section>
+
+        <Testimonials title="What photographers say about ShootPortal" />
 
         <Section eyebrow="FAQ" title="Pricing questions" tone="cloud">
           <SolutionFaq
@@ -213,8 +408,8 @@ export default async function PricingPage() {
                 q: "Do I need a credit card for the trial?",
                 a: (
                   <p>
-                    No. {trialDays > 0 ? `You get ${trialDays} days free. ` : ""}When the trial ends, you subscribe to keep using the studio side. Nothing is
-                    charged automatically, because we never asked for a card.
+                    No. {trialDays > 0 ? `You get ${trialDays} days free. ` : ""}When the trial ends, subscribe to keep running your business in ShootPortal.
+                    Nothing is charged automatically, because we never asked for a card.
                   </p>
                 ),
               },
@@ -228,11 +423,37 @@ export default async function PricingPage() {
               },
               {
                 q: "Can I add my team?",
-                a: <p>Yes. Invite staff with the permissions their role needs and assign them to the projects they work on.</p>,
+                a: <p>Yes. Invite staff with the permissions their role needs, assign them to projects, give each photographer their own availability, and track their pay.</p>,
               },
               {
-                q: "Can I cancel?",
-                a: <p>Yes, cancel anytime from billing. Your subscription runs to the end of the period you&apos;ve paid for.</p>,
+                q: "Is the website included, or extra?",
+                a: <p>Included. Your business website, service area pages, portfolio, and SEO tools are part of the one plan, and so is connecting your own domain.</p>,
+              },
+              {
+                q: "If I sell property websites, does ShootPortal take a cut?",
+                a: <p>No. You set the price, the agent pays through your Stripe account, and ShootPortal takes 0%. Stripe&apos;s standard processing fees apply.</p>,
+              },
+              {
+                q: "Can I cancel? Is there a contract?",
+                a: <p>There&apos;s no contract. Pay monthly or yearly, cancel anytime from billing, and your plan runs to the end of the period you&apos;ve paid for.</p>,
+              },
+              {
+                q: "What payment fees will my clients or I pay?",
+                a: (
+                  <p>
+                    Only Stripe&apos;s standard processing fees, paid from your own Stripe account. ShootPortal adds nothing. If you want, you can pass a
+                    card fee of up to 3% on to the client, and you can turn on ACH bank payments.
+                  </p>
+                ),
+              },
+              {
+                q: "I already use other tools. How hard is it to switch?",
+                a: (
+                  <p>
+                    Connect the domain you already own, redirect up to 30 old page addresses to your new pages, and import past payments from a
+                    Stripe or spreadsheet CSV so your revenue history comes with you. The Academy videos walk you through setup.
+                  </p>
+                ),
               },
             ]}
           />

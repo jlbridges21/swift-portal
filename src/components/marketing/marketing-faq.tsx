@@ -1,3 +1,7 @@
+import { faqNode } from "@/lib/marketing-jsonld";
+import { jsonLdString } from "@/lib/blog/structured-data";
+import { CLIENT_ACCESS_ANSWER } from "@/lib/product-facts";
+
 const FAQ_ITEMS = [
   {
     q: "Who is ShootPortal for?",
@@ -5,15 +9,31 @@ const FAQ_ITEMS = [
   },
   {
     q: "What does ShootPortal replace?",
-    a: "For many businesses, ShootPortal can replace parts of your CRM, project tracker, scheduling system, file delivery workflow, invoicing process, and client portal.",
+    a: "Most businesses replace their website builder, booking or scheduling tool, client CRM and proposals, invoicing and payment links, photo gallery and file delivery, video review tool, and property website tool. Keep your accounting software.",
   },
   {
     q: "Do my clients need an account?",
-    a: "No. Clients can interact with the parts of the project you share with them without having to learn another complicated piece of software.",
+    a: CLIENT_ACCESS_ANSWER,
   },
   {
     q: "Can I use my own branding?",
-    a: "ShootPortal is designed to help your business look professional to clients. Your client experience should feel like an extension of your business, not a random collection of third party links.",
+    a: "Yes. Your logo and colors appear on your website, client portal, property websites, invoices, and emails. You can connect your own domains (for example www.yourstudio.com for the website and portal.yourstudio.com for clients), send email from your own address, and turn off the ShootPortal credit.",
+  },
+  {
+    q: "Does ShootPortal build my website?",
+    a: "Yes. Setup creates a business website from your services and branding, in one of six designs, and it's live at your ShootPortal address right away. Add your portfolio, an FAQ, and a page for each city you serve. Edit it with a live preview and publish with one button.",
+  },
+  {
+    q: "Will my website rank on Google?",
+    a: "No tool can promise rankings. ShootPortal builds your site the way Google recommends: fast pages, a page per city you serve, structured data, and a sitemap. Search engines are notified when pages change. Connect Google Search Console and the SEO & Visibility dashboard shows which pages Google has indexed and what people searched to find you. Rankings take weeks and depend on your market.",
+  },
+  {
+    q: "Can I move my existing website and domain?",
+    a: "Yes. Connect your current domain and ShootPortal serves your new site on it. You can add up to 30 redirects so old page addresses (like /gallery or /book-now) keep working.",
+  },
+  {
+    q: "Can I charge clients for property websites?",
+    a: "Yes. ShootPortal builds a property website and a social media kit from every delivered listing. Include them free, or set a price (the defaults are $49 and $29). The agent pays by card or adds it to the invoice, and the money goes to your Stripe account. ShootPortal takes no cut.",
   },
   {
     q: "How much does ShootPortal cost?",
@@ -29,15 +49,31 @@ const FAQ_ITEMS = [
   },
   {
     q: "Does ShootPortal handle payments?",
-    a: "Yes. You can send invoices and payment links and keep payment activity connected to the project.",
+    a: "Yes. Clients pay deposits and balances by card or wallet (bank payments are optional) through Stripe, straight to your own account. ShootPortal takes 0% of what clients pay. Payment links need no login, receipts go out automatically, and downloads can unlock when the job is paid.",
   },
   {
     q: "What happens to my media?",
-    a: "Your media stays organized with the project so clients can access their deliverables through one clean experience.",
+    a: "Photos, video, tours and documents stay organized on each project. Clients download full-size (original), MLS-size (2048px) or ZIP files from your branded portal, and you can share a photo or folder with a link that expires.",
   },
   {
     q: "How long does setup take?",
-    a: "You can create your account and start building your first project in minutes.",
+    a: "About 10 minutes. Sign up, add your logo and services, and your website, booking form, and client portal are live. Connect Stripe when you're ready to take payments. The ShootPortal Academy has short videos for every part of the app.",
+  },
+  {
+    q: "Is there a mobile app?",
+    a: "ShootPortal runs in the browser on any phone, tablet or computer. Your client portal also installs to a phone's Home Screen under your business name and icon, with push notifications. There is no separate App Store download.",
+  },
+  {
+    q: "Can my team use it, and can I pay them?",
+    a: "Yes. Add photographers and editors with their own permissions, book shoots across your team, and turn on Team pay to work out what you owe each photographer with pay plans, statements and pay stub PDFs. ShootPortal doesn't send the money; export the totals for QuickBooks or Gusto.",
+  },
+  {
+    q: "Can I see my revenue and numbers?",
+    a: "Yes. The Command Center shows revenue against the prior period, projects, clients, your pipeline from new request to awaiting payment, projects by service, and revenue by day, week or month.",
+  },
+  {
+    q: "Can I switch from Aryeo, HoneyBook or Pixieset?",
+    a: "Yes. Import your past payments from a Stripe or spreadsheet CSV so your revenue history carries over, connect your existing domain, and add up to 30 redirects so old page addresses keep working. Keep your old tool until your open jobs are done.",
   },
   {
     q: "Is ShootPortal only for real estate photography?",
@@ -95,6 +131,7 @@ export function MarketingFaq({
 
   return (
     <div className="mx-auto max-w-3xl divide-y divide-[#E2E8F0] rounded-xl border border-[#E2E8F0] bg-white">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString({ "@context": "https://schema.org", ...faqNode(items.map((i) => ({ q: i.q, a: i.a }))) }) }} />
       {items.map((item) => (
         <details key={item.q} className="group px-5 py-4">
           <summary className="cursor-pointer list-none text-left text-base font-semibold text-[#0F172A] marker:content-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] focus-visible:ring-offset-2 [&::-webkit-details-marker]:hidden">

@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { BrandProvider } from "@/components/brand/brand-provider";
 import { MarketingShell } from "@/components/marketing/marketing-chrome";
+import { AlsoIncluded, AppWindow, CAPTURE_NOTE, DeviceDuo } from "@/components/marketing/growth/growth-parts";
 import { platformPortalBrand } from "@/lib/public-host-chrome";
 import { requirePlatformMarketingHost } from "@/lib/marketing-host";
 import { loadBlogRenderContext } from "@/lib/blog/render-context";
@@ -27,6 +28,7 @@ import {
   AudienceSplit,
   DemoShowcase,
   FeatureCards,
+  FeatureSpotlight,
   FinalCta,
   FounderNote,
   GradientText,
@@ -68,13 +70,13 @@ export default async function PhotographyBusinessManagementSoftwarePage() {
           eyebrow="All-in-one for photo & video businesses"
           title={
             <>
-              Photography business management software for <GradientText>the whole job</GradientText>
+              Photography business software for every client job, <GradientText>start to paid</GradientText>
             </>
           }
           subtitle={
             <>
-              ShootPortal is photography business management software for client-commissioned work. Clients, projects, estimates, scheduling,
-              payments, video review, and delivery share one system and one branded portal, so the business side takes less of your week.
+              Clients find you, book a time, approve the price, pay, and download, all in your brand. Your website, bookings, clients,
+              projects, payments, delivery, team pay, and revenue share one system, so the business side takes less of your week.
             </>
           }
           ctaId={cta("hero")}
@@ -82,7 +84,7 @@ export default async function PhotographyBusinessManagementSoftwarePage() {
           secondary={{ href: "#tour", label: "Take the tour" }}
           visual={
             <div className="relative px-2 pb-10 pt-6 sm:px-4">
-              <ShowcaseImage image={MEDIA.business.hero} frame="dark" priority sizes="(min-width: 1024px) 50vw, 100vw" />
+              <AppWindow image={MEDIA.analytics.commandCenter} url="yourbusiness.shootportal.app/admin" priority />
               <FloatingChip icon={Inbox} title="New request" detail="Commercial interiors · Oct 21" tone="sky" className="-left-2 top-[46%] hidden sm:-left-10 sm:flex" />
               <FloatingChip icon={CreditCard} title="Payment received" detail="Receipt emailed" tone="emerald" className="-right-1 bottom-0 hidden sm:-right-6 sm:flex" delayMs={800} />
               <p className="mt-4 text-center text-xs text-[#64748B]">{REAL_CAPTURE_NOTE}</p>
@@ -110,9 +112,9 @@ export default async function PhotographyBusinessManagementSoftwarePage() {
 
         <DemoShowcase
           title="See the whole business run in under a minute"
-          intro="A 90-second narrated tour of real ShootPortal screens: requests, proposals, the calendar, the pipeline, video review, payments, share links, and your own brand and domain."
-          video={MEDIA.shared.tour}
-          points={["Clients request and approve on your portal", "Projects, payments, and review in one place", "Everything under your own brand and domain"]}
+          intro="A 90-second tour of real ShootPortal screens: your website and city pages, a client booking an open time with an instant estimate, the calendar and pipeline, the client portal, property websites, and the portfolio."
+          video={MEDIA.growth.overview}
+          points={["Clients find you and book an open time", "Calendar, pipeline, and portal in one place", "Property websites to sell on every listing"]}
           ctaId={cta("demo")}
           trialDays={ctx.trialDays}
           ctaLabel="Run your next job in ShootPortal"
@@ -143,12 +145,12 @@ export default async function PhotographyBusinessManagementSoftwarePage() {
               {
                 key: "scheduling",
                 title: "Booking & scheduling",
-                summary: "Proposed shoot times, client replies, and Google Calendar.",
+                summary: "Instant Booking, offered times, and Google or Outlook calendars.",
                 visual: <ShowcaseImage image={MEDIA.booking.calendar} sizes="(min-width: 1024px) 640px, 100vw" />,
                 body: (
                   <p>
-                    Propose a shoot time and the client accepts, declines, or counters. Shoots push to your Google Calendar and your Google events show
-                    on the ShootPortal calendar. Details on the{" "}
+                    Clients pick a real open time, checked against your hours, existing shoots, calendar busy times, and drive time. Or offer up to
+                    three checked times and let the client choose. Shoots are written to your Google or Outlook calendar. Details on the{" "}
                     <Link href="/photography-booking-software" className={A}>
                       photography booking software
                     </Link>{" "}
@@ -207,8 +209,8 @@ export default async function PhotographyBusinessManagementSoftwarePage() {
                 visual: <LoopVideo video={MEDIA.shared.editing} frame="dark" />,
                 body: (
                   <p>
-                    Open any photo in the built-in editor: one-click Auto, exposure, tone, white balance, curves, crop, and HDR or black-and-white
-                    looks. Compare before and after, then save the edit back to the project as a new version.
+                    Open any photo in the built-in editor, including RAW files, and merge bracketed exposures into HDR. Use one-click Auto,
+                    exposure, tone, white balance, curves, and crop. Compare before and after, then save the edit back to the project as a new version.
                   </p>
                 ),
               },
@@ -219,8 +221,44 @@ export default async function PhotographyBusinessManagementSoftwarePage() {
                 visual: <ShowcaseImage image={MEDIA.delivery.gallery} sizes="(min-width: 1024px) 640px, 100vw" />,
                 body: (
                   <p>
-                    Deliver photos, video, 360 tours, 3D embeds, and documents in the client&apos;s portal, with original or 2048px downloads and ZIP
-                    files. Downloads can wait until the project is paid and delivered.
+                    Deliver photos, video, 360 tours, 3D embeds, and documents in the client&apos;s portal, with full-size (original), MLS-size (2048px)
+                    and ZIP downloads. Downloads can wait until the project is paid and delivered.
+                  </p>
+                ),
+              },
+              {
+                key: "website",
+                title: "Website & city pages",
+                summary: "A business website and a page for every town you serve.",
+                visual: <ShowcaseImage image={MEDIA.growth.siteHome} sizes="(min-width: 1024px) 640px, 100vw" />,
+                body: (
+                  <p>
+                    Setup builds a website from your services in one of six designs, with a portfolio and a Book a Shoot button. Add a page for each
+                    town you serve. See the{" "}
+                    <Link href="/real-estate-photography-website" className={A}>
+                      website builder
+                    </Link>{" "}
+                    and{" "}
+                    <Link href="/local-seo-for-photographers" className={A}>
+                      service area pages
+                    </Link>
+                    .
+                  </p>
+                ),
+              },
+              {
+                key: "property",
+                title: "Property websites",
+                summary: "A property website and Social Media Kit for every delivered listing.",
+                visual: <ShowcaseImage image={MEDIA.growth.propertyEditor} sizes="(min-width: 1024px) 640px, 100vw" />,
+                body: (
+                  <p>
+                    Turn a delivered listing into a property website in one of six designs, plus a Social Media Kit with posts and a print flyer. Include them or sell
+                    them to the agent as add-ons. See{" "}
+                    <Link href="/property-websites" className={A}>
+                      property websites
+                    </Link>
+                    .
                   </p>
                 ),
               },
@@ -228,8 +266,66 @@ export default async function PhotographyBusinessManagementSoftwarePage() {
           />
         </Section>
 
+        <Section
+          id="team-pay"
+          eyebrow="Team & pay"
+          title="Add photographers without a second system"
+          intro="Staff accounts, team schedules, and pay statements live next to the jobs."
+          tone="cloud"
+        >
+          <FeatureSpotlight
+            eyebrow="Team pay"
+            title="Pay statements built from the shoots"
+            body={
+              <p>
+                Set a pay plan for each photographer: by the hour, per shoot, per service, a percent, drive time, or mileage. ShootPortal
+                builds each pay period from the shoots on the calendar, with statements and pay stub PDFs. Staff see their own pay.
+              </p>
+            }
+            bullets={[
+              "Team pay covers photographers, since it is built from shoots",
+              "CSV exports for QuickBooks and Gusto",
+              "ShootPortal never moves money. You pay people through your payroll tool or bank, then mark it paid",
+              <>
+                More on{" "}
+                <Link href="/team-scheduling-and-pay" className={A}>
+                  team scheduling and pay
+                </Link>
+              </>,
+            ]}
+            visual={<AppWindow image={MEDIA.team.period} url="yourbusiness.shootportal.app/admin/team-pay" />}
+            caption={CAPTURE_NOTE}
+          />
+        </Section>
+
+        <Section id="analytics" eyebrow="Analytics" title="Know how the business is doing" intro="The Command Center shows revenue, projects, and the pipeline without a spreadsheet.">
+          <FeatureSpotlight
+            reverse
+            eyebrow="Business analytics"
+            title="Revenue and pipeline in one view"
+            body={
+              <p>
+                See revenue, projects, clients, and storage with the change against the prior period. Count revenue as payments received or
+                invoices issued, and see it by day, week, or month next to new projects.
+              </p>
+            }
+            bullets={[
+              "Pipeline counts: new requests, quotes, upcoming shoots, editing, in review, and awaiting payment",
+              "Projects by service, recent activity, and upcoming shoots",
+              "Import past payments from a Stripe or spreadsheet CSV",
+              <>
+                More on{" "}
+                <Link href="/photography-business-analytics" className={A}>
+                  photography business analytics
+                </Link>
+              </>,
+            ]}
+            visual={<ShowcaseImage image={MEDIA.analytics.revenueChart} className="mx-auto max-w-md" />}
+            caption={CAPTURE_NOTE}
+          />
+        </Section>
+
         <Section eyebrow="The connected workflow" title="Request → Estimate → Schedule → Shoot → Review → Pay → Deliver" tone="cloud">
-          <ShowcaseImage image={MEDIA.business.ecosystem} frame="dark" className="mk-reveal mx-auto mb-12 max-w-xl" sizes="(min-width: 640px) 576px, 100vw" />
           <figure>
             <WorkflowCoverageMap />
             <figcaption className="mt-3 text-center text-xs text-[#64748B]">ShootPortal&apos;s verified features at each stage of a job.</figcaption>
@@ -244,12 +340,15 @@ export default async function PhotographyBusinessManagementSoftwarePage() {
         </Section>
 
         <Section eyebrow="Before and after" title="Your week, with fewer tools">
-          <ShowcaseImage image={MEDIA.business.comparison} className="mk-reveal mx-auto mb-10 max-w-4xl" sizes="(min-width: 1024px) 896px, 100vw" />
+          <figure className="mk-reveal mx-auto mb-10 max-w-4xl">
+            <AppWindow image={MEDIA.booking.hero} url="yourbusiness.shootportal.app/admin/calendar" />
+            <figcaption className="mt-3 text-center text-xs text-[#64748B]">A week of shoots with the drive between them, booked by clients. {CAPTURE_NOTE}</figcaption>
+          </figure>
           <ToolsVsPlatform
             rows={[
               { task: "Inquiries", before: "Email, DMs, and a form tool", after: "One branded request form that creates the project" },
               { task: "Quotes", before: "Typed fresh for every client", after: "Estimates and proposals from your service catalog" },
-              { task: "Scheduling", before: "Text threads and a calendar app", after: "Proposed times the client accepts, pushed to Google Calendar" },
+              { task: "Scheduling", before: "Text threads and a calendar app", after: "The client books an open time, or picks from times you offer; it lands on your Google or Outlook calendar" },
               { task: "Clients", before: "Contacts, spreadsheets, memory", after: "Client records with history, revenue, and balances" },
               { task: "Payments", before: "Separate invoicing app", after: "Card payments on the project, to your own Stripe" },
               { task: "Delivery", before: "File transfer links", after: "Branded portal with review, approvals, and downloads" },
@@ -266,7 +365,10 @@ export default async function PhotographyBusinessManagementSoftwarePage() {
           intro="ShootPortal fits businesses where each job has a location, a scope, a price, and a delivery."
           tone="cloud"
         >
-          <ShowcaseImage image={MEDIA.business.showcase} frame="dark" className="mk-reveal mx-auto mb-12 max-w-4xl" sizes="(min-width: 1024px) 896px, 100vw" />
+          <figure className="mk-reveal mx-auto mb-12 max-w-4xl">
+            <DeviceDuo desktop={MEDIA.portal.desktop} phone={MEDIA.portal.phone} url="yourbusiness.shootportal.app/dashboard/projects" />
+            <figcaption className="mt-3 text-center text-xs text-[#64748B]">What your client sees: a delivered project in their portal, on a laptop and a phone. {CAPTURE_NOTE}</figcaption>
+          </figure>
           <FeatureCards
             columns={4}
             items={[
@@ -289,7 +391,7 @@ export default async function PhotographyBusinessManagementSoftwarePage() {
                   label: "Small teams",
                   title: "Share the work without sharing a login",
                   body: <p>Add staff with the permissions their role needs and assign them to the projects they shoot or edit.</p>,
-                  points: ["About 30 granular staff permissions", "Assign staff per project", "One pipeline of every job"],
+                  points: ["More than two dozen staff permissions", "Assign staff per project", "One pipeline of every job"],
                 },
               ]}
             />
@@ -305,17 +407,18 @@ export default async function PhotographyBusinessManagementSoftwarePage() {
             title="What ShootPortal covers for a photography business"
             does={[
               "Requests, estimates, and proposals",
-              "Proposed shoot times and Google Calendar",
+              "Instant Booking, offered times, and Google or Outlook Calendar",
               "Client records, messages, and project history",
               "Deposits and card payments through your Stripe",
               "Video review, approvals, and branded delivery",
-              "A built-in photo editor, your business website, and listing marketing kits",
+              "A built-in photo editor, your business website, and property websites",
+              "Team pay statements and business analytics",
             ]}
             doesNot={[
               "Contracts and e-signatures",
-              "Client questionnaires and self-booking into open slots",
+              "Client questionnaires",
               "Print sales and online stores",
-              "Accounting, sales tax, and QuickBooks or Xero sync",
+              "Full accounting and payroll (keep QuickBooks, Xero, or your payroll tool)",
             ]}
           />
           <p className="mx-auto mt-8 max-w-3xl text-center text-sm leading-relaxed text-[#64748B]">
@@ -333,10 +436,6 @@ export default async function PhotographyBusinessManagementSoftwarePage() {
         </Section>
 
         <Section eyebrow="Pricing" title="One plan. The whole business.">
-          {/* The card's artwork says "14-day free trial"; show it only while the live plan matches. */}
-          {ctx.trialDays === 14 ? (
-            <ShowcaseImage image={MEDIA.shared.trialCard} frame="dark" className="mk-reveal mx-auto mb-10 max-w-3xl" sizes="(min-width: 768px) 768px, 100vw" />
-          ) : null}
           <PricingStrip ctx={ctx} ctaId={cta("pricing")} />
         </Section>
 
@@ -363,7 +462,15 @@ export default async function PhotographyBusinessManagementSoftwarePage() {
               },
               {
                 q: "Can my team use it?",
-                a: <p>Yes. Add staff accounts with granular permissions and assign them to specific projects.</p>,
+                a: (
+                  <p>
+                    Yes. Add staff accounts with granular permissions, assign them to projects, and pay photographers with Team pay. See{" "}
+                    <Link href="/team-scheduling-and-pay" className={A}>
+                      team scheduling and pay
+                    </Link>
+                    .
+                  </p>
+                ),
               },
               {
                 q: "Is there a mobile app?",
@@ -400,6 +507,8 @@ export default async function PhotographyBusinessManagementSoftwarePage() {
         </Section>
 
         <RelatedNext heading="Free tools and templates" tools={["quote-builder"]} resources={["photography-project-workflow-checklist", "photography-client-questionnaire"]} />
+
+        <AlsoIncluded />
 
         <FinalCta
           ctaId={cta("final")}

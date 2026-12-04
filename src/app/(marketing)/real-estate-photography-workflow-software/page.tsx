@@ -4,6 +4,7 @@ import Link from "next/link";
 import { AppWindow, BellRing, Copy, Hourglass, Layers3, ListChecks, MessagesSquare, SlidersHorizontal, Timer, Workflow } from "lucide-react";
 import { BrandProvider } from "@/components/brand/brand-provider";
 import { MarketingShell } from "@/components/marketing/marketing-chrome";
+import { AlsoIncluded, AppWindow as AppWindowFrame, CAPTURE_NOTE } from "@/components/marketing/growth/growth-parts";
 import { platformPortalBrand } from "@/lib/public-host-chrome";
 import { requirePlatformMarketingHost } from "@/lib/marketing-host";
 import { loadBlogRenderContext } from "@/lib/blog/render-context";
@@ -54,14 +55,13 @@ export default async function RealEstatePhotographyWorkflowSoftwarePage() {
           eyebrow="Automatic where it can be"
           title={
             <>
-              Real estate photography workflow software that <GradientText>automates the busywork</GradientText>
+              Real estate photography workflow that <GradientText>runs itself</GradientText>
             </>
           }
           subtitle={
             <>
-              ShootPortal is real estate photography workflow software that handles the hand-offs it can do on its own, like estimates, status
-              updates, payment links, receipts, and unlocking downloads, and keeps every step that needs you on one project. This page tells you
-              exactly which is which.
+              Estimates, status emails, payment links, receipts, and download unlocks go out on their own while you shoot. Every step that
+              still needs you sits on one project, and this page tells you exactly which is which.
             </>
           }
           ctaId={cta("hero")}
@@ -91,7 +91,12 @@ export default async function RealEstatePhotographyWorkflowSoftwarePage() {
               { icon: Timer, title: "Evenings spent on admin", body: "The editing gets done. The coordination is what runs late." },
             ]}
           />
-          <ShowcaseImage image={MEDIA.workflow.beforeAfter} className="mk-reveal mx-auto mt-12 max-w-4xl" sizes="(min-width: 1024px) 896px, 100vw" />
+          <figure className="mk-reveal mx-auto mt-12 max-w-4xl">
+            <AppWindowFrame image={MEDIA.analytics.commandCenter} url="yourbusiness.shootportal.app/admin" />
+            <figcaption className="mt-3 text-center text-xs text-[#64748B]">
+              One list of open work: new requests, quotes, upcoming shoots, editing, review, and awaiting payment. {CAPTURE_NOTE}
+            </figcaption>
+          </figure>
         </Section>
 
         <Section
@@ -148,7 +153,7 @@ export default async function RealEstatePhotographyWorkflowSoftwarePage() {
               },
               {
                 when: "The request names a service",
-                then: "A preliminary estimate is built from your catalog and sent to the client, with a travel fee from ZIP-to-ZIP distance if you've set one up.",
+                then: "A preliminary estimate is built from your catalog and sent to the client, with a travel fee from driving distance if you've set one up.",
                 kind: "automatic",
                 note: "Optional. Turn estimates off to use the form as an inquiry form.",
               },
@@ -164,13 +169,14 @@ export default async function RealEstatePhotographyWorkflowSoftwarePage() {
                 note: "Requires your Stripe account to be connected.",
               },
               {
-                when: "You propose a shoot time",
-                then: "Pick the date and time. Either side can also counter-propose.",
+                when: "It's time to schedule",
+                then: "With Instant Booking on, the agent picks a real open time and it's held for 10 minutes. Otherwise you offer up to three checked times.",
                 kind: "you",
+                note: "Instant Booking can be off, optional, or required.",
               },
               {
-                when: "The agent accepts the time",
-                then: "The shoot date is set, other pending times are declined, your Google Calendar is updated, and the client is notified.",
+                when: "The agent picks a time",
+                then: "The shoot date is set, other pending times are declined, your Google or Outlook calendar is updated, and the client is notified.",
                 kind: "automatic",
               },
               {
@@ -203,9 +209,16 @@ export default async function RealEstatePhotographyWorkflowSoftwarePage() {
 
         <DemoShowcase
           title="The whole workflow, end to end"
-          intro="A 90-second narrated tour of real ShootPortal screens: requests, proposal approval, the calendar with Google, the pipeline, video review, marking payments, share links, and your own brand and domain."
-          video={MEDIA.shared.tour}
-          points={["Requests and approvals that move the job forward", "Video review and payments on the same project", "Everything under your own brand and domain"]}
+          intro="A 90-second tour of real ShootPortal screens, from the client finding your website to delivered work in your portfolio. Tap a chapter to jump to it."
+          video={MEDIA.growth.overview}
+          points={[
+            "Your website and a page for each city you serve",
+            "The client books an open time and sees an instant estimate",
+            "The shoot lands on your calendar and in the pipeline",
+            "The client follows the job in your branded portal",
+            "The agent sees the property website offer on delivery",
+            "Delivered work goes to your portfolio in one click",
+          ]}
           ctaId={cta("demo")}
           trialDays={ctx.trialDays}
           ctaLabel="Run a listing through it free"
@@ -260,7 +273,8 @@ export default async function RealEstatePhotographyWorkflowSoftwarePage() {
                   .
                 </>,
               ]}
-              visual={<ShowcaseImage image={MEDIA.shared.allInOne} frame="dark" className="mx-auto max-w-md" sizes="(min-width: 1024px) 448px, 100vw" />}
+              visual={<AppWindowFrame image={MEDIA.growth.messages} url="yourbusiness.shootportal.app/admin/messages" />}
+              caption="The client's messages next to what happened on the project: proposal approved, payment received, shoot confirmed."
             />
           </div>
         </Section>
@@ -270,7 +284,7 @@ export default async function RealEstatePhotographyWorkflowSoftwarePage() {
             columns={2}
             items={[
               { icon: SlidersHorizontal, title: "Editing", body: "Edit photos in ShootPortal's built-in editor, or keep your own editor or editing service. Video editing stays in your video editor." },
-              { icon: ListChecks, title: "Proposing shoot times", body: "Clients don't self-book open slots; you or the client propose a time and the other accepts." },
+              { icon: ListChecks, title: "Booking rules", body: "Instant Booking picks times from your hours, service lengths, and drive times, but you set those rules, and an owner can override a conflict." },
               { icon: MessagesSquare, title: "Following up", body: "If an agent goes quiet on a proposal or payment, the nudge is still yours to send." },
               { icon: Workflow, title: "Custom stages", body: "The eight stages are fixed; you can control which ones advance automatically, but you can't add your own." },
             ]}
@@ -284,7 +298,7 @@ export default async function RealEstatePhotographyWorkflowSoftwarePage() {
                 label: "Solo real estate photographers",
                 title: "Get evenings back",
                 body: <p>The hand-offs that happen while you&apos;re shooting no longer wait for you to get home.</p>,
-                points: ["Estimates go out while you're on a shoot", "Payment and delivery happen without a manual step", "One login for every agent"],
+                points: ["Estimates go out while you're on a shoot", "Payment and delivery happen without a manual step", "One portal for every agent, with no account to create"],
               },
               {
                 label: "Growing media teams",
@@ -326,7 +340,7 @@ export default async function RealEstatePhotographyWorkflowSoftwarePage() {
               },
               {
                 q: "What still needs me?",
-                a: <p>Sending the official proposal, proposing shoot times, editing, marking the shoot complete, sending media for review, and following up with clients who go quiet.</p>,
+                a: <p>Sending the official proposal, offering shoot times when Instant Booking is off, editing, marking the shoot complete, sending media for review, and following up with clients who go quiet.</p>,
               },
               {
                 q: "Can I turn automations off?",
@@ -334,7 +348,7 @@ export default async function RealEstatePhotographyWorkflowSoftwarePage() {
               },
               {
                 q: "Does it integrate with Zapier or other apps?",
-                a: <p>There is no Zapier integration. ShootPortal connects to Stripe for payments and Google Calendar for scheduling, and the goal is to need fewer connections.</p>,
+                a: <p>There is no Zapier integration. ShootPortal connects to Stripe for payments and to Google Calendar and Outlook for scheduling, and the goal is to need fewer connections.</p>,
               },
               {
                 q: "Is there a free trial?",
@@ -358,6 +372,8 @@ export default async function RealEstatePhotographyWorkflowSoftwarePage() {
         </Section>
 
         <RelatedNext heading="Free tools and templates" tools={["real-estate-pricing"]} resources={["photography-project-workflow-checklist"]} />
+
+        <AlsoIncluded />
 
         <FinalCta
           ctaId={cta("final")}

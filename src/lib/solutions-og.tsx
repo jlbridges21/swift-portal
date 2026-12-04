@@ -12,11 +12,17 @@ const HEADLINES: Record<SolutionKey, string> = {
   "client-portal": "A branded client portal for photographers",
   crm: "The CRM built around agents and properties",
   "media-delivery": "Photo and video delivery, review, and paid downloads",
-  booking: "From client request to confirmed shoot",
+  booking: "Clients book a real open time, online",
   invoicing: "Estimates, deposits, and payments on every project",
   "video-review": "Client video feedback on the exact frame",
   workflow: "Automate the busywork. Organize the rest.",
   "business-management": "Run your photography business from one place",
+  "website-builder": "A website that gets found and takes the booking",
+  "local-seo": "A page and a map for every city you serve",
+  "property-websites": "A website for every listing, ready to sell",
+  "team": "Schedule your team. Pay them right.",
+  "analytics": "Know where your business stands",
+  "photo-editor": "Edit RAW and merge HDR, right in the project",
 };
 
 const AUDIENCE: Record<SolutionKey, string> = {
@@ -30,6 +36,12 @@ const AUDIENCE: Record<SolutionKey, string> = {
   "video-review": "Video review software",
   workflow: "For real estate media businesses",
   "business-management": "Photography business software",
+  "website-builder": "For real estate & drone photographers",
+  "local-seo": "Local SEO for photographers",
+  "property-websites": "Single property websites",
+  "team": "For growing photography teams",
+  "analytics": "Photography business analytics",
+  "photo-editor": "For real estate photographers",
 };
 
 /** Social preview for a Solutions page: brand mark, audience label, headline. */

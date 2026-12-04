@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { marketingPageMetadata } from "@/lib/marketing";
-import { getCanonicalSiteUrl, SITE, SITE_ICONS } from "@/lib/site-metadata";
+import { getCanonicalSiteUrl, SITE } from "@/lib/site-metadata";
+import { softwareNode } from "@/lib/marketing-jsonld";
+import { organization } from "@/lib/blog/structured-data";
 import type { BlogRenderContext } from "@/lib/blog/types";
 import type { SolutionPage } from "@/lib/solutions";
 
@@ -25,7 +27,6 @@ export function solutionMetadata(page: SolutionPage): Metadata {
 export function solutionJsonLd(page: SolutionPage, ctx: BlogRenderContext) {
   const base = getCanonicalSiteUrl();
   const url = `${base}${page.path}`;
-  const price = ctx.studioMonthly?.replace(/[^0-9.]/g, "");
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -48,29 +49,8 @@ export function solutionJsonLd(page: SolutionPage, ctx: BlogRenderContext) {
           { "@type": "ListItem", position: 2, name: page.navTitle, item: url },
         ],
       },
-      {
-        "@type": "SoftwareApplication",
-        "@id": `${base}/#software`,
-        name: SITE.name,
-        url: base,
-        applicationCategory: "BusinessApplication",
-        operatingSystem: "Web",
-        description: SITE.description,
-        image: `${base}${SITE_ICONS.ogBrand}`,
-        ...(price
-          ? {
-              offers: {
-                "@type": "Offer",
-                price,
-                priceCurrency: "USD",
-                url: `${base}/pricing`,
-                description:
-                  ctx.trialDays > 0 ? `Studio plan, billed monthly. ${ctx.trialDays}-day free trial, no credit card required.` : "Studio plan, billed monthly.",
-              },
-            }
-          : {}),
-        publisher: { "@type": "Organization", name: SITE.name, url: base },
-      },
+      softwareNode(ctx.studioMonthly, ctx.trialDays, ctx.studioAnnual),
+      organization(base),
     ],
   };
 }

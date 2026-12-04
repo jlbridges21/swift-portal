@@ -22,13 +22,13 @@ export const article: BlogArticle = {
   title: "How to Start a Drone Photography Business in 2026: Step-by-Step Guide",
   seoTitle: "How to Start a Drone Photography Business (2026 Guide)",
   description:
-    "How to start a drone photography business in 2026: Part 107 steps, registration, Remote ID, insurance, equipment, business setup, pricing, and finding clients.",
+    "How to start a drone photography business in 2026: Part 107, registration, Remote ID, insurance, equipment, business setup, pricing and finding clients.",
   excerpt:
     "A practical, step-by-step path from FAA Part 107 certification to your first paying clients, with a startup checklist, a 90-day plan, and how to launch with a website, booking, payments, delivery, and video review from day one.",
   category: "drone-business",
   authorId: "jackson-bridges",
   publishedAt: "2026-10-15",
-  updatedAt: "2026-11-16",
+  updatedAt: "2026-12-03",
   factsVerifiedAt: "2026-10-15",
   primaryKeyword: "how to start a drone photography business",
   secondaryKeywords: [
@@ -442,16 +442,19 @@ export const article: BlogArticle = {
             Clients check your website before they reply to your email. It doesn&apos;t need to be elaborate, but it
             does need to look professional, load your aerial video well, list your services, and make booking obvious.
           </p>
-          <Figure caption="Real ShootPortal screens: the Sites editor on your side (template, logo, accent color, live preview), and the published business website your clients see, with your portfolio and a Book a Shoot button.">
+          <Figure caption="Real ShootPortal screens: the Sites editor on your side (design, logo, accent color, live preview), and the published business website your clients see, with your portfolio and a Book a Shoot button.">
             <TwoSidedScreens business="website-editor" client="business-website" />
           </Figure>
           <ProductCallout title="A business website is included, not another subscription">
             <p>
-              ShootPortal&apos;s website builder gives you Modern, Luxury, and Minimal templates, a hero photo or video
-              (including YouTube), a portfolio of projects with up to 60 media each, featured services, an About
-              section, pasted-in testimonials, social links, and SEO settings. Publish on your own domain or on
-              yourstudio.shootportal.app. Website inquiries land in a leads inbox, and Book a Shoot goes straight to
-              your request form.
+              ShootPortal builds your website during setup from your services and branding, in one of six designs
+              (Modern, Luxury, Cinematic, Studio, Architectural, or Minimal), and it&apos;s live right away at
+              yourstudio.shootportal.app or on your own domain. You get a hero photo or video (including YouTube), a
+              portfolio of projects with up to 60 media each, featured services, an About section, pasted-in
+              testimonials, social links, and SEO settings. Delivered jobs show up as suggestions, so adding one to
+              your portfolio takes one click. Website inquiries land in a leads inbox, and Book a Shoot goes straight
+              to your request form. See the{" "}
+              <SiteLink href="/real-estate-photography-website">website builder</SiteLink> for the designs.
             </p>
           </ProductCallout>
           <h3>Pricing</h3>
@@ -471,7 +474,7 @@ export const article: BlogArticle = {
           <FreeResourceCallout tool="drone-pricing" />
           <p>
             Once you have numbers, put them in a service catalog so every quote starts the same way. In ShootPortal you
-            start from service templates with &quot;starting at&quot; prices and set an automatic travel fee by ZIP
+            start from service templates with &quot;starting at&quot; prices and set an automatic travel fee by driving
             distance (tiers, or a free radius plus a per-mile rate). Clients see a preliminary estimate the moment they
             submit a request.
           </p>
@@ -509,12 +512,15 @@ export const article: BlogArticle = {
             <li>
               <strong>Set up a Google Business Profile.</strong> A service-area profile helps local clients find you
               when they search, and gives happy clients a place to leave reviews. Point it at your website so a search
-              turns into a Book a Shoot request.
+              turns into a Book a Shoot request. A page for each town you cover helps too; our guide to{" "}
+              <SiteLink href="/local-seo-for-photographers">local SEO for photographers</SiteLink> explains how.
             </li>
             <li>
               <strong>Give agents a reason to come back.</strong> For real estate work, offering a property website and
               ready-made Just Listed posts with the aerials makes the agent look good to their seller, which is how one
-              job becomes a standing order.
+              job becomes a standing order. ShootPortal builds{" "}
+              <SiteLink href="/property-websites">property websites</SiteLink> from the delivered project, and you can
+              include them or sell them to the agent.
             </li>
           </ul>
           <p>
@@ -598,7 +604,7 @@ export const article: BlogArticle = {
             rows={[
               ["Request", "Email, texts, social DMs", "Site address and deliverables scattered across threads", "Client fills in one form; the job is created with the details attached"],
               ["Estimate", "Document or spreadsheet template", "Travel and revisions priced differently each time", "Estimate built from your service list, approved in writing"],
-              ["Scheduling", "Personal calendar", "Weather reschedules agreed by text and never recorded", "Shoot time proposed, accepted, or countered on the job"],
+              ["Scheduling", "Personal calendar", "Weather reschedules agreed by text and never recorded", "Client books an open time, or picks from times you offer, on the job"],
               ["Delivery", "Cloud folder link", "Large video files, expired links, and no record of approval", "Files, review comments, and approvals stay with the job"],
               ["Payment", "Payment app or invoice", "Hard to tell which delivered jobs are unpaid", "Deposit and balance status visible on the same job"],
             ]}
@@ -617,9 +623,10 @@ export const article: BlogArticle = {
             photography business. It starts with your website: clients find your portfolio and click Book a Shoot. Each
             job is then a project that moves through stages from new request to delivered. A client requests a flight
             through your branded form, gets an estimate (including a travel fee calculated
-            from ZIP-to-ZIP distance, which matters when sites are spread across a county), and approves it in their
-            portal. You propose a shoot time, and they accept it or counter-propose, which is useful when weather moves
-            the date. They review stills and video with time-stamped comments, pay by card, Apple Pay, Google Pay, or
+            from driving distance, which matters when sites are spread across a county), and approves it in their
+            portal. With Instant Booking, they pick an open time that already accounts for your other shoots, your
+            Google or Outlook calendar, and drive time between sites. You can also offer up to three checked times, or
+            set the time yourself, and move it when weather changes the plan. They review stills and video with time-stamped comments, pay by card, Apple Pay, Google Pay, or
             bank transfer straight to your Stripe account, and download full-size or MLS-size files from a portal with
             your logo and colors. ShootPortal takes 0% of those payments. For mapping and modeling clients, you can
             embed 3D model and tour links alongside photos and video. If you also shoot
@@ -665,7 +672,7 @@ export const article: BlogArticle = {
               },
               {
                 title: "Run your spec shoot as a job",
-                body: "Create the project, send the estimate, propose a flight time, and upload the edited stills and clip.",
+                body: "Create the project, send the estimate, book a flight time, and upload the edited stills and clip.",
               },
               {
                 title: "Open it as your client",
@@ -844,7 +851,7 @@ export const article: BlogArticle = {
   related: ["best-drone-business-management-software", "drone-photography-pricing-guide", "how-to-send-large-video-files-to-clients"],
   cta: {
     title: "Fly the job. Let one system run the business around it.",
-    body: "Your website, Book a Shoot form, instant estimates with ZIP-based travel fees, shoot-time proposals, video review, payments, and delivery on one project per job, all under your brand. One subscription from day one.",
+    body: "Your website, Book a Shoot form, instant estimates with driving-distance travel fees, online booking, video review, payments, and delivery on one project per job, all under your brand. One subscription from day one.",
     secondaryHref: "/how-it-works",
     secondaryLabel: "See how it works",
   },

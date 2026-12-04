@@ -33,7 +33,7 @@ export const article: BlogArticle = {
   publishedAt: "2026-10-15",
   updatedAt: "2026-11-16",
   factsVerifiedAt: "2026-10-15",
-  primaryKeyword: "photography invoicing software",
+  primaryKeyword: "best photography invoicing software",
   secondaryKeywords: [
     "invoicing software for photographers",
     "photography payment software",
@@ -832,7 +832,7 @@ export const article: BlogArticle = {
           <ol>
             <li>
               A request comes in through your website or branded request form. The client sees a preliminary estimate
-              built from your service catalog as soon as they submit, with travel fees calculated from ZIP distance.
+              built from your service catalog as soon as they submit, with travel fees calculated from driving distance.
             </li>
             <li>
               You send an official proposal. The client clicks Approve Proposal in their portal, the payment is created
@@ -859,7 +859,7 @@ export const article: BlogArticle = {
             pays by check outside Stripe, you mark the payment as received on the project. The client record keeps their
             outstanding balance, last payment, and lifetime revenue.
           </p>
-          <Figure caption="Real ShootPortal screen: payment settings with your own Stripe account connected. Payments land in your account, not ShootPortal's.">
+          <Figure caption="Real ShootPortal screen: payment settings for cards and bank transfers, the optional card fee, and unlocking downloads after delivery. Payments land in your own Stripe account, not ShootPortal's.">
             <AppScreen view="payment-settings" />
           </Figure>
           <h3>What runs on its own</h3>
@@ -945,7 +945,7 @@ export const article: BlogArticle = {
               {
                 who: "Drone pilots",
                 pick: "ShootPortal",
-                why: "Deposits on approval protect the flight day, and travel fees are added automatically by ZIP distance.",
+                why: "Deposits on approval protect the flight day, and travel fees are added automatically by driving distance.",
               },
               {
                 who: "Videographers",

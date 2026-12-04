@@ -4,11 +4,12 @@ import { BrandProvider } from "@/components/brand/brand-provider";
 import { MarketingShell } from "@/components/marketing/marketing-chrome";
 import { InteractiveWorkflow } from "@/components/marketing/how-it-works/interactive-workflow";
 import { BeforeAfterConverge } from "@/components/marketing/how-it-works/before-after";
-import { DemoVideo, LoopVideo, ShowcaseImage } from "@/components/solutions/solution-media";
-import { REAL_CAPTURE_NOTE, TrialFacts } from "@/components/solutions/solution-sections";
-import { MEDIA } from "@/lib/solution-media";
+import { InteractiveTour, LoopVideo, ShowcaseImage } from "@/components/solutions/solution-media";
+import { REAL_CAPTURE_NOTE, Section, SolutionFaq, TrialFacts, VideoJsonLd } from "@/components/solutions/solution-sections";
+import { DEMO_LINKS, MEDIA } from "@/lib/solution-media";
+import { AppWindow, CAPTURE_NOTE, DeviceDuo, FlowSteps, LiveExampleLink } from "@/components/marketing/growth/growth-parts";
 import { jsonLdString } from "@/lib/blog/structured-data";
-import { graph, webPageNode, videoNode, DEMO_VIDEO_UPLOAD_DATE } from "@/lib/marketing-jsonld";
+import { graph, webPageNode } from "@/lib/marketing-jsonld";
 import { Check } from "lucide-react";
 import { OutcomeCards } from "@/components/marketing/how-it-works/outcome-cards";
 import { platformPortalBrand } from "@/lib/public-host-chrome";
@@ -26,9 +27,10 @@ import { Button } from "@/components/ui/button";
 export const revalidate = 300;
 
 export const metadata: Metadata = marketingPageMetadata({
-  title: "How it works",
+    fileOgImage: true,
+  title: "How It Works: Booking to Paid Delivery",
   description:
-    "See how ShootPortal keeps every job connected from new request to paid and delivered: estimate, schedule, shoot, review, invoice, and media delivery in one place.",
+    "Clients find your website, book an open time, approve and pay; you shoot, edit and deliver; the finished job feeds your portfolio and a property website.",
   path: "/how-it-works",
 });
 
@@ -83,19 +85,13 @@ export default async function HowItWorksPage() {
 
   return (
     <BrandProvider brand={platformPortalBrand()}>
-      <MarketingShell trialNote={trialNote}>
+      <MarketingShell>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             __html: jsonLdString(
               graph(
-                webPageNode("/how-it-works", "How ShootPortal works", "How ShootPortal keeps every job connected from new request to paid and delivered.", [{ name: "How it works", path: "/how-it-works" }]),
-                videoNode(MEDIA.realEstate.demo, {
-                  name: "A job from request to paid in ShootPortal",
-                  description: "Step by step on real ShootPortal screens: request, automatic preliminary estimate, scheduling, time-stamped video feedback, and Stripe payment.",
-                  uploadDate: DEMO_VIDEO_UPLOAD_DATE,
-                  duration: "PT37S",
-                })
+                webPageNode("/how-it-works", "How ShootPortal works", "Clients find your website, book an open time, approve and pay; you shoot, edit and deliver; the finished job feeds your portfolio and a property website.", [{ name: "How it works", path: "/how-it-works" }])
               )
             ),
           }}
@@ -113,12 +109,12 @@ export default async function HowItWorksPage() {
             <div className="mx-auto max-w-3xl text-center">
               <SectionEyebrow>HOW IT WORKS</SectionEyebrow>
               <h1 className="mt-4 text-[2rem] font-bold leading-[1.12] tracking-tight text-[#0F172A] sm:text-5xl sm:leading-[1.08] lg:text-[3.25rem] lg:leading-[1.05]">
-                From new request to paid and delivered. All in one place.
+                From the first Google search to paid and delivered.
               </h1>
               <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-[#475569] sm:text-lg">
-                ShootPortal keeps every part of the job connected, so you are not jumping between
-                texts, email, calendars, file links, invoices, and payment apps just to finish one
-                project.
+                Clients find your website, book a time, and approve the estimate. You shoot, deliver,
+                and get paid, and the finished work goes back on your website. Every step stays on one
+                project, with no jumping between texts, calendars, file links, and payment apps.
               </p>
               <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
                 <Link href="/signup" className="inline-flex" data-sp-cta="hiw:hero">
@@ -143,12 +139,43 @@ export default async function HowItWorksPage() {
                 className="pointer-events-none absolute -inset-x-10 -bottom-10 top-10 rounded-[3rem] bg-gradient-to-b from-[#4F46E5]/25 via-[#7C3AED]/15 to-transparent blur-3xl"
                 aria-hidden
               />
-              <DemoVideo
-                video={MEDIA.realEstate.demo}
-                className="relative"
-                ctaHint="Watch one job go from the client's request to paid, step by step. Real ShootPortal screens, no sound."
-              />
+              <VideoJsonLd video={MEDIA.growth.overview} />
+              <InteractiveTour video={MEDIA.growth.overview} className="relative" tone="light" />
+              <p className="relative mt-3 text-center text-xs text-[#64748B]">
+                The whole job in 90 seconds, from your website to booking, delivery, and a property website. Real ShootPortal screens, with
+                music and no narration. Tap a chapter to jump.
+              </p>
             </div>
+          </div>
+        </section>
+
+        {/* Stage zero: how the client finds you */}
+        <section id="get-found" className="scroll-mt-24 border-b border-[#E2E8F0] bg-[#F8FAFC]">
+          <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+            <div className="mx-auto max-w-2xl text-center">
+              <SectionEyebrow>BEFORE THE REQUEST</SectionEyebrow>
+              <h2 className="mt-3 text-3xl font-semibold tracking-tight text-[#0F172A] sm:text-4xl">It starts with being found.</h2>
+              <p className="mt-3 text-base leading-relaxed text-[#475569]">
+                An agent searches for a photographer in their town, lands on your website or one of your city pages, and books.
+                ShootPortal builds all of it, and the booking becomes the project.
+              </p>
+            </div>
+            <FlowSteps
+              className="mt-10"
+              steps={[
+                { title: "Searched on Google", body: "“Real estate photographer in Orange Beach.” Your city page is built for that search." },
+                { title: "Lands on your site", body: "Your website and city pages show your services, local work, and reviews." },
+                { title: "Books a time", body: "An instant estimate, then an open time that fits your route and calendar." },
+                { title: "Project created", body: "The client, address, services, and shoot time are on one project, ready to run." },
+              ]}
+            />
+            <div className="mt-10 grid gap-6 lg:grid-cols-2">
+              <AppWindow image={MEDIA.growth.siteCity} url="yourbusiness.com/service-areas/orange-beach-al" tone="dark" />
+              <AppWindow image={MEDIA.growth.bookingTimes} url="yourbusiness.com/request/schedule" />
+            </div>
+            <p className="mt-4 text-center text-xs text-[#64748B]">
+              {CAPTURE_NOTE} <LiveExampleLink href={DEMO_LINKS.cityPage} className="ml-1 text-xs">Open the live city page</LiveExampleLink>
+            </p>
           </div>
         </section>
 
@@ -168,6 +195,38 @@ export default async function HowItWorksPage() {
             <div className="mt-10 lg:mt-12">
               <InteractiveWorkflow />
             </div>
+          </div>
+        </section>
+
+        {/* After delivery */}
+        <section id="after-delivery" className="scroll-mt-24 border-b border-[#E2E8F0] bg-[#F8FAFC]">
+          <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+            <div className="mx-auto max-w-2xl text-center">
+              <SectionEyebrow>AFTER DELIVERY</SectionEyebrow>
+              <h2 className="mt-3 text-3xl font-semibold tracking-tight text-[#0F172A] sm:text-4xl">Delivered work brings in the next job.</h2>
+              <p className="mt-3 text-base leading-relaxed text-[#475569]">
+                The job isn&apos;t over at the download. The delivered project feeds your portfolio and city pages, and the listing gets a
+                property website you can sell to the agent.
+              </p>
+            </div>
+            <FlowSteps
+              className="mt-10"
+              steps={[
+                { title: "Delivered", body: "The client pays and downloads. Files unlock automatically if you want them to." },
+                { title: "Suggested for your portfolio", body: "The project waits under Portfolio → Suggested. One click adds it, with the photos you choose." },
+                { title: "On your website", body: "It shows in your portfolio and on the matching city page. Addresses and clients stay private." },
+                { title: "Offer a property website", body: "The agent sees the listing site and social kit, built from your photos, and unlocks them." },
+              ]}
+            />
+            <div className="mt-10 grid gap-6 lg:grid-cols-2">
+              <AppWindow image={MEDIA.growth.portfolioSuggested} url="yourbusiness.shootportal.app/admin/sites" />
+              <DeviceDuo desktop={MEDIA.growth.property.showcase} phone={MEDIA.growth.propertyPhone.showcase} url="listings.yourbusiness.com/27-harbor-light-lane" />
+            </div>
+            <p className="mt-4 text-center text-sm text-[#475569]">
+              <Link href="/property-websites" className="font-semibold text-[#4F46E5] hover:underline">How property websites work</Link>
+              {" · "}
+              <Link href="/real-estate-photography-website" className="font-semibold text-[#4F46E5] hover:underline">How the website builder works</Link>
+            </p>
           </div>
         </section>
 
@@ -279,7 +338,7 @@ export default async function HowItWorksPage() {
             <div className="mx-auto max-w-2xl text-center">
               <SectionEyebrow>WHAT CHANGES</SectionEyebrow>
               <h2 className="mt-3 text-3xl font-semibold tracking-tight text-[#0F172A] sm:text-4xl">
-                Less time managing the business. More time doing the work.
+                Before ShootPortal, and after.
               </h2>
             </div>
             <div className="mt-10">
@@ -287,6 +346,61 @@ export default async function HowItWorksPage() {
             </div>
           </div>
         </section>
+
+        <Section eyebrow="FAQ" title="Questions about the process" tone="cloud">
+          <SolutionFaq
+            items={[
+              {
+                q: "What happens when a client books?",
+                a: (
+                  <p>
+                    ShootPortal creates the project with the client, address, services, and shoot time, and emails the client a confirmation.
+                    With Instant Booking, the time is held for 10 minutes while they finish, so no one else can take it. The shoot goes on your
+                    calendar, and on your Google or Outlook calendar if you connect one.
+                  </p>
+                ),
+              },
+              {
+                q: "Do clients need an account?",
+                a: (
+                  <p>
+                    No. Clients send a request without a password or login. Emails take them straight to their project, and payment links work
+                    without signing in. They can turn on a portal login later if they want one.
+                  </p>
+                ),
+              },
+              {
+                q: "What if the client wants a different time?",
+                a: (
+                  <p>
+                    When booking is optional, the client can send the request without picking a time. You can then offer up to 3 times that
+                    ShootPortal has checked against your calendar and drive time, and the client picks one. You can also give each client a
+                    personal booking link.
+                  </p>
+                ),
+              },
+              {
+                q: "When do downloads unlock?",
+                a: (
+                  <p>
+                    You decide. Files can be ready to download as soon as you deliver, or locked until the client pays. When the payment comes
+                    in, the downloads unlock and the client gets a receipt.
+                  </p>
+                ),
+              },
+              {
+                q: "How do I deliver video for review?",
+                a: (
+                  <p>
+                    Upload the video to the project. The client leaves time-stamped comments pinned to the frame, you reply and resolve them,
+                    then upload the next numbered version. The client approves each deliverable when it&apos;s right.{" "}
+                    <Link href="/video-review-approval-software">How video review works</Link>.
+                  </p>
+                ),
+              },
+            ]}
+          />
+        </Section>
 
         {/* Final CTA */}
         <section className="relative overflow-hidden bg-[#0F172A]">

@@ -243,7 +243,7 @@ export function GalleryCard({ className, locked = false }: { className?: string;
         ))}
       </div>
       <div className="mt-3 flex flex-wrap gap-1.5 text-[11px]">
-        {["Print (full-res)", "MLS (2048px)", "Download all (ZIP)"].map((t) => (
+        {["Full-size (original)", "MLS-size (2048px)", "Download all (ZIP)"].map((t) => (
           <span key={t} className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] px-2 py-1 text-[#334155]">
             <Download className="h-3 w-3 text-[#4F46E5]" />
             {t}

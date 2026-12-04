@@ -29,9 +29,9 @@ export const article: BlogArticle = {
   category: "media-delivery",
   authorId: "jackson-bridges",
   publishedAt: "2026-10-15",
-  updatedAt: "2026-11-16",
+  updatedAt: "2026-12-03",
   factsVerifiedAt: "2026-10-15",
-  primaryKeyword: "real estate photography delivery software",
+  primaryKeyword: "best real estate photography delivery software",
   secondaryKeywords: [
     "listing media delivery",
     "real estate photo delivery platform",
@@ -246,7 +246,7 @@ export const article: BlogArticle = {
               ["Aryeo", "Lite free; Pro from $49/mo", "Not stated", "Not stated", <Yes key="e">Zillow 3D Home</Yes>, "Agent login portal", "Not stated", "Not stated", <Yes key="e1">Agent portal keeps past listings</Yes>],
               ["HDPhotoHub", "$5 / $10 per delivery", <Yes key="f">Automatic</Yes>, <Yes key="g" />, <Yes key="h">Matterport, iGUIDE, Zillow 3D</Yes>, <Yes key="i" />, <Yes key="i0">Full Delivery ($10)</Yes>, "Not stated", <Yes key="i1">Client order history</Yes>],
               ["Spiro", "$5 per listing", "Not stated", "Not stated", "Not stated", "Not stated", <Yes key="i3">Included</Yes>, "Not stated", <Yes key="i2">Client CRM</Yes>],
-              ["Tonomo", "$140 or $250/mo", <Yes key="j">Auto-resize</Yes>, <Yes key="k">Pay-to-unlock</Yes>, "Not stated", "Customer project portal", "Not stated", "Not stated", "Not stated"],
+              ["Tonomo", "$140 or $250/mo", <Yes key="j">Auto-resize</Yes>, <Yes key="k">Pay-to-unlock</Yes>, "Not stated", "Customer project portal", <Yes key="tw">Branded and unbranded listing websites</Yes>, "Not stated", "Not stated"],
               ["Rela", "$49 or $99/mo + per-site fees", <Yes key="l">Auto-resizing</Yes>, <Yes key="m">With Storefront add-on</Yes>, <Yes key="n">Floor plans (Pro)</Yes>, "White-label customer portal", <Yes key="n0">Per-site fees</Yes>, "Not stated", "Not stated"],
               ["Tourbuzz", "$2.50 per delivery order", "Not stated", "Not stated", <Yes key="o">Native 3D + floor plans</Yes>, <Yes key="p">Branded &amp; unbranded links</Yes>, "Not stated", "Not stated", "Not stated"],
               ["RTV", "$6 or $12 per project", "Not stated", <Yes key="q" />, <Yes key="r">360° tour builder</Yes>, "Not stated", <Yes key="r0">$12 tier</Yes>, "Not stated", "Not stated"],
@@ -303,16 +303,17 @@ export const article: BlogArticle = {
             bestFor="Real estate photographers, drone pilots, and videographers who want delivery tied to the proposal, approvals, payment, and listing marketing instead of living on a separate page."
             pros={[
               "Every photo downloads as Print (original full resolution) or MLS (2048px long edge), singly or as a ZIP",
-              "Built-in photo editor: Auto, exposure, white balance, HDR looks, healing, and lens corrections, saved straight to the gallery",
+              "Built-in photo editor for RAW files (about 40 formats) and HDR merges of bracketed exposures, with batch copy and paste of adjustments, saved straight to the gallery",
               "Clients approve or request changes on each deliverable; video notes are time-stamped and pinned to the frame",
               "Optional unlock-after-payment: agents preview everything, downloads open when they pay by card, Apple Pay, Google Pay, or bank",
-              "Property website per listing (Modern, Luxury, or Coastal, with an unbranded MLS-safe version) plus Just Listed posts, Stories, and a print flyer",
+              "Property website per listing (six designs, with an unbranded MLS-safe version) plus Just Listed posts, Stories, and a print flyer",
               "Sell the marketing kit to the agent as a paid add-on, or include it to win the account",
               "Property history per address: past projects and revenue for the house when it relists",
               "Full white-label at no extra cost: your logo, colors, and own domains on the portal, emails, checkout, and websites, with the ShootPortal credit switched off",
             ]}
             cons={[
               "Tours and 3D models are embedded from Matterport, Kuula, Polycam, and others rather than hosted, so you keep your existing tour tool",
+              "No Zillow Showcase delivery and no syndication to the MLS or Zillow; agents upload the MLS-size files themselves",
             ]}
           >
             <p>
@@ -331,8 +332,8 @@ export const article: BlogArticle = {
               it&apos;s paid.
             </p>
             <p>
-              Then comes the part most delivery tools don&apos;t touch. From the delivered photos, ShootPortal builds a
-              property website at listings.yourstudio.com and a marketing kit: five square posts (Just Listed, Open
+              Then comes the part most delivery tools don&apos;t touch. From the delivered photos, ShootPortal builds a{" "}
+              <SiteLink href="/property-websites">property website</SiteLink> at listings.yourstudio.com and a marketing kit: five square posts (Just Listed, Open
               House, Just Sold, Highlights, Coming Soon), three Stories, an Instagram carousel, and a print-ready flyer
               with a QR code to the property site. Offer it free, or turn it on as a paid add-on the agent adds to their
               cart and pays for through your Stripe.
@@ -623,11 +624,12 @@ export const article: BlogArticle = {
             the invoice. An optional &quot;Photography by&quot; credit on the site advertises your business to every
             buyer who visits.
           </p>
-          <Figure caption="Real ShootPortal screen: the project's Marketing Kit tab, where you offer the agent a property website and social media kit as included extras or paid add-ons.">
+          <Figure caption="Real ShootPortal screen: Marketing Kit settings, where you offer agents a property website and social media kit as included extras or paid add-ons, at prices you set.">
             <AppScreen view="marketing-kit-tab" />
           </Figure>
           <p>
-            The property website has Modern, Luxury, and Coastal designs, sections for key facts, gallery, video,
+            The property website comes in six designs (Modern, Luxury, Coastal, Architectural, Showcase, and
+            Editorial), with sections for key facts, gallery, video,
             floor plans, virtual tour, open house, and agent contact, status labels from Coming Soon to Sold, and an
             unbranded MLS-safe version. The offer stays off until you turn it on, so you can start with delivery and add
             marketing when you&apos;re ready.
@@ -678,9 +680,11 @@ export const article: BlogArticle = {
             <ProductPreview view="client-portal" />
           </Figure>
           <p>
-            And it goes further back than the estimate. Your business website, the Book a Shoot request form, proposals,
-            and scheduling all feed the same project, so the agent who found you online is the same record you deliver
-            to. If client records matter as much as the delivery, our{" "}
+            And it goes further back than the estimate. Your{" "}
+            <SiteLink href="/real-estate-photography-website">business website</SiteLink>, its service area pages
+            and other <SiteLink href="/local-seo-for-photographers">local SEO tools</SiteLink>, the Book a Shoot
+            request form, proposals, and scheduling all feed the same project, so the agent who found you online is
+            the same record you deliver to. If client records matter as much as the delivery, our{" "}
             <BlogLink slug="best-photography-client-portals">client portal comparison</BlogLink> looks at that side in
             more detail.
           </p>
@@ -857,11 +861,11 @@ export const article: BlogArticle = {
     {
       question: "Does ShootPortal create property websites for listings?",
       answerText:
-        "Yes. ShootPortal builds a property website for each listing from the delivered photos and project details, in Modern, Luxury, or Coastal designs, with an unbranded MLS-safe version, status labels like Coming Soon or Sold, and view tracking. It lives at listings.yourstudio.com, and you can include it free or sell it to the agent.",
+        "Yes. ShootPortal builds a property website for each listing from the delivered photos and project details, in six designs, with an unbranded MLS-safe version, status labels like Coming Soon or Sold, and view tracking. It lives at listings.yourstudio.com, and you can include it free or sell it to the agent.",
       answer: (
         <p>
           Yes. ShootPortal builds a property website for each listing from the delivered photos and project details, in
-          Modern, Luxury, or Coastal designs, with an unbranded MLS-safe version, status labels like Coming Soon or Sold,
+          six designs, with an unbranded MLS-safe version, status labels like Coming Soon or Sold,
           and view tracking. It lives at listings.yourstudio.com, and you can include it free or sell it to the agent.
         </p>
       ),

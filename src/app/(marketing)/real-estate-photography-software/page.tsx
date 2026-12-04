@@ -8,8 +8,10 @@ import {
   ClipboardList,
   CreditCard,
   FolderSearch,
+  Globe,
   Images,
   MailQuestion,
+  MapPinned,
   MessagesSquare,
   Palette,
   Receipt,
@@ -17,6 +19,10 @@ import {
 } from "lucide-react";
 import { BrandProvider } from "@/components/brand/brand-provider";
 import { MarketingShell } from "@/components/marketing/marketing-chrome";
+import { AlsoIncluded } from "@/components/marketing/growth/growth-parts";
+import { Testimonials } from "@/components/marketing/testimonials";
+import { CLIENT_ACCESS_ANSWER } from "@/lib/product-facts";
+import { PropertyDesignSwitcher } from "@/components/marketing/growth/property-design-switcher";
 import { platformPortalBrand } from "@/lib/public-host-chrome";
 import { requirePlatformMarketingHost } from "@/lib/marketing-host";
 import { loadBlogRenderContext } from "@/lib/blog/render-context";
@@ -131,11 +137,11 @@ export default async function RealEstatePhotographySoftwarePage() {
           <ToolsVsPlatform
             rows={[
               { task: "New request", before: "Text or email; you retype the address and services", after: "Agent submits your branded request form: service, address, preferred date, notes" },
-              { task: "Pricing", before: "Quote from memory, forget the travel fee", after: "Preliminary estimate from your service catalog, with a ZIP-distance travel fee" },
-              { task: "Scheduling", before: "Texting times back and forth", after: "Propose a time; the agent accepts or counters; it pushes to your Google Calendar" },
+              { task: "Pricing", before: "Quote from memory, forget the travel fee", after: "Preliminary estimate from your service catalog, with a driving-distance travel fee" },
+              { task: "Scheduling", before: "Texting times back and forth", after: "The agent books a real open time, or picks from times you offer; it lands on your Google or Outlook calendar" },
               { task: "Updates", before: "\"Any update on Oak Street?\"", after: "The agent sees the project stage in the portal" },
               { task: "Payment", before: "Separate invoice app, manual reminders", after: "Card payment through your own Stripe account, deposit on approval if you want one" },
-              { task: "Delivery", before: "Folder links that expire or get lost", after: "One link per property: photos, video, tours, Print or MLS sizes, ZIP download" },
+              { task: "Delivery", before: "Folder links that expire or get lost", after: "One link per property: photos, video, tours, full-size (original), MLS-size (2048px) and ZIP downloads" },
             ]}
           />
         </Section>
@@ -181,7 +187,7 @@ export default async function RealEstatePhotographySoftwarePage() {
               body={
                 <p>
                   ShootPortal can build a preliminary estimate the moment a request arrives, adding a travel fee calculated from the
-                  distance between ZIP codes, using your tiers or a per-mile rate with a cap. Adjust the line items, send the
+                  driving distance from your base, using your tiers or a per-mile rate with a cap. Adjust the line items, send the
                   official estimate, and the agent approves or asks for changes in the portal. Versions and expiry dates are
                   tracked, with a PDF if the brokerage needs one.
                 </p>
@@ -194,20 +200,19 @@ export default async function RealEstatePhotographySoftwarePage() {
               title="Confirm shoot times without the text-message ping-pong"
               body={
                 <p>
-                  Propose a shoot time from the project. The agent accepts, declines, or suggests another time in the portal, and
-                  confirmed shoots push to your Google Calendar. Your Google events also show inside the ShootPortal calendar, so
-                  you can spot conflicts before you propose.
+                  With Instant Booking, the agent picks an open time that already fits your hours, existing shoots, and the drive
+                  from your last job. Or offer up to three checked times from the project, and the agent picks one in the portal.
+                  Confirmed shoots are written to your Google or Outlook calendar, and busy times there block booking.
                 </p>
               }
               bullets={[
                 "Weather reschedules happen on the same project, so nothing gets lost",
                 "Collect a deposit when the estimate is approved, if you want one",
                 <>
-                  Agents respond to times you propose rather than booking open slots themselves. See how that compares in our{" "}
-                  <Link href="/blog/best-real-estate-photography-booking-software" className="font-medium text-[#4F46E5] underline underline-offset-2">
-                    booking software guide
+                  More on booking:{" "}
+                  <Link href="/photography-booking-software" className="font-medium text-[#4F46E5] underline underline-offset-2">
+                    Instant Booking and offered times
                   </Link>
-                  .
                 </>,
               ]}
               visual={<BookingFlowDiagram />}
@@ -241,8 +246,8 @@ export default async function RealEstatePhotographySoftwarePage() {
               title="Edit listing photos without leaving ShootPortal"
               body={
                 <p>
-                  Open any photo from the project in the built-in editor. Start with one-click Auto, then fine-tune exposure,
-                  highlights, shadows, whites, and white balance, or try the HDR and black-and-white looks. Flip to before and
+                  Open any photo from the project in the built-in editor, including RAW files, and merge bracketed exposures into
+                  HDR. Start with one-click Auto, then fine-tune exposure, highlights, shadows, whites, and white balance. Flip to before and
                   after to check your work, and save the edit back to the project as a new version the agent sees in the portal.
                 </p>
               }
@@ -275,8 +280,8 @@ export default async function RealEstatePhotographySoftwarePage() {
               body={
                 <p>
                   Upload photos, video, Kuula 360 tours, and 3D embeds such as Matterport to the project. Agents approve each item or
-                  request changes with written feedback, comment on videos at exact timestamps, then download Print (original) or
-                  MLS-sized (2048px) files, one at a time or as a ZIP. Share links let an assistant or co-listing agent view files
+                  request changes with written feedback, comment on videos at exact timestamps, then download full-size (original) or
+                  MLS-size (2048px) files, one at a time or as a ZIP. Share links let an assistant or co-listing agent view files
                   without an account.
                 </p>
               }
@@ -292,6 +297,82 @@ export default async function RealEstatePhotographySoftwarePage() {
               caption={REAL_CAPTURE_NOTE}
             />
           </div>
+        </Section>
+
+        <Section
+          eyebrow="Get found and booked"
+          title="Your website and city pages bring agents to you"
+          intro="The same plan builds the website agents find you on, and lets them book without a phone call."
+          tone="cloud"
+        >
+          <FeatureCards
+            items={[
+              {
+                icon: Globe,
+                title: "A business website",
+                body: (
+                  <>
+                    Setup builds it from your services and branding in one of six designs, with your portfolio and a Book a Shoot button.{" "}
+                    <Link href="/real-estate-photography-website" className="font-medium text-[#4F46E5] underline underline-offset-2">
+                      See the website builder
+                    </Link>
+                  </>
+                ),
+              },
+              {
+                icon: MapPinned,
+                title: "A page for every city you serve",
+                body: (
+                  <>
+                    Pick towns by ZIP code and radius, and each one gets its own page with your services, local work and a map.{" "}
+                    <Link href="/local-seo-for-photographers" className="font-medium text-[#4F46E5] underline underline-offset-2">
+                      See local SEO
+                    </Link>
+                  </>
+                ),
+              },
+              {
+                icon: CalendarClock,
+                title: "Instant Booking",
+                body: (
+                  <>
+                    The agent picks an open time that fits your hours, your calendar and the drive from your last shoot, with an instant estimate.{" "}
+                    <Link href="/photography-booking-software" className="font-medium text-[#4F46E5] underline underline-offset-2">
+                      See booking
+                    </Link>
+                  </>
+                ),
+              },
+            ]}
+          />
+        </Section>
+
+        <Section
+          id="property-websites"
+          eyebrow="Earn more on every listing"
+          title="A property website for every listing you deliver"
+          intro="ShootPortal builds a property website from the delivered photos, video and tours, in one of six designs. A Social Media Kit adds posts, Stories, a carousel and a print flyer with a QR code. Include them free or sell them to the agent as add-ons."
+        >
+          <PropertyDesignSwitcher className="mk-reveal mx-auto max-w-5xl" />
+          <ul className="mx-auto mt-10 grid max-w-4xl gap-3 text-sm text-[#1E293B] sm:grid-cols-3">
+            <li className="flex gap-2.5">
+              <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#4F46E5]" aria-hidden />
+              <span>The agent sees the offer on the delivered listing and pays by card or adds it to the invoice</span>
+            </li>
+            <li className="flex gap-2.5">
+              <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#4F46E5]" aria-hidden />
+              <span>Each agent&apos;s branding is saved, and there is an unbranded, MLS-safe version</span>
+            </li>
+            <li className="flex gap-2.5">
+              <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#4F46E5]" aria-hidden />
+              <span>The money goes to your Stripe account. ShootPortal takes 0%</span>
+            </li>
+          </ul>
+          <p className="mt-8 text-center text-sm text-[#64748B]">
+            <Link href="/property-websites" className="font-medium text-[#4F46E5] underline underline-offset-2">
+              See property websites and the Social Media Kit
+            </Link>
+          </p>
         </Section>
 
         <Section
@@ -311,7 +392,7 @@ export default async function RealEstatePhotographySoftwarePage() {
                 { icon: Palette, title: "Logo, colors, light or dark theme", body: "Set once in the guided setup; every project inherits it." },
                 { icon: Users, title: "Your domain", body: "Use yourname.shootportal.app or connect portal.yourstudio.com with DNS verification." },
                 { icon: MessagesSquare, title: "Messages on the job", body: "Conversations stay attached to the listing, not buried in your phone." },
-                { icon: Images, title: "Everything for the listing", body: "Estimate, shoot time, media, payment, and downloads behind one login." },
+                { icon: Images, title: "Everything for the listing", body: "Estimate, shoot time, media, payment, and downloads behind one link." },
               ]}
             />
           </div>
@@ -352,8 +433,8 @@ export default async function RealEstatePhotographySoftwarePage() {
           <div className="mt-10 rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-6 text-sm leading-relaxed text-[#475569]">
             <p className="font-semibold text-[#0F172A]">Where another tool fits better</p>
             <p className="mt-1.5">
-              ShootPortal builds property websites, social posts, and print flyers for every listing, but it doesn&apos;t deliver to Zillow Showcase,
-              auto-dispatch photographers by drive time, or handle e-signatures. If those are central to your business, compare options in our{" "}
+              ShootPortal doesn&apos;t deliver to Zillow Showcase, syndicate listings to the MLS or Zillow, or handle contracts and
+              e-signatures. If those are central to your business, compare options in our{" "}
               <Link href="/blog/best-real-estate-photography-software" className="font-medium text-[#4F46E5] underline underline-offset-2">
                 guide to the best real estate photography software
               </Link>{" "}
@@ -391,14 +472,23 @@ export default async function RealEstatePhotographySoftwarePage() {
               },
               {
                 q: "Does ShootPortal edit photos?",
-                a: <p>No. Keep your editor (Lightroom, an AI editing service, or an outsourced editor). ShootPortal handles everything before and after editing.</p>,
+                a: (
+                  <p>
+                    Yes. The built-in editor opens RAW files, merges HDR brackets and saves edits back to the project. You can also keep Lightroom, an
+                    editing service or an outsourced editor and just upload the finished files. See the{" "}
+                    <Link href="/real-estate-photo-editor" className="font-medium text-[#4F46E5] underline underline-offset-2">
+                      photo editor
+                    </Link>
+                    .
+                  </p>
+                ),
               },
               {
                 q: "Can agents book a time slot on their own?",
                 a: (
                   <p>
-                    Agents submit a request with a preferred date, and you propose the shoot time. They accept, decline, or suggest another time in the
-                    portal. If instant self-booking is essential, a self-booking platform may suit you better.
+                    Yes, with Instant Booking. After requesting, the agent picks an open time that fits your working hours, the shoot length, your drive
+                    from the previous job, and your Google or Outlook calendar. You can also leave it off and offer times yourself.
                   </p>
                 ),
               },
@@ -413,12 +503,7 @@ export default async function RealEstatePhotographySoftwarePage() {
               },
               {
                 q: "Do agents need an account?",
-                a: (
-                  <p>
-                    The agent who orders signs in to their portal. You can also send share links so an assistant or co-listing agent can view the files
-                    without an account.
-                  </p>
-                ),
+                a: <p>{CLIENT_ACCESS_ANSWER}</p>,
               },
               {
                 q: "Is there a free trial?",
@@ -438,6 +523,10 @@ export default async function RealEstatePhotographySoftwarePage() {
         </Section>
 
         <RelatedNext heading="Free tools and templates" tools={["real-estate-pricing", "quote-builder"]} resources={["real-estate-photography-pricing-sheet", "real-estate-photography-shot-list"]} />
+
+        <AlsoIncluded />
+
+        <Testimonials only={["CV Drone and Photo"]} title="What a photographer says" />
 
         <FinalCta
           ctaId={cta("final")}

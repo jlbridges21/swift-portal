@@ -8,7 +8,7 @@ import { marketingPageMetadata } from "@/lib/marketing";
 import { loadBlogRenderContext } from "@/lib/blog/render-context";
 import { getArticle } from "@/lib/blog/registry";
 import { jsonLdString } from "@/lib/blog/structured-data";
-import { faqNode, graph, webAppNode, webPageNode } from "@/lib/marketing-jsonld";
+import { graph, webAppNode, webPageNode } from "@/lib/marketing-jsonld";
 import { getTool } from "@/lib/tools/registry";
 import { QuoteBuilder } from "@/components/tools/quote-builder";
 import { Guide, RelatedNext, ToolHero } from "@/components/tools/tool-page-parts";
@@ -20,7 +20,8 @@ const TOOL = getTool("quote-builder");
 
 export const revalidate = 300;
 export const metadata: Metadata = {
-  ...marketingPageMetadata({ title: TOOL.seoTitle, description: TOOL.description, path: TOOL.path }),
+  ...marketingPageMetadata({
+    fileOgImage: true, title: TOOL.seoTitle, description: TOOL.description, path: TOOL.path }),
   keywords: [TOOL.primaryKeyword, ...TOOL.secondaryKeywords],
 };
 
@@ -68,8 +69,7 @@ export default async function QuoteBuilderPage() {
                   { name: "Free tools", path: "/tools" },
                   { name: "Photography quote builder", path: TOOL.path },
                 ]),
-                webAppNode(TOOL.path, "Photography Quote Builder", TOOL.description),
-                faqNode(FAQ)
+                webAppNode(TOOL.path, "Photography Quote Builder", TOOL.description)
               )
             ),
           }}

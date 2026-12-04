@@ -165,10 +165,10 @@ export function BestFitPanel({
 
 const COVERAGE: { key: string; label: string; icon: LucideIcon; features: string[] }[] = [
   { key: "request", label: "Request", icon: ClipboardList, features: ["Your business website", "Branded request form", "Client record created"] },
-  { key: "estimate", label: "Estimate", icon: FileText, features: ["Preliminary estimate", "ZIP-distance travel fees", "Versioned estimate + PDF"] },
-  { key: "schedule", label: "Schedule", icon: CalendarClock, features: ["Propose a shoot time", "Client accepts or counters", "Push to Google Calendar"] },
+  { key: "estimate", label: "Estimate", icon: FileText, features: ["Preliminary estimate", "driving-distance travel fees", "Versioned estimate + PDF"] },
+  { key: "schedule", label: "Schedule", icon: CalendarClock, features: ["Instant Booking or offered times", "Drive time and busy times checked", "Google or Outlook calendar"] },
   { key: "shoot", label: "Shoot", icon: Camera, features: ["Brief, address, notes on the job", "Staff assigned to projects"] },
-  { key: "edit", label: "Edit", icon: SlidersHorizontal, features: ["Built-in photo editor", "Auto, exposure, tone, HDR and B&W", "Before/after, saved to the project"] },
+  { key: "edit", label: "Edit", icon: SlidersHorizontal, features: ["Built-in photo editor", "RAW files and HDR merge", "Before/after, saved to the project"] },
   { key: "review", label: "Review", icon: MessageSquareText, features: ["Approve or request changes", "Time-stamped video comments", "Numbered versions"] },
   { key: "pay", label: "Pay", icon: CreditCard, features: ["Deposits on approval", "Card payments via your Stripe", "Receipts by email"] },
   { key: "deliver", label: "Deliver", icon: PackageCheck, features: ["Print or MLS-size downloads", "ZIP downloads", "Optional unlock after payment"] },
@@ -231,5 +231,54 @@ export function TrialPlan({ steps }: { steps?: { title: string; body: ReactNode 
         </li>
       ))}
     </ol>
+  );
+}
+
+/**
+ * Slim pricing CTA the article layout inserts once, about 30% into the body. Price and trial
+ * length come from the live plan (BlogRenderContext), so the offer never drifts from billing.
+ */
+export function MidArticleCta({
+  trialDays,
+  studioMonthly,
+  studioAnnual,
+}: {
+  trialDays: number;
+  studioMonthly: string | null;
+  studioAnnual: string | null;
+}) {
+  const price = studioMonthly ? (
+    <>
+      {studioMonthly}
+      <span className="text-sm font-medium text-[#64748B]">/month</span>
+    </>
+  ) : (
+    "One plan, every feature"
+  );
+  return (
+    <aside
+      aria-label="ShootPortal pricing"
+      className="mk-reveal !mt-10 grid gap-5 rounded-3xl border border-[#C7D2FE] bg-gradient-to-br from-[#EEF2FF] via-white to-white p-6 sm:grid-cols-[1fr_auto] sm:items-center sm:p-7"
+    >
+      <div>
+        <p className="text-[0.7rem] font-bold uppercase tracking-[0.14em] text-[#4F46E5]">ShootPortal</p>
+        <p className="mt-1 text-2xl font-bold tracking-tight text-[#0F172A]">{price}</p>
+        <p className="mt-1.5 text-[0.95rem] leading-relaxed text-[#475569]">
+          Website, booking, delivery and payments in one plan with every feature.
+          {studioMonthly && studioAnnual && studioAnnual !== studioMonthly ? <> Or {studioAnnual}/month billed annually.</> : null}
+          {" "}No per-listing fees, and ShootPortal takes 0% of your client payments.
+        </p>
+      </div>
+      <div className="flex flex-col items-start gap-2 sm:items-end">
+        <Link
+          href="/signup"
+          data-sp-cta="blog:mid-article"
+          className="mk-btn inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#4F46E5] px-5 text-sm font-semibold text-white shadow-lg shadow-indigo-500/25 transition hover:bg-[#4338CA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] focus-visible:ring-offset-2"
+        >
+          {trialDays > 0 ? `Try it free for ${trialDays} days` : "Start free"} <ArrowRight className="h-4 w-4" aria-hidden />
+        </Link>
+        <span className="text-xs text-[#64748B]">No credit card required</span>
+      </div>
+    </aside>
   );
 }

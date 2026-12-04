@@ -7,7 +7,9 @@ import {
   CreditCard,
   FileClock,
   FileText,
+  History,
   Landmark,
+  Percent,
   Receipt,
   SearchX,
   Send,
@@ -17,6 +19,7 @@ import {
 } from "lucide-react";
 import { BrandProvider } from "@/components/brand/brand-provider";
 import { MarketingShell } from "@/components/marketing/marketing-chrome";
+import { AlsoIncluded, AppWindow } from "@/components/marketing/growth/growth-parts";
 import { platformPortalBrand } from "@/lib/public-host-chrome";
 import { requirePlatformMarketingHost } from "@/lib/marketing-host";
 import { loadBlogRenderContext } from "@/lib/blog/render-context";
@@ -73,8 +76,8 @@ export default async function PhotographyInvoicingSoftwarePage() {
           }
           subtitle={
             <>
-              ShootPortal is photography invoicing software built into each project. The estimate, the approval, the deposit, the payment
-              request, and the receipt sit next to the shoot and the files, and clients pay by card straight into your own Stripe account.
+              The client approves the price, pays by card, and gets a receipt, all on the project you shot. The money goes
+              straight into your own Stripe account, and the balance, the files, and the payment history stay next to the job.
             </>
           }
           ctaId={cta("hero")}
@@ -134,9 +137,9 @@ export default async function PhotographyInvoicingSoftwarePage() {
 
         <DemoShowcase
           title="From estimate to payment, on real screens"
-          intro="A 37-second walkthrough: the instant preliminary estimate, your official estimate, the client's approval, the payment link created on approval, Stripe checkout, and marking a check paid."
+          intro="One job, start to finish: a $650 proposal, the client's approval with a 30% deposit, the payment link sent on approval, the deposit paid with a receipt, and the $455 balance paid from the portal."
           video={MEDIA.invoicing.demo}
-          points={["Convert the preliminary estimate to an official one", "Optional: the payment link is created when the client approves", "Paid by card through Stripe, or mark a check or cash paid"]}
+          points={["Official proposals with deposit terms", "The payment link goes out when the client approves", "Card, wallet or bank, straight to your Stripe"]}
           ctaId={cta("demo")}
           trialDays={ctx.trialDays}
           ctaLabel="Take your next payment through ShootPortal"
@@ -149,8 +152,8 @@ export default async function PhotographyInvoicingSoftwarePage() {
               title="The price the client approved is the price they pay"
               body={
                 <p>
-                  Estimates and proposals are built from line items in your service catalog, with an optional travel fee calculated from ZIP-to-ZIP
-                  distance. Edits create a new version and the old one is archived, so there is no question about which price was approved. Clients
+                  Estimates and proposals are built from line items in your service catalog, with an optional travel fee calculated from the
+                  driving distance. Edits create a new version and the old one is archived, so there is no question about which price was approved. Clients
                   approve or request changes in the portal and can download the estimate as a PDF.
                 </p>
               }
@@ -206,6 +209,39 @@ export default async function PhotographyInvoicingSoftwarePage() {
               visual={<GalleryCard locked />}
               caption="Illustration of a delivery with downloads locked until payment."
             />
+            <div>
+              <h3 className="text-center text-2xl font-semibold tracking-tight text-[#0F172A] sm:text-3xl">More payment options</h3>
+              <div className="mt-8">
+                <FeatureCards
+                  items={[
+                    {
+                      icon: Landmark,
+                      title: "Bank payments (ACH), optional",
+                      body: "Turn on ACH in your Stripe account and clients can pay by bank from their project page. Bank payments take a few business days to clear.",
+                    },
+                    {
+                      icon: Percent,
+                      title: "Pass on the card fee, optional",
+                      body: "Add a card processing fee to card payments, never more than 3% of the amount. Bank payments never carry it.",
+                    },
+                    {
+                      icon: History,
+                      title: "Import past payments",
+                      body: (
+                        <>
+                          Upload a Stripe payments export or a spreadsheet CSV from Square, PayPal, QuickBooks, or your own records, and your
+                          revenue history includes them. See{" "}
+                          <Link href="/photography-business-analytics" className={A}>
+                            business analytics
+                          </Link>
+                          .
+                        </>
+                      ),
+                    },
+                  ]}
+                />
+              </div>
+            </div>
           </div>
         </Section>
 
@@ -214,7 +250,12 @@ export default async function PhotographyInvoicingSoftwarePage() {
           title="Invoicing app or project payments?"
           intro="ShootPortal takes payment for jobs. It doesn't replace your accounting software, and it isn't trying to."
         >
-          <ShowcaseImage image={MEDIA.invoicing.comparison} className="mk-reveal mx-auto mb-10 max-w-4xl" sizes="(min-width: 1024px) 896px, 100vw" />
+          <figure className="mk-reveal mx-auto mb-10 max-w-4xl">
+            <AppWindow image={MEDIA.analytics.commandCenter} url="yourbusiness.shootportal.app/admin" />
+            <figcaption className="mt-3 text-center text-xs text-[#64748B]">
+              Payments from every project add up in the Command Center: revenue, and the jobs still awaiting payment. {REAL_CAPTURE_NOTE}
+            </figcaption>
+          </figure>
           <ApproachCompare
             left={{
               label: "Invoicing and accounting apps",
@@ -290,8 +331,8 @@ export default async function PhotographyInvoicingSoftwarePage() {
                 q: "How do clients pay?",
                 a: (
                   <p>
-                    By card on Stripe Checkout. You connect your own Stripe account during setup, and payments go directly to it. Stripe&apos;s standard
-                    processing fees apply.
+                    By card or wallet through Stripe, or by bank (ACH) if you turn it on. You connect your own Stripe account during setup, and payments
+                    go directly to it. Stripe&apos;s standard processing fees apply, and you can pass the card fee to the client, up to 3%.
                   </p>
                 ),
               },
@@ -339,6 +380,8 @@ export default async function PhotographyInvoicingSoftwarePage() {
         </Section>
 
         <RelatedNext heading="Free tools and templates" tools={["quote-builder"]} resources={["photography-invoice", "drone-photography-quote"]} />
+
+        <AlsoIncluded />
 
         <FinalCta
           ctaId={cta("final")}

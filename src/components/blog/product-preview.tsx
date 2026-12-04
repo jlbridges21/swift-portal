@@ -5,37 +5,37 @@ export type ProductPreviewView = "projects" | "media" | "calendar" | "messages" 
 const VIEWS: Record<ProductPreviewView, { label: string; url: string; alt: string }> = {
   projects: {
     label: "Projects",
-    url: "coastallight.shootportal.app/admin/projects",
+    url: "yourbusiness.shootportal.app/admin/projects",
     alt: "ShootPortal project pipeline with listing shoots in New Request, Quote Sent, Proposal Approved, Scheduled and Shoot Complete",
   },
   media: {
     label: "Media",
-    url: "coastallight.shootportal.app/admin/media",
+    url: "yourbusiness.shootportal.app/admin/media",
     alt: "ShootPortal media library with listing photos and aerials from every project",
   },
   calendar: {
     label: "Calendar",
-    url: "coastallight.shootportal.app/admin/calendar",
+    url: "yourbusiness.shootportal.app/admin/calendar",
     alt: "ShootPortal shoot calendar for November with confirmed listing shoots",
   },
   messages: {
     label: "Messages",
-    url: "coastallight.shootportal.app/admin/messages",
+    url: "yourbusiness.shootportal.app/admin/messages",
     alt: "ShootPortal client messages with the project timeline beside the conversation",
   },
   clients: {
     label: "Clients",
-    url: "coastallight.shootportal.app/admin/clients",
+    url: "yourbusiness.shootportal.app/admin/clients",
     alt: "ShootPortal client list with agents, companies, portal status and project counts",
   },
   "client-portal": {
     label: "Client portal",
-    url: "coastallight.shootportal.app",
+    url: "yourbusiness.shootportal.app",
     alt: "A branded client portal showing a finished listing: Download All, photo gallery and project status",
   },
   studio: {
     label: "Command Center",
-    url: "coastallight.shootportal.app/admin",
+    url: "yourbusiness.shootportal.app/admin",
     alt: "ShootPortal Command Center with revenue, projects by stage, upcoming shoots and recent messages",
   },
 };
