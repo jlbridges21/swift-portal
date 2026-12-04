@@ -46,7 +46,8 @@ const DEFAULT_PROGRAM: PartnerProgramSettingsRow = {
   referral_discount_amount_cents: 500,
   referral_discount_duration_months: 3,
   referral_discount_annual_enabled: false,
-  referral_discount_annual_amount_cents: 1500,
+  // Matches Subscribe & Save ($25 off the first annual bill): referred customers never get less than everyone else.
+  referral_discount_annual_amount_cents: 2500,
 };
 
 const PROGRAM_SETTINGS_SELECT =

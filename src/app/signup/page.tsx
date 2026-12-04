@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cookies, headers } from "next/headers";
 import { getPublicHostContext } from "@/lib/host-resolution";
@@ -17,6 +18,13 @@ import { offerDisplayForSignup } from "@/lib/intro-offer-server";
 import { quotePlan, type OfferDisplay } from "@/lib/intro-offer";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: { absolute: "Start Your 14-Day Free Trial | ShootPortal" },
+  description: "Create your ShootPortal account: a website, online booking, client portal, delivery and payments for real estate and drone photographers. No credit card.",
+  alternates: { canonical: "/signup" },
+  robots: { index: false, follow: true },
+};
 
 export default async function SignupPage({
   searchParams,

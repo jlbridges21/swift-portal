@@ -10,13 +10,12 @@ import {
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { signupHref } from "@/lib/signup-intent";
-import { introOfferSavingsLabel, quoteInterval } from "@/lib/intro-offer";
 
 type BillingInterval = "monthly" | "annual";
 
 /** Marketing copy for the one plan; the catalog's internal description is not shown here. */
 const STUDIO_DESCRIPTION =
-  "Your website, local SEO pages, booking, client portal, delivery, payments, and property websites. Every feature, one price.";
+  "Your website, local SEO pages, booking, client portal, delivery, payments, and property websites.";
 
 export function MarketingHomePricing({
   plan,
@@ -39,9 +38,8 @@ export function MarketingHomePricing({
   const monthlyLabel = formatPlanPrice(monthlyCents);
   const annualMonthlyLabel = formatPlanPrice(annualMonthlyCents);
   const savingsLabel = formatAnnualSavingsLabel(monthlyCents, annualMonthlyCents);
-  // Subscribe & Save is the intro coupon only ($15 monthly, $25 annual). Annual billing's own
-  // saving is shown separately, so the two discounts are never added into one bigger number.
-  const planName = plan?.name ?? "Studio";
+  // One plan, so no plan name to learn: the heading says what you get.
+  const planName = "Every feature, one price";
   const description = STUDIO_DESCRIPTION;
 
   return (
@@ -135,7 +133,7 @@ export function MarketingHomePricing({
 
         <p className="mt-4 text-sm text-[#475569]">Cancel anytime.</p>
 
-        {/* One primary path (the free trial), with paying today as a quieter option below it. */}
+        {/* One action: the free trial. */}
         <div className="mt-6">
           {trialDays > 0 ? (
             <>
@@ -147,32 +145,12 @@ export function MarketingHomePricing({
               <p className="mt-2 text-center text-xs text-[#475569]">No credit card required.</p>
             </>
           ) : null}
-          <div className={cn("text-center", trialDays > 0 ? "mt-5 border-t border-[#E2E8F0] pt-4" : undefined)}>
-            <Link
-              href={signupHref({ interval })}
-              className={cn(
-                trialDays > 0
-                  ? "inline-flex min-h-11 items-center text-sm font-semibold text-[#4F46E5] underline-offset-4 hover:underline"
-                  : "block"
-              )}
-              data-sp-cta={ctaId ? `${ctaId}_subscribe_${interval}` : undefined}
-            >
-              {trialDays > 0 ? (
-                <>Ready now? Subscribe today and save {introOfferSavingsLabel(interval)}</>
-              ) : (
-                <Button className="min-h-12 w-full bg-[#4F46E5] text-base font-semibold text-white hover:bg-[#4338CA]">
-                  Subscribe &amp; Save {introOfferSavingsLabel(interval)}
-                </Button>
-              )}
+          {/* Paying today is offered inside the trial (Subscribe & Save), where it applies. Without a trial, subscribe here. */}
+          {trialDays > 0 ? null : (
+            <Link href={signupHref({ interval })} className="block" data-sp-cta={ctaId ? `${ctaId}_subscribe_${interval}` : undefined}>
+              <Button className="min-h-12 w-full bg-[#4F46E5] text-base font-semibold text-white hover:bg-[#4338CA]">Subscribe</Button>
             </Link>
-            <p className="mt-1 text-xs text-[#475569]">
-              {interval === "annual" && annualMonthlyCents != null
-                ? `${quoteInterval("annual", annualMonthlyCents * 12, true).summary}. Billed today.`
-                : monthlyCents != null
-                  ? `${quoteInterval("monthly", monthlyCents, true).summary}. Billed today.`
-                  : "Billed today. No trial needed."}
-            </p>
-          </div>
+          )}
         </div>
       </article>
 

@@ -157,7 +157,7 @@ export default async function PricingPage() {
 
   const ctx = { trialDays, studioMonthly: monthly, studioAnnual: annual };
 
-  // Explains the "Subscribe & Save" button on the plan card, from the same terms checkout applies.
+  // Subscribe & Save is offered inside the trial; the pricing FAQ explains it, from the same terms checkout applies.
   const introMonthly = introOfferTerms("monthly");
   const introAnnual = introOfferTerms("annual");
   const introParts = [
@@ -168,9 +168,9 @@ export default async function PricingPage() {
   ].filter(Boolean);
   const annualSavingsWords = savings ? savings.replace(/^Save /, "").replace(/ per year with annual billing$/, "") : null;
   const introNote = introParts.length
-    ? `Subscribe & Save: new accounts that subscribe today, or before their free trial ends, get ${introParts.join(", or ")}.${
+    ? `Yes. Subscribe before your free trial ends and you get ${introParts.join(", or ")}.${
         introAnnual && annualSavingsWords ? ` On annual, that comes on top of the ${annualSavingsWords} a year that annual billing saves.` : ""
-      } Not combined with partner referral pricing.`
+      } If a partner referred you, their referral discount applies instead; the two don't stack.`
     : null;
 
   return (
@@ -231,9 +231,6 @@ export default async function PricingPage() {
               <p className="mx-auto mt-4 max-w-lg text-center text-xs leading-relaxed text-[#64748B]">
                 Client card payments go to your own Stripe account at Stripe&apos;s standard rates.
               </p>
-              {introNote ? (
-                <p className="mx-auto mt-2 max-w-lg text-center text-xs leading-relaxed text-[#64748B]">{introNote}</p>
-              ) : null}
             </div>
           </div>
         </section>
@@ -404,6 +401,7 @@ export default async function PricingPage() {
                 q: "Is there really just one plan?",
                 a: <p>Yes. Every account gets the full feature set. You choose monthly or annual billing{savings ? `; ${savings.charAt(0).toLowerCase()}${savings.slice(1)}` : ""}.</p>,
               },
+              ...(introNote ? [{ q: "Is there a discount for subscribing early?", a: <p>{introNote}</p> }] : []),
               {
                 q: "Do I need a credit card for the trial?",
                 a: (

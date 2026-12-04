@@ -4,7 +4,7 @@ import { SITE, SITE_ICONS } from "@/lib/site-metadata";
 import { MARKETING_BRAND } from "@/lib/marketing";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { MarketingDesktopNav, MarketingMobileNav } from "@/components/marketing/marketing-nav";
+import { MarketingDesktopNav, MarketingMobileNav, HeaderTrialButton } from "@/components/marketing/marketing-nav";
 import { AUDIENCE_MENU, COMPARE_MENU, FEATURE_MENU } from "@/lib/feature-nav";
 import {
   AnalyticsConsentBanner,
@@ -45,14 +45,14 @@ export function MarketingHeader({ className }: { className?: string }) {
               Log in
             </Button>
           </Link>
-          <Link href="/signup">
+          <HeaderTrialButton>
             <Button
               className="min-h-11 px-4 text-white hover:opacity-95"
               style={{ backgroundColor: MARKETING_BRAND.indigo }}
             >
               Start free trial
             </Button>
-          </Link>
+          </HeaderTrialButton>
           <MarketingMobileNav />
         </div>
       </div>
