@@ -12,10 +12,10 @@ import { cn } from "@/lib/utils";
 
 export const NODE_SIZE = {
   trigger: { width: 280, height: 104 },
-  email: { width: 280, height: 150 },
-  wait: { width: 240, height: 64 },
-  condition: { width: 280, height: 92 },
-  waitFor: { width: 280, height: 92 },
+  email: { width: 280, height: 156 },
+  wait: { width: 280, height: 64 },
+  condition: { width: 280, height: 84 },
+  waitFor: { width: 280, height: 84 },
   exit: { width: 240, height: 76 },
   end: { width: 120, height: 36 },
   goal: { width: 260, height: 92 },
@@ -23,24 +23,26 @@ export const NODE_SIZE = {
 
 export type FlowKind = keyof typeof NODE_SIZE;
 
-export type TriggerData = { kind: "trigger"; label: string; enteredAll: number; entered30: number; enrolledNow: number; selected?: boolean };
+export type TriggerData = { kind: "trigger"; label: string; enteredAll: number; entered: number; windowDays: number; enrolledNow: number; selected?: boolean };
 export type EmailData = {
   kind: "email";
+  num: number;
   code: string;
   label: string;
   subject: string;
   stream: "billing" | "marketing";
-  sentAll: number;
-  sent30: number;
+  sent: number;
   clickRate: number | null;
+  skipped: number;
+  failed: number;
   here: number;
   edited: boolean;
   selected?: boolean;
 };
-export type WaitData = { kind: "wait"; label: string; here: number; selected?: boolean };
-export type ConditionData = { kind: "condition"; label: string; question: string; here: number; selected?: boolean };
-export type WaitForData = { kind: "waitFor"; label: string; detail: string; here: number; selected?: boolean };
-export type ExitData = { kind: "exit"; label: string; moveTo: string | null; finished: number; selected?: boolean };
+export type WaitData = { kind: "wait"; num: number; label: string; here: number; selected?: boolean };
+export type ConditionData = { kind: "condition"; num: number; label: string; question: string; here: number; selected?: boolean };
+export type WaitForData = { kind: "waitFor"; num: number; label: string; detail: string; here: number; selected?: boolean };
+export type ExitData = { kind: "exit"; num: number; label: string; moveTo: string | null; finished: number; selected?: boolean };
 export type EndData = { kind: "end"; finished: number | null; selected?: boolean };
 export type GoalData = { kind: "goal"; label: string; reached: number; rate: number | null; selected?: boolean };
 
@@ -102,6 +104,15 @@ function Head({ kind, icon, eyebrow, title, badge }: { kind: FlowKind; icon: Rea
   );
 }
 
+/** The step's number, shared with the List view. */
+function Num({ num }: { num: number }) {
+  return (
+    <span className="absolute -left-3 -top-3 inline-flex h-6 min-w-6 items-center justify-center rounded-full border-2 border-white bg-slate-800 px-1 text-[11px] font-bold tabular-nums text-white shadow-sm" aria-label={`Step ${num}`}>
+      {num}
+    </span>
+  );
+}
+
 function HereBadge({ count, word = "here" }: { count: number; word?: string }) {
   return (
     <span
@@ -116,11 +127,11 @@ function HereBadge({ count, word = "here" }: { count: number; word?: string }) {
   );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
+function Stat({ label, value, warn }: { label: string; value: string; warn?: boolean }) {
   return (
     <div className="min-w-0">
       <p className="text-[10px] uppercase tracking-wide text-slate-500">{label}</p>
-      <p className="text-sm font-semibold tabular-nums text-slate-900">{value}</p>
+      <p className={cn("text-sm font-semibold tabular-nums", warn ? "text-amber-700" : "text-slate-900")}>{value}</p>
     </div>
   );
 }
@@ -139,8 +150,8 @@ export function TriggerNodeView({ data }: NodeProps<TriggerNode>) {
         <Head kind="trigger" icon={<Zap className="h-4 w-4" />} eyebrow="Trigger" title={data.label} />
         <div className="grid grid-cols-3 gap-2 border-t border-slate-100 pt-2">
           <Stat label="Entered" value={n(data.enteredAll)} />
-          <Stat label="Last 30d" value={n(data.entered30)} />
-          <Stat label="On it now" value={n(data.enrolledNow)} />
+          <Stat label={`Last ${data.windowDays}d`} value={n(data.entered)} />
+          <Stat label="In it now" value={n(data.enrolledNow)} />
         </div>
       </div>
       <SourceHandle />
@@ -151,6 +162,7 @@ export function TriggerNodeView({ data }: NodeProps<TriggerNode>) {
 export function EmailNodeView({ data }: NodeProps<EmailNode>) {
   return (
     <Card kind="email" selected={data.selected}>
+      <Num num={data.num} />
       <TargetHandle />
       <div className="flex h-full flex-col p-3">
         <div className="flex items-start gap-2.5">
@@ -173,9 +185,9 @@ export function EmailNodeView({ data }: NodeProps<EmailNode>) {
           {data.subject}
         </p>
         <div className="mt-auto grid grid-cols-3 gap-2 border-t border-slate-100 pt-2">
-          <Stat label="Sent" value={n(data.sentAll)} />
-          <Stat label="Last 30d" value={n(data.sent30)} />
+          <Stat label="Sent" value={n(data.sent)} />
           <Stat label="Clicked" value={pct(data.clickRate)} />
+          <Stat label={data.failed ? "Skip / fail" : "Skipped"} value={data.failed ? `${n(data.skipped)} / ${n(data.failed)}` : n(data.skipped)} warn={data.skipped + data.failed > 0} />
         </div>
       </div>
       <SourceHandle />
@@ -186,12 +198,13 @@ export function EmailNodeView({ data }: NodeProps<EmailNode>) {
 export function WaitNodeView({ data }: NodeProps<WaitNode>) {
   return (
     <Card kind="wait" selected={data.selected}>
+      <Num num={data.num} />
       <TargetHandle />
       <div className="flex h-full items-center gap-2.5 px-3">
         <span className={cn("inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg", ACCENT.wait.icon)} aria-hidden>
           <Clock className="h-4 w-4" />
         </span>
-        <p className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-900" title={data.label}>
+        <p className="line-clamp-2 min-w-0 flex-1 text-sm font-semibold leading-tight text-slate-900" title={data.label}>
           {data.label}
         </p>
         <HereBadge count={data.here} word="waiting" />
@@ -204,6 +217,7 @@ export function WaitNodeView({ data }: NodeProps<WaitNode>) {
 export function ConditionNodeView({ data }: NodeProps<ConditionNode>) {
   return (
     <Card kind="condition" selected={data.selected}>
+      <Num num={data.num} />
       <TargetHandle />
       <div className="space-y-1.5 p-3">
         <Head kind="condition" icon={<GitBranch className="h-4 w-4" />} eyebrow="If / else" title={data.question} badge={data.here ? <HereBadge count={data.here} /> : null} />
@@ -220,6 +234,7 @@ export function ConditionNodeView({ data }: NodeProps<ConditionNode>) {
 export function WaitForNodeView({ data }: NodeProps<WaitForNode>) {
   return (
     <Card kind="waitFor" selected={data.selected}>
+      <Num num={data.num} />
       <TargetHandle />
       <div className="space-y-1.5 p-3">
         <Head kind="waitFor" icon={<Hourglass className="h-4 w-4" />} eyebrow="Wait for" title={data.label} badge={<HereBadge count={data.here} word="waiting" />} />
@@ -236,11 +251,12 @@ export function WaitForNodeView({ data }: NodeProps<WaitForNode>) {
 export function ExitNodeView({ data }: NodeProps<ExitNode>) {
   return (
     <Card kind="exit" selected={data.selected}>
+      <Num num={data.num} />
       <TargetHandle />
       <div className="space-y-1 p-3">
         <Head kind="exit" icon={<LogOut className="h-4 w-4" />} eyebrow={data.moveTo ? "Exit and move" : "Exit"} title={data.label} />
         <p className="pl-[38px] text-xs text-slate-500">
-          {n(data.finished)} finished here{data.moveTo ? ` · then ${data.moveTo}` : ""}
+          {n(data.finished)} left here{data.moveTo ? ` · then ${data.moveTo.replace(/_/g, " ")}` : ""}
         </p>
       </div>
     </Card>

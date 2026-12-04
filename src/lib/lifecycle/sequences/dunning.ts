@@ -53,7 +53,7 @@ export const dunning: SequenceDefinition = {
       stream: "billing",
       category: "account",
       content: {
-        subject: "Update your card to keep {{businessName}} live",
+        subject: "Update your card to keep your galleries live",
         preheader: "Client galleries stay live for now. It takes 30 seconds to fix.",
         eyebrow: "Billing",
         headline: "Your card was declined again",
@@ -86,7 +86,7 @@ export const dunning: SequenceDefinition = {
           "Nothing is deleted when it pauses. If it stays unpaid, your projects, photos and client details are kept for 90 days after the pause, then permanently deleted. Your clients will notice the pause first, so it's worth the 30 seconds now.",
         ].join("\n\n"),
         cta: { label: "Update my card", link: "updateCard" },
-        ps: "If money is tight this month, reply to this email and I'll work something out with you. Jackson",
+        ps: "If money is tight this month, reply to this email and I'll work something out with you.",
       },
       next: "g_wait_day10",
     }),
@@ -99,7 +99,7 @@ export const dunning: SequenceDefinition = {
       stream: "billing",
       category: "account",
       content: {
-        subject: "Last notice before {{businessName}} pauses",
+        subject: "Last notice before your account pauses",
         preheader: "Your data is kept for 90 days after the pause. Update anytime to switch it back on.",
         eyebrow: "Final notice",
         headline: "Your account pauses on {{pauseDate}}",

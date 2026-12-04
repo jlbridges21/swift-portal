@@ -1,85 +1,80 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { AlertTriangle, Loader2, Mail, RotateCcw, X } from "lucide-react";
+import { AlertTriangle, Loader2, Monitor, RotateCcw, Send, Smartphone, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { SequenceDefinition, SequenceStep } from "@/lib/lifecycle/types";
-import type { SequenceStats, StepMember, StepSend } from "@/lib/lifecycle/console-data";
+import type { ActivityEvent, SequenceStats, StepMember, StepStats } from "@/lib/lifecycle/console-data";
 import { EmailHtmlFrame } from "@/components/admin/email-html-frame";
 import { ConsoleBadge } from "@/components/platform/console/status-badge";
-import { PlatformEmailPreviewProvider, useOpenPlatformEmail } from "@/components/platform/emails/sent-email-modal";
 import { consoleDateTime } from "@/lib/platform-time";
-import { CONDITION_LABELS, GOAL_LABELS, TRIGGER_LABELS, waitForLabel, waitLabel } from "@/components/platform/automations/labels";
+import { CONDITION_LABELS, GOAL_LABELS, TRIGGER_DETAILS, TRIGGER_LABELS, reasonLabel, waitForLabel, waitLabel } from "@/components/platform/automations/labels";
+import { ActivityFeed } from "@/components/platform/automations/activity-feed";
+import { describeStep, stepShortName } from "@/components/platform/automations/sequence-outline";
+import { n, ratio } from "@/components/platform/automations/fmt";
 
 export type StepOverride = { subject?: string | null; preheader?: string | null; body?: string | null; updatedAt?: string };
 export type PreviewSubject = { id: string; name: string; sub: string | null };
 export type PanelTarget = { kind: "trigger" } | { kind: "goal" } | { kind: "end"; fromStep: string } | { kind: "step"; step: SequenceStep };
 
-type Tab = "details" | "preview" | "edit" | "people" | "sends";
+type Tab = "overview" | "preview" | "edit" | "people" | "activity";
 
-const n = (v: number) => v.toLocaleString("en-US");
-const pct = (num: number, den: number) => (den ? `${((num / den) * 100).toFixed(1)}%` : "—");
+const emptyStep = (): StepStats => ({ here: 0, sent: 0, clicked: 0, skipped: 0, failed: 0, skipReasons: {}, failReasons: {}, outcomes: {}, finished: 0, lastAt: null });
 
 /**
- * Right-hand panel for a clicked canvas node (a bottom sheet below 1024px): details, the exact
- * email preview, copy editing, who is on the step now and recent sends.
+ * Side panel for a clicked step (canvas or list): Overview, the exact email (desktop / mobile,
+ * with "Send test to me"), copy editing, who is on the step now and its activity. A drawer on
+ * the right from 1024px, a bottom sheet with a backdrop below that.
  */
-export function StepPanel(props: {
-  sequence: SequenceDefinition;
-  target: PanelTarget;
-  stats: SequenceStats;
-  override: StepOverride | null;
-  previewSubjects: PreviewSubject[];
-  onClose: () => void;
-}) {
-  return (
-    <PlatformEmailPreviewProvider>
-      <PanelInner {...props} />
-    </PlatformEmailPreviewProvider>
-  );
-}
-
-function titleFor(seq: SequenceDefinition, t: PanelTarget): { eyebrow: string; title: string } {
-  if (t.kind === "trigger") return { eyebrow: "Trigger", title: TRIGGER_LABELS[seq.trigger] ?? seq.trigger };
-  if (t.kind === "goal") return { eyebrow: "Goal", title: seq.goalLabel || (seq.goal ? GOAL_LABELS[seq.goal] : "Goal") };
-  if (t.kind === "end") return { eyebrow: "End", title: "Finished the sequence" };
-  const s = t.step;
-  const eyebrow = { email: `Email ${s.kind === "email" ? s.code : ""}`, wait: "Wait", condition: "If / else", waitFor: "Wait for", exit: "Exit" }[s.kind];
-  const title = s.kind === "wait" ? waitLabel(s) : s.label;
-  return { eyebrow, title };
-}
-
-function PanelInner({
+export function StepPanel({
   sequence,
   target,
   stats,
   override,
   previewSubjects,
+  nums,
+  windowDays,
   onClose,
+  onOpenJourney,
+  onSelectStep,
 }: {
   sequence: SequenceDefinition;
   target: PanelTarget;
   stats: SequenceStats;
   override: StepOverride | null;
   previewSubjects: PreviewSubject[];
+  nums: Map<string, number>;
+  windowDays: number;
   onClose: () => void;
+  onOpenJourney: (subjectId: string) => void;
+  onSelectStep: (key: string) => void;
 }) {
   const isEmail = target.kind === "step" && target.step.kind === "email";
+  const isStep = target.kind === "step";
   const tabs: { id: Tab; label: string }[] = [
-    { id: "details", label: "Details" },
+    { id: "overview", label: "Overview" },
     ...(isEmail
       ? ([
-          { id: "preview", label: "Preview" },
+          { id: "preview", label: "Email preview" },
           { id: "edit", label: "Edit copy" },
         ] as const)
       : []),
-    { id: "people", label: target.kind === "trigger" ? "Recent entries" : target.kind === "goal" ? "Reached" : target.kind === "end" || (target.kind === "step" && target.step.kind === "exit") ? "Finished" : "On this step" },
-    ...(isEmail ? ([{ id: "sends", label: "Sends" }] as const) : []),
+    {
+      id: "people",
+      label:
+        target.kind === "trigger"
+          ? "Latest entries"
+          : target.kind === "goal"
+            ? "Reached"
+            : target.kind === "end" || (target.kind === "step" && target.step.kind === "exit")
+              ? "Left here"
+              : "People here",
+    },
+    ...(isStep ? ([{ id: "activity", label: "Activity" }] as const) : []),
   ];
-  const [tab, setTab] = useState<Tab>("details");
-  const { eyebrow, title } = titleFor(sequence, target);
+  const [tab, setTab] = useState<Tab>("overview");
+  const { eyebrow, title } = titleFor(sequence, target, nums);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -90,58 +85,68 @@ function PanelInner({
   }, [onClose]);
 
   return (
-    <aside
-      aria-label={`${eyebrow}: ${title}`}
-      className={cn(
-        "z-[70] flex flex-col bg-card shadow-2xl",
-        // Phones and tablets: a bottom sheet. Desktop: a panel on the right of the canvas.
-        "fixed inset-x-0 bottom-0 max-h-[82dvh] rounded-t-2xl border-t border-border",
-        "lg:absolute lg:inset-y-0 lg:bottom-auto lg:left-auto lg:right-0 lg:max-h-none lg:w-[440px] lg:rounded-none lg:border-l lg:border-t-0"
-      )}
-    >
-      <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-slate-300 lg:hidden" aria-hidden />
-      <header className="flex items-start gap-3 border-b border-border px-4 pb-3 pt-3 lg:pt-4">
-        <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">{eyebrow}</p>
-          <h2 className="truncate text-base font-semibold text-heading" title={title}>
-            {title}
-          </h2>
-        </div>
-        <button type="button" onClick={onClose} className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-muted hover:bg-subtle hover:text-heading" aria-label="Close panel">
-          <X className="h-5 w-5" aria-hidden />
-        </button>
-      </header>
-      <div role="tablist" aria-label="Step sections" className="flex gap-1 overflow-x-auto border-b border-border px-3">
-        {tabs.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            role="tab"
-            aria-selected={tab === t.id}
-            onClick={() => setTab(t.id)}
-            className={cn(
-              "-mb-px min-h-10 shrink-0 border-b-2 px-2.5 text-sm font-medium",
-              tab === t.id ? "border-accent text-accent" : "border-transparent text-muted hover:text-heading"
-            )}
-          >
-            {t.label}
+    <>
+      <button type="button" aria-label="Close panel" onClick={onClose} className="fixed inset-0 z-[69] bg-slate-950/30 lg:hidden" />
+      <aside
+        aria-label={`${eyebrow}: ${title}`}
+        className={cn(
+          "z-[70] flex flex-col bg-card shadow-2xl",
+          "fixed inset-x-0 bottom-0 max-h-[85dvh] rounded-t-2xl border-t border-border",
+          "lg:inset-x-auto lg:bottom-0 lg:right-0 lg:top-14 lg:max-h-none lg:w-[480px] lg:rounded-none lg:border-l lg:border-t-0"
+        )}
+      >
+        <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-slate-300 lg:hidden" aria-hidden />
+        <header className="flex items-start gap-3 border-b border-border px-4 pb-3 pt-3 lg:pt-4">
+          <div className="min-w-0 flex-1">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">{eyebrow}</p>
+            <h2 className="truncate text-base font-semibold text-heading" title={title}>
+              {title}
+            </h2>
+          </div>
+          <button type="button" onClick={onClose} className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-muted hover:bg-subtle hover:text-heading" aria-label="Close panel">
+            <X className="h-5 w-5" aria-hidden />
           </button>
-        ))}
-      </div>
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
-        {tab === "details" ? <Details sequence={sequence} target={target} stats={stats} override={override} /> : null}
-        {tab === "preview" && target.kind === "step" ? <Preview sequence={sequence} stepKey={target.step.key} subjects={previewSubjects} /> : null}
-        {tab === "edit" && target.kind === "step" && target.step.kind === "email" ? (
-          <EditCopy sequenceKey={sequence.key} step={target.step} override={override} onSaved={() => setTab("preview")} />
-        ) : null}
-        {tab === "people" ? <People sequenceKey={sequence.key} target={target} /> : null}
-        {tab === "sends" && target.kind === "step" ? <Sends sequenceKey={sequence.key} stepKey={target.step.key} /> : null}
-      </div>
-    </aside>
+        </header>
+        <div role="tablist" aria-label="Step sections" className="flex gap-1 overflow-x-auto border-b border-border px-3">
+          {tabs.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              role="tab"
+              aria-selected={tab === t.id}
+              onClick={() => setTab(t.id)}
+              className={cn("-mb-px min-h-10 shrink-0 border-b-2 px-2.5 text-sm font-medium", tab === t.id ? "border-accent text-accent" : "border-transparent text-muted hover:text-heading")}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
+          {tab === "overview" ? <Overview sequence={sequence} target={target} stats={stats} override={override} nums={nums} windowDays={windowDays} onSelectStep={onSelectStep} /> : null}
+          {tab === "preview" && target.kind === "step" ? <Preview sequence={sequence} stepKey={target.step.key} subjects={previewSubjects} /> : null}
+          {tab === "edit" && target.kind === "step" && target.step.kind === "email" ? (
+            <EditCopy sequenceKey={sequence.key} step={target.step} override={override} onSaved={() => setTab("preview")} />
+          ) : null}
+          {tab === "people" ? <People sequenceKey={sequence.key} target={target} onOpenJourney={onOpenJourney} /> : null}
+          {tab === "activity" && target.kind === "step" ? <StepActivity sequenceKey={sequence.key} stepKey={target.step.key} onOpenJourney={onOpenJourney} /> : null}
+        </div>
+      </aside>
+    </>
   );
 }
 
-/* ---------------------------------------------------------------- details */
+function titleFor(seq: SequenceDefinition, t: PanelTarget, nums: Map<string, number>): { eyebrow: string; title: string } {
+  if (t.kind === "trigger") return { eyebrow: "Trigger: who enters", title: TRIGGER_LABELS[seq.trigger] ?? seq.trigger };
+  if (t.kind === "goal") return { eyebrow: "Goal", title: seq.goalLabel || (seq.goal ? GOAL_LABELS[seq.goal] : "Goal") };
+  if (t.kind === "end") return { eyebrow: "End", title: "Finished the sequence" };
+  const s = t.step;
+  const num = nums.get(s.key);
+  const kind = { email: `Email ${s.kind === "email" ? s.code : ""}`, wait: "Wait", condition: "If / else", waitFor: "Wait for", exit: "Exit" }[s.kind];
+  const title = s.kind === "wait" ? waitLabel(s) : s.label;
+  return { eyebrow: num ? `Step ${num} · ${kind}` : kind, title };
+}
+
+/* ---------------------------------------------------------------- overview */
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -152,108 +157,159 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-function StatGrid({ items }: { items: { label: string; value: string }[] }) {
+function StatGrid({ items }: { items: { label: string; value: string; hint?: string; warn?: boolean }[] }) {
   return (
     <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3">
       {items.map((i) => (
         <div key={i.label} className="rounded-lg border border-border bg-subtle/40 px-3 py-2">
           <dt className="text-[11px] uppercase tracking-wide text-muted">{i.label}</dt>
-          <dd className="text-lg font-semibold tabular-nums text-heading">{i.value}</dd>
+          <dd className={cn("text-lg font-semibold tabular-nums", i.warn ? "text-amber-700" : "text-heading")}>{i.value}</dd>
+          {i.hint ? <dd className="text-[11px] text-muted">{i.hint}</dd> : null}
         </div>
       ))}
     </dl>
   );
 }
 
-function stepName(seq: SequenceDefinition, key: string | undefined): string {
-  if (!key) return "End";
-  const s = seq.steps.find((x) => x.key === key);
-  if (!s) return key;
-  if (s.kind === "email") return `${s.code} ${s.label}`;
-  if (s.kind === "wait") return waitLabel(s);
-  return s.label;
+function Reasons({ title, counts }: { title: string; counts: Record<string, number> }) {
+  const rows = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+  if (!rows.length) return null;
+  return (
+    <div>
+      <p className="mb-1 text-xs font-medium text-muted">{title}</p>
+      <ul className="divide-y divide-border rounded-lg border border-border text-sm">
+        {rows.map(([r, v]) => (
+          <li key={r} className="flex items-center justify-between px-3 py-1.5">
+            <span className="text-heading">{reasonLabel(r)}</span>
+            <span className="tabular-nums text-muted">{n(v)}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
 }
 
-function Details({ sequence, target, stats, override }: { sequence: SequenceDefinition; target: PanelTarget; stats: SequenceStats; override: StepOverride | null }) {
+function StepLink({ seq, k, nums, onSelectStep }: { seq: SequenceDefinition; k: string | undefined; nums: Map<string, number>; onSelectStep: (key: string) => void }) {
+  if (!k || !seq.steps.some((s) => s.key === k)) return <span>End of the sequence</span>;
+  return (
+    <button type="button" onClick={() => onSelectStep(k)} className="text-right font-medium text-accent hover:underline">
+      {stepShortName(seq, k, nums)}
+    </button>
+  );
+}
+
+function Plain({ children }: { children: ReactNode }) {
+  return <p className="rounded-lg bg-indigo-50/70 px-3 py-2 text-sm text-indigo-950">{children}</p>;
+}
+
+function Overview({
+  sequence,
+  target,
+  stats,
+  override,
+  nums,
+  windowDays,
+  onSelectStep,
+}: {
+  sequence: SequenceDefinition;
+  target: PanelTarget;
+  stats: SequenceStats;
+  override: StepOverride | null;
+  nums: Map<string, number>;
+  windowDays: number;
+  onSelectStep: (key: string) => void;
+}) {
+  const w = `${windowDays}d`;
   if (target.kind === "trigger") {
     return (
       <div className="space-y-4">
+        <Plain>{TRIGGER_DETAILS[sequence.trigger] ?? sequence.description}</Plain>
         <StatGrid
           items={[
+            { label: "In it now", value: n(stats.enrolledNow) },
+            { label: `Entered (${w})`, value: n(stats.entered) },
             { label: "Entered (all time)", value: n(stats.enteredAll) },
-            { label: "Entered (30 days)", value: n(stats.entered30) },
-            { label: "On it now", value: n(stats.enrolledNow) },
-            { label: "Reached goal", value: n(stats.goal) },
-            { label: "Completed", value: n(stats.completed) },
-            { label: "Exited early", value: n(stats.exited) },
+            { label: "Reached goal", value: n(stats.goalAll), hint: "all time" },
+            { label: "Finished", value: n(stats.completedAll), hint: "all time" },
+            { label: "Left early", value: n(stats.exitedAll), hint: "all time" },
           ]}
         />
         <dl className="divide-y divide-border">
-          <Row label="Starts when">{TRIGGER_LABELS[sequence.trigger] ?? sequence.trigger}</Row>
           <Row label="Audience">{sequence.audience === "partner" ? "Partners" : "Businesses"}</Row>
-          <Row label="First step">{stepName(sequence, sequence.entry)}</Row>
+          <Row label="First step">
+            <StepLink seq={sequence} k={sequence.entry} nums={nums} onSelectStep={onSelectStep} />
+          </Row>
+          <Row label="Enters">Once per cycle. Only accounts whose trigger happens after the sequence is switched on join by themselves.</Row>
           {sequence.replacesLegacy?.length ? <Row label="Replaces">{sequence.replacesLegacy.join(", ")}</Row> : null}
         </dl>
-        <p className="text-sm text-muted">{sequence.description}</p>
       </div>
     );
   }
   if (target.kind === "goal") {
     return (
       <div className="space-y-4">
+        <Plain>The moment an account reaches this goal it leaves the sequence, whatever step it is on, and gets no more emails from it.</Plain>
         <StatGrid
           items={[
-            { label: "Reached", value: n(stats.goal) },
-            { label: "Goal rate", value: pct(stats.goal, stats.enteredAll) },
-            { label: "Entered", value: n(stats.enteredAll) },
+            { label: `Reached (${w})`, value: n(stats.goal) },
+            { label: "Reached (all time)", value: n(stats.goalAll) },
+            { label: "Goal rate", value: ratio(stats.goalAll, stats.enteredAll), hint: "of everyone who entered" },
           ]}
         />
-        <p className="text-sm text-muted">Reaching the goal at any point ends the sequence early for that account, so it gets no more emails from it.</p>
       </div>
     );
   }
   if (target.kind === "end") {
     return (
       <div className="space-y-4">
+        <Plain>Accounts that reach the end of any branch finish the sequence and get no more emails from it.</Plain>
         <StatGrid
           items={[
-            { label: "Completed the sequence", value: n(stats.steps.end?.finishedAll ?? stats.completed) },
-            { label: "Reached the goal", value: n(stats.goal) },
+            { label: `Finished (${w})`, value: n(stats.completed) },
+            { label: "Finished (all time)", value: n(stats.completedAll) },
           ]}
         />
-        <p className="text-sm text-muted">Accounts that reach the end of any branch finish the sequence and get no more emails from it.</p>
       </div>
     );
   }
 
   const step = target.step;
-  const s = stats.steps[step.key];
-  const here = s?.here ?? 0;
+  const s = stats.steps[step.key] ?? emptyStep();
   switch (step.kind) {
     case "email": {
       const subject = override?.subject || step.content.subject;
       const preheader = override?.preheader || step.content.preheader;
       return (
         <div className="space-y-4">
+          <Plain>
+            {describeStep(step, override?.subject)}.{" "}
+            {step.stream === "billing"
+              ? "A billing email: it always sends, even to people who unsubscribed from marketing."
+              : "A marketing email: it skips anyone unsubscribed and respects the send cap (1 a day, 4 a week)."}
+          </Plain>
           <StatGrid
             items={[
-              { label: "Sent (all time)", value: n(s?.sentAll ?? 0) },
-              { label: "Sent (30 days)", value: n(s?.sent30 ?? 0) },
-              { label: "Click rate", value: pct(s?.clickedAll ?? 0, s?.sentAll ?? 0) },
-              { label: "Waiting to send", value: n(here) },
-              { label: "Skipped (30 days)", value: n(s?.skipped30 ?? 0) },
-              { label: "Failed", value: n(s?.failedAll ?? 0) },
+              { label: `Sent (${w})`, value: n(s.sent) },
+              { label: "Clicked", value: ratio(s.clicked, s.sent), hint: `${n(s.clicked)} people` },
+              { label: "Waiting to send", value: n(s.here) },
+              { label: `Skipped (${w})`, value: n(s.skipped), warn: s.skipped > 0 },
+              { label: `Failed (${w})`, value: n(s.failed), warn: s.failed > 0 },
+              { label: "Last sent", value: s.lastAt ? consoleDateTime(s.lastAt).replace(/, \d{4}/, "") : "Never" },
             ]}
           />
+          <Reasons title="Why emails were skipped" counts={s.skipReasons} />
+          <Reasons title="Why sends failed" counts={s.failReasons} />
           <dl className="divide-y divide-border">
             <Row label="Subject">{subject}</Row>
             <Row label="Preheader">{preheader}</Row>
             <Row label="Stream">
               <ConsoleBadge tone={step.stream === "billing" ? "info" : "accent"}>{step.stream === "billing" ? "Billing (always sends)" : `Marketing · ${step.category}`}</ConsoleBadge>
             </Row>
-            <Row label="From">{step.stream === "billing" ? "ShootPortal Billing" : "Jackson at ShootPortal"}</Row>
+            <Row label="From">{step.stream === "billing" && sequence.audience === "business" ? "ShootPortal Billing" : "Jackson at ShootPortal"}</Row>
             <Row label="Design">{step.template === "letter" ? "Plain letter" : "Designed"}</Row>
-            <Row label="Then">{stepName(sequence, step.next)}</Row>
+            <Row label="Then">
+              <StepLink seq={sequence} k={step.next} nums={nums} onSelectStep={onSelectStep} />
+            </Row>
             {override?.updatedAt ? <Row label="Copy edited">{consoleDateTime(override.updatedAt)} CT</Row> : null}
           </dl>
         </div>
@@ -262,30 +318,38 @@ function Details({ sequence, target, stats, override }: { sequence: SequenceDefi
     case "wait":
       return (
         <div className="space-y-4">
-          <StatGrid items={[{ label: "Waiting now", value: n(here) }]} />
+          <Plain>
+            {waitLabel(step)}.{" "}
+            {step.alignToMorning === false || "until" in step.wait ? "" : "The next email lands around 9:30 AM in the account's own time zone."}
+          </Plain>
+          <StatGrid items={[{ label: "Waiting now", value: n(s.here) }]} />
           <dl className="divide-y divide-border">
-            <Row label="Waits">{waitLabel(step)}</Row>
-            <Row label="Sends at">{step.alignToMorning === false ? "As soon as the wait ends" : "9:30 AM in the account's time zone"}</Row>
-            <Row label="Then">{stepName(sequence, step.next)}</Row>
+            <Row label="Then">
+              <StepLink seq={sequence} k={step.next} nums={nums} onSelectStep={onSelectStep} />
+            </Row>
           </dl>
         </div>
       );
     case "condition": {
-      const yes = s?.outcomes.yes ?? 0;
-      const no = s?.outcomes.no ?? 0;
+      const yes = s.outcomes.yes ?? 0;
+      const no = s.outcomes.no ?? 0;
       return (
         <div className="space-y-4">
+          <Plain>Checks the account right now: {(CONDITION_LABELS[step.test] ?? step.test).toLowerCase()} Yes goes one way, No the other.</Plain>
           <StatGrid
             items={[
-              { label: "Yes", value: n(yes) },
-              { label: "No", value: n(no) },
-              { label: "Yes share", value: pct(yes, yes + no) },
+              { label: `Yes (${w})`, value: n(yes) },
+              { label: `No (${w})`, value: n(no) },
+              { label: "Yes share", value: ratio(yes, yes + no) },
             ]}
           />
           <dl className="divide-y divide-border">
-            <Row label="Checks">{CONDITION_LABELS[step.test] ?? step.test}</Row>
-            <Row label="If yes">{stepName(sequence, step.yes)}</Row>
-            <Row label="If no">{stepName(sequence, step.no)}</Row>
+            <Row label="If yes">
+              <StepLink seq={sequence} k={step.yes} nums={nums} onSelectStep={onSelectStep} />
+            </Row>
+            <Row label="If no">
+              <StepLink seq={sequence} k={step.no} nums={nums} onSelectStep={onSelectStep} />
+            </Row>
           </dl>
         </div>
       );
@@ -293,25 +357,29 @@ function Details({ sequence, target, stats, override }: { sequence: SequenceDefi
     case "waitFor":
       return (
         <div className="space-y-4">
+          <Plain>{waitForLabel(step)}. Whichever comes first decides the path.</Plain>
           <StatGrid
             items={[
-              { label: "Waiting now", value: n(here) },
-              { label: "Event happened", value: n(s?.outcomes.event ?? 0) },
-              { label: "Timed out", value: n(s?.outcomes.timeout ?? 0) },
+              { label: "Waiting now", value: n(s.here) },
+              { label: `Happened (${w})`, value: n(s.outcomes.event ?? 0) },
+              { label: `Timed out (${w})`, value: n(s.outcomes.timeout ?? 0) },
             ]}
           />
           <dl className="divide-y divide-border">
-            <Row label="Waits for">{waitForLabel(step)}</Row>
-            <Row label="If it happens">{stepName(sequence, step.onEvent)}</Row>
-            <Row label="If time runs out">{stepName(sequence, step.onTimeout)}</Row>
+            <Row label="If it happens">
+              <StepLink seq={sequence} k={step.onEvent} nums={nums} onSelectStep={onSelectStep} />
+            </Row>
+            <Row label="If time runs out">
+              <StepLink seq={sequence} k={step.onTimeout} nums={nums} onSelectStep={onSelectStep} />
+            </Row>
           </dl>
         </div>
       );
     case "exit":
       return (
         <div className="space-y-4">
-          <StatGrid items={[{ label: "Finished here", value: n(s?.finishedAll ?? 0) }]} />
-          {step.moveTo ? <p className="text-sm text-muted">Accounts that reach this step leave and move to {step.moveTo.replace(/_/g, " ")}.</p> : null}
+          <Plain>{describeStep(step)}. Nothing else from this sequence is sent.</Plain>
+          <StatGrid items={[{ label: `Left here (${w})`, value: n(s.finished) }]} />
         </div>
       );
   }
@@ -328,7 +396,9 @@ function Preview({ sequence, stepKey, subjects }: { sequence: SequenceDefinition
   const [subjectId, setSubjectId] = useState("");
   const [filter, setFilter] = useState("");
   const [view, setView] = useState<"html" | "text">("html");
+  const [device, setDevice] = useState<"desktop" | "mobile">("desktop");
   const [state, setState] = useState<PreviewState>({ status: "loading" });
+  const [test, setTest] = useState<{ status: "idle" | "sending" | "sent" | "error"; message?: string }>({ status: "idle" });
   const shown = useMemo(() => {
     const q = filter.trim().toLowerCase();
     return (q ? subjects.filter((s) => s.name.toLowerCase().includes(q)) : subjects).slice(0, 200);
@@ -353,7 +423,25 @@ function Preview({ sequence, stepKey, subjects }: { sequence: SequenceDefinition
     return () => controller.abort();
   }, [sequence.key, stepKey, subjectId]);
 
+  const sendTest = async () => {
+    setTest({ status: "sending" });
+    try {
+      const res = await fetch(`/api/platform/automations/${sequence.key}/steps/${encodeURIComponent(stepKey)}/test-send`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ businessId: subjectId || null }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { to?: string; error?: string };
+      if (!res.ok) throw new Error(data.error || "Couldn't send the test.");
+      setTest({ status: "sent", message: `Sent to ${data.to}. Check your inbox.` });
+    } catch (err) {
+      setTest({ status: "error", message: err instanceof Error ? err.message : "Couldn't send the test." });
+    }
+  };
+
   const who = sequence.audience === "partner" ? "partner" : "business";
+  const seg = (active: boolean) => cn("inline-flex min-h-8 items-center gap-1 rounded-md px-2.5 text-xs font-medium", active ? "bg-accent-subtle text-accent" : "text-muted hover:text-heading");
   return (
     <div className="space-y-3">
       <div className="space-y-2">
@@ -370,12 +458,7 @@ function Preview({ sequence, stepKey, subjects }: { sequence: SequenceDefinition
             className="h-9 w-full rounded-lg border border-border bg-card px-2.5 text-sm text-heading placeholder:text-muted"
           />
         ) : null}
-        <select
-          id="preview-subject"
-          value={subjectId}
-          onChange={(e) => setSubjectId(e.target.value)}
-          className="h-10 w-full rounded-lg border border-border bg-card px-2.5 text-sm text-heading"
-        >
+        <select id="preview-subject" value={subjectId} onChange={(e) => setSubjectId(e.target.value)} className="h-10 w-full rounded-lg border border-border bg-card px-2.5 text-sm text-heading">
           <option value="">Sample data (Coastal Light Media)</option>
           {shown.map((s) => (
             <option key={s.id} value={s.id}>
@@ -385,6 +468,35 @@ function Preview({ sequence, stepKey, subjects }: { sequence: SequenceDefinition
           ))}
         </select>
       </div>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="inline-flex rounded-lg border border-border bg-card p-0.5" role="radiogroup" aria-label="Screen">
+          <button type="button" role="radio" aria-checked={device === "desktop"} onClick={() => setDevice("desktop")} className={seg(device === "desktop")}>
+            <Monitor className="h-3.5 w-3.5" aria-hidden /> Desktop
+          </button>
+          <button type="button" role="radio" aria-checked={device === "mobile"} onClick={() => setDevice("mobile")} className={seg(device === "mobile")}>
+            <Smartphone className="h-3.5 w-3.5" aria-hidden /> Mobile
+          </button>
+        </div>
+        <div className="inline-flex rounded-lg border border-border bg-card p-0.5" role="radiogroup" aria-label="Format">
+          {(["html", "text"] as const).map((v) => (
+            <button key={v} type="button" role="radio" aria-checked={view === v} onClick={() => setView(v)} className={seg(view === v)}>
+              {v === "html" ? "Email" : "Plain text"}
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          onClick={() => void sendTest()}
+          disabled={test.status === "sending" || state.status !== "ready"}
+          title="Sends this exact email, with [TEST] in the subject, to your own address only"
+          className="ml-auto inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 text-xs font-semibold text-heading hover:bg-accent-subtle disabled:opacity-50"
+        >
+          {test.status === "sending" ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : <Send className="h-3.5 w-3.5" aria-hidden />}
+          Send test to me
+        </button>
+      </div>
+      {test.message ? <p className={cn("text-xs", test.status === "error" ? "text-red-700" : "text-emerald-700")}>{test.message}</p> : null}
 
       {state.status === "loading" ? (
         <div className="flex h-48 items-center justify-center text-muted">
@@ -403,22 +515,8 @@ function Preview({ sequence, stepKey, subjects }: { sequence: SequenceDefinition
             </p>
             {subjectId && state.usedSample ? <p className="text-amber-700">That account has no data for this email yet, so sample values fill the gaps.</p> : null}
           </div>
-          <div className="inline-flex rounded-lg border border-border bg-card p-0.5" role="radiogroup" aria-label="Format">
-            {(["html", "text"] as const).map((v) => (
-              <button
-                key={v}
-                type="button"
-                role="radio"
-                aria-checked={view === v}
-                onClick={() => setView(v)}
-                className={cn("min-h-8 rounded-md px-3 text-xs font-medium", view === v ? "bg-accent-subtle text-accent" : "text-muted hover:text-heading")}
-              >
-                {v === "html" ? "Email" : "Plain text"}
-              </button>
-            ))}
-          </div>
           {view === "html" ? (
-            <div className="overflow-hidden rounded-lg border border-border">
+            <div className={cn("overflow-hidden rounded-lg border border-border bg-slate-100", device === "mobile" && "mx-auto w-[375px] max-w-full rounded-[1.75rem] border-[6px] border-slate-800")}>
               <EmailHtmlFrame html={state.html} title={state.subject || "Email preview"} />
             </div>
           ) : (
@@ -554,9 +652,9 @@ function Field({ label, count, hint, children }: { label: string; count?: number
   );
 }
 
-/* ---------------------------------------------------------------- people + sends */
+/* ---------------------------------------------------------------- people + activity */
 
-type MembersState = { status: "loading" } | { status: "ready"; total: number; members: StepMember[]; sends: StepSend[] } | { status: "error"; message: string };
+type MembersState = { status: "loading" } | { status: "ready"; total: number; members: StepMember[] } | { status: "error"; message: string };
 
 function useMembers(sequenceKey: string, stepKey: string, finished: boolean): MembersState {
   const [state, setState] = useState<MembersState>({ status: "loading" });
@@ -569,12 +667,12 @@ function useMembers(sequenceKey: string, stepKey: string, finished: boolean): Me
       signal: controller.signal,
     })
       .then(async (res) => {
-        const data = (await res.json().catch(() => ({}))) as { total?: number; members?: StepMember[]; sends?: StepSend[]; error?: string };
+        const data = (await res.json().catch(() => ({}))) as { total?: number; members?: StepMember[]; error?: string };
         if (!res.ok) {
           setState({ status: "error", message: data.error || "Couldn't load this step." });
           return;
         }
-        setState({ status: "ready", total: data.total ?? 0, members: data.members ?? [], sends: data.sends ?? [] });
+        setState({ status: "ready", total: data.total ?? 0, members: data.members ?? [] });
       })
       .catch((err: Error) => {
         if (err.name !== "AbortError") setState({ status: "error", message: "Couldn't load this step right now." });
@@ -592,7 +690,7 @@ function Loading() {
   );
 }
 
-function People({ sequenceKey, target }: { sequenceKey: string; target: PanelTarget }) {
+function People({ sequenceKey, target, onOpenJourney }: { sequenceKey: string; target: PanelTarget; onOpenJourney: (id: string) => void }) {
   const stepKey = target.kind === "trigger" ? "__trigger" : target.kind === "goal" ? "__goal" : target.kind === "end" ? "__end" : target.step.key;
   const finished = target.kind === "step" && target.step.kind === "exit";
   const state = useMembers(sequenceKey, stepKey, finished);
@@ -606,7 +704,7 @@ function People({ sequenceKey, target }: { sequenceKey: string; target: PanelTar
           : target.kind === "goal"
             ? "Nobody has reached the goal yet."
             : finished || target.kind === "end"
-              ? "Nobody has finished here yet."
+              ? "Nobody has left here yet."
               : "Nobody is on this step right now."}
       </p>
     );
@@ -615,25 +713,21 @@ function People({ sequenceKey, target }: { sequenceKey: string; target: PanelTar
     <div className="space-y-2">
       <p className="text-xs text-muted">
         {n(state.total)} {state.total === 1 ? "account" : "accounts"}
-        {state.total > state.members.length ? `, showing ${n(state.members.length)}` : ""}
+        {state.total > state.members.length ? `, showing ${n(state.members.length)}` : ""}. Click a name for its journey.
       </p>
       <ul className="divide-y divide-border rounded-lg border border-border">
         {state.members.map((m) => (
           <li key={m.enrollmentId} className="px-3 py-2.5">
             <div className="flex items-center justify-between gap-2">
-              {m.subject.href ? (
-                <Link href={m.subject.href} className="truncate text-sm font-medium text-accent hover:underline">
-                  {m.subject.name}
-                </Link>
-              ) : (
-                <span className="truncate text-sm font-medium text-heading">{m.subject.name}</span>
-              )}
+              <button type="button" onClick={() => onOpenJourney(m.subject.id)} className="truncate text-left text-sm font-medium text-accent hover:underline">
+                {m.subject.name}
+              </button>
               {m.enrolledBy === "manual" ? <ConsoleBadge tone="neutral">Added by hand</ConsoleBadge> : null}
             </div>
             <p className="mt-0.5 text-xs text-muted">
               Entered {consoleDateTime(m.enteredAt)} CT
-              {m.nextRunAt && m.status === "active" ? ` · next step ${consoleDateTime(m.nextRunAt)} CT` : ""}
-              {m.finishedAt && m.status !== "active" ? ` · finished ${consoleDateTime(m.finishedAt)} CT` : ""}
+              {m.nextRunAt && m.status === "active" ? ` · moves on ${consoleDateTime(m.nextRunAt)} CT` : ""}
+              {m.finishedAt && m.status !== "active" ? ` · left ${consoleDateTime(m.finishedAt)} CT` : ""}
             </p>
           </li>
         ))}
@@ -642,44 +736,27 @@ function People({ sequenceKey, target }: { sequenceKey: string; target: PanelTar
   );
 }
 
-function Sends({ sequenceKey, stepKey }: { sequenceKey: string; stepKey: string }) {
-  const state = useMembers(sequenceKey, stepKey, false);
-  const open = useOpenPlatformEmail();
+function StepActivity({ sequenceKey, stepKey, onOpenJourney }: { sequenceKey: string; stepKey: string; onOpenJourney: (id: string) => void }) {
+  const [state, setState] = useState<{ status: "loading" } | { status: "ready"; events: ActivityEvent[] } | { status: "error" }>({ status: "loading" });
+  useEffect(() => {
+    const controller = new AbortController();
+    setState({ status: "loading" });
+    fetch(`/api/platform/automations/${sequenceKey}/activity?step=${encodeURIComponent(stepKey)}`, { credentials: "include", cache: "no-store", signal: controller.signal })
+      .then(async (res) => {
+        const data = (await res.json().catch(() => ({}))) as { events?: ActivityEvent[] };
+        setState(res.ok ? { status: "ready", events: data.events ?? [] } : { status: "error" });
+      })
+      .catch((err: Error) => {
+        if (err.name !== "AbortError") setState({ status: "error" });
+      });
+    return () => controller.abort();
+  }, [sequenceKey, stepKey]);
   if (state.status === "loading") return <Loading />;
-  if (state.status === "error") return <p className="text-sm text-muted">{state.message}</p>;
-  if (!state.sends.length) return <p className="rounded-lg border border-dashed border-border px-4 py-8 text-center text-sm text-muted">No sends yet.</p>;
+  if (state.status === "error") return <p className="text-sm text-muted">Couldn&apos;t load this step&apos;s activity right now.</p>;
   return (
-    <ul className="divide-y divide-border rounded-lg border border-border">
-      {state.sends.map((s) => (
-        <li key={s.key} className="px-3 py-2.5">
-          <div className="flex items-center justify-between gap-2">
-            {s.subject.href ? (
-              <Link href={s.subject.href} className="truncate text-sm font-medium text-accent hover:underline">
-                {s.subject.name}
-              </Link>
-            ) : (
-              <span className="truncate text-sm font-medium text-heading">{s.subject.name}</span>
-            )}
-            <span className="shrink-0 text-xs text-muted">{consoleDateTime(s.sentAt)} CT</span>
-          </div>
-          {s.subjectLine ? <p className="mt-0.5 truncate text-xs text-muted">{s.subjectLine}</p> : null}
-          <div className="mt-1.5 flex flex-wrap items-center gap-2">
-            {open ? (
-              <button
-                type="button"
-                onClick={() => open(s.key)}
-                className="inline-flex min-h-8 items-center gap-1.5 rounded-md border border-border bg-card px-2.5 text-xs font-medium text-accent hover:bg-accent-subtle"
-              >
-                <Mail className="h-3.5 w-3.5" aria-hidden />
-                Preview email
-              </button>
-            ) : null}
-            {s.recipient ? (
-              <span className="truncate text-xs text-muted">{s.recipient}</span>
-            ) : null}
-          </div>
-        </li>
-      ))}
-    </ul>
+    <div className="space-y-2">
+      <p className="text-xs text-muted">Latest 100 events on this step: sends (with the exact email), clicks, skips with the reason and failures.</p>
+      <ActivityFeed events={state.events} onOpenSubject={onOpenJourney} empty="Nothing has happened on this step yet." />
+    </div>
   );
 }

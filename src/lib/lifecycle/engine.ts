@@ -21,9 +21,14 @@
  *
  * Data retention (sequence H, src/lib/retention):
  * - `until: "deletion"` waits anchor on ctx.dates.deletionAt.
- * - Catch-up: in data_retention, when a wait's target is more than 24 hours past, the email right
- *   after it is skipped ("past_due_notice") instead of sending a stale notice. The final notice
- *   (h6_final_notice) is never skipped this way: the purge requires it.
+ * - Catch-up (every sequence, not only H): when an `until` wait's target has passed, the email it
+ *   leads to (through any conditions) is skipped as "past_due_notice" if the target is more than
+ *   24 hours past, or as "superseded" if the next `until` wait after that email has passed too.
+ *   So a late enrollee (a trial entering B on day 13) gets only the email after the last passed
+ *   wait, and only within 24 hours. The final notice (h6_final_notice) is never skipped this way:
+ *   the purge requires it.
+ * - An `until` wait whose anchor moved later while waiting (trial extended, renewal changed) waits
+ *   again on wake instead of continuing on the old schedule.
  * - A sent H email (step key "h…") sets business_data_retention.first_notice_at if empty; the
  *   final notice also sets final_notice_at.
  * - Any email using {{deletionDate}}, {{daysUntilDeletion}}, {{accessEndedDate}} (or the
@@ -172,6 +177,34 @@ export function waitTarget(step: WaitStep, ctx: LifecycleContext, nowMs: number)
   const align = step.alignToMorning ?? days > 0;
   if (!align) return raw;
   return days > 0 ? localMorning(raw, tz) : nextLocalMorning(raw, tz);
+}
+
+/** Follows condition steps (evaluated now) from `key` to the first step that isn't a condition. */
+function resolveThroughConditions(seq: SequenceDefinition, key: string, ctx: LifecycleContext): string | null {
+  let k: string | null = key;
+  for (let guard = 0; k && guard < MAX_STEPS_PER_ENROLLMENT; guard++) {
+    const s = getStep(seq, k);
+    if (!s || s.kind !== "condition") return k;
+    k = (evaluateCondition(s.test, ctx) ? s.yes : s.no) || null;
+  }
+  return k;
+}
+
+/** True when the first wait after `email` (through conditions and back-to-back emails) is an `until` wait that has already passed. */
+function laterUntilWaitPassed(seq: SequenceDefinition, email: EmailStep, ctx: LifecycleContext, nowMs: number): boolean {
+  let k: string | null = email.next ?? null;
+  for (let guard = 0; k && guard < MAX_STEPS_PER_ENROLLMENT; guard++) {
+    const s = getStep(seq, k);
+    if (!s) return false;
+    if (s.kind === "condition") k = (evaluateCondition(s.test, ctx) ? s.yes : s.no) || null;
+    else if (s.kind === "email") k = s.next ?? null;
+    else if (s.kind === "wait") {
+      if (!("until" in s.wait)) return false;
+      const t = waitTarget(s, ctx, nowMs);
+      return t != null && t <= nowMs;
+    } else return false;
+  }
+  return false;
 }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -642,19 +675,31 @@ async function processEnrollment(state: RunState, seq: SequenceDefinition, row: 
       }
       case "wait": {
         const target = waitTarget(step, ctx, nowMs);
-        if (cur.waitingSince || target == null || target <= nowMs) {
+        // An `until` wait is re-checked on wake: if its anchor moved later (a trial extended with
+        // A6, a renewal date changed), it waits again instead of sending on the old schedule.
+        const woke = cur.waitingSince && !("until" in step.wait && target != null && target > nowMs);
+        if (woke || target == null || target <= nowMs) {
           // Woken up, or the moment has passed: the wait is over.
           let to = step.next ?? null;
-          const stale = seq.key === RETENTION_SEQUENCE_KEY && "until" in step.wait && target != null && target < nowMs - DAY_MS;
-          const following = stale && to ? getStep(seq, to) : undefined;
+          // Catch-up (every sequence): when an `until` wait's moment has already passed, the email it
+          // leads to is skipped if it's stale (target over 24h ago) or superseded (the next `until`
+          // wait after that email has passed too, so a later, more relevant email is due now).
+          // A late enrollee gets only the email after the last passed wait, if within 24h.
+          // h6_final_notice is never skipped: the purge requires it.
+          const passed = "until" in step.wait && target != null && target <= nowMs;
+          const followingKey = passed && to ? resolveThroughConditions(seq, to, ctx) : null;
+          const following = followingKey ? getStep(seq, followingKey) : undefined;
           if (following?.kind === "email" && following.key !== FINAL_NOTICE_STEP) {
-            // Catch-up: don't send a notice whose moment passed over a day ago.
-            to = following.next ?? null;
-            if (!(await move(state, cur, to, nowMs))) return;
-            state.result.skipped += 1;
-            log(state, { sequence: seq.key, subjectId: row.subject_id, step: following.key, action: "skip", detail: "past_due_notice" });
-            await event(state, row, following.key, "skipped", { detail: { reason: "past_due_notice", waitTarget: new Date(target!).toISOString(), stream: following.stream } });
-            break;
+            const stale = target! < nowMs - DAY_MS;
+            const reason = stale ? "past_due_notice" : laterUntilWaitPassed(seq, following, ctx, nowMs) ? "superseded" : null;
+            if (reason) {
+              to = following.next ?? null;
+              if (!(await move(state, cur, to, nowMs))) return;
+              state.result.skipped += 1;
+              log(state, { sequence: seq.key, subjectId: row.subject_id, step: following.key, action: "skip", detail: reason });
+              await event(state, row, following.key, "skipped", { detail: { reason, waitTarget: new Date(target!).toISOString(), stream: following.stream } });
+              break;
+            }
           }
           if (!(await move(state, cur, to, nowMs))) return;
           break;

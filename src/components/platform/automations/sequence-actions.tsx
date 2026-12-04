@@ -13,15 +13,27 @@ export type SequenceSummary = {
   name: string;
   description: string;
   audience: "business" | "partner";
+  /** "New trials", "Customers who canceled"... */
+  audienceLine: string;
+  stage: "trial" | "paying" | "at_risk" | "lost" | "partners";
   triggerLabel: string;
   goalLabel: string | null;
   status: "active" | "paused";
   activatedAt: string | null;
   enrolledNow: number;
   enteredAll: number;
-  sent30: number;
+  /** In the page's window (7 / 30 / 90 days): */
+  entered: number;
+  sent: number;
+  clicked: number;
+  clickRate: number | null;
+  skipped: number;
+  failed: number;
   goal: number;
+  /** All time. */
+  goalAll: number;
   goalRate: number | null;
+  lastActivityAt: string | null;
   /** Null when it couldn't be counted. */
   eligible: number | null;
   replacesLegacy: string[];

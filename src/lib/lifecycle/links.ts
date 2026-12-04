@@ -77,7 +77,10 @@ function destinationPath(key: LifecycleLinkKey, ctx: LifecycleContext): string {
     case "compare":
       return "/compare";
     case "referral":
-      return ctx.referralUrl || "/billing#referral";
+      // The referral card (link, copy button, counts), not the public /r/<code> link itself: a
+      // click on that would set a referral cookie on the referrer's own browser and land them on
+      // signup. Emails that want the shareable URL in the text can use ctx.referralUrl directly.
+      return "/billing#referral";
     case "review":
       return process.env.LIFECYCLE_REVIEW_URL?.trim() || `mailto:${founderEmail()}?subject=${encodeURIComponent("Review")}`;
     case "partnerDashboard":
