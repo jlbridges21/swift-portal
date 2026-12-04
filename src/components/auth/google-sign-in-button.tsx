@@ -50,8 +50,11 @@ export function GoogleSignInButton({
   nextPath = "/auth/callback",
   disabled,
   allowed: allowedProp,
+  tone = "outline",
 }: {
   label?: string;
+  /** "dark": the strong, filled button used as the first option on /signup. */
+  tone?: "outline" | "dark";
   /** Path appended to current origin for redirectTo (must be allowlisted). */
   nextPath?: string;
   disabled?: boolean;
@@ -122,12 +125,16 @@ export function GoogleSignInButton({
     <div className="space-y-2">
       <Button
         type="button"
-        variant="outline"
-        className="w-full min-h-11 gap-2"
+        variant={tone === "dark" ? "default" : "outline"}
+        className={
+          tone === "dark"
+            ? "w-full min-h-12 gap-2.5 rounded-xl border-0 bg-[#131314] text-base font-semibold text-white hover:bg-[#2A2A2C]"
+            : "w-full min-h-11 gap-2"
+        }
         disabled={disabled || loading}
         onClick={() => void onClick()}
       >
-        <GoogleMark className="h-4 w-4" />
+        <GoogleMark className={tone === "dark" ? "h-[18px] w-[18px]" : "h-4 w-4"} />
         {loading ? "Redirecting..." : label}
       </Button>
       {error && <p className="text-sm text-red-600">{error}</p>}

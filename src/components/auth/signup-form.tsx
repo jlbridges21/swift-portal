@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Header } from "@/components/layout/header";
+import Image from "next/image";
+import { SITE_ICONS } from "@/lib/site-metadata";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -93,7 +94,6 @@ export function SignupForm({
     setIntent((prev) => ({ ...prev, path: "subscribe", interval: next }));
   }
   const [name, setName] = useState("");
-  const [ownerName, setOwnerName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [slug, setSlug] = useState("");
@@ -108,6 +108,10 @@ export function SignupForm({
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<{ message: string; portalUrl: string; confirmEmail: boolean } | null>(null);
   const [signingIn, setSigningIn] = useState(false);
+  // Errors show after the first submit attempt, next to each field.
+  const [submitted, setSubmitted] = useState(false);
+  const [editingSlug, setEditingSlug] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
     if (!slugTouched) {
@@ -154,7 +158,6 @@ export function SignupForm({
           slug,
           email,
           password,
-          ownerName,
           signupPath: intent.path,
           interval: intent.interval,
           source: intent.source,
@@ -217,8 +220,8 @@ export function SignupForm({
   if (done) {
     return (
       <div className="min-h-screen flex flex-col bg-background">
-        <Header />
-        <main className="flex flex-1 items-center justify-center px-4 py-16">
+        <SignupHeader />
+        <main className="flex flex-1 items-start justify-center px-4 py-12 sm:items-center sm:py-16">
           <Card className="w-full max-w-md">
             <CardHeader>
               <CardTitle>{done.confirmEmail ? "Confirm your email" : "Your account is ready"}</CardTitle>
@@ -245,305 +248,409 @@ export function SignupForm({
     );
   }
 
-  const preview =
-    slugStatus?.preview ||
-    (slug.trim() ? `${slug.trim().toLowerCase()}.${platformRootDomain}` : null);
+  const slugValid = slug.trim().length > 0 && (slugStatus === null || slugStatus.ok);
+  const portalHost = slug.trim()
+    ? (slugStatus?.ok && slugStatus.preview) || `${slug.trim().toLowerCase()}.${platformRootDomain}`
+    : null;
+  const saveFor = (interval: SignupInterval) => subscribeSaveLabel(quotes, interval);
+  const headline = !subscribing
+    ? `Start your ${trialDays}‑day free trial`
+    : offerKind === "intro" && selectedQuote && totalSavingsCents(selectedQuote) > 0
+      ? `Subscribe and save ${saveFor(selectedQuote.interval)}`
+      : offerKind === "referral" && referralHasDiscount
+        ? "Subscribe with your partner discount"
+        : "Subscribe to ShootPortal";
+  const subline = subscribing
+    ? "Create your account, then pay securely with Stripe. Same full product as the trial."
+    : "No credit card. Your website, booking link and client portal are ready in about 10 minutes.";
+  const payLabel =
+    offerKind === "intro" && save
+      ? `Save ${save}`
+      : offerKind === "referral" && referralHasDiscount
+        ? "Partner discount"
+        : "Subscribe today";
+
+  function fieldError(field: "name" | "email" | "password"): string | null {
+    if (!submitted) return null;
+    if (field === "name") {
+      if (name.trim().length < 2) return "Enter your business name (at least 2 characters).";
+      if (slugStatus && !slugStatus.ok) return "Pick a different portal address below.";
+      return null;
+    }
+    if (field === "email") {
+      if (!email.trim()) return "Enter your email.";
+      return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim()) ? null : "That email doesn't look right. Check for a typo.";
+    }
+    if (password.length >= 8) return null;
+    return password ? `Use at least 8 characters (${password.length} so far).` : "Create a password with at least 8 characters.";
+  }
+
+  function handleSubmit(event: React.FormEvent) {
+    event.preventDefault();
+    setSubmitted(true);
+    const firstBad = (["name", "email", "password"] as const).find((f) => {
+      if (f === "name") return name.trim().length < 2 || (slugStatus != null && !slugStatus.ok);
+      if (f === "email") return !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim());
+      return password.length < 8;
+    });
+    if (firstBad) {
+      document.getElementById(firstBad === "name" ? "name" : firstBad)?.focus();
+      return;
+    }
+    void onSubmit(event);
+  }
+
+  const nameErr = fieldError("name");
+  const emailErr = fieldError("email");
+  const passwordErr = fieldError("password");
+  const inputBad = "border-red-500 focus-visible:ring-red-500/30";
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
-      <Header />
-      <main className="flex flex-1 items-center justify-center px-4 py-16">
-        <Card className="w-full max-w-lg">
-          <CardHeader className="text-center">
-            <CardTitle>Get started with ShootPortal</CardTitle>
-            <CardDescription>Choose how you&apos;d like to begin. Same full product either way.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            {adminDemo && (
-              <div className="mb-5 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-                <p className="font-semibold">Admin demo signup</p>
-                <label className="mt-2 flex items-start gap-2">
-                  <input
-                    type="checkbox"
-                    className="mt-1 h-4 w-4"
-                    checked={skipReferral}
-                    onChange={(e) => toggleSkipReferral(e.target.checked)}
-                  />
-                  <span>
-                    Create without partner referral
-                    <span className="block text-xs">
-                      Ignores any partner referral saved in this browser, so this account gets no partner
-                      discount and earns no partner commission.
-                    </span>
-                  </span>
-                </label>
-              </div>
-            )}
+    <div className="min-h-screen flex flex-col bg-card sm:bg-background">
+      <SignupHeader />
+      <main className="flex flex-1 justify-center px-4 pb-16 pt-6 sm:px-6 sm:pt-12">
+        <div className="w-full max-w-[440px] sm:rounded-2xl sm:border sm:border-border sm:bg-card sm:p-8 sm:shadow-[0_24px_50px_-40px_rgba(79,70,229,0.45)]">
+          <h1 className="text-balance text-2xl font-bold tracking-tight text-heading sm:text-[1.65rem] sm:leading-tight">{headline}</h1>
+          <p className="mt-2 text-[0.95rem] leading-relaxed text-muted">{subline}</p>
 
+          {adminDemo && (
+            <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+              <p className="font-semibold">Admin demo signup</p>
+              <label className="mt-2 flex items-start gap-2">
+                <input
+                  type="checkbox"
+                  className="mt-1 h-4 w-4"
+                  checked={skipReferral}
+                  onChange={(e) => toggleSkipReferral(e.target.checked)}
+                />
+                <span>
+                  Create without partner referral
+                  <span className="block text-xs">
+                    Ignores any partner referral saved in this browser, so this account gets no partner discount and earns
+                    no partner commission.
+                  </span>
+                </span>
+              </label>
+            </div>
+          )}
+
+          {trialDays > 0 && (
             <div
-              className={cn("mb-5 grid gap-3", trialDays > 0 && "sm:grid-cols-2")}
+              className="mt-5 grid grid-cols-2 gap-1 rounded-xl border border-border bg-background p-1"
               role="radiogroup"
-              aria-label="How would you like to start?"
+              aria-label="How do you want to start?"
             >
-              {trialDays > 0 && (
+              {([
+                { key: "trial", title: `${trialDays}-day free trial`, sub: "No card needed", on: !subscribing },
+                { key: "pay", title: "Pay now", sub: payLabel, on: subscribing },
+              ] as const).map((o) => (
                 <button
+                  key={o.key}
                   type="button"
                   role="radio"
-                  aria-checked={!subscribing}
-                  onClick={() => setIntent((prev) => ({ ...prev, path: "trial", interval: null }))}
-                  data-sp-cta="signup:path_trial"
+                  aria-checked={o.on}
+                  data-sp-cta={o.key === "trial" ? "signup:path_trial" : "signup:path_subscribe"}
+                  onClick={() =>
+                    o.key === "trial"
+                      ? setIntent((prev) => ({ ...prev, path: "trial", interval: null }))
+                      : chooseInterval(intent.interval ?? "annual")
+                  }
                   className={cn(
-                    "flex min-h-11 flex-col rounded-xl border-2 p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
-                    !subscribing ? "border-accent bg-accent/5" : "border-border bg-card hover:border-accent/50"
+                    "flex min-h-12 flex-col items-center justify-center rounded-lg px-2 py-2 text-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                    o.on ? "bg-card text-heading shadow-sm ring-[1.5px] ring-accent" : "text-muted hover:text-heading"
                   )}
                 >
-                  <span className="text-xs font-semibold uppercase tracking-wide text-muted">
-                    {trialDays} days free
-                  </span>
-                  <span className="mt-1 text-base font-bold text-heading">Start Free Trial</span>
-                  <span className="mt-1 text-sm text-muted">
-                    Try ShootPortal free for {trialDays} days. No credit card required.
+                  <span className="text-sm font-bold">{o.title}</span>
+                  <span className={cn("text-xs", o.key === "pay" && offerKind === "intro" && save ? "font-bold text-emerald-700" : "text-muted")}>
+                    {o.sub}
                   </span>
                 </button>
-              )}
-              <button
-                type="button"
-                role="radio"
-                aria-checked={subscribing}
-                onClick={() => chooseInterval(intent.interval ?? "annual")}
-                data-sp-cta="signup:path_subscribe"
-                className={cn(
-                  "relative flex min-h-11 flex-col rounded-xl border-2 p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
-                  subscribing ? "border-accent bg-accent/5" : "border-border bg-card hover:border-accent/50"
-                )}
-              >
-                {offerKind === "intro" && (
-                  <span className="absolute -top-2.5 right-3 rounded-full bg-emerald-600 px-2 py-0.5 text-xs font-semibold text-white">
-                    Save {save}
-                  </span>
-                )}
-                <span className="text-xs font-semibold uppercase tracking-wide text-muted">Skip the trial</span>
-                <span className="mt-1 text-base font-bold text-heading">
-                  {offerKind === "intro" ? "Subscribe & Save" : "Subscribe Now"}
-                </span>
-                <span className="mt-1 text-sm text-muted">
-                  {offerKind === "intro"
-                    ? quotes.monthly && quotes.annual
-                      ? <>
-                          Subscribe today and save{" "}
-                          <strong className="text-emerald-700">{formatUsd(totalSavingsCents(quotes.annual))}</strong> on
-                          annual or <strong className="text-emerald-700">{formatUsd(totalSavingsCents(quotes.monthly))}</strong>{" "}
-                          on monthly.
-                        </>
-                      : `Ready to get started? Subscribe today and save ${save}.`
-                    : offerKind === "referral" && referralHasDiscount
-                      ? `Subscribe today with your ${offer?.partnerName ? `${offer.partnerName} ` : ""}partner discount.`
-                      : "Ready to get started? Subscribe today."}
-                </span>
-              </button>
+              ))}
             </div>
+          )}
 
-            {subscribing ? (
-              <div className="mb-5">
-                <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Billing">
-                  {(["monthly", "annual"] as const).map((option) => {
-                    const q = quotes[option];
-                    const discounted = q && q.savingsCents > 0;
-                    const total = q ? totalSavingsCents(q) : 0;
-                    const listCents = q ? (option === "annual" ? annualListCents(q) : q.regularCents) : 0;
-                    return (
-                      <button
-                        key={option}
-                        type="button"
-                        role="radio"
-                        aria-checked={intent.interval === option}
-                        onClick={() => chooseInterval(option)}
-                        className={cn(
-                          "flex min-h-11 flex-col items-start rounded-lg border px-3 py-2.5 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
-                          intent.interval === option
-                            ? "border-accent bg-accent/10 text-heading"
-                            : "border-border bg-card text-muted hover:text-heading"
-                        )}
-                      >
-                        <span className="flex w-full items-center justify-between gap-1 font-semibold text-heading">
-                          {option === "monthly" ? "Monthly" : "Annual"}
-                          {option === "annual" && <span className="text-xs font-medium text-emerald-700">Best value</span>}
-                        </span>
-                        {q ? (
-                          <>
-                            <span className="mt-1 text-lg font-bold text-heading">
-                              {total > 0 && (
-                                <span className="mr-1.5 text-sm font-normal text-muted line-through">
-                                  {formatUsd(listCents)}
-                                </span>
-                              )}
-                              {formatUsd(q.firstChargeCents)}
-                              <span className="text-xs font-normal text-muted">
-                                {option === "monthly" ? "/mo" : discounted ? " first year" : "/yr"}
-                              </span>
+          {subscribing && (
+            <div className="mt-4">
+              <div className="grid grid-cols-2 gap-2.5" role="radiogroup" aria-label="Billing">
+                {(["monthly", "annual"] as const).map((option) => {
+                  const q = quotes[option];
+                  const total = q ? totalSavingsCents(q) : 0;
+                  const listCents = q ? (option === "annual" ? annualListCents(q) : q.regularCents) : 0;
+                  const firstPeriod = q && q.introInvoices > 0;
+                  return (
+                    <button
+                      key={option}
+                      type="button"
+                      role="radio"
+                      aria-checked={intent.interval === option}
+                      onClick={() => chooseInterval(option)}
+                      className={cn(
+                        "flex min-h-11 flex-col items-start gap-0.5 rounded-xl border-[1.5px] p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                        intent.interval === option ? "border-accent bg-accent/10" : "border-border bg-card hover:border-accent/50"
+                      )}
+                    >
+                      <span className="flex w-full items-baseline justify-between gap-1 text-sm font-bold text-heading">
+                        {option === "monthly" ? "Monthly" : "Annual"}
+                        {option === "annual" && <span className="text-[11px] font-bold uppercase tracking-wide text-emerald-700">Best value</span>}
+                      </span>
+                      {q ? (
+                        <>
+                          <span className="text-xl font-extrabold tracking-tight text-heading tabular-nums">
+                            {total > 0 && <span className="mr-1 text-sm font-medium text-muted line-through">{formatUsd(listCents)}</span>}
+                            {formatUsd(option === "monthly" ? q.introChargeCents : q.firstChargeCents)}
+                            <span className="text-xs font-medium text-muted">
+                              {option === "monthly" ? "/mo" : firstPeriod ? " first year" : "/yr"}
                             </span>
-                            <span className="text-xs text-muted">
-                              {discounted
-                                ? option === "monthly"
-                                  ? `for ${q.introInvoices} months, then ${formatUsd(q.regularCents)}/mo`
-                                  : `${formatUsd(Math.round(q.regularCents / 12))}/mo billed yearly + ${formatUsd(q.savingsCents)} off today`
-                                : option === "monthly"
-                                  ? "Billed monthly"
-                                  : `${formatUsd(Math.round(q.regularCents / 12))}/mo billed yearly`}
+                          </span>
+                          <span className="text-xs text-muted">
+                            {option === "monthly"
+                              ? firstPeriod
+                                ? `For ${q.introInvoices} months, then ${formatUsd(q.regularCents)}/mo`
+                                : "Billed monthly"
+                              : `${firstPeriod ? "Then " : ""}${formatUsd(q.regularCents)}/year (${formatUsd(Math.round(q.regularCents / 12))}/mo)`}
+                          </span>
+                          {total > 0 && (
+                            <span className="mt-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-px text-xs font-bold text-emerald-700">
+                              Save {formatUsd(total)}
                             </span>
-                            {total > 0 && (
-                              <span className="mt-1.5 rounded border border-emerald-200 bg-emerald-50 px-1.5 py-px text-xs font-semibold text-emerald-700">
-                                Save {formatUsd(total)}
-                              </span>
-                            )}
-                          </>
-                        ) : (
-                          <span className="text-xs">{option === "monthly" ? "Billed monthly" : "Billed annually"}</span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-                {selectedQuote && (
-                  <p className="mt-3 rounded-lg bg-background px-3 py-2 text-center text-xs text-muted">
-                    You&apos;ll pay <strong className="text-heading">{formatUsd(selectedQuote.firstChargeCents)} today</strong>
-                    {totalSavingsCents(selectedQuote) > 0 && (
-                      <>
-                        {" · "}
-                        <strong className="text-emerald-700">You save {formatUsd(totalSavingsCents(selectedQuote))}</strong>
-                      </>
-                    )}
-                    <br />
-                    {selectedQuote.interval === "annual" ? selectedQuote.renewal : selectedQuote.summary}. Cancel anytime.
-                  </p>
-                )}
+                          )}
+                        </>
+                      ) : (
+                        <span className="text-xs text-muted">{option === "monthly" ? "Billed monthly" : "Billed annually"}</span>
+                      )}
+                    </button>
+                  );
+                })}
               </div>
-            ) : (
-              offerKind === "intro" && (
-                <p className="mb-5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-center text-sm text-emerald-900">
-                  Starting with the trial? You can still claim <strong>{save} off</strong> by subscribing any time
-                  before your trial ends.
+              {selectedQuote && (
+                <p className="mt-3.5 text-center text-[0.95rem] text-heading">
+                  <strong className="text-base text-heading">
+                    {selectedQuote.interval === "monthly"
+                      ? `${formatUsd(selectedQuote.introChargeCents)}/mo`
+                      : formatUsd(selectedQuote.firstChargeCents)}
+                  </strong>{" "}
+                  {selectedQuote.interval === "monthly"
+                    ? selectedQuote.introInvoices > 0
+                      ? `for ${selectedQuote.introInvoices} months, then ${formatUsd(selectedQuote.regularCents)}/mo.`
+                      : "billed monthly."
+                    : selectedQuote.introInvoices > 0
+                      ? `for your first year, then ${formatUsd(selectedQuote.regularCents)}/year.`
+                      : "billed yearly."}
+                  <br />
+                  <span className="text-[0.8rem] text-muted">Same product as the trial · Cancel anytime</span>
                 </p>
-              )
-            )}
-            <div className="mb-2 space-y-4">
-              {oauthAllowed !== false && (
-                <>
-                  <GoogleSignInButton
-                    label="Continue with Google"
-                    disabled={busy}
-                    allowed={oauthAllowed}
-                  />
-                  <AuthDivider label="or use email" />
-                </>
               )}
             </div>
-            <form className="space-y-4" onSubmit={onSubmit}>
-              <div className="space-y-2">
-                <Label htmlFor="name">Business name</Label>
-                <Input
-                  id="name"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  required
-                  minLength={2}
-                  placeholder="Acme Media"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="ownerName">Your name</Label>
-                <Input
-                  id="ownerName"
-                  value={ownerName}
-                  onChange={(e) => setOwnerName(e.target.value)}
-                  placeholder="Alex Rivera"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="slug">Portal address</Label>
-                <Input
-                  id="slug"
-                  value={slug}
-                  onChange={(e) => {
-                    setSlugTouched(true);
-                    setSlug(e.target.value);
-                  }}
-                  required
-                  placeholder="acme-media"
-                />
-                {preview && (
-                  <p className="text-xs text-muted">
-                    Preview: <span className="font-medium text-heading">{preview}</span>
+          )}
+
+          {oauthAllowed !== false && (
+            <div className="mt-5">
+              <GoogleSignInButton label="Continue with Google" disabled={busy} allowed={oauthAllowed} tone="dark" />
+              <AuthDivider label="or use email" />
+            </div>
+          )}
+
+          <form className="mt-1 space-y-4" onSubmit={handleSubmit} noValidate>
+            <div className="space-y-1.5">
+              <Label htmlFor="name">Business name</Label>
+              <Input
+                id="name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                minLength={2}
+                autoComplete="organization"
+                placeholder="Coastal Light Media"
+                aria-invalid={nameErr ? true : undefined}
+                className={cn("min-h-11 text-base", nameErr && inputBad)}
+              />
+              {nameErr && <p className="text-[0.8rem] text-red-600">{nameErr}</p>}
+              {editingSlug ? (
+                <div className="space-y-1.5">
+                  <div className="flex items-center overflow-hidden rounded-lg border border-border bg-card focus-within:ring-2 focus-within:ring-accent/40">
+                    <input
+                      id="slug"
+                      aria-label="Portal address"
+                      value={slug}
+                      onChange={(e) => {
+                        setSlugTouched(true);
+                        setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""));
+                      }}
+                      autoCapitalize="none"
+                      autoComplete="off"
+                      spellCheck={false}
+                      className="min-h-10 min-w-0 flex-1 bg-transparent px-3 text-[0.95rem] text-heading outline-none"
+                    />
+                    <span className="self-stretch border-l border-border bg-background px-2.5 text-[0.8rem] leading-10 text-muted">
+                      .{platformRootDomain}
+                    </span>
+                  </div>
+                  <p className="text-[0.8rem] text-muted">
+                    {slugStatus?.ok ? <span className="text-emerald-700">Available. </span> : null}
+                    You can change this later in Settings.{" "}
+                    <button type="button" className="font-semibold text-accent hover:underline" onClick={() => setEditingSlug(false)}>
+                      Done
+                    </button>
                   </p>
-                )}
-                {slugStatus && !slugStatus.ok && (
-                  <p className="text-xs text-amber-700">
-                    {slugStatus.error}
-                    {slugStatus.suggestion ? (
-                      <>
-                        {" "}
-                        Try{" "}
-                        <button
-                          type="button"
-                          className="underline"
-                          onClick={() => {
-                            setSlugTouched(true);
-                            setSlug(slugStatus.suggestion!);
-                          }}
-                        >
-                          {slugStatus.suggestion}
-                        </button>
-                      </>
-                    ) : null}
-                  </p>
-                )}
-                {slugStatus?.ok && <p className="text-xs text-teal-700">Available</p>}
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="email">Work email</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                  autoComplete="email"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="password">Password</Label>
+                </div>
+              ) : portalHost ? (
+                <p className="flex flex-wrap items-center gap-x-1.5 text-[0.8rem] text-muted">
+                  Your portal: <span className="break-all font-semibold text-heading">{portalHost}</span>
+                  {slugValid && (
+                    <>
+                      ·{" "}
+                      <button type="button" className="font-semibold text-accent hover:underline" onClick={() => { setSlugTouched(true); setEditingSlug(true); }}>
+                        Change
+                      </button>
+                    </>
+                  )}
+                </p>
+              ) : (
+                <p className="text-[0.8rem] text-muted">Your portal address is created from your business name.</p>
+              )}
+              {slugStatus && !slugStatus.ok && !editingSlug && (
+                <p className="text-[0.8rem] text-amber-700">
+                  {slugStatus.error}{" "}
+                  {slugStatus.suggestion ? (
+                    <>
+                      <button
+                        type="button"
+                        className="font-semibold text-accent hover:underline"
+                        onClick={() => {
+                          setSlugTouched(true);
+                          setSlug(slugStatus.suggestion!);
+                        }}
+                      >
+                        Use {slugStatus.suggestion}
+                      </button>{" "}
+                      or{" "}
+                    </>
+                  ) : null}
+                  <button type="button" className="font-semibold text-accent hover:underline" onClick={() => { setSlugTouched(true); setEditingSlug(true); }}>
+                    change it
+                  </button>
+                </p>
+              )}
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="email">Email</Label>
+              <Input
+                id="email"
+                type="email"
+                inputMode="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                autoComplete="email"
+                autoCapitalize="none"
+                spellCheck={false}
+                placeholder="you@example.com"
+                aria-invalid={emailErr ? true : undefined}
+                className={cn("min-h-11 text-base", emailErr && inputBad)}
+              />
+              {emailErr && <p className="text-[0.8rem] text-red-600">{emailErr}</p>}
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="password">Password</Label>
+              <div className="relative">
                 <Input
                   id="password"
-                  type="password"
+                  type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  required
-                  minLength={8}
                   autoComplete="new-password"
+                  aria-describedby="password-rule"
+                  aria-invalid={passwordErr ? true : undefined}
+                  className={cn("min-h-11 pr-16 text-base", passwordErr && inputBad)}
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-pressed={showPassword}
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-md px-2.5 py-1.5 text-sm font-semibold text-muted hover:bg-background hover:text-heading"
+                >
+                  {showPassword ? "Hide" : "Show"}
+                </button>
               </div>
-              {error && <p className="text-sm text-red-600">{error}</p>}
-              <Button type="submit" variant="accent" className="w-full min-h-11" disabled={busy || signingIn}>
-                {signingIn
-                  ? subscribing
-                    ? "Taking you to secure checkout…"
-                    : "Opening your portal…"
-                  : busy
-                    ? "Creating…"
-                    : subscribing
-                      ? "Create account & continue to payment"
-                      : "Start my free trial"}
-              </Button>
-            </form>
-            <p className="mt-6 text-center text-sm text-muted">
-              Already have an account?{" "}
-              <Link href="/login" className="text-accent hover:underline">
-                Log in
-              </Link>
-            </p>
-          </CardContent>
-        </Card>
+              {passwordErr ? (
+                <p className="text-[0.8rem] text-red-600" id="password-rule">{passwordErr}</p>
+              ) : (
+                <p className={cn("text-[0.8rem]", password.length >= 8 ? "text-emerald-700" : "text-muted")} id="password-rule">
+                  {password.length >= 8 ? "✓ " : ""}At least 8 characters
+                </p>
+              )}
+            </div>
+            {error && <p className="text-sm text-red-600">{error}</p>}
+            <Button
+              type="submit"
+              variant="accent"
+              className="w-full min-h-12 text-base font-bold"
+              disabled={busy || signingIn}
+              data-sp-cta={subscribing ? "signup:submit_subscribe" : "signup:submit_trial"}
+            >
+              {signingIn
+                ? subscribing
+                  ? "Taking you to secure checkout…"
+                  : "Opening your portal…"
+                : busy
+                  ? "Creating your account…"
+                  : subscribing
+                    ? "Continue to secure payment"
+                    : "Start my free trial"}
+            </Button>
+            {subscribing ? (
+              <p className="text-center text-[0.8rem] text-muted">Secure payment by Stripe · Cancel anytime</p>
+            ) : (
+              <div className="space-y-1.5 text-center text-[0.8rem]">
+                <p className="text-muted">
+                  <strong className="font-semibold text-heading">{trialDays} days free</strong> · No credit card · Cancel anytime
+                </p>
+                {offerKind === "intro" && save ? (
+                  <p className="text-emerald-700">
+                    You can still save {save} by subscribing before your trial ends.{" "}
+                    <button
+                      type="button"
+                      className="font-bold underline underline-offset-2"
+                      onClick={() => chooseInterval(intent.interval ?? "annual")}
+                      data-sp-cta="signup:path_subscribe_inline"
+                    >
+                      Subscribe now
+                    </button>
+                  </p>
+                ) : null}
+              </div>
+            )}
+          </form>
+          <p className="mt-5 text-center text-xs text-muted">
+            By continuing you agree to the{" "}
+            <Link href="/terms" className="underline underline-offset-2 hover:text-heading">
+              Terms
+            </Link>{" "}
+            and{" "}
+            <Link href="/privacy" className="underline underline-offset-2 hover:text-heading">
+              Privacy Policy
+            </Link>
+            .
+          </p>
+        </div>
       </main>
     </div>
+  );
+}
+
+/** Sign-up header: the ShootPortal logo and a way back to log in. No navigation competes with the form. */
+export function SignupHeader() {
+  return (
+    <header className="border-b border-border bg-card">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <Link href="/" aria-label="ShootPortal home" className="inline-flex items-center">
+          <Image src={SITE_ICONS.logoMark} alt="ShootPortal" width={140} height={36} className="h-8 w-auto object-contain" priority />
+        </Link>
+        <p className="text-sm text-muted">
+          <span className="hidden sm:inline">Have an account? </span>
+          <Link href="/login" className="font-semibold text-accent hover:underline">
+            Log in
+          </Link>
+        </p>
+      </div>
+    </header>
   );
 }
