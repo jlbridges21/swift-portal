@@ -25,11 +25,11 @@ export const FEATURE_MENU: readonly FeatureMenuColumn[] = [
     links: [
       { href: "/features#proposals", title: "Estimates & proposals", description: "Versions, PDF, online approval." },
       { href: "/features#calendar", title: "Calendar", description: "Drive time, Google and Outlook." },
-      { href: "/real-estate-photography-crm", title: "Projects & CRM", description: "Every agent and job in one place." },
+      { href: "/real-estate-photography-crm", title: "Clients (CRM)", description: "Every agent and job in one place." },
       { href: "/real-estate-photo-editor", title: "Photo editor", description: "RAW and HDR merge in the browser." },
       { href: "/video-review-approval-software", title: "Video review", description: "Comments pinned to the frame." },
       { href: "/photo-video-delivery-software", title: "Delivery", description: "Branded portal, MLS and ZIP downloads." },
-      { href: "/real-estate-photography-workflow-software", title: "Automations", description: "Emails, reminders, receipts." },
+      { href: "/real-estate-photography-workflow-software", title: "Automations", description: "What runs on its own while you shoot." },
     ],
   },
   {
@@ -47,7 +47,7 @@ export const FEATURE_MENU: readonly FeatureMenuColumn[] = [
     links: [
       { href: "/team-scheduling-and-pay", title: "Team & pay", description: "Staff, schedules and pay statements." },
       { href: "/photography-business-analytics", title: "Analytics", description: "Revenue, pipeline and trends." },
-      { href: "/photography-client-portal", title: "Branding & app", description: "Your logo, domain and Home Screen app." },
+      { href: "/photography-client-portal", title: "Client portal", description: "Your brand: approvals, payments, downloads." },
     ],
   },
 ];

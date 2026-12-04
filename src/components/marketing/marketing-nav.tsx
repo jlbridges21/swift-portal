@@ -193,6 +193,22 @@ export function MarketingDesktopNav() {
 
 type Section = "features" | "audience" | "resources";
 
+/** Pages where phones get their own bottom action bar instead of the sticky trial bar. */
+const ownsBottomBar = (pathname: string | null) => pathname?.startsWith("/tools/") ?? false;
+
+/**
+ * Header "Start free trial". On phones the sticky bottom bar already offers the trial, so the header
+ * shows only the logo and menu there (one trial button per screen instead of three).
+ */
+export function HeaderTrialButton({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  return (
+    <Link href="/signup" data-cta-id="header:trial" className={ownsBottomBar(pathname) ? undefined : "hidden sm:block"}>
+      {children}
+    </Link>
+  );
+}
+
 /** Mobile: a menu button opens an accordion panel; a sticky bottom bar keeps the trial one tap away. */
 export function MarketingMobileNav({ trialHref = "/signup" }: { trialHref?: string }) {
   const pathname = usePathname();
@@ -210,7 +226,7 @@ export function MarketingMobileNav({ trialHref = "/signup" }: { trialHref?: stri
   const close = () => setOpen(false);
   const toggle = (s: Section) => setSection((v) => (v === s ? null : s));
   // Free tools have their own bottom action bar on phones.
-  const hideTrialBar = pathname?.startsWith("/tools/") ?? false;
+  const hideTrialBar = ownsBottomBar(pathname);
 
   const accordion = (s: Section, label: string, body: ReactNode) => (
     <div className="border-b border-[#E2E8F0]">
@@ -261,6 +277,14 @@ export function MarketingMobileNav({ trialHref = "/signup" }: { trialHref?: stri
         {accordion("resources", "Resources", <ResourceLinks onNavigate={close} />)}
         {row("/contact", "Contact")}
         {row("/login", "Log in")}
+        <Link
+          href={trialHref}
+          onClick={close}
+          data-cta-id="mobile-menu:trial"
+          className="mt-4 flex min-h-11 items-center justify-center rounded-lg bg-[#4F46E5] text-sm font-semibold text-white hover:bg-[#4338CA]"
+        >
+          Start your 14-day free trial
+        </Link>
       </nav>
 
       {/* Sticky trial bar on phones (hidden while the menu panel is open, which has its own links). Portaled to

@@ -10,8 +10,15 @@ export const generateViewport = tenantAppViewport;
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { metadata } = await publicHostBrand();
-  return metadata;
+  const { host, metadata } = await publicHostBrand();
+  // Sign-in pages stay out of search results; links on them are still followed.
+  const robots = { index: false, follow: true };
+  if (host.kind === "tenant") return { ...metadata, robots };
+  return {
+    title: { absolute: "Log in | ShootPortal" },
+    description: "Log in to your ShootPortal account to manage projects, clients, bookings and deliveries.",
+    robots,
+  };
 }
 
 export default async function LoginLayout({ children }: { children: React.ReactNode }) {
