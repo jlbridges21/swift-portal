@@ -68,7 +68,7 @@ export const metadata: Metadata = {
         url: SITE_ICONS.ogBrand,
         width: 1200,
         height: 630,
-        alt: `${SITE.name} — ${SITE.tagline}`,
+        alt: `${SITE.name}: ${SITE.tagline}`,
       },
     ],
   },

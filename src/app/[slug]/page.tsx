@@ -8,6 +8,7 @@ import {
 } from "@/lib/partner-landing";
 import { getCanonicalSiteUrl } from "@/lib/site-metadata";
 import { sanitizePlainText } from "@/lib/landing-content";
+import { loadPriceFacts } from "@/lib/price-facts-server";
 
 type PageProps = { params: Promise<{ slug: string }> };
 
@@ -27,7 +28,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       return { title: "Not found", robots: { index: false, follow: false } };
     }
     const content = await resolvePartnerLandingContent(landing);
-    const title = sanitizePlainText(content.headline, 80) || "ShootPortal Partner";
+    // The tab and link-preview title names the partner; the H1 says what ShootPortal does.
+    const title =
+      sanitizePlainText(`${content.brandName} recommends ShootPortal`, 80) || "ShootPortal Partner";
     const description =
       sanitizePlainText(content.subheadline, 160) ||
       `Start a ShootPortal trial with ${content.brandName}.`;
@@ -53,6 +56,9 @@ export default async function PartnerLandingSlugPage({ params }: PageProps) {
   const landing = await getActivePartnerLandingBySlug(slug);
   if (!landing) notFound();
 
-  const content = await resolvePartnerLandingContent(landing);
-  return <PartnerLandingPublicView content={content} />;
+  const [content, price] = await Promise.all([
+    resolvePartnerLandingContent(landing),
+    loadPriceFacts(),
+  ]);
+  return <PartnerLandingPublicView content={content} price={price} />;
 }
