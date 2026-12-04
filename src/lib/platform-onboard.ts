@@ -1143,7 +1143,7 @@ type ServiceClient = Awaited<ReturnType<typeof createServiceClient>>;
  * ledger must survive. Anything missing here that still blocks the delete is found from
  * the FK error and cleared by `deleteWithDependents`.
  */
-const BUSINESS_TABLE_DELETE_ORDER = [
+export const BUSINESS_TABLE_DELETE_ORDER = [
   "platform_email_sends",
   "partner_referrals",
   "video_review_notification_sends",
@@ -1253,7 +1253,7 @@ async function deleteBusinessRows(raw: ServiceClient, businessId: string): Promi
   }
 }
 
-const TENANT_STORAGE_BUCKETS = [
+export const TENANT_STORAGE_BUCKETS = [
   "project-media",
   "project-documents",
   "business-logos",

@@ -23,6 +23,14 @@
  * - answers (NPS, leave reason, trial extended / reopened): email_preferences and
  *   lifecycle_milestones (v150; empty when the migration is missing).
  * - card expiry: not read (would need a Stripe call per business); always empty.
+ * - data retention (deletionDate, daysUntilDeletion, accessEndedDate, storageSize, dates.deletionAt):
+ *   src/lib/retention/policy.ts from the billing fields, cancel / failed-payment events and the
+ *   business_data_retention row (v150; computed without it). Once access has ended:
+ *   max(access end + 90 days, first notice + 30 days), with "now" standing in for a notice not
+ *   sent yet; before that, the projected access end (trial end, pending cancel, dunning cutoff)
+ *   + 90 days. Purged: the purge date. Exempt, excluded (protected, comped, suspended) and
+ *   suppressed businesses get empty values, and the engine skips emails that use them.
+ *   storageSize sums media_assets.file_size, only when a deletion date exists.
  */
 import { createServiceClient } from "@/lib/supabase/server";
 import { mergeAppSettings, type AppSettings } from "@/lib/app-settings";
@@ -33,6 +41,18 @@ import { PLATFORM_BUSINESS_DEFAULTS } from "@/lib/portal-brand";
 import { BRAND } from "@/lib/brand";
 import { loadEmailPreferences } from "@/lib/lifecycle/store";
 import type { ConditionKey, LifecycleAudience, LifecycleVariable } from "@/lib/lifecycle/types";
+import { formatStorageSize } from "@/lib/format-bytes";
+import {
+  assessRetention,
+  computeDeletionDueAt,
+  daysUntil,
+  loadRetentionFacts,
+  loadRetentionRows,
+  projectedAccessEnd,
+  RETENTION_DAYS,
+  type RetentionReason,
+  type RetentionStatus,
+} from "@/lib/retention/policy";
 
 export const DEFAULT_LIFECYCLE_TIME_ZONE = "America/Chicago";
 const DAY_MS = 86_400_000;
@@ -72,6 +92,19 @@ export type LifecycleContextMeta = {
   report?: { current: MonthStats; previous: MonthStats };
   partner?: { clicks: number; clicksLastMonth: number; trials: number; paying: number; earnedCents: number; referralCode: string };
   isSample?: boolean;
+  /** 90-day data retention (src/lib/retention/policy.ts). */
+  retention?: {
+    status: RetentionStatus;
+    reason: RetentionReason | null;
+    accessEndedAt: string | null;
+    deletionAt: string | null;
+    /** True when the dates are projected (access hasn't ended yet). */
+    projected: boolean;
+    /** Exempt by a super admin, or excluded (protected, comped, suspended, test account). */
+    exempt: boolean;
+    purged: boolean;
+    storageBytes: number | null;
+  };
 };
 
 export type LifecycleContext = {
@@ -83,7 +116,15 @@ export type LifecycleContext = {
   flags: Partial<Record<ConditionKey, boolean>>;
   setup: { branding: boolean; project: boolean; delivery: boolean; booking: boolean; payments: boolean };
   stats: { projects: number; deliveries: number; clients: number; bookingRequests: number; photos: number; paymentsCollectedCents: number };
-  dates: { trialEndsAt: string | null; periodEnd: string | null; cardExpiry: string | null; firstDeliveryAt: string | null; firstPaidAt: string | null };
+  dates: {
+    trialEndsAt: string | null;
+    periodEnd: string | null;
+    cardExpiry: string | null;
+    firstDeliveryAt: string | null;
+    firstPaidAt: string | null;
+    /** When client data, projects and media are deleted (the `until: "deletion"` wait anchor). */
+    deletionAt?: string | null;
+  };
   referralUrl: string | null;
   meta?: LifecycleContextMeta;
 };
@@ -93,7 +134,7 @@ const ALL_VARIABLES: LifecycleVariable[] = [
   "bookingRequestCount", "photoCount", "paymentsCollected", "featureCount", "setupDone", "trialEndDate",
   "trialEndDay", "daysLeft", "pauseDate", "endDate", "renewalDate", "renewalAmount", "amount", "cardLast4",
   "cardExpiry", "milestone", "month", "partnerName", "commissionRatePct", "payoutAmount", "payableAmount",
-  "periodLabel", "clicks", "trials", "earned",
+  "periodLabel", "clicks", "trials", "earned", "deletionDate", "daysUntilDeletion", "accessEndedDate", "storageSize",
 ];
 
 export function emptyVars(): Record<LifecycleVariable, string> {
@@ -122,6 +163,11 @@ function fmt(iso: string | null | undefined, tz: string, opts: Intl.DateTimeForm
 /** "December 18" */
 export function formatMonthDay(iso: string | null | undefined, tz: string): string {
   return fmt(iso, tz, { month: "long", day: "numeric" });
+}
+
+/** "March 4, 2027" */
+export function formatLongDate(iso: string | null | undefined, tz: string): string {
+  return fmt(iso, tz, { month: "long", day: "numeric", year: "numeric" });
 }
 
 /** "$1,240" (cents shown only when not whole dollars). */
@@ -198,11 +244,12 @@ type BusinessRow = {
   owner_user_id: string | null;
   referred_by_partner_id: string | null;
   website_domain: string | null;
+  is_protected?: boolean | null;
   created_at: string | null;
 };
 
 const BUSINESS_COLUMNS =
-  "id, name, slug, status, deleted_at, plan, subscription_status, trial_ends_at, comped_until, comped_reason, subscription_current_period_end, subscription_cancel_at_period_end, billing_email, lifecycle_emails_suppressed, owner_user_id, referred_by_partner_id, website_domain, created_at";
+  "id, name, slug, status, deleted_at, plan, subscription_status, trial_ends_at, comped_until, comped_reason, subscription_current_period_end, subscription_cancel_at_period_end, billing_email, lifecycle_emails_suppressed, owner_user_id, referred_by_partner_id, website_domain, is_protected, created_at";
 const BUSINESS_COLUMNS_MIN =
   "id, name, slug, status, deleted_at, plan, subscription_status, trial_ends_at, comped_until, comped_reason, subscription_current_period_end, subscription_cancel_at_period_end, billing_email, lifecycle_emails_suppressed, created_at";
 
@@ -240,6 +287,58 @@ function websiteEdited(stored: Record<string, unknown> | null, websiteDomain: st
   const areas = w.serviceAreas as { enabled?: boolean } | undefined;
   const faq = w.faq as { enabled?: boolean } | undefined;
   return Boolean(areas?.enabled || faq?.enabled);
+}
+
+/** Sum of media_assets.file_size for a business (paged; capped at 100k rows). */
+async function mediaBytes(db: Db, businessId: string): Promise<number | null> {
+  let total = 0;
+  try {
+    for (let from = 0; from < 100_000; from += 1000) {
+      const { data, error } = await db.from("media_assets").select("file_size").eq("business_id", businessId).not("file_size", "is", null).range(from, from + 999);
+      if (error) return null;
+      for (const r of (data ?? []) as { file_size: number | string | null }[]) total += Number(r.file_size) || 0;
+      if (!data || data.length < 1000) break;
+    }
+    return total;
+  } catch {
+    return null;
+  }
+}
+
+/** "4.2 GB" ("0 MB" when nothing is stored). */
+export function formatStorageVar(bytesTotal: number | null): string {
+  if (bytesTotal == null) return "";
+  return bytesTotal > 0 ? formatStorageSize(bytesTotal) : "0 MB";
+}
+
+type RetentionMeta = NonNullable<LifecycleContextMeta["retention"]>;
+
+async function retentionFor(db: Db, business: BusinessRow, now: Date): Promise<RetentionMeta> {
+  const [{ rows }, factsMap] = await Promise.all([loadRetentionRows([business.id]), loadRetentionFacts([business.id])]);
+  const row = rows.get(business.id) ?? null;
+  const facts = factsMap.get(business.id) ?? {};
+  const a = assessRetention(business, facts, row, now);
+  const exempt = a.status === "exempt" || a.status === "excluded" || Boolean(row?.exempt) || Boolean(business.lifecycle_emails_suppressed) || Boolean(business.is_protected);
+  let deletionAt: string | null = null;
+  let accessEndedAt: string | null = a.accessEndedAt;
+  let projected = false;
+  if (a.status === "purged") {
+    deletionAt = a.deletionDueAt;
+  } else if (a.locked) {
+    const access = accessEndedAt ? new Date(accessEndedAt).getTime() : NaN;
+    const first = row?.first_notice_at && Number.isFinite(access) && new Date(row.first_notice_at).getTime() >= access ? row.first_notice_at : null;
+    // No notice yet: one sent today would push the date to 30 days from now.
+    deletionAt = computeDeletionDueAt(accessEndedAt, first, now.toISOString());
+  } else {
+    const future = projectedAccessEnd(business, facts, now);
+    if (future) {
+      projected = true;
+      accessEndedAt = future;
+      deletionAt = new Date(new Date(future).getTime() + RETENTION_DAYS * DAY_MS).toISOString();
+    }
+  }
+  const storageBytes = deletionAt && !exempt && a.status !== "purged" ? await mediaBytes(db, business.id) : null;
+  return { status: a.status, reason: a.reason, accessEndedAt, deletionAt, projected, exempt, purged: a.status === "purged", storageBytes };
 }
 
 export async function buildBusinessContext(businessId: string, now: Date = new Date()): Promise<LifecycleContext | null> {
@@ -389,6 +488,9 @@ export async function buildBusinessContext(businessId: string, now: Date = new D
   const reachedMilestones = MILESTONE_STEPS.filter((m) => deliveries >= m);
   const lastMonth = monthBounds(now, 1);
   const referralCode = referralRows[0]?.referral_code?.trim() || null;
+  const retention = await retentionFor(db, business, now).catch(() => null);
+  // Exempt / excluded / suppressed: empty, so the engine skips emails that would show a date.
+  const deletionShown = retention && !retention.exempt ? retention.deletionAt : null;
 
   const vars = emptyVars();
   Object.assign(vars, {
@@ -415,6 +517,10 @@ export async function buildBusinessContext(businessId: string, now: Date = new D
     milestone: reachedMilestones.length ? String(reachedMilestones[reachedMilestones.length - 1]) : "",
     month: lastMonth.name,
     periodLabel: lastMonth.label,
+    deletionDate: formatLongDate(deletionShown, timeZone),
+    daysUntilDeletion: deletionShown && !retention?.purged ? String(daysUntil(deletionShown, now) ?? "") : "",
+    accessEndedDate: retention && !retention.exempt ? formatLongDate(retention.accessEndedAt, timeZone) : "",
+    storageSize: retention && !retention.exempt ? formatStorageVar(retention.storageBytes) : "",
   } satisfies Partial<Record<LifecycleVariable, string>>);
 
   const flags: Partial<Record<ConditionKey, boolean>> = {
@@ -443,6 +549,8 @@ export async function buildBusinessContext(businessId: string, now: Date = new D
     partner_has_clicks: false,
     partner_has_trials: false,
     payment_recovered: status === "active" && !sub.isComped,
+    data_purged: Boolean(retention?.purged),
+    retention_exempt: Boolean(retention?.exempt),
   };
 
   return {
@@ -454,7 +562,7 @@ export async function buildBusinessContext(businessId: string, now: Date = new D
     flags,
     setup,
     stats: { projects, deliveries, clients, bookingRequests: leads, photos, paymentsCollectedCents },
-    dates: { trialEndsAt: business.trial_ends_at ?? null, periodEnd, cardExpiry: null, firstDeliveryAt, firstPaidAt },
+    dates: { trialEndsAt: business.trial_ends_at ?? null, periodEnd, cardExpiry: null, firstDeliveryAt, firstPaidAt, deletionAt: deletionShown },
     referralUrl: referralCode ? `${getSiteUrl()}/r/${encodeURIComponent(referralCode)}` : null,
     meta: {
       subscriptionStatus: status,
@@ -469,6 +577,7 @@ export async function buildBusinessContext(businessId: string, now: Date = new D
       lastPaymentFailedAt: failedAt,
       featureCount,
       features,
+      retention: retention ?? undefined,
     },
   };
 }
@@ -589,6 +698,7 @@ export function sampleBusinessContext(now: Date = new Date()): LifecycleContext 
   const trialEnds = new Date(now.getTime() + 3 * DAY_MS).toISOString();
   const periodEnd = new Date(now.getTime() + 24 * DAY_MS).toISOString();
   const lastMonth = monthBounds(now, 1);
+  const deletionAt = new Date(now.getTime() + 30 * DAY_MS).toISOString();
   const vars = emptyVars();
   Object.assign(vars, {
     firstName: "Maya",
@@ -623,6 +733,10 @@ export function sampleBusinessContext(now: Date = new Date()): LifecycleContext 
     clicks: "64",
     trials: "5",
     earned: "$174",
+    deletionDate: formatLongDate(deletionAt, tz),
+    daysUntilDeletion: "30",
+    accessEndedDate: formatLongDate(new Date(now.getTime() - 60 * DAY_MS).toISOString(), tz),
+    storageSize: "4.2 GB",
   } satisfies Partial<Record<LifecycleVariable, string>>);
   const setup = { branding: true, project: true, delivery: true, booking: false, payments: false };
   return {
@@ -647,7 +761,7 @@ export function sampleBusinessContext(now: Date = new Date()): LifecycleContext 
     },
     setup,
     stats: { projects: 12, deliveries: 9, clients: 7, bookingRequests: 4, photos: 486, paymentsCollectedCents: 324_000 },
-    dates: { trialEndsAt: trialEnds, periodEnd, cardExpiry: null, firstDeliveryAt: new Date(now.getTime() - 9 * DAY_MS).toISOString(), firstPaidAt: null },
+    dates: { trialEndsAt: trialEnds, periodEnd, cardExpiry: null, firstDeliveryAt: new Date(now.getTime() - 9 * DAY_MS).toISOString(), firstPaidAt: null, deletionAt },
     referralUrl: `${getSiteUrl()}/r/coastallight`,
     meta: {
       subscriptionStatus: "trialing",
@@ -667,6 +781,16 @@ export function sampleBusinessContext(now: Date = new Date()): LifecycleContext 
         previous: { label: monthBounds(now, 2).label, projects: 4, deliveries: 3, newClients: 2, bookingRequests: 1, paymentsCollectedCents: 96_000 },
       },
       partner: { clicks: 64, clicksLastMonth: 18, trials: 5, paying: 2, earnedCents: 17_400, referralCode: "coastallight" },
+      retention: {
+        status: "counting_down",
+        reason: "trial_expired",
+        accessEndedAt: new Date(now.getTime() - 60 * DAY_MS).toISOString(),
+        deletionAt,
+        projected: false,
+        exempt: false,
+        purged: false,
+        storageBytes: Math.round(4.2 * 1024 ** 3),
+      },
       isSample: true,
     },
   };

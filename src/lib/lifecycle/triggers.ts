@@ -26,11 +26,42 @@
  * - low_usage: paying, and the latest admin sign-in (auth) and admin activity_logs entry are both
  *   21+ days old. Cycle: YYYY-MM. At: last activity + 21 days.
  * - partner_approved: partners status active with approved_at. At: approved_at.
+ * - access_ended: the business has no access and is counting down to (or due for) the 90-day data
+ *   purge (src/lib/retention/policy.ts): not exempt, protected, comped, suspended, suppressed or
+ *   already purged. At: access_ended_at. Cycle: its UTC date. A fallback date (no source date
+ *   known) only counts once the daily retention sync stored it, so the cycle key never drifts.
  */
 import { createServiceClient } from "@/lib/supabase/server";
 import { getSubscriptionState } from "@/lib/subscription";
 import { loadEmailPreferences } from "@/lib/lifecycle/store";
 import type { LifecycleAudience, TriggerKey } from "@/lib/lifecycle/types";
+import {
+  assessRetention,
+  loadRetentionBusinesses,
+  loadRetentionFacts,
+  loadRetentionRows,
+  resolveAccessEnd,
+  retentionCycleKey,
+  type RetentionBusinessRow,
+  type RetentionFacts,
+  type RetentionRow,
+} from "@/lib/retention/policy";
+
+type RetentionInputs = { ready: boolean; businesses: Map<string, RetentionBusinessRow>; rows: Map<string, RetentionRow>; facts: Map<string, RetentionFacts> };
+const retentionCache = new WeakMap<TriggerSnapshot, Promise<RetentionInputs>>();
+
+/** Retention rows, cancel / failure facts and is_protected, loaded once per snapshot. */
+function retentionInputs(snapshot: TriggerSnapshot): Promise<RetentionInputs> {
+  let p = retentionCache.get(snapshot);
+  if (!p) {
+    p = (async () => {
+      const [{ ready, rows }, facts, businesses] = await Promise.all([loadRetentionRows(), loadRetentionFacts(), loadRetentionBusinesses()]);
+      return { ready, rows, facts, businesses: new Map(businesses.map((b) => [b.id, b])) };
+    })();
+    retentionCache.set(snapshot, p);
+  }
+  return p;
+}
 
 const DAY_MS = 86_400_000;
 const DELIVERY_EMAIL_TYPES = ["deliverables_uploaded", "project_delivery"];
@@ -301,6 +332,21 @@ export async function findTriggerCandidates(
         const cycle = dateKey(b.subscription_current_period_end) || "none";
         const at = pending ? snapshot.journey.get(b.id)?.updated_at ?? iso(nowMs) : b.subscription_current_period_end ?? iso(nowMs);
         add(b.id, at, cycle);
+        break;
+      }
+      case "access_ended": {
+        if (b.lifecycle_emails_suppressed) break;
+        const r = await retentionInputs(snapshot);
+        if (!r.ready) break;
+        const rb = r.businesses.get(b.id);
+        if (!rb) break;
+        const row = r.rows.get(b.id) ?? null;
+        const facts = r.facts.get(b.id) ?? {};
+        const a = assessRetention(rb, facts, row, now);
+        if ((a.status !== "counting_down" && a.status !== "due") || !a.accessEndedAt) break;
+        const end = resolveAccessEnd(rb, facts, row, now);
+        if (!end || (!end.exact && !row?.access_ended_at)) break;
+        add(b.id, a.accessEndedAt, retentionCycleKey(a.accessEndedAt));
         break;
       }
       case "low_usage": {

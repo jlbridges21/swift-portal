@@ -22,7 +22,8 @@ export type SequenceKey =
   | "customer_growth" // F
   | "dunning" // G1 to G5
   | "cancellation" // G6 to G9
-  | "partners"; // P1 to P9
+  | "partners" // P1 to P9
+  | "data_retention"; // H1 to H7: 90-day deletion notices after access ends
 
 /**
  * What puts a subject into a sequence. The engine checks triggers every run; a subject enters at
@@ -40,7 +41,8 @@ export type TriggerKey =
   | "card_expiring" // default card expires within 30 days (cycle = exp YYYY-MM)
   | "subscription_canceled" // cancel requested or canceled (cycle = cancel date)
   | "low_usage" // paying, no admin login for 21 days (cycle = month)
-  | "partner_approved"; // partner approved (cycle = none)
+  | "partner_approved" // partner approved (cycle = none)
+  | "access_ended"; // trial ended unpaid, subscription ended, or unpaid (cycle = access_ended_at date)
 
 /**
  * Yes/no questions a condition step can ask about a subject. Evaluated against LifecycleContext.
@@ -69,7 +71,9 @@ export type ConditionKey =
   | "reason_answered"
   | "partner_has_clicks"
   | "partner_has_trials"
-  | "payment_recovered";
+  | "payment_recovered"
+  | "data_purged" // the 90-day purge has run
+  | "retention_exempt"; // a super admin exempted this business from deletion
 
 /** Outcomes that end a sequence early (counted as "goal reached"). */
 export type GoalKey =
@@ -114,7 +118,11 @@ export type LifecycleVariable =
   | "periodLabel"
   | "clicks"
   | "trials"
-  | "earned";
+  | "earned"
+  | "deletionDate" // "March 4, 2027": when client data, projects and media will be deleted
+  | "daysUntilDeletion" // "30"
+  | "accessEndedDate" // "December 4, 2026"
+  | "storageSize"; // "4.2 GB" of media stored
 
 /**
  * Links an email can point at. The engine turns each into a tracked, signed URL with UTM tags.
@@ -169,7 +177,8 @@ export type EmailBlock =
   | "report" // monthly usage report table
   | "yearReview" // renewal: the year in numbers
   | "featureCards" // E3: tools used / not used
-  | "partnerStats"; // P5: clicks, trials, paying, earned
+  | "partnerStats" // P5: clicks, trials, paying, earned
+  | "deletionNotice"; // red-bordered card: deletion date, days left, what gets deleted (projects, photos, clients, storage size), how to keep it
 
 export type EmailTemplateKind = "designed" | "letter";
 
@@ -221,7 +230,7 @@ export type WaitStep = {
   /** Wait a fixed time, or until a moment relative to the subject's dates. */
   wait:
     | { days?: number; hours?: number }
-    | { until: "trial_end" | "period_end" | "renewal" | "card_expiry"; offsetDays: number };
+    | { until: "trial_end" | "period_end" | "renewal" | "card_expiry" | "deletion"; offsetDays: number };
   /** Send at 9 to 10 AM in the subject's time zone after the wait (default true for days). */
   alignToMorning?: boolean;
   next?: string;
@@ -299,4 +308,6 @@ export type MilestoneKind =
   | "canceled"
   | "trial_extended"
   | "trial_reopened"
-  | "referred_signup"; // signed up through a customer referral
+  | "referred_signup" // signed up through a customer referral
+  | "access_ended" // trial ended unpaid, subscription ended, or unpaid: the 90-day clock starts
+  | "data_purged"; // client data, projects and media deleted after 90 days

@@ -48,6 +48,8 @@ import { adminHomePath } from "@/lib/onboarding";
 import { assertActivePlanKey, resolvePlanTrialDays } from "@/lib/entitlements";
 
 import { tenantAppViewport } from "@/lib/pwa/viewport";
+import { loadDeletionBanner } from "@/lib/retention/console";
+import { formatLongDate, safeTimeZone } from "@/lib/lifecycle/context";
 
 /** Installed app: status bar matches the header surface. */
 export const generateViewport = tenantAppViewport;
@@ -145,6 +147,9 @@ export default async function BillingPage({
   const hasStripeCustomer = Boolean(billingRow && customerIdForMode(billingRow, stripeMode));
 
   const journey = await loadBillingJourney(tenant.businessId);
+  // 90-day data retention: only for a locked account, while the policy is on and a date is set.
+  const deletion = sub.requiresPayment && !sub.isComped ? await loadDeletionBanner(tenant.businessId).catch(() => null) : null;
+  const deletionDate = deletion ? formatLongDate(deletion.deletionAt, safeTimeZone(settings.workflow.businessDefaults.timezone)) : "";
   const scheduled = getScheduledPlan({ ...bizState, journey });
   const awaitingFirst = !sub.isComped && isAwaitingFirstSubscription(bizState);
   const trialOfferAvailable = Boolean(billingRow && canStartDeferredTrial(billingRow));
@@ -398,6 +403,15 @@ export default async function BillingPage({
               {sp.checkout === "error"
                 ? "We couldn't open checkout automatically. Choose your plan below to continue."
                 : "Checkout was canceled and you haven't been charged. Pick a plan whenever you're ready."}
+            </div>
+          ) : null}
+
+          {deletionDate ? (
+            <div role="alert" className="mb-6 rounded-lg border-2 border-red-300 bg-red-50 px-4 py-3 text-sm text-red-900">
+              <p className="font-semibold">
+                Your projects, photos and client data will be deleted on {deletionDate}.
+              </p>
+              <p className="mt-1">Subscribe or reopen to keep them. Your login, business name and branding stay either way.</p>
             </div>
           ) : null}
 

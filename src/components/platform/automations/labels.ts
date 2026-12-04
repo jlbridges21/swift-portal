@@ -16,6 +16,7 @@ export const TRIGGER_LABELS: Record<TriggerKey, string> = {
   subscription_canceled: "A subscription is canceled",
   low_usage: "Paying, no admin login for 21 days",
   partner_approved: "A partner is approved",
+  access_ended: "Access ends (trial ended unpaid, subscription ended or unpaid)",
 };
 
 export const CONDITION_LABELS: Record<ConditionKey, string> = {
@@ -43,6 +44,8 @@ export const CONDITION_LABELS: Record<ConditionKey, string> = {
   partner_has_clicks: "Partner link has clicks?",
   partner_has_trials: "Partner has referred trials?",
   payment_recovered: "Payment recovered?",
+  data_purged: "Data deleted?",
+  retention_exempt: "Exempt from deletion?",
 };
 
 export const GOAL_LABELS: Record<GoalKey, string> = {
@@ -55,11 +58,12 @@ export const GOAL_LABELS: Record<GoalKey, string> = {
   partner_first_trial: "Partner's first referred trial",
 };
 
-const UNTIL: Record<"trial_end" | "period_end" | "renewal" | "card_expiry", string> = {
+const UNTIL: Record<"trial_end" | "period_end" | "renewal" | "card_expiry" | "deletion", string> = {
   trial_end: "trial ends",
   period_end: "the billing period ends",
   renewal: "renewal",
   card_expiry: "the card expires",
+  deletion: "data deletion",
 };
 
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
@@ -93,6 +97,7 @@ export const STAGE_POSITIONS: Partial<Record<SequenceKey, { col: number; row: nu
   winback: { col: 2, row: 2 },
   nurture: { col: 2, row: 3 },
   partners: { col: 3.4, row: 0 },
+  data_retention: { col: 1.5, row: 5 },
 };
 
 export const STAGE_TRANSITIONS: { from: SequenceKey; to: SequenceKey; label: string; dashed?: boolean }[] = [
@@ -104,4 +109,6 @@ export const STAGE_TRANSITIONS: { from: SequenceKey; to: SequenceKey; label: str
   { from: "customer_onboarding", to: "customer_growth", label: "60 days paying" },
   { from: "customer_growth", to: "dunning", label: "Payment fails", dashed: true },
   { from: "customer_growth", to: "cancellation", label: "Cancels", dashed: true },
+  { from: "winback", to: "data_retention", label: "90-day deletion clock", dashed: true },
+  { from: "cancellation", to: "data_retention", label: "Access ends", dashed: true },
 ];

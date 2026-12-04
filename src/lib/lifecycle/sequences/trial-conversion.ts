@@ -193,12 +193,12 @@ export const trialConversion: SequenceDefinition = {
       category: "offers",
       content: {
         subject: "Your ShootPortal trial ends tomorrow",
-        preheader: "Every project you've made stays safe either way. Here's what pauses.",
+        preheader: "Your work is kept for 90 days either way. Here's what pauses and when.",
         eyebrow: "Last day tomorrow",
         headline: "What happens when your trial ends",
         body: [
           "The short version, so nothing surprises you:",
-          "- **What stays:** every project, photo and client you've added. Nothing is deleted.\n- **What pauses:** your client galleries and your booking page, until you subscribe.\n- **What ends:** the trial discount. Subscribe now and your first 3 months are $24 instead of $29.",
+          "- **What stays:** every project, photo and client you've added, for 90 days after your trial ends. If you haven't subscribed by then, they're permanently deleted. Your login and branding always stay.\n- **What pauses:** your client galleries and your booking page, until you subscribe.\n- **What ends:** the trial discount. Subscribe now and your first 3 months are $24 instead of $29.",
         ].join("\n\n"),
         blocks: ["offerIntro"],
         cta: { label: "Subscribe and save $15", link: "checkoutIntro" },
@@ -209,17 +209,17 @@ export const trialConversion: SequenceDefinition = {
     email({
       key: "b8_trial_ended",
       code: "B8",
-      label: "Trial ended, work saved",
+      label: "Trial ended, work kept 90 days",
       template: "letter",
       stream: "marketing",
       category: "account",
       content: {
         subject: "Your trial ended, but your work is saved",
-        preheader: "Nothing is deleted. Pick up where you left off anytime.",
+        preheader: "Everything is kept until {{deletionDate}}. Pick up where you left off before then.",
         body: [
           "Hi {{firstName}},",
-          "Your ShootPortal trial ended today. Nothing is deleted. Your projects, photos and clients are all still there.",
-          "Your account is locked until you subscribe, and everything comes back exactly as you left it the moment you do.",
+          "Your ShootPortal trial ended today. Nothing is deleted today. Your projects, photos and clients are all still there, and we keep them for 90 days, until **{{deletionDate}}**. If you haven't subscribed by then, they're permanently deleted. Your login and branding stay either way.",
+          "Your account is locked until you subscribe, and everything comes back exactly as you left it the moment you do, as long as it's before {{deletionDate}}.",
           "Monthly is $29, or $24 a month billed yearly.",
         ].join("\n\n"),
         cta: { label: "Pick up where I left off", link: "checkoutIntro" },

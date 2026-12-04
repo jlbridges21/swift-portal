@@ -11,13 +11,14 @@ import type {
   WaitStep,
 } from "@/lib/lifecycle/types";
 
-type UntilAnchor = "trial_end" | "period_end" | "renewal" | "card_expiry";
+type UntilAnchor = "trial_end" | "period_end" | "renewal" | "card_expiry" | "deletion";
 
 const ANCHOR_PHRASE: Record<UntilAnchor, string> = {
   trial_end: "trial ends",
   period_end: "access ends",
   renewal: "renewal",
   card_expiry: "card expires",
+  deletion: "deletion",
 };
 
 function plural(n: number, word: string): string {
@@ -39,7 +40,7 @@ export function waitDays(key: string, days: number, next?: string): WaitStep {
   };
 }
 
-/** "Until 3 days before trial ends", "Until trial ends", "Until 30 days after access ends". */
+/** "Until 3 days before trial ends", "Until trial ends", "Until 60 days before deletion". */
 export function waitUntil(key: string, until: UntilAnchor, offsetDays: number, next?: string): WaitStep {
   const phrase = ANCHOR_PHRASE[until];
   const label =

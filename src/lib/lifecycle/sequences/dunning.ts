@@ -5,6 +5,9 @@
  * G1 (card expiring) has its own trigger ("card_expiring") but no SequenceKey of its own, so it
  * can't be a sequence yet. Its finished step is exported below as G1_CARD_EXPIRING for the
  * integrator to wire up (a "card_expiry" sequence with waits until card_expiry -30 and -7).
+ *
+ * Data retention: an unpaid account pauses, and if it stays unpaid its data is deleted 90 days
+ * after access ends. G4 and G5 say so; sequence H sends the dated deletion notices.
  */
 import type { EmailStep, SequenceDefinition } from "@/lib/lifecycle/types";
 import { email, exit, waitDays } from "./helpers";
@@ -80,7 +83,7 @@ export const dunning: SequenceDefinition = {
         body: [
           "We still haven't been able to collect **{{amount}}** for your ShootPortal plan. If the card ending in **{{cardLast4}}** isn't updated by **{{pauseDate}}**, your account pauses:",
           "- clients can't open their galleries or download photos\n- your booking page stops taking requests\n- your website goes offline",
-          "Nothing is deleted. But your clients will notice, so it's worth the 30 seconds now.",
+          "Nothing is deleted when it pauses. If it stays unpaid, your projects, photos and client details are kept for 90 days after the pause, then permanently deleted. Your clients will notice the pause first, so it's worth the 30 seconds now.",
         ].join("\n\n"),
         cta: { label: "Update my card", link: "updateCard" },
         ps: "If money is tight this month, reply to this email and I'll work something out with you. Jackson",
@@ -97,12 +100,12 @@ export const dunning: SequenceDefinition = {
       category: "account",
       content: {
         subject: "Last notice before {{businessName}} pauses",
-        preheader: "Nothing is deleted. Update anytime to switch it back on.",
+        preheader: "Your data is kept for 90 days after the pause. Update anytime to switch it back on.",
         eyebrow: "Final notice",
         headline: "Your account pauses on {{pauseDate}}",
         body: [
           "This is the last reminder. We couldn't collect **{{amount}}**, and on **{{pauseDate}}** your ShootPortal account pauses. Client galleries, your booking page and your website go offline until the payment goes through.",
-          "Your projects, photos and client details stay saved. Update your card anytime, even after the pause, and everything switches back on.",
+          "Your projects, photos and client details stay saved for 90 days after the pause. Update your card anytime in those 90 days, even after the pause, and everything switches back on. If the account is still unpaid after that, they're permanently deleted.",
         ].join("\n\n"),
         cta: { label: "Update my card now", link: "updateCard" },
       },

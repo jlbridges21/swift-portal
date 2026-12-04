@@ -6,6 +6,10 @@
  *
  * G9 (no login for 21 days while paying) has its own trigger ("low_usage") but no SequenceKey, so
  * its finished step is exported below as G9_LOW_USAGE for the integrator to wire up.
+ *
+ * Data retention: after access ends, data is kept 90 days, then deleted (sequence H sends the
+ * dated notices). G6 and G7 say "90 days after {{endDate}}"; G8, 30 days after the end, gives the
+ * {{deletionDate}} and the days left.
  */
 import type { EmailStep, SequenceDefinition } from "@/lib/lifecycle/types";
 import { email, exit, waitUntil } from "./helpers";
@@ -31,11 +35,11 @@ export const cancellation: SequenceDefinition = {
       category: "account",
       content: {
         subject: "Sorry to see you leave ShootPortal, {{firstName}}",
-        preheader: "Your work stays saved. Here's how to come back anytime.",
+        preheader: "Your work is kept for 90 days after {{endDate}}. Here's how to come back.",
         body: [
           "Hi {{firstName}},",
           "Your cancellation is confirmed. You keep full access until **{{endDate}}**, so nothing changes for your clients before then.",
-          "After that, your client galleries, booking page and website go offline. Your projects and photos stay saved for 12 months, and you can switch everything back on by subscribing again.",
+          "After that, your client galleries, booking page and website go offline. Your projects, photos and client details stay saved for 90 days after {{endDate}}, and you can switch everything back on by subscribing again in that time. After 90 days they're permanently deleted. Your login and branding stay either way.",
           "Thank you for giving ShootPortal a real shot. If there's one thing we should fix, reply and tell me. I read every one.",
         ].join("\n\n"),
         cta: { label: "Changed your mind? Keep my account", link: "keepAccount" },
@@ -58,7 +62,7 @@ export const cancellation: SequenceDefinition = {
         body: [
           "Your ShootPortal plan ends on **{{endDate}}**. After that:",
           "- clients can't open their galleries or download photos\n- your booking page stops taking requests\n- your website goes offline",
-          "Your projects and photos stay saved. If you'd rather keep everything running, one click undoes the cancellation and your plan carries on as it was.",
+          "Your projects, photos and client details are kept for 90 days after {{endDate}}, then permanently deleted unless you subscribe again. If you'd rather keep everything running, one click undoes the cancellation and your plan carries on as it was.",
         ].join("\n\n"),
         cta: { label: "Keep my account", link: "keepAccount" },
       },
@@ -74,12 +78,12 @@ export const cancellation: SequenceDefinition = {
       category: "offers",
       content: {
         subject: "Your ShootPortal account is still here",
-        preheader: "Come back for $9 for your first month. Everything is where you left it.",
+        preheader: "Come back for $9 for your first month. Your work is kept until {{deletionDate}}.",
         eyebrow: "Comeback offer",
         headline: "Pick up where {{businessName}} left off",
         body: [
-          "It's been a month since your ShootPortal plan ended. Your projects, photos and client details are still saved.",
-          "If you're ready to switch your galleries, booking page and website back on, your first month back is **$9**, then $29 a month. Everything comes back as you left it.",
+          "It's been a month since your ShootPortal plan ended. Your account is still here, and your projects, photos and client details are saved until **{{deletionDate}}**, {{daysUntilDeletion}} days from now. After that they're permanently deleted, and only your login and branding stay.",
+          "If you're ready to switch your galleries, booking page and website back on, your first month back is **$9**, then $29 a month. Come back before {{deletionDate}} and everything comes back as you left it.",
           "And if something we did, or didn't do, made you leave, reply and tell me. It comes straight to me.",
         ].join("\n\n"),
         blocks: ["offerComeback"],

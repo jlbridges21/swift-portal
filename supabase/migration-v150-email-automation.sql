@@ -1,5 +1,6 @@
 -- v150: lifecycle email automation (sequences, enrollments, step events, milestones,
--- email preferences) and the customer referral program.
+-- email preferences), the customer referral program, and 90-day data retention for
+-- businesses that stopped paying.
 --
 -- Sequences are defined in code; these tables hold runtime state only. Every sequence
 -- starts paused, so applying this sends nothing.
@@ -8,7 +9,7 @@
 --
 -- HOW TO RUN: Supabase SQL Editor → paste → Run. Re-runnable.
 -- Rollback:
---   DROP TABLE IF EXISTS lifecycle_subject_state, lifecycle_step_events, lifecycle_enrollments, lifecycle_step_overrides,
+--   DROP TABLE IF EXISTS business_data_retention, platform_flags, lifecycle_subject_state, lifecycle_step_events, lifecycle_enrollments, lifecycle_step_overrides,
 --     lifecycle_sequences, lifecycle_milestones, email_preferences, referral_rewards;
 --   ALTER TABLE businesses DROP COLUMN IF EXISTS referral_code, DROP COLUMN IF EXISTS referred_by_business_id;
 
@@ -86,7 +87,7 @@ ALTER TABLE lifecycle_step_events ENABLE ROW LEVEL SECURITY;
 -- One row per business per milestone (first time it happened). Feeds the console metrics.
 CREATE TABLE IF NOT EXISTS lifecycle_milestones (
   business_id UUID NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
-  kind TEXT NOT NULL CHECK (kind IN ('trial_started', 'first_delivery', 'first_paid', 'trial_expired', 'won_back', 'switched_to_annual', 'canceled', 'trial_extended', 'trial_reopened', 'referred_signup')),
+  kind TEXT NOT NULL CHECK (kind IN ('trial_started', 'first_delivery', 'first_paid', 'trial_expired', 'won_back', 'switched_to_annual', 'canceled', 'trial_extended', 'trial_reopened', 'referred_signup', 'access_ended', 'data_purged')),
   occurred_at TIMESTAMPTZ NOT NULL,
   source TEXT NOT NULL DEFAULT 'engine',
   detail JSONB NOT NULL DEFAULT '{}'::jsonb,
@@ -138,3 +139,34 @@ CREATE TABLE IF NOT EXISTS referral_rewards (
 );
 CREATE INDEX IF NOT EXISTS referral_rewards_referrer_idx ON referral_rewards (referrer_business_id, created_at DESC);
 ALTER TABLE referral_rewards ENABLE ROW LEVEL SECURITY;
+
+-- 90-day data retention. When a business stops having access (trial ended unpaid, subscription
+-- ended, or unpaid), its client data, projects and media are purged 90 days later. The account,
+-- login, business name and branding stay, so the owner can come back.
+-- deletion_due_at is never earlier than 30 days after the first deletion notice was sent.
+CREATE TABLE IF NOT EXISTS business_data_retention (
+  business_id UUID PRIMARY KEY REFERENCES businesses(id) ON DELETE CASCADE,
+  reason TEXT CHECK (reason IN ('trial_expired', 'canceled', 'unpaid')),
+  access_ended_at TIMESTAMPTZ,
+  deletion_due_at TIMESTAMPTZ,
+  first_notice_at TIMESTAMPTZ,
+  final_notice_at TIMESTAMPTZ,
+  -- Kept forever by a super admin (e.g. a friend, a test account, a dispute).
+  exempt BOOLEAN NOT NULL DEFAULT false,
+  exempt_note TEXT,
+  purged_at TIMESTAMPTZ,
+  purge_summary JSONB NOT NULL DEFAULT '{}'::jsonb,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS business_data_retention_due_idx
+  ON business_data_retention (deletion_due_at) WHERE purged_at IS NULL AND exempt = false;
+ALTER TABLE business_data_retention ENABLE ROW LEVEL SECURITY;
+
+-- Platform-wide switches set from the console (e.g. retention_auto_delete). Off unless set.
+CREATE TABLE IF NOT EXISTS platform_flags (
+  key TEXT PRIMARY KEY,
+  value JSONB NOT NULL DEFAULT 'null'::jsonb,
+  updated_by TEXT,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+ALTER TABLE platform_flags ENABLE ROW LEVEL SECURITY;

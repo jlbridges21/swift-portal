@@ -18,6 +18,18 @@
  * - dryRun: reads only. It walks the same steps in memory and reports what it would do.
  * - Outside production without LIFECYCLE_ALLOW_SEND=1 a non-dry run is downgraded to a dry run,
  *   so a local run against the live database can't advance enrollments without sending.
+ *
+ * Data retention (sequence H, src/lib/retention):
+ * - `until: "deletion"` waits anchor on ctx.dates.deletionAt.
+ * - Catch-up: in data_retention, when a wait's target is more than 24 hours past, the email right
+ *   after it is skipped ("past_due_notice") instead of sending a stale notice. The final notice
+ *   (h6_final_notice) is never skipped this way: the purge requires it.
+ * - A sent H email (step key "h…") sets business_data_retention.first_notice_at if empty; the
+ *   final notice also sets final_notice_at.
+ * - Any email using {{deletionDate}}, {{daysUntilDeletion}}, {{accessEndedDate}} (or the
+ *   deletionNotice block) is skipped when that value is empty: reason "retention_exempt" for
+ *   exempt, excluded or suppressed businesses, else "missing_variable". deletionDate has a
+ *   wording fallback in render.ts, so it only skips for exempt businesses.
  */
 import { createServiceClient } from "@/lib/supabase/server";
 import { recordMilestone } from "@/lib/lifecycle/milestones";
@@ -44,6 +56,8 @@ import { evaluateCondition, evaluateGoal } from "@/lib/lifecycle/conditions";
 import { buildFooterLinks, buildLinkResolver } from "@/lib/lifecycle/links";
 import { emptyVariablesIn, renderLifecycleEmail } from "@/lib/lifecycle/render";
 import { lifecycleSendingAllowed, sendLifecycleEmail } from "@/lib/lifecycle/send";
+import { FINAL_NOTICE_STEP, RETENTION_SEQUENCE_KEY } from "@/lib/retention/policy";
+import { markRetentionNotice } from "@/lib/retention/store";
 import {
   businessFacts,
   findTriggerCandidates,
@@ -53,6 +67,7 @@ import {
   type TriggerSnapshot,
 } from "@/lib/lifecycle/triggers";
 import type {
+  EmailContent,
   EmailStep,
   LifecycleAudience,
   SequenceDefinition,
@@ -142,7 +157,9 @@ export function waitTarget(step: WaitStep, ctx: LifecycleContext, nowMs: number)
         ? ctx.dates.trialEndsAt
         : w.until === "card_expiry"
           ? ctx.dates.cardExpiry
-          : ctx.dates.periodEnd;
+          : w.until === "deletion"
+            ? ctx.dates.deletionAt ?? null
+            : ctx.dates.periodEnd;
     if (!anchor) return null;
     const base = new Date(anchor).getTime();
     if (!Number.isFinite(base)) return null;
@@ -158,6 +175,23 @@ export function waitTarget(step: WaitStep, ctx: LifecycleContext, nowMs: number)
 }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** Retention variables an email may not show empty (see the header). */
+const RETENTION_VARIABLES = ["deletionDate", "daysUntilDeletion", "accessEndedDate"] as const;
+
+/** Retention variables `content` uses that are empty for this subject. */
+export function emptyRetentionVariables(content: EmailContent, vars: Record<string, string>): string[] {
+  const text = [content.subject, content.preheader, content.eyebrow, content.headline, content.body, content.ps, content.cta?.label, content.secondary?.label]
+    .filter(Boolean)
+    .join("\n");
+  const used = new Set<string>();
+  for (const m of text.matchAll(/\{\{\s*([a-zA-Z][a-zA-Z0-9_]*)\s*\}\}/g)) used.add(m[1]);
+  if (content.blocks?.includes("deletionNotice")) {
+    used.add("deletionDate");
+    used.add("daysUntilDeletion");
+  }
+  return RETENTION_VARIABLES.filter((v) => used.has(v) && !(vars[v] ?? "").trim());
+}
 
 // ── Run state ────────────────────────────────────────────────────────────────
 
@@ -449,6 +483,13 @@ async function processEmail(state: RunState, seq: SequenceDefinition, cur: Curso
   const content = applyOverride(step.content, override);
   const missingVars = emptyVariablesIn(content.subject, ctx.vars as Record<string, string>);
   if (missingVars.length) return skipTo("missing_variable", { variables: missingVars });
+  const emptyRetention = emptyRetentionVariables(content, ctx.vars as Record<string, string>);
+  if (emptyRetention.length) {
+    if (ctx.meta?.retention?.exempt || ctx.meta?.suppressed) return skipTo("retention_exempt", { variables: emptyRetention });
+    // deletionDate falls back to wording ("the 90-day deletion date"); the others can't.
+    const hard = emptyRetention.filter((v) => v !== "deletionDate");
+    if (hard.length) return skipTo("missing_variable", { variables: hard });
+  }
   if (marketing) {
     const gate = await marketingGate(state, step, ctx, recipients[0]);
     if (!gate.ok) {
@@ -530,6 +571,15 @@ async function processEmail(state: RunState, seq: SequenceDefinition, cur: Curso
 
   if (anySent) {
     state.result.sent += 1;
+    if (seq.key === RETENTION_SEQUENCE_KEY && step.key.startsWith("h")) {
+      await markRetentionNotice({
+        businessId: row.subject_id,
+        stepKey: step.key,
+        sentAt: state.now,
+        accessEndedAt: ctx.meta?.retention?.projected ? null : ctx.meta?.retention?.accessEndedAt ?? null,
+        reason: ctx.meta?.retention?.reason ?? null,
+      });
+    }
     if (marketing) state.runSends.set(ctx.subjectId, [...(state.runSends.get(ctx.subjectId) ?? []), nowMs]);
     return "continue";
   }
@@ -591,14 +641,22 @@ async function processEnrollment(state: RunState, seq: SequenceDefinition, row: 
         break;
       }
       case "wait": {
-        if (cur.waitingSince) {
-          // Woken up: the wait is over.
-          if (!(await move(state, cur, step.next ?? null, nowMs))) return;
-          break;
-        }
         const target = waitTarget(step, ctx, nowMs);
-        if (target == null || target <= nowMs) {
-          if (!(await move(state, cur, step.next ?? null, nowMs))) return;
+        if (cur.waitingSince || target == null || target <= nowMs) {
+          // Woken up, or the moment has passed: the wait is over.
+          let to = step.next ?? null;
+          const stale = seq.key === RETENTION_SEQUENCE_KEY && "until" in step.wait && target != null && target < nowMs - DAY_MS;
+          const following = stale && to ? getStep(seq, to) : undefined;
+          if (following?.kind === "email" && following.key !== FINAL_NOTICE_STEP) {
+            // Catch-up: don't send a notice whose moment passed over a day ago.
+            to = following.next ?? null;
+            if (!(await move(state, cur, to, nowMs))) return;
+            state.result.skipped += 1;
+            log(state, { sequence: seq.key, subjectId: row.subject_id, step: following.key, action: "skip", detail: "past_due_notice" });
+            await event(state, row, following.key, "skipped", { detail: { reason: "past_due_notice", waitTarget: new Date(target!).toISOString(), stream: following.stream } });
+            break;
+          }
+          if (!(await move(state, cur, to, nowMs))) return;
           break;
         }
         if (await move(state, cur, step.key, target, { waitingSince: state.now.toISOString() })) {

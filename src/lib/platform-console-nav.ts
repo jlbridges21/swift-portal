@@ -29,7 +29,8 @@ export type ConsoleIcon =
   | "sent"
   | "audit"
   | "rollout"
-  | "w9";
+  | "w9"
+  | "retention";
 
 export type ConsoleSection = {
   id: string;
@@ -84,6 +85,7 @@ export const CONSOLE_GROUPS: ConsoleGroup[] = [
     label: "Settings",
     sections: [
       { id: "audit", label: "Audit log", href: "/platform/audit", icon: "audit", match: under("/platform/audit") },
+      { id: "retention", label: "Data retention", href: "/platform/retention", icon: "retention", match: under("/platform/retention") },
       { id: "ui-rollout", label: "Interface rollout", href: "/platform/ui-rollout", icon: "rollout", match: under("/platform/ui-rollout") },
       { id: "w9", label: "W-9 form", href: "/platform/w9", icon: "w9", match: under("/platform/w9") },
     ],
@@ -123,6 +125,7 @@ export const CONSOLE_PAGES: { label: string; group: string; href: string; keywor
   { label: "Legacy email templates", group: "Growth", href: "/platform/lifecycle-emails", keywords: "lifecycle emails trial reminders templates" },
   { label: "Sent emails", group: "Growth", href: "/platform/emails", keywords: "email log outbox preview delivered inbox activity" },
   { label: "Audit log", group: "Settings", href: "/platform/audit", keywords: "activity history events" },
+  { label: "Data retention", group: "Settings", href: "/platform/retention", keywords: "90 days deletion purge delete storage expired canceled unpaid exempt" },
   { label: "Interface rollout", group: "Settings", href: "/platform/ui-rollout", keywords: "new experience classic" },
   { label: "W-9 form", group: "Settings", href: "/platform/w9", keywords: "tax template" },
 ];

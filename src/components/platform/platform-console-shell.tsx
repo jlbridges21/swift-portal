@@ -18,6 +18,7 @@ import {
   PanelLeftOpen,
   Receipt,
   ScrollText,
+  Archive,
   Search,
   Sparkles,
   Tags,
@@ -56,6 +57,7 @@ const ICONS: Record<ConsoleIcon, LucideIcon> = {
   w9: FileText,
   rollout: Sparkles,
   audit: ScrollText,
+  retention: Archive,
 };
 
 const SIDEBAR_W = 240;

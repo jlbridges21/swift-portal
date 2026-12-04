@@ -7,7 +7,7 @@
  * Copy (DESIGN.md rules): subject 30 to 50 characters and preheader 40 to 90 after filling the
  * variables with sample values; no em or en dashes; no "!" in subjects; no ALL CAPS words; at
  * most one emoji and only in the A5 / F1 celebration subjects; only known {{variables}} and
- * link:keys; billing stream only in dunning and cancellation; letters have no headline/eyebrow.
+ * link:keys; billing stream only in dunning, cancellation and data retention; letters have no headline/eyebrow.
  */
 import type {
   EmailStep,
@@ -59,6 +59,10 @@ export const SAMPLE_VARIABLES: Record<LifecycleVariable, string> = {
   clicks: "14",
   trials: "2",
   earned: "$58",
+  deletionDate: "March 4, 2027",
+  daysUntilDeletion: "30",
+  accessEndedDate: "December 4, 2026",
+  storageSize: "4.2 GB",
 };
 
 const KNOWN_VARIABLES = new Set<string>(Object.keys(SAMPLE_VARIABLES));
@@ -74,7 +78,7 @@ const KNOWN_LINKS = new Set<string>([
 
 /** Plan codes allowed one emoji in the subject (celebrations). */
 const EMOJI_SUBJECT_CODES = new Set(["A5", "F1"]);
-const BILLING_SEQUENCES = new Set(["dunning", "cancellation"]);
+const BILLING_SEQUENCES = new Set(["dunning", "cancellation", "data_retention"]);
 /** Upper-case words that are fine (acronyms). */
 const CAPS_ALLOWED = new Set(["OK", "SEO", "MLS", "GIF", "NPS", "PS"]);
 

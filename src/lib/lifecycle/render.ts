@@ -48,6 +48,8 @@ const VARIABLE_FALLBACKS: Partial<Record<LifecycleVariable, string>> = {
   planName: "Studio",
   price: "$29",
   partnerName: "there",
+  // Only when the date is unknown; exempt businesses never get here (the engine skips them).
+  deletionDate: "the 90-day deletion date",
 };
 
 /** Fill {{variable}} placeholders (raw text, not escaped). Unknown or empty values use a fallback or "". */
@@ -585,9 +587,66 @@ export function renderBlock(block: EmailBlock, ctx: LifecycleContext, link: Link
       ];
       return { html: statCells(items), text: items.map((i) => `${i.label}: ${i.value}`).join("\n") };
     }
+    case "deletionNotice":
+      return deletionNoticeBlock(ctx, link);
     default:
       return { html: "", text: "" };
   }
+}
+
+const DANGER = { border: "#F87171", fill: "#FEF2F2", heading: "#991B1B", text: "#7F1D1D" } as const;
+
+/**
+ * Data retention card (sequence H): a calm red-bordered box with the deletion date, the days
+ * left, what gets deleted and the two ways to keep it. Billing-stream mail, so no unsubscribe.
+ */
+function deletionNoticeBlock(ctx: LifecycleContext, link: LinkResolver): BlockOut {
+  const v = ctx.vars;
+  const date = v.deletionDate || VARIABLE_FALLBACKS.deletionDate || "";
+  const days = v.daysUntilDeletion;
+  const daysLine = days ? (days === "0" ? "Scheduled for today" : days === "1" ? "1 day left" : `${days} days left`) : "";
+  const items = [
+    `${v.projectCount || String(ctx.stats.projects)} projects`,
+    `${v.photoCount || String(ctx.stats.photos)} photos, plus videos and other uploads`,
+    `${v.clientCount || String(ctx.stats.clients)} clients and their details`,
+    ...(v.storageSize ? [`About ${v.storageSize} of storage`] : []),
+  ];
+  const canReopen = ctx.meta?.retention?.reason === "trial_expired" && !ctx.flags.trial_reopened;
+  const ways: { label: string; note: string; href: string }[] = [
+    { label: "Subscribe", note: "Everything stays exactly as it is.", href: link("checkoutComeback") },
+    ...(canReopen ? [{ label: "Reopen free for 7 days", note: "Once, to download what you want to keep.", href: link("reopen") }] : []),
+  ];
+  const cell = `font-family:${T.font};`;
+  const html = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 20px 0;border-collapse:separate;">
+<tr><td bgcolor="${DANGER.fill}" style="background:${DANGER.fill};border:2px solid ${DANGER.border};border-radius:12px;padding:20px;">
+<p style="margin:0 0 4px 0;${cell}font-size:13px;line-height:18px;font-weight:600;color:${DANGER.text};">Scheduled deletion</p>
+<p style="margin:0 0 2px 0;${cell}font-size:22px;line-height:28px;font-weight:700;color:${DANGER.heading};">${escapeHtml(date)}</p>
+${daysLine ? `<p style="margin:0 0 14px 0;${cell}font-size:14px;line-height:20px;font-weight:600;color:${DANGER.text};">${escapeHtml(daysLine)}</p>` : `<div style="height:12px;line-height:12px;font-size:0;">&nbsp;</div>`}
+<p style="margin:0 0 6px 0;${cell}font-size:14px;line-height:20px;font-weight:600;color:${T.heading};">What gets deleted</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 14px 0;">${items
+    .map(
+      (i) =>
+        `<tr><td width="18" valign="top" style="padding:0 0 4px 0;${cell}font-size:14px;line-height:20px;color:${DANGER.text};">&#8226;</td><td style="padding:0 0 4px 0;${cell}font-size:14px;line-height:20px;color:${T.body};">${escapeHtml(i)}</td></tr>`
+    )
+    .join("")}</table>
+<p style="margin:0 0 6px 0;${cell}font-size:14px;line-height:20px;font-weight:600;color:${T.heading};">How to keep it</p>
+${ways
+  .map(
+    (w) =>
+      `<p style="margin:0 0 6px 0;${cell}font-size:14px;line-height:20px;color:${T.body};"><a href="${escapeHtml(w.href)}" style="color:${T.accent};font-weight:600;text-decoration:underline;">${escapeHtml(w.label)}</a>: ${escapeHtml(w.note)}</p>`
+  )
+  .join("")}
+<p style="margin:8px 0 0 0;${cell}font-size:12px;line-height:18px;color:${T.small};">Your login, business name and branding stay either way. Deleted data can't be recovered.</p>
+</td></tr></table>`;
+  const text = [
+    `Scheduled deletion: ${date}${daysLine ? ` (${daysLine.toLowerCase()})` : ""}`,
+    "What gets deleted:",
+    ...items.map((i) => `- ${i}`),
+    "How to keep it:",
+    ...ways.map((w) => `- ${w.label}: ${w.note} ${w.href}`),
+    "Your login, business name and branding stay either way. Deleted data can't be recovered.",
+  ].join("\n");
+  return { html, text };
 }
 
 // ── Lifecycle email ──────────────────────────────────────────────────────────

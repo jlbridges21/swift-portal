@@ -2,6 +2,7 @@ import type { SequenceDefinition } from "@/lib/lifecycle/types";
 import { cancellation } from "./cancellation";
 import { customerGrowth } from "./customer-growth";
 import { customerOnboarding } from "./customer-onboarding";
+import { dataRetention } from "./data-retention";
 import { dunning } from "./dunning";
 import { nurture } from "./nurture";
 import { partners } from "./partners";
@@ -9,11 +10,12 @@ import { trialActivation } from "./trial-activation";
 import { trialConversion } from "./trial-conversion";
 import { winback } from "./winback";
 
-/** Every sequence, in lifecycle order (A, B, C, D, E, F, G dunning, G cancellation, P). */
+/** Every sequence, in lifecycle order (A, B, C, H right after win-back, D, E, F, G dunning, G cancellation, P). */
 export const SEQUENCES: SequenceDefinition[] = [
   trialActivation,
   trialConversion,
   winback,
+  dataRetention,
   nurture,
   customerOnboarding,
   customerGrowth,

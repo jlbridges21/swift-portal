@@ -5,6 +5,11 @@
  * in the plan, so C1 goes out on entry. C2 asks why they left with four one-click answers; the
  * next morning a 4-way branch sends the matching follow-up, then everyone rejoins for C3.
  * Reopening or paying at any point ends the sequence (goal "reactivated").
+ *
+ * Data retention: an expired trial's data is kept for 90 days after the trial ends, then deleted
+ * (sequence H sends the account notices). C mentions the {{deletionDate}} where it matters. C4 and
+ * C5 sit on day 28 and day 56 so they never land on the same morning as H1 (day 30) and H2
+ * (day 60). C6 goes out on day 90 and checks whether the purge has run to pick its wording.
  */
 import type { SequenceDefinition } from "@/lib/lifecycle/types";
 import { condition, email, exit, waitDays } from "./helpers";
@@ -31,9 +36,9 @@ export const winback: SequenceDefinition = {
         subject: "Your {{businessName}} galleries are still here",
         preheader: "Reopen ShootPortal for 7 days, free, with one click.",
         eyebrow: "Your account",
-        headline: "Everything you built is saved",
+        headline: "Everything you built is still saved",
         body: [
-          "Your trial ended a few days ago, but nothing was deleted. Your numbers are below, exactly where you left them.",
+          "Your trial ended a few days ago, but nothing has been deleted. Your numbers are below, exactly where you left them. We keep them until **{{deletionDate}}**, 90 days after your trial ended, and then they're permanently deleted unless you subscribe.",
           "If the timing was just off, you can reopen ShootPortal for 7 more days, free. One click, no card, and everything is right where it was. You can do this once.",
         ].join("\n\n"),
         blocks: ["stats"],
@@ -84,7 +89,7 @@ export const winback: SequenceDefinition = {
           "Fair. Price matters, especially when you're watching every subscription.",
           "On the annual plan, ShootPortal is **$288 a year**, which works out to **$24 a month**. That's $60 less than paying monthly for a year.",
           "Put another way: if your booking page brings in one extra shoot a month, it has paid for itself and then some.",
-          "If you'd rather not commit to a year, you can also come back for **$9 for your first month**, then $29.",
+          "If you'd rather not commit to a year, you can also come back for **$9 for your first month**, then $29. Either way, subscribe before {{deletionDate}} and everything you built is still there.",
         ].join("\n\n"),
         blocks: ["offerAnnual"],
         cta: { label: "Go annual for $24 a month", link: "checkoutAnnual" },
@@ -106,7 +111,7 @@ export const winback: SequenceDefinition = {
           "Hi {{firstName}},",
           "Totally get it. Trials always seem to land in the busiest week.",
           "Here's my offer: hop on a free 20-minute call and we'll set up ShootPortal together. Your branding, your services and prices, and your first delivery, done while we talk.",
-          "If you'd rather try it on your own first, you can [reopen your account for 7 days](link:reopen) with one click.",
+          "If you'd rather try it on your own first, you can [reopen your account for 7 days](link:reopen) with one click. Your projects and photos are kept until {{deletionDate}}, so there's still time.",
         ].join("\n\n"),
         cta: { label: "Book my free setup call", link: "setupCall" },
       },
@@ -126,7 +131,7 @@ export const winback: SequenceDefinition = {
           "Hi {{firstName}},",
           "Thanks for telling me something was missing. That's the most useful answer I can get.",
           "What was it? There's a one-question form below, or just reply with a sentence. I read every answer, and the requests that come up most are the ones I build next.",
-          "If it ships, I'll let you know personally.",
+          "If it ships, I'll let you know personally. Your projects and photos are kept until {{deletionDate}}, so if it lands before then, you can pick up where you left off.",
         ].join("\n\n"),
         cta: { label: "Tell me what was missing", link: "featureRequest" },
       },
@@ -146,7 +151,7 @@ export const winback: SequenceDefinition = {
           "Hi {{firstName}},",
           "Fair enough. Not every tool fits every business, and I'd rather you use the one that fits yours.",
           "One question: which one did you go with? Just reply with the name. It helps me more than you'd think.",
-          "If you're curious how they stack up, I keep honest comparison pages for the tools photographers ask about most. And your ShootPortal account stays saved, so you can switch back anytime.",
+          "If you're curious how they stack up, I keep honest comparison pages for the tools photographers ask about most. And if you want to switch back, your projects and photos are kept until {{deletionDate}}. After that, only your login and branding stay.",
         ].join("\n\n"),
         cta: { label: "See the comparisons", link: "compare" },
       },
@@ -169,14 +174,14 @@ export const winback: SequenceDefinition = {
           "Agents work with a lot of photographers. The ones they rebook aren't always the best shooters. They're the ones who make the agent's day easier.",
           "A ShootPortal delivery does that quietly:",
           "- one link with every photo from the shoot, under your name and logo\n- a gallery that works on the agent's phone, which is where they'll open it\n- downloads that can unlock when they pay, so you're not chasing invoices",
-          "Your account is saved, so you can pick up exactly where you left off.",
+          "Your projects and photos are saved until {{deletionDate}}, so you can still pick up exactly where you left off.",
         ].join("\n\n"),
         cta: { label: "Try it again for 7 days", link: "reopen" },
         secondary: { label: "Watch a delivery from start to finish", link: "walkthroughVideo" },
       },
-      next: "c_wait_day30",
+      next: "c_wait_day28",
     }),
-    waitDays("c_wait_day30", 16, "c4_comeback"),
+    waitDays("c_wait_day28", 14, "c4_comeback"),
     email({
       key: "c4_comeback",
       code: "C4",
@@ -186,20 +191,20 @@ export const winback: SequenceDefinition = {
       category: "offers",
       content: {
         subject: "Come back to ShootPortal for $9",
-        preheader: "Your first month back is $9, then $29. Everything you built is waiting.",
+        preheader: "Your first month back is $9. Your photos are kept until {{deletionDate}}.",
         eyebrow: "Comeback offer",
         headline: "Your first month back is $9",
         body: [
-          "It's been about a month since your trial ended. Your account is still saved, and a few things in ShootPortal are worth a second look:",
+          "It's been about a month since your trial ended. Your projects, photos and clients are still saved until **{{deletionDate}}**, {{daysUntilDeletion}} days from now. Come back before then and you keep all of it. A few things in ShootPortal are worth a second look:",
           "- **Website themes.** Six designs for your business site, with town pages and a service-area map.\n- **Property websites.** A site for each listing you shoot, ready for the agent to share.\n- **Team pay.** Add a second shooter, assign jobs and track what you owe them.",
           "Come back for **$9 for your first month**, then $29 a month. The discount applies automatically at checkout.",
         ].join("\n\n"),
         blocks: ["offerComeback"],
         cta: { label: "Come back for $9", link: "checkoutComeback" },
       },
-      next: "c_wait_day60",
+      next: "c_wait_day56",
     }),
-    waitDays("c_wait_day60", 30, "c5_breakup"),
+    waitDays("c_wait_day56", 28, "c5_breakup"),
     email({
       key: "c5_breakup",
       code: "C5",
@@ -214,13 +219,14 @@ export const winback: SequenceDefinition = {
           "Hi {{firstName}},",
           "I've sent you a few emails since your ShootPortal trial ended, and I don't want to be the guy who keeps showing up in your inbox.",
           "So, one click either way:",
-          "- [Keep me posted](link:keepPosted) and I'll send a short monthly note with new features and tips for real estate photographers.\n- [Stop the emails](link:stopEmails) and that's it. No hard feelings, and your account stays saved if you ever want it.",
-          "Either answer helps me.",
+          "- [Keep me posted](link:keepPosted) and I'll send a short monthly note with new features and tips for real estate photographers.\n- [Stop the emails](link:stopEmails) and that's it. No hard feelings.",
+          "Either answer helps me. One thing that isn't up to the emails: your projects and photos are deleted on {{deletionDate}} unless you subscribe, and you'll still get account notices about that. Your login and branding stay either way.",
         ].join("\n\n"),
       },
       next: "c_wait_day90",
     }),
-    waitDays("c_wait_day90", 30, "c6_last_note"),
+    waitDays("c_wait_day90", 34, "c_if_purged"),
+    condition("c_if_purged", "Data deleted yet?", "data_purged", "c6b_last_note_deleted", "c6_last_note"),
     email({
       key: "c6_last_note",
       code: "C6",
@@ -230,15 +236,37 @@ export const winback: SequenceDefinition = {
       category: "account",
       content: {
         subject: "One last thing before I go quiet",
-        preheader: "Your account stays saved. Here is how to pick it back up.",
+        preheader: "Your photos are deleted on {{deletionDate}}. Here is how to keep them.",
         eyebrow: "Before I go quiet",
         headline: "ShootPortal, in one email",
         body: [
           "This is my last email for a while. Before I go, here's everything ShootPortal does for a real estate or drone photographer today:",
           "- **Client delivery galleries** with your branding\n- **A booking page** with instant quotes from your own prices\n- **Payments**, with downloads that unlock when the client pays\n- **A website** with town pages and a service-area map\n- **Property websites** for each listing\n- **Team members** for your editors and assistants, and **team pay** for second shooters",
-          "Your account is saved. Whenever the timing is right, your first month back is $9.",
+          "Your projects, photos and client details are scheduled for deletion on **{{deletionDate}}**. Subscribe before then and you keep all of it, with your first month back at $9. After that date, only your login and branding stay.",
         ].join("\n\n"),
         cta: { label: "Come back for $9", link: "checkoutComeback" },
+      },
+      next: "c_exit_dormant",
+    }),
+    email({
+      key: "c6b_last_note_deleted",
+      code: "C6b",
+      label: "Going quiet, data deleted",
+      template: "designed",
+      stream: "marketing",
+      category: "account",
+      content: {
+        subject: "One last thing before I go quiet",
+        preheader: "Your account and branding are still here. Starting fresh takes an afternoon.",
+        eyebrow: "Before I go quiet",
+        headline: "ShootPortal, in one email",
+        body: [
+          "This is my last email for a while. Your old projects and photos were deleted after 90 days, as the account notices said, but your login, business name and branding are still here.",
+          "If you ever start fresh, here's everything ShootPortal does for a real estate or drone photographer today:",
+          "- **Client delivery galleries** with your branding\n- **A booking page** with instant quotes from your own prices\n- **Payments**, with downloads that unlock when the client pays\n- **A website** with town pages and a service-area map\n- **Property websites** for each listing\n- **Team members** for your editors and assistants, and **team pay** for second shooters",
+          "Whenever the timing is right, your first month back is $9.",
+        ].join("\n\n"),
+        cta: { label: "Start fresh for $9", link: "checkoutComeback" },
       },
       next: "c_exit_dormant",
     }),

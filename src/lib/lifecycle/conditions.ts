@@ -41,6 +41,10 @@ export function evaluateCondition(test: ConditionKey, ctx: LifecycleContext): bo
       return (meta?.partner?.clicks ?? 0) > 0;
     case "partner_has_trials":
       return (meta?.partner?.trials ?? 0) > 0;
+    case "data_purged":
+      return Boolean(meta?.retention?.purged);
+    case "retention_exempt":
+      return Boolean(meta?.retention?.exempt);
     default:
       return false;
   }
