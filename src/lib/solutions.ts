@@ -93,7 +93,6 @@ export const SOLUTION_PAGES: readonly SolutionPage[] = [
       "real estate photography seo",
       "photographer service area pages",
       "seo for drone photography business",
-      "photographer google business profile",
     ],
     relatedArticles: [
       "how-to-get-real-estate-photography-clients",

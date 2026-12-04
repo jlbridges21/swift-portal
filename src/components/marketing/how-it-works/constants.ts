@@ -27,7 +27,7 @@ export const HOW_IT_WORKS_STAGES = [
     key: "schedule",
     title: "Schedule",
     lead: "Put the shoot on the calendar.",
-    body: "Confirm the shoot time and keep the appointment connected to the project.",
+    body: "The client books an open time or picks from times you offer. The shoot syncs to your Google or Outlook calendar and stays on the project.",
     panelTitle: "Scheduled",
     panelHint: "Sat · 10:00 AM · 214 Oak Street",
   },

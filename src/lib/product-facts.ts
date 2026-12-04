@@ -181,6 +181,7 @@ export const PRODUCT_FACT_GROUPS: readonly ProductFactGroup[] = [
           "Copy and paste adjustments across a batch, and compare before and after.",
           "Keeps the original plus the 5 most recent edits.",
         ],
+        href: "/real-estate-photo-editor",
       },
       {
         id: "video-review",
@@ -266,6 +267,7 @@ export const PRODUCT_FACT_GROUPS: readonly ProductFactGroup[] = [
         name: "Staff accounts",
         summary: "Add photographers and editors with more than two dozen permissions, presets, and assignments per project. Staff accounts are not limited.",
         details: [],
+        href: "/team-scheduling-and-pay",
       },
       {
         id: "team-scheduling",
@@ -273,6 +275,7 @@ export const PRODUCT_FACT_GROUPS: readonly ProductFactGroup[] = [
         summary:
           "Each photographer has a profile and availability, and booking offers the best combined times across your team.",
         details: [],
+        href: "/team-scheduling-and-pay",
       },
       {
         id: "team-pay",
@@ -280,6 +283,7 @@ export const PRODUCT_FACT_GROUPS: readonly ProductFactGroup[] = [
         summary:
           "Pay plans by the hour, shoot, service, percent, drive time or mileage, with pay periods, statements, pay stub PDFs and CSV exports for QuickBooks and Gusto.",
         details: ["Staff see their own pay."],
+        href: "/team-scheduling-and-pay",
       },
       {
         id: "analytics",
@@ -292,6 +296,7 @@ export const PRODUCT_FACT_GROUPS: readonly ProductFactGroup[] = [
           "Projects by service, an activity feed, upcoming shoots and recent messages.",
           "Import past payments from a Stripe or spreadsheet CSV (Square, PayPal, QuickBooks).",
         ],
+        href: "/photography-business-analytics",
       },
       {
         id: "branding",

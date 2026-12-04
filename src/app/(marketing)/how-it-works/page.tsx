@@ -4,8 +4,8 @@ import { BrandProvider } from "@/components/brand/brand-provider";
 import { MarketingShell } from "@/components/marketing/marketing-chrome";
 import { InteractiveWorkflow } from "@/components/marketing/how-it-works/interactive-workflow";
 import { BeforeAfterConverge } from "@/components/marketing/how-it-works/before-after";
-import { DemoVideo, LoopVideo, ShowcaseImage } from "@/components/solutions/solution-media";
-import { REAL_CAPTURE_NOTE, TrialFacts, VideoJsonLd } from "@/components/solutions/solution-sections";
+import { InteractiveTour, LoopVideo, ShowcaseImage } from "@/components/solutions/solution-media";
+import { REAL_CAPTURE_NOTE, Section, SolutionFaq, TrialFacts, VideoJsonLd } from "@/components/solutions/solution-sections";
 import { DEMO_LINKS, MEDIA } from "@/lib/solution-media";
 import { AppWindow, CAPTURE_NOTE, DeviceDuo, FlowSteps, LiveExampleLink } from "@/components/marketing/growth/growth-parts";
 import { jsonLdString } from "@/lib/blog/structured-data";
@@ -138,12 +138,12 @@ export default async function HowItWorksPage() {
                 className="pointer-events-none absolute -inset-x-10 -bottom-10 top-10 rounded-[3rem] bg-gradient-to-b from-[#4F46E5]/25 via-[#7C3AED]/15 to-transparent blur-3xl"
                 aria-hidden
               />
-              <VideoJsonLd video={MEDIA.realEstate.demo} />
-              <DemoVideo
-                video={MEDIA.realEstate.demo}
-                className="relative"
-                ctaHint="Watch one listing go from the client's request to paid and downloaded. Real ShootPortal screens, narrated, with captions."
-              />
+              <VideoJsonLd video={MEDIA.growth.overview} />
+              <InteractiveTour video={MEDIA.growth.overview} className="relative" />
+              <p className="relative mt-3 text-center text-xs text-[#64748B]">
+                The whole job in 90 seconds, from your website to booking, delivery, and a property website. Real ShootPortal screens, with
+                music and no narration. Tap a chapter to jump.
+              </p>
             </div>
           </div>
         </section>
@@ -345,6 +345,61 @@ export default async function HowItWorksPage() {
             </div>
           </div>
         </section>
+
+        <Section eyebrow="FAQ" title="Questions about the process" tone="cloud">
+          <SolutionFaq
+            items={[
+              {
+                q: "What happens when a client books?",
+                a: (
+                  <p>
+                    ShootPortal creates the project with the client, address, services, and shoot time, and emails the client a confirmation.
+                    With Instant Booking, the time is held for 10 minutes while they finish, so no one else can take it. The shoot goes on your
+                    calendar, and on your Google or Outlook calendar if you connect one.
+                  </p>
+                ),
+              },
+              {
+                q: "Do clients need an account?",
+                a: (
+                  <p>
+                    No. Clients send a request without a password or login. Emails take them straight to their project, and payment links work
+                    without signing in. They can turn on a portal login later if they want one.
+                  </p>
+                ),
+              },
+              {
+                q: "What if the client wants a different time?",
+                a: (
+                  <p>
+                    When booking is optional, the client can send the request without picking a time. You can then offer up to 3 times that
+                    ShootPortal has checked against your calendar and drive time, and the client picks one. You can also give each client a
+                    personal booking link.
+                  </p>
+                ),
+              },
+              {
+                q: "When do downloads unlock?",
+                a: (
+                  <p>
+                    You decide. Files can be ready to download as soon as you deliver, or locked until the client pays. When the payment comes
+                    in, the downloads unlock and the client gets a receipt.
+                  </p>
+                ),
+              },
+              {
+                q: "How do I deliver video for review?",
+                a: (
+                  <p>
+                    Upload the video to the project. The client leaves time-stamped comments pinned to the frame, you reply and resolve them,
+                    then upload the next numbered version. The client approves each deliverable when it&apos;s right.{" "}
+                    <Link href="/video-review-approval-software">How video review works</Link>.
+                  </p>
+                ),
+              },
+            ]}
+          />
+        </Section>
 
         {/* Final CTA */}
         <section className="relative overflow-hidden bg-[#0F172A]">

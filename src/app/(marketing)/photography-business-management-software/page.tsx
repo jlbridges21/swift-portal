@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { BrandProvider } from "@/components/brand/brand-provider";
 import { MarketingShell } from "@/components/marketing/marketing-chrome";
-import { AlsoIncluded } from "@/components/marketing/growth/growth-parts";
+import { AlsoIncluded, AppWindow, CAPTURE_NOTE } from "@/components/marketing/growth/growth-parts";
 import { platformPortalBrand } from "@/lib/public-host-chrome";
 import { requirePlatformMarketingHost } from "@/lib/marketing-host";
 import { loadBlogRenderContext } from "@/lib/blog/render-context";
@@ -28,6 +28,7 @@ import {
   AudienceSplit,
   DemoShowcase,
   FeatureCards,
+  FeatureSpotlight,
   FinalCta,
   FounderNote,
   GradientText,
@@ -74,8 +75,9 @@ export default async function PhotographyBusinessManagementSoftwarePage() {
           }
           subtitle={
             <>
-              ShootPortal is photography business management software for client-commissioned work. Clients, projects, estimates, scheduling,
-              payments, video review, and delivery share one system and one branded portal, so the business side takes less of your week.
+              ShootPortal is photography business management software for client-commissioned work. Your website, bookings, clients,
+              projects, payments, delivery, team pay, and revenue numbers share one system and one branded portal, so the business side
+              takes less of your week.
             </>
           }
           ctaId={cta("hero")}
@@ -111,9 +113,9 @@ export default async function PhotographyBusinessManagementSoftwarePage() {
 
         <DemoShowcase
           title="See the whole business run in under a minute"
-          intro="A 90-second narrated tour of real ShootPortal screens: requests, proposals, the calendar, the pipeline, video review, payments, share links, and your own brand and domain."
+          intro="A 90-second tour of real ShootPortal screens: your website and city pages, a client booking an open time with an instant estimate, the calendar and pipeline, the client portal, property websites, and the portfolio."
           video={MEDIA.growth.overview}
-          points={["Clients request and approve on your portal", "Projects, payments, and review in one place", "Everything under your own brand and domain"]}
+          points={["Clients find you and book an open time", "Calendar, pipeline, and portal in one place", "Property websites to sell on every listing"]}
           ctaId={cta("demo")}
           trialDays={ctx.trialDays}
           ctaLabel="Run your next job in ShootPortal"
@@ -225,7 +227,102 @@ export default async function PhotographyBusinessManagementSoftwarePage() {
                   </p>
                 ),
               },
+              {
+                key: "website",
+                title: "Website & city pages",
+                summary: "A business website and a page for every town you serve.",
+                visual: <ShowcaseImage image={MEDIA.growth.siteHome} sizes="(min-width: 1024px) 640px, 100vw" />,
+                body: (
+                  <p>
+                    Setup builds a website from your services in one of six designs, with a portfolio and a Book a Shoot button. Add a page for each
+                    town you serve. See the{" "}
+                    <Link href="/real-estate-photography-website" className={A}>
+                      website builder
+                    </Link>{" "}
+                    and{" "}
+                    <Link href="/local-seo-for-photographers" className={A}>
+                      service area pages
+                    </Link>
+                    .
+                  </p>
+                ),
+              },
+              {
+                key: "property",
+                title: "Property websites",
+                summary: "A site and social kit for every delivered listing.",
+                visual: <ShowcaseImage image={MEDIA.growth.propertyEditor} sizes="(min-width: 1024px) 640px, 100vw" />,
+                body: (
+                  <p>
+                    Turn a delivered listing into a property website in one of six designs, plus social posts and a print flyer. Include them or sell
+                    them to the agent as add-ons. See{" "}
+                    <Link href="/property-websites" className={A}>
+                      property websites
+                    </Link>
+                    .
+                  </p>
+                ),
+              },
             ]}
+          />
+        </Section>
+
+        <Section
+          id="team-pay"
+          eyebrow="Team & pay"
+          title="Add photographers without a second system"
+          intro="Staff accounts, team schedules, and pay statements live next to the jobs."
+          tone="cloud"
+        >
+          <FeatureSpotlight
+            eyebrow="Team pay"
+            title="Pay statements built from the shoots"
+            body={
+              <p>
+                Set a pay plan for each photographer: by the hour, per shoot, per service, a percent, drive time, or mileage. ShootPortal
+                builds each pay period from the shoots on the calendar, with statements and pay stub PDFs. Staff see their own pay.
+              </p>
+            }
+            bullets={[
+              "Team pay covers photographers, since it is built from shoots",
+              "CSV exports for QuickBooks and Gusto",
+              "ShootPortal never moves money. You pay people through your payroll tool or bank, then mark it paid",
+              <>
+                More on{" "}
+                <Link href="/team-scheduling-and-pay" className={A}>
+                  team scheduling and pay
+                </Link>
+              </>,
+            ]}
+            visual={<AppWindow image={MEDIA.team.period} url="yourbusiness.shootportal.app/admin/team-pay" />}
+            caption={CAPTURE_NOTE}
+          />
+        </Section>
+
+        <Section id="analytics" eyebrow="Analytics" title="Know how the business is doing" intro="The Command Center shows revenue, projects, and the pipeline without a spreadsheet.">
+          <FeatureSpotlight
+            reverse
+            eyebrow="Business analytics"
+            title="Revenue and pipeline in one view"
+            body={
+              <p>
+                See revenue, projects, clients, and storage with the change against the prior period. Count revenue as payments received or
+                invoices issued, and see it by day, week, or month next to new projects.
+              </p>
+            }
+            bullets={[
+              "Pipeline counts: new requests, quotes, upcoming shoots, editing, in review, and awaiting payment",
+              "Projects by service, recent activity, and upcoming shoots",
+              "Import past payments from a Stripe or spreadsheet CSV",
+              <>
+                More on{" "}
+                <Link href="/photography-business-analytics" className={A}>
+                  photography business analytics
+                </Link>
+              </>,
+            ]}
+            visual={<ShowcaseImage image={MEDIA.analytics.revenueChart} className="mx-auto max-w-md" />}
+            caption={CAPTURE_NOTE}
           />
         </Section>
 
@@ -290,7 +387,7 @@ export default async function PhotographyBusinessManagementSoftwarePage() {
                   label: "Small teams",
                   title: "Share the work without sharing a login",
                   body: <p>Add staff with the permissions their role needs and assign them to the projects they shoot or edit.</p>,
-                  points: ["About 30 granular staff permissions", "Assign staff per project", "One pipeline of every job"],
+                  points: ["More than two dozen staff permissions", "Assign staff per project", "One pipeline of every job"],
                 },
               ]}
             />
@@ -310,13 +407,14 @@ export default async function PhotographyBusinessManagementSoftwarePage() {
               "Client records, messages, and project history",
               "Deposits and card payments through your Stripe",
               "Video review, approvals, and branded delivery",
-              "A built-in photo editor, your business website, and listing marketing kits",
+              "A built-in photo editor, your business website, and property websites",
+              "Team pay statements and business analytics",
             ]}
             doesNot={[
               "Contracts and e-signatures",
               "Client questionnaires",
               "Print sales and online stores",
-              "Accounting, sales tax, and QuickBooks or Xero sync",
+              "Full accounting and payroll (keep QuickBooks, Xero, or your payroll tool)",
             ]}
           />
           <p className="mx-auto mt-8 max-w-3xl text-center text-sm leading-relaxed text-[#64748B]">
@@ -364,7 +462,15 @@ export default async function PhotographyBusinessManagementSoftwarePage() {
               },
               {
                 q: "Can my team use it?",
-                a: <p>Yes. Add staff accounts with granular permissions and assign them to specific projects.</p>,
+                a: (
+                  <p>
+                    Yes. Add staff accounts with granular permissions, assign them to projects, and pay photographers with Team pay. See{" "}
+                    <Link href="/team-scheduling-and-pay" className={A}>
+                      team scheduling and pay
+                    </Link>
+                    .
+                  </p>
+                ),
               },
               {
                 q: "Is there a mobile app?",

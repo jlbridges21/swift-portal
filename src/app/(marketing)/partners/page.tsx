@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { BrandProvider } from "@/components/brand/brand-provider";
 import { jsonLdString } from "@/lib/blog/structured-data";
 import { graph, webPageNode } from "@/lib/marketing-jsonld";
@@ -256,6 +257,12 @@ export default async function PartnersMarketingPage() {
             <div className="mt-10">
               <WhyShootPortalCards />
             </div>
+            <p className="mx-auto mt-8 max-w-2xl text-center text-sm leading-relaxed text-[#475569]">
+              See what you&apos;d be recommending:{" "}
+              <Link href="/features" className="font-semibold text-[#4F46E5] hover:underline">every feature</Link>,{" "}
+              <Link href="/how-it-works" className="font-semibold text-[#4F46E5] hover:underline">how a job runs from booking to delivery</Link>, and{" "}
+              <Link href="/pricing" className="font-semibold text-[#4F46E5] hover:underline">the one plan and its price</Link>.
+            </p>
           </div>
         </section>
 

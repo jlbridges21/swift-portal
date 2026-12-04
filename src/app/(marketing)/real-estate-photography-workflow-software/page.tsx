@@ -205,9 +205,16 @@ export default async function RealEstatePhotographyWorkflowSoftwarePage() {
 
         <DemoShowcase
           title="The whole workflow, end to end"
-          intro="A 90-second narrated tour of real ShootPortal screens: requests, proposal approval, the calendar with Google, the pipeline, video review, marking payments, share links, and your own brand and domain."
-          video={MEDIA.shared.tour}
-          points={["Requests and approvals that move the job forward", "Video review and payments on the same project", "Everything under your own brand and domain"]}
+          intro="A 90-second tour of real ShootPortal screens, from the client finding your website to delivered work in your portfolio. Tap a chapter to jump to it."
+          video={MEDIA.growth.overview}
+          points={[
+            "Your website and a page for each city you serve",
+            "The client books an open time and sees an instant estimate",
+            "The shoot lands on your calendar and in the pipeline",
+            "The client follows the job in your branded portal",
+            "The agent sees the property website offer on delivery",
+            "Delivered work goes to your portfolio in one click",
+          ]}
           ctaId={cta("demo")}
           trialDays={ctx.trialDays}
           ctaLabel="Run a listing through it free"

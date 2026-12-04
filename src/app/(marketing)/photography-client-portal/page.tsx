@@ -24,7 +24,7 @@ import {
 } from "lucide-react";
 import { BrandProvider } from "@/components/brand/brand-provider";
 import { MarketingShell } from "@/components/marketing/marketing-chrome";
-import { AlsoIncluded } from "@/components/marketing/growth/growth-parts";
+import { AlsoIncluded, AppWindow, CAPTURE_NOTE } from "@/components/marketing/growth/growth-parts";
 import { platformPortalBrand } from "@/lib/public-host-chrome";
 import { requirePlatformMarketingHost } from "@/lib/marketing-host";
 import { loadBlogRenderContext } from "@/lib/blog/render-context";
@@ -395,6 +395,29 @@ export default async function PhotographyClientPortalPage() {
               }
               bullets={["Resolve and reopen comments", "Numbered versions keep v1 and v2 apart", "Comment notifications are batched, not one email per note"]}
               visual={<VideoReviewCard />}
+            />
+            <FeatureSpotlight
+              eyebrow="Property website offer"
+              title="The agent can order a property website from the delivered listing"
+              body={
+                <p>
+                  When a listing is delivered, the agent sees an offer in the portal for a property website and a Social Media Kit made from
+                  the same photos. They preview it, then pay by card or add it to the invoice. You set the prices, or include it free, and the
+                  offer stays off until you turn it on.
+                </p>
+              }
+              bullets={[
+                "Six property website designs, plus posts, Stories, and a print flyer",
+                "The money goes to your Stripe account",
+                <>
+                  More on{" "}
+                  <Link href="/property-websites" className={LINK}>
+                    property websites
+                  </Link>
+                </>,
+              ]}
+              visual={<AppWindow image={MEDIA.growth.clientOffer} url="yourbusiness.shootportal.app/dashboard/projects" />}
+              caption={CAPTURE_NOTE}
             />
           </div>
         </Section>

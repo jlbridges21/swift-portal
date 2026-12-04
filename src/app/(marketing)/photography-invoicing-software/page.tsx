@@ -7,7 +7,9 @@ import {
   CreditCard,
   FileClock,
   FileText,
+  History,
   Landmark,
+  Percent,
   Receipt,
   SearchX,
   Send,
@@ -207,6 +209,39 @@ export default async function PhotographyInvoicingSoftwarePage() {
               visual={<GalleryCard locked />}
               caption="Illustration of a delivery with downloads locked until payment."
             />
+            <div>
+              <h3 className="text-center text-2xl font-semibold tracking-tight text-[#0F172A] sm:text-3xl">More payment options</h3>
+              <div className="mt-8">
+                <FeatureCards
+                  items={[
+                    {
+                      icon: Landmark,
+                      title: "Bank payments (ACH), optional",
+                      body: "Turn on ACH in your Stripe account and clients can pay by bank from their project page. Bank payments take a few business days to clear.",
+                    },
+                    {
+                      icon: Percent,
+                      title: "Pass on the card fee, optional",
+                      body: "Add a card processing fee to card payments, never more than 3% of the amount. Bank payments never carry it.",
+                    },
+                    {
+                      icon: History,
+                      title: "Import past payments",
+                      body: (
+                        <>
+                          Upload a Stripe payments export or a spreadsheet CSV from Square, PayPal, QuickBooks, or your own records, and your
+                          revenue history includes them. See{" "}
+                          <Link href="/photography-business-analytics" className={A}>
+                            business analytics
+                          </Link>
+                          .
+                        </>
+                      ),
+                    },
+                  ]}
+                />
+              </div>
+            </div>
           </div>
         </Section>
 
@@ -291,8 +326,8 @@ export default async function PhotographyInvoicingSoftwarePage() {
                 q: "How do clients pay?",
                 a: (
                   <p>
-                    By card on Stripe Checkout. You connect your own Stripe account during setup, and payments go directly to it. Stripe&apos;s standard
-                    processing fees apply.
+                    By card or wallet through Stripe, or by bank (ACH) if you turn it on. You connect your own Stripe account during setup, and payments
+                    go directly to it. Stripe&apos;s standard processing fees apply, and you can pass the card fee to the client, up to 3%.
                   </p>
                 ),
               },

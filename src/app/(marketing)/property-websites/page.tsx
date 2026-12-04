@@ -235,6 +235,15 @@ export default async function PropertyWebsitesPage() {
                 q: "How many designs are there?",
                 a: <p>Six: Modern, Luxury, Coastal, Architectural, Showcase, and Editorial. Each agent&apos;s favorite can be saved to their profile.</p>,
               },
+              {
+                q: "Is there a lead-capture form on the property website?",
+                a: (
+                  <p>
+                    No. Visitors contact the agent through phone and email links on the page, so calls and emails go straight to the agent. The print
+                    flyer&apos;s QR code brings people to the same page.
+                  </p>
+                ),
+              },
             ]}
           />
         </Section>

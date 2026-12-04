@@ -8,8 +8,10 @@ import {
   ClipboardList,
   CreditCard,
   FolderSearch,
+  Globe,
   Images,
   MailQuestion,
+  MapPinned,
   MessagesSquare,
   Palette,
   Receipt,
@@ -18,6 +20,7 @@ import {
 import { BrandProvider } from "@/components/brand/brand-provider";
 import { MarketingShell } from "@/components/marketing/marketing-chrome";
 import { AlsoIncluded } from "@/components/marketing/growth/growth-parts";
+import { PropertyDesignSwitcher } from "@/components/marketing/growth/property-design-switcher";
 import { platformPortalBrand } from "@/lib/public-host-chrome";
 import { requirePlatformMarketingHost } from "@/lib/marketing-host";
 import { loadBlogRenderContext } from "@/lib/blog/render-context";
@@ -204,11 +207,10 @@ export default async function RealEstatePhotographySoftwarePage() {
                 "Weather reschedules happen on the same project, so nothing gets lost",
                 "Collect a deposit when the estimate is approved, if you want one",
                 <>
-                  Agents respond to times you propose rather than booking open slots themselves. See how that compares in our{" "}
-                  <Link href="/blog/best-real-estate-photography-booking-software" className="font-medium text-[#4F46E5] underline underline-offset-2">
-                    booking software guide
+                  More on booking:{" "}
+                  <Link href="/photography-booking-software" className="font-medium text-[#4F46E5] underline underline-offset-2">
+                    Instant Booking and offered times
                   </Link>
-                  .
                 </>,
               ]}
               visual={<BookingFlowDiagram />}
@@ -296,6 +298,82 @@ export default async function RealEstatePhotographySoftwarePage() {
         </Section>
 
         <Section
+          eyebrow="Get found and booked"
+          title="Your website and city pages bring agents to you"
+          intro="The same plan builds the website agents find you on, and lets them book without a phone call."
+          tone="cloud"
+        >
+          <FeatureCards
+            items={[
+              {
+                icon: Globe,
+                title: "A business website",
+                body: (
+                  <>
+                    Setup builds it from your services and branding in one of six designs, with your portfolio and a Book a Shoot button.{" "}
+                    <Link href="/real-estate-photography-website" className="font-medium text-[#4F46E5] underline underline-offset-2">
+                      See the website builder
+                    </Link>
+                  </>
+                ),
+              },
+              {
+                icon: MapPinned,
+                title: "A page for every city you serve",
+                body: (
+                  <>
+                    Pick towns by ZIP code and radius, and each one gets its own page with your services, local work and a map.{" "}
+                    <Link href="/local-seo-for-photographers" className="font-medium text-[#4F46E5] underline underline-offset-2">
+                      See local SEO
+                    </Link>
+                  </>
+                ),
+              },
+              {
+                icon: CalendarClock,
+                title: "Instant Booking",
+                body: (
+                  <>
+                    The agent picks an open time that fits your hours, your calendar and the drive from your last shoot, with an instant estimate.{" "}
+                    <Link href="/photography-booking-software" className="font-medium text-[#4F46E5] underline underline-offset-2">
+                      See booking
+                    </Link>
+                  </>
+                ),
+              },
+            ]}
+          />
+        </Section>
+
+        <Section
+          id="property-websites"
+          eyebrow="Earn more on every listing"
+          title="A property website for every listing you deliver"
+          intro="ShootPortal builds a property website from the delivered photos, video and tours, in one of six designs. A Social Media Kit adds posts, Stories, a carousel and a print flyer with a QR code. Include them free or sell them to the agent as add-ons."
+        >
+          <PropertyDesignSwitcher className="mk-reveal mx-auto max-w-5xl" />
+          <ul className="mx-auto mt-10 grid max-w-4xl gap-3 text-sm text-[#1E293B] sm:grid-cols-3">
+            <li className="flex gap-2.5">
+              <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#4F46E5]" aria-hidden />
+              <span>The agent sees the offer on the delivered listing and pays by card or adds it to the invoice</span>
+            </li>
+            <li className="flex gap-2.5">
+              <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#4F46E5]" aria-hidden />
+              <span>Each agent&apos;s branding is saved, and there is an unbranded, MLS-safe version</span>
+            </li>
+            <li className="flex gap-2.5">
+              <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#4F46E5]" aria-hidden />
+              <span>The money goes to your Stripe account. ShootPortal takes 0%</span>
+            </li>
+          </ul>
+          <p className="mt-8 text-center text-sm text-[#64748B]">
+            <Link href="/property-websites" className="font-medium text-[#4F46E5] underline underline-offset-2">
+              See property websites and the Social Media Kit
+            </Link>
+          </p>
+        </Section>
+
+        <Section
           eyebrow="Your brand, not ours"
           title="A client experience that matches your photos"
           intro="Agents get one professional portal at your subdomain or your own domain, with your logo and brand colors."
@@ -353,8 +431,8 @@ export default async function RealEstatePhotographySoftwarePage() {
           <div className="mt-10 rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-6 text-sm leading-relaxed text-[#475569]">
             <p className="font-semibold text-[#0F172A]">Where another tool fits better</p>
             <p className="mt-1.5">
-              ShootPortal builds property websites, social posts, and print flyers for every listing, but it doesn&apos;t deliver to Zillow Showcase,
-              auto-dispatch photographers by drive time, or handle e-signatures. If those are central to your business, compare options in our{" "}
+              ShootPortal doesn&apos;t deliver to Zillow Showcase, syndicate listings to the MLS or Zillow, or handle contracts and
+              e-signatures. If those are central to your business, compare options in our{" "}
               <Link href="/blog/best-real-estate-photography-software" className="font-medium text-[#4F46E5] underline underline-offset-2">
                 guide to the best real estate photography software
               </Link>{" "}
@@ -392,7 +470,16 @@ export default async function RealEstatePhotographySoftwarePage() {
               },
               {
                 q: "Does ShootPortal edit photos?",
-                a: <p>No. Keep your editor (Lightroom, an AI editing service, or an outsourced editor). ShootPortal handles everything before and after editing.</p>,
+                a: (
+                  <p>
+                    Yes. The built-in editor opens RAW files, merges HDR brackets and saves edits back to the project. You can also keep Lightroom, an
+                    editing service or an outsourced editor and just upload the finished files. See the{" "}
+                    <Link href="/real-estate-photo-editor" className="font-medium text-[#4F46E5] underline underline-offset-2">
+                      photo editor
+                    </Link>
+                    .
+                  </p>
+                ),
               },
               {
                 q: "Can agents book a time slot on their own?",

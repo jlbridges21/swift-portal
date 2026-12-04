@@ -1,6 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BadgeCheck, Ban, CreditCard, HardDrive, Infinity as InfinityIcon, Percent } from "lucide-react";
+import {
+  BadgeCheck,
+  Ban,
+  Check,
+  CornerDownRight,
+  CreditCard,
+  FileSpreadsheet,
+  Globe,
+  GraduationCap,
+  HardDrive,
+  Infinity as InfinityIcon,
+  Percent,
+} from "lucide-react";
 import { BrandProvider } from "@/components/brand/brand-provider";
 import { MarketingShell } from "@/components/marketing/marketing-chrome";
 import { MarketingHomePricing } from "@/components/marketing/marketing-home-pricing";
@@ -9,8 +21,11 @@ import { requirePlatformMarketingHost } from "@/lib/marketing-host";
 import { marketingPageMetadata } from "@/lib/marketing";
 import { assertActivePlanKey, listPublicPlans, resolvePlanTrialDays, FALLBACK_TRIAL_DAYS } from "@/lib/entitlements";
 import { formatAnnualSavingsLongLabel, formatPlanPrice, type PlanRow } from "@/lib/plan-catalog";
+import { introOfferTerms } from "@/lib/intro-offer";
+import { formatUsd } from "@/lib/trial-conversion";
 import {
   DemoShowcase,
+  FeatureCards,
   FinalCta,
   GradientText,
   Section,
@@ -19,7 +34,6 @@ import {
   TrialFacts,
 } from "@/components/solutions/solution-sections";
 import { ShowcaseImage } from "@/components/solutions/solution-media";
-import { WorkflowCoverageMap } from "@/components/blog/conversion-parts";
 import { DEMO_LINKS, MEDIA } from "@/lib/solution-media";
 import { AppWindow, CAPTURE_NOTE, LiveExampleLink } from "@/components/marketing/growth/growth-parts";
 import { AddOnEarnings, SavingsCalculator } from "@/components/marketing/growth/savings-calculator";
@@ -48,49 +62,62 @@ function planLimits(plan: PlanRow | null) {
   };
 }
 
-const INCLUDED: { group: string; items: string[] }[] = [
+/** Each item links to its entry on /features (or the page that covers it in depth). */
+const INCLUDED: { group: string; items: { label: string; href: string }[] }[] = [
   {
     group: "Win the job",
     items: [
-      "Business website in six designs, on your own domain",
-      "Service area pages and map for every city you serve",
-      "Sitemaps, structured data, and automatic search-engine notification",
-      "SEO & Visibility dashboard with Google Search Console",
-      "Portfolio from delivered projects in one click",
-      "Instant Booking with drive time and calendar busy times",
-      "Instant estimates with travel fees by driving distance",
+      { label: "Business website in six designs, on your own domain", href: "/features#website" },
+      { label: "Service area pages and map for every city you serve", href: "/features#service-areas" },
+      { label: "Sitemaps, structured data, and automatic search-engine notification", href: "/features#technical-seo" },
+      { label: "SEO & Visibility dashboard with Google Search Console", href: "/features#seo-dashboard" },
+      { label: "Portfolio from delivered projects in one click", href: "/features#portfolio" },
+      { label: "Instant Booking with drive time and calendar busy times", href: "/features#instant-booking" },
+      { label: "Instant estimates with travel fees by driving distance", href: "/features#request-form" },
     ],
   },
   {
     group: "Run the job",
     items: [
-      "Official proposals with versions, expiry, and PDF",
-      "Google and Outlook calendars, reminders, team availability",
-      "Project pipeline, client records, and messaging",
-      "Photo editor with RAW files and HDR merge",
-      "Time-stamped video review with versions",
+      { label: "Official proposals with versions, expiry, and PDF", href: "/features#proposals" },
+      { label: "Google and Outlook calendars, reminders, team availability", href: "/features#calendar" },
+      { label: "Project pipeline, client records, and messaging", href: "/features#pipeline" },
+      { label: "Photo editor with RAW files and HDR merge", href: "/features#photo-editor" },
+      { label: "Time-stamped video review with versions", href: "/features#video-review" },
     ],
   },
   {
     group: "Earn more",
     items: [
-      "Deposits, invoices, and payments to your own Stripe",
-      "Downloads that unlock when the client pays",
-      "Property website for every listing, in six designs",
-      "Social Media Kit: posts, Stories, carousel, print flyer",
-      "Sell them as add-ons and keep 100%",
+      { label: "Deposits, invoices, and payments to your own Stripe", href: "/features#payments" },
+      { label: "Downloads that unlock when the client pays", href: "/features#delivery" },
+      { label: "Property website for every listing, in six designs", href: "/features#property-websites" },
+      { label: "Social Media Kit: posts, Stories, carousel, print flyer", href: "/features#social-kit" },
+      { label: "Sell them as add-ons and keep 100%", href: "/features#add-ons" },
     ],
   },
   {
     group: "Your brand, your team",
     items: [
-      "Your logo, colors, domains, and email sender",
-      "Branded delivery with Print, MLS, and ZIP downloads",
-      "Staff permissions and team pay statements",
-      "Import past payments from Stripe or a spreadsheet",
-      "Installable app for your phone, plus the ShootPortal Academy",
+      { label: "Your logo, colors, domains, and email sender", href: "/features#branding" },
+      { label: "Branded delivery with Print, MLS, and ZIP downloads", href: "/features#delivery" },
+      { label: "Staff permissions and team pay statements", href: "/team-scheduling-and-pay" },
+      { label: "Revenue, pipeline, and import of past payments", href: "/features#analytics" },
+      { label: "Installable app for your phone, plus the ShootPortal Academy", href: "/features#app" },
     ],
   },
+];
+
+/** "How we compare": categories only, never competitor names or prices. */
+const COMPARE_ROWS: { category: string; typical: string; href: string }[] = [
+  { category: "Website builder", typical: "A website builder subscription", href: "/features#website" },
+  { category: "Booking and scheduling", typical: "A scheduling app", href: "/features#instant-booking" },
+  { category: "CRM and proposals", typical: "A CRM or client management tool", href: "/features#crm" },
+  { category: "Invoicing and payment links", typical: "An invoicing or payments app", href: "/features#payments" },
+  { category: "Gallery and file delivery", typical: "A gallery or file delivery service", href: "/features#delivery" },
+  { category: "Video review", typical: "A separate video review tool", href: "/features#video-review" },
+  { category: "Property websites", typical: "A single-property website service", href: "/features#property-websites" },
+  { category: "Team pay", typical: "Spreadsheets or a payroll add-on", href: "/features#team-pay" },
 ];
 
 export default async function PricingPage() {
@@ -115,6 +142,19 @@ export default async function PricingPage() {
   const limits = planLimits(studioPlan);
 
   const ctx = { trialDays, studioMonthly: monthly, studioAnnual: annual };
+
+  // Explains the "Subscribe & Save" button on the plan card, from the same terms checkout applies.
+  const introMonthly = introOfferTerms("monthly");
+  const introAnnual = introOfferTerms("annual");
+  const introParts = [
+    introMonthly && studioPlan?.price_monthly_cents != null
+      ? `${formatUsd(introMonthly.amountOffCents)} off each of your first ${introMonthly.discountedInvoices} monthly bills`
+      : null,
+    introAnnual && studioPlan?.price_annual_cents != null ? `${formatUsd(introAnnual.amountOffCents)} off your first year` : null,
+  ].filter(Boolean);
+  const introNote = introParts.length
+    ? `Subscribe & Save is for new accounts: subscribe before your free trial ends and get ${introParts.join(", or ")}. It isn't combined with partner referral pricing.`
+    : null;
 
   return (
     <BrandProvider brand={platformPortalBrand()}>
@@ -172,6 +212,9 @@ export default async function PricingPage() {
                 Prices load from the live plan catalog, the same source checkout uses. Client card payments go to your own Stripe
                 account at Stripe&apos;s standard rates.
               </p>
+              {introNote ? (
+                <p className="mx-auto mt-2 max-w-lg text-center text-xs leading-relaxed text-[#64748B]">{introNote}</p>
+              ) : null}
             </div>
           </div>
         </section>
@@ -189,9 +232,11 @@ export default async function PricingPage() {
                   <h3 className="text-sm font-bold uppercase tracking-[0.12em] text-[#4F46E5]">{g.group}</h3>
                   <ul className="mt-3 space-y-2">
                     {g.items.map((it) => (
-                      <li key={it} className="flex gap-2.5 text-sm leading-relaxed text-[#1E293B]">
+                      <li key={it.label} className="flex gap-2.5 text-sm leading-relaxed text-[#1E293B]">
                         <BadgeCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#4F46E5]" aria-hidden />
-                        {it}
+                        <Link href={it.href} className="underline decoration-[#C7D2FE] underline-offset-[3px] transition-colors hover:text-[#4F46E5] hover:decoration-[#4F46E5]">
+                          {it.label}
+                        </Link>
                       </li>
                     ))}
                   </ul>
@@ -233,12 +278,73 @@ export default async function PricingPage() {
         >
           <SavingsCalculator planMonthly={studioPlan?.price_monthly_cents ? studioPlan.price_monthly_cents / 100 : 29} className="mx-auto max-w-3xl" />
           <div className="mx-auto mt-12 max-w-4xl">
-            <WorkflowCoverageMap />
+            <h3 className="text-center text-xl font-semibold tracking-tight text-[#0F172A]">How ShootPortal compares to a typical tool stack</h3>
+            <div className="mt-5 overflow-x-auto rounded-2xl border border-[#E2E8F0] bg-white">
+              <table className="w-full min-w-[520px] text-left text-sm">
+                <thead className="bg-[#F8FAFC] text-xs font-semibold uppercase tracking-[0.08em] text-[#64748B]">
+                  <tr>
+                    <th scope="col" className="px-4 py-3">What you need</th>
+                    <th scope="col" className="px-4 py-3">Typical tool stack</th>
+                    <th scope="col" className="px-4 py-3 text-[#4F46E5]">ShootPortal</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#E2E8F0]">
+                  {COMPARE_ROWS.map((r) => (
+                    <tr key={r.category}>
+                      <th scope="row" className="px-4 py-3 font-semibold text-[#0F172A]">
+                        <Link href={r.href} className="hover:text-[#4F46E5] hover:underline">{r.category}</Link>
+                      </th>
+                      <td className="px-4 py-3 text-[#475569]">{r.typical}</td>
+                      <td className="px-4 py-3">
+                        <span className="inline-flex items-center gap-1.5 font-medium text-[#1E293B]">
+                          <Check className="h-4 w-4 text-emerald-600" strokeWidth={3} aria-hidden />
+                          Included
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="mt-3 text-center text-xs leading-relaxed text-[#64748B]">
+              Keep your accounting software, and your favorite editor if you like.{" "}
+              <Link href="/features#not-included" className="font-medium text-[#4F46E5] hover:underline">See what ShootPortal doesn&apos;t do</Link>.
+            </p>
           </div>
-          <p className="mx-auto mt-6 max-w-2xl text-center text-sm leading-relaxed text-[#64748B]">
-            Keep your accounting software, and your favorite editor if you like. Switching? Import your past payments from Stripe or a
-            spreadsheet so your revenue history comes with you.
-          </p>
+        </Section>
+
+        {/* Switching */}
+        <Section
+          id="switching"
+          eyebrow="Switching?"
+          title="Bring your business with you"
+          intro="Moving from another set of tools doesn't mean starting over."
+        >
+          <FeatureCards
+            columns={4}
+            items={[
+              {
+                icon: FileSpreadsheet,
+                title: "Import past payments",
+                body: "Upload a Stripe payments export or any spreadsheet with dates and amounts (Square, PayPal, QuickBooks). Past revenue shows in your Command Center charts.",
+              },
+              {
+                icon: Globe,
+                title: "Keep your domain",
+                body: "Connect the domain you already own to your ShootPortal website. Your portal and property websites can use your domain too.",
+              },
+              {
+                icon: CornerDownRight,
+                title: "Redirect old pages",
+                body: "Point up to 30 old page addresses to their new pages, so existing links and bookmarks still work.",
+              },
+              {
+                icon: GraduationCap,
+                title: "Learn it with the Academy",
+                body: "Short video lessons inside the app walk you through setup, your domain, Stripe, projects, delivery, and your team.",
+              },
+            ]}
+          />
         </Section>
 
         <Section eyebrow="Property websites" title="Six designs for every listing" intro="The same delivered photos, six ways. Agents pick the one that fits the home.">
@@ -309,8 +415,26 @@ export default async function PricingPage() {
                 a: <p>No. You set the price, the agent pays through your Stripe account, and ShootPortal takes 0%. Stripe&apos;s standard processing fees apply.</p>,
               },
               {
-                q: "Can I cancel?",
-                a: <p>Yes, cancel anytime from billing. Your subscription runs to the end of the period you&apos;ve paid for.</p>,
+                q: "Can I cancel? Is there a contract?",
+                a: <p>There&apos;s no contract. Pay monthly or yearly, cancel anytime from billing, and your plan runs to the end of the period you&apos;ve paid for.</p>,
+              },
+              {
+                q: "What payment fees will my clients or I pay?",
+                a: (
+                  <p>
+                    Only Stripe&apos;s standard processing fees, paid from your own Stripe account. ShootPortal adds nothing. If you want, you can pass a
+                    card fee of up to 3% on to the client, and you can turn on ACH bank payments.
+                  </p>
+                ),
+              },
+              {
+                q: "I already use other tools. How hard is it to switch?",
+                a: (
+                  <p>
+                    Connect the domain you already own, redirect up to 30 old page addresses to your new pages, and import past payments from a
+                    Stripe or spreadsheet CSV so your revenue history comes with you. The Academy videos walk you through setup.
+                  </p>
+                ),
               },
             ]}
           />

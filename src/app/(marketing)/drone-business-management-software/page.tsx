@@ -13,22 +13,19 @@ import {
   CreditCard,
   FileText,
   Globe,
-  HardDriveUpload,
   HardHat,
-  House,
   Images,
   Lock,
   MapPin,
   MessageSquareText,
   Orbit,
   Palette,
-  Repeat2,
   Route,
   Wallet,
 } from "lucide-react";
 import { BrandProvider } from "@/components/brand/brand-provider";
 import { MarketingShell } from "@/components/marketing/marketing-chrome";
-import { AlsoIncluded } from "@/components/marketing/growth/growth-parts";
+import { AlsoIncluded, AppWindow, CAPTURE_NOTE } from "@/components/marketing/growth/growth-parts";
 import { platformPortalBrand } from "@/lib/public-host-chrome";
 import { requirePlatformMarketingHost } from "@/lib/marketing-host";
 import { loadBlogRenderContext } from "@/lib/blog/render-context";
@@ -47,7 +44,6 @@ import {
   Section,
   SolutionFaq,
   SolutionHero,
-  ToolsVsPlatform,
   TrialButton,
   DemoShowcase,
   FilmBand,
@@ -88,18 +84,6 @@ const PAINS: { icon: LucideIcon; pain: string; detail: string; fix: string }[] =
     fix: "Offer new times on the same project; the client picks one or suggests another.",
   },
   {
-    icon: HardDriveUpload,
-    pain: "Video files are huge",
-    detail: "A few minutes of high-bitrate footage breaks email and clutters shared folders.",
-    fix: "Resumable uploads attach finished files to the project, not to a loose link.",
-  },
-  {
-    icon: Repeat2,
-    pain: "Revisions get vague",
-    detail: "\"Can you change the part near the start?\" arrives three emails deep.",
-    fix: "Clients leave comments at exact timestamps on each numbered video version.",
-  },
-  {
     icon: Wallet,
     pain: "Getting paid lags delivery",
     detail: "The footage is out, the invoice is in someone's inbox, and you're following up again.",
@@ -111,17 +95,6 @@ const EMBEDS = ["DroneDeploy", "Pix4D", "Agisoft", "Cesium", "ArcGIS", "MipMap",
 
 /** Drone-specific job walkthroughs (no inspection-software claims). */
 const PLAYBOOKS: { icon: LucideIcon; label: string; title: string; steps: string[] }[] = [
-  {
-    icon: House,
-    label: "Real estate aerials",
-    title: "Listing aerials and a twilight orbit",
-    steps: [
-      "The agent requests your aerial package with the address and a preferred date",
-      "A preliminary estimate adds the travel fee for the drive to the listing",
-      "You offer late-afternoon slots; the agent picks one and it lands on your calendar",
-      "Stills download as Print or MLS (2048px) files, plus the orbit video in the portal",
-    ],
-  },
   {
     icon: HardHat,
     label: "Construction progress",
@@ -141,7 +114,6 @@ const PLAYBOOKS: { icon: LucideIcon; label: string; title: string; steps: string
       "Quote the flight from your catalog, with a deposit on approval if you want one",
       "Upload the image set in folders, with any report you wrote elsewhere as a document",
       "The client approves each deliverable or asks for changes in writing",
-      "Downloads unlock after final payment, while previews stay viewable",
     ],
   },
 ];
@@ -168,9 +140,9 @@ export default async function DroneBusinessManagementSoftwarePage() {
           }
           subtitle={
             <>
-              You invested in the aircraft, the batteries, and the Part 107. ShootPortal runs the client side of commercial drone
-              work: quotes with travel fees, shoot times that survive weather delays, video revisions, payments, and delivery of
-              photos, video, and maps in one portal branded to your business.
+              You invested in the aircraft and the Part 107. ShootPortal runs the client side of drone work: your website and
+              city pages, quotes with travel fees, weather reschedules, video revisions, payments, and delivery in one portal
+              branded to your business.
             </>
           }
           ctaId={cta("hero")}
@@ -198,8 +170,8 @@ export default async function DroneBusinessManagementSoftwarePage() {
           title="The client side of commercial drone work"
           intro={
             <>
-              Most &quot;drone management&quot; software is about the aircraft: flight plans, logs, batteries, airspace. ShootPortal is
-              about the customer: the quote, the date, the revisions, the invoice, and the files. Here is exactly where the line sits.
+              Most &quot;drone management&quot; software is about the aircraft. ShootPortal is about the customer. Keep your flight
+              app and your processing software; here is where the line sits.
             </>
           }
         >
@@ -207,12 +179,10 @@ export default async function DroneBusinessManagementSoftwarePage() {
             <ScopeCard
               title="ShootPortal runs the business behind the footage"
               does={[
-                "Requests, estimates, and travel fees from your service catalog",
-                "Instant Booking or offered times, rescheduling, and Google or Outlook calendar sync",
-                "Client records, project pipeline, and two-way messages",
-                "Deposits and payments through your own Stripe account",
-                "Photo, video, 360 tour, and 3D or map embed delivery",
-                "Time-stamped video review and revision rounds",
+                "Website, city pages, requests, estimates, and travel fees",
+                "Instant Booking, offered times, and Google or Outlook calendar sync",
+                "Client records, project pipeline, and messages",
+                "Payments, video review, and delivery of photos, video, tours, and maps",
               ]}
               doesNot={[
                 "Flight planning and automated missions",
@@ -223,9 +193,6 @@ export default async function DroneBusinessManagementSoftwarePage() {
                 "Mapping and photogrammetry processing (ShootPortal can embed the DroneDeploy or Pix4D output for delivery)",
               ]}
             />
-            <p className="mt-6 text-center text-sm text-[#64748B]">
-              Keep your flight app and your processing software. ShootPortal sits between the client and everything you deliver.
-            </p>
           </div>
         </Section>
 
@@ -233,9 +200,9 @@ export default async function DroneBusinessManagementSoftwarePage() {
           tone="dark"
           eyebrow="Where drone jobs get messy"
           title="Flying is the easy part"
-          intro="The aircraft does what you tell it. Clients, calendars, and invoices are less predictable. These are the six places aerial businesses lose time, and what changes in ShootPortal."
+          intro="The aircraft does what you tell it. Clients, calendars, and invoices are less predictable. These are four places aerial businesses lose time, and what changes in ShootPortal."
         >
-          <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-4 md:grid-cols-2">
             {PAINS.map((p) => {
               const Icon = p.icon;
               return (
@@ -257,7 +224,7 @@ export default async function DroneBusinessManagementSoftwarePage() {
 
         <DemoShowcase
           title="Every flight, from inquiry to delivery"
-          intro="A 35-second tour of a real drone project in ShootPortal: the request, the official estimate, the pipeline, video notes, Stripe payment, and the share link."
+          intro="A 35-second tour of a real drone project in ShootPortal, from the request to the share link."
           video={MEDIA.drone.lifecycle}
           points={["Clients request a flight from your portal", "Notes land on the exact second of the footage", "The client pays through Stripe, then you share the final media"]}
           ctaId={cta("demo")}
@@ -315,10 +282,7 @@ export default async function DroneBusinessManagementSoftwarePage() {
                     travel fee calculated from the real driving distance between your base and the job. Use mileage
                     tiers, or free miles plus a per-mile rate (one way or round trip) with a cap.
                   </p>
-                  <p>
-                    Then refine it: add the twilight flight, remove the raw footage, send the official estimate. The client approves or
-                    asks for changes in the portal, and every version is kept with its expiry date and a PDF.
-                  </p>
+                  <p>Then adjust the line items and send the official estimate. The client approves or asks for changes in the portal.</p>
                 </>
               }
               bullets={[
@@ -360,15 +324,13 @@ export default async function DroneBusinessManagementSoftwarePage() {
               <h3 className="text-2xl font-semibold tracking-tight text-[#0F172A]">Offer, pick, confirm</h3>
               <p>
                 Offer up to three times from the project, each checked against your calendar and drive time, and the client picks one or
-                suggests another. If the forecast changes, offer new times on the same project: the history stays with the job instead of
-                scrolling away in a text thread. For simple jobs, Instant Booking lets clients pick a real open time themselves.
+                suggests another. If the forecast changes, offer new times on the same project, so the history stays with the job.
               </p>
               <p>
-                Scheduled shoots are written to the Google or Outlook calendar you choose, and busy times there block booking, so a dentist
-                appointment doesn&apos;t collide with a sunrise flight.
+                Shoots are written to the Google or Outlook calendar you choose, and busy times there block booking.
               </p>
               <ul className="space-y-2 pt-2 text-[0.98rem] text-[#1E293B]">
-                {["Clients pick from times you offer, or book an open time", "Shoot details, address, and notes on the project", "Assign a second pilot or editor to the job"].map((t) => (
+                {["Shoot details, address, and notes on the project", "Assign a second pilot or editor to the job"].map((t) => (
                   <li key={t} className="flex gap-2.5">
                     <Check className="mt-1 h-4 w-4 shrink-0 text-[#4F46E5]" aria-hidden />
                     {t}
@@ -423,7 +385,7 @@ export default async function DroneBusinessManagementSoftwarePage() {
         <Section
           eyebrow="Projects & clients"
           title="Every site, every visit, every client in one pipeline"
-          intro="Each job moves through eight fixed stages, from new request to delivered. You see what's waiting on a quote, a shoot time, client review, or payment without opening five apps."
+          intro="Each job moves through eight stages, from new request to delivered, so you can see what's waiting on a quote, a shoot time, review, or payment."
           tone="cloud"
         >
           <figure>
@@ -499,12 +461,10 @@ export default async function DroneBusinessManagementSoftwarePage() {
             })}
           </div>
           <p className="mx-auto mt-8 max-w-2xl text-center text-sm leading-relaxed text-[#64748B]">
-            Email receipts go out automatically, and you can mark a check or bank transfer as paid by hand. If you&apos;re weighing a
-            dedicated billing app instead, compare the options in our{" "}
-            <Link href="/blog/best-photography-invoicing-software" className={linkCls}>
-              photography invoicing software roundup
+            Receipts go out automatically, and you can mark a check as paid by hand.{" "}
+            <Link href="/photography-invoicing-software" className={linkCls}>
+              More on invoicing and payments
             </Link>
-            .
           </p>
         </Section>
 
@@ -542,9 +502,7 @@ export default async function DroneBusinessManagementSoftwarePage() {
                 ))}
               </ul>
               <p className="mt-5 text-sm leading-relaxed text-[#475569]">
-                Paste the share link from your mapping or modeling platform and the map or model appears on the
-                client&apos;s project, next to the stills and the flyover video. ShootPortal displays it; the processing stays in the
-                tool that made it.
+                Paste the share link and the map or model appears on the client&apos;s project, next to the stills and the video.
               </p>
               <p className="mt-4 border-t border-[#F1F5F9] pt-4 text-sm text-[#475569]">
                 Want delivery in more depth? See{" "}
@@ -585,8 +543,7 @@ export default async function DroneBusinessManagementSoftwarePage() {
                 ))}
               </ul>
               <p className="mt-6 rounded-2xl bg-[#F8FAFC] p-4 text-sm leading-relaxed text-[#475569]">
-                For stills, maps, and documents, clients approve or reject each deliverable with written feedback and can submit a
-                revision request, so &quot;looks good&quot; and &quot;redo #14&quot; are both on the record.
+                For stills, maps, and documents, clients approve each deliverable or request changes in writing.
               </p>
             </div>
           </div>
@@ -607,9 +564,8 @@ export default async function DroneBusinessManagementSoftwarePage() {
             </figure>
             <ul className="space-y-4">
               {[
-                { icon: Palette, title: "White-label, every plan", body: "Your logo, colors, and domain on every page and email. No upgrade tier to remove our name." },
-                { icon: Globe, title: "Your domain", body: "Connect portal.yourcompany.com with DNS verification, and send email from your own domain." },
-                { icon: Check, title: "A landing page and request form", body: "Show your services and showreel, and take requests that land as new projects." },
+                { icon: Palette, title: "White-label, every plan", body: "Your logo and colors on every page and email, at no extra cost." },
+                { icon: Globe, title: "Your domain", body: "Connect portal.yourcompany.com, and send email from your own domain." },
               ].map((b) => {
                 const Icon = b.icon;
                 return (
@@ -627,39 +583,13 @@ export default async function DroneBusinessManagementSoftwarePage() {
         </Section>
 
         <Section
-          eyebrow="Separate tools vs. one system"
-          title="What one aerial job looks like, before and after"
-          intro="Most drone operators run the business on a spreadsheet, an inbox, a transfer service, and a payment app. Each one is fine. The gaps between them are where time goes."
-        >
-          <ShowcaseImage image={MEDIA.drone.lessAdmin} className="mk-reveal mx-auto mb-10 max-w-4xl" sizes="(min-width: 1024px) 896px, 100vw" />
-          <ToolsVsPlatform
-            leftTitle="Patchwork of apps"
-            rows={[
-              { task: "Inquiry", before: "DM or email; you copy the address into a spreadsheet", after: "Request form with service, address, date, and notes creates the project" },
-              { task: "Quote", before: "Calculator, a guess at mileage, a PDF template", after: "Estimate from your catalog with a driving-distance travel fee" },
-              { task: "Weather delay", before: "New text thread, calendar edited by hand", after: "Offer new times; the client picks one; your calendar updates" },
-              { task: "Big files", before: "Transfer link that expires before the client opens it", after: "Resumable uploads to the project; one portal link for everything" },
-              { task: "Revisions", before: "\"Around the middle, the turn\" in an email", after: "Comments at the exact timestamp on numbered versions" },
-              { task: "Payment", before: "Invoice app, reminder emails, files already sent", after: "Request payment from the project; downloads unlock when it's paid" },
-            ]}
-          />
-          <p className="mx-auto mt-8 max-w-2xl text-center text-sm leading-relaxed text-[#64748B]">
-            For the bigger picture on cutting manual steps, read our guide to{" "}
-            <Link href="/blog/photography-workflow-automation" className={linkCls}>
-              automating a photography and drone workflow
-            </Link>
-            .
-          </p>
-        </Section>
-
-        <Section
           tone="dark"
           eyebrow="Drone workflows"
-          title="How three kinds of aerial jobs run in ShootPortal"
+          title="How commercial aerial jobs run in ShootPortal"
           intro="Same system, different jobs. These are example workflows with fictional clients."
         >
           <LoopVideo video={MEDIA.drone.workflowLoop} frame="dark" className="mk-reveal mx-auto mb-12 max-w-4xl" />
-          <div className="grid gap-5 lg:grid-cols-3">
+          <div className="mx-auto grid max-w-4xl gap-5 lg:grid-cols-2">
             {PLAYBOOKS.map((pb) => {
               const Icon = pb.icon;
               return (
@@ -686,6 +616,38 @@ export default async function DroneBusinessManagementSoftwarePage() {
           <p className="mt-8 text-center text-sm text-slate-400">
             ShootPortal delivers inspection imagery; it doesn&apos;t analyze it, measure roofs, or generate reports.
           </p>
+        </Section>
+
+        <Section
+          id="service-areas"
+          eyebrow="Service areas"
+          title="You fly a region. Your website should cover it."
+          intro="Drone work rarely stops at one city line. ShootPortal gives every town you serve its own page on your website."
+          tone="cloud"
+        >
+          <FeatureSpotlight
+            eyebrow="City pages from a ZIP code"
+            title="A page for every town in your range"
+            body={
+              <p>
+                Enter your ZIP code and a radius from 10 to 100 miles, or search towns by name, and pick the ones you want. Each gets a page
+                with the services you sell, local work from your portfolio, and a Book a Shoot button. A map of your area, with
+                interstates and highway numbers, shows clients where you fly.
+              </p>
+            }
+            bullets={[
+              "Towns come from U.S. Census data",
+              "Search engines are told when pages change",
+              <>
+                More on{" "}
+                <Link href="/local-seo-for-photographers" className={linkCls}>
+                  local SEO and service area pages
+                </Link>
+              </>,
+            ]}
+            visual={<AppWindow image={MEDIA.growth.siteMap} url="yourbusiness.com/service-areas" />}
+            caption={CAPTURE_NOTE}
+          />
         </Section>
 
         <Section eyebrow="Who it's for" title="From one pilot to a small aerial media team">
@@ -754,9 +716,8 @@ export default async function DroneBusinessManagementSoftwarePage() {
                 q: "Can I deliver DroneDeploy or Pix4D maps to clients?",
                 a: (
                   <p>
-                    Yes, as embeds. Process the map or model in DroneDeploy, Pix4D, Agisoft, or another supported platform, then add its
-                    share link to the project. ShootPortal also embeds Cesium, ArcGIS, MipMap, Matterport, Polycam, Sketchfab, and Kuula
-                    360 tours. It doesn&apos;t process imagery itself.
+                    Yes, as embeds. Process the map or model in DroneDeploy, Pix4D or another supported platform, then add its share
+                    link to the project. ShootPortal doesn&apos;t process imagery itself.
                   </p>
                 ),
               },
@@ -764,28 +725,8 @@ export default async function DroneBusinessManagementSoftwarePage() {
                 q: "How do travel fees work?",
                 a: (
                   <p>
-                    ShootPortal measures the driving distance from your base to the job, then applies your mileage tiers or free miles
-                    plus a per-mile rate (one way or round trip) with an optional cap. Jobs outside your area can be set to need a quote. The fee shows up as a line on the
-                    estimate, which you can edit before sending.
-                  </p>
-                ),
-              },
-              {
-                q: "What happens when weather cancels a flight?",
-                a: (
-                  <p>
-                    Offer new times on the same project. The client picks one or suggests another in the portal, and the confirmed time is
-                    written to your Google or Outlook calendar. The history stays with the job.
-                  </p>
-                ),
-              },
-              {
-                q: "How do clients pay, and can I hold files until they do?",
-                a: (
-                  <p>
-                    You connect your own Stripe account, and clients pay by card through Stripe Checkout. You can take a deposit on
-                    approval and turn on &quot;unlock downloads after payment&quot; so clients can preview the work but download only after
-                    the final payment.
+                    ShootPortal measures the driving distance from your base to the job and applies your tiers or per-mile rate, with an
+                    optional cap. Jobs outside your area can be set to need a quote.
                   </p>
                 ),
               },
@@ -793,9 +734,8 @@ export default async function DroneBusinessManagementSoftwarePage() {
                 q: "Is there a free trial?",
                 a: (
                   <p>
-                    Yes. {ctx.trialDays > 0 ? `${ctx.trialDays} days free, ` : ""}no credit card required. Sign up with Google or a
-                    five-field form, then a guided setup walks you through branding, services from templates, and connecting Stripe. Any
-                    step can be skipped and finished later.
+                    Yes. {ctx.trialDays > 0 ? `${ctx.trialDays} days free, ` : ""}no credit card required. A guided setup walks you
+                    through branding, services, and connecting Stripe.
                   </p>
                 ),
               },
@@ -815,7 +755,7 @@ export default async function DroneBusinessManagementSoftwarePage() {
           ctaId={cta("final")}
           ctx={ctx}
           title="You handle the flying. Let ShootPortal handle the clients."
-          body="Put your next aerial job through ShootPortal: quote it with the travel fee, confirm the date, collect the deposit, and deliver the footage in a portal with your name on it."
+          body="Quote your next aerial job with the travel fee, confirm the date, collect the deposit, and deliver in a portal with your name on it."
         />
       </MarketingShell>
     </BrandProvider>

@@ -48,15 +48,31 @@ const FAQ_ITEMS = [
   },
   {
     q: "Does ShootPortal handle payments?",
-    a: "Yes. You can send invoices and payment links and keep payment activity connected to the project.",
+    a: "Yes. Clients pay deposits and balances by card or wallet (bank payments are optional) through Stripe, straight to your own account. ShootPortal takes 0% of what clients pay. Payment links need no login, receipts go out automatically, and downloads can unlock when the job is paid.",
   },
   {
     q: "What happens to my media?",
-    a: "Your media stays organized with the project so clients can access their deliverables through one clean experience.",
+    a: "Photos, video, tours and documents stay organized on each project. Clients download full-size, MLS-size (2048px) or ZIP files from your branded portal, and you can share a photo or folder with a link that expires.",
   },
   {
     q: "How long does setup take?",
     a: "About 10 minutes. Sign up, add your logo and services, and your website, booking form, and client portal are live. Connect Stripe when you're ready to take payments. The ShootPortal Academy has short videos for every part of the app.",
+  },
+  {
+    q: "Is there a mobile app?",
+    a: "ShootPortal runs in the browser on any phone, tablet or computer. Your client portal also installs to a phone's Home Screen under your business name and icon, with push notifications. There is no separate App Store download.",
+  },
+  {
+    q: "Can my team use it, and can I pay them?",
+    a: "Yes. Add photographers and editors with their own permissions, book shoots across your team, and turn on Team pay to work out what you owe each photographer with pay plans, statements and pay stub PDFs. ShootPortal doesn't send the money; export the totals for QuickBooks or Gusto.",
+  },
+  {
+    q: "Can I see my revenue and numbers?",
+    a: "Yes. The Command Center shows revenue against the prior period, projects, clients, your pipeline from new request to awaiting payment, projects by service, and revenue by day, week or month.",
+  },
+  {
+    q: "Can I switch from Aryeo, HoneyBook or Pixieset?",
+    a: "Yes. Import your past payments from a Stripe or spreadsheet CSV so your revenue history carries over, connect your existing domain, and add up to 30 redirects so old page addresses keep working. Keep your old tool until your open jobs are done.",
   },
   {
     q: "Is ShootPortal only for real estate photography?",

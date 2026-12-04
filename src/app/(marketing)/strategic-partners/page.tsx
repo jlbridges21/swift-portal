@@ -14,12 +14,16 @@ import { MARKETING_BRAND, marketingPageMetadata } from "@/lib/marketing";
 const SKYYTASK_URL = "https://skyytask.com";
 const SKYYTASK_LOGO = "/icons/SKKYTASK-applogo.png";
 
-export const metadata: Metadata = marketingPageMetadata({
-  title: "Strategic Partners",
-  description:
-    "ShootPortal partners with companies serving drone pilots, photographers, and media professionals. SkyyTask is our featured strategic partner.",
-  path: "/strategic-partners",
-});
+// Thin partner page (about 200 words): kept for visitors, out of search (audit 2026-12 §3.3).
+export const metadata: Metadata = {
+  ...marketingPageMetadata({
+    title: "Strategic Partners",
+    description:
+      "ShootPortal partners with companies serving drone pilots, photographers, and media professionals. SkyyTask is our featured strategic partner.",
+    path: "/strategic-partners",
+  }),
+  robots: { index: false, follow: true },
+};
 
 const SKYYTASK_POINTS = [
   {
