@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Camera, Copy, Crop, Eye, History, Layers, Monitor, ShieldCheck } from "lucide-react";
+import Link from "next/link";
 import { BrandProvider } from "@/components/brand/brand-provider";
 import { MarketingShell } from "@/components/marketing/marketing-chrome";
 import { platformPortalBrand } from "@/lib/public-host-chrome";
@@ -11,19 +11,12 @@ import { jsonLdString } from "@/lib/blog/structured-data";
 import { RAW_PHOTO_EXTENSIONS } from "@/lib/raw-photo";
 import { HDR_MERGE_MAX_PHOTOS, PHOTO_EDITOR_KEEP_EDIT_VERSIONS, PHOTO_EDITOR_MAX_PHOTOS } from "@/lib/photo-editor/shared";
 import {
-  FeatureCards,
   FeatureSpotlight,
-  FinalCta,
   GradientText,
-  PricingStrip,
-  RelatedReading,
-  RelatedSolutions,
-  ScopeCard,
+  HowItConnects,
+  PageClose,
   Section,
-  SolutionFaq,
   SolutionHero,
-  StepTimeline,
-  TrialButton,
 } from "@/components/solutions/solution-sections";
 import { LoopVideo } from "@/components/solutions/solution-media";
 import { AppWindow, CAPTURE_NOTE } from "@/components/marketing/growth/growth-parts";
@@ -31,6 +24,7 @@ import { MEDIA } from "@/lib/solution-media";
 
 const PAGE = getSolutionPage("photo-editor");
 const cta = (p: CtaPlacement) => solutionCtaId(PAGE.key, p);
+const A = "font-medium text-[#4F46E5] underline underline-offset-2";
 
 /** Every RAW extension the uploader and editor accept, from the same list the app uses. */
 const RAW_FORMATS = [...RAW_PHOTO_EXTENSIONS].map((ext) => ext.toUpperCase()).sort();
@@ -65,23 +59,11 @@ export default async function RealEstatePhotoEditorPage() {
           visual={<AppWindow image={MEDIA.editor.screen} url="yourbusiness.shootportal.app/admin/photo-editor" priority />}
         />
 
-        <Section eyebrow="How it works" title="From brackets to delivered photos, in one place" tone="cloud">
-          <StepTimeline
-            steps={[
-              { tag: "You", title: "Upload to the project", body: "Add JPEG, PNG, WebP, or RAW files to the listing's project, brackets and all." },
-              { tag: "You", title: "Open the editor", body: "Choose Edit Photos on one photo, a selection, or a whole folder. It opens in the browser." },
-              {
-                tag: "You",
-                title: "Merge, adjust, copy",
-                body: "Merge each bracket set into one photo, adjust one, then paste those adjustments to the rest of the set.",
-              },
-              { tag: "Automatic", title: "Save to Project", body: "The full-size edited file replaces what clients see. The original is kept privately." },
-              { tag: "Client", title: "Deliver", body: "The portal, downloads, ZIPs, and share links all use the edited version." },
-            ]}
-          />
-        </Section>
-
-        <Section eyebrow="Inside the editor" title="The editing a listing shoot needs">
+        <Section
+          eyebrow="Inside the editor"
+          title="The editing a listing shoot needs"
+          intro="Merge the brackets, get the light right on one photo, copy that look to the set, and save it back to the project clients download from."
+        >
           <div className="space-y-20 lg:space-y-28">
             <FeatureSpotlight
               eyebrow="RAW files"
@@ -180,130 +162,83 @@ export default async function RealEstatePhotoEditorPage() {
               caption={CAPTURE_NOTE}
             />
           </div>
+          <p className="mx-auto mt-16 max-w-3xl text-center text-sm leading-relaxed text-[#64748B]">
+            It runs in an up-to-date Chrome, Edge, Firefox, or Safari on a computer, and covers everyday listing edits rather than heavy
+            retouching, AI sky replacement, or virtual staging. See{" "}
+            <Link href="/features#not-included" className={A}>
+              what&apos;s not included
+            </Link>
+            .
+          </p>
         </Section>
 
-        <Section eyebrow="Details" title="Built for delivering listings" tone="cloud">
-          <FeatureCards
-            columns={4}
-            items={[
-              { icon: Monitor, title: "In the browser", body: "Nothing to install. Works on a computer with an up-to-date Chrome, Edge, Firefox, or Safari." },
-              { icon: Camera, title: "RAW originals kept", body: "Edits never touch the RAW file you uploaded. Downloads still give it back." },
-              { icon: Layers, title: "HDR merge", body: `Two to ${HDR_MERGE_MAX_PHOTOS} brackets per merge, with auto-align and deghost.` },
-              { icon: Copy, title: "Copy and paste", body: "Apply one photo's adjustments to a selection or the whole set." },
-              { icon: Eye, title: "Before and after", body: "Compare with the original while you edit." },
-              { icon: Crop, title: "Per-photo fixes", body: "Crop, healing, and masks stay with each photo when you paste to others." },
-              {
-                icon: History,
-                title: "Version history",
-                body: `The original plus the ${PHOTO_EDITOR_KEEP_EDIT_VERSIONS} most recent edits. Restore the original in one click.`,
-              },
-              { icon: ShieldCheck, title: "Clients see only saved work", body: "Adjustments stay private until you choose Save to Project." },
-            ]}
-          />
-        </Section>
+        <HowItConnects
+          body="Photos are uploaded to the listing's project, edited there, and the saved version is what the client previews, pays for, and downloads."
+          links={[
+            { href: "/photo-video-delivery-software", label: "Delivery" },
+            { href: "/real-estate-photography-workflow-software", label: "Workflow" },
+            { href: "/photography-client-portal", label: "Client portal" },
+          ]}
+        />
 
-        <Section title="Where it fits">
-          <ScopeCard
-            does={[
-              "Everyday listing edits: light, crop, and one consistent look across a set",
-              `HDR merges of bracketed shots, up to ${HDR_MERGE_MAX_PHOTOS} frames each`,
-              "Opening RAW files from about 40 camera formats, including DJI and Apple ProRAW DNGs",
-              "Saving edits straight to the project clients download from",
-            ]}
-            doesNot={[
-              "Full RAW development; it edits the full-size JPEG inside the RAW file",
-              "HEIC files",
-              "AI sky replacement, virtual staging, or object removal",
-              "Replacing Lightroom, Photoshop, or an outsourced editing service for heavy retouching",
-            ]}
-          />
-          <div className="mt-10 flex justify-center">
-            <TrialButton ctaId={cta("mid")} trialDays={ctx.trialDays} label="Edit your next listing in ShootPortal" />
-          </div>
-        </Section>
-
-        <Section eyebrow="Pricing" title="The photo editor is included in the one plan" tone="cloud">
-          <PricingStrip ctx={ctx} ctaId={cta("pricing")} />
-        </Section>
-
-        <Section eyebrow="FAQ" title="Photo editor questions">
-          <SolutionFaq
-            items={[
-              {
-                q: "Do I need to install anything?",
-                a: (
-                  <p>
-                    No. The editor runs in the browser and opens from the project&apos;s media. It needs a computer with an up-to-date Chrome,
-                    Edge, Firefox, or Safari. On a phone or tablet it suggests a computer, but you can continue anyway.
-                  </p>
-                ),
-              },
-              {
-                q: "Can it edit RAW files from my camera or drone?",
-                a: (
-                  <p>
-                    It opens about 40 RAW formats, including CR2, CR3, NEF, ARW, RAF, and DNG from DJI drones and iPhone ProRAW. It edits the
-                    full-size JPEG the camera saves inside the RAW file, not the raw sensor data, and keeps the RAW original untouched. HEIC
-                    isn&apos;t supported.
-                  </p>
-                ),
-              },
-              {
-                q: "How does the HDR merge work?",
-                a: (
-                  <p>
-                    Select two to {HDR_MERGE_MAX_PHOTOS} bracketed photos in the filmstrip and choose HDR Merge. It can align handheld or drone
-                    frames and remove ghosting from things that moved. The merged photo is added to the project as a new photo and opens in the
-                    editor. The brackets stay as they were.
-                  </p>
-                ),
-              },
-              {
-                q: "Can I apply the same edit to a whole shoot?",
-                a: (
-                  <p>
-                    Yes. Open a folder of up to {PHOTO_EDITOR_MAX_PHOTOS} photos, adjust one, copy its adjustments, and paste them to selected
-                    photos or all of them. Crop, healing, and masks aren&apos;t copied, since they belong to one frame.
-                  </p>
-                ),
-              },
-              {
-                q: "What do clients see while I'm editing?",
-                a: (
-                  <p>
-                    The photo as it was until you choose Save to Project. Then the edited, full-resolution version replaces it everywhere: the
-                    portal, downloads, ZIPs, and share links. ShootPortal keeps the original plus the {PHOTO_EDITOR_KEEP_EDIT_VERSIONS} most
-                    recent edits, so you can go back.
-                  </p>
-                ),
-              },
-              {
-                q: "Does it replace Lightroom or an editing service?",
-                a: (
-                  <p>
-                    Not for everyone. It covers everyday listing edits and HDR merges without leaving the project. It has no AI sky replacement,
-                    virtual staging, or object removal, and it isn&apos;t built for heavy retouching. You may still want other tools or an editing
-                    service for some jobs.
-                  </p>
-                ),
-              },
-            ]}
-          />
-        </Section>
-
-        <Section eyebrow="Keep reading" title="Guides on delivery, pricing, and workflow" tone="cloud">
-          <RelatedReading slugs={PAGE.relatedArticles} />
-        </Section>
-
-        <Section eyebrow="More of ShootPortal" title="Around the edit">
-          <RelatedSolutions keys={["media-delivery", "real-estate-software", "workflow"]} />
-        </Section>
-
-        <FinalCta
-          ctaId={cta("final")}
+        <PageClose
           ctx={ctx}
-          title="Edit and deliver your next listing in one place"
-          body="Start free, upload a shoot to a project, and open it in the photo editor."
+          ctaPrefix={`seo:${PAGE.key}`}
+          faqTitle="Photo editor questions"
+          faq={[
+            {
+              q: "Can it edit RAW files from my camera or drone?",
+              a: (
+                <p>
+                  It opens about 40 RAW formats, including CR2, CR3, NEF, ARW, RAF, and DNG from DJI drones and iPhone ProRAW. It edits the
+                  full-size JPEG the camera saves inside the RAW file, not the raw sensor data, and keeps the RAW original untouched. HEIC
+                  isn&apos;t supported.
+                </p>
+              ),
+            },
+            {
+              q: "How does the HDR merge work?",
+              a: (
+                <p>
+                  Select two to {HDR_MERGE_MAX_PHOTOS} bracketed photos in the filmstrip and choose HDR Merge. It can align handheld or drone
+                  frames and remove ghosting from things that moved. The merged photo is added to the project as a new photo and opens in the
+                  editor. The brackets stay as they were.
+                </p>
+              ),
+            },
+            {
+              q: "Can I apply the same edit to a whole shoot?",
+              a: (
+                <p>
+                  Yes. Open a folder of up to {PHOTO_EDITOR_MAX_PHOTOS} photos, adjust one, copy its adjustments, and paste them to selected
+                  photos or all of them. Crop, healing, and masks aren&apos;t copied, since they belong to one frame.
+                </p>
+              ),
+            },
+            {
+              q: "What do clients see while I'm editing?",
+              a: (
+                <p>
+                  The photo as it was until you choose Save to Project. Then the edited, full-resolution version replaces it everywhere: the
+                  portal, downloads, ZIPs, and share links. ShootPortal keeps the original plus the {PHOTO_EDITOR_KEEP_EDIT_VERSIONS} most
+                  recent edits, so you can go back.
+                </p>
+              ),
+            },
+            {
+              q: "Does it replace Lightroom or an editing service?",
+              a: (
+                <p>
+                  Not for everyone. It covers everyday listing edits and HDR merges without leaving the project. It has no AI sky replacement,
+                  virtual staging, or object removal, and it isn&apos;t built for heavy retouching. You may still want other tools or an editing
+                  service for some jobs.
+                </p>
+              ),
+            },
+          ]}
+          keepReading={{ articles: PAGE.relatedArticles.slice(0, 2), solutions: ["media-delivery", "real-estate-software"] }}
+          finalTitle="Edit and deliver your next listing in one place"
+          finalBody="Start free, upload a shoot to a project, and open it in the photo editor."
         />
       </MarketingShell>
     </BrandProvider>

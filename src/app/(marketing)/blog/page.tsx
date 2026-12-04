@@ -5,17 +5,25 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { BrandProvider } from "@/components/brand/brand-provider";
 import { MarketingShell } from "@/components/marketing/marketing-chrome";
-import { FeaturedArticleCard } from "@/components/blog/blog-card";
-import { BlogIndexBrowser } from "@/components/blog/blog-index-browser";
+import { BlogCard, FeaturedArticleCard } from "@/components/blog/blog-card";
 import { WorkflowDiagram } from "@/components/blog/diagrams";
 import { platformPortalBrand } from "@/lib/public-host-chrome";
 import { requirePlatformMarketingHost } from "@/lib/marketing-host";
 import { marketingPageMetadata } from "@/lib/marketing";
-import { getAllArticles, getCategoryCounts, getFeaturedArticle, toCardData } from "@/lib/blog/registry";
+import { getAllArticles, getFeaturedArticle, toCardData } from "@/lib/blog/registry";
+import { FOUNDER_BYLINE } from "@/lib/blog/authors";
 import { blogIndexJsonLd, jsonLdString } from "@/lib/blog/structured-data";
 import { loadBlogRenderContext } from "@/lib/blog/render-context";
 
 export const revalidate = 300;
+
+/** Four reader goals instead of one long list. Every blog category belongs to exactly one group. */
+const GUIDE_GROUPS = [
+  { id: "starting", title: "Starting a business", blurb: "Getting your drone or real estate photography business off the ground.", categories: ["drone-business", "real-estate-photography"] },
+  { id: "pricing", title: "Pricing and getting paid", blurb: "What to charge, how to quote, and how to get paid before you deliver.", categories: ["pricing-payments"] },
+  { id: "delivery", title: "Delivery and client experience", blurb: "Delivering files, managing clients, and automating the hand-offs.", categories: ["media-delivery", "client-management", "business-automation"] },
+  { id: "comparisons", title: "Software comparisons", blurb: "Side-by-side looks at the tools photographers weigh, with dated prices.", categories: ["software-comparisons"] },
+] as const;
 
 export const metadata: Metadata = marketingPageMetadata({
     fileOgImage: true,
@@ -31,6 +39,7 @@ export default async function BlogIndexPage() {
   const articles = getAllArticles();
   const featured = getFeaturedArticle();
   const cards = articles.map(toCardData);
+  const groups = GUIDE_GROUPS.map((g) => ({ ...g, posts: cards.filter((c) => (g.categories as readonly string[]).includes(c.categorySlug)) })).filter((g) => g.posts.length);
   const trialNote = ctx.trialDays > 0 ? `${ctx.trialDays} days free. No credit card required.` : null;
 
   return (
@@ -57,7 +66,7 @@ export default async function BlogIndexPage() {
                 </h1>
                 <p className="mk-enter mx-auto mt-5 max-w-2xl text-base leading-relaxed text-[#475569] sm:text-lg" style={{ animationDelay: "120ms" }}>
                   Honest software comparisons and practical workflows for drone pilots, real estate photographers,
-                  videographers, and media teams. Written by a working drone business owner.
+                  videographers, and media teams. {FOUNDER_BYLINE}
                 </p>
               </div>
               <div className="mx-auto mt-12 max-w-6xl">
@@ -84,18 +93,48 @@ export default async function BlogIndexPage() {
             </div>
           </section>
 
-          {/* All articles */}
+          {/* All articles, grouped by what the reader is trying to do */}
           <section aria-labelledby="all-articles" className="bg-[#F8FAFC]">
             <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
-              <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-                <div>
-                  <h2 id="all-articles" className="text-2xl font-semibold tracking-tight text-[#0F172A] sm:text-3xl">
-                    All guides
-                  </h2>
-                  <p className="mt-2 text-[#475569]">Filter by topic or search for the tool you&apos;re evaluating.</p>
-                </div>
+              <h2 id="all-articles" className="text-2xl font-semibold tracking-tight text-[#0F172A] sm:text-3xl">
+                All guides
+              </h2>
+              <nav aria-label="Guide topics" className="mt-4 flex flex-wrap gap-2">
+                {groups.map((g) => (
+                  <a
+                    key={g.id}
+                    href={`#${g.id}`}
+                    className="inline-flex min-h-10 items-center rounded-full border border-[#E2E8F0] bg-white px-4 text-sm font-semibold text-[#0F172A] transition hover:border-[#C7D2FE] hover:text-[#4F46E5]"
+                  >
+                    {g.title} <span className="ml-1.5 text-[#94A3B8]">{g.posts.length}</span>
+                  </a>
+                ))}
+              </nav>
+              <div className="mt-10 space-y-16">
+                {groups.map((g) => (
+                  <section key={g.id} id={g.id} aria-labelledby={`${g.id}-title`} className="scroll-mt-24">
+                    <h2 id={`${g.id}-title`} className="text-xl font-semibold tracking-tight text-[#0F172A]">{g.title}</h2>
+                    <p className="mt-1 text-sm text-[#475569]">{g.blurb}</p>
+                    <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                      {g.posts.slice(0, 3).map((post) => (
+                        <BlogCard key={post.slug} post={post} />
+                      ))}
+                    </div>
+                    {g.posts.length > 3 ? (
+                      <ul className="mt-5 grid gap-x-8 gap-y-2 sm:grid-cols-2">
+                        {g.posts.slice(3).map((post) => (
+                          <li key={post.slug}>
+                            <Link href={`/blog/${post.slug}`} className="inline-flex items-start gap-2 text-[0.95rem] font-medium text-[#1E293B] hover:text-[#4F46E5]">
+                              <ArrowRight className="mt-1 h-3.5 w-3.5 shrink-0 text-[#4F46E5]" aria-hidden />
+                              {post.title}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : null}
+                  </section>
+                ))}
               </div>
-              <BlogIndexBrowser posts={cards} categories={getCategoryCounts()} />
             </div>
           </section>
 

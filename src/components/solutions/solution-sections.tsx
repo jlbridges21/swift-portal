@@ -1,10 +1,12 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArrowRight, Check, Minus, Plus, Plane, X } from "lucide-react";
+import { ArrowRight, Check, Minus, Plus } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { BlogCard } from "@/components/blog/blog-card";
 import { getArticle, toCardData } from "@/lib/blog/registry";
-import { BLOG_AUTHORS } from "@/lib/blog/authors";
+import { getResource, type ResourceId } from "@/lib/resources/registry";
+import { getTool, type ToolKey } from "@/lib/tools/registry";
+import { Testimonials } from "@/components/marketing/testimonials";
 import type { BlogSlug } from "@/lib/blog/slugs";
 import type { BlogRenderContext } from "@/lib/blog/types";
 import { getSolutionPage, type SolutionKey } from "@/lib/solutions";
@@ -301,132 +303,6 @@ export function FeatureCards({ items, columns = 3 }: { items: { icon: LucideIcon
   );
 }
 
-/** "Disconnected tools" vs "ShootPortal" rows. */
-export function ToolsVsPlatform({
-  rows,
-  leftTitle = "Disconnected tools",
-}: {
-  rows: { task: string; before: string; after: string }[];
-  leftTitle?: string;
-}) {
-  return (
-    <div className="mk-reveal overflow-hidden rounded-3xl border border-[#E2E8F0] bg-white shadow-[0_30px_70px_-55px_rgba(15,23,42,0.7)]">
-      <div className="hidden grid-cols-[1fr_1.2fr_1.2fr] border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs font-bold uppercase tracking-[0.12em] text-[#64748B] md:grid">
-        <div className="px-6 py-3">Job</div>
-        <div className="px-6 py-3">{leftTitle}</div>
-        <div className="bg-[#EEF2FF] px-6 py-3 text-[#4F46E5]">ShootPortal</div>
-      </div>
-      <ul>
-        {rows.map((r) => (
-          <li key={r.task} className="grid border-b border-[#F1F5F9] last:border-0 md:grid-cols-[1fr_1.2fr_1.2fr]">
-            <div className="px-6 pb-1 pt-4 font-semibold text-[#0F172A] md:py-4">{r.task}</div>
-            <div className="flex gap-2.5 px-6 py-2 text-sm text-[#64748B] md:py-4">
-              <X className="mt-0.5 h-4 w-4 shrink-0 text-[#CBD5E1]" aria-hidden />
-              <span>
-                <span className="sr-only">{leftTitle}: </span>
-                {r.before}
-              </span>
-            </div>
-            <div className="flex gap-2.5 bg-[#EEF2FF]/40 px-6 pb-4 pt-2 text-sm text-[#1E293B] md:py-4">
-              <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#4F46E5]" aria-hidden />
-              <span>
-                <span className="sr-only">ShootPortal: </span>
-                {r.after}
-              </span>
-            </div>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-export function AudienceSplit({
-  items,
-}: {
-  items: { label: string; title: string; body: ReactNode; points: ReactNode[] }[];
-}) {
-  return (
-    <div className="grid gap-5 md:grid-cols-2">
-      {items.map((it, i) => (
-        <div
-          key={it.title}
-          className={cn(
-            "mk-reveal rounded-3xl border p-7",
-            i === 0 ? "border-[#E2E8F0] bg-white" : "border-[#C7D2FE] bg-gradient-to-br from-[#EEF2FF] to-white"
-          )}
-        >
-          <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#4F46E5]">{it.label}</p>
-          <h3 className="mt-2 text-xl font-semibold text-[#0F172A]">{it.title}</h3>
-          <div className="mt-2 text-[0.98rem] leading-relaxed text-[#475569]">{it.body}</div>
-          <ul className="mt-5 space-y-2">
-            {it.points.map((p, j) => (
-              <li key={j} className="flex gap-2.5 text-sm text-[#1E293B]">
-                <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#4F46E5]" aria-hidden />
-                <span>{p}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-/** Honest scope: what the product does and does not do for this audience. */
-export function ScopeCard({ does, doesNot, title = "What ShootPortal does, and what it doesn't" }: { does: ReactNode[]; doesNot: ReactNode[]; title?: string }) {
-  return (
-    <div className="mk-reveal grid overflow-hidden rounded-3xl border border-[#E2E8F0] bg-white md:grid-cols-2">
-      <div className="p-7">
-        <p className="text-sm font-semibold text-[#0F172A]">{title}</p>
-        <p className="mt-4 text-xs font-bold uppercase tracking-[0.14em] text-emerald-700">Handles</p>
-        <ul className="mt-2 space-y-2 text-sm text-[#1E293B]">
-          {does.map((d, i) => (
-            <li key={i} className="flex gap-2.5">
-              <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden />
-              <span>{d}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-      <div className="border-t border-[#E2E8F0] bg-[#F8FAFC] p-7 md:border-l md:border-t-0">
-        <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#64748B]">Use a specialist tool for</p>
-        <ul className="mt-2 space-y-2 text-sm text-[#475569]">
-          {doesNot.map((d, i) => (
-            <li key={i} className="flex gap-2.5">
-              <Minus className="mt-0.5 h-4 w-4 shrink-0 text-[#64748B]" aria-hidden />
-              <span>{d}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </div>
-  );
-}
-
-/** Founder facts come from the blog author record (single source, allowlisted for brand literals). */
-const FOUNDER = BLOG_AUTHORS["jackson-bridges"];
-
-export function FounderNote({ children, detail }: { children?: ReactNode; detail?: ReactNode }) {
-  return (
-    <div className="mk-reveal mx-auto flex max-w-3xl flex-col items-start gap-5 rounded-3xl border border-[#E2E8F0] bg-white p-7 sm:flex-row sm:items-center">
-      <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0F172A] to-[#312E81] text-white">
-        <Plane className="h-6 w-6 -rotate-12" aria-hidden />
-      </span>
-      <div>
-        <p className="font-semibold text-[#0F172A]">Built by a working drone photographer</p>
-        <p className="mt-1 text-sm leading-relaxed text-[#475569]">
-          {children ?? (
-            <>
-              ShootPortal was built by {FOUNDER.name}. {FOUNDER.credentials.join(" · ")}.{" "}
-              {detail ?? "It was made to run real jobs: requests, quotes, reschedules, revisions, payments, and deliveries."}
-            </>
-          )}
-        </p>
-      </div>
-    </div>
-  );
-}
 
 export function PricingStrip({ ctx, ctaId }: { ctx: BlogRenderContext; ctaId: string }) {
   return (
@@ -445,7 +321,7 @@ export function PricingStrip({ ctx, ctaId }: { ctx: BlogRenderContext; ctaId: st
         </p>
         <p className="mt-2 text-sm leading-relaxed text-[#475569]">
           {ctx.studioAnnual ? <>Or {ctx.studioAnnual}/month billed annually. </> : null}
-          One flat Studio plan with the full feature set: no per-listing or per-delivery fees. Card payments from your clients go
+          One plan with every feature: no per-listing or per-delivery fees. Card payments from your clients go
           through your own Stripe account at Stripe&apos;s standard rates.
         </p>
       </div>
@@ -527,29 +403,6 @@ export function FinalCta({
         <TrialFacts trialDays={ctx.trialDays} tone="dark" className="mt-5 justify-center" />
       </div>
     </section>
-  );
-}
-
-/** Cross-links to sibling Solutions pages (crawlable anchors with keyword-led labels). */
-export function RelatedSolutions({ keys, title = "Related solutions" }: { keys: SolutionKey[]; title?: string }) {
-  const pages = keys.map(getSolutionPage);
-  return (
-    <nav aria-label={title} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {pages.map((p) => (
-        <Link
-          key={p.path}
-          href={p.path}
-          className="mk-reveal group rounded-2xl border border-[#E2E8F0] bg-white p-6 transition hover:-translate-y-0.5 hover:border-[#C7D2FE] hover:shadow-[0_24px_50px_-36px_rgba(79,70,229,0.6)]"
-        >
-          <span className="text-xs font-bold uppercase tracking-[0.14em] text-[#4F46E5]">{p.navTitle}</span>
-          <span className="mt-2 block font-semibold capitalize text-[#0F172A]">{p.primaryKeyword}</span>
-          <span className="mt-1.5 block text-sm leading-relaxed text-[#475569]">{p.navDescription}</span>
-          <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-[#4F46E5]">
-            Learn more <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" aria-hidden />
-          </span>
-        </Link>
-      ))}
-    </nav>
   );
 }
 
@@ -719,5 +572,184 @@ export function SolutionPreviewCards({ items }: { items: { key: SolutionKey; ima
         );
       })}
     </ul>
+  );
+}
+
+/**
+ * Slim price band for feature pages: the price, the three facts that matter, and the trial. One row on desktop.
+ */
+export function PriceBand({ ctx, ctaId }: { ctx: BlogRenderContext; ctaId: string }) {
+  const facts = ["Every feature", "No per-delivery fees", "0% of your client payments"];
+  return (
+    <section aria-label="Pricing" className="border-b border-[#E2E8F0] bg-[#F8FAFC]">
+      <div className={cn(SECTION_X, "flex flex-col items-center gap-5 py-10 text-center md:flex-row md:justify-between md:text-left")}>
+        <div>
+          <p className="text-2xl font-bold tracking-tight text-[#0F172A]">
+            {ctx.studioMonthly ?? "One plan"}
+            {ctx.studioMonthly ? <span className="text-base font-medium text-[#64748B]">/month</span> : null}
+            {ctx.studioAnnual ? <span className="ml-2 text-sm font-medium text-[#64748B]">or {ctx.studioAnnual}/month billed annually</span> : null}
+          </p>
+          <ul className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm text-[#475569] md:justify-start">
+            {facts.map((f) => (
+              <li key={f} className="inline-flex items-center gap-1.5">
+                <Check className="h-4 w-4 text-[#4F46E5]" aria-hidden />
+                {f}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="flex flex-col items-center gap-2 md:items-end">
+          <TrialButton ctaId={ctaId} trialDays={ctx.trialDays} />
+          <Link href="/pricing" className="text-sm font-semibold text-[#4F46E5] hover:text-[#4338CA]">
+            See pricing
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export type KeepReadingLinks = {
+  /** Sibling feature pages (how it connects). */
+  solutions?: readonly SolutionKey[];
+  articles?: readonly BlogSlug[];
+  tools?: readonly ToolKey[];
+  resources?: readonly ResourceId[];
+};
+
+/** One row of next links: related features first, then a guide, then a free tool or template. Max four cards. */
+export function KeepReading({ links, title = "Keep reading" }: { links: KeepReadingLinks; title?: string }) {
+  type Card = { href: string; kind: string; title: string; body?: string };
+  const cards: Card[] = [
+    ...(links.solutions ?? []).map((k) => {
+      const p = getSolutionPage(k);
+      return { href: p.path, kind: p.navTitle, title: p.primaryKeyword.charAt(0).toUpperCase() + p.primaryKeyword.slice(1), body: p.navDescription };
+    }),
+    ...(links.articles ?? []).flatMap((slug) => {
+      const a = getArticle(slug);
+      return a ? [{ href: `/blog/${slug}`, kind: "Guide", title: toCardData(a).title }] : [];
+    }),
+    ...(links.tools ?? []).map((k) => {
+      const t = getTool(k);
+      return { href: t.path, kind: "Free tool", title: t.name.charAt(0).toUpperCase() + t.name.slice(1), body: t.summary };
+    }),
+    ...(links.resources ?? []).map((id) => {
+      const r = getResource(id);
+      return { href: r.path, kind: "Free template", title: r.name.charAt(0).toUpperCase() + r.name.slice(1), body: r.summary };
+    }),
+  ].slice(0, 4);
+  if (!cards.length) return null;
+  return (
+    <section className="border-b border-[#E2E8F0] bg-white" aria-labelledby="keep-reading-title">
+      <div className={cn(SECTION_X, "py-14 lg:py-16")}>
+        <h2 id="keep-reading-title" className="text-2xl font-semibold tracking-tight text-[#0F172A]">{title}</h2>
+        <ul className={cn("mt-6 grid gap-4 sm:grid-cols-2", cards.length >= 4 ? "lg:grid-cols-4" : "lg:grid-cols-3")}>
+          {cards.map((c) => (
+            <li key={c.href}>
+              <Link
+                href={c.href}
+                className="group flex h-full flex-col rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-5 transition hover:border-[#C7D2FE] hover:bg-white hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5]"
+              >
+                <span className="text-xs font-bold uppercase tracking-[0.12em] text-[#4F46E5]">{c.kind}</span>
+                <span className="mt-2 font-semibold leading-snug text-[#0F172A]">{c.title}</span>
+                {c.body ? <span className="mt-1 text-sm leading-relaxed text-[#475569]">{c.body}</span> : null}
+                <ArrowRight className="mt-auto h-4 w-4 pt-0 text-[#4F46E5] transition group-hover:translate-x-0.5" aria-hidden />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * The standard ending for every feature page, in this order: one testimonial row, the price band,
+ * up to five FAQs, one "Keep reading" row, and the final call to action. Replaces the older run of
+ * founder / plan / FAQ / guides / free tools / "also included" / testimonial / CTA blocks.
+ */
+export function PageClose({
+  ctx,
+  ctaPrefix,
+  faqTitle,
+  faq,
+  keepReading,
+  testimonials,
+  finalTitle,
+  finalBody,
+  finalSecondary,
+}: {
+  ctx: BlogRenderContext;
+  /** Analytics prefix, e.g. "seo:booking" -> seo:booking:pricing, seo:booking:final. */
+  ctaPrefix: string;
+  faqTitle: string;
+  /** Five at most: the questions a buyer of this feature actually asks. */
+  faq: { q: string; a: ReactNode }[];
+  keepReading: KeepReadingLinks;
+  /** Customer names from src/lib/testimonials.ts; omit to show all. Pass [] to hide. */
+  testimonials?: readonly string[];
+  finalTitle: string;
+  finalBody: ReactNode;
+  finalSecondary?: { href: string; label: string };
+}) {
+  if (process.env.NODE_ENV !== "production" && faq.length > 5) {
+    console.warn(`PageClose(${ctaPrefix}): ${faq.length} FAQs; keep feature pages to five.`);
+  }
+  return (
+    <>
+      {testimonials && testimonials.length === 0 ? null : <Testimonials only={testimonials} />}
+      <PriceBand ctx={ctx} ctaId={`${ctaPrefix}:pricing`} />
+      <Section eyebrow="FAQ" title={faqTitle}>
+        <SolutionFaq items={faq.slice(0, 5)} />
+      </Section>
+      <KeepReading links={keepReading} />
+      <FinalCta ctaId={`${ctaPrefix}:final`} ctx={ctx} title={finalTitle} body={finalBody} secondary={finalSecondary} />
+    </>
+  );
+}
+
+/**
+ * "How it connects": one short band that replaces the eight-stage strips on feature pages. Links to the
+ * two or three neighboring features and to /how-it-works, which is the only page that walks every stage.
+ */
+export function HowItConnects({
+  body,
+  links,
+}: {
+  /** One or two sentences: what happens before and after this feature, on the same project. */
+  body: ReactNode;
+  links: { href: string; label: string }[];
+}) {
+  return (
+    <section className="border-b border-[#E2E8F0] bg-white" aria-labelledby="how-it-connects-title">
+      <div className={cn(SECTION_X, "py-12 lg:py-14")}>
+        <div className="mx-auto max-w-3xl text-center">
+          <h2 id="how-it-connects-title" className="text-xl font-semibold tracking-tight text-[#0F172A] sm:text-2xl">
+            How it connects
+          </h2>
+          <p className="mt-3 text-base leading-relaxed text-[#475569]">{body}</p>
+          <ul className="mt-5 flex flex-wrap justify-center gap-2">
+            {links.map((l) => (
+              <li key={l.href}>
+                <Link
+                  href={l.href}
+                  className="inline-flex min-h-10 items-center rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-4 text-sm font-semibold text-[#0F172A] transition hover:border-[#C7D2FE] hover:text-[#4F46E5]"
+                >
+                  {l.label}
+                </Link>
+              </li>
+            ))}
+            <li>
+              <Link
+                href="/how-it-works"
+                className="inline-flex min-h-10 items-center gap-1 rounded-full bg-[#EEF2FF] px-4 text-sm font-semibold text-[#4F46E5] transition hover:bg-[#E0E7FF]"
+              >
+                See every step of a job <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+              </Link>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
   );
 }

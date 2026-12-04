@@ -7,7 +7,7 @@ import { SITE_ICONS } from "@/lib/site-metadata";
 export const SOLUTION_OG_SIZE = { width: 1200, height: 630 };
 
 const HEADLINES: Record<SolutionKey, string> = {
-  "real-estate-software": "Real estate photography software for the whole job",
+  "real-estate-software": "Real estate photography software for listing shoots",
   "drone-software": "Business software for commercial drone pilots",
   "client-portal": "A branded client portal for photographers",
   crm: "The CRM built around agents and properties",
@@ -15,8 +15,8 @@ const HEADLINES: Record<SolutionKey, string> = {
   booking: "Clients book a real open time, online",
   invoicing: "Estimates, deposits, and payments on every project",
   "video-review": "Client video feedback on the exact frame",
-  workflow: "Automate the busywork. Organize the rest.",
-  "business-management": "Run your photography business from one place",
+  workflow: "What runs on its own while you shoot",
+  "business-management": "Business software for video and brand work",
   "website-builder": "A website that gets found and takes the booking",
   "local-seo": "A page and a map for every city you serve",
   "property-websites": "A website for every listing, ready to sell",
@@ -35,7 +35,7 @@ const AUDIENCE: Record<SolutionKey, string> = {
   invoicing: "Photography invoicing software",
   "video-review": "Video review software",
   workflow: "For real estate media businesses",
-  "business-management": "Photography business software",
+  "business-management": "For videographers & commercial shooters",
   "website-builder": "For real estate & drone photographers",
   "local-seo": "Local SEO for photographers",
   "property-websites": "Single property websites",

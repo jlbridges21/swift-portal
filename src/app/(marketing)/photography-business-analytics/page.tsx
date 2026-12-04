@@ -1,15 +1,5 @@
 import type { Metadata } from "next";
-import {
-  CalendarRange,
-  CircleDollarSign,
-  Clock,
-  HardDrive,
-  MessageSquare,
-  MousePointerClick,
-  PieChart,
-  Users,
-  Zap,
-} from "lucide-react";
+import Link from "next/link";
 import { BrandProvider } from "@/components/brand/brand-provider";
 import { MarketingShell } from "@/components/marketing/marketing-chrome";
 import { platformPortalBrand } from "@/lib/public-host-chrome";
@@ -20,19 +10,12 @@ import { solutionJsonLd, solutionMetadata } from "@/lib/solutions-seo";
 import { jsonLdString } from "@/lib/blog/structured-data";
 import {
   DemoShowcase,
-  FeatureCards,
   FeatureSpotlight,
-  FinalCta,
   GradientText,
-  PricingStrip,
-  RelatedReading,
-  RelatedSolutions,
-  ScopeCard,
+  HowItConnects,
+  PageClose,
   Section,
-  SolutionFaq,
   SolutionHero,
-  StepTimeline,
-  TrialButton,
 } from "@/components/solutions/solution-sections";
 import { ShowcaseImage } from "@/components/solutions/solution-media";
 import { AppWindow, CAPTURE_NOTE } from "@/components/marketing/growth/growth-parts";
@@ -41,6 +24,7 @@ import { MEDIA } from "@/lib/solution-media";
 const PAGE = getSolutionPage("analytics");
 const cta = (p: CtaPlacement) => solutionCtaId(PAGE.key, p);
 const APP_URL = "yourbusiness.shootportal.app/admin";
+const A = "font-medium text-[#4F46E5] underline underline-offset-2";
 
 export const revalidate = 300;
 export const metadata: Metadata = solutionMetadata(PAGE);
@@ -113,8 +97,8 @@ export default async function PhotographyBusinessAnalyticsPage() {
               }
               bullets={[
                 "Ranges for the last 7, 30, or 90 days, the last 12 months, or your own dates",
+                "Group by day, week, or month, and click any bar to open the projects behind it",
                 "Card fees a client pays on top are not counted as your revenue",
-                "Bank payments count once they settle",
               ]}
               visual={<ShowcaseImage image={MEDIA.analytics.revenueChart} frame="none" className="mx-auto max-w-md overflow-hidden rounded-2xl shadow-[0_30px_70px_-45px_rgba(15,23,42,0.5)]" />}
               caption={CAPTURE_NOTE}
@@ -151,204 +135,101 @@ export default async function PhotographyBusinessAnalyticsPage() {
             />
             <FeatureSpotlight
               reverse
-              eyebrow="Trends"
-              title="Trends by day, week, or month"
+              eyebrow="Past payments"
+              title="Bring your past payments with you"
               body={
                 <p>
-                  The revenue chart groups your range by day, week, or month. Show revenue, new projects, or both on the same chart. Click any
-                  bar to open the projects created, paid, or invoiced in that period, in a table whose columns you can show, hide, and reorder.
+                  Your revenue history doesn&apos;t have to start the day you join. Upload a Stripe payments export, or any spreadsheet with a
+                  date column and an amount column, from Square, PayPal, QuickBooks, or your own records. Review the gross, refunds, net, and
+                  date range before you import, and imported payments count toward Payments received on the day they were paid.
                 </p>
               }
-              bullets={["Daily, Weekly, and Monthly views", "Revenue and New Projects toggles", "Days follow your business time zone"]}
-              visual={<AppWindow image={MEDIA.analytics.commandCenter} url={APP_URL} />}
-              caption={CAPTURE_NOTE}
+              visual={
+                <ul className="mx-auto grid max-w-md gap-3 text-sm text-[#475569]">
+                  <li className="rounded-2xl border border-[#E2E8F0] bg-white p-5">Upload the same file again and nothing is counted twice.</li>
+                  <li className="rounded-2xl border border-[#E2E8F0] bg-white p-5">
+                    Payments you already took through ShootPortal are skipped, so they aren&apos;t counted twice either.
+                  </li>
+                  <li className="rounded-2xl border border-[#E2E8F0] bg-white p-5">
+                    Imports stay separate from projects and invoices, and you can remove one anytime.
+                  </li>
+                </ul>
+              }
             />
           </div>
+          <p className="mx-auto mt-16 max-w-3xl text-center text-sm leading-relaxed text-[#64748B]">
+            It shows revenue, not costs: there&apos;s no expense or profit tracking, report builder, or dashboard export. See{" "}
+            <Link href="/features#not-included" className={A}>
+              what&apos;s not included
+            </Link>
+            .
+          </p>
         </Section>
 
-        <Section
-          eyebrow="Switching over"
-          title="Bring your past payments with you"
-          intro="Your revenue history doesn't have to start the day you join. Import what you were paid before, and the charts show it from the start."
-          tone="cloud"
-        >
-          <StepTimeline
-            steps={[
-              {
-                tag: "Export",
-                title: "Download a CSV",
-                body: "Use a Stripe payments export, or any spreadsheet with a date column and an amount column, from Square, PayPal, QuickBooks, or your own records.",
-              },
-              {
-                tag: "Check",
-                title: "Confirm the columns",
-                body: "Stripe files are read automatically. For other files, ShootPortal guesses the date and amount columns and you can change the guess.",
-              },
-              {
-                tag: "Import",
-                title: "Review the totals",
-                body: "See the gross, refunds, net, and date range before you import. Failed and test-mode Stripe charges are skipped.",
-              },
-              {
-                tag: "Done",
-                title: "Revenue goes back further",
-                body: "Imported payments count toward Payments received on the day they were paid.",
-              },
-            ]}
-          />
-          <ul className="mx-auto mt-10 grid max-w-4xl gap-3 text-sm text-[#475569] sm:grid-cols-3">
-            <li className="rounded-2xl border border-[#E2E8F0] bg-white p-5">Upload the same file again and nothing is counted twice.</li>
-            <li className="rounded-2xl border border-[#E2E8F0] bg-white p-5">
-              Payments you already took through ShootPortal are skipped, so they aren&apos;t counted twice either.
-            </li>
-            <li className="rounded-2xl border border-[#E2E8F0] bg-white p-5">
-              Imports stay separate from projects and invoices, and you can remove one anytime.
-            </li>
-          </ul>
-        </Section>
+        <HowItConnects
+          body="Payments taken on a project count as revenue, new requests and shoots fill the pipeline, and every count and chart opens the projects behind it."
+          links={[
+            { href: "/photography-invoicing-software", label: "Payments" },
+            { href: "/real-estate-photography-crm", label: "Client CRM" },
+            { href: "/photography-business-management-software", label: "Business management" },
+          ]}
+        />
 
-        <Section eyebrow="Details" title="Built into the Command Center">
-          <FeatureCards
-            columns={4}
-            items={[
-              { icon: CircleDollarSign, title: "Two ways to count revenue", body: "Payments received or invoices issued. Switch with one tap." },
-              { icon: CalendarRange, title: "Any date range", body: "Presets for 7, 30, and 90 days and 12 months, or pick From and To dates." },
-              { icon: Users, title: "Clients", body: "Your total client count, plus how many are new in the range." },
-              { icon: HardDrive, title: "Media storage", body: "How much of your plan's storage you've used, with a bar that turns amber near the limit." },
-              { icon: MousePointerClick, title: "Click to see the jobs", body: "Chart bars, service slices, and pipeline counts all open the projects behind them." },
-              { icon: PieChart, title: "Projects by service", body: "See which services show up on the most projects in the range." },
-              { icon: MessageSquare, title: "Recent messages", body: "The latest client conversations, with unread ones marked." },
-              { icon: Zap, title: "Quick actions", body: "New project, upload media, new client, and send a message from the same screen." },
-            ]}
-          />
-        </Section>
-
-        <Section
-          eyebrow="Metrics worth watching"
-          title="Three real estate photography KPIs you can read from the dashboard"
-          intro="No benchmarks here, because every market and price list is different. These are ways to read your own numbers over time."
-          tone="cloud"
-        >
-          <FeatureCards
-            columns={3}
-            items={[
-              {
-                icon: CircleDollarSign,
-                title: "Average job value",
-                body: "Divide revenue by projects for the same range for a rough average. Compare it month to month to see whether add-ons and price changes are moving it.",
-              },
-              {
-                icon: PieChart,
-                title: "Share of work by service",
-                body: "Projects by service shows how often each service is booked. If drone or video shows up on more jobs, that's a signal for what to promote.",
-              },
-              {
-                icon: Clock,
-                title: "Time from request to paid",
-                body: "Watch the pipeline. A growing Awaiting Payment count, or work piling up in In Review, shows where jobs are slowing down before you get paid.",
-              },
-            ]}
-          />
-        </Section>
-
-        <Section title="Where it fits">
-          <ScopeCard
-            does={[
-              "Revenue, projects, and clients against the prior period",
-              "Pipeline counts from new requests to awaiting payment",
-              "Revenue and new-project trends by day, week, or month",
-              "Your past payments imported from a CSV",
-            ]}
-            doesNot={[
-              "Accounting or bookkeeping (keep QuickBooks or Xero for taxes and the books)",
-              "Expense or profit tracking; it shows revenue, not costs",
-              "A custom report builder or a CSV export of the dashboard",
-            ]}
-          />
-          <div className="mt-10 flex justify-center">
-            <TrialButton ctaId={cta("mid")} trialDays={ctx.trialDays} label="See your own Command Center" />
-          </div>
-        </Section>
-
-        <Section eyebrow="Pricing" title="Business analytics are included in the one plan" tone="cloud">
-          <PricingStrip ctx={ctx} ctaId={cta("pricing")} />
-        </Section>
-
-        <Section eyebrow="FAQ" title="Business analytics questions">
-          <SolutionFaq
-            items={[
-              {
-                q: "Where do the numbers come from?",
-                a: (
-                  <p>
-                    From the projects, payment requests, and payments in your ShootPortal account. Nothing is typed in by hand, except past
-                    payments you choose to import from a CSV.
-                  </p>
-                ),
-              },
-              {
-                q: "What is the difference between payments received and invoices issued?",
-                a: (
-                  <p>
-                    Payments received counts money on the day it was paid, deposits and balances included. Invoices issued counts payment
-                    requests on the day they were sent, without drafts or cancelled and expired requests. Use the first for cash in and the
-                    second for work billed.
-                  </p>
-                ),
-              },
-              {
-                q: "Can I see revenue from before I used ShootPortal?",
-                a: (
-                  <p>
-                    Yes. Import a Stripe payments export or a spreadsheet CSV from Square, PayPal, QuickBooks, or your own records. Imported
-                    payments count toward Payments received on the day they were paid.
-                  </p>
-                ),
-              },
-              {
-                q: "Does it replace QuickBooks or Xero?",
-                a: (
-                  <p>
-                    No. It is an operational dashboard for running the business day to day. It does not track expenses, profit, or taxes, so keep
-                    your accounting software for the books.
-                  </p>
-                ),
-              },
-              {
-                q: "Can I export the dashboard or build custom reports?",
-                a: (
-                  <p>
-                    Not today. The dashboard has set charts and counts, and you can click into the projects behind each one, but there is no report
-                    builder or dashboard export.
-                  </p>
-                ),
-              },
-              {
-                q: "How far back can I look?",
-                a: (
-                  <p>
-                    Choose the last 7, 30, or 90 days, the last 12 months, or custom From and To dates. Each range is compared with the prior
-                    period of the same length.
-                  </p>
-                ),
-              },
-            ]}
-          />
-        </Section>
-
-        <Section eyebrow="Keep reading" title="Guides on pricing and getting paid" tone="cloud">
-          <RelatedReading slugs={PAGE.relatedArticles} />
-        </Section>
-
-        <Section eyebrow="More of ShootPortal" title="Where the numbers come from">
-          <RelatedSolutions keys={["invoicing", "crm", "business-management"]} />
-        </Section>
-
-        <FinalCta
-          ctaId={cta("final")}
+        <PageClose
           ctx={ctx}
-          title="See your business on one screen"
-          body="Start free, import your past payments, and open the Command Center to see where things stand."
+          ctaPrefix={`seo:${PAGE.key}`}
+          faqTitle="Business analytics questions"
+          faq={[
+            {
+              q: "Where do the numbers come from?",
+              a: (
+                <p>
+                  From the projects, payment requests, and payments in your ShootPortal account. Nothing is typed in by hand, except past
+                  payments you choose to import from a CSV.
+                </p>
+              ),
+            },
+            {
+              q: "What is the difference between payments received and invoices issued?",
+              a: (
+                <p>
+                  Payments received counts money on the day it was paid, deposits and balances included. Invoices issued counts payment
+                  requests on the day they were sent, without drafts or cancelled and expired requests. Use the first for cash in and the
+                  second for work billed.
+                </p>
+              ),
+            },
+            {
+              q: "Can I see revenue from before I used ShootPortal?",
+              a: (
+                <p>
+                  Yes. Import a Stripe payments export or a spreadsheet CSV from Square, PayPal, QuickBooks, or your own records. Imported
+                  payments count toward Payments received on the day they were paid.
+                </p>
+              ),
+            },
+            {
+              q: "Does it replace QuickBooks or Xero?",
+              a: (
+                <p>
+                  No. It is an operational dashboard for running the business day to day. It does not track expenses, profit, or taxes, so keep
+                  your accounting software for the books.
+                </p>
+              ),
+            },
+            {
+              q: "Can I export the dashboard or build custom reports?",
+              a: (
+                <p>
+                  Not today. The dashboard has set charts and counts, and you can click into the projects behind each one, but there is no report
+                  builder or dashboard export.
+                </p>
+              ),
+            },
+          ]}
+          keepReading={{ articles: PAGE.relatedArticles.slice(0, 2), solutions: ["invoicing", "business-management"] }}
+          finalTitle="See your business on one screen"
+          finalBody="Start free, import your past payments, and open the Command Center to see where things stand."
         />
       </MarketingShell>
     </BrandProvider>

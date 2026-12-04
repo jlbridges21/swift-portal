@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArrowRight, Globe, MapPinned, PanelsTopLeft, Search, Wallet, Workflow, Users } from "lucide-react";
+import { ArrowRight, Search, Wallet, Workflow, Users } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { ShowcaseImage } from "@/components/solutions/solution-media";
 import type { SolutionImageAsset } from "@/lib/solution-media";
@@ -155,45 +155,6 @@ export function WinRunEarn({ className }: { className?: string }) {
         );
       })}
     </div>
-  );
-}
-
-const ALSO: { icon: LucideIcon; title: string; body: string; href: string }[] = [
-  { icon: Globe, title: "Business website", body: "Six designs, built from your services, with booking and your portfolio.", href: "/real-estate-photography-website" },
-  { icon: MapPinned, title: "Service area pages", body: "A page and a map for every city you serve, sent to search engines.", href: "/local-seo-for-photographers" },
-  { icon: PanelsTopLeft, title: "Property websites", body: "A site for every listing, included or sold to the agent as an add-on.", href: "/property-websites" },
-];
-
-/** "Also included" band for the existing solution pages. */
-export function AlsoIncluded({ title = "Also in the same plan" }: { title?: string }) {
-  return (
-    <section className="border-b border-[#E2E8F0] bg-white">
-      <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
-        <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[#4F46E5]">{title}</p>
-        <h2 className="mt-3 max-w-2xl text-2xl font-semibold tracking-tight text-[#0F172A] sm:text-3xl">
-          The tools that bring the work in are included too.
-        </h2>
-        <div className="mt-8 grid gap-4 md:grid-cols-3">
-          {ALSO.map((a) => {
-            const Icon = a.icon;
-            return (
-              <Link
-                key={a.href}
-                href={a.href}
-                className="group rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-5 transition hover:border-[#C7D2FE] hover:bg-white hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5]"
-              >
-                <Icon className="h-5 w-5 text-[#4F46E5]" aria-hidden />
-                <p className="mt-3 font-semibold text-[#0F172A]">{a.title}</p>
-                <p className="mt-1 text-sm leading-relaxed text-[#475569]">{a.body}</p>
-                <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-[#4F46E5]">
-                  Learn more <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" aria-hidden />
-                </span>
-              </Link>
-            );
-          })}
-        </div>
-      </div>
-    </section>
   );
 }
 

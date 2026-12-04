@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Eye, Globe, LayoutList, QrCode, ShieldCheck, Sparkles, UserRound, Video } from "lucide-react";
+import { DollarSign, Images, LayoutList } from "lucide-react";
 import { BrandProvider } from "@/components/brand/brand-provider";
 import { MarketingShell } from "@/components/marketing/marketing-chrome";
 import { platformPortalBrand } from "@/lib/public-host-chrome";
@@ -10,22 +10,17 @@ import { solutionJsonLd, solutionMetadata } from "@/lib/solutions-seo";
 import { jsonLdString } from "@/lib/blog/structured-data";
 import {
   DemoShowcase,
-  FeatureCards,
   FeatureSpotlight,
-  FinalCta,
   GradientText,
-  PricingStrip,
-  RelatedReading,
-  RelatedSolutions,
-  ScopeCard,
+  HowItConnects,
+  PageClose,
+  ProblemGrid,
   Section,
-  SolutionFaq,
   SolutionHero,
   StepTimeline,
-  TrialButton,
 } from "@/components/solutions/solution-sections";
 import { LoopVideo } from "@/components/solutions/solution-media";
-import { AppWindow, CAPTURE_NOTE, DeviceDuo, LiveExampleLink, PhoneFrame } from "@/components/marketing/growth/growth-parts";
+import { AppWindow, CAPTURE_NOTE, DeviceDuo, LiveExampleLink } from "@/components/marketing/growth/growth-parts";
 import { PropertyDesignSwitcher } from "@/components/marketing/growth/property-design-switcher";
 import { AddOnEarnings } from "@/components/marketing/growth/savings-calculator";
 import { DEMO_LINKS, MEDIA } from "@/lib/solution-media";
@@ -65,6 +60,21 @@ export default async function PropertyWebsitesPage() {
           visual={<DeviceDuo desktop={MEDIA.growth.property.showcase} phone={MEDIA.growth.propertyPhone.showcase} url="listings.yourbusiness.com/27-harbor-light-lane" priority />}
         />
 
+        <Section
+          eyebrow="Why it matters"
+          title="The photos are done. The listing marketing is another job."
+          intro="Building a website and social posts for each listing by hand takes time you'd rather spend shooting."
+          tone="cloud"
+        >
+          <ProblemGrid
+            items={[
+              { icon: LayoutList, title: "A site built by hand", body: "Copying photos, facts, and the agent's details into a separate website builder for every listing." },
+              { icon: Images, title: "Graphics made separately", body: "Social posts, Stories, and a flyer mean another tool and another round of exports." },
+              { icon: DollarSign, title: "Left off the invoice", body: "Listing marketing you could sell as an add-on, given away or never offered." },
+            ]}
+          />
+        </Section>
+
         <DemoShowcase
           title="Property websites in 50 seconds"
           intro="Real screens: six designs from the same listing photos, the published site on desktop and phone, the offer the agent sees, the social media kit, and what it can add each month."
@@ -77,6 +87,11 @@ export default async function PropertyWebsitesPage() {
 
         <Section eyebrow="Six designs" title="The same photos, six ways" intro="Every design includes the gallery, key facts, features, video, floor plans, tour, open house, and agent contact. Switch with one click.">
           <PropertyDesignSwitcher />
+          <div className="mt-8 flex flex-wrap justify-center gap-6">
+            <LiveExampleLink href={DEMO_LINKS.propertyWebsite}>Showcase design, live</LiveExampleLink>
+            <LiveExampleLink href="https://coastallight.shootportal.app/l/85-dune-crest-way">Luxury design, live</LiveExampleLink>
+            <LiveExampleLink href="https://coastallight.shootportal.app/l/6-seagrove-walk">Editorial design, live</LiveExampleLink>
+          </div>
         </Section>
 
         <Section eyebrow="How it works" title="Built from the delivered listing, in minutes" tone="cloud">
@@ -128,29 +143,17 @@ export default async function PropertyWebsitesPage() {
                   adapts to the photos you delivered. Video, floor plans, a 3D or 360° tour, and an open house banner show when you add them.
                 </p>
               }
-              bullets={["Nine sections you can show, hide, and reorder", "Status labels from Coming Soon to Sold", "View counts on every published site"]}
+              bullets={[
+                "Nine sections you can show, hide, and reorder",
+                "The agent's brand, yours, or an unbranded version for MLS rules",
+                "Status labels from Coming Soon to Sold",
+                "View counts on every published site",
+              ]}
               visual={<LoopVideo video={MEDIA.growth.propertyScroll} />}
               caption={CAPTURE_NOTE}
             />
             <FeatureSpotlight
               reverse
-              eyebrow="Branding"
-              title="The agent's brand, yours, or none for the MLS"
-              body={
-                <p>
-                  Use the agent&apos;s headshot, brokerage logo, and colors (saved once per agent and reused on every listing), your own branding, or
-                  an unbranded version for MLS rules. A small &ldquo;Photography by&rdquo; credit is optional.
-                </p>
-              }
-              visual={
-                <div className="mx-auto grid max-w-md grid-cols-2 gap-4">
-                  <PhoneFrame image={MEDIA.growth.propertyPhone.luxury} />
-                  <PhoneFrame image={MEDIA.growth.propertyPhone.editorial} className="mt-10" />
-                </div>
-              }
-              caption={CAPTURE_NOTE}
-            />
-            <FeatureSpotlight
               eyebrow="Social Media Kit"
               title="Posts, Stories, a carousel, and a print flyer"
               body={
@@ -164,103 +167,51 @@ export default async function PropertyWebsitesPage() {
               caption={CAPTURE_NOTE}
             />
           </div>
+          <p className="mx-auto mt-12 max-w-3xl text-center text-sm leading-relaxed text-[#64748B]">
+            Property websites don&apos;t syndicate to Zillow, Realtor.com, or the MLS (deliver MLS-size photos instead), and visitors reach the
+            agent through phone and email links rather than a lead form.
+          </p>
         </Section>
 
-        <Section eyebrow="Details" title="Built in" tone="cloud">
-          <FeatureCards
-            columns={4}
-            items={[
-              { icon: Globe, title: "Your listings domain", body: "listings.yourbusiness.com/123-main-street, or your ShootPortal address." },
-              { icon: Sparkles, title: "Drafted for you", body: "Media, address, and a description draft come from the project. No AI fees." },
-              { icon: LayoutList, title: "Nine sections", body: "Facts, description, gallery, video, highlights, floor plans, tour, open house, contact." },
-              { icon: Video, title: "Video and tours", body: "Uploaded or YouTube video, plus Matterport, Kuula, or CloudPano tours." },
-              { icon: UserRound, title: "Agent profiles", body: "Headshot, brokerage, colors, and favorite design saved per agent." },
-              { icon: ShieldCheck, title: "MLS-safe version", body: "One switch hides agent and brokerage details." },
-              { icon: QrCode, title: "QR on the flyer", body: "The printed flyer links straight to the live website." },
-              { icon: Eye, title: "Agents can edit", body: "Let agents tweak and publish their own site once it's included or bought." },
-            ]}
-          />
-        </Section>
+        <HowItConnects
+          body="The property website is built from the delivered project's photos, video, and address, and an add-on sale is paid by card or added to the same project invoice."
+          links={[
+            { href: "/photo-video-delivery-software", label: "Photo and video delivery" },
+            { href: "/photography-invoicing-software", label: "Invoices and payments" },
+            { href: "/real-estate-photography-website", label: "Your business website" },
+          ]}
+        />
 
-        <Section title="Where it fits">
-          <ScopeCard
-            does={[
-              "A polished single property website for every listing you shoot",
-              "Social graphics and a print flyer from the same photos",
-              "Selling both as add-ons, paid to your Stripe account",
-            ]}
-            doesNot={[
-              "Syndication to Zillow, Realtor.com, or the MLS (download MLS-size photos instead)",
-              "Lead-capture forms; agent contact is by phone and email links",
-            ]}
-          />
-          <div className="mt-8 flex flex-wrap justify-center gap-6">
-            <LiveExampleLink href={DEMO_LINKS.propertyWebsite}>Showcase design, live</LiveExampleLink>
-            <LiveExampleLink href="https://coastallight.shootportal.app/l/85-dune-crest-way">Luxury design, live</LiveExampleLink>
-            <LiveExampleLink href="https://coastallight.shootportal.app/l/6-seagrove-walk">Editorial design, live</LiveExampleLink>
-          </div>
-          <div className="mt-10 flex justify-center">
-            <TrialButton ctaId={cta("mid")} trialDays={ctx.trialDays} label="Build your first property website" />
-          </div>
-        </Section>
-
-        <Section eyebrow="Pricing" title="Property websites are included in the one plan" tone="cloud">
-          <PricingStrip ctx={ctx} ctaId={cta("pricing")} />
-        </Section>
-
-        <Section eyebrow="FAQ" title="Property website questions">
-          <SolutionFaq
-            items={[
-              {
-                q: "Do I pay extra for property websites?",
-                a: <p>No. Property websites and Social Media Kits are part of the one ShootPortal plan, for every listing. What you charge agents is up to you.</p>,
-              },
-              {
-                q: "How do agents pay for them?",
-                a: <p>When the offer is on, the agent sees it on their delivered project. They can pay by card through your Stripe account or add it to the project invoice. ShootPortal takes no cut.</p>,
-              },
-              {
-                q: "Can I include them for free?",
-                a: <p>Yes. Set either product to Included for every project, or include it on a single project for a favorite agent.</p>,
-              },
-              {
-                q: "Where does the website live?",
-                a: <p>At your ShootPortal address (yourbusiness.shootportal.app/l/123-main-street), or on your own listings domain such as listings.yourbusiness.com.</p>,
-              },
-              {
-                q: "Can I make an unbranded version for the MLS?",
-                a: <p>Yes. One switch hides the agent and brokerage details. You can also deliver MLS-size photos from the project.</p>,
-              },
-              {
-                q: "How many designs are there?",
-                a: <p>Six: Modern, Luxury, Coastal, Architectural, Showcase, and Editorial. Each agent&apos;s favorite can be saved to their profile.</p>,
-              },
-              {
-                q: "Is there a lead-capture form on the property website?",
-                a: (
-                  <p>
-                    No. Visitors contact the agent through phone and email links on the page, so calls and emails go straight to the agent. The print
-                    flyer&apos;s QR code brings people to the same page.
-                  </p>
-                ),
-              },
-            ]}
-          />
-        </Section>
-
-        <Section eyebrow="Keep reading" title="Guides on listing delivery and marketing" tone="cloud">
-          <RelatedReading slugs={PAGE.relatedArticles} />
-        </Section>
-
-        <Section eyebrow="More of ShootPortal" title="Around the listing">
-          <RelatedSolutions keys={["media-delivery", "website-builder", "real-estate-software"]} />
-        </Section>
-
-        <FinalCta
-          ctaId={cta("final")}
+        <PageClose
           ctx={ctx}
-          title="Turn your next listing into an add-on sale"
-          body="Start free, deliver a listing, and see its property website already built from your photos."
+          ctaPrefix={`seo:${PAGE.key}`}
+          faqTitle="Property website questions"
+          faq={[
+            {
+              q: "Do I pay extra for property websites?",
+              a: <p>No. Property websites and Social Media Kits are part of the one ShootPortal plan, for every listing. What you charge agents is up to you.</p>,
+            },
+            {
+              q: "How do agents pay for them?",
+              a: <p>When the offer is on, the agent sees it on their delivered project. They can pay by card through your Stripe account or add it to the project invoice. ShootPortal takes no cut.</p>,
+            },
+            {
+              q: "Can I include them for free?",
+              a: <p>Yes. Set either product to Included for every project, or include it on a single project for a favorite agent.</p>,
+            },
+            {
+              q: "Can I make an unbranded version for the MLS?",
+              a: <p>Yes. One switch hides the agent and brokerage details. You can also deliver MLS-size photos from the project.</p>,
+            },
+            {
+              q: "Where does the website live?",
+              a: <p>At your ShootPortal address (yourbusiness.shootportal.app/l/123-main-street), or on your own listings domain such as listings.yourbusiness.com.</p>,
+            },
+          ]}
+          keepReading={{ articles: PAGE.relatedArticles }}
+          finalTitle="Turn your next listing into an add-on sale"
+          finalBody="Start free, deliver a listing, and see its property website already built from your photos."
+          finalSecondary={{ href: DEMO_LINKS.propertyWebsite, label: "Open a live example" }}
         />
       </MarketingShell>
     </BrandProvider>

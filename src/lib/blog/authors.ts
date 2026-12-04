@@ -14,6 +14,13 @@ export const BLOG_AUTHORS = {
   },
 } as const satisfies Record<string, BlogAuthor>;
 
+/** The one founder line used on the homepage, /about, the blog and feature pages (approved Dec 4, 2026). */
+export const FOUNDER_LINE =
+  "Built by Jackson, a real estate and drone photographer on the Gulf Coast who got tired of delivering through Google Drive.";
+
+/** Short byline form for the blog. */
+export const FOUNDER_BYLINE = "Written by Jackson, a real estate and drone photographer on the Gulf Coast.";
+
 export type BlogAuthorId = keyof typeof BLOG_AUTHORS;
 
 export function getBlogAuthor(id: string): BlogAuthor {

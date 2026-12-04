@@ -23,6 +23,8 @@ export function ArticleLayout({
 }) {
   // One pricing CTA about 30% into the body (after that section), on every post.
   const midCtaAfter = article.sections.length >= 3 ? Math.max(0, Math.round(article.sections.length * 0.3) - 1) : -1;
+  // Buyer's guides: a link from the short answer straight to the comparison table.
+  const tableSection = article.sections.find((s) => /^(comparison-table|feature-comparison|fee-comparison|feature-table)$/.test(s.id)) ?? null;
   const toc = [
     ...article.sections.map((s) => ({ id: s.id, label: s.tocLabel ?? s.title })),
     ...(article.faqs.length ? [{ id: "faq", label: "FAQ" }] : []),
@@ -110,9 +112,7 @@ export function ArticleLayout({
               </p>
             ) : null}
 
-            {article.intro(ctx)}
-
-            <aside className="!mt-8 rounded-3xl border border-[#C7D2FE] bg-gradient-to-br from-[#EEF2FF] via-white to-white p-6 sm:p-7" aria-labelledby="quick-answer">
+            <aside className="!mt-6 rounded-3xl border border-[#C7D2FE] bg-gradient-to-br from-[#EEF2FF] via-white to-white p-6 sm:p-7" aria-labelledby="quick-answer">
               <p id="quick-answer" className="text-xs font-bold uppercase tracking-[0.14em] text-[#4F46E5]">
                 {article.quickAnswer.heading}
               </p>
@@ -124,7 +124,14 @@ export function ArticleLayout({
                   </li>
                 ))}
               </ul>
+              {tableSection ? (
+                <a href={`#${tableSection.id}`} className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-[#4F46E5] hover:underline">
+                  Jump to the comparison table <span aria-hidden>↓</span>
+                </a>
+              ) : null}
             </aside>
+
+            {article.intro(ctx)}
 
             {/* Mobile TOC */}
             <details className="!mt-8 rounded-2xl border border-[#E2E8F0] bg-white lg:hidden">

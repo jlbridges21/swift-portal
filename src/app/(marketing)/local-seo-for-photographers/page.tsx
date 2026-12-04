@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { BellRing, Braces, FileText, MapPinned } from "lucide-react";
+import { BellRing, Braces, FileText, MapPinned, Search } from "lucide-react";
 import { BrandProvider } from "@/components/brand/brand-provider";
 import { MarketingShell } from "@/components/marketing/marketing-chrome";
 import { platformPortalBrand } from "@/lib/public-host-chrome";
@@ -13,17 +12,13 @@ import {
   DemoShowcase,
   FeatureCards,
   FeatureSpotlight,
-  FinalCta,
   GradientText,
-  PricingStrip,
-  RelatedReading,
-  RelatedSolutions,
-  ScopeCard,
+  HowItConnects,
+  PageClose,
+  ProblemGrid,
   Section,
-  SolutionFaq,
   SolutionHero,
   StepTimeline,
-  TrialButton,
 } from "@/components/solutions/solution-sections";
 import { LoopVideo } from "@/components/solutions/solution-media";
 import { AppWindow, CAPTURE_NOTE, LiveExampleLink, PhoneFrame } from "@/components/marketing/growth/growth-parts";
@@ -63,6 +58,21 @@ export default async function LocalSeoPage() {
           visual={<AppWindow image={MEDIA.growth.siteMap} url="yourbusiness.com/service-areas" tone="dark" priority />}
         />
 
+        <Section
+          eyebrow="Why it matters"
+          title="Agents search for a photographer by town"
+          intro="One homepage can't speak to every town you work in, and building local pages by hand takes hours you don't have."
+          tone="cloud"
+        >
+          <ProblemGrid
+            items={[
+              { icon: FileText, title: "A page per town, by hand", body: "Writing and designing a page for every town you serve, then keeping each one current." },
+              { icon: Braces, title: "Plugins for the technical parts", body: "Sitemaps, structured data, and canonical URLs pieced together from add-ons and settings." },
+              { icon: Search, title: "No idea what's working", body: "Without Search Console data, you can't tell which pages are indexed or what searches find you." },
+            ]}
+          />
+        </Section>
+
         <DemoShowcase
           title="From ZIP code to city pages, on real screens"
           intro="Watch a business add the towns it serves, see the map and a live city page, and check what is published in SEO & Visibility."
@@ -73,7 +83,7 @@ export default async function LocalSeoPage() {
           ctaLabel="Add your service areas free"
         />
 
-        <Section eyebrow="Service area pages" title="A page for every town you work in, in about five minutes" tone="cloud">
+        <Section eyebrow="Service area pages" title="A page for every town you work in, in about five minutes">
           <StepTimeline
             steps={[
               { tag: "You", title: "Enter a ZIP and a radius", body: "10 to 100 miles. Towns come from U.S. Census data, closest first." },
@@ -86,7 +96,7 @@ export default async function LocalSeoPage() {
           <p className="mt-3 text-center text-xs text-[#64748B]">37 towns within 25 miles of a Pensacola ZIP code, ready to become pages. {CAPTURE_NOTE}</p>
         </Section>
 
-        <Section eyebrow="On every city page" title="Written for the search, and for the agent who lands there">
+        <Section eyebrow="On every city page" title="Written for the search, and for the agent who lands there" tone="cloud">
           <div className="space-y-20 lg:space-y-28">
             <FeatureSpotlight
               eyebrow="The page"
@@ -127,7 +137,7 @@ export default async function LocalSeoPage() {
           </div>
         </Section>
 
-        <Section eyebrow="Technical SEO, handled" title="The parts search engines look for, built in" tone="cloud">
+        <Section eyebrow="Technical SEO, handled" title="The parts search engines look for, built in">
           <FeatureCards
             columns={4}
             items={[
@@ -139,22 +149,9 @@ export default async function LocalSeoPage() {
           />
         </Section>
 
-        <Section eyebrow="SEO & Visibility" title="See what's live and what's getting found">
+        <Section eyebrow="SEO & Visibility" title="See what's live and what's getting found" tone="cloud">
           <div className="space-y-20 lg:space-y-28">
             <FeatureSpotlight
-              eyebrow="Overview"
-              title="A checklist, recommendations, and your website's health"
-              body={
-                <p>
-                  The SEO & Visibility tab shows whether your website is live, what&apos;s left to set up, and specific suggestions, such as city
-                  pages that would be stronger with a local project.
-                </p>
-              }
-              visual={<AppWindow image={MEDIA.growth.seoOverview} url="yourbusiness.shootportal.app/admin/sites/seo" />}
-              caption={CAPTURE_NOTE}
-            />
-            <FeatureSpotlight
-              reverse
               eyebrow="Google Search Console"
               title="Searches, clicks, and index status for every page"
               body={
@@ -168,6 +165,7 @@ export default async function LocalSeoPage() {
               caption={`${CAPTURE_NOTE} The demo business isn't connected to Search Console, so no search data is shown.`}
             />
             <FeatureSpotlight
+              reverse
               eyebrow="Google Business Profile"
               title="Set up your profile and collect more reviews"
               body={
@@ -180,82 +178,56 @@ export default async function LocalSeoPage() {
               caption={CAPTURE_NOTE}
             />
           </div>
+          <p className="mx-auto mt-12 max-w-3xl text-center text-sm leading-relaxed text-[#475569]">
+            Honest expectations: no one can guarantee rankings. Results take weeks and depend on your market and competition, and ShootPortal
+            doesn&apos;t run paid ads or build backlinks.
+          </p>
         </Section>
 
-        <Section tone="cloud" title="Honest expectations">
-          <ScopeCard
-            title="What ShootPortal does for your search visibility"
-            does={[
-              "Builds a fast website with a page per city, structured data, and a sitemap",
-              "Notifies search engines when pages change, and lets you resubmit your sitemap",
-              "Shows Search Console data and index status for every page",
-            ]}
-            doesNot={[
-              "Guaranteed rankings. Results take weeks and depend on your market and competition",
-              "Paid ads, backlink building, or managing your Business Profile posts",
-            ]}
-          />
-          <div className="mt-10 flex justify-center">
-            <TrialButton ctaId={cta("mid")} trialDays={ctx.trialDays} label="Add your service areas free" />
-          </div>
-        </Section>
+        <HowItConnects
+          body="City pages are part of your website, and the Book a Shoot button on every page opens your request form, so a search can turn into a booked project."
+          links={[
+            { href: "/real-estate-photography-website", label: "Website builder" },
+            { href: "/photography-booking-software", label: "Booking and estimates" },
+            { href: "/property-websites", label: "Property websites" },
+          ]}
+        />
 
-        <Section eyebrow="Pricing" title="Local SEO tools are included in the one plan">
-          <PricingStrip ctx={ctx} ctaId={cta("pricing")} />
-        </Section>
-
-        <Section eyebrow="FAQ" title="Local SEO questions" tone="cloud">
-          <SolutionFaq
-            items={[
-              {
-                q: "How fast will I show up on Google?",
-                a: (
-                  <p>
-                    Your website and city pages are live, and search engines are notified, about 10 minutes after you set them up. Getting indexed
-                    usually takes days, and ranking takes weeks or longer depending on your market. Connect Search Console to watch it happen.
-                  </p>
-                ),
-              },
-              {
-                q: "Are the city pages duplicate content?",
-                a: <p>Each page is assembled from different sections and local facts, mentions only the services you sell, and shows your work from that area. Adding a sentence or two of your own local knowledge makes any page stronger, and ShootPortal suggests which pages would benefit.</p>,
-              },
-              {
-                q: "Does it use AI to write the pages?",
-                a: <p>No. Pages are put together from a library of copy written for media businesses, so there&apos;s no AI cost and nothing invented about services you don&apos;t offer.</p>,
-              },
-              {
-                q: "Do I need Google Search Console?",
-                a: <p>No, it&apos;s optional. Your pages work without it. Connecting it lets ShootPortal show searches, clicks, and which pages Google has indexed.</p>,
-              },
-              {
-                q: "Can ShootPortal manage my Google Business Profile?",
-                a: <p>Today ShootPortal gives you a step-by-step setup guide and a review link with a QR code. You manage the profile itself on Google.</p>,
-              },
-            ]}
-          />
-        </Section>
-
-        <Section eyebrow="Keep reading" title="Guides on finding more clients">
-          <RelatedReading slugs={PAGE.relatedArticles} />
-        </Section>
-
-        <Section eyebrow="More of ShootPortal" title="From found to booked to paid" tone="cloud">
-          <RelatedSolutions keys={["website-builder", "booking", "property-websites"]} />
-        </Section>
-
-        <FinalCta
-          ctaId={cta("final")}
+        <PageClose
           ctx={ctx}
-          title="Put your business on the map, town by town"
-          body={
-            <>
-              Start free, enter your ZIP code, and have a page for every city you serve before your next shoot.{" "}
-              <Link href="/real-estate-photography-website" className="text-white underline underline-offset-4">
-                See the website builder
-              </Link>
-            </>
-          }
+          ctaPrefix={`seo:${PAGE.key}`}
+          faqTitle="Local SEO questions"
+          faq={[
+            {
+              q: "How fast will I show up on Google?",
+              a: (
+                <p>
+                  Your website and city pages are live, and search engines are notified, about 10 minutes after you set them up. Getting indexed
+                  usually takes days, and ranking takes weeks or longer depending on your market. Connect Search Console to watch it happen.
+                </p>
+              ),
+            },
+            {
+              q: "Are the city pages duplicate content?",
+              a: <p>Each page is assembled from different sections and local facts, mentions only the services you sell, and shows your work from that area. Adding a sentence or two of your own local knowledge makes any page stronger, and ShootPortal suggests which pages would benefit.</p>,
+            },
+            {
+              q: "Does it use AI to write the pages?",
+              a: <p>No. Pages are put together from a library of copy written for media businesses, so there&apos;s no AI cost and nothing invented about services you don&apos;t offer.</p>,
+            },
+            {
+              q: "Do I need Google Search Console?",
+              a: <p>No, it&apos;s optional. Your pages work without it. Connecting it lets ShootPortal show searches, clicks, and which pages Google has indexed.</p>,
+            },
+            {
+              q: "Can ShootPortal manage my Google Business Profile?",
+              a: <p>Today ShootPortal gives you a step-by-step setup guide and a review link with a QR code. You manage the profile itself on Google.</p>,
+            },
+          ]}
+          keepReading={{ articles: PAGE.relatedArticles }}
+          finalTitle="Put your business on the map, town by town"
+          finalBody="Start free, enter your ZIP code, and have a page for every city you serve before your next shoot."
+          finalSecondary={{ href: DEMO_LINKS.cityPage, label: "See a live city page" }}
         />
       </MarketingShell>
     </BrandProvider>
