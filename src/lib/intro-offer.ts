@@ -171,8 +171,12 @@ export function quoteInterval(interval: IntervalKey, regularCents: number, withI
   );
 }
 
-/** Which offer a price list reflects. Exactly one — offers never stack. */
-export type OfferKind = "intro" | "referral" | "none";
+/**
+ * Which offer a price list reflects. Exactly one — offers never stack.
+ * "friend" = customer referral ($25 off the first payment); "comeback" = $9 first month for
+ * expired trials and canceled accounts (only when requested with ?offer=comeback).
+ */
+export type OfferKind = "intro" | "referral" | "friend" | "comeback" | "none";
 
 export type OfferDisplay = {
   kind: OfferKind;

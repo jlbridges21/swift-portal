@@ -520,6 +520,7 @@ export async function notifyUsers(options: NotifyOptions): Promise<NotifyResult>
       try {
         const adminResult = await sendBrandedEmail({
           businessId,
+          deliveredWith: false,
           to: user.email,
           subject: options.title,
           title: options.title,

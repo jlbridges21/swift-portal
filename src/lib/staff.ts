@@ -158,6 +158,7 @@ async function generateAndSendStaffInviteEmail(args: {
 
   const emailResult = await sendBrandedEmail({
     businessId: args.businessId,
+    deliveredWith: false,
     to: args.email,
     subject: "You're invited to join the team",
     title: "Join your studio team",

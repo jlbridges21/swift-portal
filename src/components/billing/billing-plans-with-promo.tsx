@@ -202,7 +202,11 @@ export function BillingPlansWithPromo({
           q && q.savingsCents > 0
             ? effectiveKind === "intro"
               ? `Save ${formatUsd(quoteTotalSavingsCents(q, quotes))}`
-              : `Partner discount`
+              : effectiveKind === "friend"
+                ? "Referral discount"
+                : effectiveKind === "comeback"
+                  ? "Welcome back offer"
+                  : `Partner discount`
             : fallback;
         return (
           <div key={plan.id} className={cn("mb-4 grid gap-4", hasAnnual && "sm:grid-cols-2")}>

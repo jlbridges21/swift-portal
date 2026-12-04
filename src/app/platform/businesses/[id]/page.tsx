@@ -33,6 +33,7 @@ import { requestNow } from "@/components/platform/businesses/request-time";
 import { money } from "@/lib/platform-format";
 import { loadSentEmails } from "@/lib/platform-email-log";
 import { SentEmailsActivity } from "@/components/platform/emails/sent-emails-activity";
+import { loadBusinessRetentionSummary } from "@/lib/retention/console";
 
 export const dynamic = "force-dynamic";
 
@@ -150,6 +151,7 @@ async function OverviewTab({ detail, id, now }: { detail: Detail; id: string; no
   const { business, stats } = detail;
   const audit = await loadPlatformAuditPage({ businessId: id, limit: 60 }).catch(() => ({ rows: [], total: 0 }));
   const groups = groupAuditEvents(audit.rows).slice(0, 8);
+  const retention = await loadBusinessRetentionSummary(id).catch(() => null);
 
   const numbers: Array<{ label: string; value: string; title?: string }> = [
     { label: "Clients", value: (stats?.clientCount ?? 0).toLocaleString("en-US") },
@@ -209,6 +211,48 @@ async function OverviewTab({ detail, id, now }: { detail: Detail; id: string; no
           )}
         </ConsoleSection>
       </div>
+
+      {retention ? (
+        <ConsoleSection
+          title="Data retention"
+          actions={
+            <Link href="/platform/retention" className="inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline">
+              Data retention <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+            </Link>
+          }
+        >
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            <ConsoleBadge
+              tone={retention.status === "due" ? "bad" : retention.status === "purged" ? "warn" : retention.status === "exempt" ? "good" : retention.status === "counting_down" ? "info" : "neutral"}
+            >
+              {retention.status === "counting_down"
+                ? "Counting down"
+                : retention.status === "due"
+                  ? "Due for deletion"
+                  : retention.status === "purged"
+                    ? "Data purged"
+                    : retention.status === "exempt"
+                      ? "Exempt"
+                      : retention.status === "excluded"
+                        ? `Excluded: ${retention.excludedBecause ?? "not eligible"}`
+                        : "Has access"}
+            </ConsoleBadge>
+            {!retention.policyOn ? <ConsoleBadge tone="neutral">Policy off</ConsoleBadge> : null}
+          </div>
+          <p className="mt-2 text-sm text-muted">
+            {retention.status === "purged"
+              ? `Client data, projects and media were deleted on ${consoleDate(retention.purgedAt)}.`
+              : retention.accessEndedAt
+                ? `Access ended ${consoleDate(retention.accessEndedAt)}${
+                    retention.status === "counting_down" || retention.status === "due"
+                      ? `. Deletion date ${consoleDate(retention.deletionDueAt)}${retention.daysLeft != null ? ` (${retention.daysLeft} days left)` : ""}${retention.firstNoticeAt ? "" : ", provisional until the first notice is sent"}.`
+                      : "."
+                  }`
+                : "Access hasn't ended."}
+            {retention.exempt && retention.exemptNote ? ` Exempt: ${retention.exemptNote}` : ""}
+          </p>
+        </ConsoleSection>
+      ) : null}
 
       <ConsoleSection title="Partner referral">
         <p className="text-sm text-muted">

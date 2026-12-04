@@ -69,6 +69,11 @@ export interface EmailBrandingOptions {
   accentColor?: string;
   primaryColor?: string;
   portalUrl?: string;
+  /**
+   * Business → client emails: the "Delivered with ShootPortal" link (the business's referral link,
+   * /r/<code>?src=gallery). Omitted / null = no line (setting off, or not available yet).
+   */
+  deliveredWithUrl?: string | null;
 }
 
 /** Pick a logo URL email clients can load anonymously (absolute https). */
@@ -127,6 +132,13 @@ export function buildPremiumEmailHtml(options: {
   const secondary = options.secondaryInfo ? escapeHtml(options.secondaryInfo) : "";
   const ctaLabel = options.ctaLabel ? escapeHtml(options.ctaLabel) : "";
   const ctaUrl = options.ctaUrl ? escapeHtml(options.ctaUrl) : "";
+  const deliveredWithUrl =
+    options.branding?.deliveredWithUrl && /^https?:\/\//i.test(options.branding.deliveredWithUrl)
+      ? escapeHtml(options.branding.deliveredWithUrl)
+      : "";
+  const deliveredWith = deliveredWithUrl
+    ? `<p style="margin:18px 0 0;color:#94A3B8;font-size:11px;line-height:1.5;"><a href="${deliveredWithUrl}" style="color:#94A3B8;text-decoration:none;">Delivered with ShootPortal</a></p>`
+    : "";
 
   const projectPill = projectName
     ? `<p style="margin:0 0 20px;display:inline-block;background:#F1F5F9;color:#0F172A;font-size:13px;font-weight:600;padding:8px 14px;border-radius:999px;">${projectName}</p>`
@@ -188,6 +200,7 @@ export function buildPremiumEmailHtml(options: {
             ${escapeHtml(footerText)}
           </p>
           <a href="${appUrl}" style="color:${accentColor};font-size:13px;font-weight:600;text-decoration:none;">Open ${escapeHtml(portalName)} →</a>
+          ${deliveredWith}
         </td></tr>
       </table>
     </td></tr>

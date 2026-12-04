@@ -12,6 +12,7 @@ import {
 } from "@/lib/public-link-rate-limit";
 import { FolderShareViewer, PhotoShareUnavailable } from "@/components/photos/photo-share-viewer";
 import { PhotoShareBrand } from "@/app/photo/[token]/brand";
+import { DeliveredWithShootPortal } from "@/components/client-portal/delivered-with-shootportal";
 
 export const dynamic = "force-dynamic";
 
@@ -70,6 +71,7 @@ export default async function FolderSharePage({ params }: PageProps) {
         photos={photos.map((p) => ({ id: p.id, width: p.width, height: p.height }))}
         allowDownload={share.allowDownload}
       />
+      <DeliveredWithShootPortal businessId={share.businessId} className="bg-background" />
     </PhotoShareBrand>
   );
 }

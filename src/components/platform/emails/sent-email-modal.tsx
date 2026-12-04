@@ -23,7 +23,7 @@ type OpenSentEmail = (rowKey: string) => void;
 
 const Ctx = createContext<OpenSentEmail | null>(null);
 
-/** Opens the "Email preview" modal for a Sent emails row (key = "business:<id>" or "partner:<id>"). */
+/** Opens the "Email preview" modal for a Sent emails row (key = "business:<id>", "partner:<id>" or "automation:<event id>"). */
 export function useOpenPlatformEmail(): OpenSentEmail | null {
   return useContext(Ctx);
 }
@@ -59,7 +59,9 @@ export function PlatformEmailPreviewProvider({ children }: { children: ReactNode
     const [source, id] = key.split(":");
     const controller = new AbortController();
     setState({ status: "loading" });
-    fetch(`/api/platform/emails/${source}/${id}`, { credentials: "include", cache: "no-store", signal: controller.signal })
+    // Automation sends live in lifecycle_step_events (numeric ids) and have their own route.
+    const url = source === "automation" ? `/api/platform/automations/sends/${id}` : `/api/platform/emails/${source}/${id}`;
+    fetch(url, { credentials: "include", cache: "no-store", signal: controller.signal })
       .then(async (res) => {
         const data = (await res.json().catch(() => ({}))) as Partial<Ready> & { error?: string };
         if (!res.ok || !data.html) {

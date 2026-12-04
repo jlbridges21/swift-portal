@@ -3,6 +3,7 @@ import { buildPremiumEmailHtml } from "@/lib/email-templates";
 import { recordEmailEvent } from "@/lib/email-analytics";
 import { saveEmailSnapshot } from "@/lib/email-snapshots";
 import { getAppSettings, type AppSettings } from "@/lib/app-settings";
+import { deliveredWithUrlForBusiness } from "@/lib/customer-referral-server";
 import { getBusinessPortalOriginById } from "@/lib/portal-url";
 import {
   formatFromHeader,
@@ -129,6 +130,8 @@ export function composeBrandedEmailHtml(input: {
   ctaUrl?: string;
   progressStep?: number;
   draft?: EmailPreviewDraft;
+  /** "Delivered with ShootPortal" footer link (deliveredWithUrlForBusiness). Omit for none. */
+  deliveredWithUrl?: string | null;
 }): string {
   const { settings, draft } = input;
   const businessName = draftText(draft?.businessName, 200) || settings.business.businessName;
@@ -158,6 +161,7 @@ export function composeBrandedEmailHtml(input: {
           ? draft.primaryColor
           : settings.business.brandPrimaryColor,
       portalUrl: input.portalUrl,
+      deliveredWithUrl: input.deliveredWithUrl ?? null,
     },
   });
 }
@@ -184,6 +188,11 @@ export interface SendEmailOptions {
   attachments?: EmailAttachment[];
   /** Send this exact HTML (a held email the business previewed) instead of composing it. */
   prebuiltHtml?: string;
+  /**
+   * Internal mail (admin / staff invites and notifications) sets false: the "Delivered with
+   * ShootPortal" footer is only for the business's clients. Default true (setting permitting).
+   */
+  deliveredWith?: boolean;
   analytics?: {
     projectId?: string | null;
     notificationId?: string | null;
@@ -247,6 +256,8 @@ export async function sendBrandedEmail(options: SendEmailOptions): Promise<Email
   const html = options.prebuiltHtml ?? composeBrandedEmailHtml({
     settings: appSettings,
     portalUrl,
+    deliveredWithUrl:
+      options.deliveredWith === false ? null : await deliveredWithUrlForBusiness(businessId, appSettings),
     title: options.title,
     body: options.body,
     projectName: options.projectName,

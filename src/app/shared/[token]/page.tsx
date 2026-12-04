@@ -15,6 +15,7 @@ import { PhotoShareUnavailable } from "@/components/photos/photo-share-viewer";
 import { SharedItemViewer } from "@/components/photos/shared-media-viewer";
 import { LibraryFolderShareViewer } from "@/components/photos/shared-folder-view";
 import { PhotoShareBrand } from "@/app/photo/[token]/brand";
+import { DeliveredWithShootPortal } from "@/components/client-portal/delivered-with-shootportal";
 
 export const dynamic = "force-dynamic";
 
@@ -105,6 +106,7 @@ export default async function SharedMediaPage({ params, searchParams }: PageProp
           allowCreateFolders={share.allowUpload && view.nested}
           truncated={items.length >= SHARED_FOLDER_MAX_ITEMS}
         />
+        <DeliveredWithShootPortal businessId={share.businessId} className="bg-background" />
       </PhotoShareBrand>
     </div>
   );

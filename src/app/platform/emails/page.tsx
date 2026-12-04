@@ -26,23 +26,29 @@ export default async function PlatformSentEmailsPage() {
   const stats = [
     { label: "Last 7 days", value: since(7) },
     { label: "Last 30 days", value: since(30) },
-    { label: "To businesses", value: real.filter((r) => r.source === "business").length },
-    { label: "To partners", value: real.filter((r) => r.source === "partner").length },
+    { label: "To businesses", value: real.filter((r) => r.source === "business" || (r.source === "automation" && r.businessId)).length },
+    { label: "Automation", value: real.filter((r) => r.source === "automation").length },
+    { label: "To partners", value: real.filter((r) => r.source === "partner" || (r.source === "automation" && !r.businessId && r.partnerId)).length },
   ];
 
   return (
     <ConsolePage>
       <ConsolePageHeader
         title="Sent emails"
-        description="Every automated email ShootPortal sent to businesses and partners. Open any one to see it exactly as it arrived in their inbox."
+        description="Every automated email ShootPortal sent to businesses and partners, including automation sequence emails. Open any one to see it exactly as it arrived in their inbox."
         actions={
-          <Link href="/platform/lifecycle-emails" className="inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline">
-            Edit the emails <ArrowRight className="h-3.5 w-3.5" aria-hidden />
-          </Link>
+          <>
+            <Link href="/platform/automations" className="inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline">
+              Automations <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+            </Link>
+            <Link href="/platform/lifecycle-emails" className="inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline">
+              Legacy email templates <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+            </Link>
+          </>
         }
       />
 
-      <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-3 md:grid-cols-5">
         {stats.map((s) => (
           <div key={s.label} className="rounded-xl border border-border bg-card px-4 py-3">
             <dt className="text-xs font-medium uppercase tracking-wide text-muted">{s.label}</dt>

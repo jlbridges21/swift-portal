@@ -12,6 +12,8 @@ const ACTIONS: Record<string, { label: string; sentence: string }> = {
   "business.soft_delete": { label: "Business deleted (kept data)", sentence: "Deleted {business} (data kept)" },
   "business.restore": { label: "Business restored", sentence: "Restored {business}" },
   "business.hard_delete": { label: "Business permanently deleted", sentence: "Permanently deleted {business}" },
+  "business.data_purge": { label: "Client data deleted (90-day retention)", sentence: "Deleted the client data, projects and media of {business} (90-day retention)" },
+  "business.retention_exempt": { label: "Data retention exemption changed", sentence: "Changed the data retention exemption of {business}" },
   "business.plan_change": { label: "Plan changed", sentence: "Changed the plan of {business}" },
   "business.subscription_change": { label: "Subscription changed", sentence: "Changed the subscription of {business}" },
   "business.comp_grant": { label: "Free access given", sentence: "Gave free access to {business}" },

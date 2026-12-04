@@ -17,6 +17,27 @@ import {
   type PlatformLifecycleVariables,
 } from "@/lib/platform-email";
 import { writePlatformAudit } from "@/lib/platform-audit";
+import { legacyKeysReplacedBy } from "@/lib/lifecycle/registry";
+import { loadSequenceStates } from "@/lib/lifecycle/store";
+
+/**
+ * Legacy template keys that an ACTIVE lifecycle sequence replaces (sequence.replacesLegacy).
+ * The old daily job skips them while that sequence is on. Cached for a minute per instance so a
+ * sweep over every business reads lifecycle_sequences once. Empty when v150 isn't applied.
+ */
+let replacedCache: { at: number; keys: Set<string> } | null = null;
+export async function loadReplacedLegacyKeys(): Promise<Set<string>> {
+  if (replacedCache && Date.now() - replacedCache.at < 60_000) return replacedCache.keys;
+  let keys = new Set<string>();
+  try {
+    const { states } = await loadSequenceStates();
+    keys = legacyKeysReplacedBy(Object.entries(states).filter(([, st]) => st.status === "active").map(([k]) => k));
+  } catch {
+    keys = new Set();
+  }
+  replacedCache = { at: Date.now(), keys };
+  return keys;
+}
 
 export type PlatformEmailTemplateRow = {
   id: string;
@@ -453,8 +474,11 @@ export async function processBusinessLifecycle(options: {
     }
 
     const variables = await buildLifecycleVariables(business, ownerName, now);
+    const replaced = await loadReplacedLegacyKeys();
 
     for (const template of options.templates) {
+      // An active lifecycle sequence sends this one now (e.g. trial_conversion replaces trial_ending_*).
+      if (replaced.has(template.key)) continue;
       const family = templateEventFamily(template.key);
       const eventIso = resolveEventIso(family, business, now);
       if (!eventIso) continue;

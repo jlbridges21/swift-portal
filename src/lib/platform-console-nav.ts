@@ -23,11 +23,14 @@ export type ConsoleIcon =
   | "economics"
   | "plans"
   | "analytics"
+  | "growth"
+  | "automations"
   | "lifecycle"
   | "sent"
   | "audit"
   | "rollout"
-  | "w9";
+  | "w9"
+  | "retention";
 
 export type ConsoleSection = {
   id: string;
@@ -72,14 +75,17 @@ export const CONSOLE_GROUPS: ConsoleGroup[] = [
     label: "Growth",
     sections: [
       { id: "analytics", label: "Analytics", href: "/platform/analytics", icon: "analytics", match: under("/platform/analytics") },
-      { id: "lifecycle-emails", label: "Lifecycle emails", href: "/platform/lifecycle-emails", icon: "lifecycle", match: under("/platform/lifecycle-emails") },
+      { id: "growth", label: "Lifecycle metrics", href: "/platform/growth", icon: "growth", match: under("/platform/growth") },
+      { id: "automations", label: "Automations", href: "/platform/automations", icon: "automations", match: under("/platform/automations") },
       { id: "sent-emails", label: "Sent emails", href: "/platform/emails", icon: "sent", match: under("/platform/emails") },
+      { id: "lifecycle-emails", label: "Legacy email templates", href: "/platform/lifecycle-emails", icon: "lifecycle", match: under("/platform/lifecycle-emails") },
     ],
   },
   {
     label: "Settings",
     sections: [
       { id: "audit", label: "Audit log", href: "/platform/audit", icon: "audit", match: under("/platform/audit") },
+      { id: "retention", label: "Data retention", href: "/platform/retention", icon: "retention", match: under("/platform/retention") },
       { id: "ui-rollout", label: "Interface rollout", href: "/platform/ui-rollout", icon: "rollout", match: under("/platform/ui-rollout") },
       { id: "w9", label: "W-9 form", href: "/platform/w9", icon: "w9", match: under("/platform/w9") },
     ],
@@ -114,9 +120,12 @@ export const CONSOLE_PAGES: { label: string; group: string; href: string; keywor
   { label: "SEO", group: "Growth", href: "/platform/analytics/seo", keywords: "search console google" },
   { label: "Analytics definitions", group: "Growth", href: "/platform/analytics/definitions" },
   { label: "Analytics diagnostics", group: "Growth", href: "/platform/analytics/diagnostics" },
-  { label: "Lifecycle emails", group: "Growth", href: "/platform/lifecycle-emails", keywords: "trial reminders templates" },
+  { label: "Lifecycle metrics", group: "Growth", href: "/platform/growth", keywords: "trial to paid conversion first gallery won back annual referrals kpis targets" },
+  { label: "Automations", group: "Growth", href: "/platform/automations", keywords: "email sequences workflows drip lifecycle canvas enrolled campaigns" },
+  { label: "Legacy email templates", group: "Growth", href: "/platform/lifecycle-emails", keywords: "lifecycle emails trial reminders templates" },
   { label: "Sent emails", group: "Growth", href: "/platform/emails", keywords: "email log outbox preview delivered inbox activity" },
   { label: "Audit log", group: "Settings", href: "/platform/audit", keywords: "activity history events" },
+  { label: "Data retention", group: "Settings", href: "/platform/retention", keywords: "90 days deletion purge delete storage expired canceled unpaid exempt" },
   { label: "Interface rollout", group: "Settings", href: "/platform/ui-rollout", keywords: "new experience classic" },
   { label: "W-9 form", group: "Settings", href: "/platform/w9", keywords: "tax template" },
 ];

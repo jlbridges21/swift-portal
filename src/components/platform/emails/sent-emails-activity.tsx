@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { Building2, Handshake, Mail, Search } from "lucide-react";
+import { Building2, Handshake, Mail, Search, Workflow } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ConsoleBadge } from "@/components/platform/console/status-badge";
 import { PlatformEmailPreviewProvider, useOpenPlatformEmail } from "@/components/platform/emails/sent-email-modal";
 import { consoleDay, consoleDayKey, consoleTime } from "@/lib/platform-time";
 import type { SentEmailRow } from "@/lib/platform-email-log";
 
-type Audience = "all" | "business" | "partner";
+type Audience = "all" | "business" | "partner" | "automation";
 
 /**
  * Recent activity list of emails ShootPortal sent, styled like Project activity in the studio app.
@@ -67,9 +67,11 @@ function ActivityList({
     const q = query.trim().toLowerCase();
     return rows.filter((r) => {
       if (!showTests && r.isTest) return false;
-      if (audience !== "all" && r.source !== audience) return false;
+      if (audience === "automation" && r.source !== "automation") return false;
+      if (audience === "business" && !(r.source === "business" || (r.source === "automation" && r.businessId))) return false;
+      if (audience === "partner" && !(r.source === "partner" || (r.source === "automation" && r.partnerId))) return false;
       if (template && r.templateName !== template) return false;
-      if (q && ![r.subject, r.recipient, r.businessName, r.partnerName, r.templateName].some((v) => v?.toLowerCase().includes(q))) return false;
+      if (q && ![r.subject, r.recipient, r.businessName, r.partnerName, r.templateName, r.sequenceName].some((v) => v?.toLowerCase().includes(q))) return false;
       return true;
     });
   }, [rows, audience, template, showTests, query]);
@@ -96,6 +98,7 @@ function ActivityList({
                   ["all", "All"],
                   ["business", "Businesses"],
                   ["partner", "Partners"],
+                  ["automation", "Automation"],
                 ] as const
               ).map(([id, label]) => (
                 <button
@@ -173,9 +176,10 @@ function ActivityList({
                 <div className="absolute bottom-2 left-[15px] top-2 w-px bg-border" aria-hidden />
                 <ul>
                   {g.items.map((r, i) => {
-                    const Icon = r.source === "business" ? Mail : Handshake;
-                    const who = r.source === "business" ? r.businessName : r.partnerName;
-                    const whoHref = r.source === "business" && r.businessId ? `/platform/businesses/${r.businessId}` : r.partnerId ? `/platform/partners/${r.partnerId}` : null;
+                    const Icon = r.source === "automation" ? Workflow : r.source === "business" ? Mail : Handshake;
+                    const toPartner = r.source === "partner" || (r.source === "automation" && !r.businessId && Boolean(r.partnerId));
+                    const who = toPartner ? r.partnerName : r.businessName;
+                    const whoHref = !toPartner && r.businessId ? `/platform/businesses/${r.businessId}` : r.partnerId ? `/platform/partners/${r.partnerId}` : null;
                     return (
                       <li key={r.key} className={cn("relative flex gap-4", i < g.items.length - 1 && "pb-6")}>
                         <div className="relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border bg-white text-accent shadow-sm">
@@ -196,6 +200,17 @@ function ActivityList({
                                 )}
                               </>
                             ) : null}
+                            {r.source === "automation" ? (
+                              <ConsoleBadge tone="accent" className="ml-2 align-middle" title={r.sequenceName ?? undefined}>
+                                {r.sequenceKey ? (
+                                  <Link href={`/platform/automations/${r.sequenceKey}`} className="hover:underline">
+                                    Automation{r.sequenceName ? ` · ${r.sequenceName}` : ""}
+                                  </Link>
+                                ) : (
+                                  "Automation"
+                                )}
+                              </ConsoleBadge>
+                            ) : null}
                             {r.isTest ? (
                               <ConsoleBadge tone="warn" className="ml-2 align-middle">
                                 Test
@@ -208,7 +223,7 @@ function ActivityList({
                           <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-muted">
                             <span className="inline-flex items-center gap-1">
                               {showWho ? (
-                                r.source === "business" ? <Building2 className="h-3 w-3" aria-hidden /> : <Handshake className="h-3 w-3" aria-hidden />
+                                toPartner ? <Handshake className="h-3 w-3" aria-hidden /> : <Building2 className="h-3 w-3" aria-hidden />
                               ) : null}
                               {r.recipient}
                             </span>

@@ -80,6 +80,7 @@ async function generateAndSendAdminInviteEmail(args: {
 
   const emailResult = await sendBrandedEmail({
     businessId: args.businessId,
+    deliveredWith: false,
     to: args.email,
     subject: "You're invited to manage your studio",
     title: "Set up your admin account",
@@ -480,13 +481,19 @@ export async function createBusinessForPlatform(
       actor: input.skipPartnerAttribution,
     });
   } else {
-    await tryAttributeNewBusiness({
+    const partnerAttributed = await tryAttributeNewBusiness({
       businessId,
       source,
       adminEmail,
       signupUserId: input.existingUserId ?? null,
       referredByPartnerId: source === "platform" ? input.referredByPartnerId : null,
     });
+    // Customer referral (sp_customer_ref cookie from /r/<code>): only when no partner was
+    // attributed. Partner referrals always win. No-op before migration v150; never throws.
+    if (source === "signup" && !partnerAttributed) {
+      const { captureCustomerReferralAtSignup } = await import("@/lib/customer-referral-server");
+      await captureCustomerReferralAtSignup({ businessId, adminEmail });
+    }
   }
 
   // First-party marketing attribution (docs/ANALYTICS.md). Self-serve only; never throws.
@@ -1136,7 +1143,7 @@ type ServiceClient = Awaited<ReturnType<typeof createServiceClient>>;
  * ledger must survive. Anything missing here that still blocks the delete is found from
  * the FK error and cleared by `deleteWithDependents`.
  */
-const BUSINESS_TABLE_DELETE_ORDER = [
+export const BUSINESS_TABLE_DELETE_ORDER = [
   "platform_email_sends",
   "partner_referrals",
   "video_review_notification_sends",
@@ -1246,7 +1253,7 @@ async function deleteBusinessRows(raw: ServiceClient, businessId: string): Promi
   }
 }
 
-const TENANT_STORAGE_BUCKETS = [
+export const TENANT_STORAGE_BUCKETS = [
   "project-media",
   "project-documents",
   "business-logos",

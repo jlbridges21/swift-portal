@@ -18,10 +18,13 @@ import {
   PanelLeftOpen,
   Receipt,
   ScrollText,
+  Archive,
   Search,
   Sparkles,
   Tags,
+  TrendingUp,
   Wallet,
+  Workflow,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -46,12 +49,15 @@ const ICONS: Record<ConsoleIcon, LucideIcon> = {
   economics: Calculator,
   plans: Tags,
   analytics: ChartColumn,
+  growth: TrendingUp,
+  automations: Workflow,
   partners: Handshake,
   lifecycle: MailCheck,
   sent: Send,
   w9: FileText,
   rollout: Sparkles,
   audit: ScrollText,
+  retention: Archive,
 };
 
 const SIDEBAR_W = 240;

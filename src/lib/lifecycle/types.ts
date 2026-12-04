@@ -1,0 +1,313 @@
+/**
+ * Lifecycle email automation: the shared contract.
+ *
+ * Sequences are defined in code (src/lib/lifecycle/sequences/*.ts) as a small graph of steps,
+ * like a GHL / Zapier workflow: a trigger, then emails, waits, if/else conditions and goals.
+ * The database only holds what changes at runtime: each sequence's on/off status, copy edits,
+ * enrollments (who is on which step) and the event log. See docs/email-automation/DESIGN.md.
+ *
+ * Every builder codes against this file. Change it only with the integrator.
+ */
+
+/** Who a sequence emails. */
+export type LifecycleAudience = "business" | "partner";
+
+/** The sequences, in lifecycle order. Letters match the plan doc. */
+export type SequenceKey =
+  | "trial_activation" // A
+  | "trial_conversion" // B
+  | "winback" // C
+  | "nurture" // D
+  | "customer_onboarding" // E
+  | "customer_growth" // F
+  | "dunning" // G1 to G5
+  | "cancellation" // G6 to G9
+  | "partners" // P1 to P9
+  | "data_retention"; // H1 to H7: 90-day deletion notices after access ends
+
+/**
+ * What puts a subject into a sequence. The engine checks triggers every run; a subject enters at
+ * most once per (sequence, cycle). Only subjects whose trigger happened after the sequence was
+ * switched on enter automatically; older ones are offered in the console as "Enroll existing".
+ */
+export type TriggerKey =
+  | "trial_started" // business on a trial (signup_path trial or trial_ends_at set), not paying
+  | "trial_activated" // trial business whose first delivery happened (or day 5 of trial)
+  | "trial_expired" // trial ended without paying
+  | "dormant" // expired 90+ days, still subscribed to news
+  | "became_paying" // first successful payment (cycle = none)
+  | "paying_60_days" // paying for 60+ days
+  | "payment_failed" // subscription past_due (cycle = period end date)
+  | "card_expiring" // default card expires within 30 days (cycle = exp YYYY-MM)
+  | "subscription_canceled" // cancel requested or canceled (cycle = cancel date)
+  | "low_usage" // paying, no admin login for 21 days (cycle = month)
+  | "partner_approved" // partner approved (cycle = none)
+  | "access_ended"; // trial ended unpaid, subscription ended, or unpaid (cycle = access_ended_at date)
+
+/**
+ * Yes/no questions a condition step can ask about a subject. Evaluated against LifecycleContext.
+ */
+export type ConditionKey =
+  | "has_project"
+  | "has_branding"
+  | "has_delivery"
+  | "has_booking_page"
+  | "has_payments"
+  | "website_edited"
+  | "has_team"
+  | "is_paying"
+  | "trial_extended"
+  | "trial_reopened"
+  | "features_lt_3"
+  | "is_monthly"
+  | "is_annual"
+  | "renews_within_30_days"
+  | "nps_promoter" // answered 9 or 10
+  | "nps_answered"
+  | "reason_price"
+  | "reason_time"
+  | "reason_feature"
+  | "reason_switch"
+  | "reason_answered"
+  | "partner_has_clicks"
+  | "partner_has_trials"
+  | "payment_recovered"
+  | "data_purged" // the 90-day purge has run
+  | "retention_exempt"; // a super admin exempted this business from deletion
+
+/** Outcomes that end a sequence early (counted as "goal reached"). */
+export type GoalKey =
+  | "first_delivery"
+  | "paid"
+  | "reactivated" // expired trial reopened or paid
+  | "payment_recovered"
+  | "cancel_reverted"
+  | "features_3" // 3+ features in use
+  | "partner_first_trial";
+
+/** Placeholders an email may use. All are strings; empty when unknown. */
+export type LifecycleVariable =
+  | "firstName"
+  | "businessName"
+  | "planName"
+  | "price" // "$29"
+  | "projectCount"
+  | "deliveryCount"
+  | "clientCount"
+  | "bookingRequestCount"
+  | "photoCount"
+  | "paymentsCollected" // "$1,240"
+  | "featureCount"
+  | "setupDone" // "4"
+  | "trialEndDate" // "December 18"
+  | "trialEndDay" // "Friday"
+  | "daysLeft"
+  | "pauseDate"
+  | "endDate"
+  | "renewalDate"
+  | "renewalAmount"
+  | "amount" // failed / due amount
+  | "cardLast4"
+  | "cardExpiry" // "03/27"
+  | "milestone" // "50"
+  | "month" // "December"
+  | "partnerName"
+  | "commissionRatePct"
+  | "payoutAmount"
+  | "payableAmount"
+  | "periodLabel"
+  | "clicks"
+  | "trials"
+  | "earned"
+  | "deletionDate" // "March 4, 2027": when client data, projects and media will be deleted
+  | "daysUntilDeletion" // "30"
+  | "accessEndedDate" // "December 4, 2026"
+  | "storageSize"; // "4.2 GB" of media stored
+
+/**
+ * Links an email can point at. The engine turns each into a tracked, signed URL with UTM tags.
+ * "extend", "reopen", "reason:*" and "nps:*" are one-click actions (src/app/api/lifecycle/...).
+ */
+export type LifecycleLinkKey =
+  | "dashboard"
+  | "newProject"
+  | "branding"
+  | "bookingPage"
+  | "payments"
+  | "website"
+  | "team"
+  | "billing"
+  | "checkoutIntro" // subscribe with the trial intro offer applied
+  | "checkoutAnnual"
+  | "checkoutComeback" // $9 first month for expired/canceled
+  | "switchAnnual"
+  | "updateCard" // Stripe customer portal, payment method page
+  | "keepAccount" // undo a pending cancellation
+  | "extend" // +7 days, once per trial
+  | "reopen" // reopen an expired trial for 7 days, once
+  | "reason:price"
+  | "reason:time"
+  | "reason:feature"
+  | "reason:switch"
+  | "nps:0" | "nps:1" | "nps:2" | "nps:3" | "nps:4" | "nps:5" | "nps:6" | "nps:7" | "nps:8" | "nps:9" | "nps:10"
+  | "keepPosted" // stay on monthly news
+  | "stopEmails" // unsubscribe from marketing
+  | "academy"
+  | "walkthroughVideo"
+  | "setupCall"
+  | "featureRequest"
+  | "compare"
+  | "referral" // the business's referral page / link
+  | "review" // Google Business Profile review link
+  | "partnerDashboard"
+  | "partnerKit"
+  | "partnerPayouts"
+  | "partnerPayoutSetup";
+
+/** Ready-made content blocks the designed template can render from LifecycleContext. */
+export type EmailBlock =
+  | "stats" // projects, deliveries, clients, booking requests
+  | "setup" // the 5-step setup bar
+  | "offerIntro" // trial intro offer card ($24/mo x3 or $263 first year)
+  | "offerComeback" // $9 first month card
+  | "offerAnnual" // $288/yr vs $348 card
+  | "reasons" // four one-click reason buttons (C2)
+  | "nps" // 0 to 10 one-click score row
+  | "milestone" // big milestone number badge
+  | "report" // monthly usage report table
+  | "yearReview" // renewal: the year in numbers
+  | "featureCards" // E3: tools used / not used
+  | "partnerStats" // P5: clicks, trials, paying, earned
+  | "deletionNotice"; // red-bordered card: deletion date, days left, what gets deleted (projects, photos, clients, storage size), how to keep it
+
+export type EmailTemplateKind = "designed" | "letter";
+
+/** billing = account mail, always sent; marketing = respects preferences, caps and quiet hours. */
+export type EmailStream = "billing" | "marketing";
+
+/** Which preference group an email belongs to (marketing stream only). */
+export type EmailCategory = "tips" | "offers" | "account";
+
+export type EmailContent = {
+  subject: string;
+  preheader: string;
+  /** Small indigo label above the headline (designed only), e.g. "Day 3 of your trial". */
+  eyebrow?: string;
+  /** Designed only. Letters have no headline. */
+  headline?: string;
+  /**
+   * Body in a tiny markdown: paragraphs split by a blank line, **bold**, [text](link:key) or
+   * [text](https://...), "- " bullets. {{variable}} placeholders allowed anywhere.
+   */
+  body: string;
+  /** Designed: rendered as a button. Letters: rendered as an inline link paragraph. */
+  cta?: { label: string; link: LifecycleLinkKey };
+  /** A plain link under the button. */
+  secondary?: { label: string; link: LifecycleLinkKey };
+  /** Blocks rendered after the body, before the CTA, in order. */
+  blocks?: EmailBlock[];
+  /** P.S. line under the signature. */
+  ps?: string;
+};
+
+export type EmailStep = {
+  kind: "email";
+  key: string;
+  /** Plan-doc code shown on the canvas, e.g. "A1". */
+  code: string;
+  label: string;
+  template: EmailTemplateKind;
+  stream: EmailStream;
+  category: EmailCategory;
+  content: EmailContent;
+  next?: string;
+};
+
+export type WaitStep = {
+  kind: "wait";
+  key: string;
+  label: string;
+  /** Wait a fixed time, or until a moment relative to the subject's dates. */
+  wait:
+    | { days?: number; hours?: number }
+    | { until: "trial_end" | "period_end" | "renewal" | "card_expiry" | "deletion"; offsetDays: number };
+  /** Send at 9 to 10 AM in the subject's time zone after the wait (default true for days). */
+  alignToMorning?: boolean;
+  next?: string;
+};
+
+export type ConditionStep = {
+  kind: "condition";
+  key: string;
+  label: string;
+  test: ConditionKey;
+  yes: string;
+  no: string;
+};
+
+/** Waits until an event happens or a timeout passes, whichever first (e.g. "first delivery or day 9"). */
+export type WaitForStep = {
+  kind: "waitFor";
+  key: string;
+  label: string;
+  event: GoalKey;
+  timeout: { days: number };
+  onEvent: string;
+  onTimeout: string;
+};
+
+export type ExitStep = { kind: "exit"; key: string; label: string; moveTo?: SequenceKey };
+
+export type SequenceStep = EmailStep | WaitStep | ConditionStep | WaitForStep | ExitStep;
+
+export type SequenceDefinition = {
+  key: SequenceKey;
+  /** Plan-doc letter: "A", "B", ... "P". */
+  letter: string;
+  name: string;
+  description: string;
+  audience: LifecycleAudience;
+  trigger: TriggerKey;
+  /** Reaching this goal at any point ends the enrollment as "goal reached". */
+  goal?: GoalKey;
+  /** Human sentence for the goal, shown on the canvas. */
+  goalLabel?: string;
+  /** First step key after the trigger. */
+  entry: string;
+  steps: SequenceStep[];
+  /** Legacy platform_email_templates keys this sequence replaces. While the sequence is active, the old daily job skips them. */
+  replacesLegacy?: string[];
+};
+
+/** Runtime status of a sequence (lifecycle_sequences.status). New sequences start paused. */
+export type SequenceStatus = "paused" | "active";
+
+export type EnrollmentStatus = "active" | "goal" | "completed" | "exited";
+
+/** Event kinds in lifecycle_step_events. */
+export type StepEventKind =
+  | "entered"
+  | "sent"
+  | "skipped" // email not sent (unsubscribed, capped, no recipient, paused)
+  | "waiting"
+  | "branched" // condition evaluated; detail.result = yes/no
+  | "clicked"
+  | "goal"
+  | "completed"
+  | "exited"
+  | "failed";
+
+/** Milestones recorded per business for metrics (lifecycle_milestones.kind). */
+export type MilestoneKind =
+  | "trial_started"
+  | "first_delivery"
+  | "first_paid"
+  | "trial_expired"
+  | "won_back" // paid after the trial expired (3+ days after trial end)
+  | "switched_to_annual"
+  | "canceled"
+  | "trial_extended"
+  | "trial_reopened"
+  | "referred_signup" // signed up through a customer referral
+  | "access_ended" // trial ended unpaid, subscription ended, or unpaid: the 90-day clock starts
+  | "data_purged"; // client data, projects and media deleted after 90 days

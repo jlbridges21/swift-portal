@@ -8,6 +8,8 @@ export type PlatformAuditAction =
   | "business.reactivate"
   | "business.soft_delete"
   | "business.hard_delete"
+  | "business.data_purge"
+  | "business.retention_exempt"
   | "business.plan_change"
   | "business.subscription_change"
   | "business.comp_grant"

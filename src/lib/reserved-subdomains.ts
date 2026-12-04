@@ -100,6 +100,9 @@ export const RESERVED_APP_ROUTE_SLUGS = [
   "b",
   // Property websites (Marketing Kit): /l/{site_slug}
   "l",
+  // Customer referral links (/r/{code}) and lifecycle email preferences
+  "r",
+  "email-preferences",
 ] as const;
 
 export type ReservedPlatformSubdomain = (typeof RESERVED_PLATFORM_SUBDOMAINS)[number];
