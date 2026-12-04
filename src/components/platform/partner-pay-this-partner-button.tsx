@@ -1,87 +1,71 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { formatCurrency } from "@/lib/utils";
-import {
-  formatPartnerPayoutSkipReason,
-  PARTNER_PAYOUT_MINIMUM_CENTS,
-} from "@/lib/partner-payout-constants";
+import { ConfirmAction } from "@/components/platform/console/confirm-action";
+import { money } from "@/components/platform/console/data-table";
+import { PARTNER_PAYOUT_MINIMUM_CENTS } from "@/lib/partner-payout-constants";
+import { ownerSkipReason } from "@/components/platform/partner-owner-copy";
 
 type PreviewPartner = {
   partnerId: string;
   partnerName: string;
-  partnerEmail: string | null;
   eligible: boolean;
   skipReason?: string;
   amountCents: number;
   openNetCents: number;
-  payableCents: number;
   details: Record<string, unknown>;
 };
 
 type Props = {
   partnerId: string;
-  partnerLabel?: string;
-  /** When true, show a compact button suitable for table rows. */
-  compact?: boolean;
+  partnerLabel: string;
+  /** What the ledger says is owed right now (cents). At 0 or less the buttons are disabled. */
+  owedCents: number;
 };
 
 /**
- * Dry-run then execute a Stripe transfer for one partner via the shared
- * /api/platform/partner-payouts/runs path (same idempotency + audit as bulk).
+ * Pay one partner through Stripe: check first (no money moves), then send exactly the checked
+ * amount after typing it. Uses the same payout run as the bulk send, with the expected-total guard.
  */
-export function PartnerPayThisPartnerButton({ partnerId, partnerLabel, compact }: Props) {
-  const [busy, setBusy] = useState(false);
+export function PartnerPayThisPartnerButton({ partnerId, partnerLabel, owedCents }: Props) {
+  const router = useRouter();
+  const [busy, setBusy] = useState<"check" | "send" | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [preview, setPreview] = useState<{
-    partner: PreviewPartner;
-    minimumCents: number;
-    platformBalanceAvailableCents: number;
-    periodKey: string;
-  } | null>(null);
-  const [lastResult, setLastResult] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [checked, setChecked] = useState<{ partner: PreviewPartner; minimumCents: number; balanceCents: number | null } | null>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
-  async function dryRun() {
-    setBusy(true);
+  const nothingOwed = owedCents <= 0;
+
+  async function check() {
+    setBusy("check");
     setError(null);
-    setLastResult(null);
+    setNotice(null);
     try {
-      const res = await fetch(
-        `/api/platform/partner-payouts/preview?partnerId=${encodeURIComponent(partnerId)}`
-      );
+      const res = await fetch(`/api/platform/partner-payouts/preview?partnerId=${encodeURIComponent(partnerId)}`);
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Preview failed");
+      if (!res.ok) throw new Error(data.error || "Check failed");
       const partner = (data.partners as PreviewPartner[] | undefined)?.[0];
-      if (!partner) throw new Error("Partner not found in preview.");
-      setPreview({
+      if (!partner) throw new Error("This partner isn't active, so they can't be paid.");
+      setChecked({
         partner,
         minimumCents: data.minimumCents ?? PARTNER_PAYOUT_MINIMUM_CENTS,
-        platformBalanceAvailableCents: data.platformBalanceAvailableCents ?? 0,
-        periodKey: data.periodKey,
+        balanceCents: typeof data.platformBalanceAvailableCents === "number" ? data.platformBalanceAvailableCents : null,
       });
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Preview failed");
+      setError(e instanceof Error ? e.message : "Check failed");
     } finally {
-      setBusy(false);
+      setBusy(null);
     }
   }
 
-  async function executeTransfer() {
-    if (!preview?.partner.eligible) {
-      setError("Partner is not eligible — run dry run again after fixing blockers.");
-      return;
-    }
-    const amountLabel = formatCurrency(preview.partner.amountCents);
-    const name = partnerLabel || preview.partner.partnerName;
-    const ok = window.confirm(
-      `Send a real Stripe transfer of ${amountLabel} to ${name}?\n\nThis uses the same payout run path as bulk execute and cannot be undone from ShootPortal.`
-    );
-    if (!ok) return;
-
-    setBusy(true);
+  async function send() {
+    if (!checked?.partner.eligible) return;
+    setBusy("send");
     setError(null);
-    setLastResult(null);
     try {
       const res = await fetch("/api/platform/partner-payouts/runs", {
         method: "POST",
@@ -91,127 +75,96 @@ export function PartnerPayThisPartnerButton({ partnerId, partnerLabel, compact }
           executeTransfers: true,
           partnerId,
           skipAutomationGate: true,
+          expectedTotalCents: checked.partner.amountCents,
         }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Execute failed");
-      setLastResult(JSON.stringify(data, null, 2));
-      // Refresh eligibility without clearing the execute result
-      const previewRes = await fetch(
-        `/api/platform/partner-payouts/preview?partnerId=${encodeURIComponent(partnerId)}`
-      );
-      const previewData = await previewRes.json();
-      if (previewRes.ok) {
-        const partner = (previewData.partners as PreviewPartner[] | undefined)?.[0];
-        if (partner) {
-          setPreview({
-            partner,
-            minimumCents: previewData.minimumCents ?? PARTNER_PAYOUT_MINIMUM_CENTS,
-            platformBalanceAvailableCents: previewData.platformBalanceAvailableCents ?? 0,
-            periodKey: previewData.periodKey,
-          });
-        }
+      setConfirmOpen(false);
+      setChecked(null);
+      if (!res.ok) throw new Error(data.error || "Sending failed");
+      if (!data.executeTransfers) setError("Real transfers are turned off in Partners → Payouts, so nothing was sent.");
+      else if (data.totalPaid > 0) setNotice(`${money(data.totalAmountCents)} sent to ${partnerLabel}.`);
+      else {
+        const item = (data.partners as Array<{ skipReason?: string; error?: string }> | undefined)?.[0];
+        setError(item?.error || ownerSkipReason(item?.skipReason) || "Nothing was sent.");
       }
+      router.refresh();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Execute failed");
+      setError(e instanceof Error ? e.message : "Sending failed");
     } finally {
-      setBusy(false);
+      setBusy(null);
     }
   }
 
-  const p = preview?.partner;
-  const minCents = preview?.minimumCents ?? PARTNER_PAYOUT_MINIMUM_CENTS;
-  const pendingCents = typeof p?.details.pendingCents === "number" ? p.details.pendingCents : null;
-  const connectReady = p?.details.connectReady === true;
-  const meetsMinimum = p?.details.meetsMinimum === true;
+  const p = checked?.partner;
+  const pendingCents = typeof p?.details.pendingCents === "number" ? (p.details.pendingCents as number) : null;
 
   return (
-    <div className={compact ? "space-y-2" : "space-y-3"}>
+    <div className="space-y-3">
       <div className="flex flex-wrap gap-2">
+        <Button type="button" variant="outline" disabled={busy !== null || nothingOwed} onClick={() => void check()} className="min-h-11">
+          {busy === "check" ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
+          {checked ? "Check again" : "Check what would be sent"}
+        </Button>
         <Button
           type="button"
-          variant={compact ? "outline" : "accent"}
-          size={compact ? "sm" : "default"}
-          disabled={busy}
-          onClick={() => void dryRun()}
-          className={compact ? "min-h-9" : "min-h-11"}
+          variant="destructive"
+          disabled={busy !== null || nothingOwed || !p?.eligible}
+          onClick={() => setConfirmOpen(true)}
+          className="min-h-11"
         >
-          {busy ? "Working…" : compact ? "Dry run" : "Pay this partner — dry run"}
+          {p?.eligible ? `Send ${money(p.amountCents)}…` : "Send payout…"}
         </Button>
-        {p?.eligible ? (
-          <Button
-            type="button"
-            variant="destructive"
-            size={compact ? "sm" : "default"}
-            disabled={busy}
-            onClick={() => void executeTransfer()}
-            className={compact ? "min-h-9" : "min-h-11"}
-          >
-            Execute transfer
-          </Button>
-        ) : null}
       </div>
+      {nothingOwed ? <p className="text-sm text-muted">Nothing is owed right now, so there&apos;s nothing to send.</p> : null}
+      {!nothingOwed && !checked ? <p className="text-xs text-muted">Check first. Nothing moves until you confirm the amount.</p> : null}
 
-      {error ? <p className="text-sm text-red-600">{error}</p> : null}
-
-      {preview && p ? (
-        <div className="rounded-md border border-border bg-subtle/40 px-3 py-3 text-sm space-y-2">
+      {p ? (
+        <div className="space-y-1 rounded-lg border border-border bg-subtle/40 px-3 py-3 text-sm">
           <p className="font-medium text-heading">
-            Dry run · period {preview.periodKey}
-            {p.eligible ? (
-              <span className="ml-2 text-teal-800">Eligible · {formatCurrency(p.amountCents)}</span>
-            ) : (
-              <span className="ml-2 text-amber-900">Not eligible</span>
-            )}
+            {p.eligible ? `Ready: ${money(p.amountCents)} would be sent.` : "Can't pay right now."}
           </p>
-          <ul className="grid gap-1 text-xs text-muted sm:grid-cols-2">
-            <li>
-              Payable (past hold):{" "}
-              <strong className="text-heading">{formatCurrency(p.openNetCents)}</strong>
-            </li>
-            <li>
-              Still in hold:{" "}
-              <strong className="text-heading">
-                {pendingCents == null ? "—" : formatCurrency(pendingCents)}
-              </strong>
-            </li>
-            <li>
-              Connect ready:{" "}
-              <strong className="text-heading">{connectReady ? "Yes" : "No"}</strong>
-            </li>
-            <li>
-              Meets {formatCurrency(minCents)} transfer minimum:{" "}
-              <strong className="text-heading">{meetsMinimum ? "Yes" : "No"}</strong>
-            </li>
-            <li className="sm:col-span-2">
-              Platform Stripe available:{" "}
-              <strong className="text-heading">
-                {formatCurrency(preview.platformBalanceAvailableCents)}
-              </strong>
-              {p.eligible && preview.platformBalanceAvailableCents < p.amountCents ? (
-                <span className="text-amber-800"> — below this payout amount</span>
-              ) : null}
-            </li>
-          </ul>
-          {!p.eligible && p.skipReason ? (
-            <p className="text-sm text-amber-950">
-              {formatPartnerPayoutSkipReason(p.skipReason, {
-                minimumCents: minCents,
-                requirementsSummary:
-                  p.details.requirementsSummary != null
-                    ? String(p.details.requirementsSummary)
-                    : null,
+          {!p.eligible ? (
+            <p className="text-amber-900">
+              {ownerSkipReason(p.skipReason, {
+                minimumCents: checked?.minimumCents,
+                requirementsSummary: p.details.requirementsSummary != null ? String(p.details.requirementsSummary) : null,
               })}
             </p>
           ) : null}
+          <p className="text-xs text-muted">
+            Owed now {money(p.openNetCents)}
+            {pendingCents ? ` · ${money(pendingCents)} still on hold` : ""}
+            {checked?.balanceCents != null ? ` · Stripe balance ${money(checked.balanceCents)}` : ""}
+          </p>
         </div>
       ) : null}
 
-      {lastResult ? (
-        <pre className="max-h-64 overflow-auto rounded-md border border-border bg-muted/20 p-3 text-xs">
-          {lastResult}
-        </pre>
-      ) : null}
+      {notice ? <p className="text-sm text-emerald-700">{notice}</p> : null}
+      {error ? <p className="text-sm text-red-600">{error}</p> : null}
+
+      <ConfirmAction
+        open={confirmOpen}
+        onClose={() => setConfirmOpen(false)}
+        onConfirm={() => void send()}
+        busy={busy === "send"}
+        destructive
+        title={p ? `Send ${money(p.amountCents)} to ${partnerLabel}` : "Send payout"}
+        confirmLabel={p ? `Send ${money(p.amountCents)}` : "Send"}
+        typeToConfirm={p ? (p.amountCents / 100).toFixed(2) : undefined}
+        description={
+          checked?.balanceCents != null ? (
+            <p>
+              Stripe balance available: <strong>{money(checked.balanceCents)}</strong>
+              {p && checked.balanceCents < p.amountCents ? <span className="text-amber-800"> (less than this payout)</span> : null}
+            </p>
+          ) : null
+        }
+        consequences={[
+          `A real Stripe transfer goes to ${partnerLabel}'s payout account. It can't be undone from ShootPortal.`,
+          "If the amount owed changed since you checked, nothing is sent.",
+        ]}
+      />
     </div>
   );
 }

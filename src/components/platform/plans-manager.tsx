@@ -2,6 +2,10 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { ArrowDown, ArrowUp, Pencil, Power } from "lucide-react";
+import { ConfirmAction } from "@/components/platform/console/confirm-action";
+import { plural } from "@/lib/platform-labels";
+import { consoleDateTime } from "@/lib/platform-time";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -47,6 +51,8 @@ export function PlansManager({
   const [successNotice, setSuccessNotice] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | "new" | null>(null);
   const [priceChangeAck, setPriceChangeAck] = useState(false);
+  const [confirmToggle, setConfirmToggle] = useState<PlanRow | null>(null);
+  const [successIds, setSuccessIds] = useState<string | null>(null);
 
   const editing = useMemo(
     () => (editingId && editingId !== "new" ? plans.find((p) => p.id === editingId) ?? null : null),
@@ -70,6 +76,7 @@ export function PlansManager({
     setBusy(true);
     setError(null);
     setSuccessNotice(null);
+    setSuccessIds(null);
     const fd = new FormData(form);
     const entitlements: Record<string, boolean> = emptyEntitlements();
     for (const key of [...ENFORCED_ENTITLEMENTS, ...FUTURE_ENTITLEMENTS]) {
@@ -144,9 +151,8 @@ export function PlansManager({
         ]
           .filter(Boolean)
           .join(" · ");
-        setSuccessNotice(
-          `${data.stripeRemapMessage}${ids ? ` (${ids})` : ""}`
-        );
+        setSuccessNotice(data.stripeRemapMessage);
+        setSuccessIds(ids || null);
       } else {
         setSuccessNotice("Plan saved.");
       }
@@ -174,10 +180,13 @@ export function PlansManager({
       const data = (await res.json()) as { error?: string };
       if (!res.ok) throw new Error(data.error || "Update failed");
       await refresh();
+      setSuccessNotice(`${plan.name} is now ${plan.is_active ? "inactive" : "active"}.`);
+      setSuccessIds(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Update failed");
     } finally {
       setBusy(false);
+      setConfirmToggle(null);
     }
   }
 
@@ -435,11 +444,11 @@ export function PlansManager({
     const onCurrent = b.onCurrentMonthly + b.onCurrentAnnual;
     return (
       <div className="rounded-lg border border-border bg-slate-50 px-3 py-2 text-sm">
-        <p className="font-medium text-heading">Subscribers vs listed price ({b.mode})</p>
+        <p className="font-medium text-heading">Subscribers vs listed price{b.mode === "test" ? " (test mode)" : ""}</p>
         <p className="mt-1 text-muted">
-          On current Price: <span className="font-medium text-heading">{onCurrent}</span>
+          On the current price: <span className="font-medium text-heading">{onCurrent}</span>
           {" · "}
-          On older Price:{" "}
+          On an older price:{" "}
           <span
             className={
               b.onLegacyPrice > 0 ? "font-semibold text-amber-800" : "font-medium text-heading"
@@ -447,19 +456,11 @@ export function PlansManager({
           >
             {b.onLegacyPrice}
           </span>
-          {b.unresolved > 0 ? ` · unresolved ${b.unresolved}` : ""}
+          {b.unresolved > 0 ? ` · could not check ${b.unresolved}` : ""}
         </p>
-        {(b.currentMonthlyPriceId || b.currentAnnualPriceId) && (
-          <p className="mt-1 font-mono text-[11px] text-muted">
-            {b.currentMonthlyPriceId ? `monthly ${b.currentMonthlyPriceId}` : null}
-            {b.currentMonthlyPriceId && b.currentAnnualPriceId ? " · " : null}
-            {b.currentAnnualPriceId ? `annual ${b.currentAnnualPriceId}` : null}
-          </p>
-        )}
         {b.onLegacyPrice > 0 ? (
           <p className="mt-1 text-xs text-amber-900">
-            Listed catalog price and what some subscribers are billed can differ until they change
-            plans.
+            Some subscribers pay an older price until they change plans.
           </p>
         ) : null}
       </div>
@@ -477,8 +478,14 @@ export function PlansManager({
         </div>
       )}
       {successNotice && (
-        <div className="rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm text-emerald-950">
+        <div role="status" className="rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm text-emerald-950">
           {successNotice}
+          {successIds ? (
+            <details className="mt-1 text-xs">
+              <summary className="cursor-pointer">Stripe details</summary>
+              <p className="mt-1 break-all font-mono">{successIds}</p>
+            </details>
+          ) : null}
         </div>
       )}
 
@@ -499,102 +506,173 @@ export function PlansManager({
         </Card>
       )}
 
-      {plans.map((plan) => (
-        <Card key={plan.id}>
-          <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3">
-            <div>
-              <CardTitle className="flex flex-wrap items-center gap-2">
-                {plan.name}
-                {plan.key === "studio" && <Badge variant="success">Recommended</Badge>}
-                {!plan.is_active && <Badge variant="warning">Inactive</Badge>}
-              </CardTitle>
-              <p className="mt-1 text-sm text-muted">
-                <code className="text-xs">{plan.key}</code>
-                {" · "}
-                {formatPlanPrice(plan.price_monthly_cents)}/mo
-                {plan.price_annual_cents != null && (
-                  <> · {formatPlanPrice(plan.price_annual_cents)}/mo annual</>
-                )}
-                {" · "}
-                {plan.trial_days > 0
-                  ? `${plan.trial_days}-day trial (new signups)`
-                  : "no trial (new signups)"}
-              </p>
-              {plan.description && <p className="mt-2 text-sm text-muted">{plan.description}</p>}
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => void move(plan, -1)}>
-                Up
-              </Button>
-              <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => void move(plan, 1)}>
-                Down
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                disabled={busy}
-                onClick={() => {
-                  setEditingId(editingId === plan.id ? null : plan.id);
-                  setPriceChangeAck(false);
-                }}
-              >
-                Edit
-              </Button>
-              <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => void toggleActive(plan)}>
-                {plan.is_active ? "Deactivate" : "Activate"}
-              </Button>
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-3 text-sm">
-            {plan.stripe_price_sync_ok === false ? (
-              <div
-                role="alert"
-                className="rounded-lg border border-red-400 bg-red-50 px-3 py-2 text-sm text-red-950"
-              >
-                <p className="font-semibold">Stripe Price remap failed — billing integrity</p>
-                <p className="mt-1">
-                  {plan.stripe_price_sync_message ||
-                    "Catalog price and Stripe Price disagree. Fix before new checkouts."}
+      {plans.map((plan, index) => {
+        const limits = (plan.limits ?? {}) as { admin_seats?: number | null; storage_gb?: number | null; projects_per_month?: number | null };
+        const b = breakdowns[plan.key];
+        return (
+          <Card key={plan.id}>
+            <CardHeader className="flex flex-row items-start justify-between gap-3 space-y-0">
+              <div className="min-w-0 flex-1">
+                <CardTitle className="flex flex-wrap items-center gap-2">
+                  {plan.name}
+                  {plan.key === "studio" && <Badge variant="success">Recommended</Badge>}
+                  {!plan.is_active && <Badge variant="warning">Inactive</Badge>}
+                  {plan.is_active && !plan.is_public && <Badge variant="default">Hidden from pricing</Badge>}
+                </CardTitle>
+                <p className="mt-1 text-sm text-muted">
+                  {formatPlanPrice(plan.price_monthly_cents)}/mo
+                  {plan.price_annual_cents != null && <> · {formatPlanPrice(plan.price_annual_cents)}/mo billed yearly</>}
+                  {" · "}
+                  {plan.trial_days > 0 ? `${plan.trial_days}-day trial` : "no trial"}
                 </p>
-                {plan.stripe_price_sync_at ? (
-                  <p className="mt-1 text-xs text-red-800">
-                    Last attempt {new Date(plan.stripe_price_sync_at).toLocaleString()}
-                  </p>
-                ) : null}
               </div>
-            ) : null}
-            <SubscriberGap planKey={plan.key} />
-            <div className="flex flex-wrap gap-2">
-              {ENFORCED_ENTITLEMENTS.map((key) =>
-                plan.entitlements?.[key] === true ? (
-                  <Badge key={key} variant="success">
-                    {ENTITLEMENT_LABELS[key]}
-                  </Badge>
-                ) : null
-              )}
-              {FUTURE_ENTITLEMENTS.map((key) =>
-                plan.entitlements?.[key] === true ? (
-                  <Badge key={key} variant="warning">
-                    {ENTITLEMENT_LABELS[key]} · not yet enforced
-                  </Badge>
-                ) : null
-              )}
-            </div>
-            <p className="text-muted">
-              Limits:{" "}
-              {(plan.limits as { admin_seats?: number | null })?.admin_seats == null
-                ? "Unlimited"
-                : `${(plan.limits as { admin_seats?: number | null }).admin_seats}`}{" "}
-              seats · {(plan.limits as { storage_gb?: number })?.storage_gb ?? "—"} GB ·{" "}
-              {(plan.limits as { projects_per_month?: number | null })?.projects_per_month ??
-                "unlimited"}{" "}
-              projects/mo
-            </p>
-            {editing?.id === plan.id && <PlanForm plan={plan} mode="edit" />}
-          </CardContent>
-        </Card>
-      ))}
+              <div className="flex shrink-0 items-center gap-1">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  disabled={busy || index === 0}
+                  onClick={() => void move(plan, -1)}
+                  aria-label={`Move ${plan.name} up`}
+                  title="Move up"
+                  className="px-2 sm:px-3"
+                >
+                  <ArrowUp className="h-4 w-4" aria-hidden />
+                  <span className="ml-1 hidden md:inline">Move up</span>
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  disabled={busy || index === plans.length - 1}
+                  onClick={() => void move(plan, 1)}
+                  aria-label={`Move ${plan.name} down`}
+                  title="Move down"
+                  className="px-2 sm:px-3"
+                >
+                  <ArrowDown className="h-4 w-4" aria-hidden />
+                  <span className="ml-1 hidden md:inline">Move down</span>
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={editingId === plan.id ? "default" : "outline"}
+                  disabled={busy}
+                  aria-label={`Edit ${plan.name}`}
+                  aria-expanded={editingId === plan.id}
+                  className="px-2 sm:px-3"
+                  onClick={() => {
+                    setEditingId(editingId === plan.id ? null : plan.id);
+                    setPriceChangeAck(false);
+                  }}
+                >
+                  <Pencil className="h-4 w-4" aria-hidden />
+                  <span className="ml-1 hidden sm:inline">Edit</span>
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  disabled={busy}
+                  aria-label={`${plan.is_active ? "Deactivate" : "Activate"} ${plan.name}`}
+                  className="px-2 sm:px-3"
+                  onClick={() => setConfirmToggle(plan)}
+                >
+                  <Power className="h-4 w-4" aria-hidden />
+                  <span className="ml-1 hidden sm:inline">{plan.is_active ? "Deactivate" : "Activate"}</span>
+                </Button>
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-3 text-sm">
+              {plan.description && <p className="text-muted">{plan.description}</p>}
+              {plan.stripe_price_sync_ok === false ? (
+                <div role="alert" className="rounded-lg border border-red-400 bg-red-50 px-3 py-2 text-sm text-red-950">
+                  <p className="font-semibold">Stripe price update failed</p>
+                  <p className="mt-1">{plan.stripe_price_sync_message || "The listed price and the Stripe price disagree. Fix before new checkouts."}</p>
+                  {plan.stripe_price_sync_at ? <p className="mt-1 text-xs text-red-800">Last attempt {consoleDateTime(plan.stripe_price_sync_at)}</p> : null}
+                </div>
+              ) : null}
+              <SubscriberGap planKey={plan.key} />
+              <div className="flex flex-wrap gap-2">
+                {ENFORCED_ENTITLEMENTS.map((key) =>
+                  plan.entitlements?.[key] === true ? (
+                    <Badge key={key} variant="success">
+                      {ENTITLEMENT_LABELS[key]}
+                    </Badge>
+                  ) : null
+                )}
+                {FUTURE_ENTITLEMENTS.map((key) =>
+                  plan.entitlements?.[key] === true ? (
+                    <Badge key={key} variant="warning">
+                      {ENTITLEMENT_LABELS[key]} · not yet enforced
+                    </Badge>
+                  ) : null
+                )}
+              </div>
+              <p className="text-muted">
+                Limits: {limits.admin_seats == null ? "Unlimited seats" : plural(limits.admin_seats, "seat")} · {limits.storage_gb ?? "—"} GB storage ·{" "}
+                {limits.projects_per_month == null ? "unlimited projects" : plural(limits.projects_per_month, "project")}/mo
+              </p>
+              <details className="rounded-lg border border-border px-3 py-2 text-xs text-muted">
+                <summary className="cursor-pointer font-medium text-heading">Stripe details</summary>
+                <dl className="mt-2 grid gap-x-4 gap-y-1 sm:grid-cols-[auto_minmax(0,1fr)]">
+                  <dt>Plan key</dt>
+                  <dd className="break-all font-mono">{plan.key}</dd>
+                  {plan.stripe_product_id ? (
+                    <>
+                      <dt>Product</dt>
+                      <dd className="break-all font-mono">{plan.stripe_product_id}</dd>
+                    </>
+                  ) : null}
+                  {plan.stripe_price_monthly_id || b?.currentMonthlyPriceId ? (
+                    <>
+                      <dt>Monthly price</dt>
+                      <dd className="break-all font-mono">{plan.stripe_price_monthly_id ?? b?.currentMonthlyPriceId}</dd>
+                    </>
+                  ) : null}
+                  {plan.stripe_price_annual_id || b?.currentAnnualPriceId ? (
+                    <>
+                      <dt>Annual price</dt>
+                      <dd className="break-all font-mono">{plan.stripe_price_annual_id ?? b?.currentAnnualPriceId}</dd>
+                    </>
+                  ) : null}
+                  {plan.stripe_price_sync_mode ? (
+                    <>
+                      <dt>Mode</dt>
+                      <dd>{plan.stripe_price_sync_mode}</dd>
+                    </>
+                  ) : null}
+                </dl>
+              </details>
+              {editing?.id === plan.id && <PlanForm plan={plan} mode="edit" />}
+            </CardContent>
+          </Card>
+        );
+      })}
+
+      <ConfirmAction
+        open={Boolean(confirmToggle)}
+        onClose={() => setConfirmToggle(null)}
+        onConfirm={() => confirmToggle && void toggleActive(confirmToggle)}
+        busy={busy}
+        destructive={Boolean(confirmToggle?.is_active)}
+        title={confirmToggle ? `${confirmToggle.is_active ? "Deactivate" : "Activate"} ${confirmToggle.name}?` : ""}
+        confirmLabel={confirmToggle?.is_active ? "Deactivate plan" : "Activate plan"}
+        consequences={
+          confirmToggle
+            ? confirmToggle.is_active
+              ? [
+                  `New checkouts and sign-ups can no longer choose ${confirmToggle.name}.`,
+                  `Businesses already on ${confirmToggle.name} lose its plan features (for example custom branding) until it is active again.`,
+                  "Their Stripe subscriptions are not changed or canceled, so they keep being billed.",
+                ]
+              : [
+                  `${confirmToggle.name} can be chosen at checkout again${confirmToggle.is_public ? " and appears on pricing" : " (it stays hidden from public pricing)"}.`,
+                  `Businesses already on ${confirmToggle.name} get its plan features back.`,
+                ]
+            : []
+        }
+      />
     </div>
   );
 }

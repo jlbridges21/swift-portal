@@ -1,5 +1,6 @@
 "use client";
 
+import { consoleDateTime } from "@/lib/platform-time";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -202,7 +203,7 @@ export function PartnerReferralDiscountSettings({
           </p>
           {settings.stripe_coupon_sync_at ? (
             <p className="mt-1 text-xs text-red-800">
-              Last attempt {new Date(settings.stripe_coupon_sync_at).toLocaleString()}
+              Last attempt {consoleDateTime(settings.stripe_coupon_sync_at)}
             </p>
           ) : null}
         </div>

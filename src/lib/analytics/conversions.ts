@@ -49,7 +49,9 @@ function rate(n: number, d: number, note?: string): Rate {
 
 const DEMO_SOURCES = new Set(["demo", "get_started"]);
 
-export async function loadConversionSummary(range: ReportRange): Promise<ConversionSummary> {
+export async function loadConversionSummary(range: ReportRange, opts: { excludeIds?: ReadonlySet<string> } = {}): Promise<ConversionSummary> {
+  const excluded = opts.excludeIds ?? new Set<string>();
+  const keep = (r: { business_id: string | null }) => !r.business_id || !excluded.has(r.business_id);
   const db = await createServiceClient();
   const fromIso = range.from.toISOString();
   const toIso = range.to.toISOString();
@@ -62,7 +64,7 @@ export async function loadConversionSummary(range: ReportRange): Promise<Convers
     .order("occurred_at", { ascending: true })
     .limit(MAX_ROWS);
   const ready = !error;
-  const rows = (data ?? []) as EventRow[];
+  const rows = ((data ?? []) as EventRow[]).filter(keep);
 
   // Conversions for cohorts that started in range may happen after the range — look ahead.
   const cohortBusinessIds = [
@@ -116,7 +118,7 @@ export async function loadConversionSummary(range: ReportRange): Promise<Convers
     modalsByMilestone.set(m, entry);
   }
 
-  const [{ count: demoViews }, { count: expiredUnpaid }] = await Promise.all([
+  const [{ count: demoViews }, { data: expiredRows }] = await Promise.all([
     db
       .from("analytics_events")
       .select("id", { count: "exact", head: true })
@@ -128,12 +130,14 @@ export async function loadConversionSummary(range: ReportRange): Promise<Convers
     // reporting cron flips it, so both count).
     db
       .from("businesses")
-      .select("id", { count: "exact", head: true })
+      .select("id")
       .eq("created_via", "signup")
       .in("subscription_status", ["trialing", "trial_expired"])
       .gte("trial_ends_at", fromIso)
-      .lt("trial_ends_at", new Date(Math.min(range.to.getTime(), Date.now())).toISOString()),
+      .lt("trial_ends_at", new Date(Math.min(range.to.getTime(), Date.now())).toISOString())
+      .limit(MAX_ROWS),
   ]);
+  const expiredUnpaid = ((expiredRows ?? []) as { id: string }[]).filter((r) => !excluded.has(r.id)).length;
 
   const subscribeIds = subscribeSignups.map((r) => r.business_id);
   const trialIds = trialStarts.map((r) => r.business_id);
@@ -150,7 +154,7 @@ export async function loadConversionSummary(range: ReportRange): Promise<Convers
       immediateActivated: activated.length,
       scheduled: scheduled.length,
       trialConverted: converted.length,
-      trialExpiredUnpaid: expiredUnpaid ?? 0,
+      trialExpiredUnpaid: expiredUnpaid,
       paymentsFailed: of("subscription_payment_failed").length,
       demoViews: demoViews ?? 0,
       demoCheckouts: demoCheckoutIds.size,

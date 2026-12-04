@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, Loader2, RotateCcw, Sparkles, Undo2 } from "lucide-react";
+import { AlertTriangle, Loader2 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { cn } from "@/lib/utils";
+import { consoleDateTime } from "@/lib/platform-time";
 import {
   ROLLOUT_STATUS_LABEL,
   effectivePhase,
@@ -64,17 +65,16 @@ const CONFIRM: Record<ActionBody["action"], { title: string; body: string; label
   },
 };
 
-function fmt(iso: string | null): string {
-  if (!iso) return "—";
-  return new Date(iso).toLocaleString("en-US", {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-    timeZoneName: "short",
-  });
+/** One switch for the four states, in the order an owner moves through them. */
+const STATES: RolloutStatus[] = ["classic_only", "optional", "new_default", "classic_rollback"];
+
+/** Which API action moves from the current state to the chosen one. */
+function actionFor(from: RolloutStatus, to: RolloutStatus): ActionBody["action"] | null {
+  if (from === to) return null;
+  if (to === "classic_only") return "reset_classic";
+  if (to === "optional") return from === "classic_only" ? "activate" : "resume_optional";
+  if (to === "new_default") return "new_only";
+  return "rollback";
 }
 
 export function PlatformUiRollout({
@@ -158,38 +158,41 @@ export function PlatformUiRollout({
           {config.activatedAt && phase !== "classic_only" ? (
             <div className="rounded-lg bg-subtle px-4 py-3 sm:max-w-sm">
               <p className="text-xs text-muted">New interface rolled out</p>
-              <p className="mt-0.5 text-sm font-semibold text-heading" suppressHydrationWarning>
-                {fmt(config.activatedAt)}
-              </p>
+              <p className="mt-0.5 text-sm font-semibold text-heading">{consoleDateTime(config.activatedAt)} CT</p>
             </div>
           ) : null}
 
-          <div className="flex flex-wrap gap-2 border-t border-border pt-5">
-            {phase === "classic_only" ? (
-              <Button variant="accent" className="min-h-10" onClick={() => setPending({ action: "activate" })}>
-                <Sparkles className="h-4 w-4" /> Make New the default
-              </Button>
-            ) : null}
-            {phase === "optional" || phase === "classic_rollback" ? (
-              <Button variant="accent" className="min-h-10" onClick={() => setPending({ action: "new_only" })}>
-                Switch to New only
-              </Button>
-            ) : null}
-            {phase === "classic_rollback" || phase === "new_default" ? (
-              <Button variant="outline" className="min-h-10" onClick={() => setPending({ action: "resume_optional" })}>
-                New default, Classic available
-              </Button>
-            ) : null}
-            {phase === "optional" || phase === "new_default" ? (
-              <Button variant="outline" className="min-h-10 text-red-700" onClick={() => setPending({ action: "rollback" })}>
-                <Undo2 className="h-4 w-4" /> Roll back to Classic
-              </Button>
-            ) : null}
-            {phase !== "classic_only" ? (
-              <Button variant="ghost" className="min-h-10 text-muted" onClick={() => setPending({ action: "reset_classic" })}>
-                <RotateCcw className="h-4 w-4" /> Reset to Classic Only
-              </Button>
-            ) : null}
+          <div className="border-t border-border pt-5">
+            <p className="mb-2 text-sm font-medium text-heading">Change what customers see</p>
+            <div role="radiogroup" aria-label="Interface for customers" className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+              {STATES.map((st) => {
+                const current = st === phase;
+                const action = actionFor(phase, st);
+                // "Emergency rollback" is only offered once New is live; "Classic only" is always reachable.
+                const allowed = current || (action !== null && !(st === "classic_rollback" && phase === "classic_only"));
+                return (
+                  <button
+                    key={st}
+                    type="button"
+                    role="radio"
+                    aria-checked={current}
+                    disabled={!allowed || busy}
+                    onClick={() => action && setPending({ action })}
+                    className={cn(
+                      "rounded-lg border p-3 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50",
+                      current ? "border-accent bg-accent-subtle ring-1 ring-accent" : "border-border bg-card hover:border-accent/50"
+                    )}
+                  >
+                    <span className="flex items-center justify-between gap-2 text-sm font-semibold text-heading">
+                      {ROLLOUT_STATUS_LABEL[st]}
+                      {current ? <span className="text-[11px] font-medium uppercase tracking-wide text-accent">Current</span> : null}
+                    </span>
+                    <span className="mt-1 block text-xs leading-relaxed text-muted">{PHASE_HELP[st]}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <p className="mt-2 text-xs text-muted">Every change asks for confirmation and is recorded in the audit log.</p>
           </div>
         </CardContent>
       </Card>
@@ -201,20 +204,17 @@ export function PlatformUiRollout({
         {analytics ? (
           <>
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-              <Stat label="On New" value={analytics.preferNew} hint={`${analytics.explicitlyChoseNew} chose it explicitly`} />
-              <Stat label="Chose Classic" value={analytics.preferClassic} />
-              <Stat label="Tried New" value={analytics.triedNew} hint="Unique users" />
-              <Stat label="Switched back" value={analytics.switchedBack} hint="Unique users" />
+              <Stat label="Using New now" value={analytics.preferNew} hint={`Everyone who hasn't picked Classic. ${analytics.explicitlyChoseNew} picked New themselves.`} />
+              <Stat label="Using Classic now" value={analytics.preferClassic} hint="Picked Classic and still on it." />
+              <Stat label="Have opened New" value={analytics.triedNew} hint="People who have used New at least once." />
+              <Stat label="Switched to Classic at least once" value={analytics.switchedBack} hint="Includes people who later came back to New." />
               <Stat
-                label="Eligible users who tried New"
+                label="Eligible users who opened New"
                 value={analytics.triedNewPct === null ? "—" : `${analytics.triedNewPct}%`}
-                hint={`${analytics.eligibleUsers} eligible`}
+                hint={`Of ${analytics.eligibleUsers} owners, admins and active staff.`}
               />
             </div>
-            <p className="mt-2 text-xs text-muted">
-              Eligible users are business owners/admins and active staff. Counts come from saved choices, not page views.
-              New is the default, so anyone who hasn&apos;t picked Classic counts as on New.
-            </p>
+            <p className="mt-2 text-xs text-muted">Counts come from saved choices, not page views.</p>
           </>
         ) : (
           <p className="rounded-lg border border-dashed border-border px-4 py-6 text-center text-sm text-muted">

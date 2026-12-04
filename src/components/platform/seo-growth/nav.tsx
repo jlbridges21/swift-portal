@@ -2,11 +2,20 @@
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useState, useTransition } from "react";
+import { Suspense, useState, useTransition } from "react";
 import { RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { GROWTH_VIEWS, type GrowthView } from "@/lib/seo-growth/views";
+
+/** The SEO sub-views switcher, placed under each SEO page's header. */
+export function SeoViews() {
+  return (
+    <Suspense fallback={<div className="mb-5 h-8" />}>
+      <SeoSubNav />
+    </Suspense>
+  );
+}
 
 /** Performance (Search Console report) vs. Growth engine, shown on both SEO pages. */
 export function SeoSubNav() {
@@ -55,7 +64,7 @@ export function GrowthTabs({ view, counts }: { view: GrowthView; counts: Partial
               active ? "border-indigo-600 text-heading" : "border-transparent text-muted hover:text-heading"
             )}
           >
-            {v.label}
+            {v.key === "conversions" ? "SEO → sign-ups" : v.label}
             {counts[v.key] ? (
               <span className={cn("rounded-full px-1.5 text-[11px] tabular-nums", active ? "bg-indigo-50 text-indigo-700" : "bg-subtle text-muted")}>{counts[v.key]}</span>
             ) : null}

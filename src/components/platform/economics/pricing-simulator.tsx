@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { AlertTriangle, CheckCircle2, Copy, Info, Plus, Save, ShieldCheck, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import type { CostAssumptions } from "@/lib/economics/assumptions";
-import { formatGb, formatPct, formatUsd } from "@/lib/economics/assumptions";
+import { formatGb, formatPct } from "@/lib/economics/assumptions";
 import {
   ILLUSTRATIVE,
   computeScenario,
@@ -23,8 +23,9 @@ import type { SavedScenario } from "@/lib/platform-economics";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SweepChart } from "@/components/platform/economics/sweep-chart";
-import { SourceTag, marginTone } from "@/components/platform/economics/ui";
+import { SourceTag, marginTone, usd } from "@/components/platform/economics/ui";
 import { cn } from "@/lib/utils";
+import { consoleDate } from "@/lib/platform-time";
 
 export type ActualSnapshot = {
   customers: number;
@@ -45,6 +46,28 @@ export type ActualSnapshot = {
 };
 
 export type CurrentPlan = { name: string; monthlyPrice: number; annualMonthlyPrice: number | null; storageGb: number };
+
+/** Growth and partner inputs (kept in this browser; not part of saved scenarios). */
+type GrowthInputs = { churnPct: number; trialsPerMonth: number; trialToPaidPct: number; commissionPct: number; referralSharePct: number };
+const GROWTH_KEY = "sp.pricing-simulator.growth.v1";
+
+/** Customers after `months` of monthly churn and new paid conversions. */
+function projectCustomers(start: number, g: GrowthInputs, months = 12): number[] {
+  const out: number[] = [start];
+  let c = start;
+  for (let m = 1; m <= months; m++) {
+    c = c * (1 - g.churnPct / 100) + g.trialsPerMonth * (g.trialToPaidPct / 100);
+    out.push(c);
+  }
+  return out;
+}
+
+/** Margins far below −100% read as noise; say what they mean instead. */
+function marginText(m: number | null): string {
+  if (m == null) return "—";
+  if (m < -1) return "loses more than revenue";
+  return formatPct(m, 1);
+}
 
 const STORAGE_KEY = "sp.pricing-simulator.v1";
 const CUSTOMER_PRESETS = [50, 100, 250, 500, 1000];
@@ -104,8 +127,8 @@ function NumField({
 }) {
   return (
     <label className="block" title={hint}>
-      <span className="text-[11px] font-medium uppercase tracking-wide text-muted">{label}</span>
-      <span className="mt-1 flex items-center rounded-lg border border-border bg-card focus-within:ring-2 focus-within:ring-indigo-500/40">
+      <span className="block truncate text-xs font-medium text-muted">{label}</span>
+      <span className="mt-1 flex min-w-0 items-center rounded-lg border border-border bg-card focus-within:ring-2 focus-within:ring-indigo-500/40">
         {prefix ? <span className="pl-2.5 text-sm text-muted">{prefix}</span> : null}
         <input
           type="number"
@@ -117,7 +140,7 @@ function NumField({
             const n = Number(e.target.value);
             onChange(Number.isFinite(n) ? Math.max(min, n) : 0);
           }}
-          className="w-full min-w-0 bg-transparent px-2.5 py-1.5 text-sm tabular-nums text-heading outline-none"
+          className="w-full min-w-[4.5rem] bg-transparent px-2.5 py-1.5 text-sm tabular-nums text-heading outline-none"
         />
         {suffix ? <span className="pr-2.5 text-xs text-muted">{suffix}</span> : null}
       </span>
@@ -195,7 +218,10 @@ export function PricingSimulator({
   actual,
   currentPlans,
   saved: initialSaved,
+  referralShare,
 }: {
+  /** Share (0–1) of today's paying businesses referred by a partner; null when none pay yet. */
+  referralShare?: number | null;
   baseline: SimBaseline;
   assumptions: CostAssumptions;
   actual: ActualSnapshot | null;
@@ -217,6 +243,14 @@ export function PricingSimulator({
   const [saved, setSaved] = useState<SavedScenario[] | null>(initialSaved);
   const [saving, setSaving] = useState(false);
   const [hydrated, setHydrated] = useState(false);
+  const [growthInputs, setGrowthInputs] = useState<GrowthInputs>({
+    churnPct: 3,
+    trialsPerMonth: 10,
+    trialToPaidPct: 20,
+    commissionPct: 30,
+    referralSharePct: referralShare != null ? Math.round(referralShare * 100) : 0,
+  });
+  const setGrowth = (patch: Partial<GrowthInputs>) => setGrowthInputs((g) => ({ ...g, ...patch }));
 
   // Working set survives reloads in this browser only (convenience; "Save" stores it for real).
   useEffect(() => {
@@ -233,8 +267,22 @@ export function PricingSimulator({
     } catch {
       // Storage unavailable — keep defaults.
     }
+    try {
+      const raw = window.localStorage.getItem(GROWTH_KEY);
+      if (raw) setGrowthInputs((g) => ({ ...g, ...(JSON.parse(raw) as Partial<GrowthInputs>) }));
+    } catch {
+      // Storage unavailable — keep defaults.
+    }
     setHydrated(true);
   }, []);
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      window.localStorage.setItem(GROWTH_KEY, JSON.stringify(growthInputs));
+    } catch {
+      // ignore
+    }
+  }, [growthInputs, hydrated]);
   useEffect(() => {
     if (!hydrated) return;
     try {
@@ -248,6 +296,14 @@ export function PricingSimulator({
   const results = useMemo(() => new Map(scenarios.map((s) => [s.id, computeScenario(s, assumptions)])), [scenarios, assumptions]);
   const result = results.get(active.id)!;
   const stress = useMemo(() => stressTests(active, assumptions), [active, assumptions]);
+  const commissionShare = (growthInputs.referralSharePct / 100) * (growthInputs.commissionPct / 100);
+  const commissionsNow = result.mrr * commissionShare;
+  const contributionNow = result.contribution - commissionsNow;
+  const marginNow = result.mrr > 0 ? contributionNow / result.mrr : null;
+  const customerPath = useMemo(() => projectCustomers(active.customers, growthInputs), [active.customers, growthInputs]);
+  const customers12 = Math.max(0, Math.round(customerPath[12] ?? active.customers));
+  const result12 = useMemo(() => computeScenario({ ...active, customers: customers12 }, assumptions), [active, customers12, assumptions]);
+  const contribution12 = result12.contribution - result12.mrr * commissionShare;
   const growth = useMemo(() => growthSweep(active, assumptions, GROWTH_COUNTS), [active, assumptions]);
   const utilCurve = useMemo(() => utilizationSweep(active, assumptions, 10), [active, assumptions]);
 
@@ -323,9 +379,9 @@ export function PricingSimulator({
   // Risk flags for the active scenario.
   const worst = stress.find((c) => c.key === "worst")!.result;
   const risks: { tone: "bad" | "warn" | "ok"; text: string }[] = [];
-  if (result.contribution < 0) risks.push({ tone: "bad", text: `Modeled costs exceed revenue by ${formatUsd(-result.contribution)}/mo.` });
+  if (result.contribution < 0) risks.push({ tone: "bad", text: `Modeled costs exceed revenue by ${usd(-result.contribution)}/mo.` });
   for (const t of result.tiers) {
-    if (t.customers > 0 && t.margin != null && t.margin < 0) risks.push({ tone: "bad", text: `${t.name} loses ${formatUsd(-t.contribution / t.customers)} per customer per month.` });
+    if (t.customers > 0 && t.margin != null && t.margin < 0) risks.push({ tone: "bad", text: `${t.name} loses ${usd(-t.contribution / t.customers)} per customer per month.` });
     else if (t.customers > 0 && t.margin != null && t.margin < 0.5) risks.push({ tone: "warn", text: `${t.name} margin is ${formatPct(t.margin)} — thin.` });
     if (t.breakEvenUtilization != null && t.breakEvenUtilization < 1)
       risks.push({
@@ -333,7 +389,7 @@ export function PricingSimulator({
         text: `An average ${t.name} customer stops paying for themselves above ${formatPct(t.breakEvenUtilization)} utilization (${formatGb(t.breakEvenUtilization * (active.tiers.find((x) => x.id === t.id)?.storageGb ?? 0))}).`,
       });
   }
-  if (worst.margin != null && worst.margin < 0) risks.push({ tone: "warn", text: `Worst case (full allowances, 3× downloads, +50% prices) loses ${formatUsd(-worst.contribution)}/mo.` });
+  if (worst.margin != null && worst.margin < 0) risks.push({ tone: "warn", text: `Worst case (full allowances, 3× downloads, +50% prices) loses ${usd(-worst.contribution)}/mo.` });
   if (!risks.length) risks.push({ tone: "ok", text: "Every tier stays profitable even if customers fill their whole allowance." });
 
   const compareCols: { key: string; name: string; r: ScenarioResult | ActualSnapshot; color?: string; actual?: boolean }[] = [
@@ -343,21 +399,21 @@ export function PricingSimulator({
 
   const compareRows: { label: string; get: (r: ScenarioResult | ActualSnapshot) => string; tone?: (r: ScenarioResult | ActualSnapshot) => string }[] = [
     { label: "Paying customers", get: (r) => r.customers.toLocaleString() },
-    { label: "MRR", get: (r) => formatUsd(r.mrr) },
-    { label: "ARR", get: (r) => formatUsd(r.mrr * 12, { cents: false }) },
+    { label: "MRR", get: (r) => usd(r.mrr) },
+    { label: "ARR", get: (r) => usd(r.mrr * 12, { cents: false }) },
     { label: "Allowance sold", get: (r) => formatGb(r.allowanceGb) },
     { label: "Storage used", get: (r) => formatGb(r.storageGb) },
     { label: "Downloads / mo", get: (r) => formatGb(r.downloadGb) },
-    { label: "Storage cost", get: (r) => formatUsd(r.storageCost) },
-    { label: "Bandwidth cost", get: (r) => formatUsd(r.bandwidthCost) },
-    { label: "Stripe fees", get: (r) => formatUsd(r.stripeFees) },
-    { label: "Fixed platform costs", get: (r) => formatUsd(r.fixedCost) },
-    { label: "Total modeled cost", get: (r) => formatUsd(r.totalCost) },
-    { label: "Contribution", get: (r) => formatUsd(r.contribution), tone: (r) => marginTone(r.margin) },
+    { label: "Storage cost", get: (r) => usd(r.storageCost) },
+    { label: "Bandwidth cost", get: (r) => usd(r.bandwidthCost) },
+    { label: "Stripe fees", get: (r) => usd(r.stripeFees) },
+    { label: "Fixed platform costs", get: (r) => usd(r.fixedCost) },
+    { label: "Total modeled cost", get: (r) => usd(r.totalCost) },
+    { label: "Contribution", get: (r) => usd(r.contribution), tone: (r) => marginTone(r.margin) },
     { label: "Contribution margin", get: (r) => formatPct(r.margin, 1), tone: (r) => marginTone(r.margin) },
-    { label: "Revenue / customer", get: (r) => formatUsd(r.revenuePerCustomer) },
-    { label: "Cost / customer", get: (r) => formatUsd(r.costPerCustomer) },
-    { label: "Cost ÷ revenue", get: (r) => formatPct(r.costToRevenue, 1) },
+    { label: "Revenue / customer", get: (r) => usd(r.revenuePerCustomer) },
+    { label: "Cost / customer", get: (r) => usd(r.costPerCustomer) },
+    { label: "Cost as % of revenue", get: (r) => formatPct(r.costToRevenue, 1) },
   ];
 
   return (
@@ -411,12 +467,12 @@ export function PricingSimulator({
               <option value="">Open saved…</option>
               {saved.map((s) => (
                 <option key={s.id} value={s.id}>
-                  {s.name} · {new Date(s.updatedAt).toLocaleDateString()}
+                  {s.name} · {consoleDate(s.updatedAt)}
                 </option>
               ))}
             </select>
           ) : null}
-          <Button type="button" size="sm" onClick={() => void saveActive()} disabled={saving || saved === null} title={saved === null ? "Needs migration V112" : undefined}>
+          <Button type="button" size="sm" onClick={() => void saveActive()} disabled={saving || saved === null} title={saved === null ? "Saving is not set up on this database yet" : undefined}>
             <Save className="mr-1 h-3.5 w-3.5" /> {saving ? "Saving…" : /^[0-9a-f-]{36}$/i.test(active.id) ? "Save changes" : "Save scenario"}
           </Button>
           {/^[0-9a-f-]{36}$/i.test(active.id) ? (
@@ -555,7 +611,7 @@ export function PricingSimulator({
                     <Trash2 className="h-4 w-4" />
                   </button>
                 </div>
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-2 2xl:grid-cols-4">
                   <NumField label="Monthly" prefix="$" value={t.monthlyPrice} step={1} onChange={(v) => updateTier(t.id, { monthlyPrice: v })} />
                   <NumField
                     label="Annual / mo"
@@ -565,8 +621,8 @@ export function PricingSimulator({
                     hint="Monthly-equivalent price when billed annually. 0 = no annual option."
                     onChange={(v) => updateTier(t.id, { annualMonthlyPrice: v > 0 ? v : null })}
                   />
-                  <NumField label="Storage" suffix="GB" value={t.storageGb} step={50} onChange={(v) => updateTier(t.id, { storageGb: v })} />
-                  <NumField label="Mix" suffix="%" value={t.mix} step={1} hint="Share of customers on this tier" onChange={(v) => updateTier(t.id, { mix: v })} />
+                  <NumField label="Storage (GB)" value={t.storageGb} step={50} onChange={(v) => updateTier(t.id, { storageGb: v })} />
+                  <NumField label="Mix (%)" value={t.mix} step={1} hint="Share of customers on this tier" onChange={(v) => updateTier(t.id, { mix: v })} />
                 </div>
                 <div className="mt-3 grid gap-3 sm:grid-cols-3">
                   <Slider label="Utilization" value={t.utilization} min={0} max={1} step={0.01} format={(v) => formatPct(v)} onChange={(v) => updateTier(t.id, { utilization: v })} />
@@ -681,18 +737,64 @@ export function PricingSimulator({
 
         {/* ---------------- Results ---------------- */}
         <div className="space-y-5">
+          <section className="rounded-2xl border border-indigo-200 bg-indigo-50/50 p-4 shadow-sm" aria-label="As modeled">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-sm font-semibold text-heading">As modeled</h3>
+              <SourceTag kind="projected" />
+            </div>
+            <div className="mt-2 grid gap-4 sm:grid-cols-2">
+              <div>
+                <p className="text-xs text-muted">Contribution per month, after partner commissions</p>
+                <p className={cn("text-3xl font-semibold tabular-nums", marginTone(marginNow))}>{usd(contributionNow)}</p>
+                <p className="text-xs text-muted">
+                  {marginText(marginNow)} margin on {usd(result.mrr)} MRR · commissions {usd(commissionsNow)}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-muted">In 12 months</p>
+                <p className="text-3xl font-semibold tabular-nums text-heading">{usd(result12.mrr)}</p>
+                <p className="text-xs text-muted">
+                  projected MRR · {customers12.toLocaleString("en-US")} customers · contribution {usd(contribution12)}/mo
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <section className="rounded-2xl border border-border bg-card p-4 shadow-sm" aria-label="Growth and partners">
+            <div className="mb-3 flex items-center justify-between">
+              <h3 className="text-sm font-semibold text-heading">Growth and partners</h3>
+              <SourceTag kind="assumption" />
+            </div>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              <NumField label="Monthly churn (%)" value={growthInputs.churnPct} step={0.5} onChange={(v) => setGrowth({ churnPct: Math.min(100, v) })} hint="Share of paying customers who cancel each month" />
+              <NumField label="New trials / month" value={growthInputs.trialsPerMonth} step={1} onChange={(v) => setGrowth({ trialsPerMonth: Math.round(v) })} />
+              <NumField label="Trial → paid (%)" value={growthInputs.trialToPaidPct} step={1} onChange={(v) => setGrowth({ trialToPaidPct: Math.min(100, v) })} />
+              <NumField label="Partner commission (%)" value={growthInputs.commissionPct} step={1} onChange={(v) => setGrowth({ commissionPct: Math.min(100, v) })} hint="Share of a referred customer's payments paid to the partner" />
+              <NumField
+                label="Referred by partners (%)"
+                value={growthInputs.referralSharePct}
+                step={1}
+                onChange={(v) => setGrowth({ referralSharePct: Math.min(100, v) })}
+                hint={referralShare != null ? `Today: ${formatPct(referralShare)} of paying customers` : "Share of customers referred by a partner"}
+              />
+            </div>
+            <p className="mt-2 text-xs text-muted">
+              Each month: customers × (1 − churn) + trials × trial-to-paid rate. Starts from this scenario&apos;s {active.customers.toLocaleString("en-US")} customers.
+            </p>
+          </section>
+
           <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
-            <Kpi label="Projected MRR" value={formatUsd(result.mrr)} sub={`${formatUsd(result.arr, { cents: false })} ARR`} />
-            <Kpi label="Modeled costs / mo" value={formatUsd(result.totalCost)} sub={`${formatUsd(result.costPerCustomer)} per customer`} />
+            <Kpi label="Projected MRR" value={usd(result.mrr)} sub={`${usd(result.arr, { cents: false })} ARR`} />
+            <Kpi label="Modeled costs / mo" value={usd(result.totalCost)} sub={`${usd(result.costPerCustomer)} per customer`} />
             <Kpi
               label="Contribution / mo"
-              value={formatUsd(result.contribution)}
+              value={usd(result.contribution)}
               sub={`${formatPct(result.margin, 1)} margin`}
               tone={marginTone(result.margin)}
             />
             <Kpi label="Storage used" value={formatGb(result.storageGb)} sub={`of ${formatGb(result.allowanceGb)} sold`} />
             <Kpi label="Downloads / mo" value={formatGb(result.downloadGb)} />
-            <Kpi label="Cost ÷ revenue" value={formatPct(result.costToRevenue, 1)} sub={result.includedSavings > 0 ? `quotas save ${formatUsd(result.includedSavings)}` : undefined} />
+            <Kpi label="Cost as % of revenue" value={formatPct(result.costToRevenue, 1)} sub={result.includedSavings > 0 ? `quotas save ${usd(result.includedSavings)}` : undefined} />
           </div>
 
           <section className="rounded-2xl border border-border bg-card p-4 shadow-sm">
@@ -713,7 +815,7 @@ export function PricingSimulator({
                     <th className="py-2 pr-3 font-medium">Contribution</th>
                     <th className="py-2 pr-3 font-medium">Margin</th>
                     <th className="py-2 font-medium" title="Max average utilization before an average customer stops contributing (marginal rates)">
-                      Break-even util.
+                      Break-even usage
                     </th>
                   </tr>
                 </thead>
@@ -722,11 +824,11 @@ export function PricingSimulator({
                     <tr key={t.id} className="border-b border-border last:border-0">
                       <td className="py-2 pr-3 font-medium text-heading">{t.name}</td>
                       <td className="py-2 pr-3 tabular-nums">{t.customers}</td>
-                      <td className="py-2 pr-3 tabular-nums">{formatUsd(t.revenue)}</td>
-                      <td className="py-2 pr-3 tabular-nums">{formatUsd(t.storageCost)}</td>
-                      <td className="py-2 pr-3 tabular-nums">{formatUsd(t.bandwidthCost)}</td>
-                      <td className="py-2 pr-3 tabular-nums">{formatUsd(t.stripeFees + t.fixedCost)}</td>
-                      <td className={cn("py-2 pr-3 tabular-nums", marginTone(t.margin))}>{formatUsd(t.contribution)}</td>
+                      <td className="py-2 pr-3 tabular-nums">{usd(t.revenue)}</td>
+                      <td className="py-2 pr-3 tabular-nums">{usd(t.storageCost)}</td>
+                      <td className="py-2 pr-3 tabular-nums">{usd(t.bandwidthCost)}</td>
+                      <td className="py-2 pr-3 tabular-nums">{usd(t.stripeFees + t.fixedCost)}</td>
+                      <td className={cn("py-2 pr-3 tabular-nums", marginTone(t.margin))}>{usd(t.contribution)}</td>
                       <td className={cn("py-2 pr-3 tabular-nums font-medium", marginTone(t.margin))}>{formatPct(t.margin, 1)}</td>
                       <td className="py-2 tabular-nums">
                         {t.breakEvenUtilization == null ? "—" : t.breakEvenUtilization >= 1 ? <span className="text-emerald-700">never (&gt;100%)</span> : <span className="text-amber-700">{formatPct(t.breakEvenUtilization)}</span>}
@@ -752,7 +854,9 @@ export function PricingSimulator({
                 </li>
               ))}
             </ul>
-            <div className="mt-4 overflow-x-auto">
+            <details className="mt-4 rounded-lg border border-dashed border-border p-3 text-muted">
+              <summary className="cursor-pointer text-sm font-medium">Stress tests: what if usage or prices spike</summary>
+              <div className="mt-3 overflow-x-auto">
               <table className="w-full min-w-[520px] text-left text-sm">
                 <thead>
                   <tr className="border-b border-border text-xs text-muted">
@@ -766,17 +870,18 @@ export function PricingSimulator({
                   {stress.map((c) => (
                     <tr key={c.key} className="border-b border-border last:border-0">
                       <td className="py-1.5 pr-3">
-                        <span className="text-heading">{c.label}</span>
+                        <span>{c.label}</span>
                         <span className="block text-xs text-muted">{c.detail}</span>
                       </td>
-                      <td className="py-1.5 pr-3 tabular-nums">{formatUsd(c.result.totalCost)}</td>
-                      <td className={cn("py-1.5 pr-3 tabular-nums", marginTone(c.result.margin))}>{formatUsd(c.result.contribution)}</td>
-                      <td className={cn("py-1.5 tabular-nums font-medium", marginTone(c.result.margin))}>{formatPct(c.result.margin, 1)}</td>
+                      <td className="py-1.5 pr-3 tabular-nums">{usd(c.result.totalCost)}</td>
+                      <td className="py-1.5 pr-3 tabular-nums">{usd(c.result.contribution)}</td>
+                      <td className="py-1.5 tabular-nums">{marginText(c.result.margin)}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
-            </div>
+              </div>
+            </details>
           </section>
 
           <div className="grid gap-5 lg:grid-cols-2">

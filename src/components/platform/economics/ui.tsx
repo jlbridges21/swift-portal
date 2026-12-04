@@ -1,6 +1,10 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { formatBytes, formatPct } from "@/lib/economics/assumptions";
+import { formatBytes, formatPct, formatUsd } from "@/lib/economics/assumptions";
+import type { ConsoleTone } from "@/lib/platform-labels";
+import { ChangeText } from "@/components/platform/console/status-badge";
 
 /**
  * Provenance tag shown next to every figure family, so measured usage, estimates, user
@@ -60,6 +64,89 @@ export function StatLine({ label, value, hint }: { label: ReactNode; value: Reac
         {value}
         {hint ? <span className="ml-1.5 text-xs text-muted">{hint}</span> : null}
       </span>
+    </div>
+  );
+}
+
+/** Dollars → "$5.42", with tiny negatives printed as $0.00 (never "-$0.00"). */
+export function usd(dollars: number | null | undefined, opts?: { cents?: boolean }): string {
+  if (dollars == null || !Number.isFinite(dollars)) return "—";
+  const rounded = Math.round(dollars * 100) / 100;
+  return formatUsd(rounded === 0 ? 0 : rounded, opts);
+}
+
+/** A cost line: "− $12.00", or "$0.00" when there is nothing to subtract. */
+export function minusUsd(dollars: number): string {
+  const v = Math.round(dollars * 100) / 100;
+  return v === 0 ? usd(0) : `− ${usd(v)}`;
+}
+
+/** A key figure linking to the rows behind it, with a change line vs the previous period. */
+export function MoneyTile({
+  label,
+  value,
+  change,
+  hint,
+  href,
+  definition,
+  accent,
+}: {
+  label: string;
+  value: ReactNode;
+  change?: { text: string; tone: ConsoleTone } | null;
+  hint?: ReactNode;
+  href?: string;
+  definition?: string;
+  accent?: boolean;
+}) {
+  const body = (
+    <>
+      <p className="flex items-start justify-between gap-2 text-xs font-medium text-muted" title={definition}>
+        <span>{label}</span>
+        {href ? <ArrowUpRight className="h-3.5 w-3.5 shrink-0 opacity-60 group-hover:opacity-100" aria-hidden /> : null}
+      </p>
+      <p className="mt-1.5 text-2xl font-semibold tabular-nums tracking-tight text-heading">{value}</p>
+      <div className="mt-1 flex min-h-[1.25rem] flex-wrap items-baseline gap-x-2 text-xs text-muted">
+        {change ? <ChangeText tone={change.tone}>{change.text}</ChangeText> : null}
+        {hint ? <span>{hint}</span> : null}
+      </div>
+    </>
+  );
+  const cls = cn(
+    "group block min-w-0 rounded-xl border bg-card p-4",
+    accent ? "border-accent/30 bg-accent-subtle/40" : "border-border",
+    href && "transition-colors hover:border-accent/50 hover:bg-subtle/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
+  );
+  return href ? (
+    <Link href={href} className={cls}>
+      {body}
+    </Link>
+  ) : (
+    <div className={cls}>{body}</div>
+  );
+}
+
+/** Flip the colour of a change where "up" is bad (churn, failed payments, costs). */
+export function invertTone<T extends { tone: ConsoleTone } | null>(c: T): T {
+  if (!c) return c;
+  return { ...c, tone: c.tone === "good" ? "bad" : c.tone === "bad" ? "good" : c.tone };
+}
+
+/** Segmented links (e.g. Paying / All). Server-safe. */
+export function SegmentLinks({ options, label }: { label: string; options: { key: string; label: string; href: string; active: boolean }[] }) {
+  return (
+    <div role="group" aria-label={label} className="inline-flex rounded-lg border border-border bg-card p-0.5 text-xs font-medium">
+      {options.map((o) => (
+        <Link
+          key={o.key}
+          href={o.href}
+          scroll={false}
+          aria-current={o.active ? "true" : undefined}
+          className={cn("rounded-md px-2.5 py-1.5", o.active ? "bg-heading text-white" : "text-muted hover:text-heading")}
+        >
+          {o.label}
+        </Link>
+      ))}
     </div>
   );
 }

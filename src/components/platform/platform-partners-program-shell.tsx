@@ -2,104 +2,52 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import {
+  PLATFORM_PARTNERS_DEFAULT_SECTION,
   PLATFORM_PARTNERS_SECTIONS,
   platformPartnersSectionForHash,
   type PlatformPartnersSectionId,
 } from "@/lib/platform-partners-nav";
+import { LazyPartnersSectionPanel } from "@/components/platform/partners-program-sections";
 
-function SettingsPanel({
-  id,
-  active,
-  children,
-}: {
-  id: PlatformPartnersSectionId;
-  active: PlatformPartnersSectionId;
-  children: ReactNode;
-}) {
-  const selected = id === active;
-  return (
-    <div
-      role="tabpanel"
-      id={`partners-panel-${id}`}
-      hidden={!selected}
-      tabIndex={selected ? 0 : -1}
-      className={selected ? "outline-none" : "hidden"}
-    >
-      {children}
-    </div>
-  );
-}
+/**
+ * Body of /platform/partners. The tabs live in the Platform Console top bar and set location.hash.
+ * The partner table is rendered by the server; every other tab loads its own data the first time
+ * it's opened and stays mounted after that (so switching back keeps its state).
+ */
+export function PlatformPartnersProgramShell({ partners }: { partners: ReactNode }) {
+  const [section, setSection] = useState<PlatformPartnersSectionId>(PLATFORM_PARTNERS_DEFAULT_SECTION);
+  const [opened, setOpened] = useState<Set<PlatformPartnersSectionId>>(() => new Set([PLATFORM_PARTNERS_DEFAULT_SECTION]));
 
-export function PlatformPartnersProgramShell({
-  overview,
-  performance,
-  applications,
-  payouts,
-  referralDiscount,
-  programSettings,
-}: {
-  overview: ReactNode;
-  performance: ReactNode;
-  applications: ReactNode;
-  payouts: ReactNode;
-  referralDiscount: ReactNode;
-  programSettings: ReactNode;
-}) {
-  const [section, setSection] = useState<PlatformPartnersSectionId>("overview");
   useEffect(() => {
     function syncFromHash() {
-      const id = platformPartnersSectionForHash(window.location.hash);
-      if (id) setSection(id);
+      const id = platformPartnersSectionForHash(window.location.hash) ?? PLATFORM_PARTNERS_DEFAULT_SECTION;
+      setSection(id);
+      setOpened((prev) => (prev.has(id) ? prev : new Set(prev).add(id)));
     }
     syncFromHash();
     window.addEventListener("hashchange", syncFromHash);
     return () => window.removeEventListener("hashchange", syncFromHash);
   }, []);
 
-  const meta = PLATFORM_PARTNERS_SECTIONS.find((s) => s.id === section);
-
   return (
-    // Section tabs live in the Platform Console top bar; they set location.hash.
-    <div>
-      <div className="min-w-0 space-y-4">
-        {meta ? (
-          <div>
-            <h2 className="text-lg font-semibold text-heading">{meta.label}</h2>
-            <p className="mt-1 text-sm text-muted">{meta.description}</p>
+    <div className="min-w-0 space-y-4">
+      {PLATFORM_PARTNERS_SECTIONS.map((s) => {
+        const selected = s.id === section;
+        if (!opened.has(s.id)) return null;
+        return (
+          <div key={s.id} role="tabpanel" id={`partners-panel-${s.id}`} hidden={!selected} aria-label={s.label} className="min-w-0 space-y-4">
+            {s.id !== PLATFORM_PARTNERS_DEFAULT_SECTION ? (
+              <div>
+                <h2 className="text-lg font-semibold text-heading">{s.label}</h2>
+                <p className="mt-0.5 text-sm text-muted">{s.description}</p>
+              </div>
+            ) : null}
+            <div id={s.hashes[0]} tabIndex={-1} className="scroll-mt-24 outline-none">
+              {s.id === "partners" ? partners : <LazyPartnersSectionPanel section={s.id} />}
+            </div>
           </div>
-        ) : null}
-
-        <SettingsPanel id="overview" active={section}>
-          <div id="partners-overview" tabIndex={-1} className="scroll-mt-24">
-            {overview}
-          </div>
-        </SettingsPanel>
-        <SettingsPanel id="performance" active={section}>
-          <div id="partners-performance" tabIndex={-1} className="scroll-mt-24">
-            {performance}
-          </div>
-        </SettingsPanel>
-        <SettingsPanel id="applications" active={section}>
-          <div id="partners-applications" tabIndex={-1} className="scroll-mt-24">
-            {applications}
-          </div>
-        </SettingsPanel>
-        <SettingsPanel id="payouts" active={section}>
-          <div id="partners-payouts" tabIndex={-1} className="scroll-mt-24">
-            {payouts}
-          </div>
-        </SettingsPanel>
-        <SettingsPanel id="referral_discount" active={section}>
-          <div id="partners-referral-discount" tabIndex={-1} className="scroll-mt-24">
-            {referralDiscount}
-          </div>
-        </SettingsPanel>
-        <SettingsPanel id="program_settings" active={section}>
-          <div id="partners-program-settings" tabIndex={-1} className="scroll-mt-24">
-            {programSettings}
-          </div>
-        </SettingsPanel>
-      </div>
+        );
+      })}
     </div>
   );
 }

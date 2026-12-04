@@ -3,6 +3,7 @@ import { getAllArticles } from "@/lib/blog/registry";
 import { earliestByBusiness } from "@/lib/analytics/aggregate";
 import type {
   AttributionRec,
+  BillingEventRec,
   BusinessRec,
   EventRec,
   LifecycleRec,
@@ -102,7 +103,7 @@ async function safeLoad<T>(label: string, warnings: string[], run: () => Promise
 }
 
 async function loadAccounts(db: Db, tablesReady: boolean, warnings: string[]) {
-  const [businesses, attribution, projects, payments, lifecycle] = await Promise.all([
+  const [businesses, attribution, projects, payments, lifecycle, billingEvents] = await Promise.all([
     // Trials start at signup (createBusinessForPlatform); the plan's trial length lives on
     // plans.trial_days, so a self-serve business is "on a trial" when trial_ends_at is set.
     safeLoad<BusinessRec>("Businesses", warnings, () =>
@@ -110,7 +111,7 @@ async function loadAccounts(db: Db, tablesReady: boolean, warnings: string[]) {
         (a, b) =>
           db
             .from("businesses")
-            .select("id, name, slug, created_at, created_via, trial_ends_at, subscription_status, is_protected, deleted_at")
+            .select("id, name, slug, created_at, created_via, trial_ends_at, subscription_status, is_protected, deleted_at, comped_until, comped_reason, referred_by_partner_id")
             .eq("created_via", "signup")
             .order("created_at", { ascending: true })
             .range(a, b),
@@ -158,14 +159,67 @@ async function loadAccounts(db: Db, tablesReady: boolean, warnings: string[]) {
           )
         )
       : Promise.resolve({ rows: [] as (LifecycleRec & { stripe_mode: string | null })[], truncated: false }),
+    // Read-only: trial-start fallback and the Signups drill-downs. Missing table (pre-v107) → empty.
+    loadBillingEvents(db),
   ]);
   return {
+    billingEvents,
     businesses: businesses.rows,
     attribution: attribution.rows,
     firstProjectAt: earliestByBusiness(projects.rows),
     payments: payments.rows,
     lifecycle: lifecycle.rows,
   };
+}
+
+/** Server-recorded billing events the analytics pages drill into (not the modal/checkout noise). */
+export const DRILL_BILLING_EVENT_TYPES = [
+  "free_trial_started",
+  "signup_path_selected",
+  "immediate_subscription_activated",
+  "trial_converted_to_paid",
+  "trial_subscription_scheduled",
+  "subscription_payment_failed",
+] as const;
+
+async function loadBillingEvents(db: Db): Promise<BillingEventRec[]> {
+  try {
+    const { rows } = await paged<BillingEventRec>(
+      (a, b) => {
+        let q = db
+          .from("billing_conversion_events")
+          .select("business_id, event_type, properties, occurred_at")
+          .in("event_type", [...DRILL_BILLING_EVENT_TYPES]);
+        if (!includeTestModePayments()) q = q.or("stripe_mode.is.null,stripe_mode.neq.test");
+        return q.order("occurred_at", { ascending: true }).range(a, b);
+      },
+      50_000
+    );
+    return rows;
+  } catch (err) {
+    console.warn("[analytics] billing events skipped", err instanceof Error ? err.message : err);
+    return [];
+  }
+}
+
+const PLACEHOLDER_NAMES = new Set(["your business name", "my business", "test business"]);
+
+/**
+ * Comped, demo and placeholder businesses. They are real rows but not real sign-ups, so the
+ * analytics pages leave them out unless "Include internal" is on. Comped covers the marketing
+ * demo account; the name check covers unfinished placeholder accounts.
+ */
+export function internalBusinessIds(businesses: BusinessRec[], now = new Date()): Set<string> {
+  const out = new Set<string>();
+  for (const b of businesses) {
+    const comped =
+      b.subscription_status === "comped" ||
+      !!b.comped_reason ||
+      (!!b.comped_until && Date.parse(b.comped_until) > now.getTime());
+    const placeholder = PLACEHOLDER_NAMES.has(b.name.trim().toLowerCase());
+    if (comped || placeholder) out.add(b.id);
+  }
+  return out;
 }
 
 export type LoadedReport = {
@@ -175,13 +229,21 @@ export type LoadedReport = {
   /** False when the v103 analytics tables are missing (migration not applied). */
   tablesReady: boolean;
   loadError: string | null;
+  /** Comped / demo / placeholder businesses found (excluded unless includeInternal). */
+  internalIds: string[];
+  includeInternal: boolean;
 };
 
 function articleList() {
   return getAllArticles().map((a) => ({ slug: a.slug, title: a.title }));
 }
 
-export async function loadReport(range: ReportRange, prev: ReportRange | null, now = new Date()): Promise<LoadedReport> {
+export async function loadReport(
+  range: ReportRange,
+  prev: ReportRange | null,
+  now = new Date(),
+  opts: { includeInternal?: boolean } = {}
+): Promise<LoadedReport> {
   const db = await createServiceClient();
   const probe = await db.from("analytics_sessions").select("id", { head: true, count: "exact" }).limit(1);
   const tablesReady = !probe.error;
@@ -203,14 +265,31 @@ export async function loadReport(range: ReportRange, prev: ReportRange | null, n
     prev ? traffic("Previous-period traffic", prev) : Promise.resolve(emptyTraffic),
     loadAccounts(db, tablesReady, warnings),
   ]);
-  const base = { now, articles: articleList(), excludedBusinessIds: excludedBusinessIds(), ...accounts };
+  const internal = internalBusinessIds(accounts.businesses, now);
+  const excluded = excludedBusinessIds();
+  if (!opts.includeInternal) for (const id of internal) excluded.add(id);
+  const base = { now, articles: articleList(), excludedBusinessIds: excluded, internalBusinessIds: internal, ...accounts };
   return {
     current: { ...base, range, sessions: current.sessions, events: current.events },
     previous: prev ? { ...base, range: prev, sessions: previous.sessions, events: previous.events } : null,
     truncated: current.truncated || previous.truncated,
     tablesReady,
     loadError: warnings.length ? warnings.join(" · ") : null,
+    internalIds: [...internal],
+    includeInternal: !!opts.includeInternal,
   };
+}
+
+/** Display name of a partner, for the Signups "Partner" filter chip. Null when unknown. */
+export async function loadPartnerLabel(partnerId: string): Promise<string | null> {
+  try {
+    const db = await createServiceClient();
+    const { data } = await db.from("partners").select("brand_name, name").eq("id", partnerId).maybeSingle();
+    const row = data as { brand_name: string | null; name: string | null } | null;
+    return row?.brand_name || row?.name || null;
+  } catch {
+    return null;
+  }
 }
 
 /** Single business attribution + lifecycle for /platform/businesses/[id]. */

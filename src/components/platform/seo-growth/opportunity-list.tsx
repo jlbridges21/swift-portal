@@ -1,5 +1,6 @@
 "use client";
 
+import { consoleDate } from "@/lib/platform-time";
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Check, ChevronDown, ExternalLink, EyeOff, RotateCcw } from "lucide-react";
@@ -207,7 +208,7 @@ function OpportunityCard({ row: r, rank, origin, defaultOpen }: { row: Row; rank
           ) : null}
           {r.review ? (
             <p className="text-xs text-muted">
-              {r.review.status === "open" ? "Reopened" : r.review.status === "reviewed" ? "Reviewed" : "Dismissed"} {new Date(r.review.at).toLocaleDateString()}
+              {r.review.status === "open" ? "Reopened" : r.review.status === "reviewed" ? "Reviewed" : "Dismissed"} {consoleDate(r.review.at)}
               {r.review.by ? ` by ${r.review.by}` : ""}
               {r.review.note ? ` · "${r.review.note}"` : ""}
             </p>

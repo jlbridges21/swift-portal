@@ -1,24 +1,20 @@
-import Link from "next/link";
 import { requireSuperAdminPage } from "@/lib/admin-access";
-import {
-  buildArticles,
-  buildChannels,
-  buildFunnel,
-  buildLifecycles,
-  buildOverview,
-  buildTimeseries,
-  delta,
-} from "@/lib/analytics/aggregate";
-import { loadDashboard, type DashboardSearchParams } from "@/lib/analytics/dashboard";
-import { inRange } from "@/lib/analytics/range";
+import { buildArticles, buildChannels, buildFunnel, buildLifecycles, buildOverview, buildTimeseries } from "@/lib/analytics/aggregate";
+import { loadDashboard, rangeQuery, type DashboardSearchParams } from "@/lib/analytics/dashboard";
+import { buildDrillPayload, buildTrafficBreakdowns, channelName, paidSplit } from "@/lib/analytics/drill";
+import { changeLabel } from "@/lib/platform-labels";
 import { AnalyticsPageHeader } from "@/components/platform/analytics/page-header";
-import { BarList, ColumnChart, FunnelChart, TrendChart } from "@/components/platform/analytics/charts";
-import { CHANNEL_COLORS, KpiCard, Notice, Panel, RateCard, channelLabel, fmtInt, fmtMoney } from "@/components/platform/analytics/ui";
+import { BarList, TrendChart } from "@/components/platform/analytics/charts";
+import { DrillProvider } from "@/components/platform/analytics/drill-provider";
+import { DrillChannelList, DrillDayChart, DrillFunnel, DrillKpi } from "@/components/platform/analytics/overview-drills";
+import { KpiCard, Notice, Panel, RateCard, fmtInt, fmtMoney } from "@/components/platform/analytics/ui";
 import { METRICS } from "@/lib/analytics/metrics-dictionary";
+import Link from "next/link";
 
 export const dynamic = "force-dynamic";
 
 const def = (key: string) => METRICS.find((m) => m.key === key)?.definition;
+const plural = (n: number, one: string, many: string) => `${fmtInt(n)} ${n === 1 ? one : many}`;
 
 export default async function AnalyticsOverviewPage({ searchParams }: { searchParams: Promise<DashboardSearchParams> }) {
   await requireSuperAdminPage();
@@ -29,126 +25,197 @@ export default async function AnalyticsOverviewPage({ searchParams }: { searchPa
   const series = buildTimeseries(loaded.current, lifecycles);
   const channels = buildChannels(loaded.current, lifecycles, "first").sort((a, b) => b.sessions - a.sessions);
   const articles = buildArticles(loaded.current, lifecycles).sort((a, b) => b.pageviews - a.pageviews).slice(0, 6);
-  const d = (k: keyof typeof o) => (prev ? delta(o[k] as number, prev[k] as number) : undefined);
-  const unknownShare = lifecycles.filter((l) => inRange(l.createdAt, range) && l.attribution?.status !== "attributed").length;
+  const payload = buildDrillPayload(loaded.current, lifecycles);
+  const breakdowns = buildTrafficBreakdowns(loaded.current);
+  const split = paidSplit(payload.hits.first_paid);
+  const change = (k: keyof typeof o) => (prev ? changeLabel(o[k] as number, prev[k] as number) : null);
+  const unknownShare = payload.hits.registered.filter((h) => payload.accounts[h.id]?.source === "Unknown").length;
+
+  const q = rangeQuery(range);
+  const signupsHref = `/platform/analytics/accounts${q}`;
+  // The revenue page reads ?period=custom&from&to (inclusive days).
+  const revenueHref = `/platform/revenue/subscriptions?period=custom&from=${range.startDay}&to=${range.endDay}`;
+  const channelStats = channels.map((c) => ({ channel: c.channel, label: channelName(c.channel), sessions: c.sessions, visitors: c.visitors, registrations: c.registrations }));
+  const n = (v: number) => fmtInt(v);
 
   return (
     <div className="space-y-6">
       <AnalyticsPageHeader title="Overview" range={range} loaded={loaded} />
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6">
-        <KpiCard label="Unique visitors" value={fmtInt(o.visitors)} delta={d("visitors")} definition={def("visitors")} hint={`${fmtInt(o.consentedVisitors)} consented`} />
-        <KpiCard label="Sessions" value={fmtInt(o.sessions)} delta={d("sessions")} definition={def("sessions")} />
-        <KpiCard label="Pageviews" value={fmtInt(o.pageviews)} delta={d("pageviews")} definition={def("pageviews")} />
-        <KpiCard label="Blog views" value={fmtInt(o.blogViews)} delta={d("blogViews")} definition={def("blog_views")} />
-        <KpiCard label="Signup CTA clicks" value={fmtInt(o.ctaClicks)} delta={d("ctaClicks")} definition={def("cta_clicks")} />
-        <KpiCard label="Signup started" value={fmtInt(o.signupStarts)} delta={d("signupStarts")} definition={def("signup_starts")} />
-        <KpiCard label="Registrations" value={fmtInt(o.registrations)} delta={d("registrations")} definition={def("registrations")} accent />
-        <KpiCard label="New trials" value={fmtInt(o.trials)} delta={d("trials")} definition={def("trials")} accent />
-        <KpiCard label="Activated" value={fmtInt(o.activated)} delta={d("activated")} definition={def("activated")} accent />
-        <KpiCard label="New paid" value={fmtInt(o.newPaid)} delta={d("newPaid")} definition={def("new_paid")} accent />
-        <KpiCard label="Subscription revenue" value={fmtMoney(o.revenueCents)} delta={d("revenueCents")} definition={def("revenue")} accent />
-        <KpiCard
-          label="From attributed accounts"
-          value={fmtMoney(o.attributedRevenueCents)}
-          definition={def("attributed_revenue")}
-          hint={`${fmtMoney(o.unknownRevenueCents)} from Unknown`}
-        />
-      </div>
+      <DrillProvider payload={payload} breakdowns={breakdowns} channels={channelStats} signupsHref={signupsHref}>
+        <div className="space-y-6">
+          {/* Key four first (Trials, Paid, Revenue, Visitors); 2 columns on phones. */}
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+            <DrillKpi
+              drill="event:trial_started"
+              actionLabel={`Show ${plural(o.trials, "trial", "trials")} started in this range`}
+              label="New trials"
+              value={n(o.trials)}
+              change={change("trials")}
+              definition={def("trials")}
+              definitionKey="trials"
+              accent
+            />
+            <DrillKpi
+              drill="event:first_paid"
+              actionLabel={`Show ${plural(o.newPaid, "new paid customer", "new paid customers")}`}
+              label="New paid"
+              value={n(o.newPaid)}
+              hint={o.newPaid ? `(${fmtInt(split.direct)} paid straight away, ${fmtInt(split.fromTrial)} from trial)` : undefined}
+              change={change("newPaid")}
+              definition={def("new_paid")}
+              definitionKey="new_paid"
+              accent
+            />
+            <KpiCard
+              href={revenueHref}
+              actionLabel="Open subscription payments for this range"
+              label="Subscription revenue"
+              value={fmtMoney(o.revenueCents)}
+              change={change("revenueCents")}
+              definition={def("revenue")}
+              definitionKey="revenue"
+              accent
+            />
+            <DrillKpi
+              drill="traffic:visitors"
+              actionLabel={`Show where the ${n(o.visitors)} visitors came from`}
+              label="Unique visitors"
+              value={n(o.visitors)}
+              change={change("visitors")}
+              definition={def("visitors")}
+              definitionKey="visitors"
+              hint={`${n(o.consentedVisitors)} allowed tracking`}
+            />
+            <DrillKpi
+              drill="event:registered"
+              actionLabel={`Show ${plural(o.registrations, "sign-up", "sign-ups")} in this range`}
+              label="Sign-ups"
+              value={n(o.registrations)}
+              change={change("registrations")}
+              definition={def("registrations")}
+              definitionKey="registrations"
+              accent
+            />
+            <DrillKpi
+              drill="event:activated"
+              actionLabel={`Show ${plural(o.activated, "business", "businesses")} that created a first project`}
+              label="Activated"
+              value={n(o.activated)}
+              change={change("activated")}
+              definition={def("activated")}
+              definitionKey="activated"
+              accent
+            />
+            <DrillKpi drill="traffic:sessions" actionLabel="Show where visits came from" label="Visits" value={n(o.sessions)} change={change("sessions")} definition={def("sessions")} definitionKey="sessions" />
+            <DrillKpi drill="traffic:pageviews" actionLabel="Show the most viewed pages" label="Pageviews" value={n(o.pageviews)} change={change("pageviews")} definition={def("pageviews")} definitionKey="pageviews" />
+            <DrillKpi drill="traffic:blog" actionLabel="Show the most read articles" label="Blog views" value={n(o.blogViews)} change={change("blogViews")} definition={def("blog_views")} definitionKey="blog_views" />
+            <DrillKpi drill="traffic:cta" actionLabel="Show which sign-up buttons were clicked" label="Sign-up button clicks" value={n(o.ctaClicks)} change={change("ctaClicks")} definition={def("cta_clicks")} definitionKey="cta_clicks" />
+            <DrillKpi drill="traffic:signup_start" actionLabel="Show where sign-up visits came from" label="Opened sign-up" value={n(o.signupStarts)} change={change("signupStarts")} definition={def("signup_starts")} definitionKey="signup_starts" />
+            <KpiCard
+              href={revenueHref}
+              actionLabel="Open subscription payments for this range"
+              label="From tracked sources"
+              value={fmtMoney(o.attributedRevenueCents)}
+              definition={def("attributed_revenue")}
+              definitionKey="attributed_revenue"
+              hint={`${fmtMoney(o.unknownRevenueCents)} from unknown sources`}
+            />
+          </div>
 
-      <div className="grid gap-3 md:grid-cols-3">
-        <RateCard label="Visitor → registration" rate={o.visitorToSignup} definition={def("visitor_to_signup") ?? ""} />
-        <RateCard label="Registration → activation" rate={o.signupToActivation} definition={def("signup_to_activation") ?? ""} />
-        <RateCard label="Trial → paid" rate={o.trialToPaid} definition={def("trial_to_paid") ?? ""} />
-      </div>
+          <div className="grid gap-3 md:grid-cols-3">
+            <RateCard label="Visitor → sign-up" rate={o.visitorToSignup} definition={def("visitor_to_signup") ?? ""} definitionKey="visitor_to_signup" />
+            <RateCard label="Sign-up → first project" rate={o.signupToActivation} definition={def("signup_to_activation") ?? ""} definitionKey="signup_to_activation" />
+            <RateCard label="Trial → paid" rate={o.trialToPaid} definition={def("trial_to_paid") ?? ""} definitionKey="trial_to_paid" />
+          </div>
 
-      {o.cancellations || o.paymentFailures ? (
-        <Notice>
-          {fmtInt(o.cancellations)} subscription cancellation{o.cancellations === 1 ? "" : "s"} and {fmtInt(o.paymentFailures)} failed payment
-          {o.paymentFailures === 1 ? "" : "s"} recorded in this range (from Stripe billing webhooks).
-        </Notice>
-      ) : null}
+          {o.cancellations || o.paymentFailures ? (
+            <Notice>
+              {plural(o.cancellations, "subscription was", "subscriptions were")} canceled and {plural(o.paymentFailures, "payment", "payments")} failed in this
+              range.{" "}
+              <Link href={`${signupsHref}&event=subscription_payment_failed`} className="font-medium text-indigo-700 hover:underline">
+                See failed payments
+              </Link>
+            </Notice>
+          ) : null}
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <Panel title="Traffic" description="Daily unique visitors and sessions" className="lg:col-span-2">
-          <TrendChart
-            points={series}
-            series={[
-              { key: "visitors", label: "Visitors", color: "#4F46E5" },
-              { key: "sessions", label: "Sessions", color: "#A855F7" },
-            ]}
-          />
-        </Panel>
-        <Panel title="Acquisition funnel" description="Volumes in this range; each stage has its own unit">
-          <FunnelChart stages={buildFunnel(o)} />
-        </Panel>
-      </div>
+          <div className="grid gap-6 lg:grid-cols-2">
+            <Panel title={`New trials: ${plural(o.trials, "trial", "trials")}`} description="Trials started per day. Click a bar to see who.">
+              <DrillDayChart event="trial_started" days={range.days} hits={payload.hits.trial_started} accounts={payload.accounts} color="#4F46E5" label="Trials" />
+            </Panel>
+            <Panel
+              title={`New paid customers: ${fmtInt(o.newPaid)}`}
+              description={o.newPaid ? `${fmtInt(split.direct)} paid straight away, ${fmtInt(split.fromTrial)} from trial. Click a bar to see who.` : "First subscription payment per day."}
+            >
+              <DrillDayChart event="first_paid" days={range.days} hits={payload.hits.first_paid} accounts={payload.accounts} color="#10B981" label="Paid customers" />
+            </Panel>
+          </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Panel title="New trials" description="Self-serve trials started per day">
-          <ColumnChart points={series} valueKey="trials" label="Trials" color="#4F46E5" />
-        </Panel>
-        <Panel title="New paid customers" description="Businesses with their first subscription payment">
-          <ColumnChart points={series} valueKey="newPaid" label="Paid customers" color="#10B981" />
-        </Panel>
-      </div>
+          <div className="grid items-start gap-6 lg:grid-cols-3">
+            <Panel title="Traffic" description="Daily unique visitors and visits" className="lg:col-span-2">
+              <TrendChart
+                points={series}
+                height={180}
+                series={[
+                  { key: "visitors", label: "Visitors", color: "#4F46E5" },
+                  { key: "sessions", label: "Visits", color: "#A855F7" },
+                ]}
+              />
+            </Panel>
+            <Panel title="Funnel" description="Each step has its own unit. Click a step for details.">
+              <DrillFunnel stages={buildFunnel(o)} />
+            </Panel>
+          </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Panel
-          title="Traffic sources"
-          description="Sessions by acquisition channel"
-          actions={
-            <Link href={`/platform/analytics/acquisition?range=${range.preset}${range.preset === "custom" ? `&from=${range.startDay}&to=${range.endDay}` : ""}`} className="text-sm font-medium text-indigo-600 hover:underline">
-              Details
-            </Link>
-          }
-        >
-          <BarList
-            metric="Sessions"
-            rows={channels.filter((c) => c.sessions > 0).map((c) => ({
-              key: c.channel,
-              label: channelLabel(c.channel),
-              value: c.sessions,
-              color: CHANNEL_COLORS[c.channel],
-              sub: c.registrations ? `${c.registrations} reg.` : undefined,
-              details: [
-                { label: "Visitors", value: c.visitors },
-                { label: "Registrations (first touch)", value: c.registrations },
-              ],
-            }))}
-          />
-        </Panel>
-        <Panel
-          title="Top blog articles"
-          description="By pageviews in this range"
-          actions={
-            <Link href={`/platform/analytics/blog?range=${range.preset}${range.preset === "custom" ? `&from=${range.startDay}&to=${range.endDay}` : ""}`} className="text-sm font-medium text-indigo-600 hover:underline">
-              All articles
-            </Link>
-          }
-        >
-          <BarList
-            metric="Pageviews"
-            rows={articles.map((a) => ({
-              key: a.slug,
-              label: a.title,
-              value: a.pageviews,
-              sub: a.first.registrations ? `${a.first.registrations} reg. (first touch)` : undefined,
-              details: [
-                { label: "Visitors", value: a.visitors },
-                { label: "Signup CTA clicks", value: a.ctaClicks },
-                { label: "Registrations (first touch)", value: a.first.registrations },
-              ],
-            }))}
-            empty="No blog views in this range yet."
-          />
-        </Panel>
-      </div>
+          <div className="grid items-start gap-6 lg:grid-cols-2">
+            <Panel
+              title="Traffic sources"
+              description="Visits by source. Click a source for its sign-ups."
+              actions={
+                <Link href={`/platform/analytics/acquisition${q}`} className="text-sm font-medium text-indigo-600 hover:underline">
+                  Traffic details
+                </Link>
+              }
+            >
+              <DrillChannelList channels={channelStats} />
+            </Panel>
+            <Panel
+              title="Top blog articles"
+              description="By pageviews in this range"
+              actions={
+                <Link href={`/platform/analytics/blog${q}`} className="text-sm font-medium text-indigo-600 hover:underline">
+                  All articles
+                </Link>
+              }
+            >
+              <BarList
+                metric="Pageviews"
+                rows={articles
+                  .filter((a) => a.pageviews > 0)
+                  .map((a) => ({
+                    key: a.slug,
+                    label: a.title,
+                    value: a.pageviews,
+                    href: `/platform/analytics/blog/${a.slug}${q}`,
+                    actionLabel: `Open ${a.title}: ${fmtInt(a.pageviews)} pageviews`,
+                    sub: a.first.registrations ? `${a.first.registrations} sign-up${a.first.registrations === 1 ? "" : "s"}` : undefined,
+                    details: [
+                      { label: "Visitors", value: a.visitors },
+                      { label: "Sign-up button clicks", value: a.ctaClicks },
+                      { label: "Sign-ups (first touch)", value: a.first.registrations },
+                    ],
+                  }))}
+                empty="No blog views in this range yet."
+              />
+            </Panel>
+          </div>
+        </div>
+      </DrillProvider>
 
       {o.registrations ? (
         <p className="text-xs text-muted">
-          {fmtInt(unknownShare)} of {fmtInt(o.registrations)} registrations in this range have Unknown attribution (no analytics consent before signup,
-          tracking unavailable, or registered before analytics shipped). They are never reassigned to a source.
+          {fmtInt(unknownShare)} of {plural(o.registrations, "sign-up", "sign-ups")} in this range have an unknown source (they didn&apos;t allow tracking, or
+          signed up before tracking began). They are never guessed into a source.
         </p>
       ) : null}
     </div>

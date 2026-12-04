@@ -44,6 +44,10 @@ export type BusinessRec = {
   subscription_status: string | null;
   is_protected: boolean | null;
   deleted_at: string | null;
+  /** Optional (older loaders and test fixtures omit them). */
+  comped_until?: string | null;
+  comped_reason?: string | null;
+  referred_by_partner_id?: string | null;
 };
 
 export type AttributionRec = {
@@ -75,6 +79,13 @@ export type AttributionRec = {
 
 export type PaymentRec = { business_id: string; amount_paid_cents: number; paid_at: string };
 export type LifecycleRec = { business_id: string; event_type: string; occurred_at: string };
+/** billing_conversion_events (server-recorded signup/checkout/Stripe events). Read-only here. */
+export type BillingEventRec = {
+  business_id: string | null;
+  event_type: string;
+  properties: Record<string, unknown> | null;
+  occurred_at: string;
+};
 
 export type AttributionModel = "first" | "last";
 
@@ -99,6 +110,10 @@ export type ReportInput = {
   lifecycle: LifecycleRec[];
   articles: { slug: string; title: string }[];
   excludedBusinessIds: ReadonlySet<string>;
+  /** Optional: billing_conversion_events used for trial-start fallback and drill-downs. */
+  billingEvents?: BillingEventRec[];
+  /** Optional: comped / demo / placeholder businesses (flagged even when included). */
+  internalBusinessIds?: ReadonlySet<string>;
 };
 
 // ---------------------------------------------------------------- business lifecycle
@@ -125,10 +140,17 @@ export type BusinessLifecycle = {
   subscriptionStatus: string | null;
   revenueCentsAllTime: number;
   attribution: AttributionRec | null;
+  /** Partner that referred the business, when known. */
+  partnerId: string | null;
+  /** Comped, demo or placeholder business (only present when internal businesses are included). */
+  internal: boolean;
 };
 
 /** Self-serve businesses only (excludes platform-created, protected, excluded ids, deleted). */
-export function buildLifecycles(input: Pick<ReportInput, "businesses" | "attribution" | "firstProjectAt" | "payments" | "excludedBusinessIds">): BusinessLifecycle[] {
+export function buildLifecycles(
+  input: Pick<ReportInput, "businesses" | "attribution" | "firstProjectAt" | "payments" | "excludedBusinessIds"> &
+    Partial<Pick<ReportInput, "billingEvents" | "internalBusinessIds">>
+): BusinessLifecycle[] {
   const attr = new Map(input.attribution.map((a) => [a.business_id, a]));
   const firstPaid = new Map<string, string>();
   const revenue = new Map<string, number>();
@@ -138,6 +160,15 @@ export function buildLifecycles(input: Pick<ReportInput, "businesses" | "attribu
     if (!cur || p.paid_at < cur) firstPaid.set(p.business_id, p.paid_at);
     revenue.set(p.business_id, (revenue.get(p.business_id) ?? 0) + p.amount_paid_cents);
   }
+  // Recorded trial starts. Covers trials that began after signup and expired trials whose
+  // trial_ends_at was cleared.
+  const trialEvent = new Map<string, string>();
+  for (const e of input.billingEvents ?? []) {
+    if (e.event_type !== "free_trial_started" || !e.business_id) continue;
+    const cur = trialEvent.get(e.business_id);
+    if (!cur || e.occurred_at < cur) trialEvent.set(e.business_id, e.occurred_at);
+  }
+  const internal = input.internalBusinessIds ?? new Set<string>();
   return input.businesses
     .filter((b) => b.created_via === "signup" && !b.is_protected && !b.deleted_at && !input.excludedBusinessIds.has(b.id))
     .map((b) => ({
@@ -146,13 +177,15 @@ export function buildLifecycles(input: Pick<ReportInput, "businesses" | "attribu
       slug: b.slug,
       createdAt: b.created_at,
       // Self-serve trials start at registration; trial_ends_at is only set when the plan granted one.
-      trialStartedAt: b.trial_ends_at ? b.created_at : null,
+      trialStartedAt: trialEvent.get(b.id) ?? (b.trial_ends_at ? b.created_at : null),
       trialEndsAt: b.trial_ends_at,
       activatedAt: input.firstProjectAt.get(b.id) ?? null,
       firstPaidAt: firstPaid.get(b.id) ?? null,
       subscriptionStatus: b.subscription_status,
       revenueCentsAllTime: revenue.get(b.id) ?? 0,
       attribution: attr.get(b.id) ?? null,
+      partnerId: b.referred_by_partner_id ?? null,
+      internal: internal.has(b.id),
     }));
 }
 
@@ -240,7 +273,7 @@ export function buildOverview(input: ReportInput, lifecycles: BusinessLifecycle[
   const byId = new Map(lifecycles.map((l) => [l.id, l]));
 
   const cohort = lifecycles.filter((l) => inRange(l.createdAt, r));
-  const trialCohort = cohort.filter((l) => l.trialStartedAt);
+  const trialCohort = lifecycles.filter((l) => inRange(l.trialStartedAt, r));
   const stillTrialing = trialCohort.filter((l) => !l.firstPaidAt && l.trialEndsAt && Date.parse(l.trialEndsAt) > input.now.getTime()).length;
 
   // Consented-visitor cohort: persistent visitors with a session in range who registered at or after that visit.
@@ -325,9 +358,10 @@ export function buildTimeseries(input: ReportInput, lifecycles: BusinessLifecycl
   const ids = new Set(lifecycles.map((l) => l.id));
   for (const l of lifecycles) {
     const reg = points.get(localDay(new Date(l.createdAt), tz));
-    if (reg && inRange(l.createdAt, input.range)) {
-      reg.registrations++;
-      if (l.trialStartedAt) reg.trials++;
+    if (reg && inRange(l.createdAt, input.range)) reg.registrations++;
+    if (l.trialStartedAt && inRange(l.trialStartedAt, input.range)) {
+      const t = points.get(localDay(new Date(l.trialStartedAt), tz));
+      if (t) t.trials++;
     }
     if (l.firstPaidAt && inRange(l.firstPaidAt, input.range)) {
       const p = points.get(localDay(new Date(l.firstPaidAt), tz));

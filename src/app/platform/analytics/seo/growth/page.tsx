@@ -1,5 +1,7 @@
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
+import { AnalyticsPageHeader } from "@/components/platform/analytics/page-header";
+import { consoleDateTime, consoleDayKey } from "@/lib/platform-time";
 import { requireSuperAdminPage } from "@/lib/admin-access";
 import { loadSeoGrowth, type SeoGrowthData } from "@/lib/seo-growth/data";
 import { CONTENT_GAPS, GAP_ACTION_LABELS, NOT_PURSUED, RESEARCH_IDEAS, topicMap } from "@/lib/seo-growth/content-gaps";
@@ -9,7 +11,7 @@ import { MAX_INSPECTIONS } from "@/lib/seo-growth/url-inspection";
 import type { HealthStatus } from "@/lib/seo-growth/health";
 import { KpiCard, Notice, Panel, fmtInt, fmtMoney, fmtPct } from "@/components/platform/analytics/ui";
 import { TrendChart } from "@/components/platform/analytics/charts";
-import { GrowthTabs, RefreshButton } from "@/components/platform/seo-growth/nav";
+import { GrowthTabs, RefreshButton, SeoViews } from "@/components/platform/seo-growth/nav";
 import { parseGrowthView } from "@/lib/seo-growth/views";
 import { HEALTH_COLORS, HEALTH_LABELS, HealthBadge, SampleBadge } from "@/components/platform/seo-growth/badges";
 import { OpportunityList } from "@/components/platform/seo-growth/opportunity-list";
@@ -22,14 +24,42 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 function when(iso: string | null | undefined) {
-  if (!iso) return "never";
-  return new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  return iso ? consoleDateTime(iso) : "never";
 }
 
+/**
+ * The header and tabs render at once; the body streams in. A warm cache (up to 24h) answers in
+ * well under a second; a cold one crawls the site and asks Google (15–30s), so the page shows
+ * "Refreshing…" instead of a blank screen while that runs.
+ */
 export default async function SeoGrowthPage({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
   await requireSuperAdminPage();
   const sp = await searchParams;
   const view = parseGrowthView(sp.view);
+  return (
+    <div>
+      <AnalyticsPageHeader title="SEO growth" range={null} rangeLabel="Last 28 days (Google)">
+        <RefreshButton />
+      </AnalyticsPageHeader>
+      <SeoViews />
+      <Suspense
+        fallback={
+          <div>
+            <GrowthTabs view={view} counts={{}} />
+            <p className="mt-6 flex items-center gap-2 rounded-lg border border-dashed border-border px-4 py-3 text-sm text-muted" role="status">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-indigo-500" aria-hidden />
+              Refreshing… checking the site and Google. The first check of the day can take up to 30 seconds; after that results are saved for a day.
+            </p>
+          </div>
+        }
+      >
+        <GrowthBody view={view} />
+      </Suspense>
+    </div>
+  );
+}
+
+async function GrowthBody({ view }: { view: ReturnType<typeof parseGrowthView> }) {
   const data = await loadSeoGrowth();
 
   const reviews = Object.fromEntries(data.reviews);
@@ -40,15 +70,10 @@ export default async function SeoGrowthPage({ searchParams }: { searchParams: Pr
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-semibold text-heading">SEO growth engine</h2>
-          <p className="text-xs text-muted">
-            Site crawl {when(data.crawl?.finishedAt)} · Google inspection {data.inspection?.status === "ok" ? when(data.inspection.checkedAt) : data.gscConfigured ? "unavailable" : "not connected"} · cached up to 24h
-          </p>
-        </div>
-        <RefreshButton />
-      </div>
+      <p className="mb-3 text-xs text-muted">
+        Site checked {when(data.crawl?.finishedAt)} · Google checked{" "}
+        {data.inspection?.status === "ok" ? when(data.inspection.checkedAt) : data.gscConfigured ? "— unavailable right now" : "— not connected"} · results are saved for up to a day
+      </p>
       <GrowthTabs view={view} counts={{ opportunities: open.length, indexing: needPages, content: contentItems }} />
       <div className="mt-6 space-y-6">
         {data.inspection?.status === "ok" && data.inspection.pending > 0 ? (
@@ -81,7 +106,7 @@ function Overview({ data, open }: { data: SeoGrowthData; open: Rows }) {
   const counts = (["healthy", "attention", "critical", "unknown"] as HealthStatus[]).map((s) => ({ s, n: monitored.filter((h) => h.status === s).length }));
   const high = open.filter((o) => o.priority === "high");
   const historyPoints = Object.values(
-    Object.fromEntries(data.history.map((h) => [h.at.slice(0, 10), { day: h.at.slice(0, 10), indexed: h.indexed, waiting: h.waiting + h.unknown }]))
+    Object.fromEntries(data.history.map((h) => [consoleDayKey(h.at) ?? h.at.slice(0, 10), { day: consoleDayKey(h.at) ?? h.at.slice(0, 10), indexed: h.indexed, waiting: h.waiting + h.unknown }]))
   );
 
   return (

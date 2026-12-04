@@ -3,25 +3,26 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Badge } from "@/components/ui/badge";
+import { EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import type { PlatformBusinessRow } from "@/lib/platform-dashboard";
 import {
   BULK_HARD_DELETE_MAX,
   BULK_LIFECYCLE_MAX,
   BULK_ROUTE_MAX_DURATION_SECONDS,
   evaluateBulkEligibility,
-  formatBulkExclusionSummary,
   type BulkBusinessAction,
   type BulkBusinessSnapshot,
   type BulkItemResult,
 } from "@/lib/platform-business-bulk.shared";
-import { formatCurrency, formatDate } from "@/lib/utils";
-import { formatBytes, formatUsd } from "@/lib/economics/assumptions";
-import { StorageCell } from "@/components/platform/economics/ui";
-import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
+import { businessStatusLabel, plural, sourceLabel, stripeLabel } from "@/lib/platform-labels";
+import { consoleDateTime, consoleRelative } from "@/lib/platform-time";
+import { cn } from "@/lib/utils";
+import { bytes, money, type CellBadge, type TableColumn, type TableFilter, type TableRow } from "@/components/platform/console/data-table";
+import { ConsoleBadge } from "@/components/platform/console/status-badge";
+import { ConfirmAction } from "@/components/platform/console/confirm-action";
+import { SelectableTable } from "@/components/platform/businesses/selectable-table";
+import { businessSegment, isInternalBusiness, subscriptionDisplay } from "@/components/platform/businesses/segments";
 
 /** Per-business infrastructure metrics (Platform Economics). Optional — table works without. */
 export type BusinessEconomicsCell = {
@@ -35,12 +36,52 @@ export type BusinessEconomicsCell = {
   mrr: number;
 };
 
-type SortKey = "storage" | "cost";
-
 type ConfirmState = {
   action: BulkBusinessAction;
   eligible: PlatformBusinessRow[];
   excluded: Array<{ row: PlatformBusinessRow; detail: string; reason: string }>;
+};
+
+const FILTERS: TableFilter[] = [
+  { id: "paying", label: "Paying", field: "_segment", values: ["paying"] },
+  { id: "trialing", label: "Trialing", field: "_segment", values: ["trialing"] },
+  { id: "trial_expired", label: "Trial expired", field: "_segment", values: ["trial_expired"] },
+  { id: "internal", label: "Comped / internal", field: "_segment", values: ["internal"] },
+  { id: "inactive", label: "Suspended / deleted", field: "_segment", values: ["inactive"] },
+];
+
+const ACTION_TEXT: Record<BulkBusinessAction, { label: string; verb: string; consequences: string[] }> = {
+  suspend: {
+    label: "Suspend",
+    verb: "suspended",
+    consequences: [
+      "Their admins, staff and clients are signed out and can't sign in.",
+      "Nothing is deleted. You can reactivate them any time.",
+    ],
+  },
+  restore: {
+    label: "Restore",
+    verb: "restored",
+    consequences: ["Suspended or deleted businesses become active again.", "Their admins and clients can sign in again."],
+  },
+  soft_delete: {
+    label: "Delete",
+    verb: "deleted",
+    consequences: [
+      "Nobody at these businesses can sign in.",
+      "All their data is kept, and you can restore them later.",
+    ],
+  },
+  hard_delete: {
+    label: "Permanently delete",
+    verb: "permanently deleted",
+    consequences: [
+      "Removes all their clients, projects, invoices and other records.",
+      "Deletes their sign-in accounts and every stored photo and file.",
+      "Deletes their Stripe customer.",
+      "This can't be undone. Use Delete instead if you might need them again.",
+    ],
+  },
 };
 
 function toSnapshot(row: PlatformBusinessRow): BulkBusinessSnapshot {
@@ -59,34 +100,40 @@ function toSnapshot(row: PlatformBusinessRow): BulkBusinessSnapshot {
   };
 }
 
-function actionLabel(action: BulkBusinessAction): string {
-  switch (action) {
-    case "suspend":
-      return "Suspend";
-    case "restore":
-      return "Restore";
-    case "soft_delete":
-      return "Soft-delete";
-    case "hard_delete":
-      return "Hard-delete";
-  }
+function excludedReason(e: { reason: string; detail: string }): string {
+  if (e.reason === "protected") return "protected business";
+  if (e.reason === "commission_history") return "has partner commission history";
+  if (e.reason === "already_soft_deleted") return "already deleted";
+  if (e.reason === "already_suspended") return "already suspended";
+  if (e.reason === "not_restorable") return "already active";
+  return e.detail;
+}
+
+function storageLimit(gb: number | null): string {
+  if (gb == null) return "no limit";
+  return gb >= 1024 ? `of ${gb / 1024} TB` : `of ${gb} GB`;
 }
 
 export function PlatformBusinessesTable({
   businesses,
   economics,
+  initialFilter = "all",
+  initialSort = "activity",
+  now,
 }: {
   businesses: PlatformBusinessRow[];
   economics?: Record<string, BusinessEconomicsCell> | null;
+  initialFilter?: string;
+  initialSort?: "activity" | "created";
+  /** Server time, so relative times read the same on both sides. */
+  now: number;
 }) {
   const router = useRouter();
-  const [filter, setFilter] = useState("");
-  const [sort, setSort] = useState<{ key: SortKey; dir: "asc" | "desc" } | null>(null);
+  const [filter, setFilterState] = useState(FILTERS.some((f) => f.id === initialFilter) ? initialFilter : "all");
+  const [hideInternal, setHideInternal] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [confirm, setConfirm] = useState<ConfirmState | null>(null);
-  const [confirmPhrase, setConfirmPhrase] = useState("");
   const [busy, setBusy] = useState(false);
-  const [progress, setProgress] = useState<string | null>(null);
   const [report, setReport] = useState<{
     results: BulkItemResult[];
     orphans: string[];
@@ -98,74 +145,132 @@ export function PlatformBusinessesTable({
   } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const filtered = useMemo(() => {
-    const q = filter.trim().toLowerCase();
-    const rows = !q
-      ? businesses
-      : businesses.filter(
-          (b) =>
-            b.name.toLowerCase().includes(q) ||
-            b.slug.toLowerCase().includes(q) ||
-            b.plan.toLowerCase().includes(q) ||
-            b.status.toLowerCase().includes(q)
-        );
-    if (!sort || !economics) return rows;
-    const val = (b: PlatformBusinessRow) => {
-      const e = economics[b.id];
-      if (!e) return -1;
-      return sort.key === "storage" ? e.storageBytes : e.monthlyCost;
-    };
-    return [...rows].sort((a, b) => (sort.dir === "asc" ? val(a) - val(b) : val(b) - val(a)));
-  }, [businesses, filter, sort, economics]);
+  const setFilter = (id: string) => {
+    setFilterState(id);
+    try {
+      const url = new URL(window.location.href);
+      if (id === "all") url.searchParams.delete("filter");
+      else url.searchParams.set("filter", id);
+      window.history.replaceState(null, "", url.toString());
+    } catch {
+      /* ignore */
+    }
+  };
 
-  function sortHeader(key: SortKey, label: string, title: string) {
-    const active = sort?.key === key;
-    const Icon = active ? (sort!.dir === "asc" ? ArrowUp : ArrowDown) : ArrowUpDown;
-    return (
-      <th className="py-2 pr-3 font-medium" aria-sort={active ? (sort!.dir === "asc" ? "ascending" : "descending") : "none"}>
-        <button
-          type="button"
-          title={title}
-          className={`inline-flex items-center gap-1 whitespace-nowrap hover:text-heading ${active ? "text-heading" : ""}`}
-          onClick={() =>
-            setSort((s) => (s?.key !== key ? { key, dir: "desc" } : s.dir === "desc" ? { key, dir: "asc" } : null))
-          }
-        >
-          {label}
-          <Icon className="h-3 w-3" aria-hidden />
-        </button>
-      </th>
-    );
-  }
+  const byId = useMemo(() => new Map(businesses.map((b) => [b.id, b])), [businesses]);
 
-  const selectedRows = useMemo(
-    () => businesses.filter((b) => selected.has(b.id)),
-    [businesses, selected]
+  const rows: TableRow[] = useMemo(
+    () =>
+      businesses
+        .filter((b) => !(hideInternal && filter !== "internal" && isInternalBusiness(b)))
+        .map((b) => {
+          const e = economics?.[b.id];
+          const status = b.deleted_at ? businessStatusLabel("deleted") : b.status !== "active" ? businessStatusLabel(b.status) : null;
+          return {
+            _id: b.id,
+            _href: `/platform/businesses/${b.id}`,
+            _segment: businessSegment(b),
+            business: { label: b.name, href: `/platform/businesses/${b.id}`, sub: b.is_protected ? `${b.slug} · protected` : b.slug },
+            subscription: subscriptionDisplay(b),
+            created: b.created_at,
+            activity: b.lastActivityAt,
+            revenue: b.lifetimeRevenueCents,
+            clients: b.clientCount,
+            projects: b.projectCount,
+            storage: e ? e.storageBytes : null,
+            cost: e ? Math.round(e.monthlyCost * 100) : null,
+            stripe: stripeLabel(b.stripeStatus),
+            source: sourceLabel(b.created_via),
+            status,
+            plan: b.plan,
+            media: b.mediaCount,
+          };
+        }),
+    [businesses, economics, hideInternal, filter]
   );
 
-  const allFilteredSelected =
-    filtered.length > 0 && filtered.every((b) => selected.has(b.id));
+  const columns: TableColumn[] = useMemo(
+    () => [
+      { key: "business", header: "Business", type: "link", className: "min-w-[12rem]" },
+      {
+        key: "subscription",
+        header: "Subscription",
+        type: "badge",
+        render: (r) => {
+          const b = byId.get(r._id!);
+          const badge = r.subscription as CellBadge;
+          let sub: string | null = null;
+          if (b && businessSegment(b) === "trialing" && b.daysLeftInTrial != null) {
+            sub = b.daysLeftInTrial <= 1 ? "ends within a day" : `ends in ${b.daysLeftInTrial} days`;
+          } else if (b?.isComped) {
+            sub = b.comped_until == null ? "no end date" : b.daysLeftInComp != null ? `ends in ${b.daysLeftInComp} days` : null;
+          }
+          return (
+            <span className="inline-flex flex-col items-start gap-0.5">
+              <ConsoleBadge tone={badge.tone}>{badge.label}</ConsoleBadge>
+              {sub ? <span className="text-xs text-muted">{sub}</span> : null}
+            </span>
+          );
+        },
+      },
+      { key: "created", header: "Created", type: "date" },
+      {
+        key: "activity",
+        header: "Last activity",
+        type: "datetime",
+        render: (r) =>
+          r.activity ? (
+            <span className="whitespace-nowrap" title={consoleDateTime(String(r.activity))}>
+              {consoleRelative(String(r.activity), now)}
+            </span>
+          ) : (
+            <span className="text-muted">—</span>
+          ),
+      },
+      { key: "revenue", header: "Revenue", type: "money", hint: "Paid to this business by its clients, all time" },
+      { key: "clients", header: "Clients", type: "number" },
+      { key: "projects", header: "Projects", type: "number" },
+      {
+        key: "storage",
+        header: "Storage",
+        type: "bytes",
+        render: (r) => {
+          const e = economics?.[r._id!];
+          if (!e) return <span className="text-muted">—</span>;
+          return (
+            <span className="inline-flex flex-col items-end">
+              <span className="whitespace-nowrap tabular-nums">{bytes(e.storageBytes)}</span>
+              <span className={cn("whitespace-nowrap text-xs", e.utilization != null && e.utilization >= 0.9 ? "text-amber-700" : "text-muted")}>
+                {storageLimit(e.allowanceGb)}
+              </span>
+            </span>
+          );
+        },
+      },
+      {
+        key: "cost",
+        header: "Monthly cost",
+        type: "money",
+        hint: "Estimated storage and bandwidth cost per month",
+        render: (r) =>
+          r.cost == null ? (
+            <span className="text-muted">—</span>
+          ) : (
+            <Link href={`/platform/economics/businesses?focus=${r._id}`} className="whitespace-nowrap tabular-nums hover:text-accent hover:underline">
+              {money(Number(r.cost))}/mo
+            </Link>
+          ),
+      },
+      { key: "stripe", header: "Stripe", type: "badge" },
+      { key: "source", header: "Source", type: "badge", defaultHidden: true },
+      { key: "status", header: "Status", type: "badge", defaultHidden: true },
+      { key: "plan", header: "Plan", defaultHidden: true },
+      { key: "media", header: "Media", type: "number", defaultHidden: true },
+    ],
+    [byId, economics, now]
+  );
 
-  function toggleOne(id: string) {
-    setSelected((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  }
-
-  function toggleSelectAllFiltered() {
-    setSelected((prev) => {
-      const next = new Set(prev);
-      if (allFilteredSelected) {
-        for (const b of filtered) next.delete(b.id);
-      } else {
-        for (const b of filtered) next.add(b.id);
-      }
-      return next;
-    });
-  }
+  const selectedRows = useMemo(() => businesses.filter((b) => selected.has(b.id)), [businesses, selected]);
 
   function beginAction(action: BulkBusinessAction) {
     setError(null);
@@ -177,38 +282,28 @@ export function PlatformBusinessesTable({
       if (elig.ok) eligible.push(row);
       else excluded.push({ row, detail: elig.detail, reason: elig.reason });
     }
-    if (eligible.length === 0 && excluded.length === 0) {
-      setError("Select at least one business.");
+    const text = ACTION_TEXT[action];
+    if (eligible.length === 0) {
+      setError(
+        excluded.length
+          ? `None of the selected businesses can be ${text.verb}: ${excluded.map((e) => `${e.row.name} (${excludedReason(e)})`).join(", ")}.`
+          : "Select at least one business."
+      );
       return;
     }
     const cap = action === "hard_delete" ? BULK_HARD_DELETE_MAX : BULK_LIFECYCLE_MAX;
     if (eligible.length > cap) {
-      setError(
-        `Too many eligible businesses for ${actionLabel(action)}: ${eligible.length} selected, max ${cap} per request (timeout ${BULK_ROUTE_MAX_DURATION_SECONDS}s). Narrow the selection.`
-      );
+      setError(`${text.label} works on up to ${cap} businesses at a time. You selected ${eligible.length}. Select fewer and try again.`);
       return;
     }
-    setConfirmPhrase("");
     setConfirm({ action, eligible, excluded });
   }
 
   async function runConfirmed() {
     if (!confirm) return;
     const { action, eligible } = confirm;
-
-    if (action === "hard_delete") {
-      const phrase = confirmPhrase.trim();
-      if (phrase !== "DELETE" && phrase !== String(eligible.length)) {
-        setError(
-          `Type DELETE or the eligible count (${eligible.length}) to confirm hard-delete.`
-        );
-        return;
-      }
-    }
-
     setBusy(true);
     setError(null);
-    setProgress(`Processing 0 / ${eligible.length}…`);
     try {
       const res = await fetch("/api/platform/businesses/bulk", {
         method: "POST",
@@ -218,12 +313,7 @@ export function PlatformBusinessesTable({
           action,
           // Include excluded IDs too so the server reports skips explicitly.
           businessIds: [...eligible.map((r) => r.id), ...confirm.excluded.map((e) => e.row.id)],
-          confirm:
-            action === "hard_delete"
-              ? confirmPhrase.trim() === "DELETE"
-                ? "DELETE"
-                : String(eligible.length)
-              : undefined,
+          confirm: action === "hard_delete" ? "DELETE" : undefined,
         }),
       });
       const data = (await res.json().catch(() => ({}))) as {
@@ -236,8 +326,7 @@ export function PlatformBusinessesTable({
         failed?: number;
         action?: BulkBusinessAction;
       };
-      if (!res.ok) throw new Error(data.error || "Bulk action failed");
-
+      if (!res.ok) throw new Error(data.error || "That didn't work. Try again.");
       setReport({
         results: data.results ?? [],
         orphans: data.orphans ?? [],
@@ -248,413 +337,158 @@ export function PlatformBusinessesTable({
         action: data.action ?? action,
       });
       setConfirm(null);
-      setConfirmPhrase("");
       setSelected(new Set());
-      setProgress(null);
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Bulk action failed");
-      setProgress(null);
+      setError(err instanceof Error ? err.message : "That didn't work. Try again.");
+      setConfirm(null);
     } finally {
       setBusy(false);
     }
   }
 
-  const exclusionPreview = confirm
-    ? formatBulkExclusionSummary(
-        confirm.excluded.map((e) => ({
-          name: e.row.name,
-          reason: e.reason as never,
-          detail: e.detail,
-        }))
-      )
-    : null;
+  const internalCount = useMemo(() => businesses.filter(isInternalBusiness).length, [businesses]);
+
+  const selectionBar = (
+    <div className="sticky top-[var(--platform-sticky-top,0px)] z-20 flex flex-wrap items-center gap-2 rounded-lg border border-border bg-card px-3 py-2.5 shadow-sm">
+      <span className="text-sm font-medium text-heading">{plural(selected.size, "business", "businesses")} selected</span>
+      <div className="ml-auto flex flex-wrap gap-2">
+        <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => beginAction("suspend")}>
+          Suspend
+        </Button>
+        <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => beginAction("restore")}>
+          Restore
+        </Button>
+        <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => beginAction("soft_delete")}>
+          Delete
+        </Button>
+        <Button type="button" variant="outline" size="sm" className="border-red-300 text-red-700" disabled={busy} onClick={() => beginAction("hard_delete")}>
+          Permanently delete
+        </Button>
+        <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => setSelected(new Set())}>
+          Clear
+        </Button>
+      </div>
+    </div>
+  );
+
+  const text = confirm ? ACTION_TEXT[confirm.action] : null;
+  const cap = confirm?.action === "hard_delete" ? BULK_HARD_DELETE_MAX : BULK_LIFECYCLE_MAX;
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div className="sm:max-w-sm flex-1">
-          <Label htmlFor="biz-filter" className="text-xs text-muted">
-            Filter (select-all uses this list only)
-          </Label>
-          <Input
-            id="biz-filter"
-            className="mt-1"
-            placeholder="Filter by name, slug, plan, status…"
-            value={filter}
-            onChange={(e) => setFilter(e.target.value)}
-          />
-          <p className="mt-1 text-xs text-muted">
-            Showing {filtered.length} of {businesses.length}
-            {filter.trim() ? " (filtered)" : ""}
-          </p>
-        </div>
-        <p className="text-xs text-muted">
-          Hard-delete batches capped at {BULK_HARD_DELETE_MAX} · other actions {BULK_LIFECYCLE_MAX} ·
-          route timeout {BULK_ROUTE_MAX_DURATION_SECONDS}s
+    <div className="space-y-3">
+      {error ? (
+        <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+          {error}
         </p>
-      </div>
+      ) : null}
 
-      {selected.size > 0 && !confirm && (
-        <div className="sticky top-[var(--platform-sticky-top,0px)] z-10 flex flex-wrap items-center gap-2 rounded-lg border border-border bg-card px-3 py-3 shadow-sm">
-          <span className="text-sm font-medium text-heading">
-            {selected.size} business{selected.size === 1 ? "" : "es"} selected
-          </span>
-          <div className="ml-auto flex flex-wrap gap-2">
-            <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => beginAction("suspend")}>
-              Suspend
-            </Button>
-            <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => beginAction("restore")}>
-              Restore
-            </Button>
-            <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => beginAction("soft_delete")}>
-              Soft-delete
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="border-red-300 text-red-700"
-              disabled={busy}
-              onClick={() => beginAction("hard_delete")}
-            >
-              Hard-delete
-            </Button>
-            <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => setSelected(new Set())}>
-              Clear
-            </Button>
-          </div>
-        </div>
-      )}
-
-      {error && <p className="text-sm text-red-600">{error}</p>}
-      {progress && <p className="text-sm text-muted">{progress}</p>}
-
-      {report && (
-        <div className="rounded-lg border border-border bg-subtle/40 px-4 py-3 text-sm space-y-2">
+      {report ? (
+        <div className="space-y-2 rounded-lg border border-border bg-subtle/40 px-4 py-3 text-sm">
           <p className="font-medium text-heading">
-            {actionLabel(report.action)} complete — {report.succeeded} succeeded, {report.skipped}{" "}
-            skipped, {report.failed} failed
+            {ACTION_TEXT[report.action].label}: {report.succeeded} done
+            {report.skipped ? `, ${report.skipped} skipped` : ""}
+            {report.failed ? `, ${report.failed} failed` : ""}
           </p>
-          {report.exclusionSummary && (
-            <p className="text-amber-800">{report.exclusionSummary}</p>
-          )}
-          <ul className="max-h-48 overflow-auto space-y-1 text-xs">
+          {report.exclusionSummary ? <p className="text-amber-800">{report.exclusionSummary}</p> : null}
+          <ul className="max-h-48 space-y-1 overflow-auto text-xs">
             {report.results.map((r) => (
               <li key={r.id}>
                 <strong>{r.name}</strong>
-                {r.slug ? ` (${r.slug})` : ""} — {r.outcome}
-                {r.outcome === "skipped" ? `: ${r.detail}` : ""}
-                {r.outcome === "failed" ? `: ${r.error}` : ""}
+                {r.slug ? ` (${r.slug})` : ""}: {r.outcome}
+                {r.outcome === "skipped" ? ` (${r.detail})` : ""}
+                {r.outcome === "failed" ? ` (${r.error})` : ""}
               </li>
             ))}
           </ul>
-          {report.orphans.length > 0 && (
+          {report.orphans.length > 0 ? (
             <div className="rounded border border-amber-300 bg-amber-50 px-3 py-2 text-amber-950">
-              <p className="font-medium">Orphans (storage / Stripe not fully cleaned)</p>
+              <p className="font-medium">Some files or Stripe records could not be removed</p>
               <ul className="mt-1 list-disc pl-4 text-xs">
                 {report.orphans.map((o) => (
                   <li key={o}>{o}</li>
                 ))}
               </ul>
             </div>
-          )}
+          ) : null}
           <Button type="button" size="sm" variant="ghost" onClick={() => setReport(null)}>
             Dismiss
           </Button>
         </div>
-      )}
+      ) : null}
 
-      {confirm && (
-        <div className="rounded-lg border border-border bg-card px-4 py-4 space-y-4">
-          <div>
-            <h3 className="text-base font-semibold text-heading">
-              Confirm {actionLabel(confirm.action).toLowerCase()}
-            </h3>
-            {exclusionPreview && (
-              <p className="mt-2 text-sm text-amber-800">
-                {confirm.excluded.length} of {confirm.eligible.length + confirm.excluded.length}{" "}
-                cannot be {actionLabel(confirm.action).toLowerCase()}d:{" "}
-                {confirm.excluded
-                  .map((e) =>
-                    e.reason === "protected"
-                      ? `${e.row.name} (protected)`
-                      : e.reason === "commission_history"
-                        ? `${e.row.name} (has commission history)`
-                        : `${e.row.name} (${e.detail})`
-                  )
-                  .join(", ")}
-              </p>
+      <SelectableTable
+        id="platform-businesses"
+        columns={columns}
+        rows={rows}
+        searchPlaceholder="Search name or address"
+        filters={FILTERS}
+        filter={filter}
+        onFilterChange={setFilter}
+        defaultSort={initialSort === "created" ? { key: "created", dir: "desc" } : { key: "activity", dir: "desc" }}
+        exportName="businesses"
+        emptyText="No businesses match."
+        caption="Businesses"
+        selected={selected}
+        onSelectedChange={setSelected}
+        selectionBar={selectionBar}
+        toolbar={
+          <button
+            type="button"
+            aria-pressed={hideInternal}
+            onClick={() => setHideInternal((v) => !v)}
+            title="Comped, protected and demo businesses"
+            className={cn(
+              "inline-flex h-10 items-center gap-1.5 rounded-lg border px-3 text-sm font-medium",
+              hideInternal ? "border-accent bg-accent-subtle text-accent" : "border-border bg-card text-heading hover:bg-subtle"
             )}
-          </div>
+          >
+            <EyeOff className="h-4 w-4" aria-hidden />
+            Hide internal/demo
+            <span className="tabular-nums text-muted">{internalCount}</span>
+          </button>
+        }
+      />
 
-          {confirm.action === "hard_delete" ? (
+      <ConfirmAction
+        open={confirm != null}
+        onClose={() => !busy && setConfirm(null)}
+        onConfirm={() => void runConfirmed()}
+        busy={busy}
+        destructive={confirm?.action === "hard_delete" || confirm?.action === "soft_delete"}
+        title={confirm && text ? `${text.label} ${plural(confirm.eligible.length, "business", "businesses")}?` : ""}
+        confirmLabel={confirm && text ? `${text.label} ${confirm.eligible.length}` : "Confirm"}
+        typeToConfirm={confirm?.action === "hard_delete" ? "DELETE" : undefined}
+        consequences={text?.consequences}
+        description={
+          confirm ? (
             <div className="space-y-3">
-              <p className="text-sm text-red-800 font-medium">
-                This is permanent. It removes all CRM data, auth users, media from storage, and the
-                Stripe customer for this mode. It cannot be undone. Prefer soft-delete if you might
-                need the tenant again.
-              </p>
-              <div className="max-h-64 overflow-auto rounded border border-border">
-                <table className="w-full text-left text-xs">
-                  <thead>
-                    <tr className="border-b border-border text-muted">
-                      <th className="p-2">Name</th>
-                      <th className="p-2">Slug</th>
-                      <th className="p-2">Created</th>
-                      <th className="p-2">Clients</th>
-                      <th className="p-2">Projects</th>
-                      <th className="p-2">Media</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {confirm.eligible.map((b) => (
-                      <tr key={b.id} className="border-b border-border last:border-0">
-                        <td className="p-2 font-medium">{b.name}</td>
-                        <td className="p-2">{b.slug}</td>
-                        <td className="p-2">{formatDate(b.created_at)}</td>
-                        <td className="p-2">{b.clientCount}</td>
-                        <td className="p-2">{b.projectCount}</td>
-                        <td className="p-2">{b.mediaCount}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              {confirm.excluded.length > 0 && (
-                <div className="rounded border border-amber-200 bg-amber-50/80 px-3 py-2 text-xs text-amber-950">
-                  <p className="font-medium">Excluded (will not be deleted)</p>
-                  <ul className="mt-1 list-disc pl-4">
-                    {confirm.excluded.map((e) => (
-                      <li key={e.row.id}>
-                        {e.row.name} ({e.row.slug}) — {e.detail}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-              <div>
-                <Label htmlFor="hard-confirm">
-                  Type <strong>DELETE</strong> or <strong>{confirm.eligible.length}</strong> to
-                  confirm
-                </Label>
-                <Input
-                  id="hard-confirm"
-                  className="mt-1 max-w-xs"
-                  value={confirmPhrase}
-                  onChange={(e) => setConfirmPhrase(e.target.value)}
-                  autoComplete="off"
-                  disabled={busy || confirm.eligible.length === 0}
-                />
-              </div>
-            </div>
-          ) : (
-            <div className="space-y-2">
-              <p className="text-sm text-muted">
-                {actionLabel(confirm.action)} the following {confirm.eligible.length} business
-                {confirm.eligible.length === 1 ? "" : "es"}:
-              </p>
-              <ul className="max-h-48 overflow-auto text-sm space-y-1">
+              <ul className="max-h-40 space-y-0.5 overflow-auto rounded-lg border border-border px-3 py-2 text-sm">
                 {confirm.eligible.map((b) => (
-                  <li key={b.id}>
-                    <strong>{b.name}</strong> <span className="text-muted">({b.slug})</span>
+                  <li key={b.id} className="flex justify-between gap-3">
+                    <span className="truncate font-medium text-heading">{b.name}</span>
+                    {confirm.action === "hard_delete" ? (
+                      <span className="shrink-0 text-xs text-muted">
+                        {plural(b.clientCount, "client")} · {plural(b.projectCount, "project")} · {plural(b.mediaCount, "file")}
+                      </span>
+                    ) : (
+                      <span className="shrink-0 text-xs text-muted">{b.slug}</span>
+                    )}
                   </li>
                 ))}
               </ul>
-              {confirm.excluded.length > 0 && (
-                <div className="rounded border border-amber-200 bg-amber-50/80 px-3 py-2 text-xs text-amber-950">
-                  <p className="font-medium">Excluded</p>
-                  <ul className="mt-1 list-disc pl-4">
-                    {confirm.excluded.map((e) => (
-                      <li key={e.row.id}>
-                        {e.row.name} ({e.row.slug}) — {e.detail}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
+              {confirm.excluded.length > 0 ? (
+                <p className="text-sm text-amber-800">
+                  Skipped: {confirm.excluded.map((e) => `${e.row.name} (${excludedReason(e)})`).join(", ")}.
+                </p>
+              ) : null}
+              <p className="text-xs text-muted">
+                Up to {cap} businesses per batch. A batch can take up to {Math.round(BULK_ROUTE_MAX_DURATION_SECONDS / 60)} minutes; keep this page open.
+              </p>
             </div>
-          )}
-
-          <div className="flex flex-wrap gap-2">
-            <Button
-              type="button"
-              disabled={busy || confirm.eligible.length === 0}
-              className={confirm.action === "hard_delete" ? "bg-red-700 hover:bg-red-800" : undefined}
-              onClick={() => void runConfirmed()}
-            >
-              {busy
-                ? "Working…"
-                : confirm.eligible.length === 0
-                  ? "Nothing eligible"
-                  : `Confirm ${actionLabel(confirm.action).toLowerCase()} (${confirm.eligible.length})`}
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={busy}
-              onClick={() => {
-                setConfirm(null);
-                setConfirmPhrase("");
-              }}
-            >
-              Cancel
-            </Button>
-          </div>
-        </div>
-      )}
-
-      <div className="overflow-x-auto">
-        <table className={`w-full text-left text-sm ${economics ? "min-w-[1260px]" : "min-w-[1020px]"}`}>
-          <thead>
-            <tr className="border-b border-border text-muted">
-              <th className="py-2 pr-2 font-medium w-10">
-                <input
-                  type="checkbox"
-                  aria-label="Select all filtered businesses"
-                  checked={allFilteredSelected}
-                  onChange={toggleSelectAllFiltered}
-                  disabled={filtered.length === 0}
-                />
-              </th>
-              <th className="py-2 pr-3 font-medium">Business</th>
-              <th className="py-2 pr-3 font-medium">Source</th>
-              <th className="py-2 pr-3 font-medium">Status</th>
-              <th className="py-2 pr-3 font-medium">Subscription</th>
-              <th className="py-2 pr-3 font-medium">Plan</th>
-              <th className="py-2 pr-3 font-medium">Clients</th>
-              <th className="py-2 pr-3 font-medium">Projects</th>
-              <th className="py-2 pr-3 font-medium">Media</th>
-              {economics ? sortHeader("storage", "Storage", "Measured storage vs plan allowance. Click to sort.") : null}
-              {economics
-                ? sortHeader("cost", "Monthly cost", "Estimated monthly infrastructure cost (storage + bandwidth, marginal rates). Click to sort.")
-                : null}
-              <th className="py-2 pr-3 font-medium">Revenue</th>
-              <th className="py-2 pr-3 font-medium">Stripe</th>
-              <th className="py-2 pr-3 font-medium">Created</th>
-              <th className="py-2 font-medium">Last activity</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filtered.map((b) => {
-              const hardBlocked = b.is_protected || b.hasCommissionHistory;
-              return (
-                <tr
-                  key={b.id}
-                  className={`border-b border-border last:border-0 ${
-                    hardBlocked ? "bg-amber-50/40" : ""
-                  }`}
-                >
-                  <td className="py-3 pr-2">
-                    <input
-                      type="checkbox"
-                      aria-label={`Select ${b.name}`}
-                      checked={selected.has(b.id)}
-                      onChange={() => toggleOne(b.id)}
-                    />
-                  </td>
-                  <td className="py-3 pr-3">
-                    <Link
-                      href={`/platform/businesses/${b.id}`}
-                      className="font-medium text-heading underline"
-                    >
-                      {b.name}
-                    </Link>
-                    <div className="text-xs text-muted">{b.slug}</div>
-                    {b.is_protected && (
-                      <div className="text-xs text-amber-800">protected — hard-delete blocked</div>
-                    )}
-                    {!b.is_protected && b.hasCommissionHistory && (
-                      <div className="text-xs text-amber-800">
-                        commission history — hard-delete blocked
-                      </div>
-                    )}
-                  </td>
-                  <td className="py-3 pr-3">
-                    <Badge variant={b.created_via === "signup" ? "warning" : "default"}>
-                      {b.created_via === "signup" ? "signup" : "platform"}
-                    </Badge>
-                  </td>
-                  <td className="py-3 pr-3">
-                    <Badge
-                      variant={b.deleted_at ? "default" : b.status === "active" ? "success" : "warning"}
-                    >
-                      {b.deleted_at ? "deleted" : b.status}
-                    </Badge>
-                  </td>
-                  <td className="py-3 pr-3">
-                    <div className="flex flex-col gap-1">
-                      <Badge variant={b.requiresPayment ? "warning" : "success"}>
-                        {b.subscription_status}
-                      </Badge>
-                      {b.isComped && (
-                        <span className="text-xs text-muted">
-                          {b.comped_reason || "comped"}
-                          {b.comped_until == null
-                            ? " · permanent"
-                            : b.daysLeftInComp != null
-                              ? ` · ${b.daysLeftInComp}d left`
-                              : ""}
-                        </span>
-                      )}
-                      {b.subscription_status === "trialing" && b.trial_ends_at && (
-                        <span className="text-xs text-muted">
-                          ends {formatDate(b.trial_ends_at)}
-                          {b.daysLeftInTrial != null ? ` · ${b.daysLeftInTrial}d left` : ""}
-                        </span>
-                      )}
-                      {b.requiresPayment && <span className="text-xs text-amber-700">paywalled</span>}
-                    </div>
-                  </td>
-                  <td className="py-3 pr-3">{b.plan}</td>
-                  <td className="py-3 pr-3">{b.clientCount}</td>
-                  <td className="py-3 pr-3">{b.projectCount}</td>
-                  <td className="py-3 pr-3">{b.mediaCount}</td>
-                  {economics ? (
-                    <td className="py-3 pr-3">
-                      {economics[b.id] ? (
-                        <StorageCell
-                          bytes={economics[b.id]!.storageBytes}
-                          allowanceGb={economics[b.id]!.allowanceGb}
-                          utilization={economics[b.id]!.utilization}
-                        />
-                      ) : (
-                        <span className="text-muted">—</span>
-                      )}
-                    </td>
-                  ) : null}
-                  {economics ? (
-                    <td className="py-3 pr-3 whitespace-nowrap tabular-nums">
-                      {economics[b.id] ? (
-                        <Link
-                          href={`/platform/economics/businesses?focus=${b.id}`}
-                          className="hover:underline"
-                          title={`Storage ${formatUsd(economics[b.id]!.storageCost)} · bandwidth ${formatUsd(economics[b.id]!.bandwidthCost)} (${formatBytes(economics[b.id]!.monthlyEgressBytes)} delivered, 30d) · MRR ${formatUsd(economics[b.id]!.mrr)}. Estimated at list unit prices.`}
-                        >
-                          {formatUsd(economics[b.id]!.monthlyCost)}/mo
-                        </Link>
-                      ) : (
-                        <span className="text-muted">—</span>
-                      )}
-                    </td>
-                  ) : null}
-                  <td className="py-3 pr-3">{formatCurrency(b.lifetimeRevenueCents)}</td>
-                  <td className="py-3 pr-3">{b.stripeStatus}</td>
-                  <td className="py-3 pr-3">{formatDate(b.created_at)}</td>
-                  <td className="py-3">{formatDate(b.lastActivityAt)}</td>
-                </tr>
-              );
-            })}
-            {filtered.length === 0 && (
-              <tr>
-                <td colSpan={economics ? 15 : 13} className="py-6 text-center text-muted">
-                  No businesses match this filter.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
+          ) : null
+        }
+      />
     </div>
   );
 }

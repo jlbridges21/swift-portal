@@ -1,6 +1,9 @@
 import type { BusinessEconomicsRow } from "@/lib/platform-economics";
-import { formatBytes, formatPct, formatUsd } from "@/lib/economics/assumptions";
-import { SourceTag, StatLine, StorageCell, marginTone } from "@/components/platform/economics/ui";
+import { formatBytes, formatPct } from "@/lib/economics/assumptions";
+import { SourceTag, StatLine, StorageCell, marginTone, usd } from "@/components/platform/economics/ui";
+import { ConsoleBadge } from "@/components/platform/console/status-badge";
+import { subscriptionLabel } from "@/lib/platform-labels";
+import { consoleDate } from "@/lib/platform-time";
 
 const BUCKET_LABELS: Record<string, string> = {
   "project-media": "Project media",
@@ -16,6 +19,7 @@ const BUCKET_LABELS: Record<string, string> = {
 export function BusinessEconomicsSummary({ row, windowDays }: { row: BusinessEconomicsRow; windowDays: number }) {
   const bandwidth = row.cost.supabaseEgress + row.cost.vercelTransfer;
   const costToServe = row.cost.total + row.stripeFees;
+  const status = subscriptionLabel(row.isComped ? "comped" : row.subscriptionStatus);
   return (
     <div className="grid gap-5 md:grid-cols-3">
       <div>
@@ -24,15 +28,15 @@ export function BusinessEconomicsSummary({ row, windowDays }: { row: BusinessEco
           <SourceTag kind="actual" />
         </div>
         <StatLine label="Plan" value={row.planName} />
-        <StatLine label="Status" value={row.isComped ? "comped" : row.subscriptionStatus} />
-        <StatLine label="Billing" value={row.interval ?? "—"} />
-        <StatLine label="MRR (list, monthly equiv.)" value={formatUsd(row.mrr)} />
+        <StatLine label="Status" value={<ConsoleBadge tone={status.tone}>{status.label}</ConsoleBadge>} />
+        <StatLine label="Billing" value={row.interval === "annual" ? "Annual" : row.interval === "monthly" ? "Monthly" : "—"} />
+        <StatLine label="MRR (list, monthly equiv.)" value={usd(row.mrr)} />
         <StatLine
           label="Last invoice (monthly equiv.)"
-          value={row.lastInvoiceMonthly != null ? formatUsd(row.lastInvoiceMonthly) : "—"}
-          hint={row.lastPaidAt ? new Date(row.lastPaidAt).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : undefined}
+          value={row.lastInvoiceMonthly != null ? usd(row.lastInvoiceMonthly) : "—"}
+          hint={row.lastPaidAt ? consoleDate(row.lastPaidAt) : undefined}
         />
-        <StatLine label="Collected lifetime" value={formatUsd(row.collectedLifetime)} />
+        <StatLine label="Collected lifetime" value={usd(row.collectedLifetime)} />
         {(row.introOfferRedeemed || row.referredByPartner) && (
           <p className="mt-2 text-xs text-muted">
             {row.introOfferRedeemed ? "Intro offer redeemed. " : ""}
@@ -66,14 +70,14 @@ export function BusinessEconomicsSummary({ row, windowDays }: { row: BusinessEco
           <h3 className="text-xs font-semibold uppercase tracking-wide text-muted">Cost to serve / month</h3>
           <SourceTag kind="estimated" />
         </div>
-        <StatLine label="Storage" value={formatUsd(row.cost.storage)} />
-        <StatLine label="Bandwidth" value={formatUsd(bandwidth)} hint={row.cost.vercelTransfer ? `incl. ${formatUsd(row.cost.vercelTransfer)} Vercel` : undefined} />
-        <StatLine label="Image transformations" value={formatUsd(row.cost.imageTransforms)} />
-        <StatLine label="Stripe fees" value={formatUsd(row.stripeFees)} />
-        <StatLine label={<span className="font-medium text-heading">Total cost to serve</span>} value={<span className="font-medium">{formatUsd(costToServe)}</span>} />
+        <StatLine label="Storage" value={usd(row.cost.storage)} />
+        <StatLine label="Bandwidth" value={usd(bandwidth)} hint={row.cost.vercelTransfer ? `incl. ${usd(row.cost.vercelTransfer)} Vercel` : undefined} />
+        <StatLine label="Image transformations" value={usd(row.cost.imageTransforms)} />
+        <StatLine label="Stripe fees" value={usd(row.stripeFees)} />
+        <StatLine label={<span className="font-medium text-heading">Total cost to serve</span>} value={<span className="font-medium">{usd(costToServe)}</span>} />
         <StatLine
           label={<span className="font-medium text-heading">Contribution</span>}
-          value={<span className={`font-semibold ${marginTone(row.margin)}`}>{formatUsd(row.contribution)}</span>}
+          value={<span className={`font-semibold ${marginTone(row.margin)}`}>{usd(row.contribution)}</span>}
           hint={formatPct(row.margin, 1)}
         />
         <p className="mt-2 text-xs text-muted">

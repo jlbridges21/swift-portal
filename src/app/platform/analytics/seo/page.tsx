@@ -4,6 +4,7 @@ import type { DashboardSearchParams } from "@/lib/analytics/dashboard";
 import { loadSearchConsole } from "@/lib/analytics/search-console";
 import { getAllArticles } from "@/lib/blog/registry";
 import { AnalyticsPageHeader } from "@/components/platform/analytics/page-header";
+import { SeoViews } from "@/components/platform/seo-growth/nav";
 import { BarList, TrendChart } from "@/components/platform/analytics/charts";
 import { KpiCard, Notice, Panel, fmtInt, fmtPct } from "@/components/platform/analytics/ui";
 
@@ -19,7 +20,8 @@ export default async function SeoPage({ searchParams }: { searchParams: Promise<
   if (result.status === "not_configured") {
     return (
       <div className="space-y-6">
-        <AnalyticsPageHeader title="SEO performance" range={range} />
+        <AnalyticsPageHeader title="SEO · Search performance" range={range} />
+        <SeoViews />
         <Panel title="Google Search Console: Not connected" description="Nothing on this tab is estimated. It stays empty until Google data is connected.">
           <ol className="list-decimal space-y-2 pl-5 text-sm text-heading">
             <li>
@@ -58,7 +60,8 @@ export default async function SeoPage({ searchParams }: { searchParams: Promise<
   if (result.status === "error") {
     return (
       <div className="space-y-6">
-        <AnalyticsPageHeader title="SEO performance" range={range} />
+        <AnalyticsPageHeader title="SEO · Search performance" range={range} />
+        <SeoViews />
         <Notice tone="warn">
           Search Console is configured but the request failed: {result.message}. Check that the service account was added to the property and that
           GSC_SITE_URL matches the property exactly.
@@ -79,7 +82,8 @@ export default async function SeoPage({ searchParams }: { searchParams: Promise<
 
   return (
     <div className="space-y-6">
-      <AnalyticsPageHeader title="SEO performance" range={range} />
+      <AnalyticsPageHeader title="SEO · Search performance" range={range} />
+        <SeoViews />
       <Notice>
         Google Search Console data for <code className="text-xs">{result.siteUrl}</code>, aggregated by Google (Pacific Time days, 2–3 day delay;{" "}
         {dayCount} day{dayCount === 1 ? "" : "s"} available in this range). Search clicks will not equal first-party sessions.

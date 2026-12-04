@@ -6,6 +6,8 @@ import { parseReportRange, reportingTimeZone } from "@/lib/analytics/range";
 import { searchConsoleConfig } from "@/lib/analytics/search-console";
 import { getPlatformRootDomain } from "@/lib/site-metadata";
 import { Notice, Panel, fmtInt } from "@/components/platform/analytics/ui";
+import { AnalyticsPageHeader } from "@/components/platform/analytics/page-header";
+import { consoleDateTime } from "@/lib/platform-time";
 
 export const dynamic = "force-dynamic";
 
@@ -49,6 +51,7 @@ export default async function DiagnosticsPage() {
 
   return (
     <div className="space-y-6">
+      <AnalyticsPageHeader title="Tracking health" range={null} rangeLabel="Last 24 hours" />
       <Notice>
         Health checks for the analytics pipeline. Only counts and timestamps are shown; no visitor-level records. Ignored events (bots, other hosts,
         rate limits) are never stored, so they can&apos;t be counted here. Check them in the browser instead: every response from{" "}
@@ -89,9 +92,9 @@ export default async function DiagnosticsPage() {
           <dl className="space-y-2 text-sm">
             {(
               [
-                ["Latest event", `${diag.latestEventAt ?? "—"} (${ago(diag.latestEventAt)})`],
-                ["Latest session", `${diag.latestSessionAt ?? "—"} (${ago(diag.latestSessionAt)})`],
-                ["Latest signup attribution", `${diag.latestAttributionAt ?? "—"} (${ago(diag.latestAttributionAt)})`],
+                ["Latest event", `${consoleDateTime(diag.latestEventAt)} (${ago(diag.latestEventAt)})`],
+                ["Latest session", `${consoleDateTime(diag.latestSessionAt)} (${ago(diag.latestSessionAt)})`],
+                ["Latest signup attribution", `${consoleDateTime(diag.latestAttributionAt)} (${ago(diag.latestAttributionAt)})`],
                 ["Today's cookieless salt", diag.saltToday === null ? "—" : diag.saltToday ? "Present" : "Not created yet (no cookieless visits today)"],
                 ["Pageviews", fmtInt(diag.last24h?.pageviews ?? 0)],
                 ["Signup CTA clicks", fmtInt(diag.last24h?.ctaClicks ?? 0)],
