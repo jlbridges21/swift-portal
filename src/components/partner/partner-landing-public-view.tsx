@@ -111,11 +111,6 @@ export function PartnerLandingPublicView({ content }: Props) {
                     {content.ctaLabel}
                   </Button>
                 </Link>
-                <Link href="/partners">
-                  <Button variant="outline" className="min-h-11 border-border bg-white px-6">
-                    About the Partner Program
-                  </Button>
-                </Link>
               </div>
               <p className="mt-4 text-xs text-muted">
                 Visiting this page attributes your signup to {content.brandName} when you create a
