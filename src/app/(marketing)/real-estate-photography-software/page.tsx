@@ -20,6 +20,8 @@ import {
 import { BrandProvider } from "@/components/brand/brand-provider";
 import { MarketingShell } from "@/components/marketing/marketing-chrome";
 import { AlsoIncluded } from "@/components/marketing/growth/growth-parts";
+import { Testimonials } from "@/components/marketing/testimonials";
+import { CLIENT_ACCESS_ANSWER } from "@/lib/product-facts";
 import { PropertyDesignSwitcher } from "@/components/marketing/growth/property-design-switcher";
 import { platformPortalBrand } from "@/lib/public-host-chrome";
 import { requirePlatformMarketingHost } from "@/lib/marketing-host";
@@ -139,7 +141,7 @@ export default async function RealEstatePhotographySoftwarePage() {
               { task: "Scheduling", before: "Texting times back and forth", after: "The agent books a real open time, or picks from times you offer; it lands on your Google or Outlook calendar" },
               { task: "Updates", before: "\"Any update on Oak Street?\"", after: "The agent sees the project stage in the portal" },
               { task: "Payment", before: "Separate invoice app, manual reminders", after: "Card payment through your own Stripe account, deposit on approval if you want one" },
-              { task: "Delivery", before: "Folder links that expire or get lost", after: "One link per property: photos, video, tours, Print or MLS sizes, ZIP download" },
+              { task: "Delivery", before: "Folder links that expire or get lost", after: "One link per property: photos, video, tours, full-size (original), MLS-size (2048px) and ZIP downloads" },
             ]}
           />
         </Section>
@@ -278,8 +280,8 @@ export default async function RealEstatePhotographySoftwarePage() {
               body={
                 <p>
                   Upload photos, video, Kuula 360 tours, and 3D embeds such as Matterport to the project. Agents approve each item or
-                  request changes with written feedback, comment on videos at exact timestamps, then download Print (original) or
-                  MLS-sized (2048px) files, one at a time or as a ZIP. Share links let an assistant or co-listing agent view files
+                  request changes with written feedback, comment on videos at exact timestamps, then download full-size (original) or
+                  MLS-size (2048px) files, one at a time or as a ZIP. Share links let an assistant or co-listing agent view files
                   without an account.
                 </p>
               }
@@ -390,7 +392,7 @@ export default async function RealEstatePhotographySoftwarePage() {
                 { icon: Palette, title: "Logo, colors, light or dark theme", body: "Set once in the guided setup; every project inherits it." },
                 { icon: Users, title: "Your domain", body: "Use yourname.shootportal.app or connect portal.yourstudio.com with DNS verification." },
                 { icon: MessagesSquare, title: "Messages on the job", body: "Conversations stay attached to the listing, not buried in your phone." },
-                { icon: Images, title: "Everything for the listing", body: "Estimate, shoot time, media, payment, and downloads behind one login." },
+                { icon: Images, title: "Everything for the listing", body: "Estimate, shoot time, media, payment, and downloads behind one link." },
               ]}
             />
           </div>
@@ -501,12 +503,7 @@ export default async function RealEstatePhotographySoftwarePage() {
               },
               {
                 q: "Do agents need an account?",
-                a: (
-                  <p>
-                    The agent who orders signs in to their portal. You can also send share links so an assistant or co-listing agent can view the files
-                    without an account.
-                  </p>
-                ),
+                a: <p>{CLIENT_ACCESS_ANSWER}</p>,
               },
               {
                 q: "Is there a free trial?",
@@ -528,6 +525,8 @@ export default async function RealEstatePhotographySoftwarePage() {
         <RelatedNext heading="Free tools and templates" tools={["real-estate-pricing", "quote-builder"]} resources={["real-estate-photography-pricing-sheet", "real-estate-photography-shot-list"]} />
 
         <AlsoIncluded />
+
+        <Testimonials only={["CV Drone and Photo"]} title="What a photographer says" />
 
         <FinalCta
           ctaId={cta("final")}

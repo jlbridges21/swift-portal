@@ -463,7 +463,7 @@ export const article: BlogArticle = {
             adjustments across a set of up to 200 photos. Save to Project updates the
             client&apos;s gallery directly, so there&apos;s no export and re-upload step.
           </p>
-          <Figure caption="Example numbers for illustration — not market rates. A conceptual breakdown of where a single drone job's price goes.">
+          <Figure caption="Example numbers for illustration, not market rates. A conceptual breakdown of where a single drone job's price goes.">
             <CostBreakdown
               totalLabel="Example drone job price"
               items={[
@@ -591,7 +591,7 @@ export const article: BlogArticle = {
             assumptions in writing, and it makes saying yes easy. Break the price into deliverables, list travel on its
             own line, say how many revisions are included, set an expiry date, and state the deposit up front.
           </p>
-          <Figure caption="Example numbers for illustration — not market rates. A sample commercial drone estimate with deliverable line items, a distance-based travel fee, and a deposit due on approval.">
+          <Figure caption="Example numbers for illustration, not market rates. A sample commercial drone estimate with deliverable line items, a distance-based travel fee, and a deposit due on approval.">
             <SampleEstimate
               title="Aerial package: Northgate business park"
               client="Atlas Build"

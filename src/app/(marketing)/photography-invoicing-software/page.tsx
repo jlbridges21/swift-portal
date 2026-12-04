@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import { BrandProvider } from "@/components/brand/brand-provider";
 import { MarketingShell } from "@/components/marketing/marketing-chrome";
-import { AlsoIncluded } from "@/components/marketing/growth/growth-parts";
+import { AlsoIncluded, AppWindow } from "@/components/marketing/growth/growth-parts";
 import { platformPortalBrand } from "@/lib/public-host-chrome";
 import { requirePlatformMarketingHost } from "@/lib/marketing-host";
 import { loadBlogRenderContext } from "@/lib/blog/render-context";
@@ -76,8 +76,8 @@ export default async function PhotographyInvoicingSoftwarePage() {
           }
           subtitle={
             <>
-              ShootPortal is photography invoicing software built into each project. The estimate, the approval, the deposit, the payment
-              request, and the receipt sit next to the shoot and the files, and clients pay by card straight into your own Stripe account.
+              The client approves the price, pays by card, and gets a receipt, all on the project you shot. The money goes
+              straight into your own Stripe account, and the balance, the files, and the payment history stay next to the job.
             </>
           }
           ctaId={cta("hero")}
@@ -137,9 +137,9 @@ export default async function PhotographyInvoicingSoftwarePage() {
 
         <DemoShowcase
           title="From estimate to payment, on real screens"
-          intro="A 37-second walkthrough: the instant preliminary estimate, your official estimate, the client's approval, the payment link created on approval, Stripe checkout, and marking a check paid."
+          intro="One job, start to finish: a $650 proposal, the client's approval with a 30% deposit, the payment link sent on approval, the deposit paid with a receipt, and the $455 balance paid from the portal."
           video={MEDIA.invoicing.demo}
-          points={["Convert the preliminary estimate to an official one", "Optional: the payment link is created when the client approves", "Paid by card through Stripe, or mark a check or cash paid"]}
+          points={["Official proposals with deposit terms", "The payment link goes out when the client approves", "Card, wallet or bank, straight to your Stripe"]}
           ctaId={cta("demo")}
           trialDays={ctx.trialDays}
           ctaLabel="Take your next payment through ShootPortal"
@@ -250,7 +250,12 @@ export default async function PhotographyInvoicingSoftwarePage() {
           title="Invoicing app or project payments?"
           intro="ShootPortal takes payment for jobs. It doesn't replace your accounting software, and it isn't trying to."
         >
-          <ShowcaseImage image={MEDIA.invoicing.comparison} className="mk-reveal mx-auto mb-10 max-w-4xl" sizes="(min-width: 1024px) 896px, 100vw" />
+          <figure className="mk-reveal mx-auto mb-10 max-w-4xl">
+            <AppWindow image={MEDIA.analytics.commandCenter} url="yourbusiness.shootportal.app/admin" />
+            <figcaption className="mt-3 text-center text-xs text-[#64748B]">
+              Payments from every project add up in the Command Center: revenue, and the jobs still awaiting payment. {REAL_CAPTURE_NOTE}
+            </figcaption>
+          </figure>
           <ApproachCompare
             left={{
               label: "Invoicing and accounting apps",

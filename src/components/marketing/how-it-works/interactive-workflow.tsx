@@ -12,6 +12,8 @@ import {
   PackageCheck,
 } from "lucide-react";
 import { HOW_IT_WORKS_STAGES } from "./constants";
+import { LoopVideo } from "@/components/solutions/solution-media";
+import { MEDIA } from "@/lib/solution-media";
 import { cn } from "@/lib/utils";
 
 const ICONS = [
@@ -27,142 +29,36 @@ const ICONS = [
 
 function StagePanel({ index }: { index: number }) {
   const stage = HOW_IT_WORKS_STAGES[index];
-  if (!stage) return null;
+  const clip = MEDIA.howItWorks.stages[index];
+  if (!stage || !clip) return null;
 
   return (
     <div className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-[0_18px_40px_-24px_rgba(15,23,42,0.35)]">
-      <div className="flex items-center justify-between border-b border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3">
-        <div>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#4F46E5]">
-            Stage {index + 1}
+      <div className="grid gap-0 lg:grid-cols-[0.8fr_1.2fr]">
+        <div className="flex flex-col p-5 sm:p-6">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#4F46E5]">
+            Stage {index + 1} of {HOW_IT_WORKS_STAGES.length} · {stage.title}
           </p>
-          <p className="text-sm font-semibold text-[#0F172A]">{stage.panelTitle}</p>
-        </div>
-        <span className="rounded-md bg-[#4F46E5]/10 px-2 py-1 text-[11px] font-semibold text-[#4F46E5]">
-          {stage.title}
-        </span>
-      </div>
-      <div className="grid gap-0 md:grid-cols-[1.1fr_0.9fr]">
-        <div className="space-y-3 p-4 sm:p-5">
-          <p className="text-sm font-medium text-[#0F172A]">{stage.lead}</p>
-          <p className="text-sm leading-relaxed text-[#475569]">{stage.body}</p>
-          <p className="text-xs text-[#64748B]">{stage.panelHint}</p>
-
-          {index === 0 ? (
-            <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3">
-              <p className="text-[11px] font-semibold text-[#0F172A]">Incoming request</p>
-              <p className="mt-1 text-xs text-[#475569]">
-                Avery Chen · 214 Oak Street · Photos + drone
-              </p>
-            </div>
-          ) : null}
-
-          {index === 1 ? (
-            <div className="rounded-xl border border-[#E2E8F0] p-3">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-medium text-[#0F172A]">Listing Media Package</span>
-                <span className="font-semibold text-[#0F172A]">$450</span>
-              </div>
-              <button
-                type="button"
-                tabIndex={-1}
-                className="mt-3 w-full rounded-lg bg-[#4F46E5] py-2 text-xs font-semibold text-white"
-              >
-                Send estimate
-              </button>
-            </div>
-          ) : null}
-
-          {index === 2 ? (
-            <div className="flex items-center gap-2 rounded-xl border border-[#16A34A]/25 bg-[#F0FDF4] px-3 py-3 text-sm font-medium text-[#15803D]">
-              <Check className="h-4 w-4" />
-              Client approved. Ready to schedule.
-            </div>
-          ) : null}
-
-          {index === 3 ? (
-            <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3">
-              <p className="text-[10px] font-semibold uppercase tracking-wide text-[#4F46E5]">
-                Calendar
-              </p>
-              <p className="mt-1 text-sm font-semibold text-[#0F172A]">Sat · 10:00 AM</p>
-              <p className="text-xs text-[#475569]">214 Oak Street · Listing Media</p>
-            </div>
-          ) : null}
-
-          {index === 4 ? (
-            <ul className="space-y-2 text-xs text-[#475569]">
-              <li className="rounded-lg border border-[#E2E8F0] px-3 py-2">Address: 214 Oak Street</li>
-              <li className="rounded-lg border border-[#E2E8F0] px-3 py-2">
-                Services: Photos, drone, twilight
-              </li>
-              <li className="rounded-lg border border-[#E2E8F0] px-3 py-2">
-                Notes: Lockbox code in project
-              </li>
-            </ul>
-          ) : null}
-
-          {index === 5 ? (
-            <div className="space-y-2">
-              <div className="grid grid-cols-3 gap-2">
-                {[1, 2, 3].map((n) => (
-                  <div
-                    key={n}
-                    className="aspect-[4/3] rounded-lg bg-gradient-to-br from-slate-200 to-slate-100"
-                  />
-                ))}
-              </div>
-              <p className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-xs text-[#0F172A]">
-                “Please keep the dusk exterior and swap photo 3.”
-              </p>
-            </div>
-          ) : null}
-
-          {index === 6 ? (
-            <div className="rounded-xl border border-[#E2E8F0] p-3">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-[#0F172A]">Invoice #1042</span>
-                <span className="rounded-md bg-[#16A34A]/10 px-2 py-0.5 text-[10px] font-semibold text-[#15803D]">
-                  Paid
-                </span>
-              </div>
-              <p className="mt-2 text-lg font-semibold text-[#0F172A]">$450.00</p>
-            </div>
-          ) : null}
-
-          {index === 7 ? (
-            <div className="rounded-xl border border-[#16A34A]/20 bg-[#F0FDF4] p-3">
-              <p className="text-xs font-semibold text-[#15803D]">Final files ready</p>
-              <p className="mt-1 text-xs text-[#475569]">
-                Client can download from the portal. No extra link chase.
-              </p>
-            </div>
-          ) : null}
-        </div>
-
-        <div className="border-t border-[#E2E8F0] bg-[#0F172A] p-4 text-slate-300 md:border-l md:border-t-0">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-            Project record
-          </p>
-          <p className="mt-2 text-sm font-semibold text-white">214 Oak Street</p>
-          <p className="mt-1 text-xs text-slate-400">Avery Chen · Northside Realty</p>
-          <ul className="mt-4 space-y-2 text-xs">
+          <p className="mt-2 text-lg font-semibold text-[#0F172A]">{stage.lead}</p>
+          <p className="mt-2 text-sm leading-relaxed text-[#475569]">{stage.body}</p>
+          <ol className="mt-5 grid grid-cols-4 gap-1.5" aria-label="Progress">
             {HOW_IT_WORKS_STAGES.map((s, i) => (
               <li
                 key={s.key}
                 className={cn(
-                  "flex items-center justify-between rounded-md px-2 py-1.5",
-                  i === index ? "bg-white/10 text-white" : "text-slate-500"
+                  "flex items-center gap-1 rounded-md px-1.5 py-1 text-[10px] font-medium",
+                  i === index ? "bg-[#4F46E5] text-white" : i < index ? "bg-[#EEF2FF] text-[#3730A3]" : "bg-[#F1F5F9] text-[#64748B]"
                 )}
               >
-                <span>{s.title}</span>
-                {i < index ? <Check className="h-3.5 w-3.5 text-[#4ADE80]" /> : null}
-                {i === index ? (
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#818CF8]" />
-                ) : null}
+                {i < index ? <Check className="h-3 w-3 shrink-0" aria-hidden /> : null}
+                <span className="truncate">{s.title}</span>
               </li>
             ))}
-          </ul>
+          </ol>
+          <p className="mt-auto pt-5 text-xs text-[#64748B]">{stage.panelHint}. Real ShootPortal screens, sample client data.</p>
+        </div>
+        <div className="border-t border-[#E2E8F0] bg-[#0B1124] p-3 sm:p-4 lg:border-l lg:border-t-0">
+          <LoopVideo key={clip.mp4} video={clip} frame="none" className="overflow-hidden rounded-xl" />
         </div>
       </div>
     </div>

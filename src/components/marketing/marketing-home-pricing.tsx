@@ -10,8 +10,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { signupHref } from "@/lib/signup-intent";
-import { formatUsd } from "@/lib/trial-conversion";
-import { quotePlan, quoteInterval, subscribeSaveLabel } from "@/lib/intro-offer";
+import { introOfferSavingsLabel, quoteInterval } from "@/lib/intro-offer";
 
 type BillingInterval = "monthly" | "annual";
 
@@ -40,11 +39,8 @@ export function MarketingHomePricing({
   const monthlyLabel = formatPlanPrice(monthlyCents);
   const annualMonthlyLabel = formatPlanPrice(annualMonthlyCents);
   const savingsLabel = formatAnnualSavingsLabel(monthlyCents, annualMonthlyCents);
-  // Subscribe & Save vs. paying monthly: annual $85, monthly $15.
-  const introQuotes = quotePlan(
-    { monthlyCents: monthlyCents ?? null, annualPerMonthCents: annualMonthlyCents ?? null },
-    true
-  );
+  // Subscribe & Save is the intro coupon only ($15 monthly, $25 annual). Annual billing's own
+  // saving is shown separately, so the two discounts are never added into one bigger number.
   const planName = plan?.name ?? "Studio";
   const description = STUDIO_DESCRIPTION;
 
@@ -130,41 +126,46 @@ export function MarketingHomePricing({
               or {annualMonthlyLabel}/month billed annually
             </p>
           ) : null}
-          {interval === "annual" && savingsLabel ? (
-            <p className="text-sm font-semibold text-[#4F46E5]">{savingsLabel}</p>
+          {interval === "annual" && annualMonthlyCents != null ? (
+            <p className="text-sm font-semibold text-[#4F46E5]">
+              {formatPlanPrice(annualMonthlyCents * 12)} a year{savingsLabel ? `. ${savingsLabel} compared with monthly.` : "."}
+            </p>
           ) : null}
         </div>
 
         <p className="mt-4 text-sm text-[#475569]">Cancel anytime.</p>
 
-        {/* Two clear paths: try free first, or pay now and skip the trial. */}
-        <div className="mt-6 grid gap-4 sm:grid-cols-2">
+        {/* One primary path (the free trial), with paying today as a quieter option below it. */}
+        <div className="mt-6">
           {trialDays > 0 ? (
-            <div>
+            <>
               <Link href={signupHref()} className="block" data-sp-cta={ctaId}>
                 <Button className="min-h-12 w-full bg-[#4F46E5] text-base font-semibold text-white hover:bg-[#4338CA]">
-                  Start Free Trial
+                  Start your {trialDays}-day free trial
                 </Button>
               </Link>
-              <p className="mt-2 text-center text-xs text-[#475569]">
-                {trialDays} days free. No credit card required.
-              </p>
-            </div>
+              <p className="mt-2 text-center text-xs text-[#475569]">No credit card required.</p>
+            </>
           ) : null}
-          <div className={trialDays > 0 ? undefined : "sm:col-span-2"}>
+          <div className={cn("text-center", trialDays > 0 ? "mt-5 border-t border-[#E2E8F0] pt-4" : undefined)}>
             <Link
               href={signupHref({ interval })}
-              className="block"
+              className={cn(
+                trialDays > 0
+                  ? "inline-flex min-h-11 items-center text-sm font-semibold text-[#4F46E5] underline-offset-4 hover:underline"
+                  : "block"
+              )}
               data-sp-cta={ctaId ? `${ctaId}_subscribe_${interval}` : undefined}
             >
-              <Button
-                variant="outline"
-                className="min-h-12 w-full border-[#4F46E5] bg-white text-base font-semibold text-[#4F46E5] hover:bg-[#EEF2FF]"
-              >
-                Subscribe &amp; Save {subscribeSaveLabel(introQuotes, interval)}
-              </Button>
+              {trialDays > 0 ? (
+                <>Ready now? Subscribe today and save {introOfferSavingsLabel(interval)}</>
+              ) : (
+                <Button className="min-h-12 w-full bg-[#4F46E5] text-base font-semibold text-white hover:bg-[#4338CA]">
+                  Subscribe &amp; Save {introOfferSavingsLabel(interval)}
+                </Button>
+              )}
             </Link>
-            <p className="mt-2 text-center text-xs text-[#475569]">
+            <p className="mt-1 text-xs text-[#475569]">
               {interval === "annual" && annualMonthlyCents != null
                 ? `${quoteInterval("annual", annualMonthlyCents * 12, true).summary}. Billed today.`
                 : monthlyCents != null

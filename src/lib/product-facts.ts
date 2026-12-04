@@ -159,6 +159,18 @@ export const PRODUCT_FACT_GROUPS: readonly ProductFactGroup[] = [
         href: "/photography-client-portal",
       },
       {
+        id: "client-access",
+        name: "Client access without an account",
+        summary:
+          "Clients never create an account or a password: the link in each project email opens their project in your branded portal, already signed in.",
+        details: [
+          "From that link the client approves, pays, downloads, messages you and comments on videos. Each link opens only that client's project and works for 45 days.",
+          "Payment links and the request form need no login. Clients who want one can set a password later and sign in directly.",
+          "For anyone else, send a view-only link or an email invite, one-time or reusable, with an expiry date. Email invitees can comment on videos; view-only visitors can watch and download.",
+        ],
+        href: "/photography-client-portal",
+      },
+      {
         id: "automations",
         name: "Automations",
         summary:
@@ -195,7 +207,7 @@ export const PRODUCT_FACT_GROUPS: readonly ProductFactGroup[] = [
         id: "delivery",
         name: "Media library and delivery",
         summary:
-          "Deliver through a branded client portal with full-size, MLS-size (2048px) and ZIP downloads, optionally unlocked after payment.",
+          "Deliver through a branded client portal with full-size (original), MLS-size (2048px) and ZIP downloads, optionally unlocked after payment.",
         details: [
           "Share links for a photo or a folder, with an expiry date.",
           "Public video pages and an embeddable player.",
@@ -247,7 +259,7 @@ export const PRODUCT_FACT_GROUPS: readonly ProductFactGroup[] = [
         id: "add-ons",
         name: "Selling add-ons",
         summary:
-          "Include the property website and social kit free or sell them (defaults $49 and $29); the agent pays by card or adds them to the invoice, and the money goes to you.",
+          "Include the property website and Social Media Kit free or sell them (defaults $49 and $29); the agent pays by card or adds them to the invoice, and the money goes to you.",
         details: [
           "Set each product to Included, Paid or Off, with an optional bundle price and overrides per project.",
           "The client sees an offer on delivery. A refund takes the site offline.",
@@ -328,6 +340,15 @@ export const PRODUCT_FACT_GROUPS: readonly ProductFactGroup[] = [
     ],
   },
 ];
+
+/**
+ * The one answer to "Do clients need an account?", used by every FAQ on the site. Source:
+ * src/lib/client-access-link.ts (the emailed link signs the client in), src/lib/portal-activation.ts
+ * (password is optional), src/app/pay/[token] (login-free pay page), src/app/view/[token] (view-only
+ * links) and src/lib/project-page-access.ts (email-share invitees can open video review).
+ */
+export const CLIENT_ACCESS_ANSWER =
+  "No. Clients never create an account or a password. The link in each project email opens their project in your branded portal, already signed in, where they approve, pay, download and comment on videos. Payment links work without a login too. Clients who want a password can set one later. For anyone else, such as a co-listing agent, send a view-only link or an email invite with an expiry date.";
 
 /** What ShootPortal does not do. Stated plainly on /features, /pricing and in llms.txt. */
 export const NOT_INCLUDED: readonly string[] = [

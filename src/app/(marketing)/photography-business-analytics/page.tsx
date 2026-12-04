@@ -74,7 +74,7 @@ export default async function PhotographyBusinessAnalyticsPage() {
             <figure>
               <AppWindow image={MEDIA.analytics.commandCenter} url={APP_URL} priority />
               <figcaption className="mt-3 text-center text-xs text-[#64748B]">
-                The Command Center for the last 90 days. The numbers are sample data. {CAPTURE_NOTE}
+                The Command Center for the last 90 days. {CAPTURE_NOTE}
               </figcaption>
             </figure>
           }
@@ -117,7 +117,7 @@ export default async function PhotographyBusinessAnalyticsPage() {
                 "Bank payments count once they settle",
               ]}
               visual={<ShowcaseImage image={MEDIA.analytics.revenueChart} frame="none" className="mx-auto max-w-md overflow-hidden rounded-2xl shadow-[0_30px_70px_-45px_rgba(15,23,42,0.5)]" />}
-              caption={`Sample data. ${CAPTURE_NOTE}`}
+              caption={CAPTURE_NOTE}
             />
             <FeatureSpotlight
               reverse
@@ -135,7 +135,7 @@ export default async function PhotographyBusinessAnalyticsPage() {
                 "An activity feed of uploads, approvals, payments, and more",
               ]}
               visual={<ShowcaseImage image={MEDIA.analytics.pipeline} frame="none" className="mx-auto max-w-3xl overflow-hidden rounded-2xl shadow-[0_30px_70px_-45px_rgba(15,23,42,0.5)]" />}
-              caption={`Sample data. ${CAPTURE_NOTE}`}
+              caption={CAPTURE_NOTE}
             />
             <FeatureSpotlight
               eyebrow="Services"
@@ -147,7 +147,7 @@ export default async function PhotographyBusinessAnalyticsPage() {
                 </p>
               }
               visual={<ShowcaseImage image={MEDIA.analytics.byService} frame="none" className="mx-auto max-w-lg overflow-hidden rounded-2xl shadow-[0_30px_70px_-45px_rgba(15,23,42,0.5)]" />}
-              caption={`Sample data. ${CAPTURE_NOTE}`}
+              caption={CAPTURE_NOTE}
             />
             <FeatureSpotlight
               reverse
@@ -161,7 +161,7 @@ export default async function PhotographyBusinessAnalyticsPage() {
               }
               bullets={["Daily, Weekly, and Monthly views", "Revenue and New Projects toggles", "Days follow your business time zone"]}
               visual={<AppWindow image={MEDIA.analytics.commandCenter} url={APP_URL} />}
-              caption={`Sample data. ${CAPTURE_NOTE}`}
+              caption={CAPTURE_NOTE}
             />
           </div>
         </Section>

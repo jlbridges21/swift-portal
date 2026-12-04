@@ -18,6 +18,7 @@ import { CompareHero, LimitList } from "./compare-parts";
 
 export const revalidate = 300;
 export const metadata: Metadata = marketingPageMetadata({
+    fileOgImage: true,
   title: COMPARE_INDEX.title,
   description: COMPARE_INDEX.description,
   path: COMPARE_INDEX.path,
@@ -79,7 +80,7 @@ export default async function CompareIndexPage() {
         <CompareHero
           crumbs={[{ name: "Home", href: "/" }, { name: "Compare" }]}
           eyebrow="Compare"
-          title="ShootPortal compared"
+          title="Compare ShootPortal with Aryeo, HDPhotoHub, HoneyBook and more"
           subtitle={
             <>
               Side-by-side looks at ShootPortal and the tools photographers most often weigh it against. Every page has dated prices,

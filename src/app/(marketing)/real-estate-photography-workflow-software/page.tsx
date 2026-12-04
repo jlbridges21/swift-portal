@@ -4,7 +4,7 @@ import Link from "next/link";
 import { AppWindow, BellRing, Copy, Hourglass, Layers3, ListChecks, MessagesSquare, SlidersHorizontal, Timer, Workflow } from "lucide-react";
 import { BrandProvider } from "@/components/brand/brand-provider";
 import { MarketingShell } from "@/components/marketing/marketing-chrome";
-import { AlsoIncluded } from "@/components/marketing/growth/growth-parts";
+import { AlsoIncluded, AppWindow as AppWindowFrame, CAPTURE_NOTE } from "@/components/marketing/growth/growth-parts";
 import { platformPortalBrand } from "@/lib/public-host-chrome";
 import { requirePlatformMarketingHost } from "@/lib/marketing-host";
 import { loadBlogRenderContext } from "@/lib/blog/render-context";
@@ -55,14 +55,13 @@ export default async function RealEstatePhotographyWorkflowSoftwarePage() {
           eyebrow="Automatic where it can be"
           title={
             <>
-              Real estate photography workflow software that <GradientText>automates the busywork</GradientText>
+              Real estate photography workflow that <GradientText>runs itself</GradientText>
             </>
           }
           subtitle={
             <>
-              ShootPortal is real estate photography workflow software that handles the hand-offs it can do on its own, like estimates, status
-              updates, payment links, receipts, and unlocking downloads, and keeps every step that needs you on one project. This page tells you
-              exactly which is which.
+              Estimates, status emails, payment links, receipts, and download unlocks go out on their own while you shoot. Every step that
+              still needs you sits on one project, and this page tells you exactly which is which.
             </>
           }
           ctaId={cta("hero")}
@@ -92,7 +91,12 @@ export default async function RealEstatePhotographyWorkflowSoftwarePage() {
               { icon: Timer, title: "Evenings spent on admin", body: "The editing gets done. The coordination is what runs late." },
             ]}
           />
-          <ShowcaseImage image={MEDIA.workflow.beforeAfter} className="mk-reveal mx-auto mt-12 max-w-4xl" sizes="(min-width: 1024px) 896px, 100vw" />
+          <figure className="mk-reveal mx-auto mt-12 max-w-4xl">
+            <AppWindowFrame image={MEDIA.analytics.commandCenter} url="yourbusiness.shootportal.app/admin" />
+            <figcaption className="mt-3 text-center text-xs text-[#64748B]">
+              One list of open work: new requests, quotes, upcoming shoots, editing, review, and awaiting payment. {CAPTURE_NOTE}
+            </figcaption>
+          </figure>
         </Section>
 
         <Section
@@ -269,7 +273,8 @@ export default async function RealEstatePhotographyWorkflowSoftwarePage() {
                   .
                 </>,
               ]}
-              visual={<ShowcaseImage image={MEDIA.shared.allInOne} frame="dark" className="mx-auto max-w-md" sizes="(min-width: 1024px) 448px, 100vw" />}
+              visual={<AppWindowFrame image={MEDIA.growth.messages} url="yourbusiness.shootportal.app/admin/messages" />}
+              caption="The client's messages next to what happened on the project: proposal approved, payment received, shoot confirmed."
             />
           </div>
         </Section>
@@ -293,7 +298,7 @@ export default async function RealEstatePhotographyWorkflowSoftwarePage() {
                 label: "Solo real estate photographers",
                 title: "Get evenings back",
                 body: <p>The hand-offs that happen while you&apos;re shooting no longer wait for you to get home.</p>,
-                points: ["Estimates go out while you're on a shoot", "Payment and delivery happen without a manual step", "One login for every agent"],
+                points: ["Estimates go out while you're on a shoot", "Payment and delivery happen without a manual step", "One portal for every agent, with no account to create"],
               },
               {
                 label: "Growing media teams",

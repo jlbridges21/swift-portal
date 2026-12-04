@@ -26,6 +26,7 @@ import {
 import { BrandProvider } from "@/components/brand/brand-provider";
 import { MarketingShell } from "@/components/marketing/marketing-chrome";
 import { AlsoIncluded, AppWindow, CAPTURE_NOTE } from "@/components/marketing/growth/growth-parts";
+import { Testimonials } from "@/components/marketing/testimonials";
 import { platformPortalBrand } from "@/lib/public-host-chrome";
 import { requirePlatformMarketingHost } from "@/lib/marketing-host";
 import { loadBlogRenderContext } from "@/lib/blog/render-context";
@@ -224,9 +225,9 @@ export default async function DroneBusinessManagementSoftwarePage() {
 
         <DemoShowcase
           title="Every flight, from inquiry to delivery"
-          intro="A 35-second tour of a real drone project in ShootPortal, from the request to the share link."
+          intro="One commercial drone job in 45 seconds, on real ShootPortal screens: the request, a $650 proposal approved online, the flight on the calendar, the aerials and a share link, and the deposit and balance."
           video={MEDIA.drone.lifecycle}
-          points={["Clients request a flight from your portal", "Notes land on the exact second of the footage", "The client pays through Stripe, then you share the final media"]}
+          points={["One job, one record, request to paid", "Deposit on approval, balance before download", "Share links that expire, for the client's team"]}
           ctaId={cta("demo")}
           trialDays={ctx.trialDays}
           ctaLabel="Run your next flight through it"
@@ -347,7 +348,7 @@ export default async function DroneBusinessManagementSoftwarePage() {
                 <ol className="mt-5 space-y-3">
                   <li className="rounded-2xl border border-[#E2E8F0] bg-white p-4">
                     <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#64748B]">You offered</p>
-                    <p className="mt-1 flex items-center gap-2 text-sm text-[#94A3B8] line-through">
+                    <p className="mt-1 flex items-center gap-2 text-sm text-[#64748B] line-through">
                       <CalendarClock className="h-4 w-4" />
                       Tue, 6:45 AM
                     </p>
@@ -478,7 +479,7 @@ export default async function DroneBusinessManagementSoftwarePage() {
             <FeatureCards
               columns={2}
               items={[
-                { icon: Images, title: "Photos in folders", body: "Download as Print (original) or MLS (2048px long edge), one file or a ZIP." },
+                { icon: Images, title: "Photos in folders", body: "Download full-size (original) or MLS-size (2048px), one file or a ZIP." },
                 { icon: Clapperboard, title: "Video files", body: "Upload finished films with resumable uploads, or embed a YouTube link." },
                 { icon: Orbit, title: "Kuula 360 tours", body: "Embed aerial panoramas so clients can look around the site." },
                 { icon: FileText, title: "Documents", body: "Attach a site plan, shot list, or report you produced elsewhere." },
@@ -522,7 +523,7 @@ export default async function DroneBusinessManagementSoftwarePage() {
         >
           <div className="grid items-center gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
             <VideoJsonLd video={MEDIA.drone.review} />
-              <DemoVideo video={MEDIA.drone.review} frame="dark" className="mk-reveal" ctaHint="Real ShootPortal video review. No sound." />
+              <DemoVideo video={MEDIA.drone.review} frame="dark" className="mk-reveal" ctaHint="Real ShootPortal video review, with music." />
             <div className="mk-reveal">
               <ul className="space-y-5">
                 {[
@@ -750,6 +751,8 @@ export default async function DroneBusinessManagementSoftwarePage() {
         <RelatedNext heading="Free tools and templates" tools={["drone-pricing", "quote-builder"]} resources={["drone-photography-quote", "drone-photography-business-plan"]} />
 
         <AlsoIncluded />
+
+        <Testimonials only={["Precise Vision Solutions"]} title="What a drone business says" />
 
         <FinalCta
           ctaId={cta("final")}

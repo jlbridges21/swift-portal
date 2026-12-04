@@ -209,7 +209,7 @@ export default async function WebsiteBuilderPage() {
               { icon: Smartphone, title: "Phone-ready", body: "Every design adapts to phones, where most agents will see it." },
               { icon: Palette, title: "Your brand", body: "Logo and colors shared with your portal, emails, and property websites." },
               { icon: MessageSquareQuote, title: "Testimonials", body: "Add up to 24 client reviews and choose where they show." },
-              { icon: CalendarCheck, title: "Client login", body: "Returning agents log in to request shoots and see past jobs." },
+              { icon: CalendarCheck, title: "Client portal", body: "Returning agents open their portal to request shoots and see past jobs, with no account to create." },
               { icon: LayoutTemplate, title: "Switch designs", body: "Change the template whenever you like. Content carries over." },
             ]}
           />

@@ -125,6 +125,8 @@ export function toCardData(a: BlogArticle): BlogCardData {
     readingMinutes: a.readingMinutes,
     publishedAt: a.publishedAt,
     publishedLabel: formatBlogDate(a.publishedAt),
+    updatedAt: a.updatedAt,
+    updatedLabel: a.updatedAt ? formatBlogDate(a.updatedAt) : undefined,
     cover: { variant: a.cover.variant, label: a.cover.label, tint: a.cover.tint },
   };
 }

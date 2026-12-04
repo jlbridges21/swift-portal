@@ -116,7 +116,7 @@ export function PartnerApplyForm() {
         </p>
         <h3 className="mt-2 text-2xl font-semibold text-[#0F172A]">Welcome to the Partner Program.</h3>
         <p className="mt-3 text-base leading-relaxed text-[#475569]">
-          Your partner account is active. Check your email for your referral link and next steps —
+          Your partner account is active. Check your email for your referral link and next steps,
           then sign in at <strong>shootportal.app/partner</strong> to open your dashboard.
         </p>
         <p className="mt-3 text-sm text-[#475569]">
@@ -241,7 +241,7 @@ export function PartnerApplyForm() {
           onChange={(e) => setPromotionPlan(e.target.value)}
           placeholder="YouTube, newsletter, client referrals…"
         />
-        <p className="text-xs text-[#64748B]">Required — a short phrase is fine.</p>
+        <p className="text-xs text-[#64748B]">Required. A short phrase is fine.</p>
         {errors.promotionPlan ? (
           <p className="text-sm text-red-600">{errors.promotionPlan}</p>
         ) : null}

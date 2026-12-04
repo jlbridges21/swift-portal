@@ -183,7 +183,8 @@ export function MarketingFooter() {
 
 export function MarketingShell({
   children,
-  trialNote,
+  // Kept for compatibility; the trial facts are already visible on every page.
+  trialNote: _trialNote,
 }: {
   children: React.ReactNode;
   trialNote?: string | null;
@@ -192,11 +193,6 @@ export function MarketingShell({
     <div className="flex min-h-screen flex-col bg-[#F8FAFC] text-[#0F172A]">
       <MarketingHeader />
       <main className="flex-1">{children}</main>
-      {trialNote ? (
-        <p className="sr-only" aria-live="polite">
-          {trialNote}
-        </p>
-      ) : null}
       <MarketingFooter />
       <MarketingScrollReset />
       <MarketingAnalytics />

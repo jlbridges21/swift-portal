@@ -19,6 +19,7 @@ import { FinalCta, SECTION_X } from "@/components/solutions/solution-sections";
 
 export const revalidate = 300;
 export const metadata: Metadata = marketingPageMetadata({
+    fileOgImage: true,
   title: "Free Photography Business Templates",
   description: "Free photography business templates: pricing sheet, drone quote, invoice, shot list, drone business plan, client questionnaire and workflow checklist.",
   path: "/resources",
@@ -54,8 +55,8 @@ export default async function ResourcesHubPage() {
               Free photography business templates
             </h1>
             <p className="mt-5 max-w-2xl text-lg leading-relaxed text-[#475569]">
-              Price sheets, quotes, invoices, checklists, and plans for photographers, videographers, and drone pilots. Editable in Word, Excel, or Google, with printable
-              PDFs. Free, no email required.
+              Price sheets, quotes, invoices, checklists, and plans for photographers, videographers, and drone pilots. Download as Word, Excel or PDF.
+              Some templates can also be filled in online. Free, no email required.
             </p>
             <nav aria-label="Template categories" className="mt-8 flex flex-wrap gap-2">
               {RESOURCE_CATEGORIES.map((c) => (

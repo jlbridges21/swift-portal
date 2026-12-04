@@ -27,7 +27,8 @@ import { Button } from "@/components/ui/button";
 export const revalidate = 300;
 
 export const metadata: Metadata = marketingPageMetadata({
-  title: "How it works",
+    fileOgImage: true,
+  title: "How It Works: Booking to Paid Delivery",
   description:
     "Clients find your website, book an open time, approve and pay; you shoot, edit and deliver; the finished job feeds your portfolio and a property website.",
   path: "/how-it-works",
@@ -84,7 +85,7 @@ export default async function HowItWorksPage() {
 
   return (
     <BrandProvider brand={platformPortalBrand()}>
-      <MarketingShell trialNote={trialNote}>
+      <MarketingShell>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -139,7 +140,7 @@ export default async function HowItWorksPage() {
                 aria-hidden
               />
               <VideoJsonLd video={MEDIA.growth.overview} />
-              <InteractiveTour video={MEDIA.growth.overview} className="relative" />
+              <InteractiveTour video={MEDIA.growth.overview} className="relative" tone="light" />
               <p className="relative mt-3 text-center text-xs text-[#64748B]">
                 The whole job in 90 seconds, from your website to booking, delivery, and a property website. Real ShootPortal screens, with
                 music and no narration. Tap a chapter to jump.
@@ -337,7 +338,7 @@ export default async function HowItWorksPage() {
             <div className="mx-auto max-w-2xl text-center">
               <SectionEyebrow>WHAT CHANGES</SectionEyebrow>
               <h2 className="mt-3 text-3xl font-semibold tracking-tight text-[#0F172A] sm:text-4xl">
-                Less time managing the business. More time doing the work.
+                Before ShootPortal, and after.
               </h2>
             </div>
             <div className="mt-10">

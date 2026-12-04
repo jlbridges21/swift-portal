@@ -85,7 +85,7 @@ export default async function PropertyWebsitesPage() {
               { tag: "Automatic", title: "Drafted from the project", body: "Approved photos, video, floor plans, and the address are already in. A description is drafted from the facts for you to review." },
               { tag: "You", title: "Add the details", body: "Price, beds, baths, square feet, highlights, and the agent. Pick a design and section order." },
               { tag: "You or the agent", title: "Publish or offer it", body: "Publish it yourself, include it in the package, or let the agent preview and unlock it." },
-              { tag: "Live", title: "Share the link", body: "Its own address, a QR code on the flyer, and a social kit with posts and Stories." },
+              { tag: "Live", title: "Share the link", body: "Its own address, a QR code on the flyer, and a Social Media Kit with posts and Stories." },
             ]}
           />
           <AppWindow image={MEDIA.growth.propertyEditor} url="yourbusiness.shootportal.app/admin/projects/marketing" className="mk-reveal mx-auto mt-12 max-w-5xl" />
@@ -100,7 +100,7 @@ export default async function PropertyWebsitesPage() {
                 <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#A5B4FC]">Sell it</p>
                 <h2 className="mt-3 text-3xl font-semibold tracking-tight text-white sm:text-4xl">An add-on agents can say yes to on the spot</h2>
                 <p className="mt-4 text-base leading-relaxed text-slate-300">
-                  Set the property website and the social kit as included or paid, with your own prices (the defaults are $49 and $29) and an
+                  Set the property website and the Social Media Kit as included or paid, with your own prices (the defaults are $49 and $29) and an
                   optional bundle price. When you turn the offer on, agents see it on their delivered listing, preview it with their own photos,
                   and pay by card or add it to the invoice. Payments go to your Stripe account.
                 </p>
@@ -213,7 +213,7 @@ export default async function PropertyWebsitesPage() {
             items={[
               {
                 q: "Do I pay extra for property websites?",
-                a: <p>No. Property websites and social kits are part of the one ShootPortal plan, for every listing. What you charge agents is up to you.</p>,
+                a: <p>No. Property websites and Social Media Kits are part of the one ShootPortal plan, for every listing. What you charge agents is up to you.</p>,
               },
               {
                 q: "How do agents pay for them?",

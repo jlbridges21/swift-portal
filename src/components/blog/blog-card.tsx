@@ -14,6 +14,9 @@ export type BlogCardData = {
   readingMinutes: number;
   publishedAt: string;
   publishedLabel: string;
+  /** Last material revision, when there is one. Cards show it as "Updated {date}". */
+  updatedAt?: string;
+  updatedLabel?: string;
   cover: { variant: BlogCoverVariant; label: string; tint?: BlogCoverTint };
 };
 
@@ -49,7 +52,13 @@ export function BlogCard({ post, className, headingLevel = "h3" }: { post: BlogC
         </Heading>
         <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-[#475569]">{post.excerpt}</p>
         <div className="mt-auto flex items-center justify-between pt-5 text-xs text-[#64748B]">
-          <time dateTime={post.publishedAt}>{post.publishedLabel}</time>
+          {post.updatedAt && post.updatedLabel ? (
+            <span>
+              Updated <time dateTime={post.updatedAt}>{post.updatedLabel}</time>
+            </span>
+          ) : (
+            <time dateTime={post.publishedAt}>{post.publishedLabel}</time>
+          )}
           <span className="inline-flex items-center gap-1 font-semibold text-[#4F46E5]" aria-hidden>
             Read article <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
           </span>

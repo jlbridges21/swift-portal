@@ -19,6 +19,7 @@ import { FinalCta, SECTION_X } from "@/components/solutions/solution-sections";
 
 export const revalidate = 300;
 export const metadata: Metadata = marketingPageMetadata({
+    fileOgImage: true,
   title: "Free Tools for Photographers & Drone Pilots",
   description: "Free pricing calculators and a quote builder for real estate photographers, drone pilots and videographers. No signup; your numbers stay in your browser.",
   path: "/tools",
@@ -75,15 +76,15 @@ function ToolPreview({ k }: { k: ToolKey }) {
       <div className="mt-3 space-y-1 text-xs text-[#475569]">
         <p className="flex justify-between">
           <span>Listing photos</span>
-          <span>$ —</span>
+          <span className="tabular-nums text-[#0F172A]">$225</span>
         </p>
         <p className="flex justify-between">
           <span>Drone photos</span>
-          <span>$ —</span>
+          <span className="tabular-nums text-[#0F172A]">$150</span>
         </p>
         <p className="flex justify-between rounded bg-[#EEF2FF] px-1 font-medium text-[#3730A3]">
           <span>Deposit to book</span>
-          <span>$ —</span>
+          <span className="tabular-nums">$112.50</span>
         </p>
       </div>
     </div>

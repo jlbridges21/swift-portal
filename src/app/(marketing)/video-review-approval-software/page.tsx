@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { BrandProvider } from "@/components/brand/brand-provider";
 import { MarketingShell } from "@/components/marketing/marketing-chrome";
-import { AlsoIncluded } from "@/components/marketing/growth/growth-parts";
+import { AlsoIncluded, AppWindow } from "@/components/marketing/growth/growth-parts";
 import { platformPortalBrand } from "@/lib/public-host-chrome";
 import { requirePlatformMarketingHost } from "@/lib/marketing-host";
 import { loadBlogRenderContext } from "@/lib/blog/render-context";
@@ -72,8 +72,8 @@ export default async function VideoReviewApprovalSoftwarePage() {
           }
           subtitle={
             <>
-              ShootPortal is video review software for client work. Clients comment at a timestamp, pin the comment to a spot in the frame, and
-              reply in threads. You post a new version, resolve what&apos;s done, and deliver the approved video from the same project.
+              Clients pause your video and leave a note on the exact second and spot in the frame. You reply, resolve what&apos;s done, post
+              the next version, and deliver the approved video from the same project.
             </>
           }
           ctaId={cta("hero")}
@@ -107,9 +107,9 @@ export default async function VideoReviewApprovalSoftwarePage() {
 
         <DemoShowcase
           title="Watch a client leave feedback on the exact second"
-          intro="A 24-second walkthrough of real ShootPortal screens: the client opens the video in their portal, pauses, types a note, and you reply and resolve it."
+          intro="30 seconds of real ShootPortal screens: the client pauses the film and leaves a note, you reply and resolve it, and the next version goes up on the same deliverable."
           video={MEDIA.videoReview.demo}
-          points={["The video pauses while the client types", "Every note is pinned to its timestamp", "Reply, then mark it resolved as you revise"]}
+          points={["Every note is pinned to its timestamp", "Reply, then mark it resolved as you revise", "V1, V2, V3 on the same deliverable"]}
           ctaId={cta("demo")}
           trialDays={ctx.trialDays}
           ctaLabel="Run your next review round in ShootPortal"
@@ -151,7 +151,7 @@ export default async function VideoReviewApprovalSoftwarePage() {
                   at the clip. Timeline markers show where the feedback sits in the video.
                 </p>
               }
-              bullets={["Threaded replies on each comment", "Space or K to play and pause while reviewing", "Clients, your team, and invited viewers can comment after signing in"]}
+              bullets={["Threaded replies on each comment", "Space or K to play and pause while reviewing", "Your client, your team, and people you invite by email can comment, with no account to create"]}
               visual={<ShowcaseImage image={MEDIA.videoReview.features} />}
               caption={REAL_CAPTURE_NOTE}
             />
@@ -218,7 +218,12 @@ export default async function VideoReviewApprovalSoftwarePage() {
         </Section>
 
         <Section eyebrow="Before and after" title="Review rounds with and without a review tool" tone="cloud">
-          <ShowcaseImage image={MEDIA.videoReview.comparison} className="mk-reveal mx-auto mb-10 max-w-4xl" sizes="(min-width: 1024px) 896px, 100vw" />
+          <figure className="mk-reveal mx-auto mb-10 max-w-4xl">
+            <AppWindow image={MEDIA.portal.desktop} url="yourbusiness.shootportal.app/dashboard/projects" />
+            <figcaption className="mt-3 text-center text-xs text-[#64748B]">
+              After the last round, the approved work is delivered on the same project the client reviewed. {REAL_CAPTURE_NOTE}
+            </figcaption>
+          </figure>
           <ToolsVsPlatform
             leftTitle="Email and file links"
             rows={[
@@ -249,7 +254,7 @@ export default async function VideoReviewApprovalSoftwarePage() {
               "Drawing or annotation tools on the frame",
               "Frame-by-frame stepping or playback-speed controls",
               "NLE panel integrations or comment import into your timeline",
-              "Anonymous comments without signing in",
+              "Comments from view-only links (anyone with the link can watch, but not comment)",
             ]}
           />
           <p className="mx-auto mt-8 max-w-3xl text-center text-sm leading-relaxed text-[#64748B]">
@@ -276,8 +281,9 @@ export default async function VideoReviewApprovalSoftwarePage() {
                 q: "Do clients need an account to leave feedback?",
                 a: (
                   <p>
-                    Yes, commenting requires signing in. The client who ordered already has a portal login, and you can invite other viewers through
-                    share links; they sign in to comment.
+                    No. Clients never create an account or a password. The link in each project email opens the project already signed in, so the
+                    client can comment right away. People you invite by email can comment the same way. A view-only link lets anyone watch the
+                    video, but not comment.
                   </p>
                 ),
               },

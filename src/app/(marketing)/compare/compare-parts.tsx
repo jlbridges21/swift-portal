@@ -2,6 +2,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Check, Minus } from "lucide-react";
 import { Eyebrow, SECTION_X, SecondaryButton, TrialButton, TrialFacts } from "@/components/solutions/solution-sections";
+import { AppWindow, CAPTURE_NOTE } from "@/components/marketing/growth/growth-parts";
+import type { SolutionImageAsset } from "@/lib/solution-media";
 import { Breadcrumbs } from "@/components/tools/tool-page-parts";
 import type { BlogRenderContext } from "@/lib/blog/types";
 import type { CompareRow, CompareSource, ComparePoint } from "@/lib/compare/competitors";
@@ -88,9 +90,28 @@ export function CompareTable({
   sources: readonly CompareSource[];
 }) {
   const caption = `Prices and features checked ${checkedLabel}`;
+  const themClass = (v: string) => (v === "Not stated" ? "text-[#64748B]" : "text-[#334155]");
   return (
     <figure className="mx-auto max-w-5xl">
-      <div className="overflow-x-auto rounded-2xl border border-[#E2E8F0] bg-white" tabIndex={0} role="region" aria-label={`ShootPortal vs ${name} comparison table`}>
+      {/* Phones: one card per row, so nothing scrolls sideways. */}
+      <ul className="grid gap-3 sm:hidden" aria-label={`ShootPortal vs ${name}, feature by feature`}>
+        {rows.map((r) => (
+          <li key={r.feature} className="rounded-2xl border border-[#E2E8F0] bg-white p-4 text-sm">
+            <p className="font-semibold text-[#0F172A]">{r.feature}</p>
+            <dl className="mt-3 grid gap-2.5">
+              <div className="rounded-xl bg-[#EEF2FF]/60 px-3 py-2">
+                <dt className="text-xs font-semibold uppercase tracking-[0.1em] text-[#3730A3]">ShootPortal</dt>
+                <dd className="mt-0.5 text-[#334155]">{r.shootportal.replaceAll("{price}", price)}</dd>
+              </div>
+              <div className="px-3 py-1">
+                <dt className="text-xs font-semibold uppercase tracking-[0.1em] text-[#475569]">{name}</dt>
+                <dd className={`mt-0.5 ${themClass(r.them)}`}>{r.them}</dd>
+              </div>
+            </dl>
+          </li>
+        ))}
+      </ul>
+      <div className="hidden overflow-x-auto rounded-2xl border border-[#E2E8F0] bg-white sm:block" tabIndex={0} role="region" aria-label={`ShootPortal vs ${name} comparison table`}>
         <table className="w-full min-w-[640px] border-collapse text-left text-sm">
           <caption className="sr-only">{`ShootPortal vs ${name}. ${caption}.`}</caption>
           <thead>
@@ -105,7 +126,7 @@ export function CompareTable({
               <tr key={r.feature} className="border-b border-[#E2E8F0] last:border-0 align-top">
                 <th scope="row" className="px-4 py-3 font-medium text-[#0F172A]">{r.feature}</th>
                 <td className="bg-[#EEF2FF]/40 px-4 py-3 text-[#334155]">{r.shootportal.replaceAll("{price}", price)}</td>
-                <td className={`px-4 py-3 ${r.them === "Not stated" ? "text-[#94A3B8]" : "text-[#334155]"}`}>{r.them}</td>
+                <td className={`px-4 py-3 ${themClass(r.them)}`}>{r.them}</td>
               </tr>
             ))}
           </tbody>
@@ -197,5 +218,37 @@ export function SwitchSteps({ note }: { note: string }) {
         </li>
       ))}
     </ol>
+  );
+}
+
+/** One real ShootPortal screen with a short caption, shown under "Where ShootPortal wins". */
+export function CompareShot({ image, url, caption }: { image: SolutionImageAsset; url: string; caption: string }) {
+  return (
+    <figure className="mx-auto mt-12 max-w-4xl">
+      <AppWindow image={image} url={url} />
+      <figcaption className="mt-4 text-center text-sm leading-relaxed text-[#475569]">
+        {caption} <span className="text-[#64748B]">{CAPTURE_NOTE}</span>
+      </figcaption>
+    </figure>
+  );
+}
+
+/** Slim "Switching from X?" band with the trial button. */
+export function SwitchBand({ name, ctaId, ctx }: { name: string; ctaId: string; ctx: BlogRenderContext }) {
+  return (
+    <section className="border-b border-[#E2E8F0] bg-[#EEF2FF]">
+      <div className={`${SECTION_X} flex flex-col items-center gap-5 py-10 text-center md:flex-row md:justify-between md:text-left`}>
+        <div className="max-w-2xl">
+          <h2 className="text-2xl font-semibold tracking-tight text-[#0F172A]">Switching from {name}?</h2>
+          <p className="mt-2 text-base leading-relaxed text-[#475569]">
+            Start free, keep your domain, import your past payments, and run your next job in ShootPortal.
+          </p>
+        </div>
+        <div className="flex shrink-0 flex-col items-center gap-2 md:items-end">
+          <TrialButton ctaId={ctaId} trialDays={ctx.trialDays} />
+          <span className="text-xs text-[#475569]">No credit card required</span>
+        </div>
+      </div>
+    </section>
   );
 }

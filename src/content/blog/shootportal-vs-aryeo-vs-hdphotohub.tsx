@@ -32,7 +32,7 @@ export const article: BlogArticle = {
   description:
     "Aryeo vs HDPhotoHub vs ShootPortal: pricing at 100–500 listings, booking, delivery, video review, property websites, and marketing kits, side by side.",
   excerpt:
-    "Three platforms, three pricing models. A side-by-side look at Aryeo, HDPhotoHub, and ShootPortal on price, booking, delivery, video review, and listing marketing, and why ShootPortal covers the most ground.",
+    "Three platforms, three pricing models. Aryeo, HDPhotoHub and ShootPortal compared on price, booking, delivery, video review and listing marketing, including where each one wins.",
   category: "software-comparisons",
   authorId: "jackson-bridges",
   publishedAt: "2026-10-15",

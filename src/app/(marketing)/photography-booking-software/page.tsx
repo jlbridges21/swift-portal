@@ -71,9 +71,8 @@ export default async function PhotographyBookingSoftwarePage() {
           }
           subtitle={
             <>
-              ShootPortal is photography booking software for client-commissioned work. Clients pick a service from your menu, get an
-              instant estimate, and either book an open time on the spot or request one for you to confirm. Every booking becomes one
-              project that carries straight through to payment and delivery.
+              Clients pick a service, see the price, and book a real open time that fits your hours, your calendar, and the drive from your
+              last shoot. Every booking becomes a project that carries through to payment and delivery.
             </>
           }
           ctaId={cta("hero")}
@@ -340,9 +339,9 @@ export default async function PhotographyBookingSoftwarePage() {
                 q: "What does the request form ask for?",
                 a: (
                   <p>
-                    Name, email, phone, company, the property or location address, one service from your catalog, an optional preferred date, notes,
-                    and a password for the client&apos;s account. You can switch it to an inquiry form with no service picker if you quote everything by
-                    hand.
+                    Name, email, phone, company, the property or location address, one service from your catalog, an optional preferred date, and
+                    notes. There is no password or account to create; new clients can set a portal password afterward if they want one. You can
+                    switch it to an inquiry form with no service picker if you quote everything by hand.
                   </p>
                 ),
               },

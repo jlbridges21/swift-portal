@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/button";
 import { platformPortalBrand } from "@/lib/public-host-chrome";
 import { requirePlatformMarketingHost } from "@/lib/marketing-host";
 import { MARKETING_BRAND, marketingPageMetadata } from "@/lib/marketing";
+import { loadBlogRenderContext } from "@/lib/blog/render-context";
+import { TrialButton, TrialFacts } from "@/components/solutions/solution-sections";
 
 const SKYYTASK_URL = "https://skyytask.com";
 const SKYYTASK_LOGO = "/icons/SKKYTASK-applogo.png";
@@ -42,6 +44,7 @@ const SKYYTASK_POINTS = [
 
 export default async function StrategicPartnersPage() {
   await requirePlatformMarketingHost();
+  const ctx = await loadBlogRenderContext();
 
   return (
     <BrandProvider brand={platformPortalBrand()}>
@@ -144,6 +147,29 @@ export default async function StrategicPartnersPage() {
               ))}
             </div>
           </article>
+        </section>
+
+        <section className="border-t border-[#E2E8F0] bg-[#F8FAFC]">
+          <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
+            <div className="max-w-3xl">
+              <h2 className="text-2xl font-semibold tracking-tight text-[#0F172A] sm:text-3xl">ShootPortal for drone pilots</h2>
+              <p className="mt-3 text-base leading-relaxed text-[#475569]">
+                Once you win the job, ShootPortal runs the rest of it. Clients request a shoot on your website and see an instant estimate,
+                including a travel fee by driving distance. You send the proposal, schedule the flight, and deliver photos and video in a
+                portal with your brand. Clients leave time-stamped comments on your footage, and pay by card through your own Stripe
+                account. ShootPortal takes 0% of what they pay.
+              </p>
+              <p className="mt-3 text-sm">
+                <Link href="/drone-business-management-software" className="font-semibold text-[#4F46E5] underline underline-offset-2 hover:text-[#4338CA]">
+                  See ShootPortal for drone businesses
+                </Link>
+              </p>
+              <div className="mt-6">
+                <TrialButton ctaId="strategic-partners:drone" trialDays={ctx.trialDays} />
+                <TrialFacts trialDays={ctx.trialDays} className="mt-4" />
+              </div>
+            </div>
+          </div>
         </section>
 
         <section className="border-t border-[#E2E8F0] bg-white">

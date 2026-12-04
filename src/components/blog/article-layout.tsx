@@ -1,8 +1,10 @@
+import { Fragment } from "react";
 import Link from "next/link";
 import { ArrowRight, CalendarDays, ChevronRight, Clock, Plus, RefreshCw } from "lucide-react";
 import { BlogCard, type BlogCardData } from "@/components/blog/blog-card";
 import { BlogCoverArt } from "@/components/blog/cover-art";
 import { ArticleTocSpy } from "@/components/blog/article-toc-spy";
+import { MidArticleCta } from "@/components/blog/conversion-parts";
 import type { BlogArticle, BlogAuthor, BlogRenderContext } from "@/lib/blog/types";
 import { formatBlogDate } from "@/lib/blog/format";
 
@@ -19,6 +21,8 @@ export function ArticleLayout({
   related: BlogCardData[];
   ctx: BlogRenderContext;
 }) {
+  // One pricing CTA about 30% into the body (after that section), on every post.
+  const midCtaAfter = article.sections.length >= 3 ? Math.max(0, Math.round(article.sections.length * 0.3) - 1) : -1;
   const toc = [
     ...article.sections.map((s) => ({ id: s.id, label: s.tocLabel ?? s.title })),
     ...(article.faqs.length ? [{ id: "faq", label: "FAQ" }] : []),
@@ -138,11 +142,16 @@ export function ArticleLayout({
               </ol>
             </details>
 
-            {article.sections.map((s) => (
-              <section key={s.id} aria-labelledby={s.id}>
-                <h2 id={s.id}>{s.title}</h2>
-                {s.body(ctx)}
-              </section>
+            {article.sections.map((s, i) => (
+              <Fragment key={s.id}>
+                <section aria-labelledby={s.id}>
+                  <h2 id={s.id}>{s.title}</h2>
+                  {s.body(ctx)}
+                </section>
+                {i === midCtaAfter ? (
+                  <MidArticleCta trialDays={ctx.trialDays} studioMonthly={ctx.studioMonthly} studioAnnual={ctx.studioAnnual} />
+                ) : null}
+              </Fragment>
             ))}
 
             {article.faqs.length ? (

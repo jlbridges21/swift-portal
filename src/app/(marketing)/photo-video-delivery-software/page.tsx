@@ -27,6 +27,8 @@ import {
 import { BrandProvider } from "@/components/brand/brand-provider";
 import { MarketingShell } from "@/components/marketing/marketing-chrome";
 import { AlsoIncluded } from "@/components/marketing/growth/growth-parts";
+import { Testimonials } from "@/components/marketing/testimonials";
+import { CLIENT_ACCESS_ANSWER } from "@/lib/product-facts";
 import { platformPortalBrand } from "@/lib/public-host-chrome";
 import { requirePlatformMarketingHost } from "@/lib/marketing-host";
 import { loadBlogRenderContext } from "@/lib/blog/render-context";
@@ -85,7 +87,7 @@ export default async function PhotoVideoDeliverySoftwarePage() {
           subtitle={
             <>
               Give every client one branded place for their photos, films, 360 tours, and 3D embeds. They review and approve in the
-              portal, leave time-stamped notes on video, pay, and download Print or MLS sizes. No expired links, no &quot;which folder
+              portal, leave time-stamped notes on video, pay, and download full-size or MLS-size (2048px) files. No expired links, no &quot;which folder
               was it?&quot;
             </>
           }
@@ -97,7 +99,7 @@ export default async function PhotoVideoDeliverySoftwarePage() {
               <ShowcaseImage image={MEDIA.delivery.gallery} frame="dark" priority sizes="(min-width: 1024px) 1024px, 100vw" />
               <FloatingChip icon={CheckCircle2} title="24 of 24 approved" detail="Client signed off on the photos" tone="emerald" className="-top-2 left-2 sm:-left-4" />
               <FloatingChip icon={Link2} title="Share link sent" detail="Invite expires Friday" tone="sky" className="right-0 top-6 sm:-right-4" delayMs={600} />
-              <FloatingChip icon={Package} title="ZIP ready" detail="Print + MLS (2048px)" tone="indigo" className="bottom-0 left-1/3" delayMs={1200} />
+              <FloatingChip icon={Package} title="ZIP ready" detail="Full-size + MLS (2048px)" tone="indigo" className="bottom-0 left-1/3" delayMs={1200} />
             </div>
           }
         />
@@ -120,7 +122,7 @@ export default async function PhotoVideoDeliverySoftwarePage() {
               "Everything looks like a cloud drive, not your business",
             ]}
             after={[
-              "One project link per job that clients sign in to whenever they need it",
+              "One project link per job that opens the client's project, with no account to create",
               "Approve or reject each deliverable with written feedback",
               "Optional: previews open now, downloads unlock after final payment",
               "Past projects stay organized under each client record",
@@ -202,12 +204,12 @@ export default async function PhotoVideoDeliverySoftwarePage() {
               </p>
               <div className="mt-6 grid gap-3 sm:grid-cols-2" aria-hidden>
                 <div className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#64748B]">Print</p>
-                  <p className="mt-1 font-semibold text-[#0F172A]">Original, full resolution</p>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#64748B]">Full-size</p>
+                  <p className="mt-1 font-semibold text-[#0F172A]">The original file</p>
                   <p className="mt-1 text-xs text-[#64748B]">For print, brochures, and archives</p>
                 </div>
                 <div className="rounded-2xl border border-[#C7D2FE] bg-[#EEF2FF]/60 p-4">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#4F46E5]">MLS</p>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#4F46E5]">MLS-size</p>
                   <p className="mt-1 font-semibold text-[#0F172A]">2048px long edge</p>
                   <p className="mt-1 text-xs text-[#64748B]">For listing sites and the web</p>
                 </div>
@@ -269,20 +271,20 @@ export default async function PhotoVideoDeliverySoftwarePage() {
         <Section
           eyebrow="Client access & downloads"
           title="Easy for the client. Also easy for their assistant."
-          intro="The client signs in to their portal. Anyone else who needs the files gets a link from you."
+          intro="The link in each project email opens the client's portal, already signed in. Anyone else who needs the files gets a link from you."
         >
           <FeatureCards
             columns={3}
             items={[
               {
                 icon: KeyRound,
-                title: "Client portal sign-in",
-                body: "The client who ordered signs in to see their projects with you, with downloads, messages, and payment in one login.",
+                title: "No account to create",
+                body: "The link in each project email opens the client's portal, already signed in, with downloads, messages, and payment in one place. Clients can set a password later if they want one.",
               },
               {
                 icon: Link2,
                 title: "View links for anyone",
-                body: "Share an \"anyone with the link\" page so a co-agent, marketer, or builder can see the files without an account.",
+                body: "Share a view-only link so a co-agent, marketer, or builder can see the files without an account.",
               },
               {
                 icon: Mail,
@@ -338,11 +340,11 @@ export default async function PhotoVideoDeliverySoftwarePage() {
                       <div className="flex items-center justify-between gap-3 text-sm">
                         <span className="flex items-center gap-2 text-[#0F172A]">
                           {d.name.endsWith(".pdf") ? (
-                            <FileText className="h-4 w-4 text-[#94A3B8]" />
+                            <FileText className="h-4 w-4 text-[#64748B]" />
                           ) : d.name.endsWith(".mp4") ? (
-                            <Clapperboard className="h-4 w-4 text-[#94A3B8]" />
+                            <Clapperboard className="h-4 w-4 text-[#64748B]" />
                           ) : (
-                            <Images className="h-4 w-4 text-[#94A3B8]" />
+                            <Images className="h-4 w-4 text-[#64748B]" />
                           )}
                           {d.name}
                         </span>
@@ -406,7 +408,7 @@ export default async function PhotoVideoDeliverySoftwarePage() {
               </li>
             </ul>
             <VideoJsonLd video={MEDIA.delivery.reviewDemo} />
-              <DemoVideo video={MEDIA.delivery.reviewDemo} className="mk-reveal" ctaHint={<span className="text-slate-400">Real ShootPortal video review: comment, reply, resolve. No sound.</span>} />
+              <DemoVideo video={MEDIA.delivery.reviewDemo} className="mk-reveal" ctaHint={<span className="text-slate-400">Real ShootPortal video review: comment, reply, resolve, new version. With music.</span>} />
           </div>
         </Section>
 
@@ -496,8 +498,8 @@ export default async function PhotoVideoDeliverySoftwarePage() {
             leftTitle="Cloud storage links"
             rows={[
               { task: "Organization", before: "A folder per job, named however you remembered that day", after: "A gallery on each project, with photos in folders and media by type" },
-              { task: "Access", before: "Links can expire, get lost, or get forwarded", after: "Client signs in to their portal; view links and expiring invites for others" },
-              { task: "Photo sizes", before: "Export and upload a full-res set and a web set", after: "Client picks Print (original) or MLS (2048px), single or ZIP" },
+              { task: "Access", before: "Links can expire, get lost, or get forwarded", after: "The email link opens the client's portal, no account needed; view links and expiring invites for others" },
+              { task: "Photo sizes", before: "Export and upload a full-res set and a web set", after: "Client picks full-size (original) or MLS-size (2048px), single or ZIP" },
               { task: "Video feedback", before: "Notes in an email with approximate times", after: "Time-stamped, pinnable comments on numbered versions" },
               { task: "Approvals", before: "\"Looks good!\" somewhere in a thread", after: "Approve or reject per deliverable, with written feedback" },
               { task: "Payment", before: "Separate invoice; files already downloaded", after: "Downloads can unlock after final payment through your Stripe" },
@@ -559,12 +561,7 @@ export default async function PhotoVideoDeliverySoftwarePage() {
               },
               {
                 q: "Do clients need an account to download?",
-                a: (
-                  <p>
-                    The client who ordered signs in to their portal. For anyone else, send an &quot;anyone with the link&quot; view page or
-                    an email invite that can be one-time or reusable, with an expiry date.
-                  </p>
-                ),
+                a: <p>{CLIENT_ACCESS_ANSWER}</p>,
               },
               {
                 q: "Can clients leave feedback on photos?",
@@ -611,6 +608,8 @@ export default async function PhotoVideoDeliverySoftwarePage() {
         </Section>
 
         <AlsoIncluded />
+
+        <Testimonials only={["Jason Farrier"]} title="What a photographer says" />
 
         <FinalCta
           ctaId={cta("final")}

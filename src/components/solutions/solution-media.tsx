@@ -297,7 +297,9 @@ export function DemoVideo({
  * moment stays highlighted with its own progress bar, and any chapter jumps straight to that step.
  * Nothing downloads until the player is near the viewport.
  */
-export function InteractiveTour({ video, className }: { video: SolutionVideoAsset; className?: string }) {
+/** tone: "dark" for dark sections (default), "light" when the tour sits on a white or cloud background. */
+export function InteractiveTour({ video, className, tone = "dark" }: { video: SolutionVideoAsset; className?: string; tone?: "dark" | "light" }) {
+  const light = tone === "light";
   const chapters = video.chapters ?? [];
   const ref = useRef<HTMLVideoElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -428,13 +430,19 @@ export function InteractiveTour({ video, className }: { video: SolutionVideoAsse
                     aria-current={on ? "step" : undefined}
                     className={cn(
                       "relative w-full overflow-hidden rounded-xl border px-3 py-2.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A5B4FC]",
-                      on ? "border-[#A5B4FC]/60 bg-[#4F46E5]/25 text-white" : "border-white/10 bg-white/[0.04] text-slate-300 hover:border-white/25 hover:text-white"
+                      light
+                        ? on
+                          ? "border-[#4F46E5] bg-[#EEF2FF] text-[#1E1B4B] shadow-sm"
+                          : "border-[#E2E8F0] bg-white text-[#334155] hover:border-[#C7D2FE] hover:text-[#0F172A]"
+                        : on
+                          ? "border-[#A5B4FC]/60 bg-[#4F46E5]/25 text-white"
+                          : "border-white/10 bg-white/[0.04] text-slate-300 hover:border-white/25 hover:text-white"
                     )}
                   >
-                    <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-[#A5B4FC]">{String(i + 1).padStart(2, "0")}</span>
+                    <span className={cn("block text-[10px] font-semibold uppercase tracking-[0.14em]", light ? "text-[#4F46E5]" : "text-[#A5B4FC]")}>{String(i + 1).padStart(2, "0")}</span>
                     <span className="block whitespace-nowrap text-sm font-semibold">{c.label}</span>
-                    <span className="absolute inset-x-0 bottom-0 h-0.5 bg-white/10" aria-hidden>
-                      <span className="block h-full bg-[#A5B4FC]" style={{ width: `${pct}%` }} />
+                    <span className={cn("absolute inset-x-0 bottom-0 h-0.5", light ? "bg-[#E2E8F0]" : "bg-white/10")} aria-hidden>
+                      <span className={cn("block h-full", light ? "bg-[#4F46E5]" : "bg-[#A5B4FC]")} style={{ width: `${pct}%` }} />
                     </span>
                   </button>
                 </li>

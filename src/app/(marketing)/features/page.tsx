@@ -10,9 +10,10 @@ import { loadBlogRenderContext } from "@/lib/blog/render-context";
 import { jsonLdString } from "@/lib/blog/structured-data";
 import { graph, softwareNode, webPageNode } from "@/lib/marketing-jsonld";
 import { SITE } from "@/lib/site-metadata";
-import { NOT_INCLUDED, PRODUCT_FACT_GROUPS, type ProductFactGroup } from "@/lib/product-facts";
+import { CLIENT_ACCESS_ANSWER, NOT_INCLUDED, PRODUCT_FACT_GROUPS, type ProductFactGroup } from "@/lib/product-facts";
 import { FinalCta, GradientText, PricingStrip, Section, SolutionFaq, SolutionHero } from "@/components/solutions/solution-sections";
-import { AppWindow, CAPTURE_NOTE } from "@/components/marketing/growth/growth-parts";
+import { AppWindow } from "@/components/marketing/growth/growth-parts";
+import { Testimonials } from "@/components/marketing/testimonials";
 import { MEDIA, type SolutionImageAsset } from "@/lib/solution-media";
 
 /** /features: every feature in one sentence, grouped Win / Run / Earn / Team, with an anchor per feature. */
@@ -23,11 +24,12 @@ const DESCRIPTION =
   "Every ShootPortal feature in one place: website and city pages, Instant Booking, estimates, calendar, editor, delivery, payments and property websites.";
 
 export const revalidate = 300;
-export const metadata: Metadata = marketingPageMetadata({ title: TITLE, description: DESCRIPTION, path: PATH });
+export const metadata: Metadata = marketingPageMetadata({
+    fileOgImage: true, title: TITLE, description: DESCRIPTION, path: PATH });
 
 const GROUP_VISUAL: Record<ProductFactGroup["key"], { image: SolutionImageAsset; url: string; caption: string }> = {
   win: { image: MEDIA.growth.siteHome, url: "www.yourbusiness.com", caption: "A business website built during setup." },
-  run: { image: MEDIA.analytics.commandCenter, url: "yourbusiness.shootportal.app/admin", caption: "The Command Center: what needs you today." },
+  run: { image: MEDIA.booking.hero, url: "yourbusiness.shootportal.app/admin/calendar", caption: "The shoot calendar, with the drive between shoots." },
   earn: { image: MEDIA.growth.clientOffer, url: "yourbusiness.shootportal.app/dashboard/projects", caption: "The agent's offer on a delivered listing." },
   team: { image: MEDIA.team.period, url: "yourbusiness.shootportal.app/admin/team-pay", caption: "Team pay for a pay period, ready to approve." },
 };
@@ -39,7 +41,7 @@ const FAQ = [
   },
   {
     q: "Do my clients need an account?",
-    a: "No. When you deliver, the client gets one email with a link to pay and download. Agents who book often can use their own portal login to request shoots and see every past job.",
+    a: CLIENT_ACCESS_ANSWER,
   },
   {
     q: "Does ShootPortal replace my accounting software?",
@@ -86,7 +88,14 @@ export default async function FeaturesPage() {
           ctaId="features:hero"
           ctx={ctx}
           secondary={{ href: "/how-it-works", label: "See how it works" }}
-          visual={<AppWindow image={MEDIA.analytics.commandCenter} url="yourbusiness.shootportal.app/admin" priority />}
+          visual={
+            <figure>
+              <AppWindow image={MEDIA.analytics.commandCenter} url="yourbusiness.shootportal.app/admin" priority />
+              <figcaption className="mt-3 text-center text-xs text-[#64748B]">
+                The Command Center. Every screen on this page is real ShootPortal, shown with sample client data.
+              </figcaption>
+            </figure>
+          }
         />
 
         {/* Jump links to each group (sticky under the header on large screens). */}
@@ -114,7 +123,7 @@ export default async function FeaturesPage() {
               <figure className="mk-reveal mx-auto mb-12 max-w-4xl">
                 <AppWindow image={v.image} url={v.url} />
                 <figcaption className="mt-3 text-center text-xs text-[#64748B]">
-                  {v.caption} {CAPTURE_NOTE}
+                  {v.caption}
                 </figcaption>
               </figure>
               <ul className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
@@ -153,7 +162,7 @@ export default async function FeaturesPage() {
           <ul className="mx-auto grid max-w-3xl gap-3 sm:grid-cols-2">
             {NOT_INCLUDED.map((n) => (
               <li key={n} className="flex gap-2.5 rounded-xl border border-[#E2E8F0] bg-white p-4 text-sm text-[#334155]">
-                <Minus className="mt-0.5 h-4 w-4 shrink-0 text-[#94A3B8]" aria-hidden />
+                <Minus className="mt-0.5 h-4 w-4 shrink-0 text-[#64748B]" aria-hidden />
                 <span>{n}</span>
               </li>
             ))}
@@ -167,6 +176,8 @@ export default async function FeaturesPage() {
         <Section eyebrow="FAQ" title="Feature questions">
           <SolutionFaq items={FAQ.map((f) => ({ q: f.q, a: <p>{f.a}</p> }))} />
         </Section>
+
+        <Testimonials />
 
         <FinalCta
           ctaId="features:final"

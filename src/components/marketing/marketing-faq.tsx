@@ -1,5 +1,6 @@
 import { faqNode } from "@/lib/marketing-jsonld";
 import { jsonLdString } from "@/lib/blog/structured-data";
+import { CLIENT_ACCESS_ANSWER } from "@/lib/product-facts";
 
 const FAQ_ITEMS = [
   {
@@ -12,7 +13,7 @@ const FAQ_ITEMS = [
   },
   {
     q: "Do my clients need an account?",
-    a: "No. When you deliver, the client gets one email with a link to pay and download. Agents who book often can use their own portal login to request shoots and see every past job.",
+    a: CLIENT_ACCESS_ANSWER,
   },
   {
     q: "Can I use my own branding?",
@@ -52,7 +53,7 @@ const FAQ_ITEMS = [
   },
   {
     q: "What happens to my media?",
-    a: "Photos, video, tours and documents stay organized on each project. Clients download full-size, MLS-size (2048px) or ZIP files from your branded portal, and you can share a photo or folder with a link that expires.",
+    a: "Photos, video, tours and documents stay organized on each project. Clients download full-size (original), MLS-size (2048px) or ZIP files from your branded portal, and you can share a photo or folder with a link that expires.",
   },
   {
     q: "How long does setup take?",

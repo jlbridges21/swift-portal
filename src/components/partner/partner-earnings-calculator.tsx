@@ -157,9 +157,16 @@ function interpolateAt(series: TimePoint[], t: number): TimePoint {
 export function PartnerEarningsCalculator({
   commissionRatePct,
   plans,
+  defaultReferralsPerMonth = 10,
+  defaultChurnPct = DEFAULT_CHURN_PCT,
+  defaultHorizon = DEFAULT_HORIZON,
 }: {
   commissionRatePct: number;
   plans: PlanOpt[];
+  /** Starting values. The public /partners page passes conservative ones; the partner dashboard keeps the originals. */
+  defaultReferralsPerMonth?: number;
+  defaultChurnPct?: number;
+  defaultHorizon?: (typeof HORIZON_OPTIONS)[number]["id"];
 }) {
   const chartId = useId();
   const svgRef = useRef<SVGSVGElement>(null);
@@ -167,11 +174,11 @@ export function PartnerEarningsCalculator({
   const defaultPlan = plans.find((p) => p.key === "studio") ?? plans[0];
   const [planKey, setPlanKey] = useState(defaultPlan?.key ?? "");
   const [planBilling, setPlanBilling] = useState<"monthly" | "annual">("monthly");
-  const [referralsPerMonth, setReferralsPerMonth] = useState(10);
-  const [churnPct, setChurnPct] = useState(DEFAULT_CHURN_PCT);
+  const [referralsPerMonth, setReferralsPerMonth] = useState(defaultReferralsPerMonth);
+  const [churnPct, setChurnPct] = useState(defaultChurnPct);
   const [chartMetric, setChartMetric] = useState<ChartMetric>("cumulative");
   const [timeAxis, setTimeAxis] = useState<"months" | "years">("years");
-  const [horizonId, setHorizonId] = useState<string>(DEFAULT_HORIZON);
+  const [horizonId, setHorizonId] = useState<string>(defaultHorizon);
   const [scrubT, setScrubT] = useState<number | null>(null);
   const [keyboardScrub, setKeyboardScrub] = useState(false);
   const [chartGen, setChartGen] = useState(0);

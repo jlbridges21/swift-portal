@@ -20,7 +20,8 @@ const TOOL = getTool("quote-builder");
 
 export const revalidate = 300;
 export const metadata: Metadata = {
-  ...marketingPageMetadata({ title: TOOL.seoTitle, description: TOOL.description, path: TOOL.path }),
+  ...marketingPageMetadata({
+    fileOgImage: true, title: TOOL.seoTitle, description: TOOL.description, path: TOOL.path }),
   keywords: [TOOL.primaryKeyword, ...TOOL.secondaryKeywords],
 };
 

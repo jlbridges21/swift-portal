@@ -26,7 +26,8 @@ import {
 import type { LucideIcon } from "lucide-react";
 import { BrandProvider } from "@/components/brand/brand-provider";
 import { MarketingShell } from "@/components/marketing/marketing-chrome";
-import { AlsoIncluded } from "@/components/marketing/growth/growth-parts";
+import { AlsoIncluded, AppWindow } from "@/components/marketing/growth/growth-parts";
+import { Testimonials } from "@/components/marketing/testimonials";
 import { platformPortalBrand } from "@/lib/public-host-chrome";
 import { requirePlatformMarketingHost } from "@/lib/marketing-host";
 import { loadBlogRenderContext } from "@/lib/blog/render-context";
@@ -435,7 +436,7 @@ export default async function RealEstatePhotographyCrmPage() {
               {
                 icon: Images,
                 title: "Media delivery",
-                body: "Photos, video, tours, and Print or MLS-size downloads on the same project, visible from the agent's record.",
+                body: "Photos, video, tours, and full-size (original), MLS-size (2048px) and ZIP downloads on the same project, visible from the agent's record.",
               },
             ].map((it) => {
               const Icon = it.icon;
@@ -526,7 +527,12 @@ export default async function RealEstatePhotographyCrmPage() {
           title="General-purpose CRM vs. a CRM built into your media workflow"
           intro="Tools like HubSpot or Pipedrive are built around contacts and deals. They're strong at sales, but the photos, the shoot, and the payment still live somewhere else."
         >
-          <ShowcaseImage image={MEDIA.crm.comparison} className="mk-reveal mx-auto mb-10 max-w-4xl" sizes="(min-width: 1024px) 896px, 100vw" />
+          <figure className="mk-reveal mx-auto mb-10 max-w-4xl">
+            <AppWindow image={MEDIA.growth.messages} url="yourbusiness.shootportal.app/admin/messages" />
+            <figcaption className="mt-3 text-center text-xs text-[#64748B]">
+              An agent&apos;s messages next to what happened on the project: proposal approved, payment received, shoot confirmed. {REAL_CAPTURE_NOTE}
+            </figcaption>
+          </figure>
           <ToolsVsPlatform
             leftTitle="General-purpose CRM"
             rows={[
@@ -682,6 +688,8 @@ export default async function RealEstatePhotographyCrmPage() {
         <RelatedNext heading="Free tools and templates" tools={["real-estate-pricing"]} resources={["photography-client-questionnaire"]} />
 
         <AlsoIncluded />
+
+        <Testimonials only={["CV Drone and Photo"]} title="What a photographer says" />
 
         <FinalCta
           ctaId={cta("final")}

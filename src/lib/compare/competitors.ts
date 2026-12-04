@@ -140,7 +140,7 @@ export const COMPETITORS: readonly Competitor[] = [
     faqs: [
       {
         q: "Is ShootPortal cheaper than Aryeo?",
-        a: "It depends on your volume. Aryeo Lite is free, and Aryeo Pro is $49, $99 or $179 a month for 100, 250 or 500 listings a year. ShootPortal is {price} with no listing cap, so it costs less than Pro once you need the second tier or more seats.",
+        a: "Aryeo Lite is free if you only need delivery pages. Every Aryeo Pro tier costs more than ShootPortal: Pro starts at $49 a month for 100 listings a year, and ShootPortal is {price}, with no listing cap.",
       },
       {
         q: "Does ShootPortal deliver to Zillow Showcase?",
@@ -204,7 +204,7 @@ export const COMPETITORS: readonly Competitor[] = [
       { title: "A white-label app", body: "HDPhotoHub offers a white-label mobile app. ShootPortal's portal installs to the Home Screen as a web app instead." },
     ],
     weWin: [
-      { title: "A price that stays flat", body: "{price} for any number of deliveries. At $10 per Full Delivery, a few listings a month already costs more." },
+      { title: "A price that stays flat", body: "{price} for any number of deliveries. At $10 per Full Delivery, the cost keeps growing with every listing you deliver." },
       { title: "Marketing that pays you", body: "Set each property website and social kit to Included or Paid. Agents buy it at your price, paid to your Stripe." },
       { title: "Your website and local pages", body: "A business website plus a page for each town you serve, built during setup." },
       { title: "Video review and editing", body: "Frame-pinned comments and numbered versions for video, and a browser photo editor with RAW files and HDR merge." },
@@ -232,7 +232,7 @@ export const COMPETITORS: readonly Competitor[] = [
       },
       {
         q: "Do I pay more for team members?",
-        a: "No. Neither does HDPhotoHub. ShootPortal staff accounts are not limited, with about 25 permissions and presets.",
+        a: "No. HDPhotoHub doesn't charge for them either. ShootPortal staff accounts are not limited, with about 25 permissions and presets.",
       },
     ],
     blog: ["shootportal-vs-aryeo-vs-hdphotohub", "best-hdphotohub-alternatives", "best-real-estate-photography-delivery-software"],

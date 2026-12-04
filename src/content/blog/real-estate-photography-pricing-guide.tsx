@@ -247,7 +247,7 @@ export const article: BlogArticle = {
             whole industry, but it suggests video and aerial belong in your middle and top packages, with 3D tours and
             twilight close behind.
           </p>
-          <Figure caption="Example numbers for illustration — not market rates. An example good/better/best package menu with add-ons. Package names, contents, and prices are placeholders to show the structure.">
+          <Figure caption="Example numbers for illustration, not market rates. An example good/better/best package menu with add-ons. Package names, contents, and prices are placeholders to show the structure.">
             <ServiceMenu
               packages={[
                 {
@@ -517,7 +517,7 @@ export const article: BlogArticle = {
             anything with unusual scope), send a formal estimate that lists each item, the travel fee, and how long
             the price is valid.
           </p>
-          <Figure caption="Example numbers for illustration — not market rates. A sample listing estimate with a square-footage-tiered package, add-ons, and a distance-based travel fee.">
+          <Figure caption="Example numbers for illustration, not market rates. A sample listing estimate with a square-footage-tiered package, add-ons, and a distance-based travel fee.">
             <SampleEstimate
               title="412 Riverbend Ln: 3,100 sq ft listing"
               client="Maya Ortiz, listing agent"

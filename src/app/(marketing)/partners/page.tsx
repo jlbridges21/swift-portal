@@ -24,7 +24,7 @@ import { Button } from "@/components/ui/button";
 export const revalidate = 60;
 
 export const metadata: Metadata = marketingPageMetadata({
-  title: "Partner Program",
+  title: "Partner Program: 30% Recurring Commission",
   description:
     "Refer photographers, drone pilots, and media businesses to ShootPortal and earn a recurring commission for as long as they remain paying customers.",
   path: "/partners",
@@ -143,7 +143,7 @@ export default async function PartnersMarketingPage() {
                 One referral can keep paying you month after month.
               </h2>
               <p className="mt-3 text-base leading-relaxed text-[#475569]">
-                This is not a one time referral bonus. When someone you refer becomes a paying
+                This is not a one-time referral bonus. When someone you refer becomes a paying
                 ShootPortal customer, you earn your commission each time they pay ShootPortal, for
                 as long as they stay subscribed.
               </p>
@@ -217,7 +217,13 @@ export default async function PartnersMarketingPage() {
                 }}
               />
               <div className="relative">
-                <PartnerEarningsCalculator commissionRatePct={rate} plans={data.plans} />
+                <PartnerEarningsCalculator
+                  commissionRatePct={rate}
+                  plans={data.plans}
+                  defaultReferralsPerMonth={2}
+                  defaultChurnPct={5}
+                  defaultHorizon="3y"
+                />
               </div>
             </div>
             <p className="mx-auto mt-5 max-w-2xl text-center text-sm text-[#64748B]">
@@ -273,18 +279,18 @@ export default async function PartnersMarketingPage() {
               <div>
                 <SectionEyebrow>BECOME A PARTNER</SectionEyebrow>
                 <h2 className="mt-3 text-3xl font-semibold tracking-tight text-[#0F172A] sm:text-4xl">
-                  Tell us about your audience.
+                  {data.autoApproveApplications ? "Join in a couple of minutes." : "Tell us about your audience."}
                 </h2>
                 <p className="mt-4 text-base leading-relaxed text-[#475569]">
-                  We want partners who already help photographers, drone pilots, or media
-                  professionals. Tell us who you reach, where you reach them, and how you would
-                  introduce ShootPortal.
+                  {data.autoApproveApplications
+                    ? "Fill in the form and your partner account is active right away. Tell us who you reach and how you plan to introduce ShootPortal, so we can support you."
+                    : "We want partners who already help photographers, drone pilots, or media professionals. Tell us who you reach, where you reach them, and how you would introduce ShootPortal."}
                 </p>
                 <ul className="mt-6 space-y-3 text-sm text-[#475569]">
                   <li className="flex gap-2">
                     <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#4F46E5]" />
                     {data.autoApproveApplications
-                      ? "Instant approval — your referral link and dashboard are ready right away."
+                      ? "Instant approval. Your referral link and dashboard are ready right away."
                       : "Applications are reviewed to make sure the program is a good fit for both sides."}
                   </li>
                   <li className="flex gap-2">

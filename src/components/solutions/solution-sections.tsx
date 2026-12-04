@@ -253,8 +253,8 @@ export function FeatureSpotlight({
   caption?: string;
 }) {
   return (
-    <div className="mk-reveal grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
-      <div className={cn(reverse && "lg:order-2")}>
+    <div className="mk-reveal grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-16">
+      <div className={cn("min-w-0", reverse && "lg:order-2")}>
         <Eyebrow>{eyebrow}</Eyebrow>
         <h3 className="mt-3 text-2xl font-semibold tracking-tight text-[#0F172A] sm:text-3xl">{title}</h3>
         <div className="mt-4 space-y-3 text-base leading-relaxed text-[#475569]">{body}</div>
@@ -271,7 +271,7 @@ export function FeatureSpotlight({
           </ul>
         ) : null}
       </div>
-      <figure className={cn(reverse && "lg:order-1")}>
+      <figure className={cn("min-w-0", reverse && "lg:order-1")}>
         {visual}
         {caption ? <figcaption className="mt-3 text-center text-xs text-[#64748B]">{caption}</figcaption> : null}
       </figure>
@@ -394,7 +394,7 @@ export function ScopeCard({ does, doesNot, title = "What ShootPortal does, and w
         <ul className="mt-2 space-y-2 text-sm text-[#475569]">
           {doesNot.map((d, i) => (
             <li key={i} className="flex gap-2.5">
-              <Minus className="mt-0.5 h-4 w-4 shrink-0 text-[#94A3B8]" aria-hidden />
+              <Minus className="mt-0.5 h-4 w-4 shrink-0 text-[#64748B]" aria-hidden />
               <span>{d}</span>
             </li>
           ))}
@@ -601,7 +601,7 @@ export function ApproachCompare({
             {side.points.map((pt, j) => (
               <li key={j} className="flex gap-2.5 text-sm text-[#1E293B]">
                 {i === 0 ? (
-                  <Minus className="mt-0.5 h-4 w-4 shrink-0 text-[#94A3B8]" aria-hidden />
+                  <Minus className="mt-0.5 h-4 w-4 shrink-0 text-[#64748B]" aria-hidden />
                 ) : (
                   <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#4F46E5]" aria-hidden />
                 )}

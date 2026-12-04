@@ -19,7 +19,10 @@ import {
   getCompetitor,
   priceText,
 } from "@/lib/compare/competitors";
-import { ChooseCards, CompareHero, CompareTable, LimitList, PointGrid, SwitchSteps } from "../compare-parts";
+import { Testimonials } from "@/components/marketing/testimonials";
+import { MEDIA, type SolutionImageAsset } from "@/lib/solution-media";
+import type { Competitor } from "@/lib/compare/competitors";
+import { ChooseCards, CompareHero, CompareShot, CompareTable, LimitList, PointGrid, SwitchBand, SwitchSteps } from "../compare-parts";
 
 /** /compare/{slug}: ShootPortal vs one competitor, driven by src/lib/compare/competitors.ts. */
 
@@ -28,6 +31,40 @@ export const dynamicParams = false;
 
 type PageProps = { params: Promise<{ slug: string }> };
 
+/** One real screen per page, picked to show what that competitor's buyers ask about most. */
+const SHOTS: Record<Competitor["slug"], { image: SolutionImageAsset; url: string; caption: string }> = {
+  aryeo: {
+    image: MEDIA.growth.propertyEditor,
+    url: "yourbusiness.shootportal.app/dashboard/projects",
+    caption: "The property website editor: six designs for each listing, which you can include or sell to the agent.",
+  },
+  hdphotohub: {
+    image: MEDIA.portal.desktop,
+    url: "yourbusiness.shootportal.app/portal",
+    caption: "What the agent sees: the branded portal with the delivered gallery, Download All and the paid balance.",
+  },
+  honeybook: {
+    image: MEDIA.booking.hero,
+    url: "yourbusiness.shootportal.app/dashboard/calendar",
+    caption: "The shoot calendar, with each photographer in a color and the drive between shoots on every day.",
+  },
+  dubsado: {
+    image: MEDIA.growth.messages,
+    url: "yourbusiness.shootportal.app/dashboard/projects",
+    caption: "Messages live on the project, next to the proposal, payment and shoot events.",
+  },
+  tonomo: {
+    image: MEDIA.booking.settings,
+    url: "yourbusiness.shootportal.app/dashboard/settings",
+    caption: "Instant Booking settings: booking mode, calendars that block times, working hours, buffers and a daily shoot limit.",
+  },
+  spiro: {
+    image: MEDIA.team.period,
+    url: "yourbusiness.shootportal.app/dashboard/team",
+    caption: "Team pay: each photographer's shoots, time on site, drive time and miles, ready to approve.",
+  },
+};
+
 export function generateStaticParams() {
   return COMPETITORS.map((c) => ({ slug: c.slug }));
 }
@@ -35,7 +72,8 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const c = getCompetitor((await params).slug);
   if (!c) return {};
-  return marketingPageMetadata({ title: c.title, description: c.description, path: comparePath(c.slug) });
+  return marketingPageMetadata({
+    fileOgImage: true, title: c.title, description: c.description, path: comparePath(c.slug) });
 }
 
 export default async function ComparePage({ params }: PageProps) {
@@ -72,7 +110,8 @@ export default async function ComparePage({ params }: PageProps) {
           title={heading}
           subtitle={
             <>
-              {c.summary} ShootPortal is all-in-one software for real estate photographers, drone pilots and videographers, from your
+              {c.summary}{" "}
+              ShootPortal is all-in-one software for real estate photographers, drone pilots and videographers, from your
               website and booking to delivery and payment. We make ShootPortal, so we&apos;ve kept this fair and dated.
             </>
           }
@@ -92,7 +131,10 @@ export default async function ComparePage({ params }: PageProps) {
 
         <Section id="where-shootportal-wins" eyebrow="Our side" title="Where ShootPortal wins" tone="cloud">
           <PointGrid points={c.weWin} price={price} tone="brand" />
+          <CompareShot {...SHOTS[c.slug]} />
         </Section>
+
+        <Testimonials />
 
         <Section
           id="limits"
@@ -106,6 +148,8 @@ export default async function ComparePage({ params }: PageProps) {
         <Section id="switching" eyebrow="Switching" title={`Moving from ${c.name} to ShootPortal`} tone="cloud">
           <SwitchSteps note={c.switchingNote} />
         </Section>
+
+        <SwitchBand name={c.name} ctaId={`compare-${c.slug}:switch`} ctx={ctx} />
 
         <Section eyebrow="Pricing" title="One plan, every feature">
           <PricingStrip ctx={ctx} ctaId={`compare-${c.slug}:pricing`} />

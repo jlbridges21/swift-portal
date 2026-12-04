@@ -31,7 +31,7 @@ const AUDIENCE_LINKS = [
   { href: "/real-estate-photography-software", label: "For real estate photographers" },
   { href: "/drone-business-management-software", label: "For drone pilots" },
   { href: "/photography-business-management-software", label: "For photography businesses" },
-  { href: "/video-review-approval-software", label: "For videographers" },
+  { href: "/video-review-approval-software", label: "For video review and revisions" },
   { href: "/team-scheduling-and-pay", label: "For teams with staff photographers" },
   { href: "/photography-client-portal", label: "For a branded client experience" },
 ] as const;
@@ -66,18 +66,13 @@ export function PlatformLanding({
     : null;
   const trialDaysLabel = formatTrialDaysLabel(trialDays);
 
-  const trialNote =
-    trialDays > 0
-      ? `${trialDays} days free. No credit card required.`
-      : "Create your studio. Subscribe when you are ready.";
-
   const finalTrialNote =
     trialDays > 0
-      ? `${monthlyPriceLabel} a month after your ${trialDays} day trial. Cancel anytime.`
+      ? `${monthlyPriceLabel} a month after your ${trialDays}-day trial. Cancel anytime.`
       : `${monthlyPriceLabel} a month. Cancel anytime.`;
 
   return (
-    <MarketingShell trialNote={trialNote}>
+    <MarketingShell>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -125,11 +120,21 @@ export function PlatformLanding({
               </a>
             </div>
             <TrialFacts trialDays={trialDays} className="mt-5 justify-center" />
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm">
-              <span className="text-[#64748B]">See a live example:</span>
-              <LiveExampleLink href={DEMO_LINKS.website}>Business website</LiveExampleLink>
-              <LiveExampleLink href={DEMO_LINKS.cityPage}>City page</LiveExampleLink>
-              <LiveExampleLink href={DEMO_LINKS.propertyWebsite}>Property website</LiveExampleLink>
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-2 text-sm">
+              <span className="w-full text-[#64748B] sm:w-auto sm:pr-1">See a live example:</span>
+              {[
+                { href: DEMO_LINKS.website, label: "Business website" },
+                { href: DEMO_LINKS.cityPage, label: "City page" },
+                { href: DEMO_LINKS.propertyWebsite, label: "Property website" },
+              ].map((l) => (
+                <LiveExampleLink
+                  key={l.label}
+                  href={l.href}
+                  className="min-h-11 rounded-full border border-[#C7D2FE] bg-white px-4 hover:border-[#4F46E5] hover:bg-[#EEF2FF] hover:no-underline"
+                >
+                  {l.label}
+                </LiveExampleLink>
+              ))}
             </div>
           </div>
 
@@ -153,13 +158,15 @@ export function PlatformLanding({
       {/* Consolidation strip */}
       <section className="border-b border-[#E2E8F0] bg-white">
         <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
-          <h2 className="text-center text-sm font-semibold uppercase tracking-[0.16em] text-[#64748B]">
+          <p className="text-center text-sm font-semibold uppercase tracking-[0.16em] text-[#64748B]">
             ONE SUBSCRIPTION INSTEAD OF
+          </p>
+          <h2 className="mt-3 text-center text-2xl font-semibold tracking-tight text-[#0F172A] sm:text-3xl">
+            The tools most media businesses pay for separately
           </h2>
           <ConsolidationPills />
           <p className="mx-auto mt-6 max-w-2xl text-center text-sm leading-relaxed text-[#475569]">
-            The website, booking, client, delivery, and payment tools most media businesses pay for separately, connected
-            to the same job.{" "}
+            Website, booking, client, delivery, and payment tools, all connected to the same job.{" "}
             <Link href="/pricing#what-it-replaces" className="font-semibold text-[#4F46E5] underline-offset-4 hover:underline">
               See what you could cancel
             </Link>
@@ -404,8 +411,7 @@ export function PlatformLanding({
             <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#A5B4FC]">BUILT BY A WORKING PHOTOGRAPHER</p>
             <h2 className="mt-4 text-3xl font-semibold tracking-tight text-white sm:text-4xl">Built around real client jobs.</h2>
             <p className="mt-4 text-base leading-relaxed text-slate-300">
-              ShootPortal started inside a working aerial and real estate media business, to run real jobs: requests, quotes, weather
-              reschedules, revision rounds, payments, and deliveries. Every feature exists because a client job needed it.
+              ShootPortal started inside a working aerial and real estate media business, and that business still runs its jobs on it.
             </p>
             <div className="mt-6 [&>div]:border-white/10 [&>div]:bg-white/5 [&_p]:text-slate-300 [&_p:first-child]:text-white">
               <FounderNote />
@@ -442,7 +448,7 @@ export function PlatformLanding({
               ) : null}
               {trialDays > 0 ? (
                 <li>
-                  {trialDays} day free trial. No credit card required. Cancel anytime.
+                  {trialDays}-day free trial. No credit card required. Cancel anytime.
                 </li>
               ) : (
                 <li>Cancel anytime</li>
@@ -476,7 +482,7 @@ export function PlatformLanding({
         title="Get your website live and your next shoot booked."
         body="Start free. Your website, booking link, and client portal are ready in about 10 minutes, and your next job runs from request to paid in one place."
         trialLabel={finalTrialNote}
-        secondaryHref="#product-demo"
+        secondaryHref="/how-it-works"
         secondaryLabel="See how it works"
       />
     </MarketingShell>

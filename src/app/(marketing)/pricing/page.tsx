@@ -25,32 +25,45 @@ import { formatAnnualSavingsLongLabel, formatPlanPrice, type PlanRow } from "@/l
 import { introOfferTerms } from "@/lib/intro-offer";
 import { formatUsd } from "@/lib/trial-conversion";
 import {
-  DemoShowcase,
   FeatureCards,
   FinalCta,
   GradientText,
   Section,
   SolutionFaq,
   StepTimeline,
+  TrialButton,
   TrialFacts,
 } from "@/components/solutions/solution-sections";
 import { ShowcaseImage } from "@/components/solutions/solution-media";
 import { DEMO_LINKS, MEDIA } from "@/lib/solution-media";
 import { AppWindow, CAPTURE_NOTE, LiveExampleLink } from "@/components/marketing/growth/growth-parts";
 import { AddOnEarnings, SavingsCalculator } from "@/components/marketing/growth/savings-calculator";
-import { PropertyDesignSwitcher } from "@/components/marketing/growth/property-design-switcher";
 import { jsonLdString } from "@/lib/blog/structured-data";
 import { graph, webPageNode, softwareNode } from "@/lib/marketing-jsonld";
 
 /** Revalidate so /platform plan edits show up without a redeploy. */
 export const revalidate = 60;
 
-export const metadata: Metadata = marketingPageMetadata({
-  title: "Pricing",
-  description:
-    "One ShootPortal plan with every feature: website, city pages, Instant Booking, client portal, delivery, payments and property websites. Free trial.",
-  path: "/pricing",
-});
+const PRICING_DESCRIPTION =
+  "One ShootPortal plan with every feature: website, city pages, Instant Booking, client portal, delivery, payments and property websites. Free trial.";
+
+/** Title uses the live monthly price, so it can never disagree with the plan card. */
+export async function generateMetadata(): Promise<Metadata> {
+  let price: string | null = null;
+  try {
+    const plans = await listPublicPlans();
+    const studio = plans.find((p) => p.key === "studio") ?? plans.find((p) => p.key !== "founding") ?? plans[0] ?? null;
+    price = studio?.price_monthly_cents != null ? formatPlanPrice(studio.price_monthly_cents) : null;
+  } catch {
+    /* fall back to a title without a price */
+  }
+  return marketingPageMetadata({
+    fileOgImage: true,
+    title: price ? `Pricing: ${price}/month, Every Feature, Free Trial` : "Pricing: One Plan, Every Feature, Free Trial",
+    description: PRICING_DESCRIPTION,
+    path: "/pricing",
+  });
+}
 
 /** Public plan limits. Admin seat caps are dormant on the public catalog, so they are not advertised. */
 function planLimits(plan: PlanRow | null) {
@@ -151,15 +164,18 @@ export default async function PricingPage() {
     introMonthly && studioPlan?.price_monthly_cents != null
       ? `${formatUsd(introMonthly.amountOffCents)} off each of your first ${introMonthly.discountedInvoices} monthly bills`
       : null,
-    introAnnual && studioPlan?.price_annual_cents != null ? `${formatUsd(introAnnual.amountOffCents)} off your first year` : null,
+    introAnnual && studioPlan?.price_annual_cents != null ? `${formatUsd(introAnnual.amountOffCents)} off your first annual bill` : null,
   ].filter(Boolean);
+  const annualSavingsWords = savings ? savings.replace(/^Save /, "").replace(/ per year with annual billing$/, "") : null;
   const introNote = introParts.length
-    ? `Subscribe & Save is for new accounts: subscribe before your free trial ends and get ${introParts.join(", or ")}. It isn't combined with partner referral pricing.`
+    ? `Subscribe & Save: new accounts that subscribe today, or before their free trial ends, get ${introParts.join(", or ")}.${
+        introAnnual && annualSavingsWords ? ` On annual, that comes on top of the ${annualSavingsWords} a year that annual billing saves.` : ""
+      } Not combined with partner referral pricing.`
     : null;
 
   return (
     <BrandProvider brand={platformPortalBrand()}>
-      <MarketingShell trialNote={trialDays > 0 ? `${trialDays} days free. No credit card required.` : null}>
+      <MarketingShell>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -189,6 +205,9 @@ export default async function PricingPage() {
                 Your website and city pages, online booking, estimates, client portal, video review, delivery, payments, and property
                 websites to sell, in one subscription instead of a stack of separate tools.
               </p>
+              <div className="mt-6 lg:hidden">
+                <TrialButton ctaId="pricing:hero" trialDays={trialDays} />
+              </div>
               <ul className="mt-7 grid gap-3 sm:grid-cols-2">
                 {[
                   { icon: BadgeCheck, text: trialDays > 0 ? `${trialDays}-day free trial` : "Start free" },
@@ -210,8 +229,7 @@ export default async function PricingPage() {
             <div>
               <MarketingHomePricing plan={studioPlan} trialDays={trialDays} ctaId="pricing:card" headingLevel="h2" />
               <p className="mx-auto mt-4 max-w-lg text-center text-xs leading-relaxed text-[#64748B]">
-                Prices load from the live plan catalog, the same source checkout uses. Client card payments go to your own Stripe
-                account at Stripe&apos;s standard rates.
+                Client card payments go to your own Stripe account at Stripe&apos;s standard rates.
               </p>
               {introNote ? (
                 <p className="mx-auto mt-2 max-w-lg text-center text-xs leading-relaxed text-[#64748B]">{introNote}</p>
@@ -280,7 +298,22 @@ export default async function PricingPage() {
           <SavingsCalculator planMonthly={studioPlan?.price_monthly_cents ? studioPlan.price_monthly_cents / 100 : 29} className="mx-auto max-w-3xl" />
           <div className="mx-auto mt-12 max-w-4xl">
             <h3 className="text-center text-xl font-semibold tracking-tight text-[#0F172A]">How ShootPortal compares to a typical tool stack</h3>
-            <div className="mt-5 overflow-x-auto rounded-2xl border border-[#E2E8F0] bg-white">
+            {/* Phones: one card per row instead of a table that scrolls sideways. */}
+            <ul className="mt-5 space-y-3 sm:hidden">
+              {COMPARE_ROWS.map((r) => (
+                <li key={r.category} className="rounded-2xl border border-[#E2E8F0] bg-white p-4">
+                  <Link href={r.href} className="font-semibold text-[#0F172A] hover:text-[#4F46E5] hover:underline">
+                    {r.category}
+                  </Link>
+                  <p className="mt-1 text-sm text-[#475569]">Typical tool stack: {r.typical}</p>
+                  <p className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-[#1E293B]">
+                    <Check className="h-4 w-4 text-emerald-600" strokeWidth={3} aria-hidden />
+                    Included in ShootPortal
+                  </p>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-5 hidden overflow-x-auto rounded-2xl border border-[#E2E8F0] bg-white sm:block">
               <table className="w-full min-w-[520px] text-left text-sm">
                 <thead className="bg-[#F8FAFC] text-xs font-semibold uppercase tracking-[0.08em] text-[#64748B]">
                   <tr>
@@ -348,20 +381,6 @@ export default async function PricingPage() {
           />
         </Section>
 
-        <Section eyebrow="Property websites" title="Six designs for every listing" intro="The same delivered photos, six ways. Agents pick the one that fits the home.">
-          <PropertyDesignSwitcher />
-        </Section>
-
-        <DemoShowcase
-          eyebrow="See what you get"
-          title="The whole plan, in 90 seconds"
-          intro="Real ShootPortal screens: your website and city pages, online booking, the job on your calendar, delivery, and the property website you can sell. Tap a chapter to jump."
-          video={MEDIA.growth.overview}
-          points={["Website, city pages, and SEO", "Instant Booking, calendar, and pipeline", "Delivery, payments, and property websites"]}
-          ctaId="pricing:demo"
-          trialDays={trialDays}
-        />
-
         {/* First week */}
         <Section eyebrow="How the trial works" title={trialDays > 0 ? `Your ${trialDays} days, step by step` : "Getting started, step by step"}>
           <StepTimeline
@@ -373,9 +392,6 @@ export default async function PricingPage() {
               { tag: "Real job", title: "Send your request link", body: "Run one real client job from request to paid and delivered before you decide." },
             ]}
           />
-          {trialDays === 14 ? (
-            <ShowcaseImage image={MEDIA.shared.trialCard} frame="dark" className="mk-reveal mx-auto mt-12 max-w-3xl" sizes="(min-width: 768px) 768px, 100vw" />
-          ) : null}
           <TrialFacts trialDays={trialDays} className="mt-8 justify-center" />
         </Section>
 
@@ -392,8 +408,8 @@ export default async function PricingPage() {
                 q: "Do I need a credit card for the trial?",
                 a: (
                   <p>
-                    No. {trialDays > 0 ? `You get ${trialDays} days free. ` : ""}When the trial ends, you subscribe to keep using the studio side. Nothing is
-                    charged automatically, because we never asked for a card.
+                    No. {trialDays > 0 ? `You get ${trialDays} days free. ` : ""}When the trial ends, subscribe to keep running your business in ShootPortal.
+                    Nothing is charged automatically, because we never asked for a card.
                   </p>
                 ),
               },

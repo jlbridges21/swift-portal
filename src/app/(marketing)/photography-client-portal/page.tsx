@@ -24,7 +24,9 @@ import {
 } from "lucide-react";
 import { BrandProvider } from "@/components/brand/brand-provider";
 import { MarketingShell } from "@/components/marketing/marketing-chrome";
-import { AlsoIncluded, AppWindow, CAPTURE_NOTE, DeviceDuo } from "@/components/marketing/growth/growth-parts";
+import { AlsoIncluded, AppWindow, CAPTURE_NOTE, DeviceDuo, PhoneFrame } from "@/components/marketing/growth/growth-parts";
+import { Testimonials } from "@/components/marketing/testimonials";
+import { CLIENT_ACCESS_ANSWER } from "@/lib/product-facts";
 import { platformPortalBrand } from "@/lib/public-host-chrome";
 import { requirePlatformMarketingHost } from "@/lib/marketing-host";
 import { loadBlogRenderContext } from "@/lib/blog/render-context";
@@ -51,7 +53,7 @@ import {
   REAL_CAPTURE_NOTE,
 } from "@/components/solutions/solution-sections";
 import { FloatingChip, GalleryCard, VideoReviewCard } from "@/components/solutions/solution-visuals";
-import { LoopVideo, ShowcaseImage } from "@/components/solutions/solution-media";
+import { LoopVideo } from "@/components/solutions/solution-media";
 import { MEDIA } from "@/lib/solution-media";
 import { BeforeAfter, PaymentFlowDiagram } from "@/components/blog/business-diagrams";
 import { ProductPreview } from "@/components/blog/product-preview";
@@ -131,13 +133,13 @@ export default async function PhotographyClientPortalPage() {
           eyebrow="Photography client portal"
           title={
             <>
-              Give your photography clients a <GradientText>better experience</GradientText>
+              A branded client portal where clients <GradientText>approve, pay and download</GradientText>
             </>
           }
           subtitle={
             <>
               One branded link where clients approve the estimate, confirm the shoot time, follow progress, message you, pay, and download
-              their photos and video. You work from the studio side of the same project, so both of you always see the same thing.
+              their photos and video. You work from your own dashboard on the same project.
             </>
           }
           ctaId={cta("hero")}
@@ -149,7 +151,7 @@ export default async function PhotographyClientPortalPage() {
                 <div>
                   <p className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-[#64748B]">
                     <span className="h-2 w-2 rounded-full bg-[#4F46E5]" aria-hidden />
-                    Your studio
+                    Your dashboard
                   </p>
                   <ProductPreview view="studio" />
                 </div>
@@ -186,10 +188,11 @@ export default async function PhotographyClientPortalPage() {
           intro="Many photography portals are a gallery with a password. That covers the last step. A full client portal covers everything before it too."
           align="left"
         >
-          <div className="grid gap-10 lg:grid-cols-[1fr_1.35fr] lg:items-start">
-            <div className="space-y-4 text-base leading-relaxed text-[#475569]">
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_1.35fr] lg:items-start">
+            <div className="min-w-0 space-y-4 text-base leading-relaxed text-[#475569]">
               <p>
-                In ShootPortal, every job is one project record. You see the studio side: stage, notes, uploads, payments. Your client sees
+                In ShootPortal, every job is one project record. You work from your own dashboard on the same project: stage, notes, uploads,
+                payments. Your client sees
                 the same project through the portal, in plain language, with the actions that are theirs to take.
               </p>
               <p>
@@ -204,7 +207,7 @@ export default async function PhotographyClientPortalPage() {
                 walks through the options.
               </p>
             </div>
-            <ol className="mk-plain-list grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <ol className="mk-plain-list grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {JOURNEY.map((s, i) => {
                 const Icon = s.icon;
                 return (
@@ -259,10 +262,10 @@ export default async function PhotographyClientPortalPage() {
           tone="dark"
           eyebrow="Branded access"
           title="Your logo, your colors, your address"
-          intro="Clients sign in to a portal that looks like your studio. Set it up once in the guided setup and every project inherits it."
+          intro="Clients open a portal that looks like your business. Set it up once in the guided setup and every project inherits it."
         >
-          <div className="grid items-center gap-12 lg:grid-cols-[1fr_1.15fr]">
-            <ul className="mk-plain-list space-y-5">
+          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[1fr_1.15fr]">
+            <ul className="mk-plain-list min-w-0 space-y-5">
               {[
                 { icon: Palette, title: "Logo and brand color", body: "Buttons, highlights, and headers pick up your color. Your logo sits at the top of every page." },
                 { icon: Moon, title: "Light or dark theme", body: "Choose the portal theme that suits your work. A dark theme flatters moody wedding or film work; light suits listings." },
@@ -286,9 +289,9 @@ export default async function PhotographyClientPortalPage() {
                 White-label on every plan, with no upgrade to remove our name. Your brand leads every screen your clients use.
               </li>
             </ul>
-            <figure>
-              <ShowcaseImage image={MEDIA.portal.twoSided} frame="dark" />
-              <figcaption className="mt-3 text-center text-xs text-slate-400">Branding settings on your side, the branded portal on your client&apos;s phone. Real ShootPortal screens.</figcaption>
+            <figure className="min-w-0">
+              <PhoneFrame image={MEDIA.portal.phone} className="mx-auto w-full max-w-[280px]" />
+              <figcaption className="mt-3 text-center text-xs text-slate-300">A client&apos;s portal on a phone, with the business&apos;s logo and colors. {CAPTURE_NOTE}</figcaption>
             </figure>
           </div>
         </Section>
@@ -322,12 +325,12 @@ export default async function PhotographyClientPortalPage() {
         </Section>
 
         <Section eyebrow="Talk and get paid" title="Messages and payments on the project, not in another app">
-          <div className="grid gap-6 lg:grid-cols-2">
-            <div className="mk-reveal flex flex-col rounded-3xl border border-[#E2E8F0] bg-white p-6 sm:p-8">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <div className="mk-reveal flex min-w-0 flex-col rounded-3xl border border-[#E2E8F0] bg-white p-6 sm:p-8">
               <MessageSquare className="h-6 w-6 text-[#4F46E5]" aria-hidden />
               <h3 className="mt-4 text-xl font-semibold text-[#0F172A]">Two-way messages, with email backup</h3>
               <p className="mt-2 text-[0.98rem] leading-relaxed text-[#475569]">
-                Clients message you from the project, and you reply from the studio. The conversation stays with the job, so a question about
+                Clients message you from the project, and you reply from your dashboard. The conversation stays with the job, so a question about
                 the second location is never separated from the estimate it refers to. Email notifications, from ten editable templates, let
                 clients know when there&apos;s something to approve, confirm, review, or pay.
               </p>
@@ -336,7 +339,7 @@ export default async function PhotographyClientPortalPage() {
                 <figcaption className="mt-3 text-center text-xs text-[#64748B]">Real ShootPortal screen: a client conversation next to the project timeline (sample client data).</figcaption>
               </figure>
             </div>
-            <div className="mk-reveal flex flex-col rounded-3xl border border-[#E2E8F0] bg-white p-6 sm:p-8">
+            <div className="mk-reveal flex min-w-0 flex-col rounded-3xl border border-[#E2E8F0] bg-white p-6 sm:p-8">
               <CreditCard className="h-6 w-6 text-[#4F46E5]" aria-hidden />
               <h3 className="mt-4 text-xl font-semibold text-[#0F172A]">Deposits and balances through Stripe</h3>
               <p className="mt-2 text-[0.98rem] leading-relaxed text-[#475569]">
@@ -364,8 +367,8 @@ export default async function PhotographyClientPortalPage() {
               body={
                 <p>
                   Upload photos into folders, video files, YouTube embeds, Kuula 360 tours, 3D models from Matterport, Polycam, Sketchfab and
-                  others, plus documents. Clients approve each item or send written feedback, then download Print (original full-resolution)
-                  or MLS (2048px) versions, one at a time or as a ZIP. If you want, downloads unlock once the final payment clears while
+                  others, plus documents. Clients approve each item or send written feedback, then download full-size (original) or
+                  MLS-size (2048px) versions, one at a time or as a ZIP. If you want, downloads unlock once the final payment clears while
                   previews stay viewable.
                 </p>
               }
@@ -474,7 +477,7 @@ export default async function PhotographyClientPortalPage() {
               {
                 label: "For photographers & videographers",
                 title: "Run every client from one place",
-                body: <p>Your side of the portal is the studio: a pipeline of every project with the client record attached.</p>,
+                body: <p>You work from your own dashboard: a pipeline of every project with the client record attached.</p>,
                 points: [
                   "Fewer status emails and payment reminders to write by hand",
                   "Payment requests tied to the job, with optional pay-before-download",
@@ -502,22 +505,22 @@ export default async function PhotographyClientPortalPage() {
           title="Simple, honest access"
           intro="Here is exactly how access works, for your client and for the people they share files with."
         >
-          <div className="grid items-center gap-10 lg:grid-cols-[1.15fr_1fr]">
-            <figure>
+          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[1.15fr_1fr]">
+            <figure className="min-w-0">
               <DeviceDuo desktop={MEDIA.portal.desktop} phone={MEDIA.portal.phone} url="yourbusiness.shootportal.app/dashboard/projects" />
               <figcaption className="mt-3 text-center text-xs text-[#64748B]">A delivered listing in the client&apos;s portal, on a laptop and a phone. {REAL_CAPTURE_NOTE}</figcaption>
             </figure>
-            <div className="space-y-4">
+            <div className="min-w-0 space-y-4">
               {[
                 {
                   icon: LogIn,
-                  title: "Clients sign in",
-                  body: "Each client has their own account on your portal. New clients can create one when they send a request from your public form.",
+                  title: "No account to create",
+                  body: "The link in each project email opens the client's project, already signed in. There is no password to remember. Clients who want one can set a password later.",
                 },
                 {
                   icon: Share2,
                   title: "Share links for everyone else",
-                  body: "Need a business partner, agent's assistant, or marketing team to see the files? Send an \"anyone with the link\" page or an email invite, one-time or reusable, with an expiry date. They view without an account.",
+                  body: "Need a business partner, agent's assistant, or marketing team to see the files? Send a view-only link or an email invite, one-time or reusable, with an expiry date. Nobody needs an account.",
                 },
                 {
                   icon: UserRound,
@@ -554,13 +557,13 @@ export default async function PhotographyClientPortalPage() {
               "Estimates, shoot-time confirmation, messages, payments, and delivery on one project",
               "Branded portal with your logo, colors, theme, and domain",
               "Photo approvals with written feedback and time-stamped video review",
-              "Print or MLS-size downloads, single files or ZIP",
+              "Full-size (original), MLS-size (2048px) and ZIP downloads",
             ]}
             doesNot={[
-              "Print sales, gallery stores, or client favorites for album selection",
+              "Print sales and online stores",
               "Contracts and e-signatures",
+              "Client questionnaires",
               "SMS text notifications",
-              "Clients booking open time slots on their own",
             ]}
           />
           <p className="mx-auto mt-8 max-w-2xl text-center text-sm leading-relaxed text-[#64748B]">
@@ -604,7 +607,7 @@ export default async function PhotographyClientPortalPage() {
                 a: (
                   <p>
                     No. It works for any photographer or videographer who quotes, schedules, and delivers jobs: commercial, brand, headshot,
-                    events, drone, or real estate. The Print and MLS download sizes and 3D tour embeds are there when listing work needs them.
+                    events, drone, or real estate. Full-size and MLS-size (2048px) downloads and 3D tour embeds are there when listing work needs them.
                   </p>
                 ),
               },
@@ -619,12 +622,7 @@ export default async function PhotographyClientPortalPage() {
               },
               {
                 q: "Do my clients need to create an account?",
-                a: (
-                  <p>
-                    The client on the job signs in to their portal. Anyone else, such as a colleague or business partner, can view files through
-                    a share link without an account.
-                  </p>
-                ),
+                a: <p>{CLIENT_ACCESS_ANSWER}</p>,
               },
               {
                 q: "Can clients pay inside the portal?",
@@ -666,6 +664,8 @@ export default async function PhotographyClientPortalPage() {
         <RelatedNext heading="Free tools and templates" tools={["quote-builder"]} resources={["photography-client-questionnaire"]} />
 
         <AlsoIncluded />
+
+        <Testimonials only={["Jason Farrier"]} title="What a photographer says" />
 
         <FinalCta
           ctaId={cta("final")}

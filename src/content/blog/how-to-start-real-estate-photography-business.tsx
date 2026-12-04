@@ -292,7 +292,7 @@ export const article: BlogArticle = {
             based on photo count or home size, with add-ons for extras. Keep names clear, and make it obvious what&apos;s
             included.
           </p>
-          <Figure caption="Example package menu. Example numbers — not market rates. Set your own prices from your costs and local market.">
+          <Figure caption="Example package menu. Example numbers, not market rates. Set your own prices from your costs and local market.">
             <ServiceMenu
               packages={[
                 {

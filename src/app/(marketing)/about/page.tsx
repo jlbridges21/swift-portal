@@ -10,7 +10,8 @@ import { loadBlogRenderContext } from "@/lib/blog/render-context";
 import { founderPerson, jsonLdString } from "@/lib/blog/structured-data";
 import { graph, webPageNode } from "@/lib/marketing-jsonld";
 import { getCanonicalSiteUrl, SITE } from "@/lib/site-metadata";
-import { FinalCta, Section } from "@/components/solutions/solution-sections";
+import { FinalCta, Section, TrialButton, TrialFacts } from "@/components/solutions/solution-sections";
+import { Testimonials } from "@/components/marketing/testimonials";
 
 /**
  * /about: who builds ShootPortal and why. Founder details stay inside what is already public
@@ -23,7 +24,8 @@ const DESCRIPTION =
   "ShootPortal is built by Jackson Bridges, an FAA Part 107 drone pilot who runs a real estate and aerial media business on the Gulf Coast. Here's why.";
 
 export const revalidate = 300;
-export const metadata: Metadata = marketingPageMetadata({ title: TITLE, description: DESCRIPTION, path: PATH });
+export const metadata: Metadata = marketingPageMetadata({
+    fileOgImage: true, title: TITLE, description: DESCRIPTION, path: PATH });
 
 const PRINCIPLES = [
   {
@@ -51,7 +53,7 @@ export default async function AboutPage() {
 
   return (
     <BrandProvider brand={platformPortalBrand()}>
-      <MarketingShell trialNote={ctx.trialDays > 0 ? `${ctx.trialDays} days free. No credit card required.` : null}>
+      <MarketingShell>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -82,6 +84,10 @@ export default async function AboutPage() {
             <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#4F46E5]">About</p>
             <h1 className="mt-3 text-4xl font-semibold tracking-tight text-[#0F172A] sm:text-5xl">Built by a working photographer, for working photographers</h1>
             <p className="mt-5 text-lg leading-relaxed text-[#475569]">{SITE.definition}</p>
+            <div className="mt-8">
+              <TrialButton ctaId="about:hero" trialDays={ctx.trialDays} />
+            </div>
+            <TrialFacts trialDays={ctx.trialDays} className="mt-4" />
           </div>
         </section>
 
@@ -168,9 +174,11 @@ export default async function AboutPage() {
             </a>
           </div>
           <p className="mt-6 text-center text-sm text-[#475569]">
-            Or use the <Link href="/contact" className="font-semibold text-[#4F46E5] hover:underline">contact form</Link>.
+            Email either address and a real person replies.
           </p>
         </Section>
+
+        <Testimonials />
 
         <FinalCta
           ctaId="about:final"
