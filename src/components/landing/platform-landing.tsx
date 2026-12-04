@@ -1,7 +1,6 @@
 import Link from "next/link";
 import {
   formatAnnualSavingsLabel,
-  formatAnnualSavingsLongLabel,
   formatTrialDaysLabel,
   formatPlanPrice,
 } from "@/lib/plan-catalog";
@@ -13,28 +12,87 @@ import {
 } from "@/components/marketing/marketing-chrome";
 import { MarketingHomePricing } from "@/components/marketing/marketing-home-pricing";
 import { MarketingFaq } from "@/components/marketing/marketing-faq";
+import { FOUNDER_LINE } from "@/lib/blog/authors";
+import type { SolutionImageAsset } from "@/lib/solution-media";
 import { ConsolidationPills } from "@/components/marketing/home/consolidation-pills";
-import { FeatureTabs } from "@/components/solutions/feature-tabs";
-import { DemoVideo, LoopVideo, ShowcaseImage } from "@/components/solutions/solution-media";
-import { DemoShowcase, FounderNote, TrialFacts, VideoJsonLd } from "@/components/solutions/solution-sections";
+import { LoopVideo } from "@/components/solutions/solution-media";
+import { DemoShowcase, TrialFacts } from "@/components/solutions/solution-sections";
 import { DEMO_LINKS, MEDIA } from "@/lib/solution-media";
-import { AppWindow, CAPTURE_NOTE, DeviceDuo, FlowSteps, LiveExampleLink, WinRunEarn } from "@/components/marketing/growth/growth-parts";
-import { PropertyDesignSwitcher } from "@/components/marketing/growth/property-design-switcher";
-import { AddOnEarnings } from "@/components/marketing/growth/savings-calculator";
+import { AppWindow, CAPTURE_NOTE, DeviceDuo, LiveExampleLink, PhoneFrame, WinRunEarn } from "@/components/marketing/growth/growth-parts";
 import { jsonLdString } from "@/lib/blog/structured-data";
 import { graph, webPageNode, websiteNode, softwareNode } from "@/lib/marketing-jsonld";
 import { SITE } from "@/lib/site-metadata";
 import { Testimonials } from "@/components/marketing/testimonials";
-import { ArrowRight, Globe, MapPinned, Palette, Rocket, Search, Wand2 } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 
-const AUDIENCE_LINKS = [
-  { href: "/real-estate-photography-software", label: "For real estate photographers" },
-  { href: "/drone-business-management-software", label: "For drone pilots" },
-  { href: "/photography-business-management-software", label: "For photography businesses" },
-  { href: "/video-review-approval-software", label: "For video review and revisions" },
-  { href: "/team-scheduling-and-pay", label: "For teams with staff photographers" },
-  { href: "/photography-client-portal", label: "For a branded client experience" },
+/** The seven buying questions shown on the homepage; the rest live on /pricing and /features. */
+const HOME_FAQ = [
+  "Who is ShootPortal for?",
+  "What does ShootPortal replace?",
+  "How much does ShootPortal cost?",
+  "Do my clients need an account?",
+  "Will my website rank on Google?",
+  "Can I move my existing website and domain?",
+  "Can I switch from Aryeo, HoneyBook or Pixieset?",
 ] as const;
+
+type Outcome = {
+  key: string;
+  eyebrow: string;
+  title: string;
+  body: string;
+  bullets: string[];
+  links: { href: string; label: string }[];
+  live?: { href: string; label: string };
+  image?: SolutionImageAsset;
+  url?: string;
+  caption: string;
+};
+
+/** Lead with money, not features: three outcomes a photographer can put a number on. */
+const OUTCOMES: Outcome[] = [
+  {
+    key: "booked",
+    eyebrow: "GET BOOKED",
+    title: "Get found, and let clients book themselves.",
+    body: "Your website and a page for every town you serve go live during setup. Clients request a shoot, see an instant estimate, and pick a real open time.",
+    bullets: ["A business website in six designs, on your own domain", "Open times that respect your hours, calendar, and drive time", "Every booking becomes a project, with nothing to retype"],
+    links: [
+      { href: "/real-estate-photography-website", label: "Website" },
+      { href: "/local-seo-for-photographers", label: "City pages" },
+      { href: "/photography-booking-software", label: "Instant Booking" },
+    ],
+    live: { href: DEMO_LINKS.website, label: "See a live website" },
+    image: MEDIA.growth.bookingTimes,
+    url: "yourbusiness.com/request/schedule",
+    caption: "The client picks an open time right after requesting, with the instant estimate above. Real screens, sample data.",
+  },
+  {
+    key: "paid",
+    eyebrow: "GET PAID FIRST",
+    title: "Get paid before they download.",
+    body: "Take a deposit when the client approves the proposal. Downloads unlock when the balance is paid, and the money goes straight to your own Stripe account.",
+    bullets: ["Card, wallet, or bank payments in a checkout with your brand", "Receipts and payment emails go out on their own", "ShootPortal takes 0% of your client payments"],
+    links: [
+      { href: "/photography-invoicing-software", label: "Payments" },
+      { href: "/photography-client-portal", label: "Client portal" },
+      { href: "/photo-video-delivery-software", label: "Delivery" },
+    ],
+    caption: "The client taps Pay Now, gets a receipt, and their downloads unlock.",
+  },
+  {
+    key: "earn",
+    eyebrow: "EARN MORE PER LISTING",
+    title: "Sell one property website and the month is paid for.",
+    body: "Every delivered listing comes with a property website and a social media kit, built from your photos. Offer them to the agent as add-ons, or include them to win the account.",
+    bullets: ["Six designs, with the agent's branding or unbranded for the MLS", "You set the price (the defaults are $49 and $29)", "The agent pays you directly; ShootPortal takes no cut"],
+    links: [{ href: "/property-websites", label: "Property websites" }],
+    live: { href: DEMO_LINKS.propertyWebsite, label: "Open a live property website" },
+    image: MEDIA.growth.clientOffer,
+    url: "portal.yourbusiness.com",
+    caption: "The agent's offer on a delivered listing. Real screens, sample data.",
+  },
+];
 
 
 function SectionEyebrow({ children }: { children: React.ReactNode }) {
@@ -61,9 +119,6 @@ export function PlatformLanding({
   const annualSavingsLabel = studioPlan
     ? formatAnnualSavingsLabel(studioPlan.price_monthly_cents, studioPlan.price_annual_cents)
     : null;
-  const annualSavingsLongLabel = studioPlan
-    ? formatAnnualSavingsLongLabel(studioPlan.price_monthly_cents, studioPlan.price_annual_cents)
-    : null;
   const trialDaysLabel = formatTrialDaysLabel(trialDays);
 
   const finalTrialNote =
@@ -85,7 +140,7 @@ export function PlatformLanding({
           ),
         }}
       />
-      {/* Hero */}
+      {/* 1. Hero: what it is, who it's for, three outcomes, the client's side of the product */}
       <section className="relative overflow-hidden border-b border-[#E2E8F0]">
         <div
           className="pointer-events-none absolute inset-0"
@@ -94,15 +149,14 @@ export function PlatformLanding({
               "radial-gradient(ellipse 80% 50% at 50% -10%, rgba(79,70,229,0.14), transparent 55%), linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 72%, #F1F5F9 100%)",
           }}
         />
-        <div className="relative mx-auto max-w-6xl px-4 pb-6 pt-16 sm:px-6 sm:pt-20 lg:px-8 lg:pb-10 lg:pt-24">
+        <div className="relative mx-auto max-w-6xl px-4 pb-6 pt-14 sm:px-6 sm:pt-20 lg:px-8 lg:pb-10 lg:pt-24">
           <div className="mx-auto max-w-3xl text-center">
-            <SectionEyebrow>BUILT FOR REAL ESTATE AND DRONE MEDIA</SectionEyebrow>
-            <h1 className="mt-5 text-[2.125rem] font-bold leading-[1.12] tracking-tight text-[#0F172A] sm:text-5xl sm:leading-[1.08] lg:text-[3.5rem] lg:leading-[1.05]">
-              Get booked, run the shoot, get paid. All in one place.
+            <h1 className="text-[2.125rem] font-bold leading-[1.12] tracking-tight text-[#0F172A] sm:text-5xl sm:leading-[1.08] lg:text-[3.5rem] lg:leading-[1.05]">
+              The business app for real estate and drone photographers.
             </h1>
             <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-[#475569] sm:text-lg sm:leading-relaxed">
-              Your website, local SEO pages, online booking, client portal, delivery, and payments, plus a property
-              website for every listing that you can sell to the agent. One plan, {monthlyPriceLabel} a month.
+              Clients find you, book and pay online, and download from your branded portal. You get your evenings back. One plan,{" "}
+              {monthlyPriceLabel} a month.
             </p>
             <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
               <Link href="/signup" className="inline-flex" data-sp-cta="home:hero">
@@ -120,62 +174,98 @@ export function PlatformLanding({
               </a>
             </div>
             <TrialFacts trialDays={trialDays} className="mt-5 justify-center" />
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-2 text-sm">
-              <span className="w-full text-[#64748B] sm:w-auto sm:pr-1">See a live example:</span>
-              {[
-                { href: DEMO_LINKS.website, label: "Business website" },
-                { href: DEMO_LINKS.cityPage, label: "City page" },
-                { href: DEMO_LINKS.propertyWebsite, label: "Property website" },
-              ].map((l) => (
-                <LiveExampleLink
-                  key={l.label}
-                  href={l.href}
-                  className="min-h-11 rounded-full border border-[#C7D2FE] bg-white px-4 hover:border-[#4F46E5] hover:bg-[#EEF2FF] hover:no-underline"
-                >
-                  {l.label}
-                </LiveExampleLink>
-              ))}
-            </div>
           </div>
 
-          <figure className="relative mx-auto mt-14 max-w-5xl lg:mt-16">
+          {/* Phones: one large phone screen right under the buttons. Larger screens: the client's portal and booking. */}
+          <figure className="mx-auto mt-10 max-w-[260px] sm:hidden">
+            <PhoneFrame image={MEDIA.growth.bookingEstimatePhone} />
+            <figcaption className="mt-3 text-center text-xs text-[#64748B]">What your client sees: an instant estimate, then an open time to book.</figcaption>
+          </figure>
+          <figure className="relative mx-auto mt-14 hidden max-w-5xl sm:block lg:mt-16">
             <div
               className="pointer-events-none absolute -inset-x-10 -bottom-10 top-10 rounded-[3rem] bg-gradient-to-b from-[#4F46E5]/25 via-[#7C3AED]/15 to-transparent blur-3xl"
               aria-hidden
             />
-            <DeviceDuo desktop={MEDIA.growth.websiteEditor} phone={MEDIA.growth.bookingTimesPhone} url="yourbusiness.shootportal.app/admin/sites" priority className="relative" />
+            <DeviceDuo desktop={MEDIA.portal.desktop} phone={MEDIA.growth.bookingTimesPhone} url="portal.yourbusiness.com" priority className="relative" />
             <figcaption className="mt-3 text-center text-xs text-[#64748B]">
-              Your website editor, and a client booking a time on their phone. {CAPTURE_NOTE}
+              What your client sees: a delivered listing, paid and ready to download, and booking a time on their phone. {CAPTURE_NOTE}
             </figcaption>
           </figure>
+
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-2 text-sm">
+            <span className="w-full text-center text-[#64748B] sm:w-auto sm:pr-1">See a live example:</span>
+            {[
+              { href: DEMO_LINKS.website, label: "Business website" },
+              { href: DEMO_LINKS.cityPage, label: "City page" },
+              { href: DEMO_LINKS.propertyWebsite, label: "Property website" },
+            ].map((l) => (
+              <LiveExampleLink
+                key={l.label}
+                href={l.href}
+                className="min-h-11 rounded-full border border-[#C7D2FE] bg-white px-4 hover:border-[#4F46E5] hover:bg-[#EEF2FF] hover:no-underline"
+              >
+                {l.label}
+              </LiveExampleLink>
+            ))}
+          </div>
         </div>
-        <div
-          className="pointer-events-none h-10 bg-gradient-to-b from-transparent to-white"
-          aria-hidden
-        />
+        <div className="pointer-events-none h-10 bg-gradient-to-b from-transparent to-white" aria-hidden />
       </section>
 
-      {/* Consolidation strip */}
+      {/* 2. What it replaces */}
       <section className="border-b border-[#E2E8F0] bg-white">
         <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
-          <p className="text-center text-sm font-semibold uppercase tracking-[0.16em] text-[#64748B]">
-            ONE SUBSCRIPTION INSTEAD OF
-          </p>
+          <p className="text-center text-sm font-semibold uppercase tracking-[0.16em] text-[#64748B]">ONE SUBSCRIPTION INSTEAD OF</p>
           <h2 className="mt-3 text-center text-2xl font-semibold tracking-tight text-[#0F172A] sm:text-3xl">
             The tools most media businesses pay for separately
           </h2>
           <ConsolidationPills />
           <p className="mx-auto mt-6 max-w-2xl text-center text-sm leading-relaxed text-[#475569]">
-            Website, booking, client, delivery, and payment tools, all connected to the same job.{" "}
+            All of them connected to the same job, for {monthlyPriceLabel} a month.{" "}
             <Link href="/pricing#what-it-replaces" className="font-semibold text-[#4F46E5] underline-offset-4 hover:underline">
-              See what you could cancel
+              Add up what you pay today
             </Link>
           </p>
           <WinRunEarn className="mt-10" />
         </div>
       </section>
 
-      {/* Product tour: real demo video, then real screens by area */}
+      {/* 3. Three outcomes, each with one real screen */}
+      <section id="outcomes" className="scroll-mt-20 border-b border-[#E2E8F0] bg-[#F8FAFC]">
+        <div className="mx-auto max-w-6xl space-y-20 px-4 py-16 sm:px-6 lg:space-y-28 lg:px-8 lg:py-24">
+          {OUTCOMES.map((o, i) => (
+            <div key={o.key} className="grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
+              <div className={i % 2 === 1 ? "lg:order-2" : undefined}>
+                <SectionEyebrow>{o.eyebrow}</SectionEyebrow>
+                <h2 className="mt-3 text-3xl font-semibold tracking-tight text-[#0F172A] sm:text-4xl">{o.title}</h2>
+                <p className="mt-4 text-base leading-relaxed text-[#475569] sm:text-lg">{o.body}</p>
+                <ul className="mt-5 space-y-2">
+                  {o.bullets.map((b) => (
+                    <li key={b} className="flex gap-2.5 text-[0.98rem] text-[#1E293B]">
+                      <Check className="mt-1 h-4 w-4 shrink-0 text-[#4F46E5]" aria-hidden />
+                      {b}
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+                  {o.links.map((l) => (
+                    <Link key={l.href} href={l.href} className="inline-flex items-center gap-1 font-semibold text-[#4F46E5] hover:text-[#4338CA]">
+                      {l.label} <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+                    </Link>
+                  ))}
+                  {o.live ? <LiveExampleLink href={o.live.href}>{o.live.label}</LiveExampleLink> : null}
+                </div>
+              </div>
+              <div className={i % 2 === 1 ? "lg:order-1" : undefined}>
+                {o.key === "paid" ? <LoopVideo video={MEDIA.shared.checkout} frame="dark" /> : <AppWindow image={o.image!} url={o.url} />}
+                <p className="mt-3 text-center text-xs text-[#64748B]">{o.caption}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* 4. The 90-second tour */}
       <DemoShowcase
         id="product-demo"
         eyebrow="Product tour"
@@ -188,272 +278,31 @@ export function PlatformLanding({
         ctaLabel="Try it on your next job"
       />
 
-      {/* Win the job: website, local SEO, portfolio, Instant Booking */}
-      <section id="win-the-job" className="scroll-mt-20 border-b border-[#E2E8F0] bg-white">
-        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-          <div className="max-w-2xl">
-            <SectionEyebrow>WIN THE JOB</SectionEyebrow>
-            <h2 className="mt-3 text-3xl font-semibold tracking-tight text-[#0F172A] sm:text-4xl">
-              A website that gets found and takes the booking.
-            </h2>
-            <p className="mt-3 text-base leading-relaxed text-[#475569]">
-              Setup builds your business website from your services and branding. Add the cities you serve, and every
-              delivered job can become portfolio work. Your website and city pages are live, and search engines are
-              notified, about 10 minutes after you sign up.
-            </p>
-          </div>
-          <div className="mt-10">
-            <FeatureTabs
-              label="Ways ShootPortal brings in work"
-              tabs={[
-                {
-                  key: "website",
-                  title: "Your website",
-                  summary: "Six designs, built for you, with booking built in.",
-                  visual: <DeviceDuo desktop={MEDIA.growth.siteHome} phone={MEDIA.growth.siteHomePhone} url="yourbusiness.com" />,
-                  body: (
-                    <p>
-                      Pick Modern, Luxury, Cinematic, Studio, Architectural, or Minimal. Your services, prices, testimonials, and portfolio fill
-                      it in, and every Book a Shoot button opens your real request form. Connect your own domain and keep your old links working
-                      with redirects.{" "}
-                      <LiveExampleLink href={DEMO_LINKS.website}>See a live ShootPortal website</LiveExampleLink>
-                    </p>
-                  ),
-                },
-                {
-                  key: "local",
-                  title: "Get found locally",
-                  summary: "A page and a map for every city you serve.",
-                  visual: <AppWindow image={MEDIA.growth.siteMap} url="yourbusiness.com/service-areas" tone="dark" />,
-                  body: (
-                    <p>
-                      Enter your ZIP code and a radius, tick the towns you work in, and ShootPortal creates a page for each one, written for the
-                      services you sell, with your local work and a map of your area. Pages carry the structured data search engines read, and
-                      search engines are notified when they change. Rankings take time and depend on your market.{" "}
-                      <LiveExampleLink href={DEMO_LINKS.cityPage}>Open a live city page</LiveExampleLink>
-                    </p>
-                  ),
-                },
-                {
-                  key: "portfolio",
-                  title: "Portfolio from delivered work",
-                  summary: "Delivered jobs wait in a queue. One click publishes them.",
-                  visual: <AppWindow image={MEDIA.growth.portfolioAdd} url="yourbusiness.shootportal.app/admin/sites" />,
-                  body: (
-                    <p>
-                      When a project is delivered, it shows up under Portfolio → Suggested. Choose Add to Portfolio, pick the photos and a cover,
-                      and it&apos;s on your website and on the matching city page. Addresses, client names, and invoices are never shown.
-                    </p>
-                  ),
-                },
-                {
-                  key: "seo",
-                  title: "SEO & Visibility",
-                  summary: "See which pages are live and what's getting found.",
-                  visual: <AppWindow image={MEDIA.growth.seoOverview} url="yourbusiness.shootportal.app/admin/sites/seo" />,
-                  body: (
-                    <p>
-                      One place for your search setup: a checklist, every published page, and recommendations like city pages that need local
-                      work. Connect Google Search Console to see searches, clicks, and which pages Google has indexed. A step-by-step guide covers
-                      your Google Business Profile, and a review link makes it easy for clients to leave reviews.
-                    </p>
-                  ),
-                },
-                {
-                  key: "booking",
-                  title: "Instant Booking",
-                  summary: "Clients book a real open time, drive time included.",
-                  visual: <DeviceDuo desktop={MEDIA.growth.bookingTimes} phone={MEDIA.growth.bookingEstimatePhone} url="yourbusiness.com/request/schedule" />,
-                  body: (
-                    <p>
-                      After requesting, the client sees an instant estimate and picks an open time. Times come from your working hours, the shoot
-                      length, buffers, daily limits, the drive from your other shoots, and your Google or Outlook busy times. Make it optional,
-                      required, or turn it off and offer times yourself.
-                    </p>
-                  ),
-                },
-              ]}
-            />
-          </div>
-          <p className="mt-6 text-xs text-[#64748B]">{CAPTURE_NOTE}</p>
-        </div>
-      </section>
-
-      {/* Earn more: property websites and the Marketing Kit */}
-      <section id="earn-more" className="relative scroll-mt-20 overflow-hidden border-b border-white/10 bg-[#0B1124]">
-        <div className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(ellipse 60% 50% at 20% 0%, rgba(99,102,241,0.32), transparent 60%)" }} aria-hidden />
-        <div className="relative mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-          <div className="mx-auto max-w-2xl text-center">
-            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#A5B4FC]">EARN MORE</p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-              Sell one property website and the month is paid for.
-            </h2>
-            <p className="mt-4 text-base leading-relaxed text-slate-300 sm:text-lg">
-              Every delivered listing comes with a property website and a social media kit, already built from your photos. Include them to
-              win agents, or offer them as paid add-ons. The agent previews it with their own listing and pays by card or on the invoice.
-            </p>
-          </div>
-          <div className="mt-10 rounded-3xl bg-[#F8FAFC] p-4 sm:p-6">
-            <PropertyDesignSwitcher />
-          </div>
-          <div className="mt-12 grid items-center gap-10 lg:grid-cols-2">
-            <div>
-              <h3 className="text-2xl font-semibold text-white">From delivered photos to a sold add-on</h3>
-              <p className="mt-3 text-base leading-relaxed text-slate-300">
-                On the delivered project, the agent sees the property website and social kit with your prices, previews them with their real
-                photos, and unlocks them in one step. You set the price (the defaults are $49 and $29), include it free, or turn the offer off.
-              </p>
-              <ul className="mt-5 space-y-2 text-sm text-slate-300">
-                <li>• Six designs, the agent&apos;s own branding, or an unbranded version for the MLS</li>
-                <li>• Photo gallery, video, floor plans, 3D tour, open house, and agent contact</li>
-                <li>• Its own address, on your domain if you like: listings.yourbusiness.com</li>
-                <li>• Posts, Stories, a carousel, and a print flyer with a QR code to the site</li>
-              </ul>
-              <div className="mt-6 flex flex-wrap gap-4">
-                <LiveExampleLink href={DEMO_LINKS.propertyWebsite} className="text-[#A5B4FC]">Open a live property website</LiveExampleLink>
-                <Link href="/property-websites" className="text-sm font-semibold text-white underline-offset-4 hover:underline">How property websites work</Link>
-              </div>
-            </div>
-            <VideoJsonLd video={MEDIA.growth.propertyVideo} />
-            <DemoVideo video={MEDIA.growth.propertyVideo} ctaHint={<span className="text-slate-400">Real screens with sample listings. With music.</span>} />
-          </div>
-          <div className="mt-12">
-            <h3 className="text-center text-xl font-semibold text-white">Work out what it could add</h3>
-            <AddOnEarnings className="mx-auto mt-5 max-w-3xl" />
-          </div>
-          <p className="mt-6 text-center text-xs text-slate-400">{CAPTURE_NOTE} Example numbers; your prices and results will vary.</p>
-        </div>
-      </section>
-
-      {/* Run the job: every area on real screens */}
-      <section className="border-b border-[#E2E8F0] bg-[#F8FAFC]">
-        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-          <div className="max-w-2xl">
-            <SectionEyebrow>RUN THE JOB</SectionEyebrow>
-            <h2 className="mt-3 text-3xl font-semibold tracking-tight text-[#0F172A] sm:text-4xl">
-              Every part of the job, on real screens.
-            </h2>
-            <p className="mt-3 text-base leading-relaxed text-[#475569]">
-              Pick an area. Each view is ShootPortal as it runs today, shown with sample client data.
-            </p>
-          </div>
-          <div className="mt-10">
-            <FeatureTabs
-              label="ShootPortal product areas"
-              tabs={[
-                { key: "requests", title: "Requests", summary: "Clients request a shoot and pick an open time.", visual: <ShowcaseImage image={MEDIA.booking.twoViews} sizes="(min-width: 1024px) 640px, 100vw" />, body: <p>The request form captures the address and the services from your catalog, shows an instant estimate, and, with Instant Booking on, lets the client pick an open time. The project is created for you.</p> },
-                { key: "estimates", title: "Estimates & approvals", summary: "Send the proposal; the client approves online.", visual: <ShowcaseImage image={MEDIA.realEstate.twoSided} sizes="(min-width: 1024px) 640px, 100vw" />, body: <p>Preliminary estimates can go out automatically. You send the official proposal and the client approves it or requests changes in their portal.</p> },
-                { key: "calendar", title: "Scheduling", summary: "Shoots on your calendar, next to Google or Outlook.", visual: <ShowcaseImage image={MEDIA.booking.calendar} sizes="(min-width: 1024px) 640px, 100vw" />, body: <p>Clients book open times themselves, or you offer up to three times. Shoots are written to your Google or Outlook calendar, busy times there block booking, and each photographer on your team has their own availability and color.</p> },
-                { key: "pipeline", title: "Projects", summary: "Every job on one board, from request to delivered.", visual: <ShowcaseImage image={MEDIA.workflow.stages} sizes="(min-width: 1024px) 640px, 100vw" />, body: <p>Projects move through clear stages, and your client follows the same progress in their portal.</p> },
-                { key: "editing", title: "Photo editing", summary: "Edit and finish photos without leaving the app.", visual: <LoopVideo video={MEDIA.shared.editing} frame="dark" />, body: <p>Open any photo from the project in the built-in editor, including RAW files from your camera or drone. Merge bracketed exposures into HDR, use one-click Auto, exposure, white balance, curves, and crop, compare before and after, then save the edit back to the project.</p> },
-                { key: "review", title: "Video review", summary: "Feedback pinned to the exact second.", visual: <ShowcaseImage image={MEDIA.videoReview.features} sizes="(min-width: 1024px) 640px, 100vw" />, body: <p>Clients comment at a timestamp; you reply, resolve, and upload numbered versions.</p> },
-                { key: "payments", title: "Payments", summary: "Clients pay in one tap; files unlock.", visual: <LoopVideo video={MEDIA.shared.checkout} frame="dark" />, body: <p>Clients tap Pay Now and pay by card or wallet (or bank account, if you turn it on) in a checkout with your brand on it, straight to your own Stripe account. They get a receipt, and their downloads unlock.</p> },
-                { key: "delivery", title: "Delivery", summary: "Photos and video in a branded portal.", visual: <ShowcaseImage image={MEDIA.delivery.gallery} sizes="(min-width: 1024px) 640px, 100vw" />, body: <p>Deliver photos, video, tours, and documents with full-size or 2048px downloads and ZIP files. Downloads can wait for payment.</p> },
-              ]}
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* Your first 10 minutes */}
+      {/* 5. Proof: customers and the founder */}
+      <Testimonials />
       <section className="border-b border-[#E2E8F0] bg-white">
-        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-          <div className="max-w-2xl">
-            <SectionEyebrow>YOUR FIRST 10 MINUTES</SectionEyebrow>
-            <h2 className="mt-3 text-3xl font-semibold tracking-tight text-[#0F172A] sm:text-4xl">From sign-up to a live website and booking link.</h2>
-            <p className="mt-3 text-base leading-relaxed text-[#475569]">
-              A guided setup walks you through it, and the ShootPortal Academy has short videos for every part of the app.
-            </p>
-          </div>
-          <FlowSteps
-            className="mt-10"
-            steps={[
-              { icon: Rocket, title: "Create your studio", body: "Sign up with Google or a five-field form. No credit card." },
-              { icon: Palette, title: "Add your brand and services", body: "Logo, colors, and starter service templates with your prices." },
-              { icon: Globe, title: "Your website goes live", body: "Pick a design. It's published at your ShootPortal address right away." },
-              { icon: MapPinned, title: "Add your cities", body: "A page for each town you serve. Search engines are notified." },
-              { icon: Wand2, title: "Share your booking link", body: "Connect Stripe when you're ready and run a real job." },
-            ]}
-          />
-        </div>
-      </section>
-
-      {/* Who it's for: compact links to the audience and feature pages */}
-      <section className="border-b border-[#E2E8F0] bg-white">
-        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
-          <h2 className="text-center text-sm font-semibold uppercase tracking-[0.16em] text-[#64748B]">Built for your kind of work</h2>
-          <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {AUDIENCE_LINKS.map((l) => (
-              <li key={l.href}>
-                <Link
-                  href={l.href}
-                  className="group flex items-center justify-between rounded-xl border border-[#E2E8F0] bg-white px-5 py-4 text-sm font-semibold text-[#0F172A] transition hover:border-[#C7D2FE] hover:bg-[#FAFBFF]"
-                >
-                  {l.label}
-                  <ArrowRight className="h-4 w-4 text-[#4F46E5] transition group-hover:translate-x-0.5" aria-hidden />
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-6 text-center text-sm">
-            <Link href="/features" className="font-semibold text-[#4F46E5] underline-offset-4 hover:underline">
-              See every feature
+        <div className="mx-auto flex max-w-3xl flex-col items-center gap-4 px-4 pb-14 text-center sm:flex-row sm:text-left">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0F172A] to-[#312E81] text-sm font-bold text-white" aria-hidden>
+            JB
+          </span>
+          <p className="text-base leading-relaxed text-[#334155]">
+            {FOUNDER_LINE}{" "}
+            <Link href="/about" className="font-semibold text-[#4F46E5] hover:underline">
+              Read the story
             </Link>
           </p>
         </div>
       </section>
 
-      {/* Founder + brand film (replaces an unattributed quote) */}
-      <section className="relative overflow-hidden border-b border-[#E2E8F0] bg-[#0B1124]">
-        <div className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(ellipse 60% 60% at 80% 0%, rgba(99,102,241,0.35), transparent 60%)" }} aria-hidden />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:px-8 lg:py-20">
-          <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#A5B4FC]">BUILT BY A WORKING PHOTOGRAPHER</p>
-            <h2 className="mt-4 text-3xl font-semibold tracking-tight text-white sm:text-4xl">Built around real client jobs.</h2>
-            <p className="mt-4 text-base leading-relaxed text-slate-300">
-              ShootPortal started inside a working aerial and real estate media business, and that business still runs its jobs on it.
-            </p>
-            <div className="mt-6 [&>div]:border-white/10 [&>div]:bg-white/5 [&_p]:text-slate-300 [&_p:first-child]:text-white">
-              <FounderNote />
-            </div>
-          </div>
-          <LoopVideo video={MEDIA.drone.film} frame="dark" />
-        </div>
-      </section>
-
-      <Testimonials />
-
-      {/* Pricing */}
+      {/* 6. Price */}
       <section id="pricing" className="scroll-mt-20 border-b border-[#E2E8F0] bg-[#F8FAFC]">
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
           <div className="mx-auto max-w-2xl text-center">
             <SectionEyebrow>SIMPLE PRICING</SectionEyebrow>
-            <h2 className="mt-3 text-3xl font-semibold tracking-tight text-[#0F172A] sm:text-4xl">
-              Everything above for {monthlyPriceLabel} a month.
-            </h2>
+            <h2 className="mt-3 text-3xl font-semibold tracking-tight text-[#0F172A] sm:text-4xl">Everything above for {monthlyPriceLabel} a month.</h2>
             <p className="mt-3 text-base leading-relaxed text-[#475569]">
-              One plan with every feature: your website and city pages, booking, client portal, delivery,
-              payments, and property websites. No tiers and no per-project fees.
+              No tiers and no per-project fees. Client payments go straight to your own Stripe account, and ShootPortal takes no cut.
             </p>
-            <ul
-              className="mx-auto mt-6 max-w-xl space-y-2 text-left text-sm text-[#475569] sm:text-center sm:space-y-1"
-              aria-label="Studio plan highlights"
-            >
-              <li>One plan with the full feature set</li>
-              <li>Client payments, including add-on sales, go straight to your Stripe account. ShootPortal takes no cut.</li>
-              {studioPlan?.price_annual_cents != null ? (
-                <li>
-                  {annualPriceLabel} per month if you pay yearly{annualSavingsLongLabel ? ` (${annualSavingsLongLabel.replace(/^Save/, "save")})` : ""}
-                </li>
-              ) : null}
-              {trialDays > 0 ? (
-                <li>
-                  {trialDays}-day free trial. No credit card required. Cancel anytime.
-                </li>
-              ) : (
-                <li>Cancel anytime</li>
-              )}
-            </ul>
           </div>
           <div className="mt-10">
             <MarketingHomePricing plan={studioPlan ?? null} trialDays={trialDays} ctaId="home:pricing" />
@@ -461,20 +310,33 @@ export function PlatformLanding({
         </div>
       </section>
 
-      {/* FAQ */}
+      {/* 7. The buying questions, then the final call to action */}
       <section className="border-b border-[#E2E8F0] bg-white">
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-          <h2 className="text-center text-3xl font-semibold tracking-tight text-[#0F172A]">
-            Straight answers.
-          </h2>
+          <h2 className="text-center text-3xl font-semibold tracking-tight text-[#0F172A]">Straight answers.</h2>
           <div className="mt-10">
             <MarketingFaq
+              only={HOME_FAQ}
               trialDaysLabel={trialDaysLabel}
               monthlyPriceLabel={monthlyPriceLabel}
               annualPriceLabel={annualPriceLabel}
               annualSavingsLabel={annualSavingsLabel}
             />
           </div>
+          <p className="mt-8 text-center text-sm text-[#64748B]">
+            More questions?{" "}
+            <Link href="/pricing" className="font-semibold text-[#4F46E5] hover:underline">
+              Pricing FAQ
+            </Link>{" "}
+            ·{" "}
+            <Link href="/features" className="font-semibold text-[#4F46E5] hover:underline">
+              Every feature
+            </Link>{" "}
+            ·{" "}
+            <Link href="/contact" className="font-semibold text-[#4F46E5] hover:underline">
+              Talk to us
+            </Link>
+          </p>
         </div>
       </section>
 

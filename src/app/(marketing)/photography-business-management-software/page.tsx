@@ -1,23 +1,10 @@
-import { RelatedNext } from "@/components/tools/tool-page-parts";
 import type { Metadata } from "next";
 import Link from "next/link";
-import {
-  Building2,
-  Camera,
-  Clapperboard,
-  CreditCard,
-  FolderKanban,
-  Inbox,
-  KeyRound,
-  Plane,
-  Puzzle,
-  Shuffle,
-  Users,
-  Wallet,
-} from "lucide-react";
+import { CreditCard, FileStack, Inbox, MessagesSquare, Upload } from "lucide-react";
 import { BrandProvider } from "@/components/brand/brand-provider";
 import { MarketingShell } from "@/components/marketing/marketing-chrome";
-import { AlsoIncluded, AppWindow, CAPTURE_NOTE, DeviceDuo } from "@/components/marketing/growth/growth-parts";
+import { AppWindow, CAPTURE_NOTE, DeviceDuo } from "@/components/marketing/growth/growth-parts";
+import { CLIENT_ACCESS_ANSWER } from "@/lib/product-facts";
 import { platformPortalBrand } from "@/lib/public-host-chrome";
 import { requirePlatformMarketingHost } from "@/lib/marketing-host";
 import { loadBlogRenderContext } from "@/lib/blog/render-context";
@@ -25,30 +12,19 @@ import { getSolutionPage, solutionCtaId, type CtaPlacement } from "@/lib/solutio
 import { solutionJsonLd, solutionMetadata } from "@/lib/solutions-seo";
 import { jsonLdString } from "@/lib/blog/structured-data";
 import {
-  AudienceSplit,
   DemoShowcase,
-  FeatureCards,
   FeatureSpotlight,
-  FinalCta,
-  FounderNote,
   GradientText,
-  PricingStrip,
+  HowItConnects,
+  PageClose,
   ProblemGrid,
   REAL_CAPTURE_NOTE,
-  RelatedReading,
-  RelatedSolutions,
-  ScopeCard,
   Section,
-  SolutionFaq,
   SolutionHero,
-  ToolsVsPlatform,
-  TrialButton,
 } from "@/components/solutions/solution-sections";
-import { FeatureTabs } from "@/components/solutions/feature-tabs";
 import { FloatingChip } from "@/components/solutions/solution-visuals";
-import { LoopVideo, ShowcaseImage } from "@/components/solutions/solution-media";
+import { ShowcaseImage } from "@/components/solutions/solution-media";
 import { MEDIA } from "@/lib/solution-media";
-import { WorkflowCoverageMap } from "@/components/blog/conversion-parts";
 
 const PAGE = getSolutionPage("business-management");
 const cta = (p: CtaPlacement) => solutionCtaId(PAGE.key, p);
@@ -67,24 +43,24 @@ export default async function PhotographyBusinessManagementSoftwarePage() {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(solutionJsonLd(PAGE, ctx)) }} />
 
         <SolutionHero
-          eyebrow="All-in-one for photo & video businesses"
+          eyebrow="For videographers and commercial shooters"
           title={
             <>
-              Photography business software for every client job, <GradientText>start to paid</GradientText>
+              Photography business management software for <GradientText>video and brand work</GradientText>
             </>
           }
           subtitle={
             <>
-              Clients find you, book a time, approve the price, pay, and download, all in your brand. Your website, bookings, clients,
-              projects, payments, delivery, team pay, and revenue share one system, so the business side takes less of your week.
+              Send a proposal, take a deposit, collect feedback on the exact second of the film, and deliver large files in a portal
+              with your brand. Built for commercial, brand, and video clients who come back with the next job.
             </>
           }
           ctaId={cta("hero")}
           ctx={ctx}
-          secondary={{ href: "#tour", label: "Take the tour" }}
+          secondary={{ href: "#video-review", label: "See video review" }}
           visual={
             <div className="relative px-2 pb-10 pt-6 sm:px-4">
-              <AppWindow image={MEDIA.analytics.commandCenter} url="yourbusiness.shootportal.app/admin" priority />
+              <ShowcaseImage image={MEDIA.videoReview.hero} priority sizes="(min-width: 1024px) 50vw, 100vw" />
               <FloatingChip icon={Inbox} title="New request" detail="Commercial interiors · Oct 21" tone="sky" className="-left-2 top-[46%] hidden sm:-left-10 sm:flex" />
               <FloatingChip icon={CreditCard} title="Payment received" detail="Receipt emailed" tone="emerald" className="-right-1 bottom-0 hidden sm:-right-6 sm:flex" delayMs={800} />
               <p className="mt-4 text-center text-xs text-[#64748B]">{REAL_CAPTURE_NOTE}</p>
@@ -94,430 +70,193 @@ export default async function PhotographyBusinessManagementSoftwarePage() {
 
         <Section
           eyebrow="The other half of the job"
-          title="Great work is half the business"
-          intro="The other half is inquiries, quotes, schedules, revisions, invoices, and deliveries, usually spread across more apps than clients."
+          title="The shoot is the easy part"
+          intro="Commercial and video jobs come with rounds of quotes, rounds of notes, and files too big to email."
           tone="cloud"
         >
           <ProblemGrid
             items={[
-              { icon: Shuffle, title: "Too many tools", body: "A form builder, a calendar, an invoicing app, a file transfer service, and your inbox, each with its own login." },
-              { icon: Users, title: "Clients in your head", body: "Who ordered what, what they paid, and what they prefer lives in memory and old emails." },
-              { icon: FolderKanban, title: "Projects without a status", body: "You can't see at a glance which jobs need a quote, a shoot date, an edit, or a payment." },
-              { icon: Wallet, title: "Money trailing the work", body: "Files go out before payment, and outstanding balances hide in a separate app." },
-              { icon: KeyRound, title: "A patchwork client experience", body: "Clients get a form from one tool, a link from another, and an invoice from a third." },
-              { icon: Puzzle, title: "Hard to add help", body: "Bringing on a second shooter or editor means sharing logins or forwarding everything." },
+              { icon: FileStack, title: "Quotes rewritten every round", body: "The client wants one more deliverable, and you retype the quote and lose track of which version they saw." },
+              { icon: MessagesSquare, title: "Notes scattered across emails", body: "\"At about the 40 second mark…\" arrives in three threads, and nobody is sure which cut it was about." },
+              { icon: Upload, title: "Files too big to send", body: "The final film needs a transfer service, a link that expires, and a separate invoice." },
             ]}
           />
+          <p className="mx-auto mt-10 max-w-3xl text-center text-sm leading-relaxed text-[#475569]">
+            Shooting listings for agents? The listing tools, like travel fees, MLS-size downloads, and property websites, are on the{" "}
+            <Link href="/real-estate-photography-software" className={A}>
+              real estate photography software
+            </Link>{" "}
+            page.
+          </p>
         </Section>
 
         <DemoShowcase
-          title="See the whole business run in under a minute"
-          intro="A 90-second tour of real ShootPortal screens: your website and city pages, a client booking an open time with an instant estimate, the calendar and pipeline, the client portal, property websites, and the portfolio."
-          video={MEDIA.growth.overview}
-          points={["Clients find you and book an open time", "Calendar, pipeline, and portal in one place", "Property websites to sell on every listing"]}
+          title="One commercial job, from inquiry to paid"
+          intro="A 45-second walkthrough of real ShootPortal screens on one job: the request, a proposal approved online, the shoot on the calendar, the files and a share link, the deposit already paid, and the client paying the balance."
+          video={MEDIA.drone.lifecycle}
+          points={["Proposal approved online", "Deposit first, balance at delivery", "Files and share links on the same project"]}
           ctaId={cta("demo")}
           trialDays={ctx.trialDays}
           ctaLabel="Run your next job in ShootPortal"
         />
 
-        <Section
-          id="tour"
-          eyebrow="Product tour"
-          title="One platform, every part of the business"
-          intro="Pick an area to see how it works. Every view is a real ShootPortal screen, shown with sample client data."
-        >
-          <FeatureTabs
-            label="ShootPortal business areas"
-            tabs={[
-              {
-                key: "requests",
-                title: "Requests & estimates",
-                summary: "A branded request form and estimates from your service catalog.",
-                visual: <ShowcaseImage image={MEDIA.booking.twoViews} sizes="(min-width: 1024px) 640px, 100vw" />,
-                body: (
+        <Section eyebrow="What's included" title="Everything a client job needs, on one project">
+          <div className="space-y-20 lg:space-y-28">
+            <FeatureSpotlight
+              eyebrow="Proposals and deposits"
+              title="Quote once, revise in versions, take a deposit"
+              body={
+                <p>
+                  Build the proposal from your service catalog, with discounts per line or on the total. Send a new version when the scope
+                  changes, with an expiry date and a PDF. The client approves online, and a deposit, as a percent or a fixed amount, is
+                  ready to pay into your own Stripe account.
+                </p>
+              }
+              bullets={["Hide the price on a custom service and show \"Custom Quote\" instead", "The balance is requested on the same project"]}
+              visual={<ShowcaseImage image={MEDIA.realEstate.twoSided} />}
+              caption="Your estimate (left) and the client's approval view (right). Real ShootPortal screens."
+            />
+            <div id="video-review" className="scroll-mt-24">
+              <FeatureSpotlight
+                reverse
+                eyebrow="Video review"
+                title="Feedback on the exact frame, version by version"
+                body={
                   <p>
-                    Clients request a service from your catalog with the address, a preferred date, and notes. ShootPortal creates the project and the
-                    client record, can send a preliminary estimate automatically, and you follow with an official proposal the client approves in the
-                    portal.
+                    Clients pause the film and leave a comment pinned to that second. You reply, resolve it, and upload the next version on
+                    the same deliverable. The client approves each deliverable or asks for changes, so you always know which cut is final.
                   </p>
-                ),
-              },
-              {
-                key: "scheduling",
-                title: "Booking & scheduling",
-                summary: "Instant Booking, offered times, and Google or Outlook calendars.",
-                visual: <ShowcaseImage image={MEDIA.booking.calendar} sizes="(min-width: 1024px) 640px, 100vw" />,
-                body: (
-                  <p>
-                    Clients pick a real open time, checked against your hours, existing shoots, calendar busy times, and drive time. Or offer up to
-                    three checked times and let the client choose. Shoots are written to your Google or Outlook calendar. Details on the{" "}
-                    <Link href="/photography-booking-software" className={A}>
-                      photography booking software
-                    </Link>{" "}
-                    page.
-                  </p>
-                ),
-              },
-              {
-                key: "projects",
-                title: "Projects & clients",
-                summary: "A pipeline of every job and a record for every client.",
-                visual: <ShowcaseImage image={MEDIA.workflow.stages} sizes="(min-width: 1024px) 640px, 100vw" />,
-                body: (
-                  <p>
-                    Every job moves through eight stages from New Request to Delivered. Each client record keeps contact details, notes, a message and
-                    activity timeline, project history, lifetime revenue, and outstanding balance.
-                  </p>
-                ),
-              },
-              {
-                key: "payments",
-                title: "Invoicing & payments",
-                summary: "Deposits, payment requests, and receipts on each project.",
-                visual: <ShowcaseImage image={MEDIA.invoicing.dashboard} sizes="(min-width: 1024px) 640px, 100vw" />,
-                body: (
-                  <p>
-                    Request payment from the project and clients pay by card through Stripe Checkout into your own Stripe account. Take a deposit on
-                    approval, request the balance later, and mark offline payments paid. See{" "}
-                    <Link href="/photography-invoicing-software" className={A}>
-                      photography invoicing software
-                    </Link>
-                    .
-                  </p>
-                ),
-              },
-              {
-                key: "review",
-                title: "Video review",
-                summary: "Time-stamped comments, versions, and approvals.",
-                visual: <ShowcaseImage image={MEDIA.videoReview.features} sizes="(min-width: 1024px) 640px, 100vw" />,
-                body: (
-                  <p>
-                    Clients comment at exact timestamps, pinned to the frame, and approve each deliverable or request changes. You post numbered
-                    versions on the same review. More on{" "}
+                }
+                bullets={[
+                  <>
+                    More on{" "}
                     <Link href="/video-review-approval-software" className={A}>
                       video review software
                     </Link>
-                    .
-                  </p>
-                ),
-              },
-              {
-                key: "editing",
-                title: "Photo editing",
-                summary: "Edit and finish photos inside the project.",
-                visual: <LoopVideo video={MEDIA.shared.editing} frame="dark" />,
-                body: (
-                  <p>
-                    Open any photo in the built-in editor, including RAW files, and merge bracketed exposures into HDR. Use one-click Auto,
-                    exposure, tone, white balance, curves, and crop. Compare before and after, then save the edit back to the project as a new version.
-                  </p>
-                ),
-              },
-              {
-                key: "delivery",
-                title: "Photo & video delivery",
-                summary: "Galleries, download sizes, and payment-gated downloads.",
-                visual: <ShowcaseImage image={MEDIA.delivery.gallery} sizes="(min-width: 1024px) 640px, 100vw" />,
-                body: (
-                  <p>
-                    Deliver photos, video, 360 tours, 3D embeds, and documents in the client&apos;s portal, with full-size (original), MLS-size (2048px)
-                    and ZIP downloads. Downloads can wait until the project is paid and delivered.
-                  </p>
-                ),
-              },
-              {
-                key: "website",
-                title: "Website & city pages",
-                summary: "A business website and a page for every town you serve.",
-                visual: <ShowcaseImage image={MEDIA.growth.siteHome} sizes="(min-width: 1024px) 640px, 100vw" />,
-                body: (
-                  <p>
-                    Setup builds a website from your services in one of six designs, with a portfolio and a Book a Shoot button. Add a page for each
-                    town you serve. See the{" "}
-                    <Link href="/real-estate-photography-website" className={A}>
-                      website builder
-                    </Link>{" "}
-                    and{" "}
-                    <Link href="/local-seo-for-photographers" className={A}>
-                      service area pages
-                    </Link>
-                    .
-                  </p>
-                ),
-              },
-              {
-                key: "property",
-                title: "Property websites",
-                summary: "A property website and Social Media Kit for every delivered listing.",
-                visual: <ShowcaseImage image={MEDIA.growth.propertyEditor} sizes="(min-width: 1024px) 640px, 100vw" />,
-                body: (
-                  <p>
-                    Turn a delivered listing into a property website in one of six designs, plus a Social Media Kit with posts and a print flyer. Include them or sell
-                    them to the agent as add-ons. See{" "}
-                    <Link href="/property-websites" className={A}>
-                      property websites
-                    </Link>
-                    .
-                  </p>
-                ),
-              },
-            ]}
-          />
-        </Section>
-
-        <Section
-          id="team-pay"
-          eyebrow="Team & pay"
-          title="Add photographers without a second system"
-          intro="Staff accounts, team schedules, and pay statements live next to the jobs."
-          tone="cloud"
-        >
-          <FeatureSpotlight
-            eyebrow="Team pay"
-            title="Pay statements built from the shoots"
-            body={
-              <p>
-                Set a pay plan for each photographer: by the hour, per shoot, per service, a percent, drive time, or mileage. ShootPortal
-                builds each pay period from the shoots on the calendar, with statements and pay stub PDFs. Staff see their own pay.
-              </p>
-            }
-            bullets={[
-              "Team pay covers photographers, since it is built from shoots",
-              "CSV exports for QuickBooks and Gusto",
-              "ShootPortal never moves money. You pay people through your payroll tool or bank, then mark it paid",
-              <>
-                More on{" "}
-                <Link href="/team-scheduling-and-pay" className={A}>
-                  team scheduling and pay
-                </Link>
-              </>,
-            ]}
-            visual={<AppWindow image={MEDIA.team.period} url="yourbusiness.shootportal.app/admin/team-pay" />}
-            caption={CAPTURE_NOTE}
-          />
-        </Section>
-
-        <Section id="analytics" eyebrow="Analytics" title="Know how the business is doing" intro="The Command Center shows revenue, projects, and the pipeline without a spreadsheet.">
-          <FeatureSpotlight
-            reverse
-            eyebrow="Business analytics"
-            title="Revenue and pipeline in one view"
-            body={
-              <p>
-                See revenue, projects, clients, and storage with the change against the prior period. Count revenue as payments received or
-                invoices issued, and see it by day, week, or month next to new projects.
-              </p>
-            }
-            bullets={[
-              "Pipeline counts: new requests, quotes, upcoming shoots, editing, in review, and awaiting payment",
-              "Projects by service, recent activity, and upcoming shoots",
-              "Import past payments from a Stripe or spreadsheet CSV",
-              <>
-                More on{" "}
-                <Link href="/photography-business-analytics" className={A}>
-                  photography business analytics
-                </Link>
-              </>,
-            ]}
-            visual={<ShowcaseImage image={MEDIA.analytics.revenueChart} className="mx-auto max-w-md" />}
-            caption={CAPTURE_NOTE}
-          />
-        </Section>
-
-        <Section eyebrow="The connected workflow" title="Request → Estimate → Schedule → Shoot → Review → Pay → Deliver" tone="cloud">
-          <figure>
-            <WorkflowCoverageMap />
-            <figcaption className="mt-3 text-center text-xs text-[#64748B]">ShootPortal&apos;s verified features at each stage of a job.</figcaption>
-          </figure>
-          <p className="mx-auto mt-8 max-w-3xl text-center text-sm leading-relaxed text-[#475569]">
-            Curious which steps happen on their own? The{" "}
-            <Link href="/real-estate-photography-workflow-software" className={A}>
-              workflow software
-            </Link>{" "}
-            page separates what&apos;s automatic from what stays with you.
-          </p>
-        </Section>
-
-        <Section eyebrow="Before and after" title="Your week, with fewer tools">
-          <figure className="mk-reveal mx-auto mb-10 max-w-4xl">
-            <AppWindow image={MEDIA.booking.hero} url="yourbusiness.shootportal.app/admin/calendar" />
-            <figcaption className="mt-3 text-center text-xs text-[#64748B]">A week of shoots with the drive between them, booked by clients. {CAPTURE_NOTE}</figcaption>
-          </figure>
-          <ToolsVsPlatform
-            rows={[
-              { task: "Inquiries", before: "Email, DMs, and a form tool", after: "One branded request form that creates the project" },
-              { task: "Quotes", before: "Typed fresh for every client", after: "Estimates and proposals from your service catalog" },
-              { task: "Scheduling", before: "Text threads and a calendar app", after: "The client books an open time, or picks from times you offer; it lands on your Google or Outlook calendar" },
-              { task: "Clients", before: "Contacts, spreadsheets, memory", after: "Client records with history, revenue, and balances" },
-              { task: "Payments", before: "Separate invoicing app", after: "Card payments on the project, to your own Stripe" },
-              { task: "Delivery", before: "File transfer links", after: "Branded portal with review, approvals, and downloads" },
-            ]}
-          />
-          <div className="mt-10 flex justify-center">
-            <TrialButton ctaId={cta("mid")} trialDays={ctx.trialDays} label="Run your next job in ShootPortal" />
-          </div>
-        </Section>
-
-        <Section
-          eyebrow="Who it's for"
-          title="Best for commissioned, project-based work"
-          intro="ShootPortal fits businesses where each job has a location, a scope, a price, and a delivery."
-          tone="cloud"
-        >
-          <figure className="mk-reveal mx-auto mb-12 max-w-4xl">
-            <DeviceDuo desktop={MEDIA.portal.desktop} phone={MEDIA.portal.phone} url="yourbusiness.shootportal.app/dashboard/projects" />
-            <figcaption className="mt-3 text-center text-xs text-[#64748B]">What your client sees: a delivered project in their portal, on a laptop and a phone. {CAPTURE_NOTE}</figcaption>
-          </figure>
-          <FeatureCards
-            columns={4}
-            items={[
-              { icon: Building2, title: "Real estate & property", body: <>Listings, rentals, and architecture. See <Link href="/real-estate-photography-software" className={A}>real estate photography software</Link>.</> },
-              { icon: Plane, title: "Drone & aerial", body: <>Aerial photo, video, and survey deliverables. See <Link href="/drone-business-management-software" className={A}>drone business software</Link>.</> },
-              { icon: Camera, title: "Commercial photography", body: "Interiors, products, and business clients who order repeat work." },
-              { icon: Clapperboard, title: "Video production", body: "Client films with review rounds, versions, and paid delivery." },
-            ]}
-          />
-          <div className="mt-10">
-            <AudienceSplit
-              items={[
-                {
-                  label: "Solo creators",
-                  title: "Look like a studio from day one",
-                  body: <p>One flat plan covers every feature, so a one-person business can offer a polished, branded client experience.</p>,
-                  points: ["Fewer subscriptions to manage", "Payment-gated delivery protects small jobs", "Installable on your phone as a web app"],
-                },
-                {
-                  label: "Small teams",
-                  title: "Share the work without sharing a login",
-                  body: <p>Add staff with the permissions their role needs and assign them to the projects they shoot or edit.</p>,
-                  points: ["More than two dozen staff permissions", "Assign staff per project", "One pipeline of every job"],
-                },
+                  </>,
+                ]}
+                visual={<ShowcaseImage image={MEDIA.videoReview.features} />}
+                caption={REAL_CAPTURE_NOTE}
+              />
+            </div>
+            <FeatureSpotlight
+              eyebrow="Delivery and client portal"
+              title="Large files, delivered in your brand"
+              body={
+                <p>
+                  Upload MP4, MOV, or M4V files up to 5 GB each, with uploads that resume if the connection drops. The client opens a
+                  portal with your logo and colors and downloads one file or everything as a ZIP. Downloads can wait until the final
+                  payment clears.
+                </p>
+              }
+              bullets={[
+                "Share links for a photo or a folder, with an expiry date",
+                "Public video pages and an embeddable player",
+                "No client account or password to create",
               ]}
+              visual={<DeviceDuo desktop={MEDIA.portal.desktop} phone={MEDIA.portal.phone} url="yourbusiness.shootportal.app/dashboard/projects" />}
+              caption={`What your client sees in their portal. ${CAPTURE_NOTE}`}
             />
-            <figure className="mk-reveal mx-auto mt-12 max-w-3xl">
-              <ShowcaseImage image={MEDIA.shared.desktopMobile} frame="none" sizes="(min-width: 768px) 768px, 100vw" />
-              <figcaption className="mt-2 text-center text-xs text-[#64748B]">The same studio on your laptop and your phone. ShootPortal installs to your home screen as a web app.</figcaption>
-            </figure>
+            <FeatureSpotlight
+              reverse
+              eyebrow="Team"
+              title="Add a second shooter without sharing a login"
+              body={
+                <p>
+                  Give each person their own account with the permissions their role needs, and assign them to the projects they shoot or
+                  edit. Team pay builds pay statements for photographers from the shoots on the calendar.
+                </p>
+              }
+              bullets={[
+                "More than two dozen staff permissions",
+                "CSV exports for QuickBooks and Gusto. ShootPortal never moves the money",
+                <>
+                  More on{" "}
+                  <Link href="/team-scheduling-and-pay" className={A}>
+                    team scheduling and pay
+                  </Link>
+                </>,
+              ]}
+              visual={<AppWindow image={MEDIA.team.period} url="yourbusiness.shootportal.app/admin/team-pay" />}
+              caption={CAPTURE_NOTE}
+            />
           </div>
-        </Section>
-
-        <Section eyebrow="Honest fit" title="Where another tool fits better">
-          <ScopeCard
-            title="What ShootPortal covers for a photography business"
-            does={[
-              "Requests, estimates, and proposals",
-              "Instant Booking, offered times, and Google or Outlook Calendar",
-              "Client records, messages, and project history",
-              "Deposits and card payments through your Stripe",
-              "Video review, approvals, and branded delivery",
-              "A built-in photo editor, your business website, and property websites",
-              "Team pay statements and business analytics",
-            ]}
-            doesNot={[
-              "Contracts and e-signatures",
-              "Client questionnaires",
-              "Print sales and online stores",
-              "Full accounting and payroll (keep QuickBooks, Xero, or your payroll tool)",
-            ]}
-          />
-          <p className="mx-auto mt-8 max-w-3xl text-center text-sm leading-relaxed text-[#64748B]">
-            Wedding and portrait studios that live on contracts, questionnaires, and print sales may be better served by a studio CRM. Compare
-            options in our{" "}
-            <Link href="/blog/best-photography-crm-software" className={A}>
-              photography CRM software comparison
+          <p className="mx-auto mt-16 max-w-3xl text-center text-sm leading-relaxed text-[#64748B]">
+            Wedding and portrait studios that rely on contracts, questionnaires, and print sales may be better served by a studio CRM. See{" "}
+            <Link href="/features#not-included" className={A}>
+              what&apos;s not included
             </Link>
             .
           </p>
         </Section>
 
-        <Section tone="cloud" title="Built by a working photographer">
-          <FounderNote />
-        </Section>
+        <HowItConnects
+          body="Each client job is one project: the proposal, the deposit, the review rounds, the final payment, and the download link."
+          links={[
+            { href: "/video-review-approval-software", label: "Video review" },
+            { href: "/photography-invoicing-software", label: "Deposits and payments" },
+            { href: "/photo-video-delivery-software", label: "Delivery" },
+          ]}
+        />
 
-        <Section eyebrow="Pricing" title="One plan. The whole business.">
-          <PricingStrip ctx={ctx} ctaId={cta("pricing")} />
-        </Section>
-
-        <Section eyebrow="FAQ" title="Photography business management questions" tone="cloud">
-          <SolutionFaq
-            items={[
-              {
-                q: "What is photography business management software?",
-                a: (
-                  <p>
-                    Software that runs the business side of photography: inquiries, quotes, scheduling, clients, payments, and delivery. ShootPortal
-                    keeps them on one project per job, with a branded portal for your clients.
-                  </p>
-                ),
-              },
-              {
-                q: "Is ShootPortal only for real estate photographers?",
-                a: (
-                  <p>
-                    No. It was built around real estate and drone work and fits any commissioned, project-based photo or video business. It is less suited
-                    to wedding and portrait studios that rely on contracts, questionnaires, and print sales.
-                  </p>
-                ),
-              },
-              {
-                q: "Can my team use it?",
-                a: (
-                  <p>
-                    Yes. Add staff accounts with granular permissions, assign them to projects, and pay photographers with Team pay. See{" "}
-                    <Link href="/team-scheduling-and-pay" className={A}>
-                      team scheduling and pay
-                    </Link>
-                    .
-                  </p>
-                ),
-              },
-              {
-                q: "Is there a mobile app?",
-                a: <p>ShootPortal is a web app you can install on your phone&apos;s home screen, with push notifications for the business owner. It isn&apos;t in the app stores.</p>,
-              },
-              {
-                q: "Can clients see my brand instead of ShootPortal's?",
-                a: (
-                  <p>
-                    Yes. The client portal, emails, checkout, and websites use your logo and colors on your own domain, and ShootPortal is
-                    white-label on every plan at no extra cost.
-                  </p>
-                ),
-              },
-              {
-                q: "Is there a free trial?",
-                a: (
-                  <p>
-                    Yes. {ctx.trialDays > 0 ? `${ctx.trialDays} days free, ` : ""}no credit card required. Sign up with Google or a five-field form, and a
-                    guided setup walks you through branding, services, and connecting Stripe.
-                  </p>
-                ),
-              },
-            ]}
-          />
-        </Section>
-
-        <Section eyebrow="Keep reading" title="Guides for running a photography business">
-          <RelatedReading slugs={PAGE.relatedArticles} />
-        </Section>
-
-        <Section eyebrow="More of ShootPortal" title="Go deeper on each area" tone="cloud">
-          <RelatedSolutions keys={["crm", "client-portal", "workflow"]} />
-        </Section>
-
-        <RelatedNext heading="Free tools and templates" tools={["quote-builder"]} resources={["photography-project-workflow-checklist", "photography-client-questionnaire"]} />
-
-        <AlsoIncluded />
-
-        <FinalCta
-          ctaId={cta("final")}
+        <PageClose
           ctx={ctx}
-          title="Put your whole business in one place"
-          body="Set up your brand and services, send your request link, and run your next job from inquiry to paid and delivered."
+          ctaPrefix={`seo:${PAGE.key}`}
+          faqTitle="Photography business management questions"
+          faq={[
+            {
+              q: "What is photography business management software?",
+              a: (
+                <p>
+                  Software that runs the business side of client work: inquiries, proposals, deposits, scheduling, feedback, payment, and
+                  delivery. ShootPortal keeps them on one project per job, with a portal branded to you.
+                </p>
+              ),
+            },
+            {
+              q: "Is ShootPortal only for real estate photographers?",
+              a: (
+                <p>
+                  No. It fits any commissioned, project-based photo or video business, including commercial, brand, and drone work. The
+                  listing-specific tools are covered on the{" "}
+                  <Link href="/real-estate-photography-software" className={A}>
+                    real estate photography software
+                  </Link>{" "}
+                  page.
+                </p>
+              ),
+            },
+            {
+              q: "How large can video files be?",
+              a: (
+                <p>
+                  MP4, MOV, and M4V files up to 5 GB each. Uploads are resumable, so an interrupted upload picks up where it left off. The
+                  file you upload is the file the client downloads.
+                </p>
+              ),
+            },
+            {
+              q: "Do clients need an account?",
+              a: <p>{CLIENT_ACCESS_ANSWER}</p>,
+            },
+            {
+              q: "Can my team use it?",
+              a: (
+                <p>
+                  Yes. Add staff accounts with granular permissions, assign them to projects, and pay photographers with Team pay. Staff
+                  accounts are not limited.
+                </p>
+              ),
+            },
+          ]}
+          keepReading={{
+            solutions: ["video-review", "media-delivery"],
+            articles: ["how-to-send-large-video-files-to-clients", "best-photography-crm-software"],
+          }}
+          finalTitle="Run your next client job in one place"
+          finalBody="Set up your services and branding, send a proposal, and take the job from deposit to final download."
         />
       </MarketingShell>
     </BrandProvider>
   );
 }
-

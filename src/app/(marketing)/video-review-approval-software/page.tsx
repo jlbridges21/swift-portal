@@ -1,19 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import {
-  Bell,
-  Clapperboard,
-  Crosshair,
-  Inbox,
-  Layers,
-  MessageSquareReply,
-  MessagesSquare,
-  Shuffle,
-  UserCheck,
-} from "lucide-react";
+import { Layers, Shuffle, UserCheck } from "lucide-react";
 import { BrandProvider } from "@/components/brand/brand-provider";
 import { MarketingShell } from "@/components/marketing/marketing-chrome";
-import { AlsoIncluded, AppWindow } from "@/components/marketing/growth/growth-parts";
 import { platformPortalBrand } from "@/lib/public-host-chrome";
 import { requirePlatformMarketingHost } from "@/lib/marketing-host";
 import { loadBlogRenderContext } from "@/lib/blog/render-context";
@@ -22,27 +11,18 @@ import { solutionJsonLd, solutionMetadata } from "@/lib/solutions-seo";
 import { jsonLdString } from "@/lib/blog/structured-data";
 import {
   DemoShowcase,
-  FeatureCards,
   FeatureSpotlight,
-  FinalCta,
-  FounderNote,
   GradientText,
-  PricingStrip,
+  HowItConnects,
+  PageClose,
   ProblemGrid,
   REAL_CAPTURE_NOTE,
-  RelatedReading,
-  RelatedSolutions,
-  ScopeCard,
   Section,
-  SolutionFaq,
   SolutionHero,
-  StepTimeline,
-  ToolsVsPlatform,
-  TrialButton,
 } from "@/components/solutions/solution-sections";
 import { GalleryCard, VideoReviewCard } from "@/components/solutions/solution-visuals";
 import { DeliverableDecisionCard } from "@/components/solutions/solution-scenes";
-import { LoopVideo, ShowcaseImage } from "@/components/solutions/solution-media";
+import { ShowcaseImage } from "@/components/solutions/solution-media";
 import { MEDIA } from "@/lib/solution-media";
 
 const PAGE = getSolutionPage("video-review");
@@ -95,17 +75,15 @@ export default async function VideoReviewApprovalSoftwarePage() {
         >
           <ProblemGrid
             items={[
-              { icon: Crosshair, title: "Vague timestamps", body: "\"Near the start\" and \"the drone part\" cost you a full rewatch to find the moment." },
               { icon: Shuffle, title: "Notes in four places", body: "Some feedback comes by email, some by text, some on a call, and one note always gets missed." },
               { icon: Layers, title: "Which version?", body: "The client comments on v1 after you've already sent v2, and nobody notices until the second call." },
-              { icon: MessagesSquare, title: "No thread", body: "When you reply \"done\", there's no record of which note it answered." },
-              { icon: Inbox, title: "Review separate from delivery", body: "You review in one tool, deliver through another, and invoice in a third." },
               { icon: UserCheck, title: "Unclear sign-off", body: "A thumbs-up in a text message isn't a clear approval when there are four deliverables." },
             ]}
           />
         </Section>
 
         <DemoShowcase
+          id="review-round"
           title="Watch a client leave feedback on the exact second"
           intro="30 seconds of real ShootPortal screens: the client pauses the film and leaves a note, you reply and resolve it, and the next version goes up on the same deliverable."
           video={MEDIA.videoReview.demo}
@@ -114,31 +92,6 @@ export default async function VideoReviewApprovalSoftwarePage() {
           trialDays={ctx.trialDays}
           ctaLabel="Run your next review round in ShootPortal"
         />
-
-        <Section
-          id="review-round"
-          eyebrow="A review round in ShootPortal"
-          title="Upload, comment, revise, approve"
-          intro="Video review lives on the project, next to the shoot details, the photos, and the payment."
-        >
-          <StepTimeline
-            steps={[
-              { tag: "You", title: "Upload and send for review", body: "Upload MP4, MOV, or M4V files up to 5 GB with resumable uploads, then send the project for review. The client is notified." },
-              {
-                tag: "Client",
-                title: "Comment on the moment",
-                body: "Each comment carries its timestamp and can be pinned to a point in the frame. Markers appear on the timeline.",
-              },
-              { tag: "You", title: "Reply, fix, post v2", body: "Reply in the thread, upload a new numbered version, and resolve the comments you've handled." },
-              {
-                tag: "Client",
-                title: "Approve the deliverable",
-                body: "The client approves each deliverable or requests changes. When everything is approved, the project moves to Awaiting Payment.",
-              },
-            ]}
-          />
-          <LoopVideo video={MEDIA.videoReview.workflowLoop} frame="dark" className="mk-reveal mx-auto mt-12 max-w-4xl" />
-        </Section>
 
         <Section eyebrow="Review features" title="Built for client feedback, not post-production teams" tone="cloud">
           <div className="space-y-20 lg:space-y-28">
@@ -151,7 +104,11 @@ export default async function VideoReviewApprovalSoftwarePage() {
                   at the clip. Timeline markers show where the feedback sits in the video.
                 </p>
               }
-              bullets={["Threaded replies on each comment", "Space or K to play and pause while reviewing", "Your client, your team, and people you invite by email can comment, with no account to create"]}
+              bullets={[
+                "Threaded replies on each comment",
+                "Your client, your team, and people you invite by email can comment, with no account to create",
+                "New comments and replies notify the other side by email, push, and in-app, grouped instead of one per comment",
+              ]}
               visual={<ShowcaseImage image={MEDIA.videoReview.features} />}
               caption={REAL_CAPTURE_NOTE}
             />
@@ -204,141 +161,66 @@ export default async function VideoReviewApprovalSoftwarePage() {
               caption="Illustration of a delivery with downloads locked until payment."
             />
           </div>
-        </Section>
-
-        <Section eyebrow="Notifications" title="The right people hear about the right comments">
-          <ShowcaseImage image={MEDIA.videoReview.twoSided} frame="dark" className="mk-reveal mx-auto mb-12 max-w-4xl" sizes="(min-width: 1024px) 896px, 100vw" />
-          <FeatureCards
-            items={[
-              { icon: Bell, title: "Your team hears from clients", body: "New client comments and reopened feedback notify the team by email, push, and in-app." },
-              { icon: MessageSquareReply, title: "Clients hear back", body: "Clients are notified of your replies and new versions." },
-              { icon: Clapperboard, title: "Batched, not spammy", body: "Email and push notifications are grouped over a short window instead of one per comment." },
-            ]}
-          />
-        </Section>
-
-        <Section eyebrow="Before and after" title="Review rounds with and without a review tool" tone="cloud">
-          <figure className="mk-reveal mx-auto mb-10 max-w-4xl">
-            <AppWindow image={MEDIA.portal.desktop} url="yourbusiness.shootportal.app/dashboard/projects" />
-            <figcaption className="mt-3 text-center text-xs text-[#64748B]">
-              After the last round, the approved work is delivered on the same project the client reviewed. {REAL_CAPTURE_NOTE}
-            </figcaption>
-          </figure>
-          <ToolsVsPlatform
-            leftTitle="Email and file links"
-            rows={[
-              { task: "Feedback", before: "\"Around 1:10, maybe 1:20\"", after: "Comment saved at the exact time, pinned to the frame" },
-              { task: "Revisions", before: "New link, new email, old notes lost", after: "Numbered versions on the same review" },
-              { task: "Tracking", before: "Your memory", after: "Open and resolved comments, with threaded replies" },
-              { task: "Approval", before: "\"Looks good!\" in a text", after: "Approve or request changes per deliverable" },
-              { task: "Delivery", before: "A separate transfer link", after: "Approved files on the same project, with payment if required" },
-            ]}
-          />
-          <div className="mt-10 flex justify-center">
-            <TrialButton ctaId={cta("mid")} trialDays={ctx.trialDays} label="Run your next review round in ShootPortal" />
-          </div>
-        </Section>
-
-        <Section eyebrow="What it is, and isn't" title="A client review tool, not an editing suite">
-          <ScopeCard
-            title="Where video review in ShootPortal fits"
-            does={[
-              "Client and team comments at timestamps, pinned to the frame",
-              "Threaded replies, resolve and reopen",
-              "Numbered versions with client notifications",
-              "Per-deliverable approval and revision requests",
-              "Delivery and payment on the same project",
-            ]}
-            doesNot={[
-              "Editing, color, or audio work (keep Premiere Pro, Final Cut, or Resolve)",
-              "Drawing or annotation tools on the frame",
-              "Frame-by-frame stepping or playback-speed controls",
-              "NLE panel integrations or comment import into your timeline",
-              "Comments from view-only links (anyone with the link can watch, but not comment)",
-            ]}
-          />
-          <p className="mx-auto mt-8 max-w-3xl text-center text-sm leading-relaxed text-[#64748B]">
-            If your work is mostly post-production collaboration inside an editing team, compare dedicated platforms in our{" "}
-            <Link href="/blog/best-video-review-approval-software" className={A}>
-              video review and approval software comparison
+          <p className="mx-auto mt-16 max-w-3xl text-center text-sm leading-relaxed text-[#64748B]">
+            It&apos;s a client review tool, not an editing suite: there are no drawing tools or NLE integrations. See{" "}
+            <Link href="/features#not-included" className={A}>
+              what&apos;s not included
             </Link>
             .
           </p>
         </Section>
 
-        <Section tone="cloud" title="Built by someone who cuts property films">
-          <FounderNote detail="Walkthrough films and aerial reels with real client revision rounds are why video review, versions, and delivery share one project." />
-        </Section>
+        <HowItConnects
+          body="Review happens on the project, next to the shoot details and photos. When every deliverable is approved the project moves to Awaiting Payment, and the approved cut is delivered from the same place."
+          links={[
+            { href: "/photo-video-delivery-software", label: "Delivery" },
+            { href: "/photography-invoicing-software", label: "Payments" },
+            { href: "/photography-client-portal", label: "Client portal" },
+          ]}
+        />
 
-        <Section eyebrow="Pricing" title="Video review is included in the one plan">
-          <PricingStrip ctx={ctx} ctaId={cta("pricing")} />
-        </Section>
-
-        <Section eyebrow="FAQ" title="Video review software questions" tone="cloud">
-          <SolutionFaq
-            items={[
-              {
-                q: "Do clients need an account to leave feedback?",
-                a: (
-                  <p>
-                    No. Clients never create an account or a password. The link in each project email opens the project already signed in, so the
-                    client can comment right away. People you invite by email can comment the same way. A view-only link lets anyone watch the
-                    video, but not comment.
-                  </p>
-                ),
-              },
-              {
-                q: "Can clients approve a video?",
-                a: (
-                  <p>
-                    Clients approve each deliverable, videos included, or request changes with written feedback. Approval happens on the deliverable
-                    rather than on a specific version inside the review player.
-                  </p>
-                ),
-              },
-              {
-                q: "What video formats and sizes are supported?",
-                a: <p>MP4, MOV, and M4V files up to 5 GB each, uploaded with resumable uploads. Playback uses the browser&apos;s built-in video player.</p>,
-              },
-              {
-                q: "Can I draw on the frame?",
-                a: <p>No. Comments can be pinned to a point on the frame, but there are no drawing or markup tools.</p>,
-              },
-              {
-                q: "Does it replace my video editor?",
-                a: <p>No. Edit in Premiere Pro, Final Cut, DaVinci Resolve, or whatever you use. ShootPortal handles the client side: review, approval, payment, and delivery.</p>,
-              },
-              {
-                q: "Is there a free trial?",
-                a: (
-                  <p>
-                    Yes. {ctx.trialDays > 0 ? `${ctx.trialDays} days free, ` : ""}no credit card required. Sign up with Google or a five-field form, upload
-                    a cut, and invite a client to review it.
-                  </p>
-                ),
-              },
-            ]}
-          />
-        </Section>
-
-        <Section eyebrow="Keep reading" title="Guides on video review and delivery">
-          <RelatedReading slugs={PAGE.relatedArticles} />
-        </Section>
-
-        <Section eyebrow="More of ShootPortal" title="Around the review" tone="cloud">
-          <RelatedSolutions keys={["media-delivery", "drone-software", "invoicing"]} />
-        </Section>
-
-        <AlsoIncluded />
-
-        <FinalCta
-          ctaId={cta("final")}
+        <PageClose
           ctx={ctx}
-          title="Make your next revision round the easy part"
-          body="Upload a cut, send it for review, and get feedback your editor can act on, with approval, payment, and delivery on the same project."
+          ctaPrefix={`seo:${PAGE.key}`}
+          faqTitle="Video review software questions"
+          faq={[
+            {
+              q: "Do clients need an account to leave feedback?",
+              a: (
+                <p>
+                  No. Clients never create an account or a password. The link in each project email opens the project already signed in, so the
+                  client can comment right away. People you invite by email can comment the same way. A view-only link lets anyone watch the
+                  video, but not comment.
+                </p>
+              ),
+            },
+            {
+              q: "Can clients approve a video?",
+              a: (
+                <p>
+                  Clients approve each deliverable, videos included, or request changes with written feedback. Approval happens on the deliverable
+                  rather than on a specific version inside the review player.
+                </p>
+              ),
+            },
+            {
+              q: "What video formats and sizes are supported?",
+              a: <p>MP4, MOV, and M4V files up to 5 GB each, uploaded with resumable uploads. Playback uses the browser&apos;s built-in video player.</p>,
+            },
+            {
+              q: "Can I draw on the frame?",
+              a: <p>No. Comments can be pinned to a point on the frame, but there are no drawing or markup tools.</p>,
+            },
+            {
+              q: "Does it replace my video editor?",
+              a: <p>No. Edit in Premiere Pro, Final Cut, DaVinci Resolve, or whatever you use. ShootPortal handles the client side: review, approval, payment, and delivery.</p>,
+            },
+          ]}
+          keepReading={{ articles: PAGE.relatedArticles.slice(0, 3), solutions: ["drone-software"] }}
+          finalTitle="Make your next revision round the easy part"
+          finalBody="Upload a cut, send it for review, and get feedback your editor can act on, with approval, payment, and delivery on the same project."
         />
       </MarketingShell>
     </BrandProvider>
   );
 }
-

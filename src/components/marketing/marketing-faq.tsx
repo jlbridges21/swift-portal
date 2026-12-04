@@ -5,7 +5,7 @@ import { CLIENT_ACCESS_ANSWER } from "@/lib/product-facts";
 const FAQ_ITEMS = [
   {
     q: "Who is ShootPortal for?",
-    a: "ShootPortal is built for drone pilots, real estate photographers, videographers, and real estate media businesses that want one place to manage their work and clients.",
+    a: "Real estate photographers and drone pilots first, plus the videographers and small media teams who shoot for them. If your work is client jobs with a shoot, a delivery, and a payment, it fits.",
   },
   {
     q: "What does ShootPortal replace?",
@@ -92,11 +92,14 @@ function trialDaysPhrase(trialDaysLabel: string): string {
 }
 
 export function MarketingFaq({
+  only,
   trialDaysLabel,
   monthlyPriceLabel,
   annualPriceLabel,
   annualSavingsLabel,
 }: {
+  /** Show only these questions, in this order (FAQ schema matches what's shown). */
+  only?: readonly string[];
   trialDaysLabel: string;
   monthlyPriceLabel: string;
   annualPriceLabel?: string;
@@ -106,12 +109,12 @@ export function MarketingFaq({
   const trialDayPhrase = trialPhrase.replace(/ days$/, " day");
   const annualLabel = annualPriceLabel ?? monthlyPriceLabel;
 
-  const items = FAQ_ITEMS.map((item) => {
+  const all = FAQ_ITEMS.map((item) => {
     if (item.q === "How much does ShootPortal cost?") {
       const savingsNote = annualSavingsLabel ? ` ${annualSavingsLabel}.` : "";
       return {
         q: item.q,
-        a: `Studio is one plan with the full feature set: ${monthlyPriceLabel} per month when billed monthly, or ${annualLabel} per month when billed annually.${savingsNote} Cancel anytime.`,
+        a: `One plan with the full feature set: ${monthlyPriceLabel} per month when billed monthly, or ${annualLabel} per month when billed annually.${savingsNote} Cancel anytime.`,
       };
     }
     if (item.q === "Is there a free trial?") {
@@ -128,6 +131,7 @@ export function MarketingFaq({
     }
     return { q: item.q, a: item.a as string };
   });
+  const items = only ? only.flatMap((q) => all.filter((i) => i.q === q)) : all;
 
   return (
     <div className="mx-auto max-w-3xl divide-y divide-[#E2E8F0] rounded-xl border border-[#E2E8F0] bg-white">

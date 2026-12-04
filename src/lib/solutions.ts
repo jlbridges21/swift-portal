@@ -129,10 +129,10 @@ export const SOLUTION_PAGES: readonly SolutionPage[] = [
     slug: "real-estate-photography-software",
     path: "/real-estate-photography-software",
     navTitle: "Real estate photographers",
-    navDescription: "Run listings from request to paid and delivered.",
-    seoTitle: "Real Estate Photography Software",
+    navDescription: "Listing shoots, from agent request to MLS download.",
+    seoTitle: "Real Estate Photography Software for Listings",
     description:
-      "Real estate photography software: website and city pages, Instant Booking, estimates, editing, delivery, payments and property websites to sell.",
+      "Real estate photography software for listing shoots: agent records, travel fees, deposits, MLS-size downloads after payment and property websites to sell.",
     primaryKeyword: "real estate photography software",
     secondaryKeywords: [
       "real estate photography business software",
@@ -318,10 +318,10 @@ export const SOLUTION_PAGES: readonly SolutionPage[] = [
     slug: "real-estate-photography-workflow-software",
     path: "/real-estate-photography-workflow-software",
     navTitle: "Workflow automation",
-    navDescription: "What runs on its own, and what stays in one place.",
+    navDescription: "Every step that runs on its own, and when.",
     seoTitle: "Real Estate Photography Workflow Software",
     description:
-      "Real estate photography workflow software: automatic estimates, status emails, reminders, payment-unlocked downloads and every other step in one place.",
+      "What runs on its own: estimates, status emails, payment links, receipts, reminders and downloads that unlock on payment. When each fires. Free trial.",
     primaryKeyword: "real estate photography workflow software",
     secondaryKeywords: [
       "real estate photography workflow automation",
@@ -341,10 +341,10 @@ export const SOLUTION_PAGES: readonly SolutionPage[] = [
     slug: "photography-business-management-software",
     path: "/photography-business-management-software",
     navTitle: "Photography businesses",
-    navDescription: "Clients, projects, payments, and delivery in one place.",
+    navDescription: "For video, commercial, and brand client work.",
     seoTitle: "Photography Business Management Software",
     description:
-      "Photography business management for client work: website, booking, estimates, scheduling, payments, video review and delivery in one portal.",
+      "Photography business management software for videographers and commercial shooters: proposals, deposits, video review and large file delivery.",
     primaryKeyword: "photography business management software",
     secondaryKeywords: [
       "all-in-one photography business software",

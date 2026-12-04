@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { CalendarClock, CalendarDays, Car, FileSpreadsheet, FileText, HandCoins, ShieldCheck, Timer } from "lucide-react";
+import Link from "next/link";
+import { FileSpreadsheet } from "lucide-react";
 import { BrandProvider } from "@/components/brand/brand-provider";
 import { MarketingShell } from "@/components/marketing/marketing-chrome";
 import { platformPortalBrand } from "@/lib/public-host-chrome";
@@ -10,19 +11,12 @@ import { solutionJsonLd, solutionMetadata } from "@/lib/solutions-seo";
 import { jsonLdString } from "@/lib/blog/structured-data";
 import {
   DemoShowcase,
-  FeatureCards,
   FeatureSpotlight,
-  FinalCta,
   GradientText,
-  PricingStrip,
-  RelatedReading,
-  RelatedSolutions,
-  ScopeCard,
+  HowItConnects,
+  PageClose,
   Section,
-  SolutionFaq,
   SolutionHero,
-  StepTimeline,
-  TrialButton,
 } from "@/components/solutions/solution-sections";
 import { AppWindow, CAPTURE_NOTE } from "@/components/marketing/growth/growth-parts";
 import { MEDIA } from "@/lib/solution-media";
@@ -30,6 +24,7 @@ import { EXPORT_FORMATS } from "@/lib/team-pay/export";
 
 const PAGE = getSolutionPage("team");
 const cta = (p: CtaPlacement) => solutionCtaId(PAGE.key, p);
+const A = "font-medium text-[#4F46E5] underline underline-offset-2";
 
 export const revalidate = 300;
 export const metadata: Metadata = solutionMetadata(PAGE);
@@ -70,20 +65,11 @@ export default async function TeamSchedulingAndPayPage() {
           trialDays={ctx.trialDays}
         />
 
-        <Section eyebrow="How it works" title="From a new hire to an approved pay period" tone="cloud">
-          <StepTimeline
-            steps={[
-              { tag: "You", title: "Add a team member", body: "Invite them by email and pick a permission preset, or set each permission by hand." },
-              { tag: "You", title: "Set services and hours", body: "Choose the services they can be booked for and their working hours, or use the business hours." },
-              { tag: "Automatic", title: "Shoots get booked", body: "Clients pick an open time and the shoot goes to the best fit. You can also schedule and assign by hand." },
-              { tag: "You", title: "Review and approve pay", body: "Each person's shoots, time on site, and driving are added up for the period. Check it, approve it, export it." },
-            ]}
-          />
-          <AppWindow image={MEDIA.booking.calendar} url="yourbusiness.shootportal.app/admin/calendar" className="mk-reveal mx-auto mt-12 max-w-5xl" />
-          <p className="mt-3 text-center text-xs text-[#64748B]">The shoot calendar in month view, with month, week, day, and agenda views. {CAPTURE_NOTE}</p>
-        </Section>
-
-        <Section eyebrow="Inside the team" title="Scheduling and pay in the same place as the shoots">
+        <Section
+          eyebrow="Inside the team"
+          title="Scheduling and pay in the same place as the shoots"
+          intro="Adding up shoots, hours, and miles by hand at the end of every pay period is slow and easy to get wrong. Here the schedule and the pay come from the same shoots."
+        >
           <div className="space-y-20 lg:space-y-28">
             <FeatureSpotlight
               eyebrow="Team scheduling"
@@ -100,6 +86,7 @@ export default async function TeamSchedulingAndPayPage() {
                 "Choose how much drive distance, workload, and service fit count",
                 "Each photographer can connect their own Google Calendar",
                 "A color per photographer on the shoot calendar",
+                "Permission presets, or more than two dozen permissions set by hand, at no extra cost per person",
               ]}
               visual={<AppWindow image={MEDIA.team.availability} url="yourbusiness.shootportal.app/admin/settings" />}
               caption={CAPTURE_NOTE}
@@ -158,115 +145,74 @@ export default async function TeamSchedulingAndPayPage() {
               }
             />
           </div>
+          <p className="mx-auto mt-16 max-w-3xl text-center text-sm leading-relaxed text-[#64748B]">
+            ShootPortal works out pay; it doesn&apos;t run payroll, send payments, or file taxes, and Team pay covers photographers, not editors.
+            See{" "}
+            <Link href="/features#not-included" className={A}>
+              what&apos;s not included
+            </Link>
+            .
+          </p>
         </Section>
 
-        <Section eyebrow="Details" title="Built in" tone="cloud">
-          <FeatureCards
-            columns={4}
-            items={[
-              { icon: ShieldCheck, title: "Granular permissions", body: "More than two dozen permissions, with Editor, Coordinator, and Full access except money presets." },
-              { icon: CalendarDays, title: "Assigned per project", body: "Staff see the projects they're assigned to unless you let them see all of them." },
-              { icon: CalendarClock, title: "Best time, best person", body: "Open times are merged across the team and ranked by drive, workload, and fit." },
-              { icon: Car, title: "Drive time and miles", body: "Planned driving to each shoot and home again, counted the way your plan says." },
-              { icon: Timer, title: "Check-in and time requests", body: "Optional Arrived and Done taps on the day, and requests when a shoot runs long." },
-              { icon: HandCoins, title: "Adjustments", body: "Bonuses, reimbursements, deductions, and late cancellation pay on the statement." },
-              { icon: FileText, title: "Pay stub PDFs", body: "A one-page record of each person's pay for the period." },
-              { icon: FileSpreadsheet, title: "CSV for QuickBooks and Gusto", body: "Bills for contractors and hours for employees, ready to import." },
-            ]}
-          />
-        </Section>
+        <HowItConnects
+          body="Clients book open times across the team, each shoot lands on the photographer's calendar, and the shoots they worked become their pay for the period."
+          links={[
+            { href: "/photography-booking-software", label: "Booking" },
+            { href: "/photography-business-management-software", label: "Business management" },
+            { href: "/real-estate-photography-crm", label: "Client CRM" },
+          ]}
+        />
 
-        <Section title="Where it fits">
-          <ScopeCard
-            does={[
-              "Staff logins with the permissions you choose, at no extra cost per person",
-              "Booking across your team with each photographer's services and hours",
-              "Adding up each photographer's pay from their shoots, time, and driving",
-              "Statements, pay stub PDFs, and CSV exports for QuickBooks and Gusto",
-            ]}
-            doesNot={[
-              "Run payroll, send payments, or file taxes (pay people in your payroll tool or bank, then mark it paid)",
-              "Pay editors: Team pay is built from shoots, so it covers photographers",
-              "Turn on by itself: Team pay stays off until you switch it on in Settings",
-            ]}
-          />
-          <div className="mt-10 flex justify-center">
-            <TrialButton ctaId={cta("mid")} trialDays={ctx.trialDays} label="Add your first team member" />
-          </div>
-        </Section>
-
-        <Section eyebrow="Pricing" title="Staff, scheduling, and Team pay are in the one plan" tone="cloud">
-          <PricingStrip ctx={ctx} ctaId={cta("pricing")} />
-        </Section>
-
-        <Section eyebrow="FAQ" title="Team scheduling and pay questions">
-          <SolutionFaq
-            items={[
-              {
-                q: "Do I pay extra for each team member?",
-                a: <p>No. Staff accounts are not counted against your plan. Only admin seats are counted, and every feature is in the one ShootPortal plan.</p>,
-              },
-              {
-                q: "Does ShootPortal pay my photographers?",
-                a: (
-                  <p>
-                    No. ShootPortal works out what each photographer earned for the period and gives you statements, pay stub PDFs, and CSV
-                    exports. You pay them through your payroll tool or bank, then mark the statement paid with the method and a reference.
-                  </p>
-                ),
-              },
-              {
-                q: "How can I pay photographers per shoot?",
-                a: (
-                  <p>
-                    Create a pay plan set to per shoot and enter the amount. You can also pay by the hour on site, by service, or as a percent of
-                    the shoot, and add drive time or mileage on top.
-                  </p>
-                ),
-              },
-              {
-                q: "Can I pay a second shooter differently from my lead photographer?",
-                a: <p>Yes. Put each person on their own pay plan, or keep one plan and give a person a custom rate.</p>,
-              },
-              {
-                q: "Can my photographers see what clients paid?",
-                a: (
-                  <p>
-                    Not in My pay. A photographer sees their own shoots, hours, miles, and pay, and a percent plan reads as a percent of the shoot
-                    without the client&apos;s price. Estimates and payments are hidden from staff unless you give them that permission.
-                  </p>
-                ),
-              },
-              {
-                q: "Does it work with QuickBooks and Gusto?",
-                a: (
-                  <p>
-                    Team pay exports CSV files laid out for QuickBooks bills (one bill per contractor), QuickBooks time (employee hours by day),
-                    and Gusto hours. There is no direct connection; you import the file.
-                  </p>
-                ),
-              },
-              {
-                q: "Are editors paid through Team pay?",
-                a: <p>No. Team pay is built from the shoots on your calendar, so it covers photographers. Editors can still have staff accounts with their own permissions.</p>,
-              },
-            ]}
-          />
-        </Section>
-
-        <Section eyebrow="Keep reading" title="Guides on growing a photography business" tone="cloud">
-          <RelatedReading slugs={PAGE.relatedArticles} />
-        </Section>
-
-        <Section eyebrow="More of ShootPortal" title="Around the team">
-          <RelatedSolutions keys={["booking", "crm", "business-management"]} />
-        </Section>
-
-        <FinalCta
-          ctaId={cta("final")}
+        <PageClose
           ctx={ctx}
-          title="Bring your team into one schedule"
-          body="Start free, add a photographer, and see their shoots and pay add up in one place."
+          ctaPrefix={`seo:${PAGE.key}`}
+          faqTitle="Team scheduling and pay questions"
+          faq={[
+            {
+              q: "Do I pay extra for each team member?",
+              a: <p>No. Staff accounts are not counted against your plan. Only admin seats are counted, and every feature is in the one ShootPortal plan.</p>,
+            },
+            {
+              q: "Does ShootPortal pay my photographers?",
+              a: (
+                <p>
+                  No. ShootPortal works out what each photographer earned for the period and gives you statements, pay stub PDFs, and CSV
+                  exports. You pay them through your payroll tool or bank, then mark the statement paid with the method and a reference.
+                </p>
+              ),
+            },
+            {
+              q: "How can I pay photographers per shoot?",
+              a: (
+                <p>
+                  Create a pay plan set to per shoot and enter the amount. You can also pay by the hour on site, by service, or as a percent of
+                  the shoot, and add drive time or mileage on top. A second shooter can be on their own plan, or on the same plan with a custom rate.
+                </p>
+              ),
+            },
+            {
+              q: "Can my photographers see what clients paid?",
+              a: (
+                <p>
+                  Not in My pay. A photographer sees their own shoots, hours, miles, and pay, and a percent plan reads as a percent of the shoot
+                  without the client&apos;s price. Estimates and payments are hidden from staff unless you give them that permission.
+                </p>
+              ),
+            },
+            {
+              q: "Does it work with QuickBooks and Gusto?",
+              a: (
+                <p>
+                  Team pay exports CSV files laid out for QuickBooks bills (one bill per contractor), QuickBooks time (employee hours by day),
+                  and Gusto hours. There is no direct connection; you import the file.
+                </p>
+              ),
+            },
+          ]}
+          keepReading={{ articles: PAGE.relatedArticles.slice(0, 2), solutions: ["booking", "business-management"] }}
+          finalTitle="Bring your team into one schedule"
+          finalBody="Start free, add a photographer, and see their shoots and pay add up in one place."
         />
       </MarketingShell>
     </BrandProvider>

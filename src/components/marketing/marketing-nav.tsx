@@ -9,7 +9,8 @@ import { AUDIENCE_MENU, COMPARE_MENU, FEATURE_MENU, RESOURCE_MENU, type NavLink 
 import { cn } from "@/lib/utils";
 
 /**
- * Marketing navigation: Features (mega menu), Who it's for, How it works, Pricing, Resources, Contact.
+ * Marketing navigation: Features (mega menu), Who it's for, How it works, Pricing, Compare, Resources.
+ * Contact lives in the footer and the mobile menu.
  * Every menu link is a plain anchor that stays in the DOM, so crawlers see the whole site map.
  */
 
@@ -165,6 +166,7 @@ const startsWithAny = (pathname: string, paths: string[]) => paths.some((p) => p
 const PLAIN_LINKS = [
   { href: "/how-it-works", label: "How it works" },
   { href: "/pricing", label: "Pricing" },
+  { href: "/compare", label: "Compare" },
 ] as const;
 
 export function MarketingDesktopNav() {
@@ -186,7 +188,6 @@ export function MarketingDesktopNav() {
       <HoverMenu label="Resources" active={startsWithAny(pathname, RESOURCE_PATHS)} width="w-80">
         {(close) => <ResourceLinks onNavigate={close} />}
       </HoverMenu>
-      {plain("/contact", "Contact")}
     </nav>
   );
 }
