@@ -83,12 +83,12 @@ export function SecondaryButton({ href, children, tone = "light" }: { href: stri
   );
 }
 
-/** Verified offer: trial length from the live plan, no card at signup, Google or five-field form. */
+/** Verified offer: trial length from the live plan, no card at signup, about 10 minutes to set up. */
 export function TrialFacts({ trialDays, tone = "light", className }: { trialDays: number; tone?: "light" | "dark"; className?: string }) {
   const items = [
     trialDays > 0 ? `${trialDays}-day free trial` : "Free to start",
     "No credit card required",
-    "Sign up with Google or five fields",
+    "Set up in about 10 minutes",
   ];
   return (
     <ul className={cn("flex flex-wrap gap-x-5 gap-y-2 text-sm", tone === "dark" ? "text-slate-300" : "text-[#475569]", className)}>

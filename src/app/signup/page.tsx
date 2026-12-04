@@ -19,12 +19,22 @@ import { quotePlan, type OfferDisplay } from "@/lib/intro-offer";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: { absolute: "Start Your 14-Day Free Trial | ShootPortal" },
-  description: "Create your ShootPortal account: a website, online booking, client portal, delivery and payments for real estate and drone photographers. No credit card.",
-  alternates: { canonical: "/signup" },
-  robots: { index: false, follow: true },
-};
+/** Pay-now links (?plan=monthly|annual) get a matching browser-tab title; everything else is the trial. */
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<{ plan?: string; intent?: string }>;
+}): Promise<Metadata> {
+  const sp = await searchParams;
+  const paying = Boolean(sp.plan) && sp.intent !== "trial";
+  return {
+    title: { absolute: paying ? "Subscribe to ShootPortal | ShootPortal" : "Start Your 14-Day Free Trial | ShootPortal" },
+    description:
+      "Create your ShootPortal account: a website, online booking, client portal, delivery and payments for real estate and drone photographers. No credit card.",
+    alternates: { canonical: "/signup" },
+    robots: { index: false, follow: true },
+  };
+}
 
 export default async function SignupPage({
   searchParams,

@@ -18,6 +18,7 @@ export function ToolStudio({
   onDownload,
   busy,
   error,
+  notice,
   onReset,
 }: {
   id: string;
@@ -28,6 +29,8 @@ export function ToolStudio({
   onDownload: () => void;
   busy: boolean;
   error: string | null;
+  /** Shown beside Download, e.g. which details are missing from the document. Never blocks it. */
+  notice?: string | null;
   onReset: () => void;
 }) {
   const previewRef = useRef<HTMLDivElement>(null);
@@ -55,6 +58,11 @@ export function ToolStudio({
             </p>
             <DownloadButton onClick={onDownload} busy={busy} />
           </div>
+          {notice ? (
+            <p className="tool-no-print mb-3 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-800" aria-live="polite">
+              {notice}
+            </p>
+          ) : null}
           {error ? (
             <p className="tool-no-print mb-3 rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-700" role="alert">
               {error}
@@ -78,6 +86,7 @@ export function ToolStudio({
         )}
         aria-hidden={previewVisible || undefined}
       >
+        {notice ? <p className="mx-auto mb-2 max-w-xl text-xs leading-snug text-amber-800">{notice}</p> : null}
         <div className="mx-auto flex max-w-xl items-center gap-3">
           <div className="min-w-0 flex-1">
             <p className="truncate text-xs text-[#64748B]">{barLabel}</p>
@@ -227,4 +236,17 @@ export function ResultCard({ label, value, children }: { label: string; value: s
       {children ? <div className="mt-2 text-sm leading-relaxed text-slate-300">{children}</div> : null}
     </div>
   );
+}
+
+/**
+ * Note shown before download when names that print on the document are empty. Pass
+ * `client: null` for documents without a client (the price list). Empty names print as blank lines.
+ */
+export function missingNamesNotice(doc: string, business: string, client: string | null): string | null {
+  const noBusiness = !business.trim();
+  const noClient = client !== null && !client.trim();
+  if (noBusiness && noClient) return `Add your business name and the client's name so they print on the ${doc}.`;
+  if (noBusiness) return `Add your business name so it prints on the ${doc}.`;
+  if (noClient) return `Add the client's name so it prints on the ${doc}.`;
+  return null;
 }

@@ -23,14 +23,14 @@ export const FEATURE_MENU: readonly FeatureMenuColumn[] = [
     label: "Run the job",
     links: [
       { href: "/real-estate-photography-crm", title: "Clients (CRM)", description: "Every agent and job in one place." },
-      { href: "/real-estate-photo-editor", title: "Photo editor", description: "RAW and HDR merge in the browser." },
+      { href: "/real-estate-photo-editor", title: "Photo editor", description: "Opens RAW files, merges HDR brackets." },
       { href: "/video-review-approval-software", title: "Video review", description: "Comments pinned to the frame." },
       { href: "/real-estate-photography-workflow-software", title: "Automations", description: "What runs on its own while you shoot." },
     ],
   },
   {
     key: "earn",
-    label: "Get paid & deliver",
+    label: "Get paid",
     links: [
       { href: "/photography-invoicing-software", title: "Payments", description: "Estimates, deposits, and payments to your Stripe." },
       { href: "/photography-client-portal", title: "Client portal", description: "Your brand: approvals, payments, downloads." },

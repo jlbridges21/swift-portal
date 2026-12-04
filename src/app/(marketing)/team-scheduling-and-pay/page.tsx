@@ -159,7 +159,7 @@ export default async function TeamSchedulingAndPayPage() {
           body="Clients book open times across the team, each shoot lands on the photographer's calendar, and the shoots they worked become their pay for the period."
           links={[
             { href: "/photography-booking-software", label: "Booking" },
-            { href: "/photography-business-management-software", label: "Business management" },
+            { href: "/features", label: "All features" },
             { href: "/real-estate-photography-crm", label: "Client CRM" },
           ]}
         />

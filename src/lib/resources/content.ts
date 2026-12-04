@@ -53,7 +53,7 @@ export const RESOURCE_CONTENT: Record<ResourceId, ResourceContent> = {
   "drone-photography-quote": {
     h1: "Drone photography quote template",
     intro:
-      "Fill in your drone quote right on this page: add your logo, your business and client details, and your prices, and watch the quote update as you type. Then download a polished PDF to send. Prefer to work offline? A Word version is below.",
+      "Download a blank drone photography quote as a Word file to edit or a PDF to print. Prefer to fill it in online? The free quote builder adds your logo, business and client details, and prices, updates as you type, and downloads a polished PDF.",
     inside: [
       { title: "Business and client details", body: "Your logo area, contact information, and the client's details in a clean header." },
       { title: "Project and location", body: "Job address, date, and a notes field for airspace, access, and site contacts." },
@@ -63,11 +63,11 @@ export const RESOURCE_CONTENT: Record<ResourceId, ResourceContent> = {
       { title: "Acceptance", body: "A signature and date line so a quote becomes an agreement." },
     ],
     steps: [
-      "Add your logo and business details at the top of the form. They're saved on this device for next time.",
-      "Enter the client, the job location, and the shoot date.",
-      "Tap Drone aerials to fill in common services, then type your price next to each one.",
-      "Set the deposit, and open More options if you want a discount, tax, or different terms.",
-      "Click Download PDF and send the file to your client.",
+      "Download the Word version to edit on your computer, or the PDF to print and fill in by hand.",
+      "Add your logo and business details, then the client, the job location, and the shoot date.",
+      "List each service with its price: planning, flying, editing, and travel.",
+      "Set the deposit and your weather and reschedule terms.",
+      "Send it to your client. To do all of this online instead, open the free quote builder and tap Drone aerials.",
     ],
     tips: [
       { title: "Separate planning from flying", body: "Listing flight planning and any authorizations as their own line shows the client the work behind a short flight." },
@@ -78,7 +78,7 @@ export const RESOURCE_CONTENT: Record<ResourceId, ResourceContent> = {
       { q: "Is this template free to use commercially?", a: "Yes. Use it for your own business and edit anything you like." },
       { q: "Should I charge a deposit for drone work?", a: "Many pilots take a deposit to confirm the date. The template includes deposit and balance rows; set the amount to match your policy." },
       { q: "How do I work out the prices to put in?", a: "Use the free drone photography pricing calculator. It works out a price from your hours, hourly rate, and travel, and can make the quote for you too." },
-      { q: "Is my information uploaded anywhere?", a: "No. Everything you type, including your logo, stays in your browser on this device. The PDF is created on your device too." },
+      { q: "Is my information uploaded anywhere?", a: "No. The downloads are ordinary files you edit on your own computer. If you use the online quote builder, everything you type, including your logo, stays in your browser on this device, and the PDF is created on your device too." },
     ],
     productBridge: {
       title: "Send quotes clients approve online",

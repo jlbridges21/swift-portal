@@ -319,7 +319,7 @@ function ArticleFinalCta({ article, ctx }: { article: BlogArticle; ctx: BlogRend
         </div>
         {ctx.trialDays > 0 ? (
           <p className="mt-4 text-sm text-slate-300">
-            {ctx.trialDays} days free. No credit card required. Sign up with Google or a five-field form.
+            {ctx.trialDays} days free. No credit card required. Set up in about 10 minutes.
           </p>
         ) : null}
         {pricing ? <p className="mt-1 text-sm text-slate-400">{pricing}</p> : null}

@@ -5,7 +5,7 @@ import { Building2, Clapperboard, HardHat, Home, Map, PartyPopper } from "lucide
 import { calculateDrone, formatHours, formatMoney } from "@/lib/tools/pricing-math";
 import { blankQuote, DEFAULT_TERMS, todayIso, type Quote } from "@/lib/tools/quote-model";
 import type { Brand } from "@/lib/tools/brand";
-import { fileSlug, saveFile } from "@/lib/tools/logo";
+import { docFileName, fileSlug, saveFile } from "@/lib/tools/logo";
 import { trackEngagement } from "@/lib/analytics/engagement";
 import {
   DRONE_DEFAULTS as DEFAULTS,
@@ -20,7 +20,7 @@ import {
 import { useToolState } from "@/components/tools/use-tool-state";
 import { NumberField, Segmented, TextField } from "@/components/tools/controls";
 import { BrandFields, useBrand } from "@/components/tools/brand-fields";
-import { ChipToggles, ChoiceGrid, MoreOptions, ResultCard, Step, ToolStudio } from "@/components/tools/studio";
+import { ChipToggles, ChoiceGrid, missingNamesNotice, MoreOptions, ResultCard, Step, ToolStudio } from "@/components/tools/studio";
 import { QuoteDocument } from "@/components/tools/quote-document";
 
 const ICONS: Record<DroneJobType, React.ReactNode> = {
@@ -89,7 +89,7 @@ export function DroneCalculator() {
     setError(null);
     try {
       const { buildQuotePdf } = await import("@/lib/tools/quote-pdf");
-      saveFile(await buildQuotePdf(quote), `${fileSlug(brand.name, "drone-quote", st.client.name)}.pdf`);
+      saveFile(await buildQuotePdf(quote), docFileName("quote", [st.client.name, brand.name], meta.issued, `${fileSlug(brand.name, "drone-quote", st.client.name)}.pdf`));
       trackEngagement("tool:drone-calculator:pdf", { once: false });
     } catch {
       setError("The PDF couldn't be created. Please try again.");
@@ -147,7 +147,8 @@ export function DroneCalculator() {
         <ResultCard label="Charge this" value={formatMoney(r.price, { whole: true })}>
           It covers {formatMoney(Math.round(r.totalCost), { whole: true })} for your time, travel, and business costs and leaves{" "}
           <span className="font-semibold text-white">{formatMoney(Math.round(r.profit), { whole: true })} profit</span>
-          {r.effectiveHourly ? <>, or about {formatMoney(Math.round(r.effectiveHourly), { whole: true })} for every hour of work</> : null}.
+          {/* Under an hour of work, fixed costs (travel, business costs) dominate and a per-hour figure misleads. */}
+          {r.effectiveHourly && r.hours >= 1 ? <>, or about {formatMoney(Math.round(r.effectiveHourly), { whole: true })} for every hour of work</> : null}.
         </ResultCard>
       </Step>
 
@@ -178,6 +179,7 @@ export function DroneCalculator() {
       onDownload={download}
       busy={busy}
       error={error}
+      notice={missingNamesNotice("quote", brand.name, st.client.name)}
       onReset={() => {
         reset();
         trackEngagement("tool:drone-calculator:reset", { once: false });

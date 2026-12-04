@@ -37,13 +37,13 @@ export function PartnerHeroViz({
     return () => window.clearInterval(id);
   }, [reduced, inView]);
 
-  const activeCount = reduced ? 3 : Math.min(3, Math.floor(phase / 1) + (phase >= 1 ? 1 : 0));
   // phases: 0 enter first, 1 second, 2 third, 3 commissions pulse, 4 counter climb, 5 settle
   const visibleStudios = reduced ? 3 : Math.min(3, phase + 1);
+  const activeCount = visibleStudios;
   const showCommissions = reduced || phase >= 2;
-  const monthlyTotal = Math.round(
-    (reduced ? 3 : Math.min(3, Math.max(1, phase))) * perReferralMonthlyCents
-  );
+  // The total always equals the commission pills on screen: earning studios x the per-referral amount.
+  const earningCount = showCommissions ? activeCount : 0;
+  const monthlyTotal = Math.round(earningCount * perReferralMonthlyCents);
   const graphHeight = reduced ? 72 : 28 + Math.min(3, phase + 1) * 18;
 
   return (
@@ -76,7 +76,7 @@ export function PartnerHeroViz({
             </p>
             {STUDIOS.map((studio, i) => {
               const visible = i < visibleStudios;
-              const active = reduced || i < Math.min(3, phase + 1);
+              const active = i < activeCount;
               return (
                 <div
                   key={studio.name}
@@ -102,7 +102,7 @@ export function PartnerHeroViz({
                     </span>
                   ) : (
                     <span className="shrink-0 rounded-md bg-slate-100 px-2 py-1 text-[11px] font-medium text-[#64748B]">
-                      Pending
+                      {active ? "First payment pending" : "No commission yet"}
                     </span>
                   )}
                 </div>

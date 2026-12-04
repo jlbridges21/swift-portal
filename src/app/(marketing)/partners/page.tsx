@@ -52,6 +52,11 @@ export default async function PartnersMarketingPage() {
       ? Math.round((data.examplePlan.priceMonthlyCents * rate) / 100)
       : 0;
 
+  const annualPerReferralMonthlyCents =
+    data.examplePlan?.priceAnnualPerMonthCents && data.examplePlan.priceAnnualPerMonthCents > 0
+      ? Math.round((data.examplePlan.priceAnnualPerMonthCents * rate) / 100)
+      : 0;
+
   return (
     <BrandProvider brand={platformPortalBrand()}>
       <MarketingShell>
@@ -192,6 +197,12 @@ export default async function PartnersMarketingPage() {
                 perReferralMonthlyCents={perReferralMonthlyCents}
                 planPriceLabel={planLabel}
               />
+              {annualPerReferralMonthlyCents > 0 ? (
+                <p className="mt-4 text-center text-xs text-[#64748B]">
+                  Examples use the monthly plan. A referral on annual billing earns you {formatCurrency(annualPerReferralMonthlyCents)} a month
+                  ({formatCurrency(annualPerReferralMonthlyCents * 12)} a year).
+                </p>
+              ) : null}
             </div>
           </div>
         </section>

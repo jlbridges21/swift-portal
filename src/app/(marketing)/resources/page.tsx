@@ -102,6 +102,11 @@ export default async function ResourcesHubPage() {
                             <span className="font-semibold text-[#0F172A]">{r.name.charAt(0).toUpperCase() + r.name.slice(1)}</span>
                             <span className="mt-1.5 text-sm leading-relaxed text-[#475569]">{r.summary}</span>
                             <span className="mt-auto flex flex-wrap items-center gap-1.5 pt-4">
+                              {r.online ? (
+                                <span className="rounded-full bg-[#EEF2FF] px-2.5 py-0.5 text-xs font-semibold text-[#4338CA]" title="Fill it in on the page and download a PDF">
+                                  Online
+                                </span>
+                              ) : null}
                               {formats.map((f) => (
                                 <span key={f} className="rounded-full bg-[#F1F5F9] px-2.5 py-0.5 text-xs font-medium text-[#475569]">
                                   {f}

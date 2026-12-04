@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { SITE } from "@/lib/site-metadata";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { notFound } from "next/navigation";
 import { BrandProvider } from "@/components/brand/brand-provider";
 import { MarketingShell } from "@/components/marketing/marketing-chrome";
@@ -39,17 +40,23 @@ const ONLINE_BUILDER: Partial<
     }
   >
 > = {
-  "drone-photography-quote": {
-    kind: "quote",
-    template: "drone",
-    storageKey: "sp:tool:drone-quote:v1",
-    analyticsId: "drone-quote-template",
-  },
   "photography-invoice": {
     kind: "invoice",
     template: "real-estate",
     storageKey: "sp:tool:invoice:v1",
     analyticsId: "invoice-template",
+  },
+};
+
+/**
+ * Download-first templates whose online version is one of the free tools: a prominent link
+ * instead of a second, near-identical builder embedded on the page.
+ */
+const FILL_ONLINE: Partial<Record<ResourceId, { href: string; label: string; note: string }>> = {
+  "drone-photography-quote": {
+    href: "/tools/photography-quote-builder",
+    label: "Fill it in online with the free quote builder",
+    note: "Add your logo and prices, tap Drone aerials to fill in common drone services, and download a PDF.",
   },
 };
 
@@ -98,6 +105,7 @@ export default async function ResourcePage({ params }: { params: Promise<{ slug:
   const sol = getSolutionPage(r.solution);
   const base = getCanonicalSiteUrl();
   const builder = ONLINE_BUILDER[r.id];
+  const fillOnline = FILL_ONLINE[r.id];
   const articles = r.articles
     .map((s) => getArticle(s))
     .filter((a): a is NonNullable<typeof a> => !!a)
@@ -184,6 +192,18 @@ export default async function ResourcePage({ params }: { params: Promise<{ slug:
                     <DownloadButton key={f.href} resourceId={r.id} file={f} primary={i === 0} />
                   ))}
                 </div>
+                {fillOnline ? (
+                  <Link
+                    href={fillOnline.href}
+                    className="group mt-4 flex items-center gap-3 rounded-2xl border-2 border-[#C7D2FE] bg-[#EEF2FF] px-4 py-3.5 text-[#312E81] transition-colors hover:border-[#4F46E5] hover:bg-[#E0E7FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] focus-visible:ring-offset-2 sm:max-w-md"
+                  >
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-semibold">{fillOnline.label}</span>
+                      <span className="mt-0.5 block text-xs leading-relaxed text-[#4338CA]">{fillOnline.note}</span>
+                    </span>
+                    <ArrowRight className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden />
+                  </Link>
+                ) : null}
               </div>
               <figure className="lg:sticky lg:top-24">
                 <div className="rounded-3xl bg-gradient-to-b from-[#EEF2FF] to-[#F8FAFC] p-4 sm:p-6">

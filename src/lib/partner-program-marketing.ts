@@ -50,6 +50,8 @@ export type PartnerProgramMarketingData = {
     name: string;
     priceMonthlyCents: number;
     priceMonthlyLabel: string;
+    /** Annual billing, per month (e.g. 2400 for $288/yr); null when the plan has no annual price. */
+    priceAnnualPerMonthCents: number | null;
   } | null;
   exampleReferrals: number;
   exampleMonthlyCommissionCents: number;
@@ -108,6 +110,7 @@ export async function loadPartnerProgramMarketingData(): Promise<PartnerProgramM
           name: studio.name,
           priceMonthlyCents,
           priceMonthlyLabel: formatPlanPrice(priceMonthlyCents),
+          priceAnnualPerMonthCents: studio.price_annual_cents ?? null,
         }
       : null,
     exampleReferrals,

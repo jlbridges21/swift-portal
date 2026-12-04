@@ -26,10 +26,11 @@ export async function buildQuotePdf(quote: Quote): Promise<Uint8Array> {
   ]);
 
   w.parties(
-    { label: isInvoice ? "Bill to" : "Prepared for", lines: [quote.client.name || "Client name", quote.client.company, quote.client.email].filter(Boolean) },
+    // A missing name or project title prints as a blank line, never placeholder words.
+    { label: isInvoice ? "Bill to" : "Prepared for", lines: [quote.client.name, ...[quote.client.company, quote.client.email].filter(Boolean)] },
     {
       label: "Project",
-      lines: [quote.project.title || "Project", quote.project.location, quote.project.date ? `${isInvoice ? "Date of service" : "Shoot date"}: ${formatDate(quote.project.date)}` : ""].filter(Boolean),
+      lines: [quote.project.title, ...[quote.project.location, quote.project.date ? `${isInvoice ? "Date of service" : "Shoot date"}: ${formatDate(quote.project.date)}` : ""].filter(Boolean)],
     }
   );
 

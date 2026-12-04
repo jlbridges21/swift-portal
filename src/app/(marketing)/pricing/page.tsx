@@ -79,7 +79,7 @@ function planLimits(plan: PlanRow | null) {
 /** Each item links to its entry on /features (or the page that covers it in depth). */
 const INCLUDED: { group: string; items: { label: string; href: string }[] }[] = [
   {
-    group: "Win the job",
+    group: "Get booked",
     items: [
       { label: "Business website in six designs, on your own domain", href: "/features#website" },
       { label: "Service area pages and map for every city you serve", href: "/features#service-areas" },
@@ -96,12 +96,12 @@ const INCLUDED: { group: string; items: { label: string; href: string }[] }[] = 
       { label: "Official proposals with versions, expiry, and PDF", href: "/features#proposals" },
       { label: "Google and Outlook calendars, reminders, team availability", href: "/features#calendar" },
       { label: "Project pipeline, client records, and messaging", href: "/features#pipeline" },
-      { label: "Photo editor with RAW files and HDR merge", href: "/features#photo-editor" },
+      { label: "Photo editor that opens RAW files and merges HDR brackets", href: "/features#photo-editor" },
       { label: "Time-stamped video review with versions", href: "/features#video-review" },
     ],
   },
   {
-    group: "Earn more",
+    group: "Get paid",
     items: [
       { label: "Deposits, invoices, and payments to your own Stripe", href: "/features#payments" },
       { label: "Downloads that unlock when the client pays", href: "/features#delivery" },
@@ -111,7 +111,7 @@ const INCLUDED: { group: string; items: { label: string; href: string }[] }[] = 
     ],
   },
   {
-    group: "Your brand, your team",
+    group: "Grow",
     items: [
       { label: "Your logo, colors, domains, and email sender", href: "/features#branding" },
       { label: "Branded delivery with Print, MLS, and ZIP downloads", href: "/features#delivery" },
@@ -382,7 +382,7 @@ export default async function PricingPage() {
         <Section eyebrow="How the trial works" title={trialDays > 0 ? `Your ${trialDays} days, step by step` : "Getting started, step by step"}>
           <StepTimeline
             steps={[
-              { tag: "No card", title: "Create your studio", body: "Sign up with Google or a five-field form and pick your portal address. No card." },
+              { tag: "No card", title: "Create your studio", body: "Sign up with Google, or with your business name, email and a password. No card." },
               { tag: "Guided", title: "Add your brand and services", body: "Upload your logo, set colors, and start from service templates with your prices. Your website is built from them and goes live." },
               { tag: "5 minutes", title: "Add the cities you serve", body: "Enter your ZIP code and a radius. Each city gets its own page, and search engines are notified." },
               { tag: "Optional", title: "Connect Stripe", body: "Link your own Stripe account so clients can pay deposits and balances by card." },
