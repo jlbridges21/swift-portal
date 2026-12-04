@@ -14,6 +14,7 @@ import {
   Percent,
 } from "lucide-react";
 import { BrandProvider } from "@/components/brand/brand-provider";
+import { Testimonials } from "@/components/marketing/testimonials";
 import { MarketingShell } from "@/components/marketing/marketing-chrome";
 import { MarketingHomePricing } from "@/components/marketing/marketing-home-pricing";
 import { platformPortalBrand } from "@/lib/public-host-chrome";
@@ -377,6 +378,8 @@ export default async function PricingPage() {
           ) : null}
           <TrialFacts trialDays={trialDays} className="mt-8 justify-center" />
         </Section>
+
+        <Testimonials title="What photographers say about ShootPortal" />
 
         <Section eyebrow="FAQ" title="Pricing questions" tone="cloud">
           <SolutionFaq

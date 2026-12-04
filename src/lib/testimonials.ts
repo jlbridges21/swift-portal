@@ -16,4 +16,26 @@ export type Testimonial = {
   url?: string;
 };
 
-export const TESTIMONIALS: readonly Testimonial[] = [];
+// Real customer messages and posts the owner shared (Instagram, Sept to Nov 2026). Quotes keep the
+// customer's own words; only capitalization and apostrophes are tidied.
+export const TESTIMONIALS: readonly Testimonial[] = [
+  {
+    quote:
+      "My wife sent a test link to request a quote, this is badass! File transfer is only a small piece of what this program does.",
+    name: "Jason Farrier",
+    role: "Farrier Media Marketing",
+    url: "https://www.instagram.com/farriermediamarketing/",
+  },
+  {
+    quote: "This has been a great addition to the workflow. If you're a drone service provider this is worth checking out!",
+    name: "Precise Vision Solutions",
+    role: "Drone services",
+    url: "https://www.instagram.com/precisevisionsolutions/",
+  },
+  {
+    quote: "Dude, I'm loving this platform so far. My real estate guy is too.",
+    name: "CV Drone and Photo",
+    role: "Drone and photo",
+    url: "https://www.instagram.com/cvdroneandphoto/",
+  },
+];
