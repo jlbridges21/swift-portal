@@ -227,6 +227,8 @@ async function sendPartnerLifecycleEmail(options: {
     ctaLabel: options.ctaLabel,
     ctaUrl: options.ctaUrl,
     isTest: options.isTest,
+    // Invite emails carry an account-setup token: never stored.
+    keepCopy: options.templateKey !== "partner_approved_invite",
   });
 
   if (emailResult.sent && !options.isTest) {

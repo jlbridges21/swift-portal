@@ -222,6 +222,8 @@ export async function resendAuthLinkForEmail(options: {
         body: "Use the button below to create your password and sign in. This link is prefetch-safe — email scanners will not consume it.",
         ctaLabel: "Set up your account",
         ctaUrl,
+        // Carries a sign-in token: never stored.
+        keepCopy: false,
       });
       if (!result.sent) {
         console.error("[auth-resend-link] platform invite email failed", result.error);

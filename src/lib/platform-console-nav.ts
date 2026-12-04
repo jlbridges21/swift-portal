@@ -24,6 +24,7 @@ export type ConsoleIcon =
   | "plans"
   | "analytics"
   | "lifecycle"
+  | "sent"
   | "audit"
   | "rollout"
   | "w9";
@@ -72,6 +73,7 @@ export const CONSOLE_GROUPS: ConsoleGroup[] = [
     sections: [
       { id: "analytics", label: "Analytics", href: "/platform/analytics", icon: "analytics", match: under("/platform/analytics") },
       { id: "lifecycle-emails", label: "Lifecycle emails", href: "/platform/lifecycle-emails", icon: "lifecycle", match: under("/platform/lifecycle-emails") },
+      { id: "sent-emails", label: "Sent emails", href: "/platform/emails", icon: "sent", match: under("/platform/emails") },
     ],
   },
   {
@@ -113,6 +115,7 @@ export const CONSOLE_PAGES: { label: string; group: string; href: string; keywor
   { label: "Analytics definitions", group: "Growth", href: "/platform/analytics/definitions" },
   { label: "Analytics diagnostics", group: "Growth", href: "/platform/analytics/diagnostics" },
   { label: "Lifecycle emails", group: "Growth", href: "/platform/lifecycle-emails", keywords: "trial reminders templates" },
+  { label: "Sent emails", group: "Growth", href: "/platform/emails", keywords: "email log outbox preview delivered inbox activity" },
   { label: "Audit log", group: "Settings", href: "/platform/audit", keywords: "activity history events" },
   { label: "Interface rollout", group: "Settings", href: "/platform/ui-rollout", keywords: "new experience classic" },
   { label: "W-9 form", group: "Settings", href: "/platform/w9", keywords: "tax template" },

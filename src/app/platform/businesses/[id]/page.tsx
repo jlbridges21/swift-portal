@@ -31,6 +31,8 @@ import { auditSentence, groupAuditEvents } from "@/components/platform/businesse
 import { subscriptionDisplay } from "@/components/platform/businesses/segments";
 import { requestNow } from "@/components/platform/businesses/request-time";
 import { money } from "@/lib/platform-format";
+import { loadSentEmails } from "@/lib/platform-email-log";
+import { SentEmailsActivity } from "@/components/platform/emails/sent-emails-activity";
 
 export const dynamic = "force-dynamic";
 
@@ -270,28 +272,50 @@ async function UsageTab({ id }: { id: string }) {
 }
 
 async function ActivityTab({ id, name, now }: { id: string; name: string; now: number }) {
-  const { rows, total } = await loadPlatformAuditPage({ businessId: id, limit: 1000 }).catch(() => ({ rows: [], total: 0 }));
+  const [{ rows, total }, emails] = await Promise.all([
+    loadPlatformAuditPage({ businessId: id, limit: 1000 }).catch(() => ({ rows: [], total: 0 })),
+    loadSentEmails({ businessId: id, limit: 200 }).catch(() => ({ rows: [], truncated: false })),
+  ]);
   return (
-    <ConsoleSection
-      title="Activity"
-      description={total > rows.length ? `Latest ${rows.length.toLocaleString("en-US")} of ${total.toLocaleString("en-US")} events.` : undefined}
-      actions={
-        <Link href={`/platform/audit?business=${id}`} className="inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline">
-          Open in audit log <ArrowRight className="h-3.5 w-3.5" aria-hidden />
-        </Link>
-      }
-    >
-      <AuditTable
-        id="business-activity"
-        rows={rows.map((r) => ({ ...r, businessName: name }))}
-        now={now}
-        showBusiness={false}
-        searchable
-        exportName={`activity-${id}`}
-        filters={[{ id: "changes", label: "Hide 'viewed as'", field: "_kind", values: ["change"] }]}
-        defaultFilter="changes"
-        emptyText="Nothing recorded for this business."
-      />
-    </ConsoleSection>
+    <div className="space-y-6">
+      <ConsoleSection
+        title="Emails from ShootPortal"
+        description="Trial and billing emails this business was sent. Open one to see it exactly as it arrived."
+        actions={
+          <Link href="/platform/emails" className="inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline">
+            All sent emails <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+          </Link>
+        }
+      >
+        <SentEmailsActivity
+          rows={emails.rows}
+          pageSize={5}
+          showWho={false}
+          showFilters={emails.rows.length > 5}
+          emptyText="ShootPortal hasn't emailed this business yet."
+        />
+      </ConsoleSection>
+      <ConsoleSection
+        title="Activity"
+        description={total > rows.length ? `Latest ${rows.length.toLocaleString("en-US")} of ${total.toLocaleString("en-US")} events.` : undefined}
+        actions={
+          <Link href={`/platform/audit?business=${id}`} className="inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline">
+            Open in audit log <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+          </Link>
+        }
+      >
+        <AuditTable
+          id="business-activity"
+          rows={rows.map((r) => ({ ...r, businessName: name }))}
+          now={now}
+          showBusiness={false}
+          searchable
+          exportName={`activity-${id}`}
+          filters={[{ id: "changes", label: "Hide 'viewed as'", field: "_kind", values: ["change"] }]}
+          defaultFilter="changes"
+          emptyText="Nothing recorded for this business."
+        />
+      </ConsoleSection>
+    </div>
   );
 }
