@@ -70,10 +70,11 @@ The comeback coupon is sized to the Price actually charged, so the first month i
 
 ## Open items for Jackson
 
-- **There's no in-app monthly-to-annual switch for existing subscribers.** Checkout refuses existing
-  subscribers, and plan switching is off in the Stripe customer portal (test mode, checked). The F3
-  "switch to annual" emails therefore end at Billing. Until there's an in-app switch, change a customer
-  to annual by hand in Stripe on the $288 Price (grandfathered) or the $390 Price (new). Keep portal
-  plan switching off: the portal can't tell grandfathered customers from new ones.
+- **Monthly-to-annual switch (in app).** Billing shows active monthly subscribers a "Switch to annual"
+  panel (`SwitchToAnnualPanel`, `/api/billing/switch-to-annual`, `src/lib/annual-switch.ts`). The annual
+  price follows their current monthly price: $29/mo → the $288 Price, $39/mo → $390. The same subscription
+  is updated, the unused part of the month is credited, and the customer confirms the exact amount first.
+  A declined card leaves them on monthly. The F3/F5 "Switch to annual" emails open it (`/billing?switch=annual`).
+  Check with `npx tsx scripts/verify-annual-switch.ts` (Stripe test mode only). Keep portal plan switching off.
 - **The platform revenue estimates** that fall back to catalog prices will show $39 for
   subscriptions they can't read an amount for.

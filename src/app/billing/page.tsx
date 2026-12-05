@@ -19,6 +19,7 @@ import {
   ManageBillingButton,
   StartPlanNowPanel,
   StartTrialInsteadButton,
+  SwitchToAnnualPanel,
 } from "@/components/billing/billing-actions";
 import { offerDisplayForBusiness } from "@/lib/intro-offer-server";
 import { introCountdownLabel, quotePlan, quoteWithDiscount, requestNowMs, subscribeSaveLabel, type OfferDisplay } from "@/lib/intro-offer";
@@ -76,6 +77,8 @@ type BillingSearchParams = {
   attempt?: string;
   /** "comeback": lifecycle email link, $9 first month when the account qualifies. */
   offer?: string;
+  /** "annual": monthly → annual switch link (lifecycle emails). */
+  switch?: string;
 };
 
 export default async function BillingPage({
@@ -447,12 +450,18 @@ export default async function BillingPage({
             <CardContent className="space-y-2 text-sm">
               <p>
                 <span className="font-medium text-heading">{planLabel}</span>
-                {currentPlan && (
+                {journey?.subscription_amount_cents != null && journey.subscription_interval && !sub.isComped ? (
+                  // What this customer is billed (grandfathered prices differ from the catalog).
+                  <span className="text-muted">
+                    {" "}
+                    · {formatUsd(journey.subscription_amount_cents)}/{journey.subscription_interval === "annual" ? "yr" : "mo"}
+                  </span>
+                ) : currentPlan ? (
                   <span className="text-muted">
                     {" "}
                     · {formatPlanPrice(currentPlan.price_monthly_cents)}/mo
                   </span>
-                )}
+                ) : null}
               </p>
               <div className="flex flex-wrap gap-2">
                 <Badge variant={sub.requiresPayment ? "warning" : "success"}>
@@ -513,6 +522,11 @@ export default async function BillingPage({
               scheduledDateLabel={formatBillingDate(scheduled.firstPaymentAt)}
               scheduledAmountCents={scheduledChargeCents}
             />
+          ) : null}
+
+          {/* Monthly → annual for current subscribers; renders only when the quote API says they qualify. */}
+          {!sub.isComped && !showPicker && !scheduled && sub.status === "active" && hasStripeCustomer ? (
+            <SwitchToAnnualPanel autoOpen={sp.plan === "annual" || sp.switch === "annual"} />
           ) : null}
 
           {!sub.isComped && !showPicker && hasStripeCustomer && (
