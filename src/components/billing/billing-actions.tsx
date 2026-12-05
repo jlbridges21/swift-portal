@@ -397,3 +397,166 @@ export function StartPlanNowPanel({
     </div>
   );
 }
+
+type AnnualSwitchQuote = {
+  monthlyCents: number;
+  annualCents: number;
+  creditCents: number;
+  otherAdjustmentsCents: number;
+  chargeTodayCents: number;
+  yearlySavingsCents: number;
+  renewsAt: string;
+  prorationDate: number;
+};
+
+function longDate(iso: string): string {
+  return new Date(iso).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+}
+
+/**
+ * Current monthly subscribers: switch the same subscription to annual billing, at the annual price
+ * that matches their monthly price (grandfathered). Hidden unless the quote API says they qualify.
+ */
+export function SwitchToAnnualPanel({ autoOpen = false }: { autoOpen?: boolean }) {
+  const router = useRouter();
+  const [quote, setQuote] = useState<AnnualSwitchQuote | null>(null);
+  const [open, setOpen] = useState(autoOpen);
+  const [agreed, setAgreed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState<{ chargedCents: number; renewsAt: string } | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      try {
+        const res = await fetch("/api/billing/switch-to-annual", { cache: "no-store" });
+        const data = (await res.json().catch(() => ({}))) as { quote?: AnnualSwitchQuote };
+        if (!cancelled && res.ok && data.quote) setQuote(data.quote);
+      } catch {
+        /* panel hidden — the monthly plan is unaffected */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (quote && autoOpen) document.getElementById("switch-annual")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [quote, autoOpen]);
+
+  if (done) {
+    return (
+      <div id="switch-annual" className="mb-8 rounded-xl border border-emerald-300 bg-emerald-50 p-5 text-sm text-emerald-950" role="status">
+        <p className="font-semibold">You&apos;re on the annual plan.</p>
+        <p className="mt-1">
+          {formatUsd(done.chargedCents)} was charged to your card on file. Your next payment is on {longDate(done.renewsAt)}. A
+          receipt is on its way.
+        </p>
+      </div>
+    );
+  }
+
+  if (!quote) return null;
+
+  const perMonth = formatUsd(Math.round(quote.annualCents / 12));
+
+  async function confirm() {
+    if (!quote) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/billing/switch-to-annual", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ confirm: true, expectedChargeCents: quote.chargeTodayCents, prorationDate: quote.prorationDate }),
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        error?: string;
+        code?: string;
+        quote?: AnnualSwitchQuote;
+        chargedCents?: number;
+        renewsAt?: string;
+      };
+      if (res.ok && data.ok) {
+        setDone({ chargedCents: data.chargedCents ?? quote.chargeTodayCents, renewsAt: data.renewsAt ?? quote.renewsAt });
+        router.refresh();
+        return;
+      }
+      if (data.code === "amount_changed" && data.quote) {
+        setQuote(data.quote);
+        setAgreed(false);
+      }
+      if (data.code === "already_annual") router.refresh();
+      setError(data.error?.trim() || "We couldn't switch your plan. Nothing was charged.");
+    } catch {
+      setError("Connection problem — nothing was charged. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div id="switch-annual" className="mb-8 rounded-xl border-2 border-accent/40 bg-accent/5 p-5">
+      <p className="text-sm font-semibold uppercase tracking-wide text-accent">Annual plan</p>
+      <h2 className="mt-1 text-lg font-bold text-heading">
+        {quote.yearlySavingsCents > 0
+          ? `Switch to annual and save ${formatUsd(quote.yearlySavingsCents)} a year`
+          : "Switch to annual billing"}
+      </h2>
+      <p className="mt-1 text-sm text-muted">
+        {formatUsd(quote.annualCents)} a year ({perMonth} a month) instead of {formatUsd(quote.monthlyCents)} every month. Same
+        features, same account, one charge a year.
+      </p>
+
+      {!open ? (
+        <Button type="button" variant="accent" className="mt-4 min-h-11" onClick={() => setOpen(true)}>
+          See my annual price
+        </Button>
+      ) : (
+        <>
+          <dl className="mt-4 grid gap-2 rounded-lg bg-card p-3 text-sm sm:grid-cols-3">
+            <div>
+              <dt className="text-xs text-muted">Charged today</dt>
+              <dd className="text-xl font-bold text-heading">{formatUsd(quote.chargeTodayCents)}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-muted">How that adds up</dt>
+              <dd className="text-heading">
+                {formatUsd(quote.annualCents)} annual
+                {quote.creditCents > 0 ? ` − ${formatUsd(quote.creditCents)} credit for the rest of this month` : ""}
+                {quote.otherAdjustmentsCents > 0 ? ` − ${formatUsd(quote.otherAdjustmentsCents)} discounts and credits` : ""}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs text-muted">After that</dt>
+              <dd className="text-heading">
+                {formatUsd(quote.annualCents)}/year, next on {longDate(quote.renewsAt)}
+              </dd>
+            </div>
+          </dl>
+          <label className="mt-4 flex items-start gap-2 text-sm text-heading">
+            <input type="checkbox" className="mt-0.5 h-4 w-4" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
+            <span>
+              I authorize ShootPortal to charge {formatUsd(quote.chargeTodayCents)} to my card on file today and{" "}
+              {formatUsd(quote.annualCents)} every year after that until I cancel.
+            </span>
+          </label>
+          <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
+            <Button type="button" variant="accent" className="min-h-11" disabled={!agreed || busy} onClick={() => void confirm()}>
+              {busy ? "Switching…" : `Pay ${formatUsd(quote.chargeTodayCents)} and switch to annual`}
+            </Button>
+            <span className="text-xs text-muted">Not now? Do nothing — you stay on monthly.</span>
+          </div>
+        </>
+      )}
+      {error ? (
+        <p className="mt-3 text-sm text-destructive" role="alert">
+          {error}
+        </p>
+      ) : null}
+    </div>
+  );
+}
