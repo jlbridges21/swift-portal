@@ -4,26 +4,27 @@ import {
   Callout,
   ComparisonTable,
   Figure,
+  InlineCta,
   KeyTakeaways,
   SiteLink,
   Steps,
 } from "@/components/blog/article-parts";
 import { DocumentCard } from "@/components/blog/business-diagrams";
-import { BestFitPanel, ProductCallout, TrialCard } from "@/components/blog/conversion-parts";
-import { AppScreen, TwoSidedScreens } from "@/components/blog/app-screen";
+import { ProductCallout, TrialCard } from "@/components/blog/conversion-parts";
+import { AppScreen, ScreenTrio, TwoSidedScreens } from "@/components/blog/app-screen";
 
 export const article: BlogArticle = {
   slug: "how-to-sell-property-websites-to-agents",
-  title: "How to Sell Property Websites to Agents: Pricing, Pitch, and Delivery",
-  seoTitle: "How to Sell Property Websites to Agents",
+  title: "How to Sell Property Websites to Agents: Pricing, Scripts and a Simple Delivery Process",
+  seoTitle: "How to Sell Property Websites to Agents (Pricing + Scripts)",
   description:
-    "How to sell property websites to agents: pricing as included, add-on, or bundle, a simple pitch, what agents get, MLS-safe versions, and what to avoid.",
+    "How to sell property websites to agents: what to charge, included vs. add-on vs. bundle, word-for-word pitch scripts, objection answers and MLS-safe versions.",
   excerpt:
-    "A practical guide to selling single property websites, social posts, and a QR flyer to the agents you already shoot for: how to price them, how to pitch them, and how to deliver them without extra work.",
+    "A practical playbook for selling single property websites, social posts and QR flyers to the agents you already shoot for: what agents get, how to price it, scripts for the pitch, answers to common objections, and how to deliver it in minutes.",
   category: "pricing-payments",
   authorId: "jackson-bridges",
   publishedAt: "2026-12-03",
-  updatedAt: "2026-12-03",
+  updatedAt: "2026-12-05",
   primaryKeyword: "how to sell property websites to agents",
   secondaryKeywords: [
     "single property website",
@@ -33,8 +34,9 @@ export const article: BlogArticle = {
     "real estate social media kit",
     "MLS-safe property website",
     "sell add-ons to real estate agents",
+    "property websites for real estate photographers",
   ],
-  readingMinutes: 10,
+  readingMinutes: 12,
   cover: {
     variant: "pricetag",
     tint: "emerald",
@@ -45,24 +47,24 @@ export const article: BlogArticle = {
     heading: "The short answer",
     points: [
       <>
-        <strong>Sell the outcome, not the web page.</strong> Agents buy a property website because it helps them
-        impress their seller and gives them one link to share. Lead with that.
+        <strong>To sell property websites to agents, offer one at delivery, built from their own photos, at a price
+        that&apos;s already written down.</strong> A preview of their own listing sells better than any sample.
       </>,
       <>
-        <strong>Pick one pricing approach and keep it simple:</strong> include it in your top package, sell it as a
-        paid add-on, or bundle the website with social posts and a flyer for one price.
+        <strong>Sell the outcome, not the web page.</strong> Agents buy a property website to impress their seller and
+        get one polished link for texts, posts and the open house flyer.
       </>,
       <>
-        <strong>Pitch at delivery.</strong> The moment the agent sees their finished photos is when a ready-made
-        website built from those photos is easiest to say yes to.
+        <strong>Pick one pricing approach:</strong> include it in your top package, sell it as a paid add-on, or bundle
+        the website with social posts and a flyer. Many photographers include it for top agents and sell it to
+        everyone else.
       </>,
       <>
         <strong>Offer an unbranded, MLS-safe version</strong> so agents can use the link where their MLS limits
         branding.
       </>,
       <>
-        <strong>Be honest about what it does.</strong> Don&apos;t promise faster sales or leads you can&apos;t
-        measure.
+        <strong>Be honest about what it does.</strong> Don&apos;t promise faster sales or buyer leads.
       </>,
     ],
   },
@@ -70,88 +72,124 @@ export const article: BlogArticle = {
     <>
       <p>
         Most real estate photographers already have everything a property website needs: the photos, the video, the
-        floor plan, the tour, and the address. The agent paid for the shoot. A single property website turns that same
-        media into one more thing the agent can use, and one more thing you can charge for.
+        floor plan, the tour and the address. The agent paid for the shoot. A single property website turns that same
+        media into one more thing the agent can use, and one more thing you can charge for, without another trip to the
+        property.
       </p>
       <p>
         This guide covers <strong>how to sell property websites to agents</strong>: what agents actually get, three
-        ways to price it, how to pitch it without sounding salesy, how to deliver it, and what to avoid. The last
-        section shows how it works in ShootPortal, our product, where{" "}
-        <SiteLink href="/property-websites">property websites</SiteLink> are part of the one plan
-        {ctx.studioMonthly ? <> ({ctx.studioMonthly} a month)</> : null}.
+        ways to price it, word-for-word scripts for the pitch, answers to the objections you&apos;ll hear, and how to
+        deliver it in minutes. The last section shows how it works in ShootPortal, our product, where{" "}
+        <SiteLink href="/property-websites">property websites</SiteLink> and social media kits are built from every
+        delivered listing and included in the one plan
+        {ctx.studioMonthly ? <> ({ctx.studioMonthly} a month)</> : null}, with no per-site fee. What you charge agents
+        is up to you, and the money goes to you.
       </p>
       <p>
         If you&apos;re still building your core price list, start with our{" "}
-        <BlogLink slug="real-estate-photography-pricing-guide">real estate photography pricing guide</BlogLink> and
-        come back to add-ons once your packages are set.
+        <BlogLink slug="real-estate-photography-pricing-guide">real estate photography pricing guide</BlogLink> and come
+        back to add-ons once your packages are set.
       </p>
     </>
   ),
   sections: [
     {
       id: "what-agents-get",
-      title: "What agents get with a property website package",
+      title: "What is a property website, and what do agents get?",
       tocLabel: "What agents get",
       body: () => (
         <>
           <p>
-            Before you price anything, be clear about what the agent receives. A typical listing marketing package has
+            Before you price anything, be clear about what the agent receives. A listing marketing package usually has
             three parts.
           </p>
           <h3>A single property website</h3>
           <p>
-            One page for one home, at its own link. It usually shows the photos first, then the price, beds, baths,
-            square footage, a description, video, floor plans, a virtual tour, open house times, and the agent&apos;s
-            contact details. The agent shares the link in emails, texts, social posts, and their listing
-            presentation.
+            One page for one home, at its own link. It leads with the photos, then the price, beds, baths, square
+            footage, a description, video, floor plans, a virtual tour, open house times and the agent&apos;s contact
+            details. The agent shares the link in emails, texts, social posts and their listing presentation.
           </p>
           <h3>A social media kit</h3>
           <p>
-            Ready-to-post graphics made from your photos: Just Listed, Open House, and Just Sold posts, plus Stories
-            and a carousel. Most agents post listings on social media anyway. A kit saves them from making it
-            themselves in a design app.
+            Ready-to-post graphics made from your photos: Just Listed, Open House and Just Sold posts, plus Stories and
+            a carousel. Most agents post listings anyway. A kit saves them from building it themselves in a design app,
+            and it puts your photos in front of their whole audience.
           </p>
           <h3>A print flyer with a QR code</h3>
           <p>
-            A letter-size flyer for the open house or the counter at the brokerage. The QR code sends anyone holding it
-            to the property website, so print and online point to the same place.
+            A letter-size flyer for the open house or the brokerage counter. The QR code sends anyone holding it to the
+            property website, so print and online point to the same place.
           </p>
-          <p>
-            Why does the agent care? Their real client is the seller. A seller who sees a polished website and posts
-            for their home feels like the agent is working hard for them. That matters to the agent when the next
-            seller asks who to list with.
-          </p>
-          <Figure caption="Real ShootPortal screens: the property website editor on your side, and the finished listing site on a buyer's phone, built from the photos you delivered.">
+          <Figure caption="Real ShootPortal screens: the property website editor on your side, and the finished listing site on a buyer's phone, built from the photos you delivered. Demo business.">
             <TwoSidedScreens business="property-website-editor" client="phone-property-website" />
           </Figure>
         </>
       ),
     },
     {
-      id: "pricing",
-      title: "How to price property websites: included, add-on, or bundle",
-      tocLabel: "Pricing approaches",
+      id: "why-agents-pay",
+      title: "Why do agents pay for property websites?",
+      tocLabel: "Why agents pay",
       body: () => (
         <>
           <p>
-            There&apos;s no single right price. Your market, your agents, and your packages all matter. What matters
-            more is picking an approach that&apos;s easy to explain in one sentence.
+            The agent&apos;s real client is the seller. Sellers judge agents on how hard they market the home, and they
+            can&apos;t see most of that work. A polished website with the home&apos;s own address, a set of posts and a
+            flyer are marketing the seller can see and share with their friends.
+          </p>
+          <ul>
+            <li>
+              <strong>It makes the agent look good to this seller.</strong> &quot;Here&apos;s the website for your
+              home&quot; is a great text to send the night photos come in.
+            </li>
+            <li>
+              <strong>It helps the agent win the next listing.</strong> Agents show past property websites in listing
+              presentations as proof of how they market.
+            </li>
+            <li>
+              <strong>It&apos;s one link for everything.</strong> Photos, video, tour, floor plan and open house times,
+              instead of five attachments.
+            </li>
+            <li>
+              <strong>It saves the agent time.</strong> Most agents don&apos;t want to design graphics. They want them
+              done.
+            </li>
+          </ul>
+          <p>
+            There&apos;s a benefit for you too. A property website can carry a &quot;Photography by&quot; credit with
+            your business name, so every buyer, seller and agent who opens it sees who shot the home. That&apos;s why
+            this is also one of the strategies in our guide on{" "}
+            <BlogLink slug="how-to-get-real-estate-photography-clients">how to get real estate photography clients</BlogLink>
+            .
+          </p>
+        </>
+      ),
+    },
+    {
+      id: "pricing",
+      title: "How much to charge for a property website: included, add-on or bundle",
+      tocLabel: "Pricing",
+      body: () => (
+        <>
+          <p>
+            There&apos;s no single right price. Your market, your agents and your packages all matter. What matters
+            more is an approach you can explain in one sentence.
           </p>
           <h3>1. Included in a package</h3>
           <p>
             Put the property website (and maybe the social kit) inside your top package. The agent doesn&apos;t make a
-            separate decision. This works well when you want your premium package to feel clearly better than the
-            basic one, and it gives you a reason to raise that package&apos;s price.
+            separate decision, and your premium package feels clearly better than the basic one. It also gives you a
+            reason to raise that package&apos;s price.
           </p>
           <h3>2. Paid add-on</h3>
           <p>
-            Sell it separately, after or alongside the shoot. Agents who want it buy it. Agents who don&apos;t, skip
-            it. This is the easiest approach to start with because nothing about your current packages changes.
+            Sell it separately, after or alongside the shoot. Agents who want it buy it; agents who don&apos;t, skip it.
+            This is the easiest approach to start with because nothing about your current packages changes.
           </p>
           <h3>3. Bundle</h3>
           <p>
-            Sell the website, social kit, and flyer together for one price that&apos;s a little less than buying each
-            one. Bundles are simple to pitch (&quot;the full marketing kit&quot;) and usually raise the average sale.
+            Sell the website, social kit and flyer together for a little less than buying each one. Bundles are simple
+            to pitch (&quot;the full marketing kit&quot;) and usually raise the average sale.
           </p>
           <ComparisonTable
             caption="Three ways to price property websites for agents"
@@ -159,27 +197,44 @@ export const article: BlogArticle = {
             rows={[
               ["Included in a package", "You want a clear premium tier, or you're rewarding top agents", "Giving away work agents would have paid for"],
               ["Paid add-on", "You're starting out and want to test demand", "Agents forgetting it exists if you never mention it"],
-              ["Bundle", "Agents like one simple marketing price", "Bundles that are so cheap the parts look worthless"],
+              ["Bundle", "Agents like one simple marketing price", "Bundles so cheap the parts look worthless"],
             ]}
+          />
+          <h3>A starting point for the numbers</h3>
+          <p>
+            If you have no idea where to start, price it like your other small add-ons, so it&apos;s an easy yes rather
+            than a second purchase decision. ShootPortal&apos;s defaults are $49 for the property website and $29 for the
+            social media kit, which you can change. Run one price for a month or two and watch who buys before
+            adjusting.
+          </p>
+          <ComparisonTable
+            caption="Example: what property website add-ons can add per month. Illustrative numbers, not a forecast."
+            columns={["Listings delivered a month", "Agents who buy the $49 website", "Added revenue"]}
+            rows={[
+              ["10", "2 (1 in 5)", "$98"],
+              ["20", "5 (1 in 4)", "$245"],
+              ["40", "12 (about 1 in 3)", "$588"],
+            ]}
+            note="Example numbers only. Your prices, agents and results will vary."
           />
           <Callout tone="tip" title="Mix approaches by agent">
             <p>
-              Many photographers include the website for their highest-volume agents and sell it to everyone else.
-              That keeps your best accounts happy without giving the add-on away to every client.
+              Many photographers include the website for their highest-volume agents and sell it to everyone else. That
+              keeps your best accounts happy without giving the add-on away to every client.
             </p>
           </Callout>
           <p>
-            Whatever you choose, write the price down where agents can see it: on your services page, on the estimate,
-            and on the delivery. A price agents only hear about when they ask is a price most agents never hear.
+            Whatever you choose, write the price down where agents see it: on your services page, on the estimate and on
+            the delivery. A price agents only hear when they ask is a price most agents never hear.
           </p>
         </>
       ),
     },
     {
       id: "pitch",
-      title: "How to pitch property websites to agents",
-      tocLabel: "How to pitch",
-      body: () => (
+      title: "How to pitch property websites to agents (with scripts)",
+      tocLabel: "Pitch scripts",
+      body: (ctx) => (
         <>
           <p>
             The best pitch is a finished example. Agents don&apos;t want to imagine a website. They want to see their
@@ -187,28 +242,27 @@ export const article: BlogArticle = {
           </p>
           <h3>Show it with their own photos</h3>
           <p>
-            If your tools allow it, let the agent preview the website built from the shoot you just delivered. A real
-            preview of their own listing sells better than any sample.
+            Let the agent preview the website built from the shoot you just delivered. A real preview of their own
+            listing does the selling for you.
           </p>
           <h3>Time it with delivery</h3>
           <p>
             The agent is most engaged when the photos arrive. They&apos;re about to launch the listing and already
-            thinking about marketing. Mention the website in the delivery message, not in a separate sales email a
-            week later.
+            thinking about marketing. Mention the website in the delivery message, not in a separate sales email a week
+            later.
           </p>
           <h3>Talk about the seller</h3>
           <p>
             &quot;Here&apos;s something you can send your seller tonight&quot; lands better than a list of features.
-            Agents win listings by showing sellers how they market homes.
           </p>
-          <Figure caption="Example delivery note with a property website offer. Adapt the wording and price to your own business.">
-            <DocumentCard eyebrow="Example delivery note" title="Subject: Your photos for 27 Harbor Light Lane are ready">
+          <Figure caption="Script 1: the delivery note. Adapt the wording and price to your business.">
+            <DocumentCard eyebrow="Delivery note" title="Subject: Your photos for 27 Harbor Light Lane are ready">
               <p>Hi Jordan,</p>
               <p>Your photos and video for Harbor Light Lane are ready to download in MLS size and full resolution.</p>
               <p>
                 I&apos;ve also built a property website from these photos, plus Just Listed posts and a flyer with a QR
                 code. You can preview it on your delivery page. If you want it, it&apos;s [price], and it can go live
-                today.
+                today. Your seller will love getting the link.
               </p>
               <p>
                 Thanks,
@@ -217,18 +271,79 @@ export const article: BlogArticle = {
               </p>
             </DocumentCard>
           </Figure>
+          <Figure caption="Script 2: at the shoot or when the agent books. Short enough to say out loud.">
+            <DocumentCard eyebrow="In person or by phone" title="The 15-second version">
+              <p>
+                &quot;When I deliver, you&apos;ll also see a website for the listing built from these photos, with posts
+                and a flyer. It&apos;s [price] if you want it, and there&apos;s a version without your branding for the
+                MLS. No pressure; the photos are yours either way.&quot;
+              </p>
+            </DocumentCard>
+          </Figure>
+          <Figure caption="Script 3: a text to a top agent when you include it free.">
+            <DocumentCard eyebrow="Text message" title="For your best agents">
+              <p>
+                &quot;Photos for Seagrove Walk are up. I put the property website and social posts on this one for you
+                too, on me. Link&apos;s in your delivery page if you want to send it to your sellers tonight.&quot;
+              </p>
+            </DocumentCard>
+          </Figure>
           <h3>Keep claims honest</h3>
           <p>
-            Don&apos;t say a property website will sell the home faster or bring in buyers. You can&apos;t prove it,
-            and agents have heard it before. Say what it does: one polished link with every photo, the video, and the
+            Don&apos;t say a property website will sell the home faster or bring in buyers. You can&apos;t prove it, and
+            agents have heard it before. Say what it does: one polished link with every photo, the video and the
             details, plus graphics that are ready to post.
+          </p>
+          <InlineCta
+            trialDays={ctx.trialDays}
+            title="See your next listing as a property website"
+            body="Deliver a listing in ShootPortal and its property website and Social Media Kit are already drafted from your photos. Set your price and let the agent decide."
+          />
+        </>
+      ),
+    },
+    {
+      id: "objections",
+      title: "Answers to the objections agents raise",
+      tocLabel: "Objections",
+      body: () => (
+        <>
+          <ComparisonTable
+            caption="Common agent objections to property websites and how to answer them"
+            columns={["The agent says", "What to say"]}
+            rows={[
+              [
+                "\"My brokerage already gives me a listing page.\"",
+                "That page sits among every other listing on the brokerage site. This one is just their home, in a design they pick, with their branding, and it's the link on the flyer QR code too.",
+              ],
+              [
+                "\"My MLS doesn't allow branded links.\"",
+                "There's an unbranded version with the agent and brokerage details hidden for the MLS, and a branded one for social and email.",
+              ],
+              [
+                "\"It's a small listing, I don't need it.\"",
+                "Offer the social kit on its own, or the bundle. Smaller listings still get posted on social media.",
+              ],
+              [
+                "\"I just make my posts in a design app.\"",
+                "Fair. The kit is already sized and made from the final photos, so it's there if they'd rather spend that time with clients.",
+              ],
+              [
+                "\"Will it get me buyer leads?\"",
+                "Be straight: visitors contact the agent through phone and email links on the page. It's a presentation, not a lead form.",
+              ],
+            ]}
+          />
+          <p>
+            If an agent says no, that&apos;s fine. Never make the photos they already paid for depend on the add-on. The
+            offer will be there on the next listing.
           </p>
         </>
       ),
     },
     {
       id: "delivery",
-      title: "Delivering property websites without extra work",
+      title: "How to deliver property websites without extra work",
       tocLabel: "Delivery",
       body: () => (
         <>
@@ -238,57 +353,58 @@ export const article: BlogArticle = {
           </p>
           <ul>
             <li>
-              <strong>Start from the delivered media.</strong> The photos, video, floor plan, and tour are already
+              <strong>Start from the delivered media.</strong> The photos, video, floor plan and tour are already
               approved. Don&apos;t upload them twice.
             </li>
             <li>
-              <strong>Save each agent&apos;s branding once.</strong> Headshot, brokerage logo, and colors should carry
-              to every listing for that agent.
+              <strong>Save each agent&apos;s branding once.</strong> Headshot, brokerage logo and colors should carry to
+              every listing for that agent.
             </li>
             <li>
               <strong>Use a clean address.</strong> A link like listings.yourbusiness.com/27-harbor-light-lane looks
               more professional than a long random URL.
             </li>
             <li>
-              <strong>Keep it current.</strong> Update the status label (Coming Soon, For Sale, Pending, Sold) so the
-              link stays useful for the whole listing.
+              <strong>Keep it current.</strong> Update the status (Coming Soon, For Sale, Pending, Sold) so the link
+              stays useful for the whole listing, and after it closes.
             </li>
             <li>
-              <strong>Share view counts.</strong> Agents like showing sellers how many people opened the listing
-              site.
+              <strong>Share view counts.</strong> Agents like showing sellers how many people opened the listing site.
             </li>
           </ul>
+          <Figure caption="Real ShootPortal screens: a Just Listed post from the Social Media Kit, the print flyer with a QR code, and the published property website. Demo business.">
+            <ScreenTrio views={["social-kit", "listing-flyer", "property-website"]} />
+          </Figure>
         </>
       ),
     },
     {
       id: "mls-safe",
-      title: "MLS-safe and unbranded versions",
+      title: "Can property websites be used on the MLS?",
       tocLabel: "MLS-safe versions",
       body: () => (
         <>
           <p>
-            Many MLSs limit agent branding on links placed in the listing, such as virtual tour links. The rules vary
-            by MLS, so ask your agents or check your local MLS rules before you promise anything.
+            Many MLSs limit agent branding on links placed in the listing, such as virtual tour links. The rules vary by
+            MLS, so ask your agents or check your local MLS rules before you promise anything.
           </p>
           <p>
             The practical answer is two versions of the same website: a branded one the agent shares on social media
-            and in emails, and an unbranded one with the agent and brokerage details hidden for the MLS. Both should
-            come from the same page, so updating one keeps the other current.
+            and by email, and an unbranded one with the agent and brokerage details hidden for the MLS. Both should come
+            from the same page, so updating one keeps the other current.
           </p>
           <p>
-            Remember that the website doesn&apos;t replace MLS photos. Agents still need MLS-size files for the
-            listing itself. Our guide on{" "}
-            <BlogLink slug="how-to-deliver-real-estate-photos">how to deliver real estate photos</BlogLink> covers
-            sizes and delivery.
+            The website doesn&apos;t replace MLS photos. Agents still need MLS-size files for the listing itself. Our
+            guide on <BlogLink slug="how-to-deliver-real-estate-photos">how to deliver real estate photos</BlogLink>{" "}
+            covers sizes and delivery.
           </p>
         </>
       ),
     },
     {
       id: "what-to-avoid",
-      title: "What to avoid when selling property websites",
-      tocLabel: "What to avoid",
+      title: "Mistakes to avoid when selling property websites",
+      tocLabel: "Mistakes to avoid",
       body: () => (
         <>
           <ul>
@@ -297,9 +413,9 @@ export const article: BlogArticle = {
               to what the product does.
             </li>
             <li>
-              <strong>Promising lead capture you don&apos;t offer.</strong> Some agents expect a website to collect
-              buyer leads in a form. ShootPortal property websites don&apos;t have lead-capture forms. Visitors contact
-              the agent through phone and email links on the page. Say so up front.
+              <strong>Promising lead capture you don&apos;t offer.</strong> Some agents expect a website to collect buyer
+              leads in a form. ShootPortal property websites don&apos;t have lead-capture forms; visitors contact the
+              agent through phone and email links. Say so up front.
             </li>
             <li>
               <strong>Surprise charges.</strong> If the website costs extra, show the price before the agent clicks
@@ -310,12 +426,16 @@ export const article: BlogArticle = {
               already paid for depend on buying it.
             </li>
             <li>
-              <strong>Too many options.</strong> One website, one kit, and one bundle price is plenty. A menu of ten
+              <strong>Too many options.</strong> One website, one kit and one bundle price is plenty. A menu of ten
               marketing items slows the decision.
             </li>
             <li>
               <strong>Confusing it with syndication.</strong> A property website is a standalone page. It doesn&apos;t
-              post the listing to Zillow, Realtor.com, or the MLS.
+              post the listing to Zillow, Realtor.com or the MLS.
+            </li>
+            <li>
+              <strong>Mentioning it once.</strong> Offer it on every delivery. Agents who said no on a starter home often
+              say yes on the next waterfront listing.
             </li>
           </ul>
         </>
@@ -328,8 +448,9 @@ export const article: BlogArticle = {
       body: (ctx) => (
         <>
           <p>
-            ShootPortal builds a property website and a social media kit from every delivered listing. Here&apos;s how
-            selling them works.
+            ShootPortal builds a property website and a Social Media Kit from every delivered listing. Approved photos,
+            video, floor plans and the address are already in, and a description is drafted from the facts for you to
+            review. Here&apos;s how selling them works.
           </p>
           <Steps
             items={[
@@ -338,11 +459,11 @@ export const article: BlogArticle = {
                 body: <>Selling is off until you turn it on in the Marketing Kit settings.</>,
               },
               {
-                title: "Set each product to Included, Paid, or Off",
+                title: "Set each product to Included, Paid or Off",
                 body: (
                   <>
-                    The defaults are $49 for the property website and $29 for the social media kit. Change either
-                    price, and add an optional bundle price.
+                    The defaults are $49 for the property website and $29 for the Social Media Kit. Change either price,
+                    and add an optional bundle price.
                   </>
                 ),
               },
@@ -352,61 +473,53 @@ export const article: BlogArticle = {
               },
               {
                 title: "The agent sees an offer on delivery",
-                body: (
-                  <>
-                    They preview it with their own photos, then pay by card or add it to the project invoice.
-                  </>
-                ),
+                body: <>They preview it with their own photos, then pay by card or add it to the project invoice.</>,
               },
               {
                 title: "You get paid",
                 body: (
                   <>
-                    Payments go to your own Stripe account, and ShootPortal takes 0% of what the agent pays. Nothing
-                    unlocks until it&apos;s paid, and a refund takes the site offline.
+                    Payments go to your own Stripe account, and ShootPortal takes 0% of what the agent pays. Nothing goes
+                    live until it&apos;s paid, and a refund takes the site offline.
                   </>
                 ),
               },
             ]}
           />
-          <Figure caption="Real ShootPortal screen: Marketing Kit settings, with the Property Website and Social Media Kit set to included or paid, and an optional bundle price.">
+          <Figure caption="Real ShootPortal screen: Marketing Kit settings, with the Property Website and Social Media Kit set to Included or Paid, and an optional bundle price. Demo business.">
             <AppScreen view="marketing-kit-tab" />
           </Figure>
-          <ProductCallout title="What the agent gets">
+          <ProductCallout title="What the agent gets" href="/#product-demo" linkLabel="Watch the demo">
             <p>
               A property website in one of six designs (Modern, Luxury, Coastal, Architectural, Showcase, Editorial)
-              with nine sections you can reorder, status labels from Coming Soon to Sold, view counts, and an
-              unbranded MLS-safe version. The social kit has five posts, three Stories, a carousel of up to ten
-              slides, and a print flyer with a QR code, downloaded as a ZIP. Each agent&apos;s branding is saved and
-              reused.
+              with nine sections you can show, hide and reorder, status labels from Coming Soon to Sold, view counts, and
+              an unbranded MLS-safe version. It lives at its own address, such as listings.yourbusiness.com/27-harbor-light-lane,
+              or on your ShootPortal address. The Social Media Kit has five posts (Just Listed, Open House, Highlights,
+              Coming Soon, Just Sold), three Stories, a carousel of up to ten slides, and a letter-size print flyer with
+              a QR code, downloaded one at a time or as a ZIP. Each agent&apos;s branding is saved and reused.
             </p>
           </ProductCallout>
-          <Figure caption="Real ShootPortal screen: a Just Listed post in the Social Media Kit, made from the listing photos.">
-            <AppScreen view="social-kit" />
-          </Figure>
-          <BestFitPanel
-            heading="Where ShootPortal fits for property websites"
-            fits={[
-              { who: "You already deliver listings in ShootPortal", why: "The website is drafted from the delivered project, so there's nothing to re-upload." },
-              { who: "You want add-on revenue without a new tool", why: "Property websites and social kits are in the one plan, with no per-site fee." },
-            ]}
-            notFor={[
-              "You need lead-capture forms on the listing site (contact is by phone and email links).",
-              "You need syndication to the MLS, Zillow, or Realtor.com.",
-              "You want unlimited custom layouts. There are six designs.",
-            ]}
-          />
           <p>
-            See the designs and a live example on the <SiteLink href="/property-websites">property websites</SiteLink>{" "}
-            page. Full plan details are on <SiteLink href="/pricing">pricing</SiteLink>.
+            Compare that with paying a separate listing-site tool per property. In ShootPortal, property websites and
+            social kits are part of the same plan as your website, booking, delivery and payments
+            {ctx.studioMonthly ? <> ({ctx.studioMonthly} a month)</> : null}, so every add-on you sell is margin. Agents
+            never need an account: they preview, pay and download from the link in their delivery email.
+          </p>
+          <p>
+            And because the same account runs your{" "}
+            <SiteLink href="/real-estate-photography-website">business website</SiteLink> and town pages, the
+            &quot;Photography by&quot; credit on each property site points buyers and agents back to a business they can
+            book in a minute. See the designs and live examples on the{" "}
+            <SiteLink href="/property-websites">property websites</SiteLink> page, and plan details on{" "}
+            <SiteLink href="/pricing">pricing</SiteLink>.
           </p>
           <TrialCard
             trialDays={ctx.trialDays}
             title="Offer a property website on your next listing"
             body={
               <>
-                Deliver a listing, and its property website and social kit are already drafted from your photos. Set
-                your price, turn the offer on, and let the agent decide.
+                Deliver a listing, and its property website and Social Media Kit are already drafted from your photos.
+                Set your price, turn the offer on, and get paid to your own Stripe account when the agent says yes.
               </>
             }
             secondaryHref="/pricing"
@@ -422,22 +535,26 @@ export const article: BlogArticle = {
       body: () => (
         <>
           <p>
-            Start small. Pick one pricing approach, put the price on your estimate and delivery, and mention the
-            website every time you deliver. After a month or two, look at who bought it and who didn&apos;t, and adjust
-            the price or what&apos;s included.
+            Start small. Pick one pricing approach, put the price on your estimate and delivery, and offer the website
+            every time you deliver. After a month or two, look at who bought it and who didn&apos;t, and adjust the price
+            or what&apos;s included.
           </p>
           <KeyTakeaways
             items={[
               "Agents buy property websites to impress sellers and get one link to share.",
-              "Choose included, paid add-on, or bundle, and make the price visible.",
+              "Choose included, paid add-on or bundle, and make the price visible everywhere.",
               "Pitch at delivery with a preview of the agent's own listing.",
+              "Have a short answer ready for each common objection.",
               "Offer an unbranded version for MLS use.",
               "Don't promise faster sales or lead capture you don't offer.",
+              "A Photography by credit turns every listing you sell into advertising for you.",
             ]}
           />
           <p>
-            For more ways to grow with agents, read{" "}
-            <BlogLink slug="how-to-get-real-estate-photography-clients">how to get real estate photography clients</BlogLink>.
+            Setting up payment at delivery? Read{" "}
+            <BlogLink slug="get-paid-before-delivering-real-estate-photos">how to get paid before delivering real estate photos</BlogLink>
+            . And to get in front of more agents in the first place, see our{" "}
+            <BlogLink slug="local-seo-for-real-estate-photographers">local SEO guide for real estate photographers</BlogLink>.
           </p>
         </>
       ),
@@ -447,23 +564,34 @@ export const article: BlogArticle = {
     {
       question: "How much should I charge for a property website?",
       answerText:
-        "It depends on your market and packages. Pick one simple approach: include it in your top package, sell it as an add-on, or bundle it with social posts and a flyer. In ShootPortal the starting defaults are $49 for the website and $29 for the social kit, and you can change both.",
+        "It depends on your market and packages. Pick one simple approach: include it in your top package, sell it as an add-on, or bundle it with social posts and a flyer. In ShootPortal the defaults are $49 for the website and $29 for the social media kit, and you can change both.",
       answer: (
         <p>
           It depends on your market and packages. Pick one simple approach: include it in your top package, sell it as
-          an add-on, or bundle it with social posts and a flyer. In ShootPortal the starting defaults are $49 for the
-          website and $29 for the social kit, and you can change both.
+          an add-on, or bundle it with social posts and a flyer. In ShootPortal the defaults are $49 for the website and
+          $29 for the social media kit, and you can change both.
         </p>
       ),
     },
     {
       question: "Should property websites be included or sold separately?",
       answerText:
-        "Both work. Including it makes a premium package stand out; selling it separately is easier to start with. Many photographers include it for top agents and sell it to everyone else.",
+        "Both work. Including it makes a premium package stand out; selling it separately is easier to start with. Many photographers include it for their top agents and sell it to everyone else.",
       answer: (
         <p>
-          Both work. Including it makes a premium package stand out; selling it separately is easier to start with.
-          Many photographers include it for top agents and sell it to everyone else.
+          Both work. Including it makes a premium package stand out; selling it separately is easier to start with. Many
+          photographers include it for their top agents and sell it to everyone else.
+        </p>
+      ),
+    },
+    {
+      question: "When is the best time to offer a property website to an agent?",
+      answerText:
+        "At delivery. The agent is about to launch the listing and already thinking about marketing, and a preview built from their own photos is the easiest thing to say yes to.",
+      answer: (
+        <p>
+          At delivery. The agent is about to launch the listing and already thinking about marketing, and a preview
+          built from their own photos is the easiest thing to say yes to.
         </p>
       ),
     },
@@ -493,28 +621,35 @@ export const article: BlogArticle = {
     {
       question: "How do agents pay for a property website in ShootPortal?",
       answerText:
-        "When the offer is on, the agent sees it on their delivered project, previews it, and pays by card or adds it to the project invoice. The money goes to your Stripe account, and ShootPortal takes 0%.",
+        "When the offer is on, the agent sees it on their delivered project, previews it with their own photos, and pays by card or adds it to the project invoice. They don't need an account. The money goes to your Stripe account, and ShootPortal takes 0%.",
       answer: (
         <p>
-          When the offer is on, the agent sees it on their delivered project, previews it, and pays by card or adds it
-          to the project invoice. The money goes to your Stripe account, and ShootPortal takes 0%.
+          When the offer is on, the agent sees it on their delivered project, previews it with their own photos, and
+          pays by card or adds it to the project invoice. They don&apos;t need an account. The money goes to your Stripe
+          account, and ShootPortal takes 0%.
         </p>
       ),
     },
     {
-      question: "What happens if I refund a property website?",
-      answerText: "In ShootPortal, a refund takes the property website offline.",
-      answer: <p>In ShootPortal, a refund takes the property website offline.</p>,
+      question: "Do I pay extra for property websites in ShootPortal?",
+      answerText:
+        "No. Property websites and Social Media Kits are part of the one ShootPortal plan, for every listing, with no per-site fee. What you charge agents is up to you.",
+      answer: (
+        <p>
+          No. Property websites and Social Media Kits are part of the one ShootPortal plan, for every listing, with no
+          per-site fee. What you charge agents is up to you.
+        </p>
+      ),
     },
   ],
   related: [
     "real-estate-photography-pricing-guide",
     "how-to-get-real-estate-photography-clients",
-    "how-to-deliver-real-estate-photos",
+    "get-paid-before-delivering-real-estate-photos",
   ],
   cta: {
     title: "Turn every delivered listing into an add-on sale",
-    body: "Property websites, social posts, and a QR flyer drafted from your photos. Set your price, and get paid to your own Stripe account.",
+    body: "Property websites in six designs, social posts, Stories and a QR flyer drafted from your photos. Set your price, include it for your best agents, and get paid to your own Stripe account.",
     secondaryHref: "/pricing",
     secondaryLabel: "See pricing",
   },

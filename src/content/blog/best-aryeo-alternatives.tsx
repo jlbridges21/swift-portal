@@ -1,4 +1,4 @@
-import type { BlogArticle } from "@/lib/blog/types";
+import type { BlogArticle, BlogRenderContext } from "@/lib/blog/types";
 import {
   BlogLink,
   Callout,
@@ -10,24 +10,33 @@ import {
   SiteLink,
   Steps,
   ToolCard,
+  Yes,
 } from "@/components/blog/article-parts";
-import { WorkflowDiagram } from "@/components/blog/diagrams";
 import { BestFitPanel, ProductCallout, TrialCard } from "@/components/blog/conversion-parts";
 import { ProductPreview } from "@/components/blog/product-preview";
 import { AllInOnePlatform, AppScreen, TwoSidedScreens } from "@/components/blog/app-screen";
 
+/** Parses "$59" to 59 so the cost table tracks live pricing. Null when unavailable. */
+function monthlyPrice(ctx: BlogRenderContext): number | null {
+  if (!ctx.studioMonthly) return null;
+  const n = Number(ctx.studioMonthly.replace(/[^0-9.]/g, ""));
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+
+const usd = (n: number) => `$${n.toLocaleString("en-US", { maximumFractionDigits: 0 })}`;
+
 export const article: BlogArticle = {
   slug: "best-aryeo-alternatives",
-  title: "7 Best Aryeo Alternatives for Real Estate Photographers in 2026",
-  seoTitle: "7 Best Aryeo Alternatives for Photographers (2026)",
+  title: "7 Best Aryeo Alternatives for Real Estate Photographers in 2027",
+  seoTitle: "7 Best Aryeo Alternatives for Photographers (2027)",
   description:
-    "Compare 7 Aryeo alternatives on pricing, delivery, payments, property websites, and marketing kits, with pricing checked on official sites.",
+    "Compare 7 Aryeo alternatives on price, listing caps, websites, city pages, booking with drive time and property sites. Checked on official vendor pages.",
   excerpt:
-    "Why real estate photographers are moving off Aryeo, what to check before you switch, and seven Aryeo alternatives compared, led by the all-in-one option with property websites and a sellable marketing kit.",
+    "Why photographers look past Aryeo, what to check before you switch, and seven Aryeo alternatives compared on pricing, getting found, booking, delivery and listing marketing.",
   category: "software-comparisons",
   authorId: "jackson-bridges",
   publishedAt: "2026-10-15",
-  updatedAt: "2026-12-03",
+  updatedAt: "2026-12-05",
   factsVerifiedAt: "2026-10-15",
   primaryKeyword: "Aryeo alternatives",
   secondaryKeywords: [
@@ -35,269 +44,236 @@ export const article: BlogArticle = {
     "apps like Aryeo",
     "Aryeo competitors",
     "Aryeo pricing",
-    "leave Aryeo",
-    "property website for listings",
-    "real estate marketing kit",
+    "Aryeo listing limits",
     "real estate photography website",
+    "service area pages for photographers",
+    "online booking for photographers",
+    "property website for listings",
   ],
-  readingMinutes: 20,
+  readingMinutes: 18,
   cover: { variant: "swap", label: "Switching Guide", alt: "Illustration of two software panels swapping places on a dark indigo background" },
   disclosure: true,
   quickAnswer: {
     heading: "The short answer",
     points: [
       <>
-        <strong>Best Aryeo alternative overall: ShootPortal</strong> (our product). One flat price with no listing
-        caps, and it covers more of the business than Aryeo does: your own website, booking, proposals, scheduling,
-        photo editing, video review, payments, and delivery.
+        <strong>The best Aryeo alternative overall is ShootPortal</strong> (our product). One flat price with no
+        listing caps or seat tiers, and it covers more of the business: your own website, a page for every town you
+        serve, booking with real drive time, estimates, editing, video review, payments and delivery.
       </>,
       <>
-        <strong>Property websites and marketing are included.</strong> Every delivered listing can get a property
-        website, social posts, Stories, a carousel, and a print flyer, which you include free or sell to the agent as
-        a paid add-on.
+        <strong>It helps new agents find you.</strong> Aryeo doesn&apos;t state a business website or city pages.
+        ShootPortal builds both, with an SEO &amp; Visibility dashboard that shows Google Search Console data.
       </>,
       <>
-        <strong>Independent of the listing portals.</strong> Your client list, order history, and agent relationships
-        live in a platform branded to you, not one owned by Zillow.
+        <strong>Property websites and social kits are included,</strong> and you can sell them to agents at your price,
+        paid to your own Stripe.
       </>,
       <>
-        <strong>The other six alternatives</strong> (HDPhotoHub, Spiro, Tonomo, Rela, Tourbuzz, RTV) each replace one
-        part of Aryeo with a different pricing model. They&apos;re profiled below with official pricing.
+        <strong>What Aryeo keeps:</strong> Zillow Showcase delivery and a free Lite plan. If Showcase matters to your
+        agents, count how often before you decide. The other six alternatives (HDPhotoHub, Spiro, Tonomo, Rela,
+        Tourbuzz, RTV) are profiled below.
       </>,
     ],
   },
   intro: () => (
     <>
       <p>
-        Aryeo is the default choice for a lot of real estate media businesses: it&apos;s polished, agents recognize it,
-        and its free Lite plan makes it easy to start. But since Zillow bought the company in 2023, and as paid tiers
-        tie your bill to annual listing counts, more photographers are looking at <strong>Aryeo alternatives</strong>.
+        Aryeo is the default for a lot of real estate media businesses. It&apos;s polished, agents recognize it, and
+        the free Lite plan makes it easy to start. But Pro tiers tie your bill to annual listing counts and team seats,
+        Aryeo doesn&apos;t state a website or local pages to bring in new agents, and some photographers are uneasy
+        running their client list through software owned by Zillow. That&apos;s why more photographers compare{" "}
+        <strong>Aryeo alternatives</strong>.
       </p>
       <p>
-        Our recommendation is <strong>ShootPortal</strong>. It replaces the ordering, delivery, and payments you use
-        Aryeo for, and adds the parts most photographers still pay for elsewhere: a business website, a built-in
-        photo editor, video review that replaces Dropbox Replay or Frame.io, and per-listing property websites and
-        marketing kits you can sell to agents. All on one flat price, under your brand, with agents needing nothing
-        but a link.
+        I&apos;m Jackson, a real estate and drone photographer on the Gulf Coast, and I built ShootPortal for my own
+        business. It&apos;s our recommendation here: it replaces the ordering, delivery and payments you use Aryeo
+        for, and adds the parts you probably pay for elsewhere, starting with the website and town pages that help
+        agents find you.
       </p>
       <p>
-        This guide starts with the reasons people give for leaving, covers what to check before you switch, and then
-        compares seven alternatives on how they charge and what they do differently. Every competitor price comes from
-        the vendor&apos;s own website, checked in October 2026, with a link so you can confirm it.
+        This guide covers why people leave, what Aryeo does well, what to check before you switch, and seven
+        alternatives compared on how they charge and what they do differently. Competitor facts come from each
+        vendor&apos;s own site, linked so you can confirm them.
       </p>
     </>
   ),
   sections: [
     {
       id: "why-photographers-leave",
-      title: "Why photographers look for Aryeo alternatives",
+      title: "Why do photographers look for Aryeo alternatives?",
       tocLabel: "Why people switch",
       body: () => (
         <>
           <p>
-            Search for this topic and you&apos;ll find plenty of strong opinions, many of them published by competing
-            vendors. We&apos;ve kept to reasons that are visible on official pages or are openly described as personal
-            experience, and we&apos;ve labeled which is which.
+            We&apos;ve kept to reasons you can verify on official pages, plus one we hear from photographers all the
+            time.
           </p>
-          <h3>1. Zillow owns the platform</h3>
+          <h3>1. Paid tiers cap listings and seats</h3>
           <p>
-            Zillow announced its acquisition of Aryeo on August 2, 2023, and placed it inside its ShowingTime+ software
-            suite (<Ext href="https://www.inman.com/2023/08/02/empowered-with-great-products-zillow-acquires-aryeo/">Inman coverage</Ext>).
-            For some photographers that&apos;s a non-issue. For others, it&apos;s uncomfortable to run their client
-            relationships, order history, and delivery through software owned by the largest listing portal, a company
-            whose business interests won&apos;t always line up with an independent media business. That concern
-            appears in several vendor-written comparison pages, such as{" "}
-            <Ext href="https://pfretour.com/resources/aryeo-alternatives-for-real-estate-photographers">PFRE Tour&apos;s</Ext>,
-            which you should read knowing they sell a competing product.
+            Aryeo Pro is $49 a month for 100 listings a year and one team member, $99 for 250 listings and three
+            members, and $179 for 500 listings and five members (
+            <Ext href="https://www.aryeo.com/pricing">Aryeo pricing</Ext>). That&apos;s a reasonable structure, but a
+            good spring pushes you up a tier, and so does hiring a second shooter.
           </p>
-          <h3>2. Paid tiers cap your annual listings</h3>
+          <h3>2. Zillow owns it</h3>
           <p>
-            Aryeo Pro is priced in tiers by annual listing volume and team seats: $49/month for 100 listings a year and
-            one team member, $99/month for 250 listings and three members, and $179/month for 500 listings and five
-            members (<Ext href="https://www.aryeo.com/pricing">Aryeo pricing</Ext>). That&apos;s a reasonable structure,
-            but it means a good year pushes you up a tier, and adding a second shooter can too.
+            Zillow announced its acquisition of Aryeo in August 2023 (
+            <Ext href="https://www.inman.com/2023/08/02/empowered-with-great-products-zillow-acquires-aryeo/">Inman coverage</Ext>).
+            For some photographers that&apos;s a non-issue, and it&apos;s why Aryeo can deliver for Zillow Showcase.
+            For others it&apos;s uncomfortable to keep their client relationships and order history on software owned
+            by the largest listing portal.
           </p>
-          <h3>3. Per-listing tools look cheaper at some volumes</h3>
+          <h3>3. It doesn&apos;t help new agents find you</h3>
           <p>
-            Several competitors charge only when you deliver. PhotoFounder (another vendor, so read it critically)
-            published a <Ext href="https://www.photofounder.com/blog/aryeo-vs-spiro">break-even comparison</Ext> of
-            Aryeo&apos;s tiers against Spiro&apos;s $5-per-listing model. The math is simple and worth doing for your
-            own volume: a seasonal business that shoots heavily in spring may pay less per job on a per-listing plan,
-            while a steady, high-volume business may not.
+            Aryeo is built for agents who already know you. On the pages we checked, it doesn&apos;t state a business
+            website, town pages or SEO tools. So most Aryeo users also pay for Squarespace or Wix and still have one
+            homepage trying to rank in a dozen towns.
           </p>
-          <h3>4. Individual photographers&apos; experiences (anecdotal)</h3>
+          <h3>4. Scheduling and travel fees by hand</h3>
           <p>
-            One photographer&apos;s{" "}
-            <Ext href="https://coleconnor.com/aryeo-vs-spiro-real-estate-photo-delivery/">public write-up</Ext>{" "}
-            describes leaving over the jump to a higher tier, discomfort with Zillow ownership, and clients not being
-            able to see pricing without entering an address first. Treat that as one person&apos;s account, not a
-            survey. It&apos;s also a useful counterexample, because the same photographer later went back to Aryeo,
-            which brings us to the other side of the argument.
+            Aryeo lists advanced scheduling on Pro, but its pricing and order pages we checked don&apos;t state drive
+            time between shoots or how travel fees are calculated. If you cover a wide area, that&apos;s worth asking
+            about on a demo.
+          </p>
+          <h3>5. Video revisions and quoted jobs live elsewhere</h3>
+          <p>
+            Aryeo doesn&apos;t state video review with comments. If you cut listing films, you may be paying for
+            Dropbox Replay or Frame.io on the side. And jobs that need a custom quote (aerial surveys, construction
+            progress, commercial work) don&apos;t always fit a listing order form.
           </p>
         </>
       ),
     },
     {
       id: "reasons-to-stay",
-      title: "What Aryeo does well, and what that's worth to your business",
+      title: "What does Aryeo do well?",
       tocLabel: "What Aryeo does well",
       body: () => (
         <>
-          <p>
-            A fair comparison starts with what Aryeo is good at, so you can decide how much each piece matters to your
-            own agents.
-          </p>
+          <p>A fair comparison starts with what you&apos;d give up, so you can weigh each piece for your own agents.</p>
           <ul>
             <li>
-              <strong>Zillow Showcase delivery.</strong> Aryeo&apos;s homepage says it is the only platform that delivers
-              media for Showcase listings. Before that decides anything, check how many of your agents actually used
-              Showcase in the past year. For many independent photographers the answer is a handful of listings.
+              <strong>Zillow Showcase delivery.</strong> Aryeo delivers media for Showcase listings, and ShootPortal
+              doesn&apos;t. Before that decides anything, count how many of your agents used Showcase in the past year.
             </li>
             <li>
-              <strong>A free entry plan.</strong> Aryeo Lite is listed at $0 and covers media delivery, branded delivery
-              pages, and an agent login portal. It doesn&apos;t give you proposals, video review, a business website, or
-              listing marketing you can charge for, so most growing businesses outgrow it.
+              <strong>A free entry plan.</strong> Aryeo Lite is $0 and covers delivery pages and an agent login. It
+              doesn&apos;t include a business website, video review or listing marketing you can charge for.
             </li>
             <li>
-              <strong>Zillow-specific extras.</strong> The pricing page lists Zillow 3D Home integration, branding on
-              Zillow, and Virtual Staging AI.
+              <strong>Checkout extras.</strong> Promo codes and automatic sales tax by location on order forms.
+              ShootPortal has no promo codes at checkout.
             </li>
             <li>
-              <strong>Agent familiarity.</strong> Many agents have used Aryeo with other photographers. That matters
-              less when the replacement needs no account and no app: in ShootPortal, agents click a link from their
-              email and see one page to approve, pay, and download.
+              <strong>Zillow integrations.</strong> Zillow 3D Home, Virtual Staging AI and other Zillow features on Pro.
             </li>
           </ul>
-          <Callout tone="note" title="How long will Showcase exclusivity last?">
+          <Callout tone="note" title="Agent familiarity matters less than you'd think">
             <p>
-              Nobody outside Zillow knows. PhotoFounder&apos;s comparison notes there&apos;s no public commitment on how
-              long Showcase delivery stays Aryeo-only. Count how many of your agents used it last year, and weigh that
-              against what listing caps and a portal-owned vendor cost you the rest of the time.
+              Many agents have used Aryeo with other photographers. A replacement that needs no account and no app
+              takes no retraining: in ShootPortal, agents click the link in their email and land on their project,
+              already signed in, to approve, pay and download.
             </p>
           </Callout>
         </>
       ),
     },
     {
-      id: "before-you-switch",
-      title: "What to check before you switch platforms",
-      tocLabel: "Before you switch",
-      body: () => (
-        <>
-          <p>
-            The software comparison is the easy part. The disruption is in everything that already points at your
-            current platform. Work through this list before you cancel anything:
-          </p>
-          <Steps
-            items={[
-              {
-                title: "Find every delivery link you've already sent",
-                body: (
-                  <>
-                    Agents bookmark galleries, paste them into MLS remarks, and forward them to stagers months later. Ask
-                    what happens to existing Aryeo delivery pages if you downgrade to Lite or close the account, and keep
-                    Lite running during the transition if you can.
-                  </>
-                ),
-              },
-              {
-                title: "Export clients and order history",
-                body: (
-                  <>
-                    Get agent names, emails, brokerages, and past orders out in a format you can import. Your client list
-                    is the asset; don&apos;t let it stay behind.
-                  </>
-                ),
-              },
-              {
-                title: "Replace your order form everywhere it lives",
-                body: (
-                  <>
-                    Embedded order forms on your website, links in email signatures, and saved bookmarks on agents&apos;
-                    phones all need updating on the same day you switch.
-                  </>
-                ),
-              },
-              {
-                title: "Plan the agent retraining",
-                body: (
-                  <>
-                    A short email with a screenshot of the new ordering and download steps saves dozens of support texts.
-                    Walk your top five agents through their first order personally.
-                  </>
-                ),
-              },
-              {
-                title: "Rebuild packages, travel fees, and payment rules",
-                body: (
-                  <>
-                    Re-enter your service menu, add-ons, travel fees, and deposit rules, and reconnect your payment
-                    processor. Run one test order end to end before going live.
-                  </>
-                ),
-              },
-            ]}
-          />
-          <Figure caption="Conceptual diagram: every stage of the job workflow that has to move to a new platform, not just delivery.">
-            <WorkflowDiagram />
-          </Figure>
-          <ProductCallout title="Switching to ShootPortal takes an afternoon, not a season">
+      id: "aryeo-pricing",
+      title: "How much does Aryeo cost, and when does a flat plan cost less?",
+      tocLabel: "Aryeo pricing",
+      body: (ctx) => {
+        const price = monthlyPrice(ctx);
+        const sp = price ? usd(price * 12) : "See pricing";
+        return (
+          <>
             <p>
-              Import your agents from a CSV, start your service menu from a template with &quot;starting at&quot;
-              prices, connect Stripe, and set your driving-distance travel fees. The guided setup walks you through
-              branding and payments, and your new website&apos;s Book a Shoot form replaces the old order-form embed
-              in one step.
+              Aryeo Lite is free. Pro is $49, $99 or $179 a month by annual listings and seats, and Enterprise is custom.
+              Here&apos;s a year of platform fees at three volumes:
             </p>
-          </ProductCallout>
-          <Figure caption="A real estate media business website built in ShootPortal: portfolio, services, and a Book a Shoot button that feeds requests straight into your projects.">
-            <AppScreen view="business-website" />
-          </Figure>
-          <p>
-            Pick a quiet month for the move if your market has one. Switching during peak listing season means learning
-            new software while agents are waiting on deliveries.
-          </p>
-          <p>
-            Switching is also a good moment to tighten your process. Our guide to{" "}
-            <BlogLink slug="real-estate-photography-client-management">managing multiple real estate photography clients</BlogLink>{" "}
-            covers agent preferences, property history, and pipeline stages.
-          </p>
-        </>
-      ),
+            <ComparisonTable
+              caption="Illustrative annual platform cost: Aryeo Pro vs ShootPortal"
+              columns={["Listings per year", "Team", "Aryeo Pro (tier that fits)", "ShootPortal (monthly billing)"]}
+              highlightColumn={3}
+              rows={[
+                ["100", "Just you", "$588 ($49 tier)", sp],
+                ["100", "You plus 2 shooters", "$1,188 ($99 tier, 3 seats)", sp],
+                ["250", "Just you", "$1,188 ($99 tier)", sp],
+                ["500", "Up to 5 people", "$2,148 ($179 tier)", sp],
+                ["600", "6 people", "Above Pro limits: Enterprise (custom)", sp],
+              ]}
+              note={
+                <>
+                  Simple arithmetic from <Ext href="https://www.aryeo.com/pricing">Aryeo&apos;s pricing page</Ext>,
+                  checked December 3, 2026, before payment processing fees. ShootPortal has no listing cap and staff
+                  accounts are not limited.
+                  {ctx.studioAnnual && ctx.studioAnnual !== ctx.studioMonthly ? <> Billed annually it&apos;s {ctx.studioAnnual}/month.</> : null}
+                </>
+              }
+            />
+            <p>
+              Also price what sits around Aryeo: a website builder, someone to build town pages, a video review tool.
+              ShootPortal includes those, and the property websites and social kits you sell can cover the plan on their
+              own.
+            </p>
+          </>
+        );
+      },
     },
     {
       id: "comparison-table",
       title: "Aryeo alternatives at a glance",
-      tocLabel: "Comparison table",
+      tocLabel: "Comparison tables",
       body: () => (
         <>
           <p>
-            Here&apos;s how each alternative compares to Aryeo on the two things most switchers care about: how you pay,
-            and what you gain or give up. &quot;Not stated&quot; means the vendor doesn&apos;t say on its official site.
+            First, how each alternative charges and what you gain or give up against Aryeo. Then, how each one helps you
+            get found and booked. &quot;Not stated&quot; means the vendor doesn&apos;t say on its official site.
           </p>
           <ComparisonTable
-            caption="Aryeo alternatives compared, October 2026"
-            columns={["Platform", "How it charges (Oct 2026)", "How jobs come in", "What you gain vs. Aryeo", "What you give up"]}
+            caption="Aryeo alternatives: pricing, gains and trade-offs"
+            columns={["Platform", "How it charges", "What you gain vs Aryeo", "What you give up"]}
             rows={[
-              ["Aryeo (baseline)", "Free Lite; Pro $49–$179/mo with annual listing caps", "Embeddable order forms with add-ons", "—", "—"],
+              ["Aryeo (baseline)", "Free Lite; Pro $49, $99 or $179/mo with listing and seat caps", "Baseline", "Baseline"],
               [
                 "ShootPortal",
-                "Flat monthly subscription, no listing caps",
-                "Your website and request form, then a proposal the client approves in one click",
-                "Property websites and a social kit you can sell; business website; built-in photo editor; frame-pinned video review; client CRM with property history",
-                "Showcase delivery; agent self-booking of open slots",
+                "Flat monthly plan, no listing caps, staff accounts not limited",
+                "Business website and town pages, SEO dashboard, Instant Booking with drive time, mileage-based travel fees, video review, photo editor, sellable property websites",
+                "Showcase delivery; promo codes; free plan",
               ],
-              ["HDPhotoHub", "$5–$10 per delivery, no subscription", "Shopping cart with add-ons", "No monthly fee, unlimited team members", "Showcase"],
-              ["Spiro", "$5 per listing, no subscription", "Custom order pages", "Brokerage billing, pay-at-close", "Showcase"],
-              ["Tonomo", "$140 or $250/mo with listing caps", "Branded booking flows", "Auto-assignment and drive-time dispatch", "Showcase; still a capped subscription"],
-              ["Rela", "$49 or $99/mo plus per-site fees", "Order form (Storefront add-on)", "Property websites, floor plans, flyers", "Ordering and payments need a +$25/mo add-on"],
-              ["Tourbuzz", "Pay per item, no monthly fee", "Online ordering ($0.15/order)", "Unbranded MLS links, native 3D tours", "Predictable monthly cost"],
-              ["RTV", "$6–$12 per project", "Booking with real-time availability", "360° tours, pay-to-download, white-label", "Fewer team features confirmed"],
+              ["HDPhotoHub", "$5 or $10 per delivery, no subscription", "No monthly fee, unlimited team, Stripe or Square", "Showcase; cost grows per delivery"],
+              ["Spiro", "$5 per listing, no subscription", "Marketing kits in the listing price, pay at close via Titus", "Showcase; cost grows per listing"],
+              ["Tonomo", "$140 or $250/mo with listing caps", "Automatic assignment, drive time, two-way Google Calendar sync", "Showcase; still a capped subscription"],
+              ["Rela", "$49 or $99/mo plus per-site fees", "Property websites, floor plans, flyers", "Ordering and payments need a +$25/mo add-on"],
+              ["Tourbuzz", "Pay per item, no monthly fee", "Unbranded MLS links, native 3D tours", "Predictable monthly cost"],
+              ["RTV", "$6 to $12 per project", "360-degree tours, pay to download, white-label", "Fewer team features confirmed"],
+            ]}
+          />
+          <ComparisonTable
+            caption="Aryeo alternatives: getting found and booked"
+            columns={["Platform", "Business website", "Service area / city pages", "SEO dashboard", "Instant Booking with drive time", "Travel fees by driving distance"]}
+            rows={[
+              ["Aryeo", "Not stated", "Not stated", "Not stated", "Order forms; advanced scheduling on Pro. Drive time not stated", "Not stated"],
+              [
+                "ShootPortal",
+                <Yes key="w">Six designs, own domain, 30 redirects</Yes>,
+                <Yes key="c">Up to 1,000 town pages</Yes>,
+                <Yes key="s">Index status and Search Console data</Yes>,
+                <Yes key="b">Optional; times allow for drive time</Yes>,
+                <Yes key="t">Per mile or tiers, with a maximum</Yes>,
+              ],
+              ["HDPhotoHub", "Not stated", "Not stated", "Not stated", "Scheduling weighs drive time, duration and traffic; client self-booking not stated", "Not stated"],
+              ["Spiro", "Not stated", "Not stated", "Not stated", "Automated scheduling; drive time not stated", "Not stated"],
+              ["Tonomo", "Not stated", "Not stated", "Not stated", "Scheduling with drive time", "Calculated (method not stated)"],
+              ["Rela", "Not stated", "Not stated", "Not stated", "Order form with Storefront add-on", "Not stated"],
+              ["Tourbuzz", "Not stated", "Not stated", "Not stated", "Online ordering", "Not stated"],
+              ["RTV", "Not stated", "Not stated", "Not stated", "Booking with real-time availability", "Not stated"],
             ]}
             note={
               <>
-                Prices from each vendor&apos;s official site, checked October 15, 2026. Showcase availability is based on
-                Aryeo&apos;s own statement that it is the only Showcase delivery platform. Confirm current terms through
-                the links in each profile below.
+                Aryeo, HDPhotoHub, Spiro and Tonomo checked on their official pages December 3, 2026; Rela, Tourbuzz and
+                RTV on October 15, 2026. Confirm current terms through the links in each profile below.
               </>
             }
           />
@@ -312,7 +288,7 @@ export const article: BlogArticle = {
         <>
           <p>
             ShootPortal is listed first because it&apos;s ours and our recommendation, and we&apos;d rather say so up
-            front. The order after that isn&apos;t a ranking; each tool replaces a different slice of Aryeo.
+            front. After that, each tool replaces a different slice of Aryeo.
           </p>
 
           <ToolCard
@@ -321,11 +297,11 @@ export const article: BlogArticle = {
             name="ShootPortal"
             url="/"
             isShootPortal
-            tagline="The all-in-one Aryeo alternative: website, booking, editing, video review, payments, delivery, and listing marketing"
+            tagline="The all-in-one Aryeo alternative: website, town pages, booking with drive time, delivery, payments and listing marketing"
             pricing={
               ctx.studioMonthly ? (
                 <>
-                  Studio plan: {ctx.studioMonthly}/month{ctx.studioAnnual ? <> or {ctx.studioAnnual}/month billed annually</> : null}.
+                  {ctx.studioMonthly}/month{ctx.studioAnnual ? <> or {ctx.studioAnnual}/month billed annually</> : null}.
                   One plan with every feature. No listing caps or per-listing fees, and 0% taken from client payments
                   (Stripe&apos;s standard processing fees apply).{" "}
                   {ctx.trialDays > 0 ? <>{ctx.trialDays}-day free trial, no card.</> : null}
@@ -336,45 +312,33 @@ export const article: BlogArticle = {
                 </>
               )
             }
-            bestFor="Our pick for real estate photographers, drone pilots, and videographers leaving Aryeo who want one flat price, their own brand, and property websites and marketing kits they can sell."
+            bestFor="Real estate photographers, drone pilots and videographers leaving Aryeo who want one flat price, more agents finding them, and listing marketing they can sell."
             pros={[
-              "One flat price with no annual listing cap, so a busy spring doesn't push you up a tier",
-              "Property website per listing (six designs), with an unbranded MLS-safe version and view tracking",
-              "Marketing Kit with Just Listed and Open House posts, Stories, an Instagram carousel, and a print flyer, included free or sold as an add-on",
-              "Business website builder with portfolio, services, and a Book a Shoot form that creates the project and an instant estimate",
-              "Built-in photo editor for RAW files and HDR merges that saves finals straight to the gallery, plus frame-pinned video review with numbered versions",
-              "Deposits on approval, payments into your own Stripe, and Print or MLS downloads that unlock automatically once paid",
+              "One flat price with no annual listing cap or seat tiers; staff accounts are not limited",
+              "Business website in six designs plus a page for each town you serve (up to 1,000) and a highway map of your area",
+              "SEO & Visibility dashboard with index status and Google Search Console clicks, impressions and top searches",
+              "Optional Instant Booking that allows for real drive time, buffers and Google or Outlook busy times, or offer up to 3 times",
+              "Instant estimate with travel fees by driving distance, and estimates clients approve online",
+              "Property websites (six designs) and Social Media Kit, included or sold to the agent, plus frame-pinned video review",
             ]}
-            cons={[
-              "No Zillow Showcase delivery",
-              "No contracts or e-signatures, and no MLS syndication",
-            ]}
+            cons={["No Zillow Showcase delivery or MLS syndication", "No contracts or e-signatures, and no promo codes at checkout"]}
           >
             <p>
-              Where Aryeo is built around an agent storefront, ShootPortal is built around the whole business. An
-              agent finds you on your ShootPortal website, requests a shoot with no account needed, and sees a
-              preliminary estimate right away. You send the proposal, they approve it in one click, and they pick an open
-              shoot time with Instant Booking (checked against your hours, existing shoots, Google and Outlook busy
-              times, and drive time) or choose from up to three times you offer. After the shoot they review photos and video, pay, and download
-              Print (full-resolution) or MLS (2048px) files in the same place.
+              Where Aryeo is built around an agent storefront, ShootPortal is built around the whole business. A new
+              agent finds your page for her town, clicks Book a Shoot, and sees a preliminary estimate with a travel fee
+              from the driving distance. With Instant Booking on, she picks an open time that already accounts for your
+              other shoots and the drive between them. With it off, you offer up to three checked times, or propose one
+              and she accepts or suggests another. After the shoot she reviews photos and video, pays, and downloads
+              full-size or MLS-size (2048px) files from the same link.
             </p>
             <p>
-              Then comes the part that pays for the subscription. ShootPortal builds a property website for the listing
-              from the photos you delivered, with gallery, video, floor plans, virtual tour, open house details, and the
-              agent&apos;s contact card, plus a full social media kit and a print flyer with a QR code to the site.
-              The agent&apos;s headshot, brokerage logo, and colors are saved on their client record, so the next
-              listing&apos;s kit is ready with no extra setup.
+              Then ShootPortal builds a property website for the listing from the photos you delivered, plus a Social
+              Media Kit with 5 posts, 3 Stories, a carousel and a print flyer with a QR code. Include it, or sell it at
+              your price.
             </p>
-            <Figure caption="Left: the property website editor, built automatically from the delivered listing photos. Right: the finished property site as buyers see it on their phone.">
+            <Figure caption="Left: the property website editor, built from the delivered listing photos. Right: the finished property site as buyers see it on their phone.">
               <TwoSidedScreens business="property-website-editor" client="phone-property-website" clientLabel="What buyers see" />
             </Figure>
-            <p>
-              It also handles the jobs a listing storefront struggles with. A builder asks for twilight photos of a
-              model home plus a drone progress video of the subdivision. In ShootPortal it&apos;s one project: the
-              estimate (with a driving-distance travel fee) is approved online, a deposit is collected on approval, the
-              builder comments on the video at the exact second they want changed, and the final files unlock when the
-              balance is paid.
-            </p>
           </ToolCard>
 
           <ToolCard
@@ -382,32 +346,27 @@ export const article: BlogArticle = {
             id="alt-hdphotohub"
             name="HDPhotoHub"
             url="https://hdphotohub.com/learn-paygpricing"
-            tagline="Pay-per-delivery listing platform with ordering, scheduling, and a marketing kit"
+            tagline="Pay-per-delivery listing platform with ordering, scheduling and a marketing kit"
             pricing={
               <>
-                $5 per Basic Delivery or $10 per Full Delivery (adds the Marketing Kit), USD. No monthly subscription.{" "}
+                $5 per Basic Delivery or $10 per Full Delivery (adds the marketing kit), USD. No subscription.{" "}
                 <Ext href="https://hdphotohub.com/learn-paygpricing">Official pricing</Ext>
               </>
             }
-            bestFor="Aryeo users who want to keep a full listing workflow but stop paying a monthly fee."
+            bestFor="Aryeo users who want a full listing workflow without a monthly fee."
             pros={[
               "No subscription and no listing tiers",
               "Unlimited team members at no extra cost",
-              "Pay to Download, Stripe or Square, deposits, tips, and promo codes",
-              "Smart Scheduling with drive time and automatic MLS resizing",
+              "Pay to Download, Stripe or Square, deposits, tips and promo codes",
+              "Scheduling that weighs drive time, duration and traffic; MLS resizing",
             ]}
-            cons={[
-              "Cost grows one-for-one with volume",
-              "Free trial terms aren't published",
-              "No Showcase delivery mentioned",
-            ]}
+            cons={["Cost grows one for one with volume", "Trial terms not stated", "No business website or town pages stated"]}
           >
             <p>
-              HDPhotoHub is the most direct like-for-like swap: shopping-cart ordering, scheduling, login-free download
-              pages, Matterport, iGUIDE, and Zillow 3D embeds, and property sites and flyers in the Full Delivery tier.
-              The difference is how you pay. Our{" "}
-              <BlogLink slug="best-hdphotohub-alternatives">HDPhotoHub alternatives guide</BlogLink> covers where its
-              per-delivery model starts to cost more than a subscription.
+              The most direct like-for-like swap: shopping-cart ordering, scheduling, login-free download pages, tour
+              embeds, and property sites and flyers in Full Delivery. The difference is how you pay. Our{" "}
+              <BlogLink slug="best-hdphotohub-alternatives">HDPhotoHub alternatives guide</BlogLink> shows where
+              per-delivery pricing starts to cost more than a flat plan.
             </p>
           </ToolCard>
 
@@ -416,61 +375,41 @@ export const article: BlogArticle = {
             id="alt-spiro"
             name="Spiro"
             url="https://www.spiro.media"
-            tagline="Per-listing platform with CRM, property websites, and brokerage billing"
+            tagline="Per-listing platform with ordering, assignment, a CRM and property websites"
             pricing={
               <>
-                $5 per listing, &quot;everything included,&quot; no subscription.{" "}
-                <Ext href="https://www.spiro.media">Official site</Ext>
+                $5 per listing, no subscription. <Ext href="https://www.spiro.media">Official site</Ext>
               </>
             }
-            bestFor="Businesses that bill brokerages or offer pay-at-close and want per-listing pricing."
+            bestFor="Businesses that want per-listing pricing with marketing kits included."
             pros={[
-              "Property websites and marketing kits included in the per-listing price",
-              "Brokerage billing and pay-at-close options",
-              "Photographer assignment by skill and service area; QuickBooks and Xero sync",
+              "Property websites and marketing kits",
+              "Photographer assignment by skill and service area",
+              "Agents can pay at closing through a Titus integration",
             ]}
-            cons={[
-              "No Showcase delivery, according to third-party comparisons",
-              "\"Start Free\" terms aren't spelled out on the site",
-              "Search results mix it up with Spiro.ai, an unrelated sales CRM",
-            ]}
-          >
-            <p>
-              Spiro is the alternative photographers most often weigh against Aryeo head to head. It was built by a media
-              company for its own use, and its pay-at-close and brokerage billing options are things Aryeo&apos;s pricing
-              page doesn&apos;t list.
-            </p>
-          </ToolCard>
+            cons={["Cost grows with every listing", "Trial terms not spelled out", "Not related to Spiro.ai, a sales CRM, which muddies search results"]}
+          />
 
           <ToolCard
             rank={4}
             id="alt-tonomo"
             name="Tonomo"
             url="https://www.tonomo.io/pricing"
-            tagline="Operations platform for multi-photographer teams"
+            tagline="Booking and dispatch for multi-photographer teams"
             pricing={
               <>
                 $140/month (200 listings a year, 1 photographer) or $250/month (425 listings, unlimited photographers,
-                white-label), month to month (checked December 3, 2026). <Ext href="https://www.tonomo.io/pricing">Official pricing</Ext>
+                white-label), month to month. <Ext href="https://www.tonomo.io/pricing">Official pricing</Ext>
               </>
             }
-            bestFor="Teams where dispatch, drive time, and photographer assignment are the daily headache."
+            bestFor="Teams where dispatch and photographer assignment are the daily headache."
             pros={[
-              "Auto-assignment by skills and service area, with drive-time and travel-fee calculation",
-              "Two-way Google Calendar sync and per-photographer booking windows",
-              "Pay-to-unlock files, watermarking, and MLS auto-resize",
+              "Automatic assignment by time and skills, with drive time and travel fees calculated",
+              "Two-way Google Calendar sync; Stripe and Square",
+              "Listing websites; QuickBooks and Xero invoice sync",
             ]}
-            cons={[
-              "Still a subscription with annual listing caps, like Aryeo",
-              "Demo only, no free trial",
-              "Highest entry price in this list",
-            ]}
-          >
-            <p>
-              Tonomo doesn&apos;t solve the &quot;subscription with caps&quot; complaint. It solves a different one: if
-              your team has outgrown Aryeo&apos;s scheduling, it&apos;s the most operations-focused option here.
-            </p>
-          </ToolCard>
+            cons={["Still a subscription with annual listing caps", "No free trial listed; demo only", "Highest entry price here"]}
+          />
 
           <ToolCard
             rank={5}
@@ -481,12 +420,12 @@ export const article: BlogArticle = {
             pricing={
               <>
                 Starter $49/month, Pro $99/month, plus per-property-site fees; Storefront add-on +$25/month for ordering,
-                booking, and payments. <Ext href="https://www.relahq.com/pricing/photographers">Official pricing</Ext>
+                booking and payments. <Ext href="https://www.relahq.com/pricing/photographers">Official pricing</Ext>
               </>
             }
             bestFor="Photographers whose main upsell to agents is a single-property website."
-            pros={["14-day free trial, no credit card", "Property websites, interactive floor plans, and flyers", "White-labeled customer portal"]}
-            cons={["Ordering, payments, and lock-until-paid require the Storefront add-on", "Per-site fees on top of the subscription"]}
+            pros={["14-day free trial, no credit card", "Property websites, interactive floor plans and flyers", "White-labeled customer portal"]}
+            cons={["Ordering and payments require the Storefront add-on", "Per-site fees on top of the subscription"]}
           />
 
           <ToolCard
@@ -494,7 +433,7 @@ export const article: BlogArticle = {
             id="alt-tourbuzz"
             name="Tourbuzz"
             url="https://www.tourbuzz.com/pricing"
-            tagline="Pay-per-item tours, property websites, and delivery"
+            tagline="Pay-per-item tours, property websites and delivery"
             pricing={
               <>
                 No monthly platform fee. Examples: media delivery $2.50 per order, single-property website $8, online
@@ -511,155 +450,221 @@ export const article: BlogArticle = {
             id="alt-rtv"
             name="RTV (Real Tour Vision)"
             url="https://realtourvision.com/real-estate-photography-system/"
-            tagline="Per-project delivery, 360° tours, and property sites"
+            tagline="Per-project delivery, 360-degree tours and property sites"
             pricing={
               <>
                 $6 per project (media only) or $12 per project with marketing, plus a one-time $99 setup fee for the
                 marketing plan. <Ext href="https://realtourvision.com/real-estate-photography-system/">Official site</Ext>
               </>
             }
-            bestFor="360° tour photographers who want low per-project pricing and full white-label."
-            pros={["Client booking with real-time availability", "Pay-to-download with Stripe, PayPal, or Square", "Custom domain and full white-label; free trial with no card"]}
+            bestFor="360-degree tour photographers who want low per-project pricing."
+            pros={["Client booking with real-time availability", "Pay to download with Stripe, PayPal or Square", "Custom domain and white-label; free trial with no card"]}
             cons={["Its FAQ lists credit pricing that differs from the plan prices, so confirm before buying", "Team and dispatch features not confirmed"]}
           />
 
           <InlineCta
             trialDays={ctx.trialDays}
             title="Want the listing marketing without the listing caps?"
-            body="ShootPortal gives you property websites, social kits, and flyers you can sell to agents, plus your website, video review, payments, and delivery, at one flat price."
+            body="ShootPortal gives you a website and town pages that help agents find you, optional Instant Booking with real drive time, delivery, payments and property websites you can sell, at one flat price."
           />
         </>
       ),
     },
     {
-      id: "shootportal-vs-aryeo",
-      title: "How ShootPortal compares to Aryeo",
-      tocLabel: "ShootPortal vs. Aryeo",
-      body: (ctx) => (
+      id: "get-found",
+      title: "Does Aryeo have a website builder or SEO tools?",
+      tocLabel: "Website and local SEO",
+      body: () => (
         <>
           <p>
-            Because we make ShootPortal, here&apos;s a plain account of what changes when you move from Aryeo, for you
-            and for your agents.
+            Not on the pages we checked: Aryeo&apos;s pricing and product pages don&apos;t state a business website,
+            town pages or an SEO dashboard. That&apos;s the biggest gap most Aryeo users fill with another subscription,
+            and it&apos;s where ShootPortal differs most.
           </p>
-          <h3>What you gain</h3>
           <ul>
             <li>
-              <strong>Listing marketing you can charge for.</strong>{" "}
-              <SiteLink href="/property-websites">Property websites</SiteLink> and a social media kit (posts,
-              Stories, carousel, print flyer) for every delivered listing. You set each product to Included or Paid,
-              with your own price, and the agent buys it in their portal through your Stripe or adds it to the invoice.
-              An optional &quot;Photography by&quot; credit on each site advertises you to every buyer who visits.
+              <strong>Your website, built during setup.</strong> A{" "}
+              <SiteLink href="/real-estate-photography-website">real estate photography website</SiteLink> in one of
+              six designs (Modern, Luxury, Cinematic, Studio, Architectural, Minimal) with Home, Portfolio, Services,
+              About, FAQ, Service Areas, Contact and Book a Shoot pages. Live at your ShootPortal address right away;
+              connect your domain and add up to 30 redirects from your old site.
             </li>
             <li>
-              <strong>Your own business website.</strong> A{" "}
-              <SiteLink href="/real-estate-photography-website">real estate photography website</SiteLink> in six
-              designs (Modern, Luxury, Cinematic, Studio, Architectural, Minimal) with portfolio, services,
-              testimonials, and a Book a Shoot form, on your own domain. No separate Squarespace or Wix bill. It also
-              builds a page for each town you serve, part of the{" "}
-              <SiteLink href="/local-seo-for-photographers">local SEO tools</SiteLink> that help nearby agents find
-              you.
+              <strong>A page for every town you serve.</strong> Pick towns by ZIP code and a 10 to 100 mile radius, or by
+              name, from U.S. Census data. Each page&apos;s copy comes from a written template library (no AI), names
+              only the services you sell, and shows local portfolio work, reviews, an FAQ and Book a Shoot.
             </li>
             <li>
-              <strong>Jobs that need a quote.</strong> ShootPortal starts with a request, generates a preliminary
-              estimate including a driving-distance travel fee, and lets you send a versioned proposal with a PDF. That
-              suits aerial, construction, and commercial work that doesn&apos;t fit a listing package.
+              <strong>A map with your highways.</strong> The Service Areas page draws your towns with interstate and
+              highway numbers.
             </li>
             <li>
-              <strong>Video revisions without Dropbox Replay or Frame.io.</strong> Clients leave time-stamped comments
-              pinned to a spot on the frame, you reply in threads and resolve notes, and each cut is a numbered
-              version, on the same project as the invoice.
-            </li>
-            <li>
-              <strong>Editing without the round-trip.</strong> The built-in photo editor opens RAW files (about 40
-              formats, including DJI and Apple ProRAW DNG), merges bracketed exposures into HDR, and copies adjustments
-              across a batch, then saves straight back to the gallery.
-            </li>
-            <li>
-              <strong>Volume without tiers.</strong> One flat subscription, no annual listing cap, no seat limits on
-              staff accounts.
+              <strong>Technical SEO and data.</strong> A sitemap, structured data for your business, services and FAQs,
+              instant notice to Bing and other engines when pages change, and an SEO &amp; Visibility dashboard with
+              index status and Google Search Console data once you connect it.
             </li>
           </ul>
-          <Figure caption="Real ShootPortal screen: Marketing Kit settings, where you offer agents a property website and social media kit as included extras or paid add-ons, at prices you set.">
+          <Figure caption="The Service Areas page on a ShootPortal website: your towns on a map with interstates and highway numbers labeled.">
+            <AppScreen view="site-map" />
+          </Figure>
+          <p>
+            None of that promises a ranking, and nothing honest can. It gives Google clear local pages to work with and
+            shows you what&apos;s working. Our{" "}
+            <BlogLink slug="local-seo-for-real-estate-photographers">local SEO guide for real estate photographers</BlogLink>{" "}
+            explains the mechanism, and the <SiteLink href="/local-seo-for-photographers">local SEO tools</SiteLink>{" "}
+            page shows each screen.
+          </p>
+        </>
+      ),
+    },
+    {
+      id: "shootportal-vs-aryeo",
+      title: "How does ShootPortal compare to Aryeo for booking, delivery and payments?",
+      tocLabel: "ShootPortal vs Aryeo",
+      body: (ctx) => (
+        <>
+          <p>Here&apos;s what changes when you move from Aryeo, for you and for your agents.</p>
+          <h3>Booking: optional self-booking that knows the drive</h3>
+          <p>
+            Aryeo uses order forms with a product catalog, with advanced scheduling on Pro. In ShootPortal the agent
+            requests a shoot from your website and sees an instant estimate. You choose whether Instant Booking is off,
+            optional or required. When it&apos;s on, open times already account for your working hours, service lengths,
+            buffers, existing shoots, Google and Outlook busy times and real drive time between shoots, and a time is held
+            for 10 minutes while the agent finishes. When it&apos;s off, you stay in control and offer times. See{" "}
+            <SiteLink href="/photography-booking-software">photography booking software</SiteLink> for the details.
+          </p>
+          <Figure caption="Left: a scheduled listing shoot on your side. Right: Instant Booking on the agent's phone, showing open times for the chosen day.">
+            <TwoSidedScreens business="project-scheduled" client="phone-booking-times" />
+          </Figure>
+          <h3>Travel fees by driving distance</h3>
+          <p>
+            Set a per-mile rate after free miles, or distance tiers, with a maximum fee (trips over it are quoted by hand). The fee appears in the
+            agent&apos;s instant estimate, and addresses outside your area can require a quote.
+          </p>
+          <h3>Listing marketing you can charge for</h3>
+          <p>
+            <SiteLink href="/property-websites">Property websites</SiteLink> in six designs (Modern, Luxury, Coastal,
+            Architectural, Showcase, Editorial), with an unbranded MLS-safe version, and a Social Media Kit for every
+            delivered listing. Set each to Included, Paid or Off (defaults are $49 and $29), and the agent buys it on
+            delivery by card or on the invoice. The money goes to you.
+          </p>
+          <Figure caption="Marketing Kit settings: offer agents a property website and Social Media Kit as included extras or paid add-ons, at prices you set.">
             <AppScreen view="marketing-kit-tab" />
           </Figure>
+          <h3>Video revisions and editing</h3>
+          <p>
+            Clients leave time-stamped comments pinned to the frame, you reply and resolve them, and each cut is a
+            numbered version they approve. The browser photo editor opens about 40 RAW formats (by editing the
+            full-size image stored in the file, with the RAW original kept) and merges 2 to 9 brackets into HDR.
+          </p>
           <h3>What your agents get</h3>
           <p>
-            One branded link per listing. From it they approve the proposal, accept the shoot time, comment on the
-            video, pay by card, Apple Pay, or Google Pay, download MLS or Print sizes, and order the marketing kit.
-            There&apos;s no app to install and no account to create before they can see their media.
+            One branded link per project. No account, no password, no app. The link in each email opens their project
+            already signed in, where they approve, pay by card or wallet, download MLS or full-size files and comment on
+            video.
           </p>
-          <Figure caption="Left: the project's payments tab with the deposit and balance. Right: what the agent sees on their phone, one Pay Now button, after which downloads unlock automatically.">
+          <Figure caption="Left: the project's payments with deposit and balance. Right: the agent's phone, with one Pay Now button.">
             <TwoSidedScreens business="payments" client="phone-portal-pay" />
           </Figure>
-          <h3>Why the business side matters as much as the delivery page</h3>
+          <h3>Your side of the business</h3>
           <p>
-            Aryeo&apos;s agent login portal is useful: agents can find past listings, media, and invoices in one place.
-            The difference with ShootPortal is also on <em>your</em> side of the business. Real estate work is repeat
-            work, so the questions you ask every week are about the relationship, not the gallery:
+            Real estate is repeat work. Each client record keeps their projects, balances and activity, so &quot;does
+            this agent owe us anything?&quot; and &quot;what did we shoot at this address?&quot; are one click.
           </p>
-          <ul>
-            <li>
-              <strong>&quot;What did we shoot at this address last time?&quot;</strong> Each client record keeps a
-              property history with the projects and revenue per address, which helps when a listing relists or a
-              builder sends the next phase.
-            </li>
-            <li>
-              <strong>&quot;Does this agent owe us anything?&quot;</strong> Lifetime revenue, outstanding balance, last
-              payment, and average project value sit on the client record, next to notes and the message timeline.
-            </li>
-            <li>
-              <strong>&quot;Can I release the files yet?&quot;</strong> Payment status lives on the same project as the
-              files, and with download unlock turned on, the agent can preview the media but downloads open after the
-              final payment, with no manual check needed.
-            </li>
-          </ul>
-          <Figure caption="Real ShootPortal screen: a ShootPortal client list with project counts, lifetime revenue, and outstanding balance per client (sample client data).">
+          <Figure caption="A ShootPortal client list with project counts, revenue and outstanding balance per client (sample data).">
             <ProductPreview view="clients" />
           </Figure>
           <BestFitPanel
-            heading="Leaving Aryeo? ShootPortal is our pick if…"
+            heading="Leaving Aryeo? ShootPortal is our pick if:"
             fits={[
               {
-                who: "Listing caps are the reason you're leaving",
-                why: "One flat subscription with no annual listing cap or per-listing fee, so volume growth doesn't change your platform bill.",
+                who: "Listing or seat caps are the reason",
+                why: "One flat plan with no listing cap, and staff accounts are not limited.",
+              },
+              {
+                who: "You want more agents finding you",
+                why: "A business website, a page for each town you serve, and Search Console data in one dashboard.",
+              },
+              {
+                who: "You cover a wide area",
+                why: "Booking that allows for real drive time and travel fees by driving distance.",
               },
               {
                 who: "You want to sell listing marketing",
-                why: "Property websites, social posts, Stories, and flyers for every listing, at the price you set, paid straight to your Stripe.",
-              },
-              {
-                who: "You shoot listings plus aerial or video",
-                why: "Quoted jobs, travel fees, and video revision rounds run through the same project flow as a standard listing.",
-              },
-              {
-                who: "You want clients in your brand, not a portal's",
-                why: "Your logo, colors, website, custom domain, and branded emails, in a platform no listing portal owns.",
+                why: "Property websites and social kits at your price, paid straight to your Stripe.",
               },
             ]}
           />
           <AllInOnePlatform
-            title="What one ShootPortal subscription replaces"
-            intro="Aryeo covers ordering and delivery. ShootPortal also covers the website, editing, video review, and listing marketing you'd otherwise pay for separately."
+            title="What one ShootPortal plan replaces"
+            intro="Aryeo covers ordering and delivery. ShootPortal also covers the website, town pages, booking with drive time, editing, video review and listing marketing you'd otherwise pay for separately."
           />
           <TrialCard
             trialDays={ctx.trialDays}
             title="Send your next listing through ShootPortal"
             body={
               <>
-                Keep your old Aryeo delivery links alive while you switch, and run your next new job through
-                ShootPortal: proposal, shoot time, review, payment, delivery, and a property website the agent can
-                buy. You&apos;ll see it work on real listings before you move a single agent over.
+                Keep old Aryeo delivery links alive while you switch. Publish your website and town pages, then run one
+                new job through ShootPortal: estimate, shoot time, review, payment, delivery and a property website the
+                agent can buy.
               </>
             }
           />
           <p>
-            For a full feature-by-feature breakdown that also includes HDPhotoHub, see{" "}
-            <BlogLink slug="shootportal-vs-aryeo-vs-hdphotohub">ShootPortal vs. Aryeo vs. HDPhotoHub</BlogLink>. You can
-            also <SiteLink href="/how-it-works">see how ShootPortal&apos;s workflow runs</SiteLink> step by step.
+            For a feature-by-feature table with HDPhotoHub too, see{" "}
+            <BlogLink slug="shootportal-vs-aryeo-vs-hdphotohub">ShootPortal vs Aryeo vs HDPhotoHub</BlogLink>.
           </p>
+        </>
+      ),
+    },
+    {
+      id: "before-you-switch",
+      title: "How to switch from Aryeo without losing agents",
+      tocLabel: "How to switch",
+      body: () => (
+        <>
+          <p>The software is the easy part. Everything that already points at Aryeo is the work. Do it in this order:</p>
+          <Steps
+            items={[
+              {
+                title: "Find every delivery link you've sent",
+                body: "Agents bookmark galleries and forward them to stagers months later. Ask what happens to existing Aryeo delivery pages if you downgrade to Lite, and keep Lite running during the move.",
+              },
+              {
+                title: "Export clients and order history",
+                body: "Get agent names, emails and brokerages out as a CSV. ShootPortal imports clients from a CSV, so your list comes with you.",
+              },
+              {
+                title: "Rebuild services and travel fees",
+                body: "Start your service menu from a template with your prices, set travel fees by driving distance, and connect Stripe. Connect Google Calendar or Outlook so busy times block booking.",
+              },
+              {
+                title: "Publish your website and town pages",
+                body: "Pick a design, enter your ZIP and radius, and publish. If you had an old site, connect your domain and add redirects from old page addresses.",
+              },
+              {
+                title: "Replace the order form everywhere",
+                body: "Swap the Aryeo order link in your email signature, Google Business Profile and old site for your Book a Shoot page on the same day.",
+              },
+              {
+                title: "Walk your top five agents through it",
+                body: "Send a short email with a screenshot. There's no account to create, so the first order usually explains itself.",
+              },
+            ]}
+          />
+          <ProductCallout title="Setup is an afternoon, not a season">
+            <p>
+              The guided setup builds your website from your services and branding, connects Stripe, and gets your town
+              pages live. Any step can be skipped and finished later.
+            </p>
+          </ProductCallout>
+          <Figure caption="Left: the website editor with six designs. Right: the published business website with Book a Shoot.">
+            <TwoSidedScreens business="website-editor" client="business-website" />
+          </Figure>
           <p>
-            See every stage of a listing job in ShootPortal on the{" "}
-            <SiteLink href="/real-estate-photography-software">real estate photography software</SiteLink> page.
+            Pick a quieter month for the move if your market has one. Our guide to{" "}
+            <BlogLink slug="real-estate-photography-client-management">managing real estate photography clients</BlogLink>{" "}
+            is worth a read while you tidy your process.
           </p>
         </>
       ),
@@ -670,10 +675,7 @@ export const article: BlogArticle = {
       tocLabel: "Which one fits",
       body: () => (
         <>
-          <p>
-            Match the alternative to the problem you&apos;re actually trying to solve. Here&apos;s how ShootPortal
-            answers the reasons photographers give most often.
-          </p>
+          <p>Match the alternative to the problem you&apos;re trying to solve.</p>
           <PickGrid
             items={[
               {
@@ -682,38 +684,38 @@ export const article: BlogArticle = {
                 why: "One flat price with no listing cap, no per-listing fee, and 0% taken from client payments.",
               },
               {
-                who: "You don't want Zillow owning your client list",
-                pick: "ShootPortal",
-                why: "Your agents, order history, and payments live in a platform branded to you, independent of the listing portals.",
+                who: "New agents can't find you",
+                pick: "ShootPortal website + town pages",
+                why: "A page for each town you serve, a highway map, and Search Console data in the SEO dashboard.",
+              },
+              {
+                who: "Booking ignores the drive",
+                pick: "ShootPortal Instant Booking",
+                why: "Optional self-booking of times that allow for real drive time, or up to three times you offer.",
               },
               {
                 who: "Property websites are your upsell",
-                pick: "ShootPortal Marketing Kit",
-                why: "Per-listing property sites, social posts, and flyers that agents buy in your portal at your price.",
+                pick: "ShootPortal property websites",
+                why: "Six designs plus a Social Media Kit, sold at your price and paid to your Stripe.",
               },
               {
-                who: "You also need a website",
-                pick: "ShootPortal Sites",
-                why: "Six designs, portfolio, services, and a Book a Shoot form on your own domain, in the same plan.",
+                who: "You don't want Zillow holding your client list",
+                pick: "ShootPortal",
+                why: "Your agents, history and payments live in a platform branded to you.",
               },
               {
                 who: "Video revisions live in email",
                 pick: "ShootPortal video review",
-                why: "Frame-pinned comments and numbered versions replace Dropbox Replay or Frame.io.",
-              },
-              {
-                who: "Your work goes beyond listings",
-                pick: "ShootPortal",
-                why: "Quotes, video review rounds, payments, and delivery work the same for a listing or a commercial aerial job.",
+                why: "Frame-pinned comments and numbered versions on the same project as payment.",
               },
             ]}
           />
           <p>
-            Still deciding which category of tool you need at all? Our{" "}
-            <BlogLink slug="best-real-estate-photography-software">real estate photography software roundup</BlogLink>{" "}
+            Still deciding what kind of tool you need? The{" "}
+            <BlogLink slug="best-real-estate-photography-software">best real estate photography software roundup</BlogLink>{" "}
             covers ten platforms, and the{" "}
             <BlogLink slug="best-real-estate-photography-delivery-software">delivery software comparison</BlogLink> goes
-            deeper on download pages and pay-to-download.
+            deeper on download pages.
           </p>
         </>
       ),
@@ -725,14 +727,13 @@ export const article: BlogArticle = {
         <>
           <p>
             If listing caps, Zillow ownership, or paying for a website and review tool on top of Aryeo are wearing on
-            you, there&apos;s a better setup. ShootPortal gives you the ordering, delivery, and payments you use Aryeo
-            for, plus your own website, a photo editor, video review, and property websites and marketing kits you
-            can sell, at one flat price.
+            you, there&apos;s a better setup. ShootPortal gives you the ordering, delivery and payments you use Aryeo
+            for, plus the website and town pages that help agents find you, booking that respects your drive time, and
+            property websites you can sell, at one flat price.
           </p>
           <p>
             Do the migration homework first: keep old delivery links alive, export your client list, and run one real
-            order through ShootPortal before you announce it to agents. Switching is a weekend of setup; a botched
-            switch is a month of support texts.
+            job through ShootPortal before you tell your agents.
           </p>
         </>
       ),
@@ -742,60 +743,74 @@ export const article: BlogArticle = {
     {
       question: "What is the best alternative to Aryeo?",
       answerText:
-        "For most real estate photographers, ShootPortal is the best Aryeo alternative: one flat price with no listing caps, plus a business website, proposals, scheduling, a photo editor, video review, payments, delivery, and per-listing property websites and marketing kits you can sell. HDPhotoHub and Spiro charge per delivery, Tonomo targets multi-photographer dispatch, and Rela centers on property websites.",
+        "For most real estate photographers, ShootPortal is the best Aryeo alternative: one flat price with no listing caps, plus a business website, a page for each town you serve, an SEO dashboard, optional Instant Booking that accounts for drive time, travel fees by driving distance, video review, payments, delivery and property websites you can sell. HDPhotoHub and Spiro charge per delivery or listing, and Tonomo targets multi-photographer dispatch.",
       answer: (
         <p>
-          For most real estate photographers, ShootPortal is the best Aryeo alternative: one flat price with no
-          listing caps, plus a business website, proposals, scheduling, a photo editor, video review, payments,
-          delivery, and per-listing property websites and marketing kits you can sell. HDPhotoHub and Spiro charge per
-          delivery, Tonomo targets multi-photographer dispatch, and Rela centers on property websites.
+          For most real estate photographers, ShootPortal is the best Aryeo alternative: one flat price with no listing
+          caps, plus a business website, a page for each town you serve, an SEO dashboard, optional Instant Booking that
+          accounts for drive time, travel fees by driving distance, video review, payments, delivery and property
+          websites you can sell. HDPhotoHub and Spiro charge per delivery or listing, and Tonomo targets
+          multi-photographer dispatch.
+        </p>
+      ),
+    },
+    {
+      question: "How much does Aryeo cost?",
+      answerText:
+        "Aryeo Lite is free. Aryeo Pro is $49 a month for 100 listings a year and one team member, $99 for 250 listings and three members, and $179 for 500 listings and five members. Enterprise pricing is custom.",
+      answer: (
+        <p>
+          Aryeo Lite is free. Aryeo Pro is $49 a month for 100 listings a year and one team member, $99 for 250 listings
+          and three members, and $179 for 500 listings and five members. Enterprise pricing is custom. See{" "}
+          <Ext href="https://www.aryeo.com/pricing">Aryeo&apos;s pricing page</Ext> for current terms.
         </p>
       ),
     },
     {
       question: "Is Aryeo owned by Zillow?",
       answerText:
-        "Yes. Zillow announced its acquisition of Aryeo on August 2, 2023 and placed it in its ShowingTime+ software suite. Aryeo is still sold under its own brand.",
+        "Yes. Zillow announced its acquisition of Aryeo in August 2023. Aryeo is still sold under its own brand and connects to Zillow features, including delivery for Zillow Showcase listings.",
       answer: (
         <p>
-          Yes. Zillow announced its acquisition of Aryeo on August 2, 2023 and placed it in its ShowingTime+ software
-          suite. Aryeo is still sold under its own brand.
+          Yes. Zillow announced its acquisition of Aryeo in August 2023. Aryeo is still sold under its own brand and
+          connects to Zillow features, including delivery for Zillow Showcase listings.
         </p>
       ),
     },
     {
       question: "Can I deliver to Zillow Showcase without Aryeo?",
       answerText:
-        "Aryeo states on its homepage that it is the only platform that delivers media for Zillow Showcase listings, and none of the alternatives in this guide claim Showcase delivery. Check how many of your agents actually used Showcase last year before letting it decide your platform.",
+        "Aryeo delivers media for Zillow Showcase listings, and none of the alternatives in this guide state Showcase delivery. ShootPortal does not. Count how many of your agents used Showcase last year before letting it decide your platform.",
       answer: (
         <p>
-          Aryeo states on its homepage that it is the only platform that delivers media for Zillow Showcase listings,
-          and none of the alternatives in this guide claim Showcase delivery. Check how many of your agents actually
-          used Showcase last year before letting it decide your platform.
+          Aryeo delivers media for Zillow Showcase listings, and none of the alternatives in this guide state Showcase
+          delivery. ShootPortal does not. Count how many of your agents used Showcase last year before letting it
+          decide your platform.
         </p>
       ),
     },
     {
-      question: "Is there an Aryeo alternative with property websites?",
+      question: "Is there an Aryeo alternative with a website and city pages?",
       answerText:
-        "Yes. ShootPortal builds a property website for each listing from the delivered photos, in six designs (Modern, Luxury, Coastal, Architectural, Showcase, or Editorial), with an unbranded MLS-safe version. Its Marketing Kit adds social posts, Stories, an Instagram carousel, and a print flyer. You can include them free or sell them to agents as a paid add-on.",
+        "Yes. ShootPortal builds a business website in six designs and a service area page for each town you serve, up to 1,000, picked by ZIP code and radius from U.S. Census data. Each page mentions only the services you sell and includes local portfolio work, reviews, an FAQ and Book a Shoot. An SEO & Visibility dashboard shows index status and Google Search Console data.",
       answer: (
         <p>
-          Yes. ShootPortal builds a property website for each listing from the delivered photos, in six designs (Modern,
-          Luxury, Coastal, Architectural, Showcase, or Editorial), with an unbranded MLS-safe version. Its Marketing Kit adds social posts, Stories, an
-          Instagram carousel, and a print flyer. You can include them free or sell them to agents as a paid add-on.
+          Yes. ShootPortal builds a business website in six designs and a service area page for each town you serve, up
+          to 1,000, picked by ZIP code and radius from U.S. Census data. Each page mentions only the services you sell
+          and includes local portfolio work, reviews, an FAQ and Book a Shoot. An SEO &amp; Visibility dashboard shows
+          index status and Google Search Console data.
         </p>
       ),
     },
     {
-      question: "How much does Aryeo cost in 2026?",
+      question: "Can agents book a shoot time themselves outside Aryeo?",
       answerText:
-        "Aryeo Lite is free. Aryeo Pro is $49 per month for 100 annual listings and one team member, $99 for 250 listings and three members, and $179 for 500 listings and five members. Enterprise pricing is custom.",
+        "In ShootPortal, yes, if you turn on Instant Booking. It can be off, optional or required. Open times already account for your working hours, buffers, existing shoots, Google and Outlook busy times and real drive time between shoots. Or you offer up to three checked times instead.",
       answer: (
         <p>
-          Aryeo Lite is free. Aryeo Pro is $49 per month for 100 annual listings and one team member, $99 for 250
-          listings and three members, and $179 for 500 listings and five members. Enterprise pricing is custom. See{" "}
-          <Ext href="https://www.aryeo.com/pricing">Aryeo&apos;s pricing page</Ext> for current terms.
+          In ShootPortal, yes, if you turn on Instant Booking. It can be off, optional or required. Open times already
+          account for your working hours, buffers, existing shoots, Google and Outlook busy times and real drive time
+          between shoots. Or you offer up to three checked times instead.
         </p>
       ),
     },
@@ -813,8 +828,8 @@ export const article: BlogArticle = {
   ],
   related: ["shootportal-vs-aryeo-vs-hdphotohub", "best-hdphotohub-alternatives", "best-real-estate-photography-software"],
   cta: {
-    title: "Leave the listing caps behind, keep the listing marketing.",
-    body: "Your website, agent requests, proposals, shoot times, video revisions, payments, downloads, and sellable property websites, all on one flat price under your brand.",
+    title: "Leave the listing caps behind. Keep the listing marketing.",
+    body: "Your website and town pages, optional Instant Booking with real drive time, estimates, video review, payments, downloads and property websites you can sell, on one flat price under your brand.",
     secondaryHref: "/how-it-works",
     secondaryLabel: "See how it works",
   },

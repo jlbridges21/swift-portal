@@ -105,7 +105,7 @@ export const PRODUCT_FACT_GROUPS: readonly ProductFactGroup[] = [
         summary:
           "Clients fill in a request with address lookup and your service catalog, and see a preliminary estimate from your prices, including travel fees by driving distance.",
         details: [
-          "Travel fees per mile with free miles, or by distance tiers, with an optional cap.",
+          "Travel fees per mile with free miles, or by distance tiers, with a maximum: a trip that would cost more is quoted by hand.",
           "Addresses outside your area can require a quote.",
         ],
         href: "/photography-booking-software",

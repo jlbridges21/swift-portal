@@ -29,7 +29,7 @@ export const metadata: Metadata = marketingPageMetadata({
     fileOgImage: true,
   title: "Blog: Business Guides for Photographers",
   description:
-    "Guides for drone pilots, real estate photographers and videographers: software comparisons, delivery, booking, payments and running the business.",
+    "Guides for real estate photographers, drone pilots and videographers: local SEO, websites, booking, pricing, delivery, payments and software comparisons.",
   path: "/blog",
 });
 
@@ -79,8 +79,8 @@ export default async function BlogIndexPage() {
           <section aria-label="Try ShootPortal" className="border-b border-[#E2E8F0] bg-[#EEF2FF]">
             <div className="mx-auto flex max-w-6xl flex-col items-start gap-4 px-4 py-6 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
               <p className="max-w-3xl text-base leading-relaxed text-[#1E293B]">
-                <strong className="font-semibold text-[#0F172A]">Run the business behind the shoot:</strong> website, booking, delivery and
-                payments {ctx.studioMonthly ? <>for {ctx.studioMonthly}/month</> : <>in one plan</>}.
+                <strong className="font-semibold text-[#0F172A]">Run the business behind the shoot:</strong> a website with a page for every town you serve, booking,
+                delivery and payments {ctx.studioMonthly ? <>for {ctx.studioMonthly}/month</> : <>in one plan</>}.
                 {ctx.trialDays > 0 ? <> Try it free for {ctx.trialDays} days.</> : null}
               </p>
               <Link

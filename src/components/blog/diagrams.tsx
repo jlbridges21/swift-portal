@@ -182,8 +182,8 @@ export function BookingFlowDiagram() {
   const rows: { icon: LucideIcon; who: "Client" | "You" | "System"; title: string; body: string }[] = [
     { icon: ClipboardList, who: "Client", title: "Submits a request", body: "Picks a service from your catalog, adds the property address, preferred date, and notes." },
     { icon: MapPin, who: "System", title: "Preliminary estimate", body: "Package price plus a travel fee calculated from driving distance, if you enable it." },
+    { icon: CalendarClock, who: "Client", title: "Books an open time (optional)", body: "With Instant Booking on, the client picks a time that already fits your hours, buffers, calendar and drive time between shoots. Prefer control? Offer up to 3 times instead, or propose one; the client accepts or suggests another." },
     { icon: FileText, who: "You", title: "Official estimate", body: "Adjust line items and send. The client approves or asks for changes in the portal." },
-    { icon: CalendarClock, who: "You", title: "Propose a shoot time", body: "The client accepts, declines, or counter-proposes. No text-message ping-pong." },
     { icon: CreditCard, who: "Client", title: "Deposit (optional)", body: "Collect a percentage or flat deposit on approval through your own Stripe account." },
   ];
   const tone = { Client: "bg-sky-50 text-sky-700", You: "bg-[#EEF2FF] text-[#4F46E5]", System: "bg-emerald-50 text-emerald-700" };

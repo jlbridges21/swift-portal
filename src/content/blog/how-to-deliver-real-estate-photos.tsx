@@ -8,27 +8,27 @@ import {
   InlineCta,
   KeyTakeaways,
   No,
+  Steps,
   Yes,
   SiteLink,
 } from "@/components/blog/article-parts";
 import { DeliveryPathDiagram } from "@/components/blog/diagrams";
-import { DocumentCard } from "@/components/blog/business-diagrams";
-import { ProductPreview } from "@/components/blog/product-preview";
+import { ChecklistCard, DocumentCard } from "@/components/blog/business-diagrams";
 import { ProductCallout, TrialCard } from "@/components/blog/conversion-parts";
 import { AllInOnePlatform, AppScreen, PhoneScreen, TwoSidedScreens } from "@/components/blog/app-screen";
 
 export const article: BlogArticle = {
   slug: "how-to-deliver-real-estate-photos",
-  title: "How to Deliver Real Estate Photos to Realtors: The Complete Guide",
-  seoTitle: "How to Deliver Real Estate Photos to Clients (2026 Guide)",
+  title: "How to Deliver Real Estate Photos to Clients: A Step-by-Step Guide",
+  seoTitle: "How to Deliver Real Estate Photos to Clients (Step by Step)",
   description:
-    "How to deliver real estate photos to clients: delivery methods, file naming, MLS vs print sizes, video, revisions, payment, and property websites.",
+    "How to deliver real estate photos to clients step by step: folders, file names, MLS sizes, video and tours, getting paid first, plus an email to copy.",
   excerpt:
-    "A practical, step-by-step process for handing listing photos, video, and tours to agents: how to organize files by property, which delivery method to use, and how to tie delivery to payment.",
+    "A repeatable process for handing listing photos, video and tours to agents: how to organize and name files, which sizes to include, how to get paid before the download, and what to do with the photos after delivery.",
   category: "media-delivery",
   authorId: "jackson-bridges",
   publishedAt: "2026-10-15",
-  updatedAt: "2026-12-03",
+  updatedAt: "2026-12-05",
   primaryKeyword: "how to deliver real estate photos to clients",
   secondaryKeywords: [
     "deliver real estate photos to realtors",
@@ -36,11 +36,11 @@ export const article: BlogArticle = {
     "MLS photo size",
     "real estate photo file naming",
     "send listing photos to agent",
+    "real estate photo delivery email template",
     "property website for listings",
-    "photo editing for real estate",
-    "real estate marketing kit",
+    "real estate photography portfolio",
   ],
-  readingMinutes: 15,
+  readingMinutes: 14,
   cover: {
     variant: "delivery",
     tint: "teal",
@@ -51,99 +51,110 @@ export const article: BlogArticle = {
     heading: "The short answer",
     points: [
       <>
-        <strong>Skip email attachments</strong> for full listing sets. Gmail caps attachments at 25 MB and swaps
-        anything larger for a Drive link anyway.
+        <strong>Send one link per property</strong>, not email attachments. Photos, video, tour and floor plan for a
+        listing belong behind a single link the agent can find again.
       </>,
       <>
-        <strong>Organize by property, then by size.</strong> One folder per address, with an MLS set and a
-        full-resolution set, named so an agent can tell them apart at a glance.
+        <strong>Include two sizes of every photo:</strong> an MLS-ready size and the full-size original, named so the
+        agent can tell them apart.
       </>,
       <>
-        <strong>Deliver everything in one place.</strong> Photos, video, 3D tours, and floor plans for a listing should
-        live behind a single link, not four.
+        <strong>Name files by address, order and room</strong>, such as 123-Main-St_01_front-exterior.jpg, so the MLS
+        order survives the download.
       </>,
       <>
-        <strong>Decide how payment and download connect</strong> before the first job, and put the rule in writing.
+        <strong>Let agents preview, then download after payment</strong>, and say so in writing before the shoot.
       </>,
       <>
-        <strong>Deliver more than photos.</strong> ShootPortal (our product) gives each listing one branded link with
-        Print and MLS downloads, video review, and downloads that unlock on payment, then turns the photos into a property
-        website and social posts you can sell to the agent.
+        <strong>Don&apos;t stop at the download.</strong> Offer a property website and social posts, and put your best
+        frames on your own website. ShootPortal (our product) does all of this from one project per property.
       </>,
     ],
   },
   intro: () => (
     <>
       <p>
-        The shoot is the part of the job agents see you do. The delivery is the part they remember. A listing agent
-        opens your link on a phone between showings, needs the MLS photos uploaded before the listing goes live, and
-        wants to forward the video to the seller. If that moment is smooth, you look like the most organized vendor
-        they work with. If it means unzipping a 600 MB folder of files named DSC_4471.jpg, you look like everyone else.
+        <strong>How to deliver real estate photos to clients</strong> comes down to one rule: the agent should get
+        everything for a listing from one link, on their phone, in the right sizes, without asking you a single
+        question. The shoot is the part agents watch you do. The delivery is the part they remember, usually while
+        standing in another listing trying to get the MLS live before noon.
       </p>
       <p>
-        This guide is about <strong>how to deliver real estate photos to clients</strong>: the method you use, how you
-        organize files, what sizes to include, how video and tours ride along, and how revisions and payment fit into
-        the same handoff. It isn&apos;t a software roundup. If you&apos;re already comparing tools, our{" "}
-        <BlogLink slug="best-real-estate-photography-delivery-software">
-          real estate photography delivery software comparison
-        </BlogLink>{" "}
-        covers the platforms side by side. Here, the focus is the process, which you need no matter what you use, with
-        a look at how ShootPortal runs the whole handoff (edit, deliver, review, get paid, and market the listing) from
-        one project per property.
+        I&apos;m Jackson, a real estate and drone photographer on the Gulf Coast. I delivered my first listings as a
+        zipped Google Drive folder of DSC files and an invoice in a separate email. This guide is the process I wish I
+        had started with: methods, folders, naming, sizes, video and tours, access, revisions, payment, turnaround, an
+        email template, and what to do with the photos after the agent has them.
+      </p>
+      <p>
+        It&apos;s a process guide, not a software roundup. If you&apos;re comparing tools, see the{" "}
+        <BlogLink slug="best-real-estate-photography-delivery-software">best real estate photography delivery software</BlogLink>.
+        Throughout, I&apos;ll show how ShootPortal handles each step, since that&apos;s what I use.
       </p>
     </>
   ),
   sections: [
     {
+      id: "steps-overview",
+      title: "How to deliver real estate photos in 8 steps",
+      tocLabel: "The 8 steps",
+      body: () => (
+        <>
+          <p>Here is the whole process at a glance. Each step gets its own section below.</p>
+          <Steps
+            items={[
+              { title: "Pick one delivery method for every listing", body: "A branded delivery page or client portal beats attachments, shared folders and expiring transfers." },
+              { title: "Organize by property, then by type", body: "One home per address, with photos, video, aerials and floor plans separated." },
+              { title: "Name files so agents can read them", body: "Address, two-digit order number, room label." },
+              { title: "Include MLS and full-size versions", body: "Check your local MLS rules; deliver both sizes of every photo." },
+              { title: "Put video, tours and floor plans on the same page", body: "One link per property, today and three months from now." },
+              { title: "Set access and payment rules", body: "Who can view, who can download, and whether downloads wait for payment." },
+              { title: "Send a clear delivery email", body: "What's ready, where it is, how to request a change, what's owed." },
+              { title: "Use the photos again after delivery", body: "Offer a property website and social posts, and add your best frames to your portfolio." },
+            ]}
+          />
+        </>
+      ),
+    },
+    {
       id: "delivery-methods",
-      title: "Five ways to deliver real estate photos, and where each one breaks",
+      title: "What is the best way to send listing photos to an agent?",
       tocLabel: "Delivery methods",
       body: () => (
         <>
-          <p>
-            Almost every photographer moves through the same progression. Here&apos;s each method, what it&apos;s good
-            for, and the point where it stops working.
-          </p>
+          <p>Almost every photographer moves through the same five methods. Here is where each one breaks.</p>
           <h3>1. Email attachments</h3>
           <p>
-            Fine for sending one or two quick previews. Not workable for a full set. Google&apos;s own help page says
-            personal Gmail accounts can send attachments up to 25 MB, and that Gmail automatically swaps larger files
-            for a Google Drive link (
-            <Ext href="https://support.google.com/mail/answer/6584">Gmail attachment limits</Ext>). A typical
-            listing set at full resolution is well past that, and work email systems set their own limits that you
-            can&apos;t see from your side. Attachments also bury the photos in an inbox thread the agent has to dig
-            back through every time.
+            Fine for one or two previews, not for a full set. Google says personal Gmail accounts can send attachments
+            up to 25 MB and swaps larger files for a Drive link (
+            <Ext href="https://support.google.com/mail/answer/6584">Gmail attachment limits</Ext>). A full-size listing
+            set is far past that, and the photos end up buried in an inbox thread.
           </p>
           <h3>2. Shared Google Drive or Dropbox folders</h3>
           <p>
-            This is where most real estate photographers start, and for good reason: it&apos;s cheap, familiar, and
-            agents know how to open a link. The problems arrive with volume. Every folder looks identical, there&apos;s
-            nothing branded about the experience, payment happens somewhere else, and you have to remember who has
-            access to what. We break down the trade-offs in detail in{" "}
-            <BlogLink slug="google-drive-vs-dropbox-photo-delivery">Google Drive vs. Dropbox for photo delivery</BlogLink>.
+            Where most of us start: cheap, familiar, and agents know how to open a link. The problems come with volume.
+            Every folder looks the same, nothing carries your brand, payment happens elsewhere, and you have to remember
+            who has access to what. The trade-offs are broken down in{" "}
+            <BlogLink slug="google-drive-vs-dropbox-photo-delivery">Google Drive vs Dropbox for photo delivery</BlogLink>.
           </p>
           <h3>3. File transfer services</h3>
           <p>
-            Services like WeTransfer and Dropbox Transfer are built for one-time handoffs of large files. They&apos;re
-            useful for raw video going to an editor. For agents, the expiring link is the drawback: Dropbox&apos;s
-            help center says transfers on its Basic, Family, and Plus plans expire after seven days (
-            <Ext href="https://help.dropbox.com/share/dropbox-transfer">Dropbox Transfer</Ext>). Agents come back for
-            listing photos weeks later, when a price drops or a listing is relisted.
+            WeTransfer and Dropbox Transfer suit one-time handoffs, such as raw video to an editor. For agents the
+            expiring link is the problem: Dropbox says transfers on Basic, Family and Plus expire after seven days (
+            <Ext href="https://help.dropbox.com/share/dropbox-transfer">Dropbox Transfer</Ext>). Agents come back weeks
+            later when a price drops or a listing relists.
           </p>
           <h3>4. Client gallery platforms</h3>
           <p>
-            Gallery tools such as Pixieset, Pic-Time, and ShootProof look polished and handle download sizes well. They
-            were designed for wedding and portrait clients who browse, favorite, and order prints, so the real estate
-            pieces (property-based organization, video and 3D tours alongside photos, tying the gallery to the job) are
-            usually less of a focus. See our{" "}
-            <BlogLink slug="best-photo-video-delivery-platforms">photo and video delivery platform guide</BlogLink> for
-            how they compare.
+            Pixieset, Pic-Time and ShootProof look polished but were built for wedding and portrait clients who browse
+            and order prints. Property-based organization, video and tours next to photos, and MLS sizes are secondary.
+            See the{" "}
+            <BlogLink slug="best-photo-video-delivery-platforms">photo and video delivery platform guide</BlogLink>.
           </p>
           <h3>5. Branded delivery pages and client portals</h3>
           <p>
-            Dedicated delivery software gives each listing its own page or project, with every media type, download
-            sizes, and often payment in one place. The agent gets one link per property. You get a record of what was
-            delivered, when, and whether it&apos;s paid.
+            Dedicated delivery software gives each listing its own page or project with every media type, both sizes and
+            often payment. The agent gets one link per property, and you get a record of what was delivered and whether
+            it is paid.
           </p>
           <ComparisonTable
             caption="Traditional file sharing versus dedicated delivery for real estate photos"
@@ -152,121 +163,106 @@ export const article: BlogArticle = {
             rows={[
               ["Setup cost", "Low; tools you already have", "Subscription or per-listing fee"],
               ["Your branding", <No key="a">Provider&apos;s interface</No>, <Yes key="b">Your logo and colors</Yes>],
-              ["MLS and full-res sizes", <No key="c">You export and upload both</No>, <Yes key="d">Often generated or offered as options</Yes>],
-              ["Video and 3D tours with photos", <No key="e">Separate links</No>, <Yes key="f">Same page</Yes>],
+              ["MLS and full-size", <No key="c">You export and upload both</No>, <Yes key="d">Often generated for you</Yes>],
+              ["Video and tours with photos", <No key="e">Separate links</No>, <Yes key="f">Same page</Yes>],
               ["Link lifespan", "Transfers expire; folders depend on your storage", "Tied to the listing record"],
               ["Payment tied to download", <No key="g" />, <Yes key="h">On many platforms</Yes>],
-              ["Revision requests", "Email or text threads", "Attached to the delivery, depending on platform"],
+              ["Revision requests", "Email or text threads", "Attached to the delivery"],
             ]}
-            note="General comparison of categories. Specific features vary by product; check each vendor's documentation."
+            note="General comparison of categories. Features vary by product."
           />
         </>
       ),
     },
     {
       id: "organize-files",
-      title: "How to organize real estate photos before you deliver",
-      tocLabel: "Organizing files",
+      title: "How should you organize and name real estate photos?",
+      tocLabel: "Folders and naming",
       body: () => (
         <>
           <p>
-            Good organization is invisible to the agent, and that&apos;s the point. They should never have to
-            figure out which file goes where. Settle these conventions once, write them down, and use them on every
-            job.
+            Good organization is invisible to the agent, which is the point. Settle these conventions once, write them
+            down, and use them on every job.
           </p>
           <h3>Folder structure: one property, one home</h3>
-          <p>
-            Organize by property address first, because that&apos;s how agents think about their work. Inside each
-            property, separate by deliverable type and size. A structure that works for most listings:
-          </p>
+          <p>Organize by address first, because that&apos;s how agents think. A structure that works for most listings:</p>
           <ul>
             <li>
-              <strong>123-Main-St-Springfield</strong> (top level, address-first so it sorts sensibly)
+              <strong>123-Main-St-Springfield</strong> (top level, address first so it sorts well)
             </li>
             <li>
-              <strong>01-Photos-MLS</strong>: resized for listing upload
+              <strong>01-Photos-MLS</strong>: resized for the listing upload
             </li>
             <li>
-              <strong>02-Photos-Full-Resolution</strong>: for print, brochures, and signage
+              <strong>02-Photos-Full-Size</strong>: for print, brochures and signs
             </li>
             <li>
-              <strong>03-Video</strong>: the listing film plus any vertical social cuts
+              <strong>03-Video</strong>: the listing film plus vertical social cuts
             </li>
             <li>
-              <strong>04-Aerials</strong>: if you fly, keep drone stills separate so agents can find them
+              <strong>04-Aerials</strong>: drone stills kept separate so agents find them fast
             </li>
             <li>
-              <strong>05-Floor-Plans-and-Tours</strong>: PDFs and tour links in a short text file
+              <strong>05-Floor-Plans-and-Tours</strong>: PDFs, plus tour links in a short text file
             </li>
           </ul>
-          <h3>File naming that agents can read</h3>
+          <h3>File names agents can read</h3>
           <p>
-            Camera filenames mean nothing to an agent. Rename on export using a pattern like{" "}
-            <em>123-Main-St_01_front-exterior.jpg</em>. The address keeps files identifiable after they&apos;re
-            downloaded and mixed with other listings. The two-digit sequence number keeps your intended order when the
-            agent uploads to the MLS, so the hero exterior stays first. The short room label helps an agent find
-            &quot;the kitchen shot&quot; for a social post without opening every file.
+            Rename on export with a pattern like <em>123-Main-St_01_front-exterior.jpg</em>. The address keeps files
+            identifiable once they mix with other listings. The two-digit number keeps your order when the agent uploads,
+            so the hero exterior stays first. The room label helps an agent find &quot;the kitchen shot&quot; for a
+            social post without opening every file.
           </p>
-          <h3>MLS size vs. print size</h3>
+          <h3>What size should real estate photos be for the MLS?</h3>
           <p>
-            Agents usually need two versions of each photo. The MLS version is smaller so it uploads quickly and meets
-            the listing service&apos;s requirements. The full-resolution version is for print marketing.
+            Agents need two versions of each photo: a smaller one that meets MLS limits and uploads fast, and the
+            full-size original for print.
           </p>
           <Callout tone="warning" title="MLS rules vary by MLS">
             <p>
-              There is no single national MLS photo spec. Maximum dimensions, file size, photo count, and rules about
-              branding or text on images differ from one MLS to the next. Check the photo rules for every MLS your
-              agents list in, or ask a trusted agent to pull the current requirements, and build your export presets
-              around them.
+              There is no national MLS photo spec. Maximum dimensions, file size, photo count and rules on branding or
+              text in images differ from one MLS to the next. Check the rules for every MLS your agents list in and build
+              your export presets around them.
             </p>
           </Callout>
           <p>
-            If your delivery tool generates the smaller size for you, that&apos;s one less export to manage. In
-            ShootPortal, for example, clients can download each photo as &quot;Print&quot; (the original full-resolution
-            file) or &quot;MLS&quot; (resized to 2048 pixels on the long edge), one at a time or as a ZIP. Confirm that
-            size works for your local MLS before relying on it.
+            If your delivery tool makes the smaller size for you, that&apos;s one less export. In ShootPortal, agents
+            download each photo as the full-size original or MLS size (2048 pixels on the long edge), singly or as a ZIP,
+            from one upload. Confirm 2048px works for your local MLS before relying on it.
           </p>
         </>
       ),
     },
     {
       id: "photos-video-tours",
-      title: "Delivering photos, video, and tours together",
+      title: "How do you deliver photos, video and tours together?",
       tocLabel: "Photos, video, tours",
       body: () => (
         <>
           <p>
-            Once you sell more than stills, delivery gets messy fast. A typical premium listing might include MLS and
-            print photos, a branded and unbranded listing video, drone stills, a 3D tour, and a floor plan. If each of
-            those arrives through a different link, the agent will inevitably lose one, and you&apos;ll get the
-            &quot;can you resend the tour?&quot; message.
+            A premium listing might include MLS and full-size photos, a branded and an unbranded video, drone stills, a
+            3D tour and a floor plan. If each arrives by a different link, the agent loses one and you get the &quot;can
+            you resend the tour?&quot; text.
           </p>
           <ul>
             <li>
-              <strong>Video:</strong> deliver the downloadable file, not only a streaming link. Agents upload video to
-              their own social accounts and websites. A hosted embed (YouTube, for example) is a good addition for quick
-              sharing, but it shouldn&apos;t be the only copy.
+              <strong>Video:</strong> deliver the downloadable file, not only a streaming link. Agents upload video
+              natively to social. A hosted embed is a nice extra, not the only copy.
             </li>
             <li>
-              <strong>3D and 360 tours:</strong> these usually live on the tour provider&apos;s platform (Matterport,
-              Kuula, and so on). Put the link or embed on the same page as the photos so the agent has one place to look.
-              If the MLS requires an unbranded tour link, check what your tour provider offers.
+              <strong>3D and 360 tours:</strong> these live on the tour provider (Matterport, Kuula, CloudPano). Put the
+              embed on the same page as the photos. If the MLS needs an unbranded tour link, check what your provider
+              offers.
             </li>
             <li>
-              <strong>Floor plans and documents:</strong> PDFs belong with the listing, clearly labelled.
+              <strong>Floor plans and documents:</strong> PDFs belong with the listing, clearly labeled.
             </li>
           </ul>
           <p>
-            The rule of thumb: <strong>one link per property</strong>. Whatever tool you use, the agent should be able
-            to find every deliverable for 123 Main St from a single place, today or three months from now. If large
-            video files are a pain point, our guide on{" "}
-            <BlogLink slug="how-to-send-large-video-files-to-clients">how to send large video files to clients</BlogLink>{" "}
-            goes deeper.
+            Rule of thumb: <strong>one link per property</strong>. If large video files are the pain point, see{" "}
+            <BlogLink slug="how-to-send-large-video-files-to-clients">how to send large video files to clients</BlogLink>.
           </p>
-          <Figure caption="Real ShootPortal screen: the media library, with every listing's photos and video organized and searchable (sample client data).">
-            <ProductPreview view="media" />
-          </Figure>
-          <Figure caption="Real ShootPortal screen: what the agent sees on their phone when a listing is finished. One link per property, with Download All for the full set.">
+          <Figure caption="Real ShootPortal screen: what the agent sees on a phone when a listing is finished. One link per property, with Download All.">
             <PhoneScreen view="phone-portal-finished" />
           </Figure>
         </>
@@ -274,237 +270,225 @@ export const article: BlogArticle = {
     },
     {
       id: "download-access",
-      title: "Managing who can view and download",
-      tocLabel: "Download access",
+      title: "Who should be able to view and download the photos?",
+      tocLabel: "Access",
       body: () => (
         <>
           <p>
-            Listing photos get passed around. The agent forwards them to an assistant, a transaction coordinator, a
-            stager, the seller, and sometimes the builder or the brokerage marketing team. Plan for that instead of
-            fighting it.
+            Listing photos get passed around: to an assistant, a transaction coordinator, the stager, the seller,
+            sometimes the brokerage marketing team. Plan for it instead of fighting it.
           </p>
-          <h3>Decide who needs an account</h3>
+          <h3>Don&apos;t make anyone create an account</h3>
           <p>
-            Your client, the agent who ordered and pays, benefits from a login: they can see every listing you&apos;ve
-            shot for them, past and present. Everyone else usually just needs a link. Forcing an assistant to create an
-            account to grab ten photos creates friction you don&apos;t need.
+            The agent who ordered and pays should be able to see every listing you&apos;ve shot for them, but they
+            shouldn&apos;t need a username and password to do it. Everyone else just needs a link.
           </p>
-          <h3>Use link settings deliberately</h3>
+          <h3>Use link settings on purpose</h3>
           <ul>
             <li>
-              <strong>Public view links</strong> are easiest to forward, but anyone with the link can see the media.
+              <strong>View-only links</strong> are easiest to forward; anyone with the link can see the media.
             </li>
             <li>
-              <strong>Invite-based or expiring links</strong> are better when the agent wants to give a specific person
-              access for a limited time.
+              <strong>Email invites with an expiry date</strong> suit giving a specific person access for a while.
             </li>
             <li>
               <strong>Download permissions</strong> matter when payment is outstanding. Viewing and downloading
-              don&apos;t have to unlock at the same time.
+              don&apos;t have to open at the same time.
             </li>
           </ul>
-          <ProductCallout title="The agent logs in; the assistant just gets a link">
+          <ProductCallout title="No accounts for the agent, a link for the assistant">
             <p>
-              Your client signs in to their portal and sees every property you&apos;ve shot for them. When the agent
-              says &quot;send it to my assistant too,&quot; you create a share link from the same project: an
-              &quot;anyone with the link&quot; view page, or an email invite that&apos;s one-time or reusable and can
-              expire. No account, no second upload, no separate Drive folder to keep in sync.
+              In ShootPortal, clients never create an account or a password. The link in each project email opens their
+              project in your branded portal, already signed in, with every property you&apos;ve shot for them. When the
+              agent says &quot;send it to my assistant too,&quot; send a view-only link or an email invite (one-time or
+              reusable, with an expiry date) from the same project. No second upload, no extra folder to keep in sync.
             </p>
           </ProductCallout>
-          <h3>Plan for how long media stays available</h3>
+          <h3>Say how long media stays available</h3>
           <p>
-            Tell agents how long you host delivered media, and keep your own archive regardless. Listings get relisted,
-            and the agent will ask for the photos again. Having a clear answer makes you look organized, and it gives
-            you a natural moment to offer a reshoot when the season or staging has changed.
+            Tell agents how long you host delivered media, and keep your own archive regardless. Listings relist, and a
+            clear answer makes you look organized, plus it&apos;s a natural moment to offer a reshoot when the season or
+            staging has changed.
           </p>
         </>
       ),
     },
     {
       id: "revisions",
-      title: "Handling agent requests and revisions",
+      title: "How do you handle revision requests from agents?",
       tocLabel: "Revisions",
       body: () => (
         <>
           <p>
-            Revision requests are normal: a lamp left on, a sky that needs replacing, a photo the seller wants removed.
-            What turns them into a problem is when they arrive as scattered texts with no record of what was changed.
+            A lamp left on, a sky that needs replacing, a photo the seller wants removed: revisions are normal. They turn
+            into a problem when they arrive as scattered texts with no record of what changed.
           </p>
           <ul>
             <li>
-              <strong>Define what&apos;s included.</strong> Decide which fixes are part of the job (editing corrections)
-              and which are new work (reshooting a room after the stager arrives). Put that in your service terms.
+              <strong>Define what&apos;s included.</strong> Editing corrections are part of the job. Reshooting a room
+              after the stager arrives is new work. Put it in your service terms.
             </li>
             <li>
               <strong>Ask for feedback per photo.</strong> &quot;The kitchen looks off&quot; isn&apos;t actionable.
-              Ask agents to reference the file number or leave notes on the specific image.
+              Ask for the file number or a note on the image.
             </li>
             <li>
-              <strong>Replace, don&apos;t add.</strong> When you fix an image, replace it in the delivery so the agent
-              never uploads the old version by mistake.
+              <strong>Replace, don&apos;t add.</strong> Swap the fixed image into the delivery so the agent never
+              uploads the old one.
             </li>
             <li>
-              <strong>Close the loop.</strong> Tell the agent when the revision is up, and keep the request and the
-              response together.
+              <strong>Close the loop.</strong> Tell the agent when the fix is up, and keep the request and response
+              together.
             </li>
           </ul>
           <p>
-            Dedicated delivery tools help here because feedback stays attached to the files. In ShootPortal, clients
-            approve or flag each deliverable with written feedback and submit a revision request. Video gets full
-            review: comments pinned to a timestamp and a point on the frame, threaded replies, Resolved and Unresolved
-            notes, and numbered versions (V1, V2, Latest). It replaces Dropbox Replay or Frame.io for client feedback,
-            on the same project as the delivery and the invoice.
+            In ShootPortal, agents approve or request changes on each deliverable with a written note. Video gets
+            comments pinned to a timestamp and a spot on the frame, with numbered versions, so you never guess which part
+            of the film they mean.
           </p>
-          <ProductCallout title="Fix the photo where the agent sees it">
-            <p>
-              ShootPortal has a built-in photo editor, so a &quot;the kitchen looks dark&quot; note doesn&apos;t mean
-              reopening your editing app, exporting, and re-uploading. Adjust exposure, highlights and shadows, white
-              balance, or curves, remove a spot, straighten verticals with geometry corrections, or apply one-click Auto.
-              Save to Project updates the gallery and downloads instantly, and the original is kept in version history
-              if you want it back.
-            </p>
-          </ProductCallout>
-          <Figure caption="Real ShootPortal screen: the built-in photo editor adjusting an interior listing photo. Saving updates the agent's gallery and downloads right away.">
+          <Figure caption="Real ShootPortal screen: the built-in photo editor on an interior listing photo. Saving updates the agent's gallery and downloads.">
             <AppScreen view="photo-editor" />
           </Figure>
+          <p>
+            The built-in editor means a &quot;kitchen looks dark&quot; note doesn&apos;t require a trip back to your
+            desktop editor. Adjust it in the browser and save it back to the project. It opens about 40 RAW formats by
+            editing the full-size image stored in the file (the RAW original is kept), merges 2 to 9 brackets into HDR,
+            and keeps the original plus your five most recent edits.
+          </p>
         </>
       ),
     },
     {
       id: "payment-and-delivery",
-      title: "Connecting delivery to payment",
+      title: "Should agents pay before they can download?",
       tocLabel: "Payment",
       body: (ctx) => (
         <>
           <p>
-            Most real estate photographers have, at some point, delivered a full listing and then spent two weeks
-            chasing the invoice. The fix is a clear rule about how delivery and payment relate, applied to every
-            client.
+            Most of us have delivered a full listing and then chased the invoice for two weeks. The fix is one written
+            rule about how delivery and payment relate, applied to every client. Common policies, most to least
+            protective:
           </p>
-          <p>Common policies, from most to least protective:</p>
           <ol>
             <li>
-              <strong>Pay before download.</strong> The agent can preview everything, but full downloads unlock after
-              payment. This keeps the agent moving (they can see the work is done) without handing over the files
-              unpaid.
+              <strong>Pay before download.</strong> The agent previews everything; downloads open after payment. They
+              can see the work is done, and you aren&apos;t handing over unpaid files.
             </li>
             <li>
-              <strong>Deposit up front, balance before download.</strong> Useful for larger video or aerial packages.
+              <strong>Deposit up front, balance before download.</strong> Good for larger video or aerial packages.
             </li>
             <li>
-              <strong>Deliver, then invoice on terms.</strong> Common with long-standing agents and brokerages. It
-              works, but it shifts collection work onto you.
+              <strong>Deliver, then invoice on terms.</strong> Common with long-time agents and brokerages. It works, but
+              collections are on you.
             </li>
           </ol>
-          <Figure caption="Conceptual diagram: a delivery flow where clients can review media before downloads unlock after payment.">
+          <Figure caption="Conceptual diagram: clients review media before downloads open after payment.">
             <DeliveryPathDiagram showPaywall />
           </Figure>
           <p>
-            The &quot;pay before download&quot; approach works best when it&apos;s automatic rather than personal. If
-            the system unlocks the files the moment payment clears, nobody has to have an awkward conversation.
-            ShootPortal has an optional &quot;unlock downloads after payment&quot; setting: clients can view and
-            preview the media, and downloads unlock once the final payment is made through your Stripe account.
-            We cover policy wording and edge cases in{" "}
-            <BlogLink slug="get-paid-before-delivering-real-estate-photos">
-              how to get paid before delivering real estate photos
-            </BlogLink>
-            . The pay link opens without a login, agents can pay by card, Apple Pay, or Google Pay, and ShootPortal takes
-            0% of the payment.
+            Pay-before-download works best when it&apos;s automatic, so nobody has an awkward conversation. ShootPortal
+            has an optional &quot;Unlock downloads after payment&quot; setting. Agents pay from a link with no login by
+            card, Apple Pay, Google Pay or optional ACH, straight to your Stripe, and ShootPortal takes 0%. Policy
+            wording is in{" "}
+            <BlogLink slug="get-paid-before-delivering-real-estate-photos">how to get paid before delivering real estate photos</BlogLink>.
           </p>
           <InlineCta
             trialDays={ctx.trialDays}
             title="One link per listing, paid before it downloads"
-            body="Upload once, let agents preview and comment, and have Print and MLS downloads unlock on their own when the balance is paid. Your brand on every screen."
+            body="Upload once, let agents preview and comment, and have full-size and MLS downloads open on their own when the balance is paid."
           />
         </>
       ),
     },
     {
       id: "turnaround",
-      title: "Turnaround: setting expectations you can keep",
+      title: "How fast should you deliver real estate photos?",
       tocLabel: "Turnaround",
       body: () => (
         <>
           <p>
-            Agents plan listing launches around your delivery. A missed delivery can push back a go-live date, which
-            is why reliability matters more than raw speed. A consistent next-morning delivery beats a turnaround that
-            is sometimes same-day and sometimes three days.
+            Many photographers in many markets deliver next business day, and some offer same-day for a fee. Whatever
+            you pick, reliability matters more than raw speed: agents plan listing launches around your delivery, and a
+            consistent next-morning beats sometimes-same-day, sometimes-three-days.
           </p>
           <ul>
             <li>
-              <strong>Publish your standard turnaround</strong> on your service menu, and state what changes it
-              (twilight shoots, video, heavy edits, weekends).
+              <strong>Publish your standard turnaround</strong> on your services page, and say what changes it
+              (twilights, video, heavy edits, weekends).
             </li>
             <li>
-              <strong>Offer rush delivery as a paid add-on</strong> instead of quietly rushing for whoever asks loudest.
+              <strong>Sell rush delivery as a paid add-on</strong> instead of quietly rushing for whoever asks loudest.
             </li>
             <li>
-              <strong>Send the delivery notification yourself, or automate it.</strong> The agent should never have to
-              ask whether the photos are ready.
+              <strong>Automate the &quot;it&apos;s ready&quot; email</strong> so the agent never has to ask.
             </li>
             <li>
-              <strong>Track what&apos;s shot but not delivered.</strong> A pipeline view (shot, in editing, in review,
-              delivered) makes it obvious which jobs are at risk before they&apos;re late.
+              <strong>Track shot-but-not-delivered jobs.</strong> A pipeline view (shot, editing, in review, delivered)
+              shows which jobs are at risk before they&apos;re late.
             </li>
           </ul>
           <p>
-            If you want those notifications and status changes to happen without you touching them, our guide to{" "}
-            <BlogLink slug="real-estate-photography-automation">real estate photography automation</BlogLink> covers
-            what&apos;s worth automating.
+            What&apos;s worth automating is covered in{" "}
+            <BlogLink slug="real-estate-photography-automation">real estate photography automation</BlogLink>.
           </p>
         </>
       ),
     },
     {
       id: "client-experience",
-      title: "Creating a professional delivery experience",
-      tocLabel: "Client experience",
+      title: "What should a real estate photo delivery email say?",
+      tocLabel: "Delivery email",
       body: () => (
         <>
           <p>
-            A professional delivery isn&apos;t about flashy design. It&apos;s about the agent never having to think.
-            The delivery notification is a big part of that, so it&apos;s worth writing a good template once and reusing
-            it. Here&apos;s one you can adapt:
+            Write the delivery email once and reuse it. It should say what&apos;s ready, where it is, how to ask for a
+            change and what&apos;s owed. Copy this and adjust it:
           </p>
-          <Figure caption="Example delivery email template. Replace the bracketed fields with your own details.">
+          <Figure caption="Delivery email template. Replace the bracketed fields with your own details.">
             <DocumentCard eyebrow="Email template" title="Your photos for [Property address] are ready">
               <p>Hi [Agent first name],</p>
               <p>
-                The media for <strong>[Property address]</strong> is ready. Everything for this listing is in one place
-                here: [Delivery link]
+                The media for <strong>[Property address]</strong> is ready. Everything for this listing is in one place:
+                [Delivery link]
               </p>
               <ul>
-                <li>MLS-sized photos, ready to upload</li>
-                <li>Full-resolution photos for print and signage</li>
+                <li>MLS-size photos, ready to upload</li>
+                <li>Full-size photos for print and signs</li>
                 <li>[Listing video / drone stills / 3D tour / floor plan]</li>
               </ul>
               <p>
-                Need a change? Leave a note on the specific photo and I&apos;ll turn it around by [time]. [If unpaid:
-                Downloads unlock as soon as the balance of [amount] is paid at the same link.]
+                Need a change? Leave a note on the photo and I&apos;ll turn it around by [time]. [If unpaid: Downloads
+                open as soon as the balance of [amount] is paid at the same link.]
               </p>
-              <p>Good luck with the listing,<br />[Your name], [Business name]</p>
+              <p>
+                Good luck with the listing,
+                <br />
+                [Your name], [Business name]
+              </p>
             </DocumentCard>
           </Figure>
-          <Figure caption="Real ShootPortal screen: the agent's finished listing gallery in your branded client portal, with favorites, Print and MLS downloads, and every media type in one place.">
-            <AppScreen view="portal-gallery" />
+          <p>
+            In ShootPortal this email is one of the automatic, branded templates. It goes out when you deliver, carries
+            your logo, and its link opens the project already signed in. You can edit the wording or hold any automatic
+            email for review before it sends.
+          </p>
+          <Figure caption="Real ShootPortal screen: the automated client emails, with the branded message sent at each project step.">
+            <AppScreen view="automated-emails" />
           </Figure>
-          <p>A few more details that separate a professional delivery from a shared folder:</p>
+          <p>A few details that separate a professional delivery from a shared folder:</p>
           <ul>
             <li>
-              <strong>Your brand, not the file host&apos;s.</strong> Your logo, colors, and ideally your own domain on
-              the delivery page.
+              <strong>Your brand, not the file host&apos;s.</strong> Logo, colors and ideally your own domain.
             </li>
             <li>
-              <strong>Mobile first.</strong> Test every delivery on a phone. That&apos;s where most agents will open it.
+              <strong>Mobile first.</strong> Open every delivery on a phone before the agent does.
             </li>
             <li>
               <strong>Hero image first.</strong> Order photos the way you&apos;d want them on the MLS.
             </li>
             <li>
-              <strong>One place for history.</strong> An agent who can log in and see every listing you&apos;ve shot for
-              them is an agent who keeps booking you. A{" "}
-              <BlogLink slug="best-photography-client-portals">client portal</BlogLink> does this well, and we walk
-              through building one in{" "}
+              <strong>One place for history.</strong> An agent who can see every listing you&apos;ve shot for them keeps
+              booking you. More in{" "}
               <BlogLink slug="how-to-create-photography-client-portal">how to create a photography client portal</BlogLink>.
             </li>
           </ul>
@@ -512,214 +496,182 @@ export const article: BlogArticle = {
       ),
     },
     {
-      id: "deliver-more-than-photos",
-      title: "Deliver more than photos: property websites and social media kits",
-      tocLabel: "Deliver more than photos",
+      id: "after-delivery",
+      title: "What to do with listing photos after you deliver them",
+      tocLabel: "After delivery",
       body: () => (
         <>
           <p>
-            The moment you deliver is the moment the agent starts marketing the listing. They need a page to share, a
-            Just Listed post, a Story, and often a printed flyer for the open house. Most of them build those from your
-            photos anyway, in Canva or a listing-site tool. If you hand them over with the delivery, you save the agent
-            an evening and give yourself a reason to be the photographer they rebook.
+            Delivery is where most photographers stop. It&apos;s also the cheapest moment to sell something else and to
+            market yourself, because the work is already done.
+          </p>
+          <h3>Offer the listing marketing the agent needs next</h3>
+          <p>
+            The moment the agent has your photos, they need a page to share, a Just Listed post, Stories and a flyer for
+            the open house. Most build them in Canva at night. ShootPortal builds them from the same project:
           </p>
           <ul>
             <li>
-              <strong>A property website for the listing.</strong> In ShootPortal it&apos;s built automatically from the
-              delivered photos and project details, in six designs (Modern, Luxury, Coastal, Architectural, Showcase, or Editorial), with key facts, gallery,
-              video, floor plans, the virtual tour, open house times, and the agent&apos;s contact card. It lives at
-              listings.yourstudio.com, switches status from For Sale to Pending to Sold, and has an unbranded MLS-safe
-              version.
+              <strong>A property website</strong> in one of six designs (Modern, Luxury, Coastal, Architectural,
+              Showcase, Editorial) with the photos, video and tour, status labels from Coming Soon to Sold, view counts,
+              and an unbranded MLS-safe version.
             </li>
             <li>
-              <strong>A social media kit.</strong> Five square posts (Just Listed, Open House, Just Sold, Highlights,
-              Coming Soon), three Stories, an Instagram carousel of up to 10 slides, and a print-ready flyer with a QR code
-              to the property site, downloadable as PNG, PDF, or a ZIP.
+              <strong>A Social Media Kit:</strong> 5 posts, 3 Stories, a carousel of up to 10 slides and a print flyer
+              with a QR code, downloaded as a ZIP.
             </li>
             <li>
-              <strong>Sell it or include it.</strong> Set each product as Included or Paid (defaults $49 for the website
-              and $29 for the kit, which you change). The agent sees a preview and pays through your Stripe or adds it to
-              the invoice. Their headshot, brokerage logo, and colors are saved and reused on every listing.
+              <strong>Include it or sell it.</strong> Set each to Included, Paid or Off (defaults $49 and $29). The agent
+              sees the offer on delivery and pays by card or on the invoice, to your Stripe.
             </li>
           </ul>
-          <Figure caption="Real ShootPortal screens: the social media kit generated from the delivered listing photos (left), and the property website the agent shares, on a phone (right).">
+          <Figure caption="Real ShootPortal screens: the Social Media Kit made from the delivered listing, and the property website buyers see on a phone.">
             <TwoSidedScreens business="social-kit" client="phone-property-website" clientLabel="What buyers see" />
           </Figure>
           <p>
-            An optional &quot;Photography by&quot; credit on the property website puts your business in front of every
-            buyer and agent who opens the link, which is free advertising on every listing you shoot. The{" "}
-            <SiteLink href="/property-websites">property websites</SiteLink> page shows the six designs and how the
-            add-on sale works.
+            Pricing and the pitch are covered in{" "}
+            <BlogLink slug="how-to-sell-property-websites-to-agents">how to sell property websites to agents</BlogLink>,
+            and the six designs are on the <SiteLink href="/property-websites">property websites</SiteLink> page.
           </p>
-        </>
-      ),
-    },
-    {
-      id: "delivery-is-part-of-the-job",
-      title: "Why delivery problems are usually workflow problems",
-      tocLabel: "Connected workflow",
-      body: () => (
-        <>
+          <h3>Put your best frames to work for you</h3>
           <p>
-            Look closely at the delivery headaches above and most of them aren&apos;t about file transfer at all. The
-            &quot;did you get paid for Oak Ave?&quot; question lives in your invoicing tool. The revision request lives
-            in a text thread. The shoot date lives in your calendar, the agent&apos;s phone number in your contacts, and
-            the photos in a Drive folder. Delivery is simply the moment all of those disconnected pieces have to line up,
-            which is why it feels harder than it should.
+            Your newest listing photos are your best advertising, yet most photographers&apos; websites show work from two
+            years ago. In ShootPortal, delivered projects show up as portfolio suggestions. Pick the frames and one click
+            publishes them to your portfolio and the service area page for that town. Addresses and client names are
+            never shown.
           </p>
-          <p>The manual stack can work, and plenty of photographers run it well. The trade-offs are predictable:</p>
-          <ul>
-            <li>
-              <strong>Status lives in your head.</strong> To answer &quot;where are we on 123 Main St?&quot; you check
-              three apps and your memory.
-            </li>
-            <li>
-              <strong>Payment and files don&apos;t know about each other.</strong> Holding downloads until payment means
-              watching for the Stripe email and then manually sharing the folder.
-            </li>
-            <li>
-              <strong>Feedback gets detached from the files.</strong> A revision note in a text message doesn&apos;t
-              tell you which version the agent was looking at.
-            </li>
-            <li>
-              <strong>History is scattered.</strong> When the listing is relisted in six months, you hunt for the folder
-              link instead of opening the property.
-            </li>
-          </ul>
+          <Figure caption="Real ShootPortal screens: delivered projects suggested for your portfolio, and the town page they feed on a phone.">
+            <TwoSidedScreens business="portfolio-suggested" client="phone-site-city" />
+          </Figure>
           <p>
-            The connected alternative is to treat each property as one job record that carries everything: the order,
-            the shoot time, the messages, the media, the revision notes, and the payment status. The delivery link is
-            then just the client&apos;s view of that record. That&apos;s exactly how ShootPortal is built.
+            That matters because agents search by town. A page for each place you serve, with fresh local work and a
+            Book a Shoot button, gives search engines something specific to show. It doesn&apos;t guarantee rankings, but
+            it keeps your site current without a weekend of uploads. See{" "}
+            <SiteLink href="/local-seo-for-photographers">local SEO for photographers</SiteLink> for how the pages are
+            built.
           </p>
         </>
       ),
     },
     {
       id: "one-link-per-property-in-shootportal",
-      title: "One link per property: how the handoff works in ShootPortal",
-      tocLabel: "One link per property",
+      title: "How the whole handoff works in ShootPortal",
+      tocLabel: "In ShootPortal",
       body: (ctx) => (
         <>
           <p>
-            Here&apos;s how a single listing, say a twilight-and-aerial package at 123 Main St, runs through ShootPortal
-            from the agent&apos;s side and from yours.
+            Delivery headaches are usually workflow headaches. The payment lives in one app, the revision note in a
+            text, the shoot date in your calendar, the photos in a Drive folder. Here&apos;s how one listing at 123 Main
+            St runs when everything sits on one project.
           </p>
           <ol>
             <li>
-              <strong>The property is a project.</strong> 123 Main St gets one project on the agent&apos;s client
-              record, alongside every other address you&apos;ve shot for them. The estimate, the confirmed shoot time,
-              your messages, and the media all sit on that project.
+              <strong>The agent finds you and requests the shoot.</strong> From your{" "}
+              <SiteLink href="/real-estate-photography-website">website</SiteLink> or a town page, they fill in Book a
+              Shoot and see an instant estimate, including the travel fee by driving distance.
             </li>
             <li>
-              <strong>Everything for the listing goes in it.</strong> Photos (in folders such as Interior, Exterior, and
-              Aerial), the listing video file, a YouTube embed, a Kuula 360 tour, a 3D model embed such as Matterport,
-              and the floor plan PDF. Uploads are resumable, so a large video upload doesn&apos;t restart from zero if
-              your connection drops. You choose which media sections the agent sees.
+              <strong>The time gets set your way.</strong> Confirm it yourself, offer up to three checked times, or let
+              the agent pick an open slot with Instant Booking. That last option is optional; it accounts for your hours,
+              buffers, existing shoots, Google or Outlook busy times and real drive time between shoots.
             </li>
             <li>
-              <strong>The agent picks the size, not you.</strong> Each photo downloads as &quot;Print&quot; (the
-              original full-resolution file) or &quot;MLS&quot; (2048 pixels on the long edge), one at a time or as a
-              ZIP. You upload one full-resolution set instead of exporting two.
+              <strong>Everything for the listing goes in one project.</strong> Photos in folders, the video, the tour
+              embed and the floor plan. Uploads are resumable.
             </li>
             <li>
-              <strong>Feedback is attached to the item.</strong> The agent approves each deliverable or requests changes
-              with a written note, and video gets time-stamped comments on numbered versions. You fix the photo in the
-              built-in editor or upload a new video version in the same project, so the request and the fix stay
-              together.
+              <strong>The agent picks the size.</strong> Full-size or MLS (2048px), single or ZIP, from one upload.
             </li>
             <li>
-              <strong>Others get access without accounts.</strong> A share link or email invite covers the assistant,
-              stager, or seller.
+              <strong>Feedback stays on the item.</strong> Approvals, change requests and frame-pinned video comments.
             </li>
             <li>
-              <strong>Payment can gate downloads.</strong> If you turn on &quot;unlock downloads after payment,&quot;
-              the agent can view everything right away, and downloads unlock once the final payment is made through your
-              own Stripe account.
+              <strong>Payment can gate downloads.</strong> Preview now, download after the balance is paid.
             </li>
             <li>
-              <strong>The listing marketing is one click away.</strong> The property website and social media kit are
-              built from the same project&apos;s photos, ready to include or sell.
-            </li>
-            <li>
-              <strong>Delivered work feeds your own marketing.</strong> The project shows up as a portfolio suggestion,
-              and one click publishes the photos you choose to your{" "}
-              <SiteLink href="/real-estate-photography-website">business website</SiteLink> and the matching town page,
-              which helps with{" "}
-              <SiteLink href="/local-seo-for-photographers">getting found locally</SiteLink>. Addresses and client
-              names are never shown.
+              <strong>You sell the marketing and grow your site.</strong> Property website and Social Media Kit offered on
+              delivery; best frames to your portfolio and town page.
             </li>
           </ol>
-          <h3>What&apos;s automatic, what&apos;s centralized, and what&apos;s still on you</h3>
+          <h3>What&apos;s automatic and what&apos;s still on you</h3>
           <ul>
             <li>
-              <strong>Automatic:</strong> the MLS-size version of each photo, ZIP downloads, the download unlock after
-              final payment (when enabled), branded Deliverables and Payment emails from your editable templates,
-              reminders, and stage changes such as moving a project to Delivered once it&apos;s paid.
+              <strong>Automatic:</strong> the MLS size, ZIPs, the download lock (when on), branded delivery and payment
+              emails, reminders, receipts and moving a paid project to Delivered.
             </li>
             <li>
-              <strong>Centralized:</strong> the order, shoot time, messages, media, revision notes, payment status, and
-              the property&apos;s history on the agent&apos;s client record.
-            </li>
-            <li>
-              <strong>Your call:</strong> culling and your main edit (in your usual editor or ShootPortal&apos;s built-in
-              one), checking your MLS&apos;s specific photo rules, uploading the finals, and deciding when a revision
-              counts as new work.
+              <strong>Your call:</strong> culling and your main edit, checking your MLS&apos;s photo rules, uploading the
+              finals, and deciding when a revision counts as new work.
             </li>
           </ul>
-          <p>
-            The portal carries your logo, brand color, and either a yourstudio.shootportal.app address or your own
-            custom domain, and agents need nothing but the link: no app to install. To see how it compares with other
-            tools, read our{" "}
-            <BlogLink slug="best-real-estate-photography-delivery-software">delivery software comparison</BlogLink>.
-          </p>
-          <AllInOnePlatform intro="Delivery is one step. The same subscription runs your website, booking, proposals, scheduling, photo editing, video review, payments, and the property websites and social kits you sell to agents." />
+          <AllInOnePlatform intro="Delivery is one step. The same plan runs your website and town pages, booking, estimates, the calendar, editing, video review, payments, and the property websites and social kits you sell to agents." />
           <TrialCard
             trialDays={ctx.trialDays}
-            title="Deliver your next listing from one branded link, and sell the marketing with it"
+            title="Deliver your next listing from one branded link"
             body={
               <>
-                Set up your portal, create a project for a property you&apos;ve already shot, upload the set, and open it
-                on your phone the way an agent would. Then generate the property website and social kit from the same
-                photos and see what you could add to the invoice.
+                Create a project for a property you&apos;ve already shot, upload the set, and open it on your phone the way
+                an agent would. Then build the property website from the same photos and publish your favorite frames to
+                your portfolio.
               </>
             }
             secondaryHref="/how-it-works"
             secondaryLabel="See the delivery flow"
           />
           <p>
-            Tour the delivery side in more detail on the{" "}
-            <SiteLink href="/photo-video-delivery-software">photo delivery software</SiteLink> page.
+            More on the delivery side at{" "}
+            <SiteLink href="/photo-video-delivery-software">photo and video delivery software</SiteLink>, or compare
+            options in{" "}
+            <BlogLink slug="shootportal-vs-aryeo-vs-hdphotohub">ShootPortal vs Aryeo vs HDPhotoHub</BlogLink>.
           </p>
         </>
       ),
     },
     {
       id: "delivery-checklist",
-      title: "A repeatable delivery checklist",
+      title: "Real estate photo delivery checklist",
       tocLabel: "Checklist",
       body: () => (
         <>
-          <p>Run through this on every listing until it&apos;s habit:</p>
-          <ol>
-            <li>Cull and edit; check verticals, windows, and anything the seller asked you to avoid.</li>
-            <li>Export MLS and full-resolution sets using your naming pattern, in MLS order.</li>
-            <li>Export video and confirm it plays on a phone.</li>
-            <li>Upload everything to one place per property; add tour links and floor plans.</li>
-            <li>Set download access and payment rules for this client.</li>
-            <li>Open the delivery yourself on a phone before the agent does.</li>
-            <li>Offer the property website and social kit, included or as a paid add-on.</li>
-            <li>Send the notification with your template.</li>
-            <li>Log revisions against the delivery and replace files rather than adding duplicates.</li>
-          </ol>
+          <p>Run through this on every listing until it&apos;s habit. Bookmark it.</p>
+          <ChecklistCard
+            groups={[
+              {
+                title: "Before you upload",
+                items: [
+                  "Cull and edit; check verticals, windows and anything the seller asked you to avoid",
+                  "Export with your naming pattern, in MLS order",
+                  "Confirm the MLS size meets your local rules",
+                  "Export video and check it plays on a phone",
+                ],
+              },
+              {
+                title: "Delivery",
+                items: [
+                  "Upload everything to one place per property; add the tour and floor plan",
+                  "Set access and the payment rule for this client",
+                  "Open the delivery on your phone before the agent does",
+                  "Send the delivery email from your template",
+                ],
+              },
+              {
+                title: "After delivery",
+                items: [
+                  "Offer the property website and social kit, included or paid",
+                  "Log revisions on the delivery; replace files, don't add duplicates",
+                  "Publish your best frames to your portfolio and town page",
+                ],
+              },
+            ]}
+          />
           <KeyTakeaways
             items={[
-              <>Email attachments and expiring transfer links don&apos;t suit listing media that agents revisit.</>,
-              <>Organize by address, then by type and size, with filenames an agent can read.</>,
-              <>Check each MLS&apos;s photo rules; don&apos;t assume one size fits every market.</>,
-              <>Deliver photos, video, and tours behind one link per property.</>,
-              <>Set a payment rule (such as pay before download) and let the system enforce it.</>,
-              <>Deliver more than photos: a property website and social kit turn the handoff into a paid add-on.</>,
-              <>Consistent turnaround and a clear notification matter more than design flourishes.</>,
+              <>Email attachments and expiring transfers don&apos;t suit media agents come back to.</>,
+              <>Organize by address, then type and size, with file names an agent can read.</>,
+              <>Check each MLS&apos;s photo rules; one size doesn&apos;t fit every market.</>,
+              <>One link per property for photos, video, tours and floor plans.</>,
+              <>Pick a payment rule and let software enforce it.</>,
+              <>After delivery, sell the listing marketing and refresh your own portfolio.</>,
             ]}
           />
         </>
@@ -730,97 +682,94 @@ export const article: BlogArticle = {
     {
       question: "What is the best way to deliver real estate photos to clients?",
       answerText:
-        "Deliver everything for a listing (MLS and full-resolution photos, video, tours, and floor plans) from one link per property in a branded client portal. ShootPortal does this with Print and MLS downloads, video review, and downloads that unlock on payment. Shared Google Drive or Dropbox folders don't tie delivery to payment or carry your branding.",
+        "Deliver everything for a listing (MLS-size and full-size photos, video, tours and floor plans) from one link per property in a branded delivery page or client portal. ShootPortal does this with both sizes from one upload, frame-pinned video comments, downloads that can wait for payment, and no account for the agent. Shared Google Drive or Dropbox folders work at low volume but don't tie delivery to payment or carry your brand.",
       answer: (
         <p>
-          Deliver everything for a listing (MLS and full-resolution photos, video, tours, and floor plans) from one link
-          per property in a branded client portal. ShootPortal does this with Print and MLS downloads, video review, and
-          downloads that unlock on payment. Shared Google Drive or Dropbox folders don&apos;t tie delivery to payment or
-          carry your branding.
+          Deliver everything for a listing (MLS-size and full-size photos, video, tours and floor plans) from one link
+          per property in a branded delivery page or client portal. ShootPortal does this with both sizes from one upload,
+          frame-pinned video comments, downloads that can wait for payment, and no account for the agent. Shared Google
+          Drive or Dropbox folders work at low volume but don&apos;t tie delivery to payment or carry your brand.
         </p>
       ),
     },
     {
       question: "What size should real estate photos be for the MLS?",
       answerText:
-        "It depends on the MLS. Each MLS sets its own limits on dimensions, file size, and photo count. Check your local MLS's photo rules and set your export presets to match. ShootPortal's MLS download option resizes photos to 2048 pixels on the long edge.",
+        "It depends on the MLS. Each one sets its own limits on dimensions, file size and photo count, so check your local MLS's rules and set export presets to match. For reference, ShootPortal's MLS download resizes photos to 2048 pixels on the long edge.",
       answer: (
         <p>
-          It depends on the MLS. Each MLS sets its own limits on dimensions, file size, and photo count, so check your
-          local MLS&apos;s photo rules and set your export presets to match. For reference, ShootPortal&apos;s MLS
-          download option resizes photos to 2048 pixels on the long edge.
+          It depends on the MLS. Each one sets its own limits on dimensions, file size and photo count, so check your
+          local MLS&apos;s rules and set export presets to match. For reference, ShootPortal&apos;s MLS download resizes
+          photos to 2048 pixels on the long edge.
         </p>
       ),
     },
     {
       question: "Can I email real estate photos to an agent?",
       answerText:
-        "Only a few at a time. Personal Gmail accounts can send attachments up to 25 MB, and Gmail converts larger files to a Google Drive link. A full listing set is better delivered through a link.",
+        "Only a few at a time. Google says personal Gmail accounts can send attachments up to 25 MB and converts larger files into a Google Drive link. A full listing set is better delivered through one link per property.",
       answer: (
         <p>
-          Only a few at a time. Google says personal Gmail accounts can send attachments up to 25 MB, and Gmail
-          converts larger files into a Google Drive link. A full listing set is better delivered through a link.
-        </p>
-      ),
-    },
-    {
-      question: "Should I make agents pay before they can download photos?",
-      answerText:
-        "Many photographers let agents preview the photos but unlock downloads only after payment. It reduces collections work without slowing the agent down, especially when the unlock happens automatically.",
-      answer: (
-        <p>
-          Many photographers let agents preview the photos but unlock downloads only after payment. It cuts down on
-          collections work without slowing the agent down, especially when the unlock happens automatically. See{" "}
-          <BlogLink slug="get-paid-before-delivering-real-estate-photos">our guide to getting paid before delivery</BlogLink>.
+          Only a few at a time. Google says personal Gmail accounts can send attachments up to 25 MB and converts larger
+          files into a Google Drive link. A full listing set is better delivered through one link per property.
         </p>
       ),
     },
     {
       question: "How should I name real estate photo files?",
       answerText:
-        "Use the property address, a two-digit sequence number, and a short room label, for example 123-Main-St_01_front-exterior.jpg. The address keeps files identifiable and the number preserves your MLS order.",
+        "Use the property address, a two-digit sequence number and a short room label, for example 123-Main-St_01_front-exterior.jpg. The address keeps files identifiable after download and the number preserves your MLS order.",
       answer: (
         <p>
-          Use the property address, a two-digit sequence number, and a short room label, for example{" "}
-          <em>123-Main-St_01_front-exterior.jpg</em>. The address keeps files identifiable after download, and the
-          number preserves your intended MLS order.
+          Use the property address, a two-digit sequence number and a short room label, for example{" "}
+          <em>123-Main-St_01_front-exterior.jpg</em>. The address keeps files identifiable after download and the number
+          preserves your MLS order.
+        </p>
+      ),
+    },
+    {
+      question: "Should I make agents pay before they can download photos?",
+      answerText:
+        "Many photographers let agents preview everything and open downloads only after payment. It cuts collections work without slowing the agent down, especially when the download opens automatically the moment they pay. Agents on monthly terms can be exempted per job.",
+      answer: (
+        <p>
+          Many photographers let agents preview everything and open downloads only after payment. It cuts collections
+          work without slowing the agent down, especially when the download opens automatically the moment they pay.
+          Agents on monthly terms can be exempted per job. See{" "}
+          <BlogLink slug="get-paid-before-delivering-real-estate-photos">getting paid before delivery</BlogLink>.
+        </p>
+      ),
+    },
+    {
+      question: "Do agents need an account to download the photos?",
+      answerText:
+        "Not with ShootPortal. Clients never create an account or a password. The link in each project email opens their project in your branded portal, already signed in, where they approve, pay, download and comment on videos. For an assistant or co-listing agent, send a view-only link or an email invite with an expiry date.",
+      answer: (
+        <p>
+          Not with ShootPortal. Clients never create an account or a password. The link in each project email opens
+          their project in your branded portal, already signed in, where they approve, pay, download and comment on
+          videos. For an assistant or co-listing agent, send a view-only link or an email invite with an expiry date.
         </p>
       ),
     },
     {
       question: "Can I deliver a property website with the listing photos?",
       answerText:
-        "Yes. ShootPortal builds a single-property website from the delivered photos and project details, in six designs (Modern, Luxury, Coastal, Architectural, Showcase, or Editorial), with an unbranded MLS-safe version. It comes with a social media kit of posts, Stories, a carousel, and a print flyer. You can include them or sell them to the agent; the defaults are $49 and $29.",
+        "Yes. ShootPortal builds a property website from the delivered photos in six designs (Modern, Luxury, Coastal, Architectural, Showcase, Editorial), with an unbranded MLS-safe version, plus a Social Media Kit of 5 posts, 3 Stories, a carousel and a print flyer with a QR code. Include them or sell them to the agent; the defaults are $49 and $29.",
       answer: (
         <p>
-          Yes. ShootPortal builds a single-property website from the delivered photos and project details, in six
-          designs (Modern, Luxury, Coastal, Architectural, Showcase, or Editorial), with an unbranded MLS-safe version. It comes with a social media kit of posts,
-          Stories, a carousel, and a print flyer. You can include them or sell them to the agent; the defaults are $49 and
-          $29.
-        </p>
-      ),
-    },
-    {
-      question: "Can I edit real estate photos in my delivery platform?",
-      answerText:
-        "In ShootPortal, yes. The built-in photo editor covers one-click Auto, exposure, highlights and shadows, white balance, curves, crop, HDR and black-and-white looks, spot removal, and geometry and lens corrections. Save to Project updates the agent's gallery and downloads instantly, and originals are never overwritten.",
-      answer: (
-        <p>
-          In ShootPortal, yes. The built-in photo editor covers one-click Auto, exposure, highlights and shadows, white
-          balance, curves, crop, HDR and black-and-white looks, spot removal, and geometry and lens corrections. Save to
-          Project updates the agent&apos;s gallery and downloads instantly, and originals are never overwritten.
+          Yes. ShootPortal builds a property website from the delivered photos in six designs (Modern, Luxury, Coastal,
+          Architectural, Showcase, Editorial), with an unbranded MLS-safe version, plus a Social Media Kit of 5 posts, 3
+          Stories, a carousel and a print flyer with a QR code. Include them or sell them to the agent; the defaults are
+          $49 and $29.
         </p>
       ),
     },
   ],
-  related: [
-    "best-real-estate-photography-delivery-software",
-    "google-drive-vs-dropbox-photo-delivery",
-    "get-paid-before-delivering-real-estate-photos",
-  ],
+  related: ["best-real-estate-photography-delivery-software", "google-drive-vs-dropbox-photo-delivery", "get-paid-before-delivering-real-estate-photos"],
   cta: {
     title: "Give every listing one link the agent can't lose",
-    body: "One branded project per property: edited photos with Print and MLS downloads, video review, tours, and floor plans, downloads that unlock on payment, and a property website and social kit you can sell to the agent.",
+    body: "One branded project per property: full-size and MLS downloads, video review, tours, downloads that open on payment, a property website you can sell, and your best frames on your own town pages.",
     secondaryHref: "/how-it-works",
     secondaryLabel: "See how delivery works",
   },

@@ -12,7 +12,7 @@ import {
   Yes,
 } from "@/components/blog/article-parts";
 import { DeliveryPathDiagram, VideoReviewDiagram } from "@/components/blog/diagrams";
-import { FileSizeChart } from "@/components/blog/business-diagrams";
+import { DocumentCard, FileSizeChart } from "@/components/blog/business-diagrams";
 import { ProductPreview } from "@/components/blog/product-preview";
 import { ProductCallout, TrialCard } from "@/components/blog/conversion-parts";
 import { AllInOnePlatform, PhoneScreen, TwoSidedScreens } from "@/components/blog/app-screen";
@@ -20,15 +20,15 @@ import { AllInOnePlatform, PhoneScreen, TwoSidedScreens } from "@/components/blo
 export const article: BlogArticle = {
   slug: "how-to-send-large-video-files-to-clients",
   title: "Best Ways to Send Large Video Files to Clients Without Losing Quality",
-  seoTitle: "How to Send Large Video Files to Clients (2026 Guide)",
+  seoTitle: "How to Send Large Video Files to Clients: A 4K Guide",
   description:
-    "How to send large video files to clients: why 4K outgrows email, masters vs delivery files, Drive, Dropbox, WeTransfer and MASV limits, and client review.",
+    "How to send large video files to clients without losing quality: bitrate math, real limits for Drive, Dropbox, WeTransfer and MASV, and a delivery plan.",
   excerpt:
     "Bitrate math, real sending limits, and a decision table for videographers and drone pilots who need to get big video files to clients intact, reviewed, and paid for.",
   category: "media-delivery",
   authorId: "jackson-bridges",
   publishedAt: "2026-10-15",
-  updatedAt: "2026-11-16",
+  updatedAt: "2026-12-05",
   factsVerifiedAt: "2026-10-15",
   disclosure: true,
   primaryKeyword: "how to send large video files to clients",
@@ -41,8 +41,9 @@ export const article: BlogArticle = {
     "client video review",
     "Dropbox Replay alternative",
     "real estate video delivery",
+    "share video with clients for feedback",
   ],
-  readingMinutes: 14,
+  readingMinutes: 15,
   cover: {
     variant: "bigfile",
     tint: "indigo",
@@ -78,14 +79,14 @@ export const article: BlogArticle = {
   intro: () => (
     <>
       <p>
-        Photographers can get away with a zipped folder. Videographers and drone pilots can&apos;t. A two-minute listing
-        film, a construction progress reel, or a raw aerial pull for an editor is measured in gigabytes, and the client
-        on the other end usually wants three things: to watch it without downloading anything, to tell you what to
-        change, and eventually to get a clean file they can post or hand to someone else. Knowing how to send large
-        video files to clients means handling all three.
+        Knowing <strong>how to send large video files to clients</strong> starts with one fact: email can&apos;t carry
+        them. Photographers can get away with a zipped folder. Videographers and drone pilots can&apos;t. A two-minute
+        listing film, a construction progress reel, or a raw aerial pull for an editor is measured in gigabytes, and the
+        client on the other end usually wants three things: to watch it without downloading anything, to tell you what
+        to change, and eventually to get a clean file they can post or hand to someone else.
       </p>
       <p>
-        This guide covers <strong>how to send large video files to clients</strong> without crushing the quality or
+        This guide covers how to send those files without crushing the quality or
         sending people on a scavenger hunt through expired links. We&apos;ll do the file-size math with real camera
         bitrates, list the actual limits of the common sending options (with sources), and separate the three jobs that
         often get lumped together: <em>transferring</em> a file, <em>reviewing</em> a cut, and <em>delivering</em> the
@@ -247,6 +248,55 @@ export const article: BlogArticle = {
       ),
     },
     {
+      id: "what-to-send-agents",
+      title: "What video files should you send a real estate agent?",
+      tocLabel: "What to send agents",
+      body: () => (
+        <>
+          <p>
+            Agents rarely ask for a master. They ask for something that plays on their phone, posts to Instagram and works
+            on the listing. Here&apos;s the package I&apos;d deliver for a typical listing film, and it keeps the total
+            download to a few gigabytes instead of fifty:
+          </p>
+          <ul>
+            <li>
+              <strong>Main film, branded:</strong> 16:9, 4K or 1080p, H.264 MP4. For the agent&apos;s website, YouTube and
+              email.
+            </li>
+            <li>
+              <strong>Main film, unbranded:</strong> the same cut without agent names, logos or phone numbers. Many MLSs
+              restrict branding on virtual tours and video links, so check your local MLS rules.
+            </li>
+            <li>
+              <strong>Vertical cut:</strong> 9:16, 30 to 60 seconds, for Reels, TikTok and Stories.
+            </li>
+            <li>
+              <strong>A few aerial clips or stills,</strong> if drone work was part of the package.
+            </li>
+            <li>
+              <strong>The master,</strong> only if the agent or their editor asked for it, or your agreement includes it.
+            </li>
+          </ul>
+          <Figure caption="Example delivery email for illustration. The email carries the message; the link carries the files.">
+            <DocumentCard eyebrow="Example email" title="Subject: Your listing film for 27 Harbor Light Lane is ready">
+              <p>Hi [Agent name],</p>
+              <p>
+                Your film is ready to watch: [project link]. You&apos;ll find the main film, an unbranded version for the
+                MLS, and a vertical cut for social. If anything needs changing, pause the video, click the spot and leave a
+                note, and I&apos;ll post a new version.
+              </p>
+              <p>Once you approve it and the balance is paid, the full-quality downloads unlock on the same page.</p>
+              <p>[Your name]</p>
+            </DocumentCard>
+          </Figure>
+          <p>
+            For the photo side of the same listing (sizes, MLS versions, naming), see{" "}
+            <BlogLink slug="how-to-deliver-real-estate-photos">how to deliver real estate photos</BlogLink>.
+          </p>
+        </>
+      ),
+    },
+    {
       id: "sending-options",
       title: "Cloud links and transfer services: real limits compared",
       tocLabel: "Sending options",
@@ -301,7 +351,7 @@ export const article: BlogArticle = {
               ["WeTransfer Free", "3 GB, 10 transfers per 30 days", "3 days", <No key="e" />, "Small, quick sends"],
               ["MASV", "Pay per GB ($0.25/GB PAYG)", "Free storage 5 days", <No key="f" />, "Very large masters to post houses"],
               ["Review platforms (Frame.io, Vimeo, Dropbox Replay)", "Large; see each vendor", "Configurable on paid plans", <Yes key="g" />, "Editor and team feedback"],
-              ["ShootPortal client project", "Per-file limit not published; resumable uploads", "No expiry on the client's project; share links can expire", <Yes key="h">Pinned to the frame, numbered versions</Yes>, "Client review, approval, payment, and final delivery"],
+              ["ShootPortal client project", "Per-file limit not published; resumable uploads", "Stays on the client's project; share links and invites can expire", <Yes key="h">Pinned to the frame, numbered versions</Yes>, "Client review, approval, payment, and final delivery"],
             ]}
             note="Limits from each provider's help or pricing pages, checked 2026-10-15. Plans and limits change; confirm before relying on a number."
           />
@@ -457,10 +507,11 @@ export const article: BlogArticle = {
           </Figure>
           <ProductCallout title="Watch now, download when paid, share anywhere">
             <p>
-              In ShootPortal, the approved video stays on the client&apos;s project for good. Turn on the download lock
+              In ShootPortal, the approved video stays on the client&apos;s project. Turn on the download lock
               and the client can watch and share it right away while the file unlocks automatically when they pay. For
-              everyone else, email shares can expire, and a public watch page or an embeddable player puts the film on
-              the agent&apos;s or brand&apos;s own website without sending the file at all.
+              everyone else, send an email invite or a view-only link with an expiry date, and a public video page or an
+              embeddable player puts the film on the agent&apos;s or brand&apos;s own website without sending the file at
+              all.
             </p>
           </ProductCallout>
         </>
@@ -511,8 +562,9 @@ export const article: BlogArticle = {
             <li>
               <strong>Deliver the final.</strong> The approved file is already in the project. With &quot;unlock
               downloads after payment&quot; turned on, the client can watch it right away and download it (single file or
-              ZIP) once the final payment is made. Share links or email invites, one-time or reusable with expiry, cover
-              the seller or the agency editor.
+              ZIP) once the final payment is made. A view-only link or an email invite, one-time or reusable with an
+              expiry date, covers the seller or the agency editor. The client never creates an account: the link in
+              each project email opens their project already signed in.
             </li>
           </ol>
           <Figure caption="Real ShootPortal screen: the media library, with every listing's photos and video organized and searchable (sample client data).">
@@ -546,9 +598,12 @@ export const article: BlogArticle = {
             body="Upload your next cut to a ShootPortal project. Your client comments on the frame, approves V2, pays, and downloads from one branded page, with no Replay or Frame.io seat to pay for."
           />
           <p>
-            Video is one part of the job. The same plan runs your business website and request form, proposals,
-            scheduling, a built-in photo editor for the stills, and, for listings, a property website and marketing kit
-            built from your photos.
+            Video is one part of the job. The same plan runs your business website (six designs, on your own domain)
+            with a page for each town you serve, a request form with an instant estimate and travel fees by driving
+            distance, optional Instant Booking that accounts for drive time between shoots, proposals and deposits, a
+            built-in photo editor for the stills, and, for listings, a{" "}
+            <SiteLink href="/property-websites">property website</SiteLink> and Social Media Kit you can include or sell
+            to the agent.
           </p>
           <AllInOnePlatform />
           <p>
@@ -710,6 +765,18 @@ export const article: BlogArticle = {
           Any lossy export discards some data, but a well-made H.264 or H.265 delivery file looks excellent on the
           screens most clients use. Keep a high-quality master for archiving and re-editing, and deliver masters only
           when the client needs them.
+        </p>
+      ),
+    },
+    {
+      question: "Do clients need an account to watch and download their video?",
+      answerText:
+        "Not in ShootPortal. Clients never create an account or a password. The link in each project email opens their project in your branded portal, already signed in, where they watch, comment, approve, pay and download. For anyone else, such as a co-listing agent, send a view-only link or an email invite with an expiry date.",
+      answer: (
+        <p>
+          Not in ShootPortal. Clients never create an account or a password. The link in each project email opens their
+          project in your branded portal, already signed in, where they watch, comment, approve, pay and download. For
+          anyone else, such as a co-listing agent, send a view-only link or an email invite with an expiry date.
         </p>
       ),
     },
