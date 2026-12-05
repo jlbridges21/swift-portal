@@ -83,6 +83,10 @@ export async function POST(request: Request) {
       );
     }
 
+    // First checkout after the scheduled price change applies it before resolving the Price.
+    const { applyScheduledPriceChange } = await import("@/lib/pricing-schedule-server");
+    await applyScheduledPriceChange();
+
     let priceId: string;
     let mode: ReturnType<typeof getStripeMode>;
     try {
@@ -280,7 +284,13 @@ export async function POST(request: Request) {
       const { ensureComebackOfferCoupon, loadComebackOfferDecision } = await import("@/lib/comeback-offer-server");
       const comeback = await loadComebackOfferDecision(business, { authoritative: true });
       if (comeback.eligible) {
-        const couponId = await ensureComebackOfferCoupon();
+        let listMonthlyCents: number | null = null;
+        try {
+          listMonthlyCents = (await stripe.prices.retrieve(priceId)).unit_amount ?? null;
+        } catch {
+          /* fall back to the schedule */
+        }
+        const couponId = await ensureComebackOfferCoupon(listMonthlyCents);
         if (couponId) {
           checkoutDiscounts = [{ coupon: couponId }];
           comebackApplied = true;

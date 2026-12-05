@@ -11,6 +11,7 @@
  */
 import { getSiteUrl } from "@/lib/site-metadata";
 import { formatMoney, type LifecycleContext } from "@/lib/lifecycle/context";
+import { PRICE_CHANGE, isLockInWindow, priceFigures } from "@/lib/pricing-schedule";
 import type { EmailBlock, EmailContent, EmailStep, LifecycleLinkKey, LifecycleVariable } from "@/lib/lifecycle/types";
 
 // ── Tokens ───────────────────────────────────────────────────────────────────
@@ -548,22 +549,29 @@ export function renderBlock(block: EmailBlock, ctx: LifecycleContext, link: Link
         return { html: offerCard("Your partner discount is ready", lines, note), text: ["Your partner discount is ready", ...lines, note].join("\n") };
       }
       const title = "Trial price";
-      const price: OfferPrice = { now: "$24", per: "/mo for 3 months", was: "$29" };
-      const lines = ["Then $29/mo. Everything included, cancel anytime.", "Or go annual: $263 for your first year (normally $288)."];
+      const price: OfferPrice = { now: v.introPrice || "$24", per: "/mo for 3 months", was: v.price || "$29" };
+      const lines = [
+        `Then ${v.price}/mo. Everything included, cancel anytime.`,
+        `Or go annual: ${v.introAnnualPrice} for your first year (normally ${v.priceAnnual}).`,
+        ...lockInLine(ctx),
+      ];
       const note = `${v.trialEndDate ? `Ends with your trial on ${v.trialEndDate}. ` : ""}Applied automatically at checkout.`;
       return { html: offerCard(title, lines, note, price), text: [title, offerPriceText(price), ...lines, note].join("\n") };
     }
     case "offerComeback": {
       const title = "Comeback offer";
-      const price: OfferPrice = { now: "$9", per: " for your first month", was: "$29" };
-      const lines = ["Then $29/mo. Your login, branding and settings are still here, and anything not yet deleted comes back as you left it."];
+      const price: OfferPrice = { now: v.comebackPrice || "$9", per: " for your first month", was: v.price || "$29" };
+      const lines = [
+        `Then ${v.price}/mo. Your login, branding and settings are still here, and anything not yet deleted comes back as you left it.`,
+        ...lockInLine(ctx),
+      ];
       const note = "Monthly plan. Applied automatically at checkout. Cancel anytime.";
       return { html: offerCard(title, lines, note, price), text: [title, offerPriceText(price), ...lines, note].join("\n") };
     }
     case "offerAnnual": {
       const title = "Annual plan";
-      const price: OfferPrice = { now: "$288", per: "/year", was: "$348" };
-      const lines = ["That's $24 a month instead of $29, so you save $60 a year.", "Same plan, same features, one bill a year."];
+      const price: OfferPrice = { now: v.priceAnnual || "$288", per: "/year", was: v.priceYearOfMonthly || "$348" };
+      const lines = [`That's ${v.priceAnnualMonthly} a month instead of ${v.price}, so you save ${v.annualSavings} a year.`, "Same plan, same features, one bill a year."];
       const note = "Switch from Billing whenever you like. Same account, nothing to set up again.";
       return { html: offerCard(title, lines, note, price), text: [title, offerPriceText(price), ...lines, note].join("\n") };
     }
@@ -669,11 +677,57 @@ export function renderBlock(block: EmailBlock, ctx: LifecycleContext, link: Link
       ];
       return { html: statCells(items), text: items.map((i) => `${i.label}: ${i.value}`).join("\n") };
     }
+    case "offerBest": {
+      // Used next to the priceLockIn card, which already says it: no lock-in line in the offer card.
+      const quiet: LifecycleContext = { ...ctx };
+      WITHOUT_LOCK_IN_LINE.add(quiet);
+      return renderBlock(onLiveTrial(ctx) ? "offerIntro" : "offerComeback", quiet, link);
+    }
+    case "priceLockIn":
+      return priceLockInBlock(ctx);
     case "deletionNotice":
       return deletionNoticeBlock(ctx, link);
     default:
       return { html: "", text: "" };
   }
+}
+
+function onLiveTrial(ctx: LifecycleContext): boolean {
+  return ctx.flags.on_trial ?? ctx.meta?.subscriptionStatus === "trialing";
+}
+
+/** While the old price can still be locked in, intro and comeback cards say so. Only for people who aren't paying. */
+const WITHOUT_LOCK_IN_LINE = new WeakSet<LifecycleContext>();
+
+function lockInLine(ctx: LifecycleContext): string[] {
+  if (!isLockInWindow() || ctx.meta?.isPaying || WITHOUT_LOCK_IN_LINE.has(ctx)) return [];
+  const v = ctx.vars;
+  return [`Subscribe before ${v.priceChangeDate} and keep ${v.lockInPrice}/mo for as long as you stay subscribed. After that, new subscribers pay ${v.newPrice}/mo.`];
+}
+
+/**
+ * "Lock in" card for the price-change campaign: two columns, the price you keep if you subscribe
+ * before the change, and what new subscribers pay after it.
+ */
+function priceLockInBlock(ctx: LifecycleContext): BlockOut {
+  const v = ctx.vars;
+  const cell = `font-family:${T.font};`;
+  const col = (label: string, priceText: string, sub: string, highlight: boolean) =>
+    `<td width="50%" valign="top" style="padding:18px 16px;${highlight ? `background:${T.offerFill};border:2px solid ${T.accent};` : `background:#FFFFFF;border:1px solid ${T.border};`}border-radius:12px;">
+<p style="margin:0 0 6px 0;${cell}font-size:12px;line-height:16px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:${highlight ? T.accent : T.small};">${escapeHtml(label)}</p>
+<p style="margin:0 0 4px 0;${cell}font-size:30px;line-height:36px;font-weight:700;color:${highlight ? T.heading : T.small};">${escapeHtml(priceText)}<span style="font-size:15px;font-weight:600;">/mo</span></p>
+<p style="margin:0;${cell}font-size:13px;line-height:19px;color:${T.body};">${escapeHtml(sub)}</p>
+</td>`;
+  const html = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 20px 0;border-collapse:separate;"><tr>
+${col(`Before ${v.priceChangeDate}`, v.lockInPrice, `Locked in for as long as you stay subscribed (or ${priceFigures(PRICE_CHANGE.before).annual}/year).`, true)}
+<td width="10" style="width:10px;font-size:0;line-height:0;">&nbsp;</td>
+${col(`From ${v.priceChangeDate}`, v.newPrice, `What new subscribers pay (or ${v.newPriceAnnual}/year).`, false)}
+</tr></table>`;
+  const text = [
+    `Before ${v.priceChangeDate}: ${v.lockInPrice}/mo, locked in for as long as you stay subscribed (or ${priceFigures(PRICE_CHANGE.before).annual}/year).`,
+    `From ${v.priceChangeDate}: ${v.newPrice}/mo for new subscribers (or ${v.newPriceAnnual}/year).`,
+  ].join("\n");
+  return { html, text };
 }
 
 const DANGER = { border: "#F87171", fill: "#FEF2F2", heading: "#991B1B", text: "#7F1D1D" } as const;

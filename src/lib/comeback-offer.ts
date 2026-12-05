@@ -1,5 +1,5 @@
 /**
- * Comeback offer: $20 off the first monthly invoice ($29 → $9) for businesses whose trial expired
+ * Comeback offer: the first monthly invoice is $9 ($20 off at $29, $30 off at $39) for businesses whose trial expired
  * without paying, or who canceled. Lifecycle emails (sequence C, G cancellation) link to
  * /billing?offer=comeback; checkout applies it only when the business still qualifies and falls
  * back to normal pricing otherwise. Pure and client-safe (no DB, no Stripe). Server side:
@@ -14,6 +14,8 @@
  * - Offers never stack: a partner referral or customer referral discount wins.
  */
 
+import { COMEBACK_FIRST_MONTH_CENTS, listPricesAt } from "@/lib/pricing-schedule";
+
 /** Bump when terms change so coupons / markers don't collide with old ones. */
 export const COMEBACK_OFFER_VERSION = "v1";
 
@@ -23,15 +25,37 @@ export const COMEBACK_OFFER_META_KEY = "sp_comeback_offer";
 /** Query flag on /billing and the checkout body field that requests the offer. */
 export const COMEBACK_OFFER_FLAG = "comeback";
 
+export type ComebackOfferTerms = { interval: "monthly"; amountOffCents: number; duration: "once" };
+
+/**
+ * The first month back is always $9 (COMEBACK_FIRST_MONTH_CENTS): $20 off at $29, $30 off once the
+ * scheduled price change (pricing-schedule.ts) moves new subscribers to $39.
+ */
+export function comebackOfferTerms(at: Date = new Date()): ComebackOfferTerms {
+  return {
+    interval: "monthly",
+    amountOffCents: Math.max(0, listPricesAt(at).monthlyCents - COMEBACK_FIRST_MONTH_CENTS),
+    duration: "once",
+  };
+}
+
+/** Today's terms. Prefer comebackOfferTerms() in long-lived code so a server crossing the change date stays right. */
 export const COMEBACK_OFFER_TERMS = {
-  interval: "monthly" as const,
-  amountOffCents: 2000,
-  duration: "once" as const,
+  get interval() {
+    return comebackOfferTerms().interval;
+  },
+  get amountOffCents() {
+    return comebackOfferTerms().amountOffCents;
+  },
+  get duration() {
+    return comebackOfferTerms().duration;
+  },
 };
 
-/** Stable, mode-agnostic Stripe coupon id (test and live each hold their own copy). */
-export function comebackOfferCouponId(): string {
-  return `sp_comeback_${COMEBACK_OFFER_TERMS.interval}_${COMEBACK_OFFER_TERMS.amountOffCents}_${COMEBACK_OFFER_TERMS.duration}_${COMEBACK_OFFER_VERSION}`;
+/** Stable, mode-agnostic Stripe coupon id (test and live each hold their own copy). The amount is in the id, so $20 and $30 coupons never collide. */
+export function comebackOfferCouponId(at: Date = new Date()): string {
+  const t = comebackOfferTerms(at);
+  return `sp_comeback_${t.interval}_${t.amountOffCents}_${t.duration}_${COMEBACK_OFFER_VERSION}`;
 }
 
 export function comebackOfferMetaValue(): string {

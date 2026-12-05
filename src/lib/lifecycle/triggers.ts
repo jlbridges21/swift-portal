@@ -35,6 +35,7 @@ import { createServiceClient } from "@/lib/supabase/server";
 import { getSubscriptionState } from "@/lib/subscription";
 import { loadEmailPreferences } from "@/lib/lifecycle/store";
 import type { LifecycleAudience, TriggerKey } from "@/lib/lifecycle/types";
+import { LOCK_IN_CAMPAIGN, PRICE_CHANGE, isLockInWindow } from "@/lib/pricing-schedule";
 import {
   assessRetention,
   loadRetentionBusinesses,
@@ -347,6 +348,15 @@ export async function findTriggerCandidates(
         const end = resolveAccessEnd(rb, facts, row, now);
         if (!end || (!end.exact && !row?.access_ended_at)) break;
         add(b.id, a.accessEndedAt, retentionCycleKey(a.accessEndedAt));
+        break;
+      }
+      case "price_lock_in_window": {
+        // Everyone who isn't paying yet, while the current price can still be locked in.
+        if (!isLockInWindow(now) || f.paying || b.lifecycle_emails_suppressed) break;
+        if (f.status !== "trialing" && f.status !== "trial_expired" && f.status !== "canceled") break;
+        const start = ms(LOCK_IN_CAMPAIGN.startsAt);
+        const started = ms(f.trialStartedAt);
+        add(b.id, Number.isFinite(started) && started > start ? started : start, PRICE_CHANGE.key);
         break;
       }
       case "low_usage": {

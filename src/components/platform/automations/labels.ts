@@ -17,6 +17,7 @@ export const TRIGGER_LABELS: Record<TriggerKey, string> = {
   low_usage: "Paying, no admin login for 21 days",
   partner_approved: "A partner is approved",
   access_ended: "Access ends (trial ended unpaid, subscription ended or unpaid)",
+  price_lock_in_window: "Not paying, while the lock-in campaign runs",
 };
 
 export const CONDITION_LABELS: Record<ConditionKey, string> = {
@@ -47,6 +48,7 @@ export const CONDITION_LABELS: Record<ConditionKey, string> = {
   data_purged: "Data deleted?",
   retention_exempt: "Exempt from deletion?",
   can_reopen: "Can still reopen the trial?",
+  on_trial: "On a live trial?",
 };
 
 export const GOAL_LABELS: Record<GoalKey, string> = {
@@ -59,12 +61,13 @@ export const GOAL_LABELS: Record<GoalKey, string> = {
   partner_first_trial: "Partner's first referred trial",
 };
 
-const UNTIL: Record<"trial_end" | "period_end" | "renewal" | "card_expiry" | "deletion", string> = {
+const UNTIL: Record<"trial_end" | "period_end" | "renewal" | "card_expiry" | "deletion" | "price_change", string> = {
   trial_end: "trial ends",
   period_end: "the billing period ends",
   renewal: "renewal",
   card_expiry: "the card expires",
   deletion: "data deletion",
+  price_change: "the price change",
 };
 
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
@@ -103,6 +106,8 @@ export const TRIGGER_DETAILS: Record<TriggerKey, string> = {
   low_usage: "A paying business whose admins haven't signed in or done anything for 21 days. At most once a month.",
   partner_approved: "A partner as soon as they are approved.",
   access_ended: "A business that lost access (trial ended unpaid, subscription ended, or unpaid) and is counting down to the 90-day data deletion.",
+  price_lock_in_window:
+    "Between December 30 and the January 30 price change: every business that isn't paying (live trials, expired trials, canceled accounts), not comped, suspended or deleted. Current subscribers never enter: their price is already locked in.",
 };
 
 /** Short "who it's for" line for the sequence list. */
@@ -119,6 +124,7 @@ export const AUDIENCE_LINE: Record<TriggerKey, string> = {
   low_usage: "Quiet customers",
   partner_approved: "Approved partners",
   access_ended: "Accounts without access",
+  price_lock_in_window: "Trials and past accounts, before the price change",
 };
 
 /** Why an email was skipped or failed, or why someone left. */
@@ -140,6 +146,7 @@ export const REASON_LABELS: Record<string, string> = {
   bounced: "Bounced",
   complained: "Marked as spam",
   sending_disabled_outside_production: "Sending off outside production",
+  schedule_ended: "Campaign ended",
   missing_api_key: "Email provider not configured",
   send_failed: "Email provider error",
   unknown: "Unknown",
@@ -163,6 +170,7 @@ export const STAGE_OF: Record<SequenceKey, Stage> = {
   nurture: "lost",
   data_retention: "lost",
   partners: "partners",
+  price_lock_in: "trial",
 };
 export const STAGE_LABELS: Record<Stage, string> = {
   trial: "Trial",

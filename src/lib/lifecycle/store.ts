@@ -8,6 +8,7 @@
  * pretending it saved.
  */
 import { createServiceClient } from "@/lib/supabase/server";
+import { SEQUENCES } from "@/lib/lifecycle/sequences";
 import type {
   EmailContent,
   EnrollmentStatus,
@@ -70,6 +71,15 @@ export async function loadSequenceStates(): Promise<{ ready: boolean; states: Re
         updatedAt: row.updated_at ?? null,
         updatedBy: row.updated_by ?? null,
       };
+    }
+    // Dated campaigns (SequenceDefinition.schedule) switch themselves on at their start, unless a
+    // super admin has set a status in the console (a row exists).
+    const nowMs = Date.now();
+    for (const seq of SEQUENCES) {
+      if (!seq.schedule || states[seq.key]) continue;
+      if (nowMs >= new Date(seq.schedule.startsAt).getTime()) {
+        states[seq.key] = { status: "active", activatedAt: seq.schedule.startsAt, updatedAt: seq.schedule.startsAt, updatedBy: "schedule" };
+      }
     }
     return { ready: true, states };
   } catch (err) {

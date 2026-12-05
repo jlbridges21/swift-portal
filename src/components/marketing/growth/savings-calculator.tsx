@@ -20,7 +20,8 @@ const CATEGORIES = [
 
 const usd = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;
 
-export function SavingsCalculator({ planMonthly = 29, className }: { planMonthly?: number; className?: string }) {
+/** `planMonthly`: the Studio list price in dollars, from the live plan or the price schedule. */
+export function SavingsCalculator({ planMonthly, className }: { planMonthly: number; className?: string }) {
   const id = useId();
   const [state, setState] = useState(() => Object.fromEntries(CATEGORIES.map((c) => [c.key, { on: c.on, amount: String(c.example) }])) as Record<string, { on: boolean; amount: string }>);
   const total = useMemo(
@@ -86,7 +87,8 @@ export function SavingsCalculator({ planMonthly = 29, className }: { planMonthly
 }
 
 /** Per-listing add-on earnings: listings a month x price x share who buy. */
-export function AddOnEarnings({ planMonthly = 29, className }: { planMonthly?: number; className?: string }) {
+/** `planMonthly`: the Studio list price in dollars, from the live plan or the price schedule. */
+export function AddOnEarnings({ planMonthly, className }: { planMonthly: number; className?: string }) {
   const id = useId();
   const [listings, setListings] = useState("10");
   const [price, setPrice] = useState("49");

@@ -85,7 +85,7 @@ export const cancellation: SequenceDefinition = {
         headline: "Pick up where {{businessName}} left off",
         body: [
           "It's been a few weeks since your ShootPortal plan ended. Your account is still here, and your projects, photos and client details are saved until **{{deletionDate}}**, {{daysUntilDeletion}} days from now. After that they're permanently deleted, and only your login and branding stay.",
-          "Your booking page is still online, so agents may still be sending you requests that nobody sees. If you're ready to pick things back up, your first month back is **$9**, then $29 a month. Come back before {{deletionDate}} and everything is exactly as you left it.",
+          "Your booking page is still online, so agents may still be sending you requests that nobody sees. If you're ready to pick things back up, your first month back is **$9**, then {{price}} a month. Come back before {{deletionDate}} and everything is exactly as you left it.",
           "And if something we did, or didn't do, made you leave, reply and tell me. It comes straight to me.",
         ].join("\n\n"),
         blocks: ["offerComeback"],

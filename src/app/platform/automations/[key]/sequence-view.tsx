@@ -68,6 +68,11 @@ export async function SequenceView({
         meta={
           <>
             <ConsoleBadge tone={summary.status === "active" ? "good" : "neutral"}>{summary.status === "active" ? "Active: enrolling and sending" : "Paused: sends nothing"}</ConsoleBadge>
+            {seq.schedule ? (
+              <ConsoleBadge tone="accent" title="Switches itself on at the start and sends nothing after the end, unless you pause it here.">
+                Scheduled: {consoleDateTime(seq.schedule.startsAt)} to {consoleDateTime(seq.schedule.endsAt)} CT
+              </ConsoleBadge>
+            ) : null}
             <ConsoleBadge tone="neutral">{STAGE_LABELS[summary.stage]}</ConsoleBadge>
             <ConsoleBadge tone="neutral">
               {summary.emails} emails · {summary.steps} steps
