@@ -11,7 +11,7 @@
  */
 import { getSiteUrl } from "@/lib/site-metadata";
 import { formatMoney, type LifecycleContext } from "@/lib/lifecycle/context";
-import { PRICE_CHANGE, isLockInWindow, priceFigures } from "@/lib/pricing-schedule";
+import { isLockInWindow, priceFigures } from "@/lib/pricing-schedule";
 import type { EmailBlock, EmailContent, EmailStep, LifecycleLinkKey, LifecycleVariable } from "@/lib/lifecycle/types";
 
 // ── Tokens ───────────────────────────────────────────────────────────────────
@@ -700,7 +700,7 @@ function onLiveTrial(ctx: LifecycleContext): boolean {
 const WITHOUT_LOCK_IN_LINE = new WeakSet<LifecycleContext>();
 
 function lockInLine(ctx: LifecycleContext): string[] {
-  if (!isLockInWindow() || ctx.meta?.isPaying || WITHOUT_LOCK_IN_LINE.has(ctx)) return [];
+  if (!isLockInWindow(new Date(), ctx.priceSchedule) || ctx.meta?.isPaying || WITHOUT_LOCK_IN_LINE.has(ctx)) return [];
   const v = ctx.vars;
   return [`Subscribe before ${v.priceChangeDate} and keep ${v.lockInPrice}/mo for as long as you stay subscribed. After that, new subscribers pay ${v.newPrice}/mo.`];
 }
@@ -719,12 +719,12 @@ function priceLockInBlock(ctx: LifecycleContext): BlockOut {
 <p style="margin:0;${cell}font-size:13px;line-height:19px;color:${T.body};">${escapeHtml(sub)}</p>
 </td>`;
   const html = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 20px 0;border-collapse:separate;"><tr>
-${col(`Before ${v.priceChangeDate}`, v.lockInPrice, `Locked in for as long as you stay subscribed (or ${priceFigures(PRICE_CHANGE.before).annual}/year).`, true)}
+${col(`Before ${v.priceChangeDate}`, v.lockInPrice, `Locked in for as long as you stay subscribed (or ${priceFigures(ctx.priceSchedule.before).annual}/year).`, true)}
 <td width="10" style="width:10px;font-size:0;line-height:0;">&nbsp;</td>
 ${col(`From ${v.priceChangeDate}`, v.newPrice, `What new subscribers pay (or ${v.newPriceAnnual}/year).`, false)}
 </tr></table>`;
   const text = [
-    `Before ${v.priceChangeDate}: ${v.lockInPrice}/mo, locked in for as long as you stay subscribed (or ${priceFigures(PRICE_CHANGE.before).annual}/year).`,
+    `Before ${v.priceChangeDate}: ${v.lockInPrice}/mo, locked in for as long as you stay subscribed (or ${priceFigures(ctx.priceSchedule.before).annual}/year).`,
     `From ${v.priceChangeDate}: ${v.newPrice}/mo for new subscribers (or ${v.newPriceAnnual}/year).`,
   ].join("\n");
   return { html, text };

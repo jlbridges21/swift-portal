@@ -43,13 +43,15 @@ import { loadEmailPreferences } from "@/lib/lifecycle/store";
 import type { ConditionKey, LifecycleAudience, LifecycleVariable } from "@/lib/lifecycle/types";
 import { formatStorageSize } from "@/lib/format-bytes";
 import {
-  LOCK_IN_LAST_DAY_LABEL,
-  PRICE_CHANGE,
-  PRICE_CHANGE_DAY_LABEL,
+  DEFAULT_PRICE_SCHEDULE,
   listPricesAt,
+  lockInLastDayLabel,
+  priceChangeDayLabel,
   priceFigures,
   type ListPrices,
+  type PriceSchedule,
 } from "@/lib/pricing-schedule";
+import { loadPriceSchedule } from "@/lib/pricing-schedule-store";
 import {
   assessRetention,
   computeDeletionDueAt,
@@ -121,6 +123,8 @@ export type LifecycleContext = {
   recipients: string[]; // lowercase, deduped; first is primary
   timeZone: string; // IANA, default "America/Chicago"
   vars: Record<LifecycleVariable, string>;
+  /** The price change schedule in force (the date is a super admin setting, see pricing-schedule-store.ts). */
+  priceSchedule: PriceSchedule;
   flags: Partial<Record<ConditionKey, boolean>>;
   setup: { branding: boolean; project: boolean; delivery: boolean; booking: boolean; payments: boolean };
   stats: { projects: number; deliveries: number; clients: number; bookingRequests: number; photos: number; paymentsCollectedCents: number };
@@ -151,10 +155,10 @@ const ALL_VARIABLES: LifecycleVariable[] = [
  * Price variables. `prices` is what this subject pays: a paying subject keeps the list prices from
  * when they first paid (grandfathered), anyone else sees today's list prices for new subscribers.
  */
-export function priceVariables(prices: ListPrices): Partial<Record<LifecycleVariable, string>> {
+export function priceVariables(prices: ListPrices, schedule: PriceSchedule = DEFAULT_PRICE_SCHEDULE): Partial<Record<LifecycleVariable, string>> {
   const f = priceFigures(prices);
-  const before = priceFigures(PRICE_CHANGE.before);
-  const after = priceFigures(PRICE_CHANGE.after);
+  const before = priceFigures(schedule.before);
+  const after = priceFigures(schedule.after);
   return {
     price: f.monthly,
     priceAnnual: f.annual,
@@ -168,9 +172,9 @@ export function priceVariables(prices: ListPrices): Partial<Record<LifecycleVari
     lockInPrice: before.monthly,
     newPrice: after.monthly,
     newPriceAnnual: after.annual,
-    priceChangeDate: PRICE_CHANGE_DAY_LABEL,
-    lockInLastDay: LOCK_IN_LAST_DAY_LABEL,
-    lockInYearlySavings: priceFigures({ monthlyCents: (PRICE_CHANGE.after.monthlyCents - PRICE_CHANGE.before.monthlyCents) * 12, annualCents: 0 }).monthly,
+    priceChangeDate: priceChangeDayLabel(schedule),
+    lockInLastDay: lockInLastDayLabel(schedule),
+    lockInYearlySavings: priceFigures({ monthlyCents: (schedule.after.monthlyCents - schedule.before.monthlyCents) * 12, annualCents: 0 }).monthly,
   };
 }
 
@@ -379,6 +383,7 @@ async function retentionFor(db: Db, business: BusinessRow, now: Date): Promise<R
 }
 
 export async function buildBusinessContext(businessId: string, now: Date = new Date()): Promise<LifecycleContext | null> {
+  const priceSchedule = await loadPriceSchedule();
   let db: Db;
   try {
     db = await createServiceClient();
@@ -533,7 +538,7 @@ export async function buildBusinessContext(businessId: string, now: Date = new D
     firstName,
     businessName,
     planName: plan?.name || (business.plan ? business.plan.charAt(0).toUpperCase() + business.plan.slice(1) : "Studio"),
-    ...priceVariables(isPaying ? listPricesAt(firstPaidAt ? new Date(firstPaidAt) : now) : listPricesAt(now)),
+    ...priceVariables(isPaying ? listPricesAt(firstPaidAt ? new Date(firstPaidAt) : now, priceSchedule) : listPricesAt(now, priceSchedule), priceSchedule),
     projectCount: count(projects),
     deliveryCount: count(deliveries),
     clientCount: count(clients),
@@ -604,6 +609,7 @@ export async function buildBusinessContext(businessId: string, now: Date = new D
     recipients,
     timeZone,
     vars,
+    priceSchedule,
     flags,
     setup,
     stats: { projects, deliveries, clients, bookingRequests: leads, photos, paymentsCollectedCents },
@@ -658,6 +664,7 @@ export async function attachReportStats(ctx: LifecycleContext, now: Date = new D
 // ── Partner ──────────────────────────────────────────────────────────────────
 
 export async function buildPartnerContext(partnerId: string, now: Date = new Date()): Promise<LifecycleContext | null> {
+  const priceSchedule = await loadPriceSchedule();
   let db: Db;
   try {
     db = await createServiceClient();
@@ -703,7 +710,7 @@ export async function buildPartnerContext(partnerId: string, now: Date = new Dat
     month: lastMonth.name,
     periodLabel: lastMonth.label,
     planName: "Studio",
-    ...priceVariables(listPricesAt(now)),
+    ...priceVariables(listPricesAt(now, priceSchedule), priceSchedule),
   } satisfies Partial<Record<LifecycleVariable, string>>);
 
   return {
@@ -712,6 +719,7 @@ export async function buildPartnerContext(partnerId: string, now: Date = new Dat
     recipients: email.includes("@") ? [email] : [],
     timeZone: DEFAULT_LIFECYCLE_TIME_ZONE,
     vars,
+    priceSchedule,
     flags: { partner_has_clicks: clicks > 0, partner_has_trials: referrals.length > 0 },
     setup: { branding: false, project: false, delivery: false, booking: false, payments: false },
     stats: { projects: 0, deliveries: 0, clients: 0, bookingRequests: 0, photos: 0, paymentsCollectedCents: 0 },
@@ -738,7 +746,7 @@ export async function buildPartnerContext(partnerId: string, now: Date = new Dat
 // ── Samples for previews ─────────────────────────────────────────────────────
 
 /** Coastal Light Media (the marketing demo business), owner Maya, on day 11 of a trial. */
-export function sampleBusinessContext(now: Date = new Date()): LifecycleContext {
+export function sampleBusinessContext(now: Date = new Date(), priceSchedule: PriceSchedule = DEFAULT_PRICE_SCHEDULE): LifecycleContext {
   const tz = DEFAULT_LIFECYCLE_TIME_ZONE;
   const trialEnds = new Date(now.getTime() + 3 * DAY_MS).toISOString();
   const periodEnd = new Date(now.getTime() + 24 * DAY_MS).toISOString();
@@ -749,7 +757,7 @@ export function sampleBusinessContext(now: Date = new Date()): LifecycleContext 
     firstName: "Maya",
     businessName: "Coastal Light Media",
     planName: "Studio",
-    ...priceVariables(listPricesAt(now)),
+    ...priceVariables(listPricesAt(now, priceSchedule), priceSchedule),
     projectCount: "12",
     deliveryCount: "9",
     clientCount: "7",
@@ -790,6 +798,7 @@ export function sampleBusinessContext(now: Date = new Date()): LifecycleContext 
     recipients: ["maya@coastallightmedia.com"],
     timeZone: tz,
     vars,
+    priceSchedule,
     flags: {
       has_project: true,
       has_branding: true,
@@ -842,8 +851,8 @@ export function sampleBusinessContext(now: Date = new Date()): LifecycleContext 
 }
 
 /** A sample partner for partner-sequence previews. */
-export function samplePartnerContext(now: Date = new Date()): LifecycleContext {
-  const base = sampleBusinessContext(now);
+export function samplePartnerContext(now: Date = new Date(), priceSchedule: PriceSchedule = DEFAULT_PRICE_SCHEDULE): LifecycleContext {
+  const base = sampleBusinessContext(now, priceSchedule);
   return {
     ...base,
     audience: "partner",

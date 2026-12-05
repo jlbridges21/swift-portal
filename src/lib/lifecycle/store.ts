@@ -9,6 +9,8 @@
  */
 import { createServiceClient } from "@/lib/supabase/server";
 import { SEQUENCES } from "@/lib/lifecycle/sequences";
+import { sequenceWindow } from "@/lib/lifecycle/schedule";
+import { loadPriceSchedule } from "@/lib/pricing-schedule-store";
 import type {
   EmailContent,
   EnrollmentStatus,
@@ -75,10 +77,15 @@ export async function loadSequenceStates(): Promise<{ ready: boolean; states: Re
     // Dated campaigns (SequenceDefinition.schedule) switch themselves on at their start, unless a
     // super admin has set a status in the console (a row exists).
     const nowMs = Date.now();
-    for (const seq of SEQUENCES) {
-      if (!seq.schedule || states[seq.key]) continue;
-      if (nowMs >= new Date(seq.schedule.startsAt).getTime()) {
-        states[seq.key] = { status: "active", activatedAt: seq.schedule.startsAt, updatedAt: seq.schedule.startsAt, updatedBy: "schedule" };
+    const scheduled = SEQUENCES.filter((seq) => seq.schedule && !states[seq.key]);
+    if (scheduled.length) {
+      const priceSchedule = await loadPriceSchedule();
+      for (const seq of scheduled) {
+        const window = sequenceWindow(seq, priceSchedule);
+        if (window && nowMs >= window.startsAt) {
+          const at = new Date(window.startsAt).toISOString();
+          states[seq.key] = { status: "active", activatedAt: at, updatedAt: at, updatedBy: "schedule" };
+        }
       }
     }
     return { ready: true, states };
