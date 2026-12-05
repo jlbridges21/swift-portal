@@ -43,6 +43,14 @@ import { loadEmailPreferences } from "@/lib/lifecycle/store";
 import type { ConditionKey, LifecycleAudience, LifecycleVariable } from "@/lib/lifecycle/types";
 import { formatStorageSize } from "@/lib/format-bytes";
 import {
+  LOCK_IN_LAST_DAY_LABEL,
+  PRICE_CHANGE,
+  PRICE_CHANGE_DAY_LABEL,
+  listPricesAt,
+  priceFigures,
+  type ListPrices,
+} from "@/lib/pricing-schedule";
+import {
   assessRetention,
   computeDeletionDueAt,
   daysUntil,
@@ -135,7 +143,36 @@ const ALL_VARIABLES: LifecycleVariable[] = [
   "trialEndDay", "daysLeft", "pauseDate", "endDate", "renewalDate", "renewalAmount", "amount", "cardLast4",
   "cardExpiry", "milestone", "month", "partnerName", "commissionRatePct", "payoutAmount", "payableAmount",
   "periodLabel", "clicks", "trials", "earned", "deletionDate", "daysUntilDeletion", "accessEndedDate", "storageSize",
+  "priceAnnual", "priceAnnualMonthly", "priceYearOfMonthly", "annualSavings", "introPrice", "introAnnualPrice",
+  "introAnnualSavings", "comebackPrice", "lockInPrice", "newPrice", "newPriceAnnual", "priceChangeDate", "lockInLastDay", "lockInYearlySavings",
 ];
+
+/**
+ * Price variables. `prices` is what this subject pays: a paying subject keeps the list prices from
+ * when they first paid (grandfathered), anyone else sees today's list prices for new subscribers.
+ */
+export function priceVariables(prices: ListPrices): Partial<Record<LifecycleVariable, string>> {
+  const f = priceFigures(prices);
+  const before = priceFigures(PRICE_CHANGE.before);
+  const after = priceFigures(PRICE_CHANGE.after);
+  return {
+    price: f.monthly,
+    priceAnnual: f.annual,
+    priceAnnualMonthly: f.annualPerMonth,
+    priceYearOfMonthly: f.yearOfMonthly,
+    annualSavings: f.annualSavings,
+    introPrice: f.introMonthly,
+    introAnnualPrice: f.introAnnual,
+    introAnnualSavings: f.introAnnualVsMonthly,
+    comebackPrice: f.comebackFirstMonth,
+    lockInPrice: before.monthly,
+    newPrice: after.monthly,
+    newPriceAnnual: after.annual,
+    priceChangeDate: PRICE_CHANGE_DAY_LABEL,
+    lockInLastDay: LOCK_IN_LAST_DAY_LABEL,
+    lockInYearlySavings: priceFigures({ monthlyCents: (PRICE_CHANGE.after.monthlyCents - PRICE_CHANGE.before.monthlyCents) * 12, annualCents: 0 }).monthly,
+  };
+}
 
 export function emptyVars(): Record<LifecycleVariable, string> {
   return Object.fromEntries(ALL_VARIABLES.map((k) => [k, ""])) as Record<LifecycleVariable, string>;
@@ -483,7 +520,6 @@ export async function buildBusinessContext(businessId: string, now: Date = new D
   const pauseAt = status === "past_due" ? new Date((failedAt ? new Date(failedAt).getTime() : now.getTime()) + 15 * DAY_MS).toISOString() : null;
 
   const plan = planRows[0] ?? null;
-  const priceCents = plan?.price_monthly_cents ?? null;
   const amountCents = failed?.properties?.amount_cents ?? journey?.subscription_amount_cents ?? null;
   const reachedMilestones = MILESTONE_STEPS.filter((m) => deliveries >= m);
   const lastMonth = monthBounds(now, 1);
@@ -497,7 +533,7 @@ export async function buildBusinessContext(businessId: string, now: Date = new D
     firstName,
     businessName,
     planName: plan?.name || (business.plan ? business.plan.charAt(0).toUpperCase() + business.plan.slice(1) : "Studio"),
-    price: priceCents != null ? formatMoney(priceCents) : "$29",
+    ...priceVariables(isPaying ? listPricesAt(firstPaidAt ? new Date(firstPaidAt) : now) : listPricesAt(now)),
     projectCount: count(projects),
     deliveryCount: count(deliveries),
     clientCount: count(clients),
@@ -559,6 +595,7 @@ export async function buildBusinessContext(businessId: string, now: Date = new D
       !firstPaidAt &&
       !milestones.has("first_paid") &&
       !milestones.has("trial_reopened"),
+    on_trial: status === "trialing" && !sub.isExpired && !isPaying && !sub.isComped,
   };
 
   return {
@@ -666,7 +703,7 @@ export async function buildPartnerContext(partnerId: string, now: Date = new Dat
     month: lastMonth.name,
     periodLabel: lastMonth.label,
     planName: "Studio",
-    price: "$29",
+    ...priceVariables(listPricesAt(now)),
   } satisfies Partial<Record<LifecycleVariable, string>>);
 
   return {
@@ -712,7 +749,7 @@ export function sampleBusinessContext(now: Date = new Date()): LifecycleContext 
     firstName: "Maya",
     businessName: "Coastal Light Media",
     planName: "Studio",
-    price: "$29",
+    ...priceVariables(listPricesAt(now)),
     projectCount: "12",
     deliveryCount: "9",
     clientCount: "7",
@@ -727,8 +764,8 @@ export function sampleBusinessContext(now: Date = new Date()): LifecycleContext 
     pauseDate: formatMonthDay(new Date(now.getTime() + 8 * DAY_MS).toISOString(), tz),
     endDate: formatMonthDay(periodEnd, tz),
     renewalDate: formatMonthDay(periodEnd, tz),
-    renewalAmount: "$288",
-    amount: "$29",
+    renewalAmount: priceFigures(listPricesAt(now)).annual,
+    amount: priceFigures(listPricesAt(now)).monthly,
     cardLast4: "4242",
     cardExpiry: "03/27",
     milestone: "50",

@@ -213,7 +213,7 @@ export const dataRetention: SequenceDefinition = {
           "As our earlier notices said, the client information, projects, photos, videos and other uploaded media in your ShootPortal account were permanently deleted on {{deletionDate}}, 90 days after your access ended. They can't be recovered.",
           "Your account itself is still here. Your login, your business name and your branding are saved, so starting fresh takes an afternoon, not a weekend:",
           "- a branded delivery gallery for your next shoot\n- a booking page that quotes your prices instantly\n- a website with a page for every town you cover",
-          "Whenever the timing is right, your first month back is **$9**, then $29 a month.",
+          "Whenever the timing is right, your first month back is **$9**, then {{price}} a month.",
         ].join("\n\n"),
         blocks: ["offerComeback"],
         cta: { label: "Start fresh for $9", link: "checkoutComeback" },

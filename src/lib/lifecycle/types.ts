@@ -23,7 +23,8 @@ export type SequenceKey =
   | "dunning" // G1 to G5
   | "cancellation" // G6 to G9
   | "partners" // P1 to P9
-  | "data_retention"; // H1 to H7: 90-day deletion notices after access ends
+  | "data_retention" // H1 to H7: 90-day deletion notices after access ends
+  | "price_lock_in"; // L1 to L4: "lock in $29" before the January 30, 2027 price change
 
 /**
  * What puts a subject into a sequence. The engine checks triggers every run; a subject enters at
@@ -42,7 +43,8 @@ export type TriggerKey =
   | "subscription_canceled" // cancel requested or canceled (cycle = cancel date)
   | "low_usage" // paying, no admin login for 21 days (cycle = month)
   | "partner_approved" // partner approved (cycle = none)
-  | "access_ended"; // trial ended unpaid, subscription ended, or unpaid (cycle = access_ended_at date)
+  | "access_ended" // trial ended unpaid, subscription ended, or unpaid (cycle = access_ended_at date)
+  | "price_lock_in_window"; // not paying, not comped, during LOCK_IN_CAMPAIGN (pricing-schedule.ts); cycle = price change key
 
 /**
  * Yes/no questions a condition step can ask about a subject. Evaluated against LifecycleContext.
@@ -74,7 +76,8 @@ export type ConditionKey =
   | "payment_recovered"
   | "data_purged" // the 90-day purge has run
   | "retention_exempt" // a super admin exempted this business from deletion
-  | "can_reopen"; // an expired, never-paid trial that hasn't used its one free 7-day reopen
+  | "can_reopen" // an expired, never-paid trial that hasn't used its one free 7-day reopen
+  | "on_trial"; // a live (not yet ended) trial, not paying
 
 /** Outcomes that end a sequence early (counted as "goal reached"). */
 export type GoalKey =
@@ -123,7 +126,23 @@ export type LifecycleVariable =
   | "deletionDate" // "March 4, 2027": when client data, projects and media will be deleted
   | "daysUntilDeletion" // "30"
   | "accessEndedDate" // "December 4, 2026"
-  | "storageSize"; // "4.2 GB" of media stored
+  | "storageSize" // "4.2 GB" of media stored
+  // Prices (src/lib/pricing-schedule.ts). A paying subject sees the prices they subscribed under;
+  // everyone else sees what a new subscriber pays today. Never type a price into copy: use these.
+  | "priceAnnual" // "$288" a year
+  | "priceAnnualMonthly" // "$24" a month, billed yearly
+  | "priceYearOfMonthly" // "$348": 12 months of monthly
+  | "annualSavings" // "$60" a year on annual vs monthly
+  | "introPrice" // "$24": Subscribe & Save monthly price for the first 3 months
+  | "introAnnualPrice" // "$263": Subscribe & Save first year on annual
+  | "introAnnualSavings" // "$85": first annual year vs a year of monthly
+  | "comebackPrice" // "$9": the comeback first month
+  | "lockInPrice" // "$29": the price that can be locked in before the change
+  | "newPrice" // "$39": the price for new subscribers after the change
+  | "newPriceAnnual" // "$390"
+  | "priceChangeDate" // "January 30"
+  | "lockInLastDay" // "January 29"
+  | "lockInYearlySavings"; // "$120": (new - locked-in monthly price) x 12
 
 /**
  * Links an email can point at. The engine turns each into a tracked, signed URL with UTM tags.
@@ -141,6 +160,7 @@ export type LifecycleLinkKey =
   | "checkoutIntro" // subscribe with the trial intro offer applied
   | "checkoutAnnual"
   | "checkoutComeback" // $9 first month for expired/canceled
+  | "checkoutBest" // the best way in for this subject: intro offer on a live trial, else the comeback offer
   | "switchAnnual"
   | "updateCard" // Stripe customer portal, payment method page
   | "keepAccount" // undo a pending cancellation
@@ -179,6 +199,8 @@ export type EmailBlock =
   | "yearReview" // renewal: the year in numbers
   | "featureCards" // E3: tools used / not used
   | "partnerStats" // P5: clicks, trials, paying, earned
+  | "offerBest" // offerIntro on a live trial, else offerComeback
+  | "priceLockIn" // two-column card: lock in the current price before the change vs the new price after
   | "deletionNotice"; // red-bordered card: deletion date, days left, what gets deleted (projects, photos, clients, storage size), how to keep it
 
 export type EmailTemplateKind = "designed" | "letter";
@@ -231,7 +253,7 @@ export type WaitStep = {
   /** Wait a fixed time, or until a moment relative to the subject's dates. */
   wait:
     | { days?: number; hours?: number }
-    | { until: "trial_end" | "period_end" | "renewal" | "card_expiry" | "deletion"; offsetDays: number };
+    | { until: "trial_end" | "period_end" | "renewal" | "card_expiry" | "deletion" | "price_change"; offsetDays: number };
   /** Send at 9 to 10 AM in the subject's time zone after the wait (default true for days). */
   alignToMorning?: boolean;
   next?: string;
@@ -278,6 +300,12 @@ export type SequenceDefinition = {
   steps: SequenceStep[];
   /** Legacy platform_email_templates keys this sequence replaces. While the sequence is active, the old daily job skips them. */
   replacesLegacy?: string[];
+  /**
+   * A dated campaign. It switches itself on at `startsAt` (unless a super admin paused it in the
+   * console) and sends nothing from `endsAt`: emails still due then are skipped, so a "last day"
+   * email can never arrive late.
+   */
+  schedule?: { startsAt: string; endsAt: string };
 };
 
 /** Runtime status of a sequence (lifecycle_sequences.status). New sequences start paused. */

@@ -23,6 +23,7 @@ import {
 } from "@/lib/entitlements";
 import { formatPlanPrice } from "@/lib/plan-catalog";
 import { Button } from "@/components/ui/button";
+import { listPricesAt, priceFigures } from "@/lib/pricing-schedule";
 
 export const revalidate = 300;
 
@@ -64,14 +65,16 @@ export default async function HowItWorksPage() {
     }
   }
 
+  // Fallbacks (plans could not load) follow the price schedule, read per render.
+  const scheduled = priceFigures(listPricesAt(new Date()));
   const monthlyPriceLabel =
     studioPlan?.price_monthly_cents != null
       ? formatPlanPrice(studioPlan.price_monthly_cents)
-      : "$29";
+      : scheduled.monthly;
   const annualPriceLabel =
     studioPlan?.price_annual_cents != null
       ? formatPlanPrice(studioPlan.price_annual_cents)
-      : "$24";
+      : scheduled.annualPerMonth;
 
   const trialNote =
     trialDays > 0

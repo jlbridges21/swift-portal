@@ -24,6 +24,7 @@ import { AppWindow, CAPTURE_NOTE, DeviceDuo, LiveExampleLink } from "@/component
 import { PropertyDesignSwitcher } from "@/components/marketing/growth/property-design-switcher";
 import { AddOnEarnings } from "@/components/marketing/growth/savings-calculator";
 import { DEMO_LINKS, MEDIA } from "@/lib/solution-media";
+import { listPricesAt } from "@/lib/pricing-schedule";
 
 const PAGE = getSolutionPage("property-websites");
 const cta = (p: CtaPlacement) => solutionCtaId(PAGE.key, p);
@@ -34,7 +35,8 @@ export const metadata: Metadata = solutionMetadata(PAGE);
 export default async function PropertyWebsitesPage() {
   await requirePlatformMarketingHost();
   const ctx = await loadBlogRenderContext();
-  const planMonthly = Number.parseFloat((ctx.studioMonthly ?? "$29").replace(/[^0-9.]/g, "")) || 29;
+  const planMonthlyCents = listPricesAt(new Date()).monthlyCents;
+  const planMonthly = Number.parseFloat((ctx.studioMonthly ?? "").replace(/[^0-9.]/g, "")) || planMonthlyCents / 100;
 
   return (
     <BrandProvider brand={platformPortalBrand()}>

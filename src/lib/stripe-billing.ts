@@ -368,7 +368,28 @@ export async function findPlanKeyByStripePriceId(
     .or(`stripe_price_monthly_id.eq.${priceId},stripe_price_annual_id.eq.${priceId}`)
     .maybeSingle();
   if (legacy.error) throw new Error(legacy.error.message);
-  return legacy.data?.key ?? null;
+  if (legacy.data?.key) return legacy.data.key;
+
+  // A Price that was remapped away (a catalog price change, e.g. the scheduled change in
+  // pricing-schedule.ts): grandfathered subscriptions still use it. Map it by its Stripe metadata,
+  // or by its product, which a price change keeps.
+  try {
+    const { stripe } = getStripe();
+    const price = await stripe.prices.retrieve(priceId);
+    const metaKey = price.metadata?.shootportal_plan_key;
+    if (metaKey) return metaKey;
+    const productId = typeof price.product === "string" ? price.product : price.product?.id;
+    if (productId) {
+      const byProduct = await supabase.from("plan_stripe_prices").select("plan_id").eq("stripe_product_id", productId).limit(1).maybeSingle();
+      if (byProduct.data?.plan_id) {
+        const { data: plan } = await supabase.from("plans").select("key").eq("id", byProduct.data.plan_id).maybeSingle();
+        if (plan?.key) return plan.key;
+      }
+    }
+  } catch (err) {
+    console.warn("[stripe-billing] price → plan fallback failed", { priceId, error: err instanceof Error ? err.message : String(err) });
+  }
+  return null;
 }
 
 /**

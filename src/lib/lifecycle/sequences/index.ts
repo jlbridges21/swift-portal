@@ -6,6 +6,7 @@ import { dataRetention } from "./data-retention";
 import { dunning } from "./dunning";
 import { nurture } from "./nurture";
 import { partners } from "./partners";
+import { priceLockIn } from "./price-lock-in";
 import { trialActivation } from "./trial-activation";
 import { trialConversion } from "./trial-conversion";
 import { winback } from "./winback";
@@ -14,6 +15,7 @@ import { winback } from "./winback";
 export const SEQUENCES: SequenceDefinition[] = [
   trialActivation,
   trialConversion,
+  priceLockIn,
   winback,
   dataRetention,
   nurture,

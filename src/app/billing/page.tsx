@@ -22,7 +22,9 @@ import {
 } from "@/components/billing/billing-actions";
 import { offerDisplayForBusiness } from "@/lib/intro-offer-server";
 import { introCountdownLabel, quotePlan, quoteWithDiscount, requestNowMs, subscribeSaveLabel, type OfferDisplay } from "@/lib/intro-offer";
-import { COMEBACK_OFFER_FLAG, COMEBACK_OFFER_TERMS } from "@/lib/comeback-offer";
+import { COMEBACK_OFFER_FLAG } from "@/lib/comeback-offer";
+import { COMEBACK_FIRST_MONTH_CENTS } from "@/lib/pricing-schedule";
+import { PriceLockInNote } from "@/components/marketing/price-lock-in-note";
 import { loadComebackOfferDecision } from "@/lib/comeback-offer-server";
 import { loadReferralSummary, type ReferralSummary } from "@/lib/customer-referral-server";
 import { ReferralCard } from "@/components/billing/referral-card";
@@ -204,7 +206,8 @@ export default async function BillingPage({
           const regular = quotePlan({ monthlyCents: plan.price_monthly_cents, annualPerMonthCents: plan.price_annual_cents }, false);
           if (plan.price_monthly_cents != null) {
             regular.monthly = quoteWithDiscount("monthly", plan.price_monthly_cents, {
-              amountOffCents: COMEBACK_OFFER_TERMS.amountOffCents,
+              // Always $9 for the first month, whatever the plan's list price.
+              amountOffCents: Math.max(0, plan.price_monthly_cents - COMEBACK_FIRST_MONTH_CENTS),
               invoices: 1,
             });
           }
@@ -424,7 +427,7 @@ export default async function BillingPage({
             ) : null}
             {comebackLive && showPicker ? (
               <p className="mt-3 ml-0 inline-flex rounded-full bg-emerald-50 px-3 py-1 text-sm font-semibold text-emerald-800 sm:ml-2">
-                Welcome back: your first month is {formatUsd((currentPlan?.price_monthly_cents ?? 2900) - COMEBACK_OFFER_TERMS.amountOffCents)} on the monthly plan
+                Welcome back: your first month is {formatUsd(COMEBACK_FIRST_MONTH_CENTS)} on the monthly plan
               </p>
             ) : null}
             {introLive && showPicker && introEndsAt ? (
@@ -433,6 +436,8 @@ export default async function BillingPage({
               </p>
             ) : null}
             <p className="mt-2 text-muted">{description}</p>
+            {/* Lock-in campaign (pricing-schedule.ts): only for accounts choosing a plan, never current subscribers. */}
+            {showPicker ? <PriceLockInNote className="mt-4 max-w-2xl" /> : null}
           </div>
 
           <Card className="mb-8">

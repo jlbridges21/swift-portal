@@ -11,7 +11,7 @@ import type {
   WaitStep,
 } from "@/lib/lifecycle/types";
 
-type UntilAnchor = "trial_end" | "period_end" | "renewal" | "card_expiry" | "deletion";
+type UntilAnchor = "trial_end" | "period_end" | "renewal" | "card_expiry" | "deletion" | "price_change";
 
 const ANCHOR_PHRASE: Record<UntilAnchor, string> = {
   trial_end: "trial ends",
@@ -19,6 +19,7 @@ const ANCHOR_PHRASE: Record<UntilAnchor, string> = {
   renewal: "renewal",
   card_expiry: "card expires",
   deletion: "deletion",
+  price_change: "the price change",
 };
 
 function plural(n: number, word: string): string {

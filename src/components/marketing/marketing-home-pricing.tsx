@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import type { PlanRow } from "@/lib/plan-catalog";
 import {
@@ -23,6 +23,7 @@ export function MarketingHomePricing({
   trialDays,
   ctaId,
   headingLevel = "h3",
+  notice,
 }: {
   plan: PlanRow | null;
   trialDays: number;
@@ -30,6 +31,8 @@ export function MarketingHomePricing({
   ctaId?: string;
   /** Heading level for the plan name: h3 under a section h2, h2 directly under the page h1. */
   headingLevel?: "h2" | "h3";
+  /** Optional server-rendered note inside the card, under the price (e.g. PriceLockInNote). */
+  notice?: ReactNode;
 }) {
   const [interval, setInterval] = useState<BillingInterval>("monthly");
 
@@ -39,7 +42,7 @@ export function MarketingHomePricing({
   const monthlyLabel = formatPlanPrice(monthlyCents);
   const annualMonthlyLabel = formatPlanPrice(annualMonthlyCents);
   const savingsLabel = formatAnnualSavingsLabel(monthlyCents, annualMonthlyCents);
-  // Subscribe & Save on annual: $25 off the first year ($288 - $25 = $263), same terms checkout applies.
+  // Subscribe & Save on annual: $25 off the first year (annual list price - $25), same terms checkout applies.
   const annualIntro = introOfferTerms("annual");
   const annualFirstYearCents =
     annualMonthlyCents != null && annualIntro ? annualMonthlyCents * 12 - annualIntro.amountOffCents : null;
@@ -137,6 +140,8 @@ export function MarketingHomePricing({
         </div>
 
         <p className="mt-4 text-sm text-[#475569]">Cancel anytime.</p>
+
+        {notice ? <div className="mt-4">{notice}</div> : null}
 
         {/* One action: the free trial. */}
         <div className="mt-6">

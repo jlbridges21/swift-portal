@@ -11,6 +11,7 @@ import {
   MarketingCtaBand,
 } from "@/components/marketing/marketing-chrome";
 import { MarketingHomePricing } from "@/components/marketing/marketing-home-pricing";
+import { PriceLockInNote } from "@/components/marketing/price-lock-in-note";
 import { MarketingFaq } from "@/components/marketing/marketing-faq";
 import { FOUNDER_LINE } from "@/lib/blog/authors";
 import type { SolutionImageAsset } from "@/lib/solution-media";
@@ -24,6 +25,7 @@ import { graph, webPageNode, websiteNode, softwareNode } from "@/lib/marketing-j
 import { SITE } from "@/lib/site-metadata";
 import { Testimonials } from "@/components/marketing/testimonials";
 import { ArrowRight, Check } from "lucide-react";
+import { listPricesAt, priceFigures } from "@/lib/pricing-schedule";
 
 /** The seven buying questions shown on the homepage; the rest live on /pricing and /features. */
 const HOME_FAQ = [
@@ -112,7 +114,9 @@ export function PlatformLanding({
 }) {
   const studioPlan =
     plans.find((p) => p.key === "studio") ?? plans.find((p) => p.key !== "founding") ?? plans[0];
-  const monthlyPriceLabel = studioPlan ? formatPlanPrice(studioPlan.price_monthly_cents) : "$29";
+  const monthlyPriceLabel = studioPlan
+    ? formatPlanPrice(studioPlan.price_monthly_cents)
+    : priceFigures(listPricesAt(new Date())).monthly;
   const annualPriceLabel = studioPlan?.price_annual_cents
     ? formatPlanPrice(studioPlan.price_annual_cents)
     : monthlyPriceLabel;
@@ -305,7 +309,7 @@ export function PlatformLanding({
             </p>
           </div>
           <div className="mt-10">
-            <MarketingHomePricing plan={studioPlan ?? null} trialDays={trialDays} ctaId="home:pricing" />
+            <MarketingHomePricing plan={studioPlan ?? null} trialDays={trialDays} ctaId="home:pricing" notice={<PriceLockInNote />} />
           </div>
         </div>
       </section>

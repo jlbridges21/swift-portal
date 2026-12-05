@@ -63,13 +63,27 @@ export const SAMPLE_VARIABLES: Record<LifecycleVariable, string> = {
   daysUntilDeletion: "30",
   accessEndedDate: "December 4, 2026",
   storageSize: "4.2 GB",
+  priceAnnual: "$288",
+  priceAnnualMonthly: "$24",
+  priceYearOfMonthly: "$348",
+  annualSavings: "$60",
+  introPrice: "$24",
+  introAnnualPrice: "$263",
+  introAnnualSavings: "$85",
+  comebackPrice: "$9",
+  lockInPrice: "$29",
+  newPrice: "$39",
+  newPriceAnnual: "$390",
+  priceChangeDate: "January 30",
+  lockInLastDay: "January 29",
+  lockInYearlySavings: "$120",
 };
 
 const KNOWN_VARIABLES = new Set<string>(Object.keys(SAMPLE_VARIABLES));
 
 const KNOWN_LINKS = new Set<string>([
   "dashboard", "newProject", "branding", "bookingPage", "payments", "website", "team", "billing",
-  "checkoutIntro", "checkoutAnnual", "checkoutComeback", "switchAnnual", "updateCard", "keepAccount",
+  "checkoutIntro", "checkoutAnnual", "checkoutComeback", "checkoutBest", "switchAnnual", "updateCard", "keepAccount",
   "extend", "reopen", "reason:price", "reason:time", "reason:feature", "reason:switch",
   "nps:0", "nps:1", "nps:2", "nps:3", "nps:4", "nps:5", "nps:6", "nps:7", "nps:8", "nps:9", "nps:10",
   "keepPosted", "stopEmails", "academy", "walkthroughVideo", "setupCall", "featureRequest", "compare",

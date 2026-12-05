@@ -29,7 +29,11 @@ export async function GET(request: Request) {
   const limitParam = Number(url.searchParams.get("limit"));
   const limit = Number.isFinite(limitParam) && limitParam > 0 ? limitParam : undefined;
 
+  // The scheduled price change (pricing-schedule.ts) applies on the first run after its moment.
+  const priceChange = dryRun ? null : await (await import("@/lib/pricing-schedule-server")).applyScheduledPriceChange();
+  if (priceChange?.status === "failed") console.error("[cron/lifecycle] price change failed:", priceChange.error);
+
   const result = await runLifecycleEngine({ dryRun, onlySequence, limit });
   if (result.errors.length) console.warn("[cron/lifecycle] errors:", result.errors.slice(0, 20));
-  return NextResponse.json(result);
+  return NextResponse.json(priceChange && priceChange.status !== "not_yet" && priceChange.status !== "already_applied" ? { ...result, priceChange } : result);
 }

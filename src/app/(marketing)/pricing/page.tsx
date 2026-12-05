@@ -17,6 +17,8 @@ import { BrandProvider } from "@/components/brand/brand-provider";
 import { Testimonials } from "@/components/marketing/testimonials";
 import { MarketingShell } from "@/components/marketing/marketing-chrome";
 import { MarketingHomePricing } from "@/components/marketing/marketing-home-pricing";
+import { PriceLockInNote } from "@/components/marketing/price-lock-in-note";
+import { listPricesAt } from "@/lib/pricing-schedule";
 import { platformPortalBrand } from "@/lib/public-host-chrome";
 import { requirePlatformMarketingHost } from "@/lib/marketing-host";
 import { marketingPageMetadata } from "@/lib/marketing";
@@ -154,6 +156,8 @@ export default async function PricingPage() {
   const startingAt = monthly ?? annual;
   const savings = studioPlan ? formatAnnualSavingsLongLabel(studioPlan.price_monthly_cents, studioPlan.price_annual_cents) : null;
   const limits = planLimits(studioPlan);
+  // Calculators: the live plan price, else the price schedule (read per render, never cached at import).
+  const planMonthly = (studioPlan?.price_monthly_cents ?? listPricesAt(new Date()).monthlyCents) / 100;
 
   const ctx = { trialDays, studioMonthly: monthly, studioAnnual: annual };
 
@@ -227,7 +231,13 @@ export default async function PricingPage() {
               </ul>
             </div>
             <div>
-              <MarketingHomePricing plan={studioPlan} trialDays={trialDays} ctaId="pricing:card" headingLevel="h2" />
+              <MarketingHomePricing
+                plan={studioPlan}
+                trialDays={trialDays}
+                ctaId="pricing:card"
+                headingLevel="h2"
+                notice={<PriceLockInNote />}
+              />
               <p className="mx-auto mt-4 max-w-lg text-center text-xs leading-relaxed text-[#64748B]">
                 Client card payments go to your own Stripe account at Stripe&apos;s standard rates.
               </p>
@@ -279,7 +289,7 @@ export default async function PricingPage() {
               </div>
               <AppWindow image={MEDIA.growth.kitPricing} url="yourbusiness.shootportal.app/admin/settings" tone="dark" />
             </div>
-            <AddOnEarnings planMonthly={studioPlan?.price_monthly_cents ? studioPlan.price_monthly_cents / 100 : 29} className="mx-auto mt-12 max-w-3xl" />
+            <AddOnEarnings planMonthly={planMonthly} className="mx-auto mt-12 max-w-3xl" />
             <p className="mt-4 text-center text-xs text-slate-400">Example numbers; your prices and results will vary. {CAPTURE_NOTE}</p>
           </div>
         </section>
@@ -292,7 +302,7 @@ export default async function PricingPage() {
           intro="Most media businesses pay for a website builder, a booking tool, a CRM, invoicing, galleries, and a property website tool, then stitch them together by hand. Add up what you pay today."
           tone="cloud"
         >
-          <SavingsCalculator planMonthly={studioPlan?.price_monthly_cents ? studioPlan.price_monthly_cents / 100 : 29} className="mx-auto max-w-3xl" />
+          <SavingsCalculator planMonthly={planMonthly} className="mx-auto max-w-3xl" />
           <div className="mx-auto mt-12 max-w-4xl">
             <h3 className="text-center text-xl font-semibold tracking-tight text-[#0F172A]">How ShootPortal compares to a typical tool stack</h3>
             {/* Phones: one card per row instead of a table that scrolls sideways. */}

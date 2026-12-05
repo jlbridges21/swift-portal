@@ -45,6 +45,8 @@ export function evaluateCondition(test: ConditionKey, ctx: LifecycleContext): bo
       return Boolean(meta?.retention?.purged);
     case "retention_exempt":
       return Boolean(meta?.retention?.exempt);
+    case "on_trial":
+      return meta?.subscriptionStatus === "trialing" && !meta?.isPaying && Boolean(ctx.dates.trialEndsAt && new Date(ctx.dates.trialEndsAt).getTime() > Date.now());
     case "can_reopen":
       return meta?.retention?.reason === "trial_expired" && !ctx.flags.trial_reopened && !meta?.isPaying;
     default:

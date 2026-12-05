@@ -17,12 +17,13 @@ import {
 import { ledgerPaidInvoiceCount, stripePaidInvoiceCount } from "@/lib/intro-offer-server";
 import {
   COMEBACK_OFFER_META_KEY,
-  COMEBACK_OFFER_TERMS,
-  comebackOfferCouponId,
+  COMEBACK_OFFER_VERSION,
+  comebackOfferTerms,
   comebackOfferMetaValue,
   decideComebackOffer,
   type ComebackOfferDecision,
 } from "@/lib/comeback-offer";
+import { COMEBACK_FIRST_MONTH_CENTS } from "@/lib/pricing-schedule";
 
 function warn(where: string, err: unknown) {
   console.warn(`[comeback-offer] ${where}`, err instanceof Error ? err.message : err);
@@ -89,14 +90,21 @@ export async function loadComebackOfferDecision(
  * Stripe coupon for the comeback terms, created on first use (per Stripe mode). Returns null when
  * it can't be verified; callers must then NOT promise or apply the discount.
  */
-export async function ensureComebackOfferCoupon(): Promise<string | null> {
-  const id = comebackOfferCouponId();
+export async function ensureComebackOfferCoupon(listMonthlyCents?: number | null): Promise<string | null> {
+  // Sized to the Price actually charged, so the first month is $9 even if the catalog and the
+  // schedule disagree for a moment around a price change.
+  const scheduled = comebackOfferTerms();
+  const terms =
+    typeof listMonthlyCents === "number" && listMonthlyCents > COMEBACK_FIRST_MONTH_CENTS
+      ? { ...scheduled, amountOffCents: listMonthlyCents - COMEBACK_FIRST_MONTH_CENTS }
+      : scheduled;
+  const id = `sp_comeback_${terms.interval}_${terms.amountOffCents}_${terms.duration}_${COMEBACK_OFFER_VERSION}`;
   const { stripe } = getStripe();
   const matches = (c: Stripe.Coupon) =>
     c.valid &&
-    c.amount_off === COMEBACK_OFFER_TERMS.amountOffCents &&
+    c.amount_off === terms.amountOffCents &&
     (c.currency ?? "").toLowerCase() === "usd" &&
-    c.duration === COMEBACK_OFFER_TERMS.duration;
+    c.duration === terms.duration;
   try {
     const existing = await stripe.coupons.retrieve(id);
     if (matches(existing)) return id;
@@ -117,9 +125,9 @@ export async function ensureComebackOfferCoupon(): Promise<string | null> {
       {
         id,
         name: "Welcome back",
-        amount_off: COMEBACK_OFFER_TERMS.amountOffCents,
+        amount_off: terms.amountOffCents,
         currency: "usd",
-        duration: COMEBACK_OFFER_TERMS.duration,
+        duration: terms.duration,
         metadata: { shootportal_comeback_offer: comebackOfferMetaValue() },
       },
       { idempotencyKey: `sp-comeback-coupon-${id}` }

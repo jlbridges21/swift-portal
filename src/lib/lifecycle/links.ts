@@ -62,6 +62,9 @@ function destinationPath(key: LifecycleLinkKey, ctx: LifecycleContext): string {
       return "/billing?plan=annual";
     case "checkoutComeback":
       return "/billing?offer=comeback";
+    case "checkoutBest":
+      // A live trial gets Subscribe & Save; an expired trial or canceled account gets the $9 comeback.
+      return (ctx.flags.on_trial ?? ctx.meta?.subscriptionStatus === "trialing") ? "/billing?plan=monthly" : "/billing?offer=comeback";
     case "switchAnnual":
       return "/billing?plan=annual";
     case "updateCard":
