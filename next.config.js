@@ -3,9 +3,18 @@ const nextConfig = {
   // Marketing Kit exports render with the same font files the live preview loads
   // (public/marketing-fonts). Make sure they ship with the export function.
   // Server code reads fonts/icons from public/ via dynamic paths, so the tracer would bundle all of
-  // public/ into functions. Marketing media is served statically and never read on the server.
+  // public/ into functions. Only public/icons, public/fonts and public/marketing-fonts are read on
+  // the server; everything below is browser-only (served statically) and must stay out of functions.
   outputFileTracingExcludes: {
-    "*": ["./public/solutions/**/*"],
+    "*": [
+      "./public/solutions/**/*",
+      "./public/lightcraft/**/*", // photo editor engine (browser WASM), ~37 MB
+      "./public/geo/**/*", // map tiles, ~19 MB
+      "./public/blog/**/*",
+      "./public/academy/**/*",
+      "./public/resources/**/*",
+      "./public/email/**/*",
+    ],
     // Raw Census file is only the input to scripts/geo/build-places-index.ts.
     "/api/admin/website/service-areas/search": ["./data/us-places-centroids-*.txt"],
   },
