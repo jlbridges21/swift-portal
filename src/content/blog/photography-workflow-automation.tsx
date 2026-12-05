@@ -17,17 +17,16 @@ import { AllInOnePlatform, AppScreen, TwoSidedScreens } from "@/components/blog/
 
 export const article: BlogArticle = {
   slug: "photography-workflow-automation",
-  title: "How to Build an Automated Photography Workflow From Booking to Final Delivery",
-  seoTitle: "Photography Workflow Automation: Booking to Delivery",
+  title: "Photography Workflow Automation: A Stage-by-Stage Template From Inquiry to Delivery",
+  seoTitle: "Photography Workflow Automation: A Free Stage Template",
   description:
-    "A stage-by-stage guide to photography workflow automation for drone, video, and real estate work, from booking to editing, review, payment, and delivery.",
+    "Photography workflow automation made practical: map each stage from inquiry to delivery, see what to automate, and copy a free template for any niche.",
   excerpt:
     "Map every stage of a shoot, from first inquiry to follow-up, decide what triggers each step, and turn it into a reusable workflow template you can run on any job.",
   category: "business-automation",
   authorId: "jackson-bridges",
   publishedAt: "2026-10-15",
-  updatedAt: "2026-12-03",
-  factsVerifiedAt: "2026-10-15",
+  updatedAt: "2026-12-05",
   primaryKeyword: "photography workflow automation",
   secondaryKeywords: [
     "automated photography workflow",
@@ -35,11 +34,12 @@ export const article: BlogArticle = {
     "photography client workflow template",
     "drone photography workflow",
     "video review and approval workflow",
+    "online booking for photographers",
     "Dropbox Replay alternative",
-    "photo editing workflow",
+    "photography website with booking",
     "all-in-one photography business software",
   ],
-  readingMinutes: 12,
+  readingMinutes: 15,
   cover: {
     variant: "automation",
     tint: "amber",
@@ -51,13 +51,14 @@ export const article: BlogArticle = {
     heading: "The short answer",
     points: [
       <>
-        <strong>Run the whole workflow on one platform:</strong> ShootPortal takes a job from your website and request
-        form through estimate, scheduling, photo editing, video review, payment, delivery, and listing marketing on one
-        branded project, with the hand-offs automated.
+        <strong>Photography workflow automation means writing your process as stages,</strong> each with a trigger
+        (what starts it), an action (what happens) and an owner (you, the client or the system), then letting software
+        run the predictable ones.
       </>,
       <>
-        <strong>Treat your workflow as stages,</strong> each with a trigger (what starts it), an action (what
-        happens), and an owner (you, the client, or the system).
+        <strong>Run it on one platform:</strong> ShootPortal takes a job from your website through estimate,
+        scheduling, editing, video review, payment, delivery and listing marketing on one branded project, with the
+        hand-offs automated.
       </>,
       <>
         <strong>The biggest wins are in the hand-offs:</strong> inquiry to estimate, approval to deposit, upload to
@@ -79,27 +80,27 @@ export const article: BlogArticle = {
   intro: () => (
     <>
       <p>
-        Every photography business already has a workflow. It&apos;s just usually stored in the owner&apos;s head, a few
-        saved email drafts, and a calendar full of notes. That works until you&apos;re booked solid, at which point the
-        workflow starts to leak: an estimate that never got a follow-up, a video revision that slipped a week, a
-        delivered gallery that was never paid for.
+        <strong>Photography workflow automation</strong> starts with a workflow you already have. It&apos;s just usually
+        stored in your head, a few saved email drafts and a calendar full of notes. That works until you&apos;re booked
+        solid, and then it leaks: an estimate nobody followed up, a video revision that slipped a week, a delivered
+        gallery that was never paid for. I learned that the hard way running listing and drone jobs on the Gulf Coast.
       </p>
       <p>
-        <strong>Photography workflow automation</strong> means writing that workflow down as a sequence of stages, then
-        letting software handle the stages that follow a predictable rule. It doesn&apos;t matter whether you shoot
+        Automating it means writing the workflow down as a sequence of stages, then letting software handle the stages
+        that follow a predictable rule. It doesn&apos;t matter whether you shoot
         listings, construction progress, product launches, or brand videos. The shape is the same: someone asks, you
         quote, you schedule, you prepare, you shoot, you edit and revise, you get paid, you deliver, and you follow up.
       </p>
       <p>
         The simplest way to automate it is to stop splitting it across apps. ShootPortal runs every one of those stages
-        on a single project under your brand: a website and request form that create the job, an instant estimate, a
-        one-click proposal approval, a built-in photo editor, frame-accurate video review that replaces Dropbox Replay
+        on a single project under your brand: a website and town pages that bring the job in, a request form with an
+        instant estimate, booking that checks your real drive time, a one-click proposal approval, a built-in photo editor, frame-accurate video review that replaces Dropbox Replay
         or Frame.io, online payment, and downloads that unlock when the client pays. Your client gets one link and never
         installs anything.
       </p>
       <p>
-        This guide walks through each of those stages for any niche, shows what to automate in each, and ends with a
-        reusable workflow template you can copy. If you run a listing-heavy business specifically, our companion piece
+        This guide walks through each stage for any niche, shows what to automate in each, and ends with a reusable
+        workflow template you can copy. If you run a listing-heavy business specifically, our companion piece
         on <BlogLink slug="real-estate-photography-automation">real estate photography automation</BlogLink> focuses on
         agent orders and listing turnaround.
       </p>
@@ -146,10 +147,42 @@ export const article: BlogArticle = {
     },
     {
       id: "lead-intake",
-      title: "Stages 1 and 2: Lead intake and inquiries",
-      tocLabel: "Lead intake and inquiries",
+      title: "Stages 1 and 2: Getting found, lead intake and inquiries",
+      tocLabel: "Getting found and intake",
       body: () => (
         <>
+          <h3>Stage 0 that most workflows skip: getting found</h3>
+          <p>
+            A workflow with no leads coming in has nothing to automate. The marketing chores that repeat (keeping the
+            website current, adding new work, having a page for each town you serve) can run largely on their own:
+          </p>
+          <ul>
+            <li>
+              A business website built from your services and branding, with Book a Shoot on every page. In ShootPortal
+              it comes in six designs and is live right after setup, on your own domain if you like.
+            </li>
+            <li>
+              A page for each town you serve, picked by ZIP code and radius or by name (up to 1,000), each mentioning
+              only services you sell, with local work, reviews, an FAQ and Book a Shoot.
+            </li>
+            <li>
+              Delivered projects suggested for your portfolio, so new work reaches the website and the matching town page
+              in one click (addresses and client names never shown).
+            </li>
+            <li>
+              A sitemap, structured data and search engines notified when pages change, plus Google Search Console data
+              in an SEO &amp; Visibility dashboard once you connect it.
+            </li>
+          </ul>
+          <p>
+            That doesn&apos;t promise rankings; it gives search engines clear, local pages and makes each one a way to
+            book. Our <SiteLink href="/real-estate-photography-website">business website</SiteLink> page shows the
+            designs.
+          </p>
+          <Figure caption="Real ShootPortal screen: the Business Website editor, with six designs and a live preview.">
+            <AppScreen view="website-editor" />
+          </Figure>
+          <h3>One front door for every inquiry</h3>
           <p>
             Leads arrive from everywhere: your website, Instagram DMs, referrals, a phone call from a site manager.
             The first automation is the least glamorous and the most valuable: <strong>one front door</strong>. Every
@@ -210,8 +243,9 @@ export const article: BlogArticle = {
               so every estimate starts from the same building blocks.
             </li>
             <li>
-              <strong>Rule-based fees.</strong> Travel by distance, rush fees, and standard add-ons can be calculated
-              instead of looked up.
+              <strong>Rule-based fees.</strong> Travel by driving distance (free miles plus a per-mile rate, or distance
+              tiers, with a cap), rush fees and standard add-ons can be calculated instead of looked up. Avoid ZIP-code
+              zones: roads don&apos;t follow ZIP lines.
             </li>
             <li>
               <strong>Preliminary vs. official estimates.</strong> A system can produce an instant ballpark from the
@@ -247,21 +281,27 @@ export const article: BlogArticle = {
         <>
           <h3>Scheduling</h3>
           <p>
-            Approval should trigger scheduling, not a separate email chain. There are two models. Some tools let clients
-            self-book into open slots, which suits simple, repeatable sessions. Others have you choose the times you
-            offer, which suits work that depends on weather, light, site access, or travel. Many drone and exterior jobs
-            need some of the second model, because the &quot;right&quot; time isn&apos;t only about your availability.
-            Self-booking only works if the open slots are real: checked against your hours, buffers, existing shoots,
-            calendar, and the drive between jobs. Our{" "}
-            <SiteLink href="/photography-booking-software">photography booking software</SiteLink> page shows how
-            Instant Booking and offered times work from request to confirmed shoot.
+            Scheduling should flow from the request, not start a separate email chain. There are two models, and you
+            should be free to use both. Self-booking suits simple, repeatable shoots. Offering times yourself suits work
+            that depends on weather, light, site access or travel, and many photographers prefer it simply because they
+            like controlling their day.
+          </p>
+          <p>
+            Self-booking only works if the open times are real. In ShootPortal, Instant Booking (off, optional or
+            required) computes them from your working hours, the length of the services booked, buffers before and after
+            each shoot, existing shoots, Google or Outlook busy times, and the real drive time from your previous shoot
+            and to your next one. A picked time is held for 10 minutes so nobody else can grab it. Prefer control? Offer
+            up to 3 checked times, or propose one and let the client approve it or suggest another. For a deeper look,
+            read our{" "}
+            <BlogLink slug="best-real-estate-photography-booking-software">booking software guide</BlogLink> or the{" "}
+            <SiteLink href="/photography-booking-software">photography booking software</SiteLink> page.
           </p>
           <p>
             Whichever model you use, the confirmed time should land on the calendar you actually look at, and your
             existing commitments should block the times clients can pick.
           </p>
-          <Figure caption="Real ShootPortal screen: a ShootPortal calendar with a confirmed shoot alongside other bookings (sample client data).">
-            <ProductPreview view="calendar" />
+          <Figure caption="Real ShootPortal client screen: the instant estimate, then only open times that already allow for drive time (demo business).">
+            <AppScreen view="booking-times" />
           </Figure>
           <h3>Project preparation</h3>
           <p>
@@ -309,10 +349,10 @@ export const article: BlogArticle = {
             <AppScreen view="photo-editor" />
           </Figure>
           <p>
-            ShootPortal&apos;s editor works on JPEGs and on RAW files (about 40 formats, including CR3, NEF, ARW, and DJI
-            DNG) you&apos;ve uploaded to the project. It merges bracketed exposures into HDR, with before/after, crop and
-            lens corrections, spot healing, and masks. Copy adjustments from one photo to the rest
-            of the set in batch sessions of up to 200 photos. Clients only ever see the saved result.
+            ShootPortal&apos;s editor works on JPEGs and opens about 40 RAW formats (including CR3, NEF, ARW and DJI DNG)
+            by editing the full-size image the camera stores inside the file, keeping the RAW original. It merges 2 to 9
+            bracketed exposures into HDR with auto-align and deghosting, shows before and after, and copies adjustments
+            across a batch of up to 200 photos. Clients only ever see the saved result.
           </p>
           <h3>Make revisions structured</h3>
           <p>
@@ -378,15 +418,16 @@ export const article: BlogArticle = {
             Delivery should happen in the same place the client reviewed and paid, so they don&apos;t have to hunt for a
             separate link. Think through the formats each niche needs: MLS-sized and full-resolution photos for real
             estate, large video masters for commercial clients, embedded 3D models or maps for survey and inspection
-            work. Clients should be able to download single files or everything at once, and share with colleagues who
-            don&apos;t have an account.
+            work. Clients should be able to download single files or everything at once without creating an account, and
+            share with colleagues through a view-only link.
           </p>
           <h3>Listing marketing (for real estate work)</h3>
           <p>
             For listings, delivery is not the end of the agent&apos;s job: they still need to market the property. In
-            ShootPortal, a single-property website and a social media kit (Just Listed and Open House posts, Stories, an
-            Instagram carousel, and a print flyer) are built from the photos you just delivered. You can include them
-            free or sell them to the agent as a paid add-on, which turns one more stage of the workflow into revenue.
+            ShootPortal, a property website (six designs) and a Social Media Kit (5 posts, 3 Stories, a carousel of up to
+            10 slides and a print flyer with a QR code) are built from the photos you just delivered. Include them free or
+            sell them to the agent as add-ons (defaults $49 and $29, your price), paid to your own Stripe. See{" "}
+            <SiteLink href="/property-websites">property websites</SiteLink>.
           </p>
           <h3>Follow-up</h3>
           <p>
@@ -419,12 +460,13 @@ export const article: BlogArticle = {
             caption="Reusable photography workflow template: stage, trigger, action, tool, and owner"
             columns={["Stage", "Trigger", "Action", "Tool", "Who"]}
             rows={[
+              ["0. Getting found", "New work delivered; new town added", "Publish to portfolio and town pages; notify search engines", "Website + SEO tools", "System + you"],
               ["1. Lead intake", "Form submitted, or inquiry arrives elsewhere", "Create client and project record; send acknowledgment", "Request form / CRM", "System"],
               ["2. Inquiry reply", "New request", "Answer questions; confirm scope", "Email or project messages", "You"],
               ["3. Estimate", "Scope confirmed", "Build from packages; apply travel fee; set expiry", "Estimate tool", "System + you"],
               ["3a. Estimate reminder", "No approval after a few days", "Send polite reminder", "Email template", "System"],
               ["4. Deposit", "Estimate approved", "Request deposit (percent or fixed)", "Payments", "System"],
-              ["5. Scheduling", "Deposit paid or estimate approved", "Client books an open time, or you offer times; push to calendar", "Calendar", "You + client"],
+              ["5. Scheduling", "Request submitted or estimate approved", "Client books an open time checked for drive time, or you offer times; push to calendar", "Booking + calendar", "Client or you"],
               ["6. Preparation", "Shoot confirmed", "Attach shot list or brief; check access, weather, airspace", "Project checklist", "You"],
               ["7. Session", "Shoot day", "Shoot; mark complete", "Project status", "You"],
               ["8. Review", "Media uploaded", "Notify client; collect per-item feedback and video comments", "Client portal / review tool", "Client"],
@@ -486,24 +528,24 @@ export const article: BlogArticle = {
             caption="The workflow template in ShootPortal: automated, centralized, or still manual at each stage"
             columns={["Stage", "Automated", "Centralized on the project", "Still manual"]}
             rows={[
-              ["1. Lead intake", "Client record created from the request form; request acknowledgment email", "Contact details, address, chosen service, preferred date, notes", "Moving DMs and phone inquiries to the form link"],
-              ["1. Lead intake (cont.)", "Leads from your ShootPortal business website land in your leads inbox", "Website inquiries, services, and portfolio in one place", "Publishing the site once"],
-              ["2. Inquiry reply", "—", "Two-way messages on the project, with saved templates", "Answering questions; confirming scope"],
+              ["0. Getting found", "Website live after setup; a page per town; sitemap and search engine notifications", "SEO & Visibility dashboard with pages, index status and Search Console data", "Picking towns; choosing portfolio photos"],
+              ["1. Lead intake", "Client and project created from Book a Shoot; acknowledgment email", "Contact details, address, chosen services, preferred date, notes", "Moving DMs and phone inquiries to the form link"],
+              ["2. Inquiry reply", "Nothing", "Two-way messages on the project", "Answering questions; confirming scope"],
               ["3. Estimate", "Preliminary estimate from your service catalog, with a driving-distance travel fee", "Official estimate with versions, expiry, and PDF", "Reviewing and sending the official estimate"],
-              ["3a. Estimate reminder", "Reminder emails for proposals", "—", "Deciding when to call instead"],
+              ["3a. Estimate reminder", "Reminder emails for proposals", "Nothing extra", "Deciding when to call instead"],
               ["4. Deposit", "Deposit request on approval (percentage or fixed), if configured", "Payment status on the project", "Choosing your deposit policy"],
-              ["5. Scheduling", "Instant Booking checks hours, buffers, existing shoots, Google or Outlook busy times, and drive time; confirmed shoots written to your calendar; shoot reminders before the day", "Calendar with your Google events shown alongside your shoots", "Choosing Instant Booking or offering up to 3 times; overriding a conflict when you need to"],
-              ["6. Preparation", "—", "Address and request notes on the project", "Shot list, gear, weather, airspace, LAANC"],
-              ["7. Session", "—", "—", "Shooting; updating the project when you're done"],
+              ["5. Scheduling", "Instant Booking (if on) checks hours, service lengths, buffers, existing shoots, Google or Outlook busy times and drive time, with 10-minute holds; shoots written to your calendar; shoot reminders", "Calendar with drive time between shoots and your Google events", "Choosing off, optional or required; offering times; overriding a conflict (with a logged reason)"],
+              ["6. Preparation", "Nothing", "Address and request notes on the project", "Shot list, gear, weather, airspace, LAANC"],
+              ["7. Session", "Nothing", "Nothing", "Shooting; updating the project when you're done"],
               ["8. Review", "Review reminder emails; batched notifications for video comments", "Per-item approve or reject with feedback; time-stamped video comments; numbered versions", "Uploading media; your own final check"],
-              ["8a. Editing", "—", "Built-in photo editor; Save to Project updates the gallery, downloads, and shares; originals kept", "Your creative edits"],
+              ["8a. Editing", "Nothing", "Built-in photo editor with RAW files and HDR merge; Save to Project updates the gallery; originals kept", "Your creative edits"],
               ["9. Revisions", "Live comment updates; batched notifications", "Revision requests and comment threads, resolved or reopened; V1, V2 versions", "Editing and uploading the new version"],
               ["10. Payment", "Email receipts; payment reminder emails; project moves when paid, if enabled", "Card, Apple Pay, Google Pay, or ACH payments straight to your own Stripe account; balances on the client record", "Requesting the balance from the project; marking offline payments paid"],
-              ["11. Delivery", "Unlock downloads after payment and move to Delivered, if enabled", "Print and MLS-size downloads, ZIPs, video, 360 tours, 3D embeds, share links", "Choosing which media sections the client sees"],
-              ["11a. Listing marketing", "Property website and social kit built from the delivered photos", "Agent branding saved per client; offer included or paid", "Turning the offer on; choosing prices"],
-              ["12. Follow-up", "—", "Client history and lifetime revenue on the record", "Check-ins, review requests, and re-booking"],
+              ["11. Delivery", "Unlock downloads after payment and move to Delivered, if enabled", "Full-size, MLS-size (2048px) and ZIP downloads, video, Matterport, Kuula and CloudPano tours, 3D embeds, share links", "Choosing which media the client sees"],
+              ["11a. Listing marketing", "Property website and Social Media Kit built from the delivered photos", "Agent branding saved; offer included or paid", "Turning selling on; choosing prices"],
+              ["12. Follow-up", "Nothing", "Client history and revenue on the record", "Check-ins, review requests and re-booking"],
             ]}
-            note="Based on ShootPortal's current features as of November 16, 2026. “If enabled” and “if configured” items are settings you choose. Some pipeline stage changes also happen automatically as clients approve, pay, or respond."
+            note="Based on ShootPortal's features as of December 5, 2026. “If enabled” and “if configured” items are settings you choose. Some pipeline stage changes also happen automatically as clients approve, pay, or respond."
           />
           <p>
             Read the table column by column and the pattern is clear. The automated column handles the predictable
@@ -582,6 +624,20 @@ export const article: BlogArticle = {
           The stages are the same, but drone jobs add preparation steps: airspace checks, LAANC authorization where
           required, NOTAMs, and weather. Automation can remind you to check; the go or no-go decision stays with the
           pilot.
+        </p>
+      ),
+    },
+    {
+      question: "Should I let clients book their own shoot times?",
+      answerText:
+        "Only if the open times are real, and only if you want to. In ShootPortal, Instant Booking can be off, optional or required. When it's on, clients only see times that fit your working hours, service lengths, buffers, existing shoots, Google or Outlook busy times and the real drive time between shoots, and a picked time is held for 10 minutes. When it's off, you offer up to 3 checked times or propose one time the client approves or counters.",
+      answer: (
+        <p>
+          Only if the open times are real, and only if you want to. In ShootPortal, Instant Booking can be off, optional
+          or required. When it&apos;s on, clients only see times that fit your working hours, service lengths, buffers,
+          existing shoots, Google or Outlook busy times and the real drive time between shoots, and a picked time is held
+          for 10 minutes. When it&apos;s off, you offer up to 3 checked times or propose one time the client approves or
+          counters.
         </p>
       ),
     },

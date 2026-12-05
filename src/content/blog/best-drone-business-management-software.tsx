@@ -20,17 +20,17 @@ import { AllInOnePlatform, AppScreen, PhoneScreen, TwoSidedScreens } from "@/com
 
 export const article: BlogArticle = {
   slug: "best-drone-business-management-software",
-  title: "Best Drone Photography Business Management Software in 2026: Complete Comparison",
-  seoTitle: "Best Drone Business Management Software in 2026",
+  title: "Best Drone Business Management Software in 2027: Quotes, Scheduling, Video Review and Delivery",
+  seoTitle: "Best Drone Business Management Software in 2027",
   description:
-    "Compare drone business management software for quotes, scheduling, video review, payments, and delivery, and see how it works alongside flight-log apps.",
+    "Compare the best drone business management software for 2027: quotes with mileage travel fees, drive-time scheduling, video review, payments and delivery.",
   excerpt:
     "Flight apps keep you legal and mapping tools process your data, but neither sends a quote, collects video feedback, or gets you paid. Here is the software that runs the business side of a drone operation.",
   category: "drone-business",
   authorId: "jackson-bridges",
   publishedAt: "2026-10-15",
-  updatedAt: "2026-12-03",
-  factsVerifiedAt: "2026-10-15",
+  updatedAt: "2026-12-05",
+  factsVerifiedAt: "2026-12-03",
   primaryKeyword: "best drone business management software",
   secondaryKeywords: [
     "drone photography business software",
@@ -41,11 +41,13 @@ export const article: BlogArticle = {
     "Dropbox Replay alternative",
     "Frame.io alternative for drone video",
     "drone photography website",
+    "service area pages",
+    "travel fee calculator by mileage",
   ],
-  readingMinutes: 16,
+  readingMinutes: 20,
   cover: {
     variant: "drone",
-    label: "2026 Comparison",
+    label: "2027 Comparison",
     alt: "Illustration of a drone above a project dashboard with quotes, calendar, and delivery cards",
   },
   disclosure: true,
@@ -53,9 +55,10 @@ export const article: BlogArticle = {
     heading: "If you only read one section",
     points: [
       <>
-        <strong>Best drone business management software: ShootPortal</strong> (our product). Your website, custom
-        quotes with travel fees, weather reschedules, video review, deposits, and delivery of photos, video, and map
-        embeds run on one project, under your brand, at one flat price.
+        <strong>Best drone business management software: ShootPortal</strong> (our product). Your website and a page
+        for each town you serve, custom quotes with travel fees by driving distance, scheduling that checks real drive
+        time, weather reschedules, video review, deposits and delivery of photos, video and map embeds run on one
+        project, under your brand, at one flat price.
       </>,
       <>
         <strong>It replaces Dropbox Replay or Frame.io.</strong> Clients pin comments to the exact second and spot on
@@ -74,7 +77,9 @@ export const article: BlogArticle = {
   intro: () => (
     <>
       <p>
-        Nobody gets into drone work because they love chasing invoices. You get into it for the shot: the roofline at
+        The <strong>best drone business management software</strong> runs everything that happens around the flight:
+        the quote, the schedule, the revisions, the payment and the delivery. Nobody gets into drone work because they
+        love chasing invoices. You get into it for the shot: the roofline at
         golden hour, the construction site from 200 feet, the reveal that makes a listing video. Then the business
         shows up. A roofing company wants a quote for a 40-acre progress series. A realtor needs aerials before the
         Friday open house, and the wind forecast says Thursday is a no-go. A developer wants the orthomosaic, the
@@ -82,7 +87,7 @@ export const article: BlogArticle = {
         already overdue. That&apos;s the work drone business management software exists to take off your plate.
       </p>
       <p>
-        <strong>Drone business management software</strong> is the layer that handles all of that: clients, quotes,
+        Drone business management software is the layer that handles all of that: clients, quotes,
         scheduling, revisions, payment, and getting very large files to people who aren&apos;t technical. It&apos;s
         a different category from the flight apps on your controller, and a lot of pilots don&apos;t realize that
         until they&apos;ve been paying for the wrong tool for a year.
@@ -90,14 +95,14 @@ export const article: BlogArticle = {
       <p>
         Our pick for that layer is <strong>ShootPortal</strong>, and we&apos;re open about why: ShootPortal&apos;s
         founder runs a Part 107 drone photography business, and the product grew out of running those jobs. It covers
-        the client side end to end, from the website a new client finds you on to the paid download, so the client
+        the client side end to end, from the website and town pages a new client finds you on to the paid download, so the client
         only ever needs one branded link and you stop juggling a website builder, a review tool, an invoicing app, and
         a cloud drive.
       </p>
       <p>
         Below we separate the three kinds of drone software, compare the business tools pilots actually use, and
         recommend a setup for a side hustle, a full-time solo operator, and a multi-pilot team. Competitor pricing
-        links to each vendor&apos;s official page.
+        links to each vendor&apos;s official page, checked December 3 to 5, 2026.
       </p>
     </>
   ),
@@ -124,7 +129,8 @@ export const article: BlogArticle = {
           <p>
             Drone pilots cover wide service areas. A job 70 miles out eats half a day before the props spin. If your
             quoting process doesn&apos;t add a travel fee consistently, you either forget it or apply it unevenly
-            across clients.
+            across clients. And if your scheduling doesn&apos;t know where jobs are, you end up booking a roof
+            inspection 50 minutes from the previous one with 20 minutes to get there.
           </p>
           <FreeResourceCallout tool="drone-pricing" note="Price a drone photo or video job, travel included, in three steps and download a branded quote." />
           <h3>Weather moves the calendar</h3>
@@ -268,11 +274,22 @@ export const article: BlogArticle = {
             Look for line-item estimates you can version when the client changes scope, a PDF they can forward to
             whoever approves spending, and some way to add travel fees without doing math by hand on every job.
           </p>
+          <h3>Travel fees and drive time that come from real roads</h3>
+          <p>
+            Price travel by driving distance, not ZIP code: per mile after a set number of free miles, or distance
+            tiers, with a cap, and a quote required beyond your normal radius. And if clients can book themselves, the
+            open times need to account for the drive between jobs. In ShootPortal, Instant Booking (off, optional or
+            required) only shows times that fit your working hours, service lengths, buffers, existing shoots, Google or
+            Outlook busy times and the real drive from your previous job, and holds a picked time for 10 minutes. Our{" "}
+            <BlogLink slug="best-real-estate-photography-booking-software">booking software guide</BlogLink> explains
+            how that calculation works.
+          </p>
           <h3>Rescheduling without a phone tag marathon</h3>
           <p>
             Weather means you&apos;ll move shoots. The useful question isn&apos;t &quot;does it have a calendar?&quot;
             but &quot;how many messages does a reschedule take?&quot; A flow where you offer a few new times and the
-            client picks one in one place saves real time over texting.
+            client picks one in one place saves real time over texting. Many pilots never let clients self-book at
+            all, and that&apos;s fine: offering up to 3 checked times keeps the weather call with you.
           </p>
           <h3>Deposits and payment tied to delivery</h3>
           <p>
@@ -303,13 +320,15 @@ export const article: BlogArticle = {
               the same project, with no extra seat to pay for.
             </p>
           </ProductCallout>
-          <h3>A website that books the work</h3>
+          <h3>A website that books the work, and pages for every town you fly</h3>
           <p>
-            Commercial clients and agents check your website before they call. If the site and the booking form are
-            part of your business software, every inquiry lands as a client record and a project with an estimate
-            attached, instead of an email you retype.
+            Commercial clients and agents check your website before they call, and many find you by searching
+            &quot;drone photographer&quot; plus their town. If the site and the booking form are part of your business
+            software, every inquiry lands as a client record and a project with an estimate attached, instead of an
+            email you retype. ShootPortal also publishes a page for each town you serve (pick them by ZIP and radius, up
+            to 1,000) with a map of your area showing the highways, which suits pilots who cover a wide region.
           </p>
-          <Figure caption="A media business website built in ShootPortal, with portfolio, services, and a Book a Shoot button that turns visitors into projects with an instant estimate.">
+          <Figure caption="Real ShootPortal screen: a business website with portfolio, services and a Book a Shoot button that turns visitors into projects with an instant estimate.">
             <AppScreen view="business-website" />
           </Figure>
           <h3>Room to add pilots</h3>
@@ -336,8 +355,8 @@ export const article: BlogArticle = {
             columns={[
               "Tool",
               "Type",
-              "Entry price (Oct 2026)",
-              "Client portal",
+              "Entry price (Dec 2026)",
+              "Website and city pages",
               "Media delivery",
               "Distance-based travel fees",
               "Time-stamped video review",
@@ -349,7 +368,7 @@ export const article: BlogArticle = {
                 "ShootPortal",
                 "All-in-one: website, workflow, review, delivery",
                 "Flat monthly subscription",
-                <Yes key="a" />,
+                <Yes key="a">Six designs; up to 1,000 town pages</Yes>,
                 <Yes key="b">Photos, video, 3D/map embeds</Yes>,
                 <Yes key="b1">By driving distance</Yes>,
                 <Yes key="b2">Pinned to the frame</Yes>,
@@ -357,18 +376,18 @@ export const article: BlogArticle = {
                 <No key="c" />,
               ],
               ["Dronedesk", "Drone ops + business", "See official pricing", "Not stated", "Not stated", "Not stated", "Not stated", "Not stated", <Yes key="d" />],
-              ["HoneyBook", "Creative CRM", "$29/mo billed yearly", <Yes key="e" />, <No key="f">Via Pic-Time integration</No>, "Not stated", <No key="f1" />, <No key="f2">No native delivery</No>, <No key="g" />],
-              ["Dubsado", "Creative CRM", "$335/yr", <Yes key="h" />, <No key="i" />, "Not stated", <No key="i1" />, <No key="i2">No native delivery</No>, <No key="j" />],
-              ["Studio Ninja", "Photography CRM", "$16/mo", <Yes key="k" />, <No key="l">Via integrations</No>, "Not stated", <No key="l1" />, <No key="l2">No native delivery</No>, <No key="m" />],
-              ["Jobber", "Field service", "$29/mo billed annually", <Yes key="n">Client Hub</Yes>, <No key="o" />, "Not stated", <No key="o1" />, <No key="o2">No media delivery</No>, <No key="p" />],
+              ["HoneyBook", "Creative CRM", "$29/mo billed annually", "Not stated", <No key="f">Via Pic-Time integration</No>, "Not stated", "Not stated", <No key="f2">No native delivery</No>, <No key="g" />],
+              ["Dubsado", "Creative CRM", "$335/yr", "Not stated", "Not stated", "Not stated", "Not stated", "Not stated", <No key="j" />],
+              ["Studio Ninja", "Photography CRM", "See official pricing", "Not stated", <No key="l">Via integrations</No>, "Not stated", <No key="l1" />, <No key="l2">No native delivery</No>, <No key="m" />],
+              ["Jobber", "Field service", "$29/mo billed annually", "Not stated", <No key="o" />, "Not stated", <No key="o1" />, <No key="o2">No media delivery</No>, <No key="p" />],
               ["Housecall Pro", "Field service", "$59/mo billed annually", "Not stated", <No key="q" />, "Not stated", <No key="q1" />, <No key="q2">No media delivery</No>, <No key="r" />],
-              ["Aryeo", "Real estate media", "Free Lite; Pro from $49/mo", <Yes key="s">Agent portal</Yes>, <Yes key="t" />, <Yes key="t1">Distance or time</Yes>, "Not stated", "Not stated", <No key="u" />],
+              ["Aryeo", "Real estate media", "Free Lite; Pro from $49/mo", "Not stated", <Yes key="t" />, "Not stated", "Not stated", "Not stated", <No key="u" />],
               ["HDPhotoHub", "Real estate media", "$5–$10 per delivery", "Not stated", <Yes key="v" />, "Not stated", "Not stated", <Yes key="v1">Pay to Download</Yes>, <No key="w" />],
             ]}
             note={
               <>
-                Prices from each vendor&apos;s official pricing page, checked October 15, 2026, and linked in the
-                reviews below. Card processing fees are charged separately by each payment provider. The three middle
+                Prices from each vendor&apos;s official pricing page, checked December 3 to 5, 2026, and linked in the
+                reviews below. Studio Ninja&apos;s prices didn&apos;t load when we checked. Card processing fees are charged separately by each payment provider. The three middle
                 columns are the drone-specific client workflow: pricing a job by distance, collecting video feedback,
                 and holding finals until the balance is paid. No tool in this table covers both those and flight
                 logging, which is why most operators keep a flight app alongside their business platform.
@@ -411,39 +430,41 @@ export const article: BlogArticle = {
             }
             bestFor="Our pick for solo pilots and small teams doing aerial photo, video, mapping, and real estate work who want their website, quoting, rescheduling, video review, payment, and delivery in one place."
             pros={[
-              "Business website in six designs with portfolio, services, and a Book a Shoot form on your own domain; every request creates the client, the project, and an instant estimate",
-              "Versioned proposals with expiry dates and PDFs, plus travel fees from driving distance (mileage tiers, or a free radius plus a per-mile rate with a cap)",
-              "Instant Booking lets clients pick an open time checked against your hours, existing shoots, Google and Outlook busy times, and drive time; for weather moves, offer up to 3 checked times and the client taps one",
+              "Business website in six designs with portfolio, services and Book a Shoot on your own domain, plus a page for each town you serve; every request creates the client, the project and an instant estimate",
+              "Versioned proposals with expiry dates and PDFs, plus travel fees by driving distance (per mile with free miles, or tiers, with a maximum fee); far addresses can require a quote",
+              "Optional Instant Booking: clients pick an open time checked against your hours, service lengths, buffers, existing shoots, Google and Outlook busy times and real drive time; or offer up to 3 checked times for weather moves",
               "Video review that replaces Dropbox Replay or Frame.io: comments pinned to the second and the spot on the frame, threaded replies, resolve and reopen, numbered versions",
-              "Deliver photos, video, Kuula tours, and 3D or map embeds from DroneDeploy, Pix4D, Agisoft, Matterport, Polycam, ArcGIS, Cesium, and others, with resumable uploads for large files",
+              "Deliver photos, video, Kuula tours, and 3D or map embeds from DroneDeploy, PIX4Dcloud, Agisoft Cloud, Matterport, Polycam, ArcGIS, Cesium and others",
               "Deposits on approval and optional download unlock after final payment, paid into your own Stripe account",
-              "Property website, social posts, and print flyer for real estate aerial jobs, included free or sold to the agent as an add-on",
+              "Built-in photo editor that opens drone RAW (DJI DNG) and merges 2 to 9 brackets into HDR",
+              "Property website (six designs) and Social Media Kit for real estate aerial jobs, included free or sold to the agent as add-ons",
             ]}
             cons={[
               "Built for the client side of the business; keep your flight-ops app (Aloft, AirData, or similar) alongside it for logs and airspace",
               "No contracts or e-signatures, so commercial clients who need a signed agreement need a separate tool",
+              "Payments run through Stripe only",
             ]}
           >
             <p>
               ShootPortal&apos;s founder holds a Part 107 certificate and runs a drone photography business, and the
               product is organized the way those jobs actually run: around the project, not around a storefront or a
-              flight. A new client finds you on your ShootPortal website and clicks Book a Shoot, with no account
+              flight. A new client finds you on your website or the page for their town and clicks Book a Shoot, with no account
               needed. They enter the site address, pick services from your catalog, and add a preferred date, and they
               see a preliminary estimate with the travel fee already calculated from the drive to the job. You
               send the official, versioned proposal.
             </p>
             <p>
               Here&apos;s how a typical commercial job moves. The client approves the proposal in one click, and a
-              deposit request can go out automatically. The client picks an open shoot time with Instant Booking, or you offer up to
-              three checked times. When the wind forecast kills the day, you offer new times and the client picks one,
+              deposit request can go out automatically. The client picks an open shoot time with Instant Booking (if you
+              turn it on), or you offer up to three checked times. When the wind forecast kills the day, you offer new times and the client picks one,
               with the exchange kept on the project instead of in a text thread. After the flight, you upload the edit, the stills, and the DroneDeploy or Pix4D link, and
               touch up any stills in the built-in photo editor without leaving the project.
             </p>
             <p>
               The client approves each deliverable or sends written feedback, and pins video comments to the exact
               second and spot on the frame. You reply, resolve, and upload version 2; they see it as V2 · Latest and
-              approve. They pay the balance by card, Apple Pay, or Google Pay, and the originals, a ZIP, or MLS-size
-              copies unlock automatically.
+              approve. They pay the balance by card, Apple Pay or Google Pay straight to your Stripe account (ShootPortal
+              takes 0%), and the full-size files, a ZIP or MLS-size copies unlock automatically.
             </p>
             <Figure caption="Left: a flyover film on version 2 with the client's time-stamped comments, your replies, and Resolve buttons. Right: what the client sees on their phone, no app to install and no Dropbox Replay or Frame.io seat to pay for.">
               <TwoSidedScreens business="video-review" client="phone-video-review" />
@@ -494,19 +515,19 @@ export const article: BlogArticle = {
             tagline="All-in-one CRM for creative service businesses"
             pricing={
               <>
-                List prices: Starter $29, Essentials $49, Premium $109 per month billed yearly ($36, $59, $129 billed
-                monthly). 30-day free trial. <Ext href="https://www.honeybook.com/pricing">Official pricing</Ext>
+                Starter $29, Essentials $49, Premium $109 per month billed annually (see their site for monthly
+                billing). 30-day free trial, no card. <Ext href="https://www.honeybook.com/pricing">Official pricing</Ext>
               </>
             }
             bestFor="Pilots whose work is client-relationship heavy (events, brand content) and who want contracts and proposals handled well."
             pros={[
-              "Proposals, contracts with e-signature, invoices, and payments in one flow",
-              "Client portal on all plans",
-              "Automations, SMS reminders, and QuickBooks Online from Essentials up",
+              "Proposals, contracts, invoices and payments in one flow",
+              "Scheduler, automations and team members from Essentials",
+              "QuickBooks Online from Essentials",
             ]}
             cons={[
               "No native galleries or media delivery (Pic-Time integration instead)",
-              "Starter has no automations and limits the scheduler",
+              "Automations and the scheduler start on Essentials",
               "Nothing drone- or location-specific, such as travel fees by distance",
             ]}
           />
@@ -523,8 +544,8 @@ export const article: BlogArticle = {
               </>
             }
             bestFor="Pilots who like to build their own intake forms and automated workflows."
-            pros={["Client portal and invoicing with payment plans on both plans", "Contracts and lead capture forms", "Extra users priced in bands; first 3 extra users free"]}
-            cons={["Automated workflows and advanced scheduling are Premier-only", "No gallery or media delivery", "Setup takes time to get right"]}
+            pros={["Client portal, invoices and payment plans", "Contracts with e-signatures, questionnaires and lead forms", "3 extra users free, then paid tiers from $25/month"]}
+            cons={["Automated workflows and the scheduler are on Premier", "Photo galleries and file delivery not mentioned", "You design forms and workflows yourself"]}
           />
 
           <ToolCard
@@ -534,8 +555,8 @@ export const article: BlogArticle = {
             tagline="Field-service management: quotes, scheduling, invoicing, and a client hub"
             pricing={
               <>
-                Core $29/mo billed annually ($49 month to month); Connect from $99; Grow from $149; Plus from $399 (5
-                users). 14-day trial, no card. <Ext href="https://www.getjobber.com/pricing/">Official pricing</Ext>
+                Core $29, Connect $99, Grow $149 per month billed annually ($49, $139, $199 month to month); Plus on
+                request. 14-day trial, no card. <Ext href="https://www.getjobber.com/pricing/">Official pricing</Ext>
               </>
             }
             bestFor="Pilots doing recurring inspection, roof, or site work who think of themselves as a field-service company."
@@ -550,8 +571,8 @@ export const article: BlogArticle = {
             tagline="Home-service scheduling, dispatch, and invoicing"
             pricing={
               <>
-                Basic $59/mo billed annually ($79 monthly), Essentials $149 ($189), Max $299 ($329). 14-day trial of
-                Max, no card. <Ext href="https://www.housecallpro.com/pricing/">Official pricing</Ext>
+                Basic $59/mo billed annually ($79 monthly), Essentials $149 ($189), Max $299 ($329). 14-day trial, no
+                card. <Ext href="https://www.housecallpro.com/pricing/">Official pricing</Ext>
               </>
             }
             bestFor="Multi-pilot teams running high volumes of short, repeatable jobs with dispatch needs."
@@ -566,29 +587,29 @@ export const article: BlogArticle = {
             tagline="Budget-friendly photography CRM with workflows on every tier"
             pricing={
               <>
-                Starter $16/mo (5 active jobs), Pro $27/mo, Master $40/mo; save 17% yearly. 7-day trial, no card.{" "}
-                <Ext href="https://www.studioninja.co/pricing/">Official pricing</Ext>
+                Starter, Pro and Master plans. Prices didn&apos;t load when we checked on December 5, 2026; see{" "}
+                <Ext href="https://www.studioninja.co/pricing/">Studio Ninja&apos;s official pricing</Ext>.
               </>
             }
             bestFor="Side-hustle pilots who mostly shoot photo work and want inexpensive CRM and booking."
             pros={["Workflow automation on all tiers", "Stripe, QuickBooks, Xero, and Google Calendar integrations", "Galleries via Pic-Time or ShootProof"]}
-            cons={["Starter capped at 5 active jobs", "No native media delivery", "Built around photo sessions, not site-based jobs"]}
+            cons={["No native media delivery", "Built around photo sessions, not site-based jobs"]}
           />
 
           <ToolCard
             id="tool-aryeo"
             name="Aryeo"
             url="https://www.aryeo.com/pricing"
-            tagline="Real estate media ordering and delivery platform owned by Zillow"
+            tagline="Real estate media ordering and delivery, with a free Lite plan"
             pricing={
               <>
-                Lite free; Pro $49/$99/$179 per month with annual listing caps; Enterprise custom.{" "}
+                Lite free; Pro $49, $99 or $179 per month (100, 250 or 500 listings a year); Enterprise custom.{" "}
                 <Ext href="https://www.aryeo.com/pricing">Official pricing</Ext>
               </>
             }
             bestFor="Drone pilots whose work is mostly listing aerials for agents, especially in Zillow Showcase markets."
-            pros={["Agent ordering and an agent login portal", "Aryeo says it's the only platform delivering media for Zillow Showcase listings", "Free Lite tier for delivery"]}
-            cons={["Built around listings, not acreage, inspection, or commercial jobs", "Pro tiers cap annual listings"]}
+            pros={["Online order forms and an agent login portal", "Delivers media for Zillow Showcase listings", "Free Lite plan for delivery pages"]}
+            cons={["Built around listings, not acreage, inspection or commercial jobs", "Pro tiers cap annual listings and team members"]}
           >
             <p>
               If you&apos;re a drone pilot whose calendar is mostly real estate, read our{" "}
@@ -609,7 +630,7 @@ export const article: BlogArticle = {
               </>
             }
             bestFor="Seasonal real estate aerial work where a subscription would sit idle in slow months."
-            pros={["Pay to Download with Stripe or Square", "Matterport, iGUIDE, Zillow 3D, and any embed URL", "Unlimited team members"]}
+            pros={["Pay to Download; Stripe or Square", "Matterport, iGUIDE, Zillow 3D or any embed link", "Unlimited team members at no extra cost"]}
             cons={["Per-delivery pricing grows with volume", "Listing-centric; less suited to custom commercial quotes"]}
           />
 
@@ -638,7 +659,7 @@ export const article: BlogArticle = {
             fits={[
               {
                 who: "Solo pilots selling custom jobs",
-                why: "Acreage, deliverables, and distance change every quote. Proposals are versioned with PDFs, and travel fees come from rules you set instead of mental math.",
+                why: "Acreage, deliverables and distance change every quote. Proposals are versioned with PDFs, and travel fees come from driving distance and rules you set instead of mental math.",
               },
               {
                 who: "Pilots who deliver video",
@@ -650,15 +671,15 @@ export const article: BlogArticle = {
               },
               {
                 who: "Real estate aerial specialists",
-                why: "MLS-size and Print downloads for agents, plus a property website, Just Listed posts, and a flyer for each listing that you can sell as an add-on.",
+                why: "Full-size and MLS-size downloads for agents, plus a property website and Social Media Kit for each listing that you can sell as add-ons.",
               },
               {
-                who: "Pilots who need a professional web presence",
-                why: "A website with your portfolio, services, testimonials, and a Book a Shoot form on your own domain, feeding requests straight into projects.",
+                who: "Pilots covering a wide region",
+                why: "A website plus a page for each town you serve, a highway map of your area, and booking that checks the real drive between jobs.",
               },
               {
                 who: "Small teams of two or three",
-                why: "Unlimited staff accounts with granular permissions and per-project assignment, so a second pilot or editor sees their jobs without your whole client list.",
+                why: "Staff accounts are not limited, with more than two dozen permissions and per-project assignment, so a second pilot or editor sees their jobs without your whole client list.",
               },
             ]}
           />
@@ -696,6 +717,58 @@ export const article: BlogArticle = {
       ),
     },
     {
+      id: "get-found-locally",
+      title: "How do drone pilots get found by local clients?",
+      tocLabel: "Getting found locally",
+      body: () => (
+        <>
+          <p>
+            Most commercial and real estate clients search for a drone pilot in their own town, then check the website
+            before they call. Business software that only starts at the quote misses that step. Here is what helps,
+            without promising any ranking:
+          </p>
+          <ul>
+            <li>
+              <strong>A real website with Book a Shoot on every page.</strong> ShootPortal builds it during setup from
+              your services and branding, in one of six designs, and it&apos;s live at your ShootPortal address right
+              away. Connect your own domain and redirect up to 30 old pages.
+            </li>
+            <li>
+              <strong>A page for each town you serve.</strong> Pick towns by ZIP and radius (10 to 100 miles) or by name,
+              from U.S. Census data, up to 1,000. Each page is written from a template library (no AI), mentions only the
+              services you sell, and shows local portfolio work, reviews, an FAQ and Book a Shoot.
+            </li>
+            <li>
+              <strong>A map of where you fly.</strong> The service area map labels interstates and highway numbers, which
+              tells a client at a glance whether you cover their site.
+            </li>
+            <li>
+              <strong>Fresh work without the busywork.</strong> Delivered projects are suggested for your portfolio, and
+              one click publishes the photos you pick to the portfolio and the matching town page. Addresses and client
+              names are never shown.
+            </li>
+            <li>
+              <strong>Technical SEO you don&apos;t have to think about.</strong> A sitemap, business, service and FAQ
+              structured data, and search engines notified when pages change. The SEO &amp; Visibility dashboard shows
+              every published page with its index status and, once you connect Google Search Console, clicks,
+              impressions and top searches.
+            </li>
+          </ul>
+          <Figure caption="Real ShootPortal screen: a service area map on a business website, with the towns served and highways labeled (demo business).">
+            <AppScreen view="site-map" />
+          </Figure>
+          <Figure caption="Real ShootPortal screen: the SEO & Visibility overview with a setup checklist, recommended actions and website health.">
+            <AppScreen view="seo-overview" />
+          </Figure>
+          <p>
+            For the strategy behind it (Google Business Profile, reviews, town pages that aren&apos;t thin), read{" "}
+            <BlogLink slug="local-seo-for-real-estate-photographers">local SEO for real estate photographers</BlogLink>{" "}
+            and see our <SiteLink href="/local-seo-for-photographers">local SEO features</SiteLink>.
+          </p>
+        </>
+      ),
+    },
+    {
       id: "by-business-size",
       title: "Which setup fits your drone business size?",
       tocLabel: "Recommendations by size",
@@ -724,9 +797,9 @@ export const article: BlogArticle = {
           </p>
           <h3>Multi-pilot team</h3>
           <p>
-            Now permissions, job assignment, and consistency matter. ShootPortal includes unlimited staff accounts with
-            about 25 granular permissions and presets (Editor, Coordinator, Full access except money), so you can
-            assign a pilot or editor to specific projects, keep pricing and payouts private, and give every client the
+            Now permissions, job assignment and consistency matter. ShootPortal staff accounts are not limited, with more
+            than two dozen permissions and presets. Each pilot has their own hours, booking goes to the best fit by drive,
+            workload and services, and you can assign a pilot or editor to specific projects, keep pricing and payouts private, and give every client the
             same branded experience no matter who flew the job.
           </p>
           <PickGrid
@@ -739,7 +812,7 @@ export const article: BlogArticle = {
               {
                 who: "Mostly real estate aerials",
                 pick: "ShootPortal",
-                why: "MLS-size downloads, pay-to-download, and a property website and marketing kit you can sell to the agent.",
+                why: "MLS-size downloads, pay to download, and a property website and Social Media Kit you can sell to the agent.",
               },
               {
                 who: "Paying for Dropbox Replay or Frame.io",
@@ -770,8 +843,8 @@ export const article: BlogArticle = {
           <ul>
             <li>
               <strong>Real estate aerial specialist:</strong> a LAANC/flight app such as Aloft, plus ShootPortal for
-              agent requests, pay-to-download delivery in Print and MLS sizes, and a property website and social kit for
-              each listing.
+              agent requests, pay-to-download delivery in full and MLS sizes, and a property website and Social Media Kit
+              for each listing.
             </li>
             <li>
               <strong>Construction and mapping:</strong> AirData or DroneLogbook for logs, DroneDeploy or Pix4D for
@@ -886,13 +959,26 @@ export const article: BlogArticle = {
     {
       question: "Does ShootPortal include a website for my drone business?",
       answerText:
-        "Yes. The Sites builder includes six designs (Modern, Luxury, Cinematic, Studio, Architectural, and Minimal) with a hero photo or video, portfolio, services, testimonials, and a Book a Shoot form, on your own domain or a free yourstudio.shootportal.app address. Requests from the site become client records and projects automatically.",
+        "Yes. Setup builds a business website from your services and branding in one of six designs (Modern, Luxury, Cinematic, Studio, Architectural and Minimal), with Home, Portfolio, Services, About, FAQ, Service Areas, Contact and Book a Shoot pages. It's live at your ShootPortal address right away, and you can connect your own domain. Requests from the site become client records and projects automatically.",
       answer: (
         <p>
-          Yes. The Sites builder includes six designs (Modern, Luxury, Cinematic, Studio, Architectural, and
-          Minimal) with a hero photo or video, portfolio,
-          services, testimonials, and a Book a Shoot form, on your own domain or a free yourstudio.shootportal.app
-          address. Requests from the site become client records and projects automatically.
+          Yes. Setup builds a business website from your services and branding in one of six designs (Modern, Luxury,
+          Cinematic, Studio, Architectural and Minimal), with Home, Portfolio, Services, About, FAQ, Service Areas,
+          Contact and Book a Shoot pages. It&apos;s live at your ShootPortal address right away, and you can connect your
+          own domain. Requests from the site become client records and projects automatically.
+        </p>
+      ),
+    },
+    {
+      question: "Can clients book a drone shoot online without double-booking me?",
+      answerText:
+        "Yes, if you want them to. ShootPortal's Instant Booking can be off, optional or required. When it's on, clients only see times that fit your working hours, service lengths, buffers, existing shoots, Google or Outlook busy times and the real drive time between jobs, and a picked time is held for 10 minutes. For weather-dependent flights, leave it off and offer up to 3 checked times instead.",
+      answer: (
+        <p>
+          Yes, if you want them to. ShootPortal&apos;s Instant Booking can be off, optional or required. When it&apos;s
+          on, clients only see times that fit your working hours, service lengths, buffers, existing shoots, Google or
+          Outlook busy times and the real drive time between jobs, and a picked time is held for 10 minutes. For
+          weather-dependent flights, leave it off and offer up to 3 checked times instead.
         </p>
       ),
     },
@@ -912,20 +998,20 @@ export const article: BlogArticle = {
     {
       question: "How should drone pilots charge for travel?",
       answerText:
-        "Use a consistent rule, such as a free radius plus a per-mile rate, or mileage tiers, and put it on every estimate. Software that calculates the fee from the job address keeps it consistent across clients.",
+        "Use one rule based on driving distance: free miles plus a per-mile rate, or distance tiers, with a maximum fee (trips over it are quoted by hand), and require a quote for jobs beyond your normal area. ShootPortal calculates the fee from the driving distance and adds it to the instant estimate.",
       answer: (
         <p>
-          Use a consistent rule, such as a free radius plus a per-mile rate or mileage tiers, and put it on every
-          estimate. Software that calculates the fee from the job address keeps it consistent across clients.
-          ShootPortal calculates travel fees from driving distance using rules you set.
+          Use one rule based on driving distance: free miles plus a per-mile rate, or distance tiers, with a maximum fee
+          (trips over it are quoted by hand), and require a quote for jobs beyond your normal area. ShootPortal calculates the fee from the driving
+          distance and adds it to the instant estimate.
         </p>
       ),
     },
   ],
-  related: ["best-photography-crm-software", "best-photo-video-delivery-platforms", "best-real-estate-photography-software"],
+  related: ["how-to-start-drone-photography-business", "drone-photography-pricing-guide", "photography-workflow-automation"],
   cta: {
     title: "Run the whole business behind the footage.",
-    body: "Keep your flight app for the airspace. Use ShootPortal for everything client-facing: your website, proposals with travel fees, weather reschedules, frame-pinned video review, deposits, and delivery of photos, video, and map embeds under your brand.",
+    body: "Keep your flight app for the airspace. Use ShootPortal for everything client-facing: your website and town pages, quotes with mileage travel fees, drive-time scheduling, weather reschedules, frame-pinned video review, deposits and delivery of photos, video and map embeds.",
     secondaryHref: "/how-it-works",
     secondaryLabel: "See how it works",
   },

@@ -8,6 +8,7 @@ import {
   FileText,
   Globe,
   Home,
+  MapPin,
   Megaphone,
   MessageSquareText,
   Monitor,
@@ -25,8 +26,9 @@ import { cn } from "@/lib/utils";
  * Screens show demo businesses with sample clients and fictional addresses.
  */
 
-type Desktop = { kind: "desktop"; url: string; alt: string; w: number; h: number; side: "business" | "client" | "public" };
-type Phone = { kind: "phone"; alt: string; side: "business" | "client" | "public"; w?: number; h?: number; file?: string };
+type Desktop = { kind: "desktop"; url: string; alt: string; w: number; h: number; side: "business" | "client" | "public"; src?: string };
+type PhoneSrc = { src?: string };
+type Phone = { kind: "phone"; alt: string; side: "business" | "client" | "public"; w?: number; h?: number; file?: string } & PhoneSrc;
 
 const SCREENS = {
   "video-review": {
@@ -233,6 +235,72 @@ const SCREENS = {
   "phone-portal-finished": { kind: "phone", side: "client", alt: "Client portal on a phone: a finished project with Download All" },
   "phone-request-form": { kind: "phone", side: "public", alt: "The branded Book a Shoot form on a phone" },
   "phone-property-website": { kind: "phone", side: "public", alt: "A ShootPortal property website on a phone" },
+  "site-city": {
+    kind: "desktop",
+    side: "public",
+    url: "coastallight.shootportal.app/service-areas/orange-beach-al",
+    alt: "A service area page for Orange Beach, Alabama, built by ShootPortal: its own headline, breadcrumbs, local copy and a Book a Shoot button",
+    w: 2400,
+    h: 1500,
+    src: "/solutions/growth/site-city.webp",
+  },
+  "site-map": {
+    kind: "desktop",
+    side: "public",
+    url: "coastallight.shootportal.app/service-areas",
+    alt: "Service area map on a ShootPortal website: 41 cities around Pensacola and the Alabama coast, with I-10, US 98, US 29 and other highways labeled",
+    w: 2400,
+    h: 1234,
+    src: "/solutions/growth/site-map.webp",
+  },
+  "service-areas-search": {
+    kind: "desktop",
+    side: "business",
+    url: "coastallight.shootportal.app/admin/website",
+    alt: "Adding service areas in ShootPortal: 37 nearby cities found within 25 miles of ZIP 32502, all selected, ready to publish a page for each",
+    w: 1536,
+    h: 960,
+    src: "/solutions/growth/service-areas-search.webp",
+  },
+  "seo-overview": {
+    kind: "desktop",
+    side: "business",
+    url: "coastallight.shootportal.app/admin/seo",
+    alt: "ShootPortal's SEO & Visibility overview: website live, a setup checklist, recommended actions and website health",
+    w: 2400,
+    h: 1500,
+    src: "/solutions/growth/seo-overview.webp",
+  },
+  "seo-pages": {
+    kind: "desktop",
+    side: "business",
+    url: "coastallight.shootportal.app/admin/seo",
+    alt: "SEO & Visibility pages list: 56 published pages, including the homepage, portfolio, services, FAQ and every city page",
+    w: 2400,
+    h: 1500,
+    src: "/solutions/growth/seo-pages.webp",
+  },
+  "booking-times": {
+    kind: "desktop",
+    side: "client",
+    url: "coastallight.shootportal.app/request",
+    alt: "Instant Booking: right after requesting a shoot, the client sees the instant estimate and picks an open time that already accounts for drive time",
+    w: 2400,
+    h: 1500,
+    src: "/solutions/growth/booking-times.webp",
+  },
+  "portfolio-suggested": {
+    kind: "desktop",
+    side: "business",
+    url: "coastallight.shootportal.app/admin/website",
+    alt: "Portfolio settings: delivered projects suggested for the website, each with an Add to Portfolio button",
+    w: 2400,
+    h: 1500,
+    src: "/solutions/growth/portfolio-suggested.webp",
+  },
+  "phone-site-city": { kind: "phone", side: "public", alt: "A ShootPortal service area page for Orange Beach on a phone", src: "/solutions/growth/site-city-phone.webp" },
+  "phone-booking-times": { kind: "phone", side: "client", alt: "Instant Booking on a phone: open times for the chosen day", src: "/solutions/growth/booking-times-phone.webp" },
+  "phone-booking-estimate": { kind: "phone", side: "client", alt: "Right after requesting a shoot on a phone: the instant estimate, then Book a time now or Request without scheduling", src: "/solutions/growth/booking-estimate-phone.webp" },
 } satisfies Record<string, Desktop | Phone>;
 
 export type AppScreenView = { [K in keyof typeof SCREENS]: (typeof SCREENS)[K] extends { kind: "desktop" } ? K : never }[keyof typeof SCREENS];
@@ -252,7 +320,7 @@ export function AppScreen({ view, alt, sizes = "(min-width: 1024px) 760px, 100vw
         <span className="ml-3 truncate rounded-md bg-white px-3 py-1 text-xs text-[#64748B] ring-1 ring-[#E2E8F0]">{v.url}</span>
       </div>
       <Image
-        src={`/blog/screens/${view}.webp`}
+        src={v.src ?? `/blog/screens/${view}.webp`}
         alt={alt ?? v.alt}
         width={v.w}
         height={v.h}
@@ -275,7 +343,7 @@ export function PhoneScreen({ view, alt, className }: { view: PhoneScreenView; a
       )}
     >
       <Image
-        src={`/blog/screens/${v.file ?? view}.webp`}
+        src={v.src ?? `/blog/screens/${v.file ?? view}.webp`}
         alt={alt ?? v.alt}
         width={v.w ?? 780}
         height={v.h ?? 1688}
@@ -334,18 +402,18 @@ export function ScreenTrio({ views }: { views: [AppScreenView, AppScreenView, Ap
 }
 
 const PLATFORM: { icon: LucideIcon; title: string; body: string; replaces?: string }[] = [
-  { icon: Globe, title: "Business website", body: "A professional website with your services, portfolio, and a Book a Shoot button, on your own domain.", replaces: "Squarespace / Wix" },
-  { icon: ClipboardList, title: "Booking & requests", body: "A branded request form that creates the client, the project, and an instant estimate.", replaces: "Booking forms" },
-  { icon: FileText, title: "Estimates & proposals", body: "Line-item proposals with deposits. Clients approve online in one click.", replaces: "PDF quotes" },
-  { icon: CalendarClock, title: "Scheduling", body: "Propose a shoot time; the client accepts or counters. Shoots push to your Google Calendar.", replaces: "Scheduling by text" },
-  { icon: Users, title: "CRM & client portal", body: "Every agent, property, message, and payment in one record, and one branded portal for each client.", replaces: "Spreadsheets / CRM" },
-  { icon: Brush, title: "Photo editor", body: "One-click Auto, light, color, curves, HDR and B&W looks, saved straight back to the project.", replaces: "Editing round-trips" },
+  { icon: Globe, title: "Business website", body: "A professional website in one of six designs, with your services, portfolio, FAQ and a Book a Shoot button, on your own domain.", replaces: "Squarespace / Wix" },
+  { icon: MapPin, title: "City pages & local SEO", body: "A page for every town you serve, a highway map of your area, sitemaps and an SEO dashboard with Search Console data.", replaces: "SEO agencies / page builders" },
+  { icon: CalendarClock, title: "Instant Booking", body: "Clients pick an open time that already accounts for drive time, buffers and your calendar. Optional, or offer times instead.", replaces: "Calendly / scheduling by text" },
+  { icon: FileText, title: "Estimates & proposals", body: "An instant estimate with driving-distance travel fees, then line-item proposals clients approve online.", replaces: "PDF quotes" },
+  { icon: Users, title: "CRM & client portal", body: "Every agent, property, message and payment in one record, and one branded portal for each client.", replaces: "Spreadsheets / CRM" },
+  { icon: Brush, title: "Photo editor", body: "Edit in the browser, open RAW files, merge brackets into HDR, and save straight back to the project.", replaces: "Editing round-trips" },
   { icon: MessageSquareText, title: "Video review", body: "Time-stamped client comments pinned to the frame, threaded replies, numbered versions, approvals.", replaces: "Dropbox Replay / Frame.io" },
   { icon: CreditCard, title: "Invoices & payments", body: "Card, wallet, or bank payments straight to your Stripe. ShootPortal takes no cut.", replaces: "Separate invoicing apps" },
   { icon: PackageCheck, title: "Delivery", body: "Branded galleries, full-size or MLS-size downloads, ZIPs, and downloads that unlock after payment.", replaces: "Dropbox / Google Drive" },
-  { icon: Home, title: "Property websites", body: "A single-property listing site in Modern, Luxury, or Coastal designs, built from the photos you delivered.", replaces: "Listing site tools" },
-  { icon: Megaphone, title: "Marketing kit", body: "Just Listed posts, Stories, an Instagram carousel, and print flyers. Include it, or sell it as an add-on.", replaces: "Canva templates" },
-  { icon: Workflow, title: "Automation", body: "Branded emails, reminders, and stage changes that run on their own at every step.", replaces: "Manual follow-ups" },
+  { icon: Home, title: "Property websites", body: "A single-property listing site in six designs, built from the photos and video you delivered.", replaces: "Listing site tools" },
+  { icon: Megaphone, title: "Social Media Kit", body: "Just Listed posts, Stories, a carousel and a print flyer with a QR code. Include it, or sell it as an add-on.", replaces: "Canva templates" },
+  { icon: Workflow, title: "Automation", body: "Branded emails, reminders, deposits and stage changes that run on their own at every step.", replaces: "Manual follow-ups" },
 ];
 
 /**

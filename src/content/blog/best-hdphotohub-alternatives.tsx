@@ -17,7 +17,7 @@ import { BestFitPanel, ProductCallout, TrialCard } from "@/components/blog/conve
 import { ProductPreview } from "@/components/blog/product-preview";
 import { AllInOnePlatform, AppScreen, TwoSidedScreens } from "@/components/blog/app-screen";
 
-/** Parses "$59" → 59 so break-even math tracks live pricing. Null when unavailable. */
+/** Parses "$59" to 59 so break-even math tracks live pricing. Null when unavailable. */
 function monthlyPrice(ctx: BlogRenderContext): number | null {
   if (!ctx.studioMonthly) return null;
   const n = Number(ctx.studioMonthly.replace(/[^0-9.]/g, ""));
@@ -26,16 +26,16 @@ function monthlyPrice(ctx: BlogRenderContext): number | null {
 
 export const article: BlogArticle = {
   slug: "best-hdphotohub-alternatives",
-  title: "Best HDPhotoHub Alternatives for Real Estate Photographers in 2026",
-  seoTitle: "Best HDPhotoHub Alternatives for Photographers (2026)",
+  title: "Best HDPhotoHub Alternatives for Real Estate Photographers in 2027",
+  seoTitle: "Best HDPhotoHub Alternatives (2027): Break-Even Math",
   description:
-    "Compare HDPhotoHub alternatives on price, property websites, marketing kits, video review, and delivery, with break-even math for pay-per-delivery.",
+    "Compare HDPhotoHub alternatives on price, websites, city pages, booking with drive time and property sites, with break-even math for pay-per-delivery.",
   excerpt:
-    "HDPhotoHub's pay-per-delivery model gets expensive as volume climbs, and its Marketing Kit doubles the price. Here's the break-even math and the HDPhotoHub alternatives worth comparing, led by a flat-priced all-in-one.",
+    "HDPhotoHub's pay-per-delivery model gets expensive as volume climbs. Here's the break-even math, what HDPhotoHub does well, and the alternatives worth comparing, led by a flat-priced all-in-one.",
   category: "software-comparisons",
   authorId: "jackson-bridges",
   publishedAt: "2026-10-15",
-  updatedAt: "2026-12-03",
+  updatedAt: "2026-12-05",
   factsVerifiedAt: "2026-10-15",
   primaryKeyword: "HDPhotoHub alternatives",
   secondaryKeywords: [
@@ -43,33 +43,33 @@ export const article: BlogArticle = {
     "HDPhotoHub pricing",
     "HDPhotoHub competitors",
     "pay per delivery vs subscription",
+    "real estate photography website",
+    "service area pages for photographers",
+    "online booking for photographers",
+    "travel fee calculator by mileage",
     "property website for listings",
-    "real estate marketing kit",
-    "Dropbox Replay alternative",
-    "photo editing for real estate",
   ],
-  readingMinutes: 18,
+  readingMinutes: 17,
   cover: { variant: "layers", label: "Alternatives Guide", alt: "Illustration of layered software panels on a dark indigo background" },
   disclosure: true,
   quickAnswer: {
     heading: "The short answer",
     points: [
       <>
-        <strong>Best HDPhotoHub alternative overall: ShootPortal</strong> (our product). One flat monthly price instead
-        of $5–$10 per delivery, so your busiest months cost the same as your slowest.
+        <strong>The best HDPhotoHub alternative overall is ShootPortal</strong> (our product). One flat monthly price
+        instead of $5 or $10 per delivery, so your busiest month costs the same as your slowest.
       </>,
       <>
-        <strong>It matches HDPhotoHub&apos;s Marketing Kit, and lets you charge for it.</strong> Property websites,
-        social posts, Stories, a carousel, and print flyers for every listing, included free or sold to agents as an
-        add-on at your price.
+        <strong>It adds the part HDPhotoHub doesn&apos;t state: getting found.</strong> A business website, a page for
+        each town you serve and an SEO dashboard with Google Search Console data, in the same plan.
       </>,
       <>
-        <strong>It adds what HDPhotoHub doesn&apos;t advertise:</strong> your own business website, quoted proposals,
-        a built-in photo editor, and frame-pinned video review that replaces Dropbox Replay or Frame.io.
+        <strong>It matches the marketing kit, and lets you charge for it.</strong> Property websites, social posts,
+        Stories, a carousel and a print flyer for every listing, included free or sold to agents at your price.
       </>,
       <>
-        <strong>Other options</strong> include Aryeo (Zillow-owned, Showcase delivery), Spiro ($5 per listing), Tonomo
-        (team dispatch), Rela, RTV, and PhotoFounder, each profiled below with official pricing.
+        <strong>Other options</strong> include Aryeo (Zillow Showcase delivery), Spiro ($5 per listing), Tonomo (team
+        dispatch), Rela, RTV and PhotoFounder, each profiled below.
       </>,
     ],
   },
@@ -77,81 +77,75 @@ export const article: BlogArticle = {
     <>
       <p>
         HDPhotoHub has a loyal following among real estate photographers, and it&apos;s easy to see why: no
-        subscription to justify in a slow January, an unlimited team, and a clean download page that doesn&apos;t make
-        agents log in. So why are so many growing businesses comparing HDPhotoHub alternatives?
+        subscription to justify in a slow January, an unlimited team, and a download page agents don&apos;t have to log
+        into. So why do growing businesses compare <strong>HDPhotoHub alternatives</strong>?
       </p>
       <p>
-        The photographers who look at <strong>HDPhotoHub alternatives</strong> have usually grown into a different
-        shape: more deliveries per month than the per-delivery model rewards, a Marketing Kit that doubles every
-        delivery fee, more non-listing work that doesn&apos;t fit a shopping cart, or video clients asking for revision
-        rounds.
+        Usually because the business changed shape. More deliveries a month than per-delivery pricing rewards. A
+        marketing kit that doubles every delivery fee. A website that doesn&apos;t bring in new agents. More quoted
+        aerial and video work that doesn&apos;t fit a cart.
       </p>
       <p>
-        For those businesses, our pick is <strong>ShootPortal</strong>. It covers what you use HDPhotoHub for
-        (pay-to-download, MLS-size files, property websites, flyers, social graphics) at one flat price, and adds your
-        own website, proposals, photo editing, and video review on the same project. Agents get one branded link to
-        approve, pay, download, and order marketing, with nothing to install.
-      </p>
-      <p>
-        Below we cover what HDPhotoHub does well, when its pricing stops being the cheapest option (with arithmetic you
-        can check), and seven platforms worth comparing. Competitor pricing is from official vendor pages as of October
-        2026.
+        I&apos;m Jackson, a real estate and drone photographer on the Gulf Coast, and I built ShootPortal for my own
+        jobs. For those businesses it&apos;s our pick: it covers what you use HDPhotoHub for (pay before download,
+        MLS-size files, property websites, flyers, social graphics) at one flat price, and adds your website and town
+        pages, optional self-booking with real drive time, estimates, editing and video review. Below: what HDPhotoHub
+        does well, the break-even math, and seven platforms worth comparing.
       </p>
     </>
   ),
   sections: [
     {
       id: "what-hdphotohub-does-well",
-      title: "What HDPhotoHub does well",
+      title: "What does HDPhotoHub do well?",
       tocLabel: "HDPhotoHub's strengths",
       body: () => (
         <>
           <p>
-            Any fair comparison starts with what you&apos;d be giving up. According to HDPhotoHub&apos;s homepage and{" "}
-            <Ext href="https://hdphotohub.com/learn-paygpricing">pricing page</Ext>, the platform covers:
+            Any fair comparison starts with what you&apos;d give up. According to HDPhotoHub&apos;s{" "}
+            <Ext href="https://hdphotohub.com">home page</Ext> and{" "}
+            <Ext href="https://hdphotohub.com/learn-paygpricing">pricing page</Ext>:
           </p>
           <ul>
             <li>
-              <strong>Pricing with no fixed cost.</strong> $5 per Basic Delivery or $10 per Full Delivery in USD, with
-              &quot;no monthly subscriptions or hidden fees.&quot; Enterprise accounts get custom pricing.
+              <strong>No fixed cost.</strong> $5 per Basic Delivery or $10 per Full Delivery, in USD, with no
+              subscription.
             </li>
             <li>
-              <strong>Ordering and scheduling.</strong> An online shopping cart with add-ons that depend on what&apos;s
-              already in the order, plus Smart Scheduling with drive-time optimization and service areas per team
-              member.
+              <strong>Ordering and scheduling.</strong> A shopping cart that suggests add-ons, and scheduling that
+              weighs drive time, duration and traffic.
             </li>
             <li>
-              <strong>Delivery.</strong> Photos, video, PDFs, and Matterport, iGUIDE, Zillow 3D, or any embed URL, on
-              login-free download pages with automatic MLS resizing.
+              <strong>Delivery.</strong> A white-label, login-free delivery page with MLS resizing, and Matterport,
+              iGUIDE, Zillow 3D or any embed link.
             </li>
             <li>
-              <strong>Payments.</strong> Pay to Download (media stays locked until paid), Stripe or Square, deposits,
-              tax, tips, promo codes, and special client pricing.
+              <strong>Payments.</strong> Pay to Download, Stripe or Square, deposits, sales tax, tips and promo codes.
             </li>
             <li>
-              <strong>Team.</strong> Unlimited team members at no extra cost, with payroll visibility.
+              <strong>Team.</strong> Unlimited team members at no extra cost.
             </li>
             <li>
-              <strong>Marketing.</strong> Full Delivery adds the Marketing Kit: property sites, flyers, social graphics,
-              video reels, and a weekly traffic report.
+              <strong>Marketing.</strong> Full Delivery adds property sites, flyers, social graphics, reels and a weekly
+              traffic report.
             </li>
             <li>
-              <strong>Integrations.</strong> Dropbox, Google Calendar, Vimeo, QuickBooks, Mailchimp, an API, and
-              webhooks, plus an optional white-label iOS and Android app for a one-time configuration fee.
+              <strong>A white-label app.</strong> A branded mobile app for your clients (the fee isn&apos;t stated on
+              the pages we checked).
             </li>
           </ul>
           <Callout tone="warning" title="Ignore old credit-based pricing pages">
             <p>
               Some older HDPhotoHub help pages still describe a credit system. The current{" "}
-              <Ext href="https://hdphotohub.com/learn-paygpricing">pay-as-you-go pricing page</Ext> lists the $5 and $10
-              per-delivery prices, so use that when you compare.
+              <Ext href="https://hdphotohub.com/learn-paygpricing">pay-as-you-go pricing page</Ext> lists $5 and $10 per
+              delivery, so use that when you compare.
             </p>
           </Callout>
           <ProductCallout title="What carries over to ShootPortal, at a flat price">
             <p>
-              Pay-to-download, Print and MLS-size downloads, login-free share links, unlimited staff accounts, tour and
-              3D embeds, and a listing marketing kit with property websites, social graphics, and print flyers. You
-              keep the core of what agents like about HDPhotoHub, without a fee on every delivery.
+              Downloads held until payment, full-size and MLS-size downloads, links that need no login, staff accounts
+              that are not limited, tour and 3D embeds, and a property website and social kit for every listing. You keep
+              what agents like about HDPhotoHub without a fee on every delivery.
             </p>
           </ProductCallout>
         </>
@@ -159,56 +153,58 @@ export const article: BlogArticle = {
     },
     {
       id: "why-look-elsewhere",
-      title: "Why photographers look for HDPhotoHub alternatives",
+      title: "Why do photographers look for HDPhotoHub alternatives?",
       tocLabel: "Why people look elsewhere",
       body: () => (
         <>
           <p>
-            Almost every reason comes back to one design choice: HDPhotoHub charges per delivery and is built around the
-            listing. That&apos;s a strength until your business outgrows it.
+            Most reasons come back to one design choice: HDPhotoHub charges per delivery and is built around the
+            listing order. That&apos;s a strength until your business outgrows it.
           </p>
-          <h3>Costs scale one-for-one with volume</h3>
+          <h3>Costs grow one for one with volume</h3>
           <p>
-            Per-delivery pricing gets more expensive in exactly the months you&apos;re busiest. Twice the listings means
-            twice the platform bill. A flat subscription works the other way: the more you deliver, the less each
-            delivery costs you.
+            Per-delivery pricing costs the most in exactly the months you&apos;re busiest. Twice the listings, twice the
+            platform bill. A flat plan works the other way: the more you deliver, the less each delivery costs.
           </p>
-          <h3>The Marketing Kit doubles the per-delivery price</h3>
+          <h3>The marketing kit doubles the per-delivery price</h3>
           <p>
-            Full Delivery is $10 against $5 for Basic. If only some agents use property sites and flyers, you may be
-            paying for a kit on listings where nobody opens it, or managing two delivery types. The bigger question is
-            who pays: on a per-delivery model, the kit is a cost you absorb. In ShootPortal it can be a product you sell.
-            You set the property website and social kit to Included or Paid per listing, and the agent buys it in their
-            portal.
+            Full Delivery is $10 against $5 for Basic. On a per-delivery model, the kit is a cost you absorb. In
+            ShootPortal it can be a product you sell: set the property website and Social Media Kit to Included or Paid,
+            and the agent buys it on delivery.
+          </p>
+          <h3>It doesn&apos;t help new agents find you</h3>
+          <p>
+            HDPhotoHub doesn&apos;t state a business website, town pages or SEO tools on the pages we checked. If your
+            next ten agents are going to come from Google, you&apos;re paying for a website builder on the side and
+            hoping one homepage ranks in every town you cover.
           </p>
           <h3>Non-listing work doesn&apos;t fit a cart</h3>
           <p>
-            A shopping cart is ideal for &quot;photos plus drone plus twilight&quot; on a standard listing. It&apos;s
-            less natural for a construction progress series, a commercial aerial survey, or a brand video where the
-            price depends on scope and travel. Photographers doing more of that work want proposals they can adjust,
-            version, and have approved before scheduling.
+            A cart is ideal for &quot;photos plus drone plus twilight&quot;. It&apos;s less natural for a construction
+            progress series or a brand video where the price depends on scope and travel. That work needs estimates you
+            can adjust and have approved before you schedule.
           </p>
           <h3>Video clients want revision rounds</h3>
           <p>
-            HDPhotoHub delivers video files and connects to Vimeo, but its homepage doesn&apos;t describe a
-            frame-accurate review workflow. If you cut listing films, brand videos, or aerial reels, you may be paying
-            for Dropbox Replay or Frame.io on the side and chasing feedback across email threads on each version.
+            HDPhotoHub doesn&apos;t state video review with comments. If you cut listing films or aerial reels, you may
+            be paying for Dropbox Replay or Frame.io on the side and chasing feedback by email.
           </p>
-          <Figure caption="Where delivery-first platforms and an all-in-one business platform overlap, and the gaps each tends to leave.">
+          <Figure caption="Where a delivery-first platform and an all-in-one business platform overlap, and the gaps each tends to leave.">
             <ToolCategoryMap
               columns={[
                 {
                   title: "Listing delivery & marketing",
                   examples: "e.g. HDPhotoHub, Rela, RTV",
-                  covers: ["Cart ordering", "Pay-to-download", "MLS resizing", "Property sites & flyers"],
-                  gaps: ["Adjustable proposals", "Video revision rounds", "Your business website"],
+                  covers: ["Cart ordering", "Pay to download", "MLS resizing", "Property sites & flyers"],
+                  gaps: ["Your website and town pages", "Adjustable estimates", "Video revision rounds"],
                 },
                 {
                   title: "All-in-one business platform",
                   examples: "e.g. ShootPortal",
                   covers: [
-                    "Website, requests & proposals",
-                    "Client CRM",
+                    "Website, town pages, SEO dashboard",
+                    "Instant Booking with drive time",
+                    "Estimates with mileage travel fees",
                     "Photo editor & video review",
                     "Payments & delivery",
                     "Property sites, social kit, flyers",
@@ -220,7 +216,7 @@ export const article: BlogArticle = {
                   title: "Listing operations at scale",
                   examples: "e.g. Aryeo Pro, Tonomo, Spiro",
                   covers: ["Order forms", "Team dispatch", "Payments", "Delivery"],
-                  gaps: ["Varies: check caps, add-ons, and video review"],
+                  gaps: ["Varies: check caps, add-ons, website and video review"],
                 },
               ]}
             />
@@ -238,11 +234,11 @@ export const article: BlogArticle = {
           <>
             <p>
               This is the question that decides most switches, so here&apos;s the arithmetic. The table compares
-              HDPhotoHub&apos;s published per-delivery prices with two hypothetical flat subscriptions at $50 and $100 a
-              month. Those two figures are round numbers chosen for illustration, not any specific vendor&apos;s price.
+              HDPhotoHub&apos;s published prices with two round-number flat plans at $50 and $100 a month, chosen for
+              illustration, not any vendor&apos;s price.
             </p>
             <ComparisonTable
-              caption="Illustrative monthly platform cost: per-delivery vs. flat subscription"
+              caption="Illustrative monthly platform cost: per delivery vs flat plan"
               columns={["Deliveries per month", "Basic Delivery ($5)", "Full Delivery ($10)", "Flat $50/mo", "Flat $100/mo"]}
               rows={[
                 ["5", "$25", "$50", "$50", "$100"],
@@ -253,32 +249,30 @@ export const article: BlogArticle = {
               ]}
               note={
                 <>
-                  Simple multiplication for illustration only, using HDPhotoHub&apos;s USD prices from its{" "}
-                  <Ext href="https://hdphotohub.com/learn-paygpricing">official pricing page</Ext> (October 2026).
-                  Excludes payment processing fees, add-ons, and any listing caps a subscription might have. Compare
-                  Full Delivery against a subscription that also includes property sites and flyers.
+                  Simple multiplication using HDPhotoHub&apos;s USD prices from its{" "}
+                  <Ext href="https://hdphotohub.com/learn-paygpricing">official pricing page</Ext>, checked December 3,
+                  2026. Excludes payment processing fees and add-ons. Compare Full Delivery against a plan that also
+                  includes property sites and flyers.
                 </>
               }
             />
             <p>
-              The break-even rule is easy to remember: divide a subscription&apos;s monthly price by $5 to find how many
-              Basic Deliveries it equals, or by $10 for Full Deliveries. A $50 plan breaks even at 10 Basic Deliveries a
-              month; a $100 plan at 20.
+              The break-even rule: divide a plan&apos;s monthly price by $10 to find how many Full Deliveries it equals,
+              or by $5 for Basic. A $50 plan breaks even at 5 Full or 10 Basic Deliveries a month.
               {price ? (
                 <>
                   {" "}
-                  ShootPortal&apos;s Studio plan is {ctx.studioMonthly}/month and includes property websites and the
-                  social kit, so the fair comparison is Full Delivery: it breaks even at about {Math.ceil(price / 10)}{" "}
-                  Full Deliveries a month (or {Math.ceil(price / 5)} Basic Deliveries). Every listing beyond that adds
-                  nothing to your platform bill.
+                  ShootPortal is {ctx.studioMonthly}/month and includes property websites and the social kit, so the fair
+                  comparison is Full Delivery: it breaks even at about {Math.ceil(price / 10)} Full Deliveries a month
+                  (or {Math.ceil(price / 5)} Basic). Every listing beyond that adds nothing to your platform bill.
                 </>
               ) : null}
             </p>
             <p>
-              Two more things belong in the math. First, the stack around the platform: if you also pay for a website
-              builder and a video review tool, a subscription that includes both pulls the break-even down further.
-              Second, the revenue side: if you sell property websites or social kits to agents as an add-on, a few
-              sales a month can cover the subscription on their own.
+              Two more things belong in the math. The stack around the platform: if you also pay for a website builder,
+              town pages and a video review tool, a plan that includes them pulls the break-even down further. And the
+              revenue side: sell property websites or social kits (default prices $49 and $29, and you set your own),
+              and a few sales a month can cover the plan.
             </p>
           </>
         );
@@ -286,69 +280,66 @@ export const article: BlogArticle = {
     },
     {
       id: "feature-comparison",
-      title: "HDPhotoHub vs. the alternatives: features compared",
+      title: "HDPhotoHub vs the alternatives: features compared",
       tocLabel: "Feature comparison",
       body: () => (
         <>
           <p>
-            Here&apos;s how the alternatives stack up on the areas HDPhotoHub users ask about most: client management,
-            booking, payments, video review, and listing marketing. &quot;Not stated&quot; means we couldn&apos;t confirm
-            it on the vendor&apos;s official site.
+            Two tables: how each platform helps you get found and booked, then how it handles the job and the money.
+            &quot;Not stated&quot; means we couldn&apos;t confirm it on the vendor&apos;s official site.
           </p>
           <ComparisonTable
-            caption="HDPhotoHub alternatives feature comparison, October 2026"
-            columns={["Platform", "Pricing model", "How jobs come in", "Client records", "Pay-to-download", "Property sites / kit", "Video review rounds", "Team members"]}
+            caption="HDPhotoHub alternatives: getting found and booked"
+            columns={["Platform", "Business website", "Service area / city pages", "SEO dashboard", "Instant Booking with drive time", "Travel fees by driving distance"]}
             rows={[
-              ["HDPhotoHub", "$5–$10 per delivery", "Shopping cart", "Profiles with order history, client pricing", <Yes key="a" />, <Yes key="b">Full Delivery</Yes>, "Not stated (Vimeo integration)", "Unlimited, no extra cost"],
+              ["HDPhotoHub", "Not stated", "Not stated", "Not stated", "Cart ordering; scheduling weighs drive time, duration and traffic. Client self-booking not stated", "Not stated"],
+              [
+                "ShootPortal",
+                <Yes key="w">Six designs, own domain, 30 redirects</Yes>,
+                <Yes key="c">Up to 1,000 town pages</Yes>,
+                <Yes key="s">Index status, Search Console data</Yes>,
+                <Yes key="b">Optional; times allow for real drive time</Yes>,
+                <Yes key="t">Per mile or tiers, with a maximum</Yes>,
+              ],
+              ["Aryeo", "Not stated", "Not stated", "Not stated", "Order forms; advanced scheduling on Pro. Drive time not stated", "Not stated"],
+              ["Spiro", "Not stated", "Not stated", "Not stated", "Automated scheduling; drive time not stated", "Not stated"],
+              ["Tonomo", "Not stated", "Not stated", "Not stated", "Scheduling with drive time", "Calculated (method not stated)"],
+              ["Rela", "Not stated", "Not stated", "Not stated", "Order form with Storefront add-on", "Not stated"],
+              ["RTV", "Not stated", "Not stated", "Not stated", "Real-time booking", "Not stated"],
+              ["PhotoFounder", "Not stated", "Not stated", "Not stated", "Agent self-booking with drive-time padding", "Not stated"],
+            ]}
+          />
+          <ComparisonTable
+            caption="HDPhotoHub alternatives: pricing, delivery and marketing"
+            columns={["Platform", "Pricing model", "Pay to download", "Property sites / kit", "Video review rounds", "Team members"]}
+            rows={[
+              ["HDPhotoHub", "$5 or $10 per delivery", <Yes key="a">Pay to Download</Yes>, <Yes key="b">Full Delivery</Yes>, "Not stated", "Unlimited, no extra cost"],
               [
                 "ShootPortal",
                 "Flat monthly, every feature",
-                "Your website + request form, then a proposal",
-                "Notes, message timeline, property history, lifetime revenue, balance",
-                <Yes key="c">Optional, automatic on payment</Yes>,
-                <Yes key="d">Property site, social kit, flyer; include or sell</Yes>,
+                <Yes key="c">Optional</Yes>,
+                <Yes key="d">Six designs plus social kit; include or sell</Yes>,
                 <Yes key="d2">Frame-pinned comments, numbered versions</Yes>,
-                "Unlimited staff accounts with permissions",
+                "Staff accounts not limited, more than two dozen permissions",
               ],
-              ["Aryeo", "Free Lite; Pro $49–$179/mo", "Order forms", "Agent login portal with past listings and invoices", "Not stated", "Not stated", "Not stated", "1, 3, or 5 seats by tier"],
-              ["Spiro", "$5 per listing", "Custom order pages", "Client CRM", "Not stated", <Yes key="e" />, "Not stated", "Not stated"],
-              ["Tonomo", "$140 or $250/mo", "Booking flows", "Not stated", <Yes key="f" />, <Yes key="g">Marketing kit editor</Yes>, "Not stated", "1 or unlimited by plan"],
-              ["Rela", "$49 or $99/mo + per-site fees", "Storefront add-on", "Not stated", <Yes key="h">With add-on</Yes>, <Yes key="i" />, "Not stated", "Staff accounts on Pro"],
-              ["RTV", "$6–$12 per project", "Real-time booking", "Not stated", <Yes key="j" />, <Yes key="k" />, "Not stated", "Not stated"],
-              ["PhotoFounder", "$1,495/yr or $4,495 lifetime", "Agent self-booking", "Not stated", "Not stated", <Yes key="l" />, "Not stated", "Unlimited"],
+              ["Aryeo", "Free Lite; Pro $49 to $179/mo", "Not stated", "Marketing center on Pro", "Not stated", "1, 3 or 5 by Pro tier"],
+              ["Spiro", "$5 per listing", "Not stated", <Yes key="e" />, "Not stated", "Not stated"],
+              ["Tonomo", "$140 or $250/mo", <Yes key="f">Files released after payment</Yes>, <Yes key="g">Listing websites</Yes>, "Not stated", "1 or unlimited photographers by plan"],
+              ["Rela", "$49 or $99/mo + per-site fees", <Yes key="h">With add-on</Yes>, <Yes key="i" />, "Not stated", "Not stated"],
+              ["RTV", "$6 to $12 per project", <Yes key="j" />, <Yes key="k" />, "Not stated", "Not stated"],
+              ["PhotoFounder", "$1,495/yr or $4,495 lifetime", "Not stated", <Yes key="l" />, "Not stated", "Unlimited"],
             ]}
             note={
               <>
-                From each vendor&apos;s official site, checked October 15, 2026. Feature availability can depend on plan
-                tier; confirm on the vendor&apos;s pricing page.
+                HDPhotoHub, Aryeo, Spiro and Tonomo checked on their official pages December 3, 2026; Rela, RTV and
+                PhotoFounder on October 15, 2026. Features can depend on plan tier, so confirm on each pricing page.
               </>
             }
           />
-          <h3>Client management</h3>
           <p>
-            HDPhotoHub keeps client profiles with order history and special pricing. ShootPortal goes further: each
-            agent&apos;s record holds notes, the message timeline, every property you&apos;ve shot for them, lifetime
-            revenue, average project value, and any outstanding balance. Our{" "}
-            <BlogLink slug="best-photography-crm-software">photography CRM comparison</BlogLink> covers the category.
-          </p>
-          <h3>Booking</h3>
-          <p>
-            HDPhotoHub&apos;s cart plus Smart Scheduling is built for standard listings, RTV and PhotoFounder offer agent
-            self-booking, and Tonomo auto-assigns teams. ShootPortal starts with your website&apos;s Book a Shoot form:
-            the agent picks services, sees an instant estimate with travel fees, and books an open time that fits your
-            route with Instant Booking, or you offer times they accept in one click. See the{" "}
-            <BlogLink slug="best-real-estate-photography-booking-software">booking software guide</BlogLink> for more.
-          </p>
-          <h3>Delivery and payments</h3>
-          <p>
-            HDPhotoHub&apos;s login-free pages, MLS resizing, and pay-to-download are the bar to clear. ShootPortal
-            clears it with Print and MLS-size downloads, ZIPs, share links, and downloads that unlock automatically the
-            moment the agent pays by card, Apple Pay, Google Pay, or ACH bank payment, straight into your own Stripe.
-          </p>
-          <p>
-            Rethinking your own package prices at the same time? Our{" "}
+            Rethinking your own package prices at the same time? The{" "}
             <BlogLink slug="real-estate-photography-pricing-guide">real estate photography pricing guide</BlogLink> walks
-            through cost-plus pricing and add-ons.
+            through packages and add-ons.
           </p>
         </>
       ),
@@ -360,8 +351,8 @@ export const article: BlogArticle = {
       body: (ctx) => (
         <>
           <p>
-            ShootPortal is our product and our recommendation, so we list it first and flag it clearly. The rest are in
-            no particular order.
+            ShootPortal is our product and our recommendation, so it&apos;s first and clearly flagged. The rest are in no
+            particular order.
           </p>
 
           <ToolCard
@@ -369,11 +360,11 @@ export const article: BlogArticle = {
             name="ShootPortal"
             url="/"
             isShootPortal
-            tagline="The flat-priced all-in-one: website, booking, editing, video review, payments, delivery, and listing marketing"
+            tagline="The flat-priced all-in-one: website, town pages, booking with drive time, editing, video review, payments, delivery and listing marketing"
             pricing={
               ctx.studioMonthly ? (
                 <>
-                  Studio plan: {ctx.studioMonthly}/month{ctx.studioAnnual ? <> or {ctx.studioAnnual}/month billed annually</> : null}.
+                  {ctx.studioMonthly}/month{ctx.studioAnnual ? <> or {ctx.studioAnnual}/month billed annually</> : null}.
                   One plan with every feature. No per-delivery fees, and 0% taken from client payments (Stripe&apos;s
                   standard processing fees apply).{" "}
                   {ctx.trialDays > 0 ? <>{ctx.trialDays}-day free trial, no card.</> : null}
@@ -384,26 +375,23 @@ export const article: BlogArticle = {
                 </>
               )
             }
-            bestFor="Our pick for real estate photographers, drone pilots, and videographers who want HDPhotoHub's delivery and marketing kit at a flat price, plus a website, editing, and video review."
+            bestFor="Real estate photographers, drone pilots and videographers who want HDPhotoHub's delivery and marketing kit at a flat price, plus a website that brings in new agents."
             pros={[
               "Flat price, so busy months don't raise your platform bill",
-              "Property website, social posts, Stories, carousel, and print flyer per listing, included free or sold to agents as an add-on",
-              "Business website with portfolio, services, and a Book a Shoot form on your own domain",
-              "Built-in photo editor with RAW support (about 40 formats), HDR merge of brackets, Auto, tone, color, healing, and batch adjustments, saved straight to the gallery",
-              "Frame-pinned video comments, threaded replies, and numbered versions, replacing Dropbox Replay or Frame.io",
-              "Deposits on approval, then downloads that unlock automatically after the final Stripe payment",
+              "Business website in six designs and a page for each town you serve (up to 1,000), with a highway map of your area",
+              "SEO & Visibility dashboard with index status and Google Search Console data",
+              "Optional Instant Booking that allows for real drive time, or offer up to 3 checked times",
+              "Instant estimate with travel fees by driving distance",
+              "Property website, social posts, Stories, carousel and print flyer per listing, included or sold to agents",
+              "Browser photo editor (about 40 RAW formats, HDR merge of 2 to 9 brackets) and frame-pinned video review",
             ]}
-            cons={[
-              "Payments run through Stripe (card, wallets, and optional bank payments) rather than Square",
-            ]}
+            cons={["Payments run through Stripe only: no Square, tips or promo codes", "No video reels in the social kit"]}
           >
             <p>
-              ShootPortal overlaps with HDPhotoHub on delivery and marketing: downloads that unlock after payment, Print
-              or MLS (2048px) files, ZIPs, Matterport and Kuula links, and a property website and social kit for every
-              listing. It differs in how jobs start, how feedback works, and who pays for the marketing. A job starts on
-              your website as a request that becomes a proposal the client approves; the estimate, shoot time,
-              messages, review comments, payment, files, and marketing kit all sit on one project; and you decide
-              whether the kit is free or a paid add-on. The next section walks through it.
+              ShootPortal overlaps with HDPhotoHub on delivery and marketing: downloads held until payment, full-size or
+              MLS (2048px) files, ZIPs, Matterport, Kuula and CloudPano tours, and a property website and social kit for
+              every listing. It differs in how agents find you, how jobs start, how feedback works, and who pays for the
+              marketing.
             </p>
           </ToolCard>
 
@@ -411,21 +399,21 @@ export const article: BlogArticle = {
             id="hd-alt-aryeo"
             name="Aryeo"
             url="https://www.aryeo.com/pricing"
-            tagline="Zillow-owned ordering, scheduling, and delivery platform"
+            tagline="Zillow-connected ordering, scheduling and delivery"
             pricing={
               <>
-                Lite: free. Pro: $49/mo (100 listings/yr, 1 seat), $99/mo (250, 3 seats), $179/mo (500, 5 seats).{" "}
+                Lite: free. Pro: $49, $99 or $179 a month (100, 250 or 500 listings a year; 1, 3 or 5 team members).{" "}
                 <Ext href="https://www.aryeo.com/pricing">Official pricing</Ext>
               </>
             }
             bestFor="Photographers whose agents use Zillow Showcase."
-            pros={["Aryeo says it is the only platform delivering media for Showcase listings", "Free Lite plan with branded delivery pages", "Territories, buffers, and travel fees in scheduling"]}
-            cons={["Seats are limited by tier, unlike HDPhotoHub's unlimited team", "Annual listing caps per tier", "Zillow ownership gives some photographers pause"]}
+            pros={["Delivers media for Zillow Showcase listings", "Free Lite plan with branded delivery pages", "Promo codes and automatic sales tax"]}
+            cons={["Team members limited by tier, unlike HDPhotoHub's unlimited team", "Annual listing caps per tier", "No business website or town pages stated"]}
           >
             <p>
-              Leaving HDPhotoHub for Aryeo is usually about Showcase, not price. If you&apos;re weighing that move, read{" "}
-              <BlogLink slug="best-aryeo-alternatives">our Aryeo alternatives guide</BlogLink> first so you know the
-              trade-offs in both directions.
+              Moving from HDPhotoHub to Aryeo is usually about Showcase, not price. Read{" "}
+              <BlogLink slug="best-aryeo-alternatives">our Aryeo alternatives guide</BlogLink> to see the trade-offs in
+              both directions.
             </p>
           </ToolCard>
 
@@ -433,15 +421,14 @@ export const article: BlogArticle = {
             id="hd-alt-spiro"
             name="Spiro"
             url="https://www.spiro.media"
-            tagline="Per-listing platform with CRM and brokerage billing"
+            tagline="Per-listing platform with ordering, assignment, a CRM and property websites"
             pricing={
               <>
-                $5 per listing, everything included, no subscription.{" "}
-                <Ext href="https://www.spiro.media">Official site</Ext>
+                $5 per listing, no subscription. <Ext href="https://www.spiro.media">Official site</Ext>
               </>
             }
-            bestFor="Photographers who like per-listing pricing but want marketing included at one price."
-            pros={["Property websites and marketing kits included at $5", "Brokerage billing and pay-at-close", "QuickBooks and Xero sync"]}
+            bestFor="Photographers who like per-listing pricing with marketing kits included."
+            pros={["Property websites and marketing kits", "Assignment by photographer skill and service area", "Pay at close through a Titus integration"]}
             cons={["Still scales with volume, like HDPhotoHub", "Trial terms not stated"]}
           />
 
@@ -449,16 +436,16 @@ export const article: BlogArticle = {
             id="hd-alt-tonomo"
             name="Tonomo"
             url="https://www.tonomo.io/pricing"
-            tagline="Operations and dispatch for multi-photographer teams"
+            tagline="Booking and dispatch for multi-photographer teams"
             pricing={
               <>
-                $140/mo (200 listings/yr) or $250/mo (425 listings, unlimited photographers), billed annually.{" "}
-                <Ext href="https://www.tonomo.io/pricing">Official pricing</Ext>
+                $140/mo (200 listings a year, 1 photographer) or $250/mo (425 listings, unlimited photographers), month
+                to month. <Ext href="https://www.tonomo.io/pricing">Official pricing</Ext>
               </>
             }
-            bestFor="Growing teams that want auto-assignment and are ready for a fixed monthly cost."
-            pros={["Auto-assignment by skill and service area", "Drive-time and travel-fee calculation", "Pay-to-unlock, watermarking, MLS auto-resize"]}
-            cons={["Highest entry price here", "Listing caps per plan", "Demo only, no free trial"]}
+            bestFor="Growing teams that want automatic assignment and are ready for a fixed monthly cost."
+            pros={["Automatic assignment by time and skills", "Drive time and travel fees calculated", "Listing websites; Stripe and Square"]}
+            cons={["Highest entry price here", "Listing caps per plan", "No free trial listed; demo only"]}
           />
 
           <ToolCard
@@ -472,7 +459,7 @@ export const article: BlogArticle = {
                 <Ext href="https://www.relahq.com/pricing/photographers">Official pricing</Ext>
               </>
             }
-            bestFor="Photographers who'd miss HDPhotoHub's Marketing Kit more than its cart."
+            bestFor="Photographers who'd miss HDPhotoHub's marketing kit more than its cart."
             pros={["14-day free trial, no card", "Property websites, floor plans, flyers", "White-labeled portal"]}
             cons={["Ordering and payments are an add-on", "Subscription plus per-site fees"]}
           />
@@ -481,7 +468,7 @@ export const article: BlogArticle = {
             id="hd-alt-rtv"
             name="RTV (Real Tour Vision)"
             url="https://realtourvision.com/real-estate-photography-system/"
-            tagline="Per-project delivery, 360° tours, and property sites"
+            tagline="Per-project delivery, 360-degree tours and property sites"
             pricing={
               <>
                 $6 per project (media only) or $12 with marketing, plus a one-time $99 setup fee.{" "}
@@ -489,22 +476,22 @@ export const article: BlogArticle = {
               </>
             }
             bestFor="Tour-focused photographers who want to stay on per-project pricing."
-            pros={["360° tour builder and floor plans with hotspots", "Pay-to-download; Stripe, PayPal, Square, QuickBooks", "Free trial, no card"]}
-            cons={["Slightly higher per-project price than HDPhotoHub", "FAQ credit pricing differs from plan prices; confirm before buying"]}
+            pros={["360-degree tour builder and floor plans with hotspots", "Pay to download; Stripe, PayPal or Square", "Free trial, no card"]}
+            cons={["Higher per-project price than HDPhotoHub", "FAQ credit pricing differs from plan prices; confirm before buying"]}
           />
 
           <ToolCard
             id="hd-alt-photofounder"
             name="PhotoFounder"
             url="https://www.photofounder.com"
-            tagline="Annual or lifetime license with booking, delivery, and property sites"
+            tagline="Annual or lifetime license with booking, delivery and property sites"
             pricing={
               <>
                 $1,495/year or $4,495 lifetime (installments available); AI edits billed separately.{" "}
                 <Ext href="https://www.photofounder.com">Official site</Ext>
               </>
             }
-            bestFor="Established, high-volume businesses that want to stop paying per listing entirely."
+            bestFor="Established, high-volume businesses that want to stop paying per listing."
             pros={["Agent self-booking with drive-time padding", "Unlimited team, full white-label, net terms", "Property websites and flyers"]}
             cons={["Large upfront commitment", "No free trial (14-day money-back instead)"]}
           />
@@ -512,207 +499,204 @@ export const article: BlogArticle = {
           <InlineCta
             trialDays={ctx.trialDays}
             title="Get the marketing kit without the per-delivery fee"
-            body="Property websites, social kits, and flyers you can sell to agents, plus your website, video review, payments, and delivery, all on one flat ShootPortal plan."
+            body="Your website and town pages, optional Instant Booking with real drive time, delivery, payments and property websites you can sell to agents, all on one flat ShootPortal plan."
           />
         </>
       ),
     },
     {
       id: "shootportal-for-hdphotohub-users",
-      title: "What ShootPortal gives HDPhotoHub users",
+      title: "What does ShootPortal give HDPhotoHub users?",
       tocLabel: "ShootPortal for HDPhotoHub users",
       body: (ctx) => {
         const price = monthlyPrice(ctx);
         return (
-        <>
-          <p>
-            If you&apos;re considering ShootPortal specifically, here&apos;s what carries over from HDPhotoHub, and what
-            you get that a per-delivery listing platform doesn&apos;t give you.
-          </p>
-          <h3>What carries over</h3>
-          <ul>
-            <li>Downloads can stay locked until the final payment, while clients can still view the media.</li>
-            <li>Print (full-resolution) and MLS (2048px) downloads, one at a time or as a ZIP.</li>
-            <li>Matterport, Kuula, and other tour and 3D links, video files, and documents on the same delivery page.</li>
-            <li>
-              Share links for people without an account, such as an agent&apos;s assistant or stager, including
-              email shares with an expiry.
-            </li>
-            <li>Property websites, social graphics, and print flyers for each listing.</li>
-            <li>Unlimited staff accounts, plus your logo, colors, and custom domain on the client portal.</li>
-          </ul>
-          <Figure caption="Left: the listing photos on the project's Media tab. Right: the finished gallery the agent sees in your branded portal, ready to download in Print or MLS size.">
-            <TwoSidedScreens business="project-media" client="portal-gallery" />
-          </Figure>
-          <h3>What you gain</h3>
-          <ul>
-            <li>
-              <strong>Marketing you can sell.</strong> Set the property website (six designs, with
-              an unbranded MLS-safe version) and the social kit to Included or Paid, with your own price or a bundle.
-              The agent previews it, adds it to their cart, and pays through your Stripe. Their headshot, brokerage
-              logo, and colors are saved for next time.
-            </li>
-            <li>
-              <strong>Your own website.</strong> Templates, portfolio, services, testimonials, and a Book a Shoot form
-              on your domain, with a leads inbox for inquiries.
-            </li>
-            <li>
-              <strong>Jobs start with a request and an estimate.</strong> Clients pick services, enter the address, and
-              see a preliminary estimate with a distance-based travel fee right away; you send the official proposal for
-              one-click approval.
-            </li>
-            <li>
-              <strong>Feedback is structured.</strong> Clients approve or flag each deliverable with notes, and leave
-              time-stamped video comments pinned to the frame across numbered versions. You reply in threads and
-              resolve each note, and email notifications are batched so nobody&apos;s inbox floods.
-            </li>
-            <li>
-              <strong>Finals fixed in place.</strong> The built-in photo editor opens RAW files, merges HDR brackets, and
-              handles exposure, color, crop, and spot healing. Save to Project updates the gallery and downloads instantly.
-            </li>
-            <li>
-              <strong>Every job moves through a pipeline.</strong> Eight stages from new request to delivered, with
-              automated branded emails and reminders at each step.
-            </li>
-          </ul>
-          <Figure caption="The Social Media Kit for one listing: a Just Listed post generated from the delivered photos, ready to download or sell to the agent.">
-            <AppScreen view="social-kit" />
-          </Figure>
-          <Figure caption="Conceptual diagram: time-stamped video comments across numbered versions.">
-            <VideoReviewDiagram />
-          </Figure>
-          <h3>Why the record behind the download page matters</h3>
-          <p>
-            HDPhotoHub&apos;s login-free download page is good at getting files to an agent quickly. What a download page
-            can&apos;t show you is the business around it. In real estate that matters because the same agents come back
-            week after week, the same addresses come back when listings relist, and the money and the files are
-            released at the same moment.
-          </p>
-          <p>
-            In ShootPortal, those all hang off one project and one client record. The agent&apos;s record shows every
-            property you&apos;ve shot for them with revenue per address, their lifetime spend, and any outstanding
-            balance. The project shows the approved estimate, the confirmed shoot time, the message thread, the review
-            status of each file, the marketing kit, and whether the deposit and balance are paid. Clients see the same
-            project from their side, in your branding:
-          </p>
-          <Figure caption="Real ShootPortal screen: a client's view of one ShootPortal project, from approved estimate to shoot, media, payment, and files (sample client data).">
-            <ProductPreview view="client-portal" />
-          </Figure>
-          <BestFitPanel
-            heading="When ShootPortal is the right HDPhotoHub alternative"
-            fits={[
-              {
-                who: "Your volume is growing",
-                why: (
-                  <>
-                    {price ? (
-                      <>
-                        At {ctx.studioMonthly}/month, the Studio plan equals about {Math.ceil(price / 10)} Full
-                        Deliveries. Beyond that, extra listings add nothing to your platform bill.
-                      </>
-                    ) : (
-                      <>One flat subscription, so extra deliveries in a busy month add nothing to your platform bill.</>
-                    )}
-                  </>
-                ),
-              },
-              {
-                who: "You want the marketing kit to earn money",
-                why: "Property websites and social kits become a paid add-on agents buy in your portal, instead of a per-delivery fee you absorb.",
-              },
-              {
-                who: "Your work doesn't all fit a cart",
-                why: "Construction series, commercial aerials, and brand videos get a versioned proposal with travel fees, approved online before you schedule.",
-              },
-              {
-                who: "Video clients ask for revisions",
-                why: "Frame-pinned, time-stamped comments on numbered versions replace email threads and a separate review tool.",
-              },
-            ]}
-          />
-          <AllInOnePlatform
-            title="What one flat ShootPortal plan covers"
-            intro="HDPhotoHub charges per delivery for ordering, delivery, and marketing. ShootPortal covers those plus your website, editing, video review, and automation in one subscription."
-          />
-          <TrialCard
-            trialDays={ctx.trialDays}
-            title="Run a real month through ShootPortal and compare the bill"
-            body={
-              <>
-                Count last month&apos;s deliveries, then send your next few listings through ShootPortal from request to
-                paid and delivered. Turn on the Marketing Kit as a paid add-on and see what agents buy. You&apos;ll know
-                quickly whether a flat price beats paying per delivery.
-              </>
-            }
-            secondaryHref="/pricing"
-            secondaryLabel="See pricing"
-          />
-        </>
+          <>
+            <p>
+              If you&apos;re considering ShootPortal, here&apos;s what carries over from HDPhotoHub and what you gain.
+            </p>
+            <h3>What carries over</h3>
+            <ul>
+              <li>Downloads can wait for the final payment, while clients can still view the media.</li>
+              <li>Full-size and MLS (2048px) downloads, one at a time or as a ZIP.</li>
+              <li>Matterport, Kuula and CloudPano tours, 3D model embeds and video on the same delivery.</li>
+              <li>
+                Share links for people without an account, such as a co-listing agent or stager, with an expiry date.
+              </li>
+              <li>Property websites, social graphics and print flyers for each listing.</li>
+              <li>Staff accounts that are not limited, plus your logo, colors and domain on the client portal.</li>
+            </ul>
+            <Figure caption="Left: the listing photos on the project's Media tab. Right: the finished gallery the agent sees in your branded portal, ready to download.">
+              <TwoSidedScreens business="project-media" client="portal-gallery" />
+            </Figure>
+            <h3>What you gain: agents who find you</h3>
+            <p>
+              Setup builds a <SiteLink href="/real-estate-photography-website">real estate photography website</SiteLink>{" "}
+              in one of six designs, live at your ShootPortal address right away, with your own domain and up to 30
+              redirects when you&apos;re ready. Then you enter your ZIP and a radius, and ShootPortal publishes a page
+              for each town you serve, up to 1,000. Each page names only the services you sell and shows local portfolio
+              work, reviews, an FAQ and Book a Shoot. Delivered projects show up as portfolio suggestions, and one click
+              puts the photos on your portfolio and the matching town page (addresses and client names are never shown).
+            </p>
+            <Figure caption="A service area page for one town: its own headline, local copy and a Book a Shoot button.">
+              <AppScreen view="site-city" />
+            </Figure>
+            <p>
+              The SEO &amp; Visibility dashboard lists every published page with its index status, and once you connect
+              Google Search Console it shows clicks, impressions, positions and top searches. It won&apos;t promise
+              rankings; it shows you what&apos;s happening. See the{" "}
+              <SiteLink href="/local-seo-for-photographers">local SEO tools</SiteLink>.
+            </p>
+            <h3>What you gain: booking that knows the drive</h3>
+            <p>
+              Agents request a shoot and see an instant estimate with a travel fee by driving distance (per mile after
+              free miles, or distance tiers, with a maximum fee, above which you quote by hand). Then, only if you want, they book an open time that
+              already allows for your working hours, buffers, existing shoots, Google and Outlook busy times and the real
+              drive between shoots. Leave Instant Booking off and you offer up to three checked times instead.
+            </p>
+            <Figure caption="Left: Instant Booking, where the client picks an open time after the estimate. Right: the same step on a phone: book a time now, or request without scheduling.">
+              <TwoSidedScreens business="booking-times" client="phone-booking-estimate" businessLabel="What your client sees on desktop" />
+            </Figure>
+            <h3>What you gain: marketing you can sell, and structured feedback</h3>
+            <ul>
+              <li>
+                <strong>Marketing you can sell.</strong> Property websites in six designs (Modern, Luxury, Coastal,
+                Architectural, Showcase, Editorial) with an unbranded MLS-safe version, plus 5 posts, 3 Stories, a
+                carousel and a print flyer with a QR code. Set each to Included, Paid or Off; the agent pays by card or
+                on the invoice, and the money goes to you.
+              </li>
+              <li>
+                <strong>Video review on the frame.</strong> Time-stamped comments pinned to the frame across numbered
+                versions, with replies and approvals.
+              </li>
+              <li>
+                <strong>Finals fixed in place.</strong> The browser editor opens about 40 RAW formats by editing the
+                full-size image stored in the file (the RAW original is kept) and merges 2 to 9 brackets into HDR.
+              </li>
+            </ul>
+            <Figure caption="The Social Media Kit for one listing: a Just Listed post made from the delivered photos.">
+              <AppScreen view="social-kit" />
+            </Figure>
+            <Figure caption="Conceptual diagram: time-stamped video comments across numbered versions.">
+              <VideoReviewDiagram />
+            </Figure>
+            <h3>The record behind the download page</h3>
+            <p>
+              A download page gets files to an agent fast. What it can&apos;t show is the business around it. In
+              ShootPortal, the estimate, shoot time, messages, review status, marketing kit and payments all live on one
+              project, and clients see the same project from their side, in your branding, without an account.
+            </p>
+            <Figure caption="A client's view of one ShootPortal project, from approved estimate to shoot, media, payment and files (sample data).">
+              <ProductPreview view="client-portal" />
+            </Figure>
+            <BestFitPanel
+              heading="When ShootPortal is the right HDPhotoHub alternative"
+              fits={[
+                {
+                  who: "Your volume is growing",
+                  why: price ? (
+                    <>
+                      At {ctx.studioMonthly}/month, the plan equals about {Math.ceil(price / 10)} Full Deliveries. Beyond
+                      that, extra listings add nothing to your platform bill.
+                    </>
+                  ) : (
+                    <>One flat plan, so extra deliveries in a busy month add nothing to your platform bill.</>
+                  ),
+                },
+                {
+                  who: "You want new agents to find you",
+                  why: "A business website, town pages and Search Console data in the same plan.",
+                },
+                {
+                  who: "You want the marketing kit to earn money",
+                  why: "Property websites and social kits become a paid add-on instead of a per-delivery cost.",
+                },
+                {
+                  who: "Your work doesn't all fit a cart",
+                  why: "Aerials and brand videos get an estimate with a mileage-based travel fee, approved online before you schedule.",
+                },
+              ]}
+            />
+            <AllInOnePlatform
+              title="What one flat ShootPortal plan covers"
+              intro="HDPhotoHub charges per delivery for ordering, delivery and marketing. ShootPortal covers those plus your website, town pages, booking with drive time, editing and video review in one plan."
+            />
+            <TrialCard
+              trialDays={ctx.trialDays}
+              title="Run a real month through ShootPortal and compare the bill"
+              body={
+                <>
+                  Count last month&apos;s deliveries, publish your website and town pages, then send your next few
+                  listings through ShootPortal from request to paid and delivered. Turn on the property website as a paid
+                  add-on and see what agents buy.
+                </>
+              }
+              secondaryHref="/pricing"
+              secondaryLabel="See pricing"
+            />
+          </>
         );
       },
     },
     {
       id: "how-to-choose",
-      title: "Choosing the right HDPhotoHub alternative",
+      title: "How to choose the right HDPhotoHub alternative",
       tocLabel: "How to choose",
       body: () => (
         <>
-          <p>
-            Start with the reason you&apos;re looking. Here&apos;s how ShootPortal answers the ones HDPhotoHub users
-            bring up most.
-          </p>
+          <p>Start with the reason you&apos;re looking. Here&apos;s how ShootPortal answers the common ones.</p>
           <PickGrid
             items={[
               {
                 who: "High or growing volume",
                 pick: "ShootPortal",
-                why: "Past the break-even point, every extra delivery is effectively free on the platform side.",
+                why: "Past the break-even point, every extra delivery costs nothing more on the platform side.",
+              },
+              {
+                who: "Your website doesn't bring in agents",
+                pick: "ShootPortal website + town pages",
+                why: "A page for every town you serve, a highway map and an SEO dashboard with Search Console data.",
+              },
+              {
+                who: "You cover a wide area",
+                pick: "ShootPortal booking",
+                why: "Optional self-booking that allows for drive time, and travel fees by driving distance.",
               },
               {
                 who: "Marketing kits are your upsell",
-                pick: "ShootPortal Marketing Kit",
-                why: "Property sites, social posts, and flyers per listing, sold to agents at your price or included free.",
+                pick: "ShootPortal property websites",
+                why: "Six designs plus a Social Media Kit, sold at your price or included free.",
               },
               {
                 who: "Seasonal business",
                 pick: "ShootPortal, billed monthly",
-                why: "One predictable price you can cancel anytime, with marketing add-on sales that rise in your busy season.",
-              },
-              {
-                who: "You also pay for a website builder",
-                pick: "ShootPortal Sites",
-                why: "Your website, portfolio, and Book a Shoot form are in the same plan.",
+                why: "One predictable price you can cancel anytime, with add-on sales that rise in your busy season.",
               },
               {
                 who: "Video clients want revisions",
                 pick: "ShootPortal video review",
-                why: "Frame-pinned comments, numbered versions, and approvals on the same project as payment.",
-              },
-              {
-                who: "Quoted, non-listing jobs",
-                pick: "ShootPortal",
-                why: "Proposals, approvals, and pay-before-download work the same for any job type.",
+                why: "Frame-pinned comments, numbered versions and approvals on the same project as payment.",
               },
             ]}
           />
           <KeyTakeaways
             items={[
-              "Most people who leave HDPhotoHub do so because of volume, job mix, or video revisions, not delivery quality.",
-              "Divide any subscription's monthly price by $10 to find its break-even against Full Delivery.",
-              "A marketing kit you can sell turns a per-delivery cost into add-on revenue.",
+              "Most people leave HDPhotoHub over volume, job mix or getting found, not delivery quality.",
+              "Divide any plan's monthly price by $10 to find its break-even against Full Delivery.",
+              "A website and town pages are part of the cost comparison if you pay for them elsewhere.",
               <>
                 For a head-to-head with Aryeo, read{" "}
-                <BlogLink slug="shootportal-vs-aryeo-vs-hdphotohub">ShootPortal vs. Aryeo vs. HDPhotoHub</BlogLink>.
+                <BlogLink slug="shootportal-vs-aryeo-vs-hdphotohub">ShootPortal vs Aryeo vs HDPhotoHub</BlogLink>.
               </>,
               <>
                 Broader shortlist? See the{" "}
-                <BlogLink slug="best-real-estate-photography-software">10 best real estate photography software platforms</BlogLink>.
+                <BlogLink slug="best-real-estate-photography-software">best real estate photography software</BlogLink> roundup.
               </>,
             ]}
           />
           <p>
-            The{" "}
-            <SiteLink href="/real-estate-photography-software">real estate photography software</SiteLink> page shows the whole request-to-delivery workflow in one place.
+            The <SiteLink href="/real-estate-photography-software">real estate photography software</SiteLink> page shows
+            the whole request-to-delivery workflow in one place.
           </p>
         </>
       ),
@@ -723,14 +707,13 @@ export const article: BlogArticle = {
       body: () => (
         <>
           <p>
-            HDPhotoHub&apos;s per-delivery model is easy to start on. The moment to move is when your monthly
-            deliveries sit above a subscription&apos;s break-even point, when the Marketing Kit is a cost instead of a
-            product, or when more of your work is quoted, revised, and approved rather than added to a cart.
+            HDPhotoHub&apos;s per-delivery model is easy to start on. The moment to move is when your monthly deliveries
+            sit above a flat plan&apos;s break-even, when the marketing kit is a cost instead of a product, or when you
+            need your website to bring in agents you don&apos;t know yet.
           </p>
           <p>
             Pull your delivery count for the last twelve months, run it through the formula above, and add what you
-            spend on a website builder and a review tool. Then run one real listing through ShootPortal. The answer is
-            usually obvious once the numbers are on paper.
+            spend on a website builder and a review tool. Then run one real listing through ShootPortal.
           </p>
         </>
       ),
@@ -740,61 +723,87 @@ export const article: BlogArticle = {
     {
       question: "How much does HDPhotoHub cost?",
       answerText:
-        "HDPhotoHub's pay-as-you-go pricing page lists $5 per Basic Delivery and $10 per Full Delivery in USD, with no monthly subscription. Full Delivery adds the Marketing Kit. Enterprise pricing is custom.",
+        "HDPhotoHub's pay-as-you-go pricing page lists $5 per Basic Delivery and $10 per Full Delivery in USD, with no subscription. Full Delivery adds property sites, flyers, social graphics, reels and a weekly traffic report.",
       answer: (
         <p>
           HDPhotoHub&apos;s <Ext href="https://hdphotohub.com/learn-paygpricing">pay-as-you-go pricing page</Ext> lists $5
-          per Basic Delivery and $10 per Full Delivery in USD, with no monthly subscription. Full Delivery adds the
-          Marketing Kit. Enterprise pricing is custom.
+          per Basic Delivery and $10 per Full Delivery in USD, with no subscription. Full Delivery adds property sites,
+          flyers, social graphics, reels and a weekly traffic report.
         </p>
       ),
     },
     {
       question: "Is HDPhotoHub cheaper than a subscription platform?",
       answerText:
-        "Only at low volume. Divide a subscription's monthly price by $10 to find how many Full Deliveries it equals, or by $5 for Basic Deliveries. If you regularly deliver more than that each month, the flat subscription costs less on platform fees, before counting any website or review tools it also replaces.",
+        "Only at low volume. Divide a plan's monthly price by $10 to find how many Full Deliveries it equals, or by $5 for Basic Deliveries. If you regularly deliver more than that each month, the flat plan costs less on platform fees, before counting any website or review tools it also replaces.",
       answer: (
         <p>
-          Only at low volume. Divide a subscription&apos;s monthly price by $10 to find how many Full Deliveries it
-          equals, or by $5 for Basic Deliveries. If you regularly deliver more than that each month, the flat
-          subscription costs less on platform fees, before counting any website or review tools it also replaces.
+          Only at low volume. Divide a plan&apos;s monthly price by $10 to find how many Full Deliveries it equals, or
+          by $5 for Basic Deliveries. If you regularly deliver more than that each month, the flat plan costs less on
+          platform fees, before counting any website or review tools it also replaces.
+        </p>
+      ),
+    },
+    {
+      question: "Which HDPhotoHub alternative includes a website and city pages?",
+      answerText:
+        "ShootPortal includes a business website in six designs and a service area page for each town you serve, up to 1,000, picked by ZIP code and radius. It also has an SEO & Visibility dashboard with index status and Google Search Console data. HDPhotoHub doesn't state a business website or city pages on its official pages.",
+      answer: (
+        <p>
+          ShootPortal includes a business website in six designs and a service area page for each town you serve, up to
+          1,000, picked by ZIP code and radius. It also has an SEO &amp; Visibility dashboard with index status and
+          Google Search Console data. HDPhotoHub doesn&apos;t state a business website or city pages on its official
+          pages.
+        </p>
+      ),
+    },
+    {
+      question: "Does ShootPortal schedule around drive time like HDPhotoHub?",
+      answerText:
+        "Yes. ShootPortal's Instant Booking offers only open times that account for your working hours, service lengths, buffers, existing shoots, Google and Outlook busy times and real drive time between shoots. It's optional: you can turn it off and offer up to three checked times instead. Travel fees are calculated by driving distance.",
+      answer: (
+        <p>
+          Yes. ShootPortal&apos;s Instant Booking offers only open times that account for your working hours, service
+          lengths, buffers, existing shoots, Google and Outlook busy times and real drive time between shoots. It&apos;s
+          optional: you can turn it off and offer up to three checked times instead. Travel fees are calculated by
+          driving distance.
         </p>
       ),
     },
     {
       question: "Which HDPhotoHub alternative includes property websites and a marketing kit?",
       answerText:
-        "ShootPortal includes a property website for each listing (six designs), plus social posts, Stories, an Instagram carousel, and a print flyer, in its flat plan. You can include them free or sell them to agents as an add-on. Spiro, Rela, RTV, and PhotoFounder also offer property sites.",
+        "ShootPortal includes a property website for each listing in six designs, plus 5 social posts, 3 Stories, a carousel and a print flyer with a QR code, in its flat plan. You can include them free or sell them to agents. Spiro, Tonomo, Rela, RTV and PhotoFounder also offer property sites.",
       answer: (
         <p>
-          ShootPortal includes a property website for each listing (six designs), plus social
-          posts, Stories, an Instagram carousel, and a print flyer, in its flat plan. You can include them free or sell
-          them to agents as an add-on. Spiro, Rela, RTV, and PhotoFounder also offer property sites.
+          ShootPortal includes a property website for each listing in six designs, plus 5 social posts, 3 Stories, a
+          carousel and a print flyer with a QR code, in its flat plan. You can include them free or sell them to agents.
+          Spiro, Tonomo, Rela, RTV and PhotoFounder also offer property sites.
         </p>
       ),
     },
     {
-      question: "Does HDPhotoHub charge for extra team members?",
+      question: "Can I use Square with ShootPortal?",
       answerText:
-        "No. HDPhotoHub's homepage lists unlimited team members at no extra cost. ShootPortal also includes unlimited staff accounts, with granular permissions, in its flat plan.",
+        "No. ShootPortal takes payments through Stripe, paid to your own Stripe account, and takes 0% of what clients pay. You can import past Square payments from a CSV so your revenue history stays complete.",
       answer: (
         <p>
-          No. HDPhotoHub&apos;s homepage lists unlimited team members at no extra cost. ShootPortal also includes
-          unlimited staff accounts, with granular permissions, in its flat plan.
+          No. ShootPortal takes payments through Stripe, paid to your own Stripe account, and takes 0% of what clients
+          pay. You can import past Square payments from a CSV so your revenue history stays complete.
         </p>
       ),
     },
     {
       question: "Can I review video with clients in HDPhotoHub?",
       answerText:
-        "HDPhotoHub delivers video and integrates with Vimeo, but its homepage doesn't describe time-stamped review rounds. ShootPortal has built-in video review: clients leave comments pinned to a timestamp and a point on the frame, you reply and resolve them, and each cut is a numbered version, replacing Dropbox Replay or Frame.io.",
+        "HDPhotoHub doesn't state video review with comments on its official pages. ShootPortal has built-in video review: clients leave comments pinned to a timestamp and a spot on the frame, you reply and resolve them, and each cut is a numbered version they approve.",
       answer: (
         <p>
-          HDPhotoHub delivers video and integrates with Vimeo, but its homepage doesn&apos;t describe time-stamped
-          review rounds. ShootPortal has built-in video review: clients leave comments pinned to a timestamp and a
-          point on the frame, you reply and resolve them, and each cut is a numbered version, replacing Dropbox Replay
-          or Frame.io. Our <BlogLink slug="best-photo-video-delivery-platforms">photo and video delivery guide</BlogLink>{" "}
-          covers the category.
+          HDPhotoHub doesn&apos;t state video review with comments on its official pages. ShootPortal has built-in
+          video review: clients leave comments pinned to a timestamp and a spot on the frame, you reply and resolve
+          them, and each cut is a numbered version they approve. Our{" "}
+          <BlogLink slug="best-video-review-approval-software">video review software guide</BlogLink> covers the
+          category.
         </p>
       ),
     },
@@ -802,7 +811,7 @@ export const article: BlogArticle = {
   related: ["shootportal-vs-aryeo-vs-hdphotohub", "best-aryeo-alternatives", "best-real-estate-photography-software"],
   cta: {
     title: "Stop paying per delivery. Start selling the marketing kit.",
-    body: "Your website, requests, proposals, editing, video review, payments, downloads, and property websites agents can buy, on one flat price under your brand.",
+    body: "Your website and town pages, optional Instant Booking with real drive time, estimates, video review, payments, downloads and property websites agents can buy, on one flat price under your brand.",
     secondaryHref: "/pricing",
     secondaryLabel: "See pricing",
   },

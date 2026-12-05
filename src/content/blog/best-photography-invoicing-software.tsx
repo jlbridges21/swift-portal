@@ -16,22 +16,21 @@ import {
 } from "@/components/blog/article-parts";
 import { ToolCategoryMap } from "@/components/blog/diagrams";
 import { PaymentFlowDiagram } from "@/components/blog/business-diagrams";
-import { ProductPreview } from "@/components/blog/product-preview";
 import { BestFitPanel, ProductCallout, TrialCard } from "@/components/blog/conversion-parts";
 import { AllInOnePlatform, AppScreen, TwoSidedScreens } from "@/components/blog/app-screen";
 
 export const article: BlogArticle = {
   slug: "best-photography-invoicing-software",
-  title: "Best Photography Invoicing and Payment Software in 2026",
-  seoTitle: "Best Photography Invoicing Software & Payment Tools (2026)",
+  title: "Best Photography Invoicing Software in 2027: Fees, Deposits and Pay Links Compared",
+  seoTitle: "Best Photography Invoicing Software 2027 (Fees Compared)",
   description:
-    "Photography invoicing software compared on deposits, card and ACH fees, and pay links: ShootPortal, QuickBooks, FreshBooks, Wave, Stripe, HoneyBook, more.",
+    "The best photography invoicing software compared on card and ACH fees, deposits, travel fees and pay links, with a $500 fee example. Pick the right tool fast.",
   excerpt:
-    "Ten invoicing and payment tools photographers use, compared on published card and ACH fees, deposits, and estimates, and on whether payment is tied to the approved proposal and the delivery.",
+    "Ten invoicing and payment tools photographers use, compared on published card and ACH fees, deposits, estimates and travel fees, and on whether payment is tied to the approved proposal and the delivery.",
   category: "pricing-payments",
   authorId: "jackson-bridges",
   publishedAt: "2026-10-15",
-  updatedAt: "2026-11-16",
+  updatedAt: "2026-12-05",
   factsVerifiedAt: "2026-10-15",
   primaryKeyword: "best photography invoicing software",
   secondaryKeywords: [
@@ -42,13 +41,14 @@ export const article: BlogArticle = {
     "photography invoice fees",
     "real estate photography invoicing",
     "photography pay link",
+    "travel fee calculator by mileage",
     "ACH payments for photographers",
   ],
-  readingMinutes: 18,
+  readingMinutes: 19,
   cover: {
     variant: "invoice",
     tint: "emerald",
-    label: "2026 Comparison",
+    label: "2027 Comparison",
     alt: "Illustration of an invoice card with a paid status on an emerald background",
   },
   disclosure: true,
@@ -56,46 +56,46 @@ export const article: BlogArticle = {
     heading: "The short answer",
     points: [
       <>
-        <strong>Best overall for real estate photographers, drone pilots, and videographers: ShootPortal</strong> (our
-        product). The invoice is created when the client approves your proposal, the deposit is collected right there,
-        and the final downloads unlock on their own when the balance is paid.
+        <strong>Best photography invoicing software for real estate photographers, drone pilots and videographers:
+        ShootPortal</strong> (our product). The client sees a price with travel included when they request, the deposit is
+        collected when they approve your proposal, and downloads unlock when the balance is paid.
       </>,
       <>
-        <strong>No platform cut.</strong> ShootPortal takes 0% of client payments. Money goes straight to your own Stripe
-        account at Stripe&apos;s standard rates, with optional ACH bank payments and optional card-fee pass-through.
+        <strong>No platform cut.</strong> ShootPortal takes 0% of client payments. Money goes to your own Stripe account
+        at Stripe&apos;s standard rates, with optional ACH and optional card-fee pass-through (up to 3%).
       </>,
       <>
-        <strong>Clients don&apos;t need an account.</strong> Pay links open without a login, and wallets like Apple Pay
-        and Google Pay work at checkout.
+        <strong>Clients never need an account.</strong> Pay links open without a login, and Apple Pay and Google Pay work
+        at checkout.
       </>,
       <>
-        <strong>One subscription, not a stack.</strong> The same plan covers your website, booking, proposals, video
-        review, delivery, and listing marketing, so invoicing isn&apos;t another app to pay for.
+        <strong>Keep your books where they are.</strong> ShootPortal handles client billing; pair it with QuickBooks or
+        Xero for bookkeeping. QuickBooks, FreshBooks, Wave, Square, Stripe, PayPal, HoneyBook, Dubsado and Studio Ninja
+        are all reviewed below with their published fees.
       </>,
       <>
-        <strong>Comparing general tools?</strong> QuickBooks, FreshBooks, Wave, Square, Stripe Invoicing, PayPal,
-        HoneyBook, Dubsado, and Studio Ninja are all reviewed below with their published fees.
+        <strong>Fees are close; workflow isn&apos;t.</strong> On a $500 card payment, published rates land within a few
+        dollars of each other. What changes your cash flow is when the invoice goes out and what the client gets when they pay.
       </>,
     ],
   },
   intro: () => (
     <>
       <p>
-        Sending a photography invoice looks simple: a line item, a total, a pay button. The work is everything around
-        it. Was the deposit paid before you booked the date? Did the balance come in before the gallery went out? Which
-        client still owes you from last month, and was that the job where you added a twilight session?
+        The <strong>best photography invoicing software</strong> does more than send a bill. It gets the price right
+        before the shoot, collects a deposit that protects the date, and makes sure the balance arrives before the full
+        files go out. Sending the invoice is the easy part. The work is everything around it.
       </p>
       <p>
-        Most <strong>photography invoicing software</strong> answers one of those questions. Accounting apps track every
-        dollar but know nothing about your shoot. Payment processors move money cheaply but don&apos;t know what the
-        money is for. ShootPortal answers all of them on the same project: the client approves your proposal, pays the
-        deposit, books the shoot, reviews the media, pays the balance from a link that needs no login, and downloads the
-        files the moment the payment lands.
+        Was the travel fee on the estimate, or will it surprise the agent? Did the deposit come in before you held the
+        Saturday slot? Did the balance clear before the gallery went out? Which client still owes you from last month?
+        Accounting apps track every dollar but know nothing about your shoot. Payment processors move money cheaply but
+        don&apos;t know what it&apos;s for. ShootPortal answers all of those questions on one project.
       </p>
       <p>
-        Below, we compare ShootPortal with nine other tools photographers use to bill clients, using each vendor&apos;s
-        published card and ACH rates and a worked fee example on a $500 job. Every competitor price links to the
-        official page so you can check it yourself.
+        Below, I compare ShootPortal with nine other tools photographers use to bill clients, using each vendor&apos;s
+        published card and ACH rates and a worked example on a $500 job. Every competitor price links to the official
+        page so you can check it yourself.
       </p>
     </>
   ),
@@ -262,6 +262,56 @@ export const article: BlogArticle = {
       ),
     },
     {
+      id: "invoice-starts-at-request",
+      title: "How do photographers add travel fees to an invoice?",
+      tocLabel: "Travel fees and estimates",
+      body: () => (
+        <>
+          <p>
+            Most disputed invoices aren&apos;t about the photos. They&apos;re about a number the client didn&apos;t expect:
+            a travel fee, a twilight add-on, a second drone flight. The fix is to get the full price in front of the client
+            before they book, so the invoice simply repeats what they already approved.
+          </p>
+          <p>
+            Travel is the line most tools leave to you. Generic invoicing apps have no idea how far the property is, so you
+            look it up and type it in. Price it the way you drive, by <strong>driving distance</strong> rather than ZIP code,
+            using one of two models:
+          </p>
+          <ul>
+            <li>
+              <strong>Per mile after free miles.</strong> Example: 20 free miles, then $1.50 a mile. A home 38 driving
+              miles away is 18 billable miles, or $27.
+            </li>
+            <li>
+              <strong>Distance tiers.</strong> Example: up to 25 miles free, 26 to 50 miles $40, 51 to 75 miles $75, and a
+              custom quote beyond that.
+            </li>
+          </ul>
+          <p>
+            These are illustrations; build yours from your cost per mile and the shoot you can&apos;t book while
+            you&apos;re driving.
+          </p>
+          <ProductCallout title="The travel fee is on the estimate before the client approves">
+            <p>
+              In ShootPortal, the client fills in your Book a Shoot form with address lookup and your service catalog, and
+              sees a preliminary estimate right away, with the travel fee from the real driving distance. Choose per mile
+              with free miles, or distance tiers, with a maximum fee (trips over it are quoted by hand); addresses outside your area can require a quote.
+              Then send the official proposal, and the approved total becomes the invoice. Nothing is retyped.
+            </p>
+          </ProductCallout>
+          <Figure caption="Real ShootPortal screens: your service catalog with starting prices (left) and what the client sees on their phone right after requesting a shoot: the instant estimate, then the option to book a time now or request without scheduling.">
+            <TwoSidedScreens business="services" client="phone-booking-estimate" />
+          </Figure>
+          <p>
+            If you turn on Instant Booking, the client can pick an open time that already accounts for your working hours,
+            buffers, existing shoots, Google or Outlook busy times and the drive between shoots. It&apos;s optional: many
+            photographers prefer to offer times themselves, and ShootPortal supports that too. See{" "}
+            <SiteLink href="/photography-booking-software">how booking and instant estimates work</SiteLink>.
+          </p>
+        </>
+      ),
+    },
+    {
       id: "fee-comparison",
       title: "Card and ACH fees compared (with a $500 example)",
       tocLabel: "Fee comparison",
@@ -279,7 +329,7 @@ export const article: BlogArticle = {
               [
                 "ShootPortal",
                 "Flat monthly plan; 0% platform fee",
-                "Stripe's standard rate on your own Stripe account; optional pass-through to the client",
+                "Stripe's standard rate on your own Stripe account; optional pass-through to the client (up to 3%)",
                 "Optional; Stripe's standard ACH rate",
                 <SiteLink key="s0" href="/pricing">Pricing</SiteLink>,
               ],
@@ -356,7 +406,8 @@ export const article: BlogArticle = {
             ]}
             note={
               <>
-                Rates from official vendor pages, checked October 15, 2026. HoneyBook&apos;s own pricing page shows two
+                Rates from official vendor pages, checked October 15, 2026; HoneyBook and Dubsado plan prices match our
+                December 3, 2026 check. HoneyBook&apos;s own pricing page shows two
                 different starting card rates; check your account. Wave&apos;s Pro plan waives the fixed fee on the
                 first 10 card transactions each month. QuickBooks&apos; page layout makes it unclear whether its $1
                 minimum applies to ACH.
@@ -437,7 +488,7 @@ export const article: BlogArticle = {
             name="ShootPortal"
             url="/"
             isShootPortal
-            tagline="Invoices created on proposal approval, paid from a link, with downloads that unlock on payment"
+            tagline="Instant estimates with travel fees, deposits on approval, pay links, and downloads that unlock on payment"
             pricing={
               ctx.studioMonthly ? (
                 <>
@@ -454,22 +505,26 @@ export const article: BlogArticle = {
             }
             bestFor="Real estate photographers, drone pilots, and videographers who want deposits, balances, and delivery handled on the same job, under their own brand."
             pros={[
-              "Payment is created automatically when the client approves your proposal, with a deposit as a percentage, a fixed amount, or pay in full",
+              "Instant estimate on request, with the travel fee from the real driving distance (per mile or tiers, with a maximum fee)",
+              "Payment is created when the client approves your proposal, with a deposit as a percentage, a fixed amount, or pay in full",
               "Pay links open without a login; clients pay by card, Apple Pay, Google Pay, or optional ACH bank transfer",
-              "0% platform fee: money goes straight to your own Stripe account through Stripe Connect",
-              "Optional card-fee pass-through so the client covers processing",
+              "0% platform fee: money goes straight to your own Stripe account",
+              "Optional card-fee pass-through (up to 3%) so the client covers processing",
               "Downloads unlock automatically on payment, and the project can move to Delivered on its own",
-              "Receipt PDFs and receipt emails, payment reminders, and offline payments you can mark paid",
+              "Sell property websites and Social Media Kits on the same invoice, paid to your Stripe",
+              "PDF receipts, reminders, offline payments you mark paid, and past-payment import from a CSV",
             ]}
             cons={[
-              "Built for client billing on the job rather than bookkeeping; your accountant still works from your Stripe records",
+              "Not full accounting and no invoice sync to QuickBooks or Xero; keep your bookkeeping tool for the books",
+              "Payments run through Stripe only (no Square or PayPal)",
+              "No contracts or e-signatures",
             ]}
           >
             <p>
               ShootPortal approaches invoicing from the job rather than the ledger. A client requests a shoot through your
-              branded form and sees a preliminary estimate the moment they submit. You send an official proposal (with
-              versions, an expiry date, and a PDF), and when they click Approve Proposal the payment is created for you,
-              with the deposit collected right then. After the shoot, the client gets a Pay Now button in their portal and
+              website or branded form and sees a preliminary estimate the moment they submit, travel fee included. You
+              send an official proposal (with versions, an expiry date, and a PDF), and when they click Approve Proposal
+              the payment is created for you, with the deposit collected right then. After the shoot, the client gets a Pay Now button in their portal and
               a pay link in their email that opens without a login.
             </p>
             <p>
@@ -479,14 +534,15 @@ export const article: BlogArticle = {
               record shows lifetime revenue, outstanding balance, and last payment, so you always know who owes what.
             </p>
             <p>
-              Because invoicing is part of one platform, the same subscription also covers your business website,
-              scheduling, video review that replaces Dropbox Replay or Frame.io for client feedback, branded delivery, and
-              a Marketing Kit you can sell to agents as an add-on on the same invoice.
+              Because invoicing is part of one platform, the same subscription also covers your business website (six
+              designs) with a page for each town you serve, booking and a calendar with drive time between shoots, video
+              review, branded delivery, and property websites and Social Media Kits you can sell to agents on the same
+              invoice.
             </p>
           </ToolCard>
 
-          <Figure caption="Real ShootPortal screens: the proposal you send (left) and what your client sees, with the deposit terms and an Approve Proposal button. Approval creates the payment automatically.">
-            <TwoSidedScreens business="proposals" client="portal-proposal" />
+          <Figure caption="Real ShootPortal screens: the project's payments tab with total billed, deposit, balance and what's outstanding (left), and the client's portal with the media ready and a Pay Now button (right).">
+            <TwoSidedScreens business="payments" client="phone-portal-pay" />
           </Figure>
 
           <ToolCard
@@ -832,7 +888,8 @@ export const article: BlogArticle = {
           <ol>
             <li>
               A request comes in through your website or branded request form. The client sees a preliminary estimate
-              built from your service catalog as soon as they submit, with travel fees calculated from driving distance.
+              built from your service catalog as soon as they submit, with the travel fee calculated from driving
+              distance. No account or password needed.
             </li>
             <li>
               You send an official proposal. The client clicks Approve Proposal in their portal, the payment is created
@@ -847,17 +904,27 @@ export const article: BlogArticle = {
               needed, by card, Apple Pay, Google Pay, or ACH if you&apos;ve turned it on.
             </li>
             <li>
-              Downloads unlock automatically, a receipt is emailed, and the project moves to Delivered on its own.
+              Downloads unlock automatically (full-size, MLS-size and ZIP), a receipt is emailed, and the project moves
+              to Delivered on its own.
             </li>
           </ol>
-          <Figure caption="Real ShootPortal screen: a client's view of a project moving from approved estimate to paid invoice and ready-to-download files (sample client data).">
-            <ProductPreview view="client-portal" />
+          <Figure caption="Real ShootPortal screens: the proposal on your side (left) and what your client sees, with the deposit terms and an Approve Proposal button. Approval creates the payment automatically.">
+            <TwoSidedScreens business="proposals" client="portal-proposal" />
           </Figure>
           <p>
             Money goes straight to your own Stripe account through Stripe Connect, and ShootPortal takes 0% of it. You
             choose whether to accept ACH bank payments and whether to pass the card fee on to the client. If a client
             pays by check outside Stripe, you mark the payment as received on the project. The client record keeps their
-            outstanding balance, last payment, and lifetime revenue.
+            outstanding balance, last payment, and lifetime revenue, and payments are reconciled daily.
+          </p>
+          <h3>What about bookkeeping and taxes?</h3>
+          <p>
+            ShootPortal is not an accounting ledger, and it doesn&apos;t sync invoices to QuickBooks or Xero. Keep your
+            bookkeeping tool for expenses and tax reports, working from your Stripe payouts and ShootPortal receipts.
+            What ShootPortal adds is the business view: revenue, projects and clients against the prior period, revenue
+            charts by day, week and month, and a pipeline of what&apos;s awaiting payment. Switching mid-year? Import past
+            payments from a Stripe or spreadsheet CSV (Square, PayPal, QuickBooks) so your revenue history stays complete.
+            If you have staff, Team pay exports CSVs for QuickBooks and Gusto.
           </p>
           <Figure caption="Real ShootPortal screen: payment settings for cards and bank transfers, the optional card fee, and unlocking downloads after delivery. Payments land in your own Stripe account, not ShootPortal's.">
             <AppScreen view="payment-settings" />
@@ -887,7 +954,7 @@ export const article: BlogArticle = {
             fits={[
               {
                 who: "Real estate photographers billing per listing",
-                why: "Agents preview the photos, pay from a link without logging in, and download Print or MLS sizes from the same page, so the balance arrives before the files go out.",
+                why: "Agents see the price with travel before booking, preview the photos, pay from a link without logging in, and download full-size or MLS-size files from the same page.",
               },
               {
                 who: "Drone pilots with deposits",
@@ -899,7 +966,7 @@ export const article: BlogArticle = {
               },
               {
                 who: "Businesses selling add-ons",
-                why: "Sell a property website or social media kit to the agent and it goes on the same invoice or a separate checkout through your Stripe.",
+                why: "Sell a property website or Social Media Kit to the agent at delivery; they pay by card or add it to the invoice, and the money goes to your Stripe.",
               },
             ]}
           />
@@ -930,6 +997,36 @@ export const article: BlogArticle = {
       ),
     },
     {
+      id: "sell-more-on-the-invoice",
+      title: "Can you sell add-ons on a photography invoice?",
+      tocLabel: "Add-on revenue",
+      body: () => (
+        <>
+          <p>
+            The cheapest way to raise revenue per job is to sell more to a client who already said yes. For real estate
+            work, the natural add-ons are listing marketing: a website for the property and graphics for social media.
+            Most invoicing tools can add a line item, but you still have to build the product somewhere else.
+          </p>
+          <p>
+            In ShootPortal the product builds itself from the delivered listing. Each project can get a{" "}
+            <strong>property website</strong> in one of six designs (Modern, Luxury, Coastal, Architectural, Showcase and
+            Editorial) and a <strong>Social Media Kit</strong> with 5 posts, 3 Stories, a carousel of up to 10 slides and a
+            print flyer with a QR code. Set each to Included, Paid or Off, with defaults of $49 and $29, an optional bundle
+            price, and overrides per project. The agent sees the offer on delivery and pays by card or adds it to the
+            invoice. The money goes to your Stripe, and selling stays off until you turn it on.
+          </p>
+          <Figure caption="Real ShootPortal screen: Marketing Kit settings, with the property website and Social Media Kit as included or paid add-ons and an optional bundle price.">
+            <AppScreen view="marketing-kit-tab" />
+          </Figure>
+          <p>
+            How to pitch these to agents is covered in{" "}
+            <BlogLink slug="how-to-sell-property-websites-to-agents">how to sell property websites to agents</BlogLink>,
+            and the designs are on the <SiteLink href="/property-websites">property websites</SiteLink> page.
+          </p>
+        </>
+      ),
+    },
+    {
       id: "recommendations",
       title: "Which invoicing software fits your photography business?",
       tocLabel: "Recommendations",
@@ -945,7 +1042,7 @@ export const article: BlogArticle = {
               {
                 who: "Drone pilots",
                 pick: "ShootPortal",
-                why: "Deposits on approval protect the flight day, and travel fees are added automatically by driving distance.",
+                why: "Deposits on approval protect the flight day, and the travel fee is on the estimate from the real driving distance.",
               },
               {
                 who: "Videographers",
@@ -955,12 +1052,17 @@ export const article: BlogArticle = {
               {
                 who: "Teams with editors or coordinators",
                 pick: "ShootPortal",
-                why: "Unlimited staff accounts, with a Full access except money preset so staff can work jobs without seeing payments.",
+                why: "Staff accounts are not limited, and a Full access except money preset lets staff work jobs without seeing payments.",
               },
               {
-                who: "Lowest possible fees",
+                who: "Keeping more of each payment",
                 pick: "ShootPortal",
                 why: "0% platform fee, Stripe's standard rates, optional ACH, and optional card-fee pass-through to the client.",
+              },
+              {
+                who: "Full bookkeeping and tax reports",
+                pick: "ShootPortal + QuickBooks or Xero",
+                why: "Bill clients in ShootPortal and keep your accounting tool for expenses and tax time.",
               },
               {
                 who: "Just starting out",
@@ -995,11 +1097,28 @@ export const article: BlogArticle = {
             send invoices well, but they don&apos;t know when the shoot happened or whether the files went out.
           </p>
           <p>
-            For real estate photographers, drone pilots, and videographers, ShootPortal is the pick: the invoice is
-            created when the proposal is approved, the client pays from a link without logging in, the downloads unlock
-            on payment, and you keep every dollar minus Stripe&apos;s fee. See{" "}
+            For real estate photographers, drone pilots, and videographers, ShootPortal is the pick: the price and travel
+            fee are on the estimate before the client books, the deposit is collected when the proposal is approved, the
+            client pays from a link without logging in, the downloads unlock on payment, and you keep every dollar minus
+            Stripe&apos;s fee. See{" "}
             <SiteLink href="/how-it-works">how ShootPortal&apos;s workflow fits together</SiteLink>.
           </p>
+          <h3>The usual objections</h3>
+          <ul>
+            <li>
+              <strong>&quot;Switching sounds like work.&quot;</strong> Run new jobs in ShootPortal and let open invoices
+              finish where they are. Import past payments from a CSV so your revenue history stays in one place. Setup
+              builds your services, website and request form, and you connect Stripe once.
+            </li>
+            <li>
+              <strong>&quot;Another subscription?&quot;</strong> It replaces several: the invoicing app, the gallery or
+              transfer tool, the scheduling link, and often the website builder. Add up what you pay for those today.
+            </li>
+            <li>
+              <strong>&quot;My clients won&apos;t sign up for anything.&quot;</strong> They don&apos;t have to. The link in
+              each project email opens their project already signed in, and pay links need no login.
+            </li>
+          </ul>
         </>
       ),
     },
@@ -1047,13 +1166,13 @@ export const article: BlogArticle = {
     {
       question: "Does ShootPortal replace QuickBooks?",
       answerText:
-        "It replaces QuickBooks for billing clients: proposals, deposits, pay links, card, wallet, and ACH payments, receipts, reminders, and payment status on every project, with downloads that unlock on payment. ShootPortal is not a bookkeeping ledger, so expense tracking and tax reports stay with you or your accountant, working from your Stripe records and receipts.",
+        "No. ShootPortal replaces the client-billing side: estimates with travel fees, proposals, deposits, pay links, card, wallet and ACH payments, receipts, reminders, and downloads that unlock on payment. It is not full accounting and doesn't sync invoices to QuickBooks or Xero, so keep your bookkeeping tool for expenses and tax reports.",
       answer: (
         <p>
-          It replaces QuickBooks for billing clients: proposals, deposits, pay links, card, wallet, and ACH payments,
-          receipts, reminders, and payment status on every project, with downloads that unlock on payment. ShootPortal
-          isn&apos;t a bookkeeping ledger, so expense tracking and tax reports stay with you or your accountant, working
-          from your Stripe records and receipts.
+          No. ShootPortal replaces the client-billing side: estimates with travel fees, proposals, deposits, pay links,
+          card, wallet and ACH payments, receipts, reminders, and downloads that unlock on payment. It isn&apos;t full
+          accounting and doesn&apos;t sync invoices to QuickBooks or Xero, so keep your bookkeeping tool for expenses and
+          tax reports.
         </p>
       ),
     },
@@ -1072,12 +1191,26 @@ export const article: BlogArticle = {
     {
       question: "Can clients pay a photography invoice without creating an account?",
       answerText:
-        "In ShootPortal, yes. Payment emails include a pay link that opens a checkout page without a login, and clients can pay by card, Apple Pay, Google Pay, or ACH bank transfer if you've enabled it. A receipt is emailed automatically.",
+        "In ShootPortal, yes. Clients never create an account or a password. Payment links open checkout without a login, and the link in each project email opens the client's project already signed in. Clients pay by card, Apple Pay, Google Pay, or ACH bank transfer if you've enabled it, and a receipt is emailed automatically.",
       answer: (
         <p>
-          In ShootPortal, yes. Payment emails include a pay link that opens a checkout page without a login, and clients
-          can pay by card, Apple Pay, Google Pay, or ACH bank transfer if you&apos;ve enabled it. A receipt is emailed
+          In ShootPortal, yes. Clients never create an account or a password. Payment links open checkout without a
+          login, and the link in each project email opens the client&apos;s project already signed in. Clients pay by
+          card, Apple Pay, Google Pay, or ACH bank transfer if you&apos;ve enabled it, and a receipt is emailed
           automatically.
+        </p>
+      ),
+    },
+    {
+      question: "How do I add travel fees to photography invoices automatically?",
+      answerText:
+        "Use software that prices travel from the driving distance to the property and puts it on the estimate before the client approves. In ShootPortal you choose per mile after a number of free miles, or distance tiers, with a maximum fee (trips over it are quoted by hand). The travel line appears on the instant estimate and carries through to the proposal and invoice, and addresses outside your area can require a quote.",
+      answer: (
+        <p>
+          Use software that prices travel from the driving distance to the property and puts it on the estimate before the
+          client approves. In ShootPortal you choose per mile after a number of free miles, or distance tiers, with a maximum
+          fee (trips over it are quoted by hand). The travel line appears on the instant estimate and carries through to the proposal and invoice,
+          and addresses outside your area can require a quote.
         </p>
       ),
     },
@@ -1097,7 +1230,7 @@ export const article: BlogArticle = {
   related: ["get-paid-before-delivering-real-estate-photos", "best-photography-crm-software", "real-estate-photography-pricing-guide"],
   cta: {
     title: "Invoices that send themselves and files that unlock when paid.",
-    body: "Deposits collected on proposal approval, pay links that need no login, ACH and card-fee pass-through, and downloads that unlock the moment the balance lands. ShootPortal takes 0% of every payment.",
+    body: "Instant estimates with travel fees by driving distance, deposits on approval, pay links that need no login, add-ons agents can buy at delivery, and downloads that unlock when the balance lands. ShootPortal takes 0% of every payment.",
     secondaryHref: "/pricing",
     secondaryLabel: "See pricing",
   },

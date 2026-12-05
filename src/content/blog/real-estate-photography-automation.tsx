@@ -13,34 +13,35 @@ import {
 } from "@/components/blog/article-parts";
 import { WorkflowDiagram } from "@/components/blog/diagrams";
 import { BeforeAfter } from "@/components/blog/business-diagrams";
-import { ProductPreview } from "@/components/blog/product-preview";
 import { ProductCallout, TrialCard } from "@/components/blog/conversion-parts";
-import { AllInOnePlatform, AppScreen, TwoSidedScreens } from "@/components/blog/app-screen";
+import { AllInOnePlatform, AppScreen, PhoneScreen, TwoSidedScreens } from "@/components/blog/app-screen";
 
 export const article: BlogArticle = {
   slug: "real-estate-photography-automation",
-  title: "How to Automate Your Real Estate Photography Business: Booking, Payments, and Delivery",
-  seoTitle: "Real Estate Photography Automation: A Practical Guide",
+  title: "Real Estate Photography Automation: How to Automate Booking, Payments, Delivery and Getting Found",
+  seoTitle: "Real Estate Photography Automation: Step-by-Step Guide",
   description:
-    "Real estate photography automation for booking, estimates, branded emails, reminders, payments, and pay-to-unlock delivery, with the personal touch intact.",
+    "Real estate photography automation, step by step: get found, booked and paid with less typing using city pages, drive-time booking, reminders and delivery.",
   excerpt:
-    "Agents order the same packages week after week. Here's how to turn that repetition into one branded workflow that quotes, schedules, reminds, collects, and delivers with far less typing.",
+    "Agents order the same packages week after week. Here's how to turn that repetition into one branded system that gets you found, quotes, schedules around your drive, reminds, collects and delivers, while you keep the parts that need a human.",
   category: "business-automation",
   authorId: "jackson-bridges",
   publishedAt: "2026-10-15",
-  updatedAt: "2026-12-03",
-  factsVerifiedAt: "2026-10-15",
+  updatedAt: "2026-12-05",
+  factsVerifiedAt: "2026-12-03",
   primaryKeyword: "real estate photography automation",
   secondaryKeywords: [
     "automate real estate photography business",
     "real estate photography workflow",
-    "real estate photography booking automation",
-    "automated listing media delivery",
+    "online booking for photographers",
+    "travel fee calculator by mileage",
     "automated client emails for photographers",
     "unlock photo downloads after payment",
+    "service area pages",
+    "real estate photography website",
     "property website for listings",
   ],
-  readingMinutes: 13,
+  readingMinutes: 14,
   cover: {
     variant: "automation",
     tint: "indigo",
@@ -52,164 +53,158 @@ export const article: BlogArticle = {
     heading: "The short answer",
     points: [
       <>
-        <strong>Use one platform that automates the whole listing:</strong> ShootPortal sends branded emails at every
-        step, calculates preliminary estimates with travel fees, sends reminders, requests deposits, and unlocks
-        downloads the moment the agent pays.
+        <strong>Real estate photography automation means letting software handle the steps with one right answer:</strong>{" "}
+        request acknowledgments, estimates with travel fees, booking open times, reminders, payment requests, receipts
+        and download access.
       </>,
       <>
-        <strong>Automate the repeatable admin:</strong> inquiry acknowledgments, preliminary estimates, travel fees,
-        status updates, payment requests, receipts, and download access.
+        <strong>Keep the relationship human:</strong> first conversations, scope changes, reshoots, complaints and
+        anything involving a seller who is home during the shoot.
       </>,
       <>
-        <strong>Keep the relationship human:</strong> first conversations with a new agent, scope changes, reshoots,
-        complaints, and anything involving a seller who is home during the shoot.
+        <strong>Standardize first.</strong> A short package menu, a mileage-based travel rule and a written payment rule
+        make every automation simple.
       </>,
       <>
-        <strong>Standardize before you automate.</strong> A fixed package menu, a travel-fee rule, and a written
-        payment rule make every later automation simple.
+        <strong>Don&apos;t forget the front of the funnel.</strong> A website and a page for each town you serve keep
+        bringing in agents without you posting every day.
       </>,
       <>
-        <strong>Pick one system of record.</strong> An all-in-one platform that covers your website, booking,
-        payments, video review, delivery, and listing marketing beats a chain of apps held together with Zapier.
-      </>,
-      <>
-        <strong>Roll it out one stage at a time</strong>, test each step on a real listing, and keep a human
-        checkpoint before anything goes to a client.
+        <strong>Use one system of record.</strong> ShootPortal runs the whole listing on one branded project, from your
+        website to paid delivery and listing marketing, instead of a chain of apps held together with Zapier.
       </>,
     ],
   },
   intro: () => (
     <>
       <p>
-        Real estate photography has a rhythm most other photography niches don&apos;t. The same agents book you again
-        and again, they usually order from a short list of packages, and nearly every job comes with the same pressure:
-        get the media back before the listing goes live. The creative work changes with every house. The paperwork
-        around it barely changes at all.
+        <strong>Real estate photography automation</strong> pays off faster than in almost any other photography niche,
+        because the same agents book you again and again, order from a short list of packages, and want the media back
+        before the listing goes live. The creative work changes with every house. The paperwork around it barely changes
+        at all.
       </p>
       <p>
-        That repetition is exactly what makes <strong>real estate photography automation</strong> worth doing. If you
-        type the same confirmation email forty times a month, recalculate the same travel fee for the same suburbs, and
-        send the same &quot;just checking in on that invoice&quot; message every Friday, those are tasks a system can
-        do for you, consistently and at 10pm without complaint.
+        I shoot listings and aerials on the Gulf Coast. Before I automated, I typed the same confirmation email dozens of
+        times a month, worked out the same travel fee for the same towns, and sent the same &quot;just checking in on
+        that invoice&quot; message every Friday. None of that needed me. A system can do it consistently, at 10 p.m.,
+        without forgetting.
       </p>
       <p>
-        That&apos;s the job ShootPortal was built for. It runs the whole listing on one branded project: the agent books
-        through your request form, sees an instant estimate, approves, gets reminded when they forget, pays online, and
-        downloads files that unlock automatically once the balance is paid. Every email along the way goes out under
-        your name and logo, and the agent never installs an app or makes an account they have to remember.
+        That&apos;s the job ShootPortal was built for. Agents find you on your website or a page for their town, request
+        a shoot, see an instant estimate, book a time that fits your drive (or pick from times you offer), get reminded
+        when they forget, pay online, and download files that unlock once the balance is paid. Every email goes out
+        under your name and logo, and the agent never makes an account.
       </p>
       <p>
-        This guide is specifically about real estate media businesses: agent orders, recurring clients, and listing
-        turnaround. We&apos;ll cover which tasks to automate, which ones to keep personal, how to build the repeatable
-        pieces first, how to choose software honestly, and how to avoid building a fragile machine you&apos;re afraid to
-        touch. If you shoot across several niches, our broader guide to{" "}
-        <BlogLink slug="photography-workflow-automation">building an automated photography workflow</BlogLink> walks
-        through every stage from booking to delivery.
+        This guide covers which tasks to automate and which to keep personal, the rules to write first, the full
+        get-found-to-delivery loop, how to choose software, and a one-month rollout plan. If you shoot across several
+        niches, our guide to{" "}
+        <BlogLink slug="photography-workflow-automation">photography workflow automation</BlogLink> walks through every
+        stage for any kind of job.
       </p>
     </>
   ),
   sections: [
     {
       id: "where-time-goes",
-      title: "Where the hours actually go in a real estate photography business",
+      title: "Where do the hours go in a real estate photography business?",
       tocLabel: "Where the hours go",
       body: () => (
         <>
           <p>
-            Before automating anything, it helps to name the repetitive work. For most real estate photographers it
-            falls into eight buckets, and each one is triggered by the same events every time:
+            Before automating anything, name the repetitive work. For most listing photographers it falls into nine
+            buckets, and each is triggered by the same events every time:
           </p>
           <ul>
             <li>
-              <strong>Inquiries.</strong> An agent texts, emails, or calls asking if you&apos;re free Thursday for a
-              three-bed with drone. You reply with availability, packages, and a price.
+              <strong>Getting found.</strong> Keeping a website current, adding new work to the portfolio, and showing up
+              when an agent in the next town over searches for a photographer.
             </li>
             <li>
-              <strong>Estimates.</strong> You look up the address, work out the travel fee, add the twilight or video
-              add-on, and send a number.
+              <strong>Inquiries.</strong> An agent texts asking if you&apos;re free Thursday for a three-bed with drone.
+              You reply with availability, packages and a price.
             </li>
             <li>
-              <strong>Booking.</strong> You confirm a time, collect access notes (lockbox, occupied, pets, gate codes),
-              and put it on your calendar.
+              <strong>Estimates.</strong> You look up the address, work out the travel fee, add the twilight and send a
+              number.
             </li>
             <li>
-              <strong>Project tracking.</strong> You keep track of what&apos;s shot, what&apos;s at the editor, what&apos;s
-              waiting on the agent, and what&apos;s delivered.
+              <strong>Booking.</strong> You find a time that works with your other shoots and the drive between them,
+              collect access notes, and put it on your calendar.
+            </li>
+            <li>
+              <strong>Project tracking.</strong> What&apos;s shot, what&apos;s at the editor, what&apos;s waiting on the
+              agent, what&apos;s delivered.
             </li>
             <li>
               <strong>Communication.</strong> &quot;Are the photos ready?&quot; &quot;Can you swap image 14?&quot;
-              &quot;The seller wants the drone shot from the other side.&quot;
             </li>
             <li>
               <strong>Payment collection.</strong> Invoices go out, some get paid, some sit, and you chase.
             </li>
             <li>
-              <strong>Delivery.</strong> You export MLS and print sizes, upload, share a link, and answer
+              <strong>Delivery.</strong> You export MLS and full-size versions, upload, share a link, and answer
               &quot;which folder is the MLS one?&quot;
             </li>
             <li>
-              <strong>Listing marketing.</strong> The agent asks for a Just Listed post, a flyer, or a single-property
-              website, and you either build it in Canva or tell them you don&apos;t do that.
+              <strong>Listing marketing.</strong> The agent asks for a Just Listed post or a property website, and you
+              either build it in Canva or say you don&apos;t do that.
             </li>
           </ul>
           <p>
-            Notice that only one of those buckets is photography. The others are predictable enough to describe as
-            rules: <em>when this happens, do that</em>. Rules are what software is good at.
+            Only one part of the job is photography. The rest is predictable enough to describe as rules: <em>when this
+            happens, do that</em>. Rules are what software is good at.
           </p>
-          <Figure caption="Conceptual diagram: the request-to-delivery loop every listing goes through. Most of these steps can be triggered automatically once the rules are written down.">
+          <Figure caption="Conceptual diagram: the request-to-delivery loop every listing goes through. Most steps can run on their own once the rules are written down.">
             <WorkflowDiagram />
           </Figure>
           <h3>Why recurring agents change the math</h3>
           <p>
-            A wedding photographer might work with a client once. A real estate photographer might shoot for the same
-            agent dozens of times a year. That means every bit of friction you remove from <em>their</em> ordering
-            experience pays off repeatedly, and every piece of information you capture once (their brokerage, their
-            preferred package, their assistant&apos;s email, their billing preference) should never need to be asked
-            for again.
+            A wedding photographer might work with a client once. A listing photographer might shoot for the same agent
+            dozens of times a year. Every bit of friction you remove from their ordering pays off repeatedly, and every
+            detail you capture once (brokerage, preferred package, assistant&apos;s email) should never be asked for
+            again.
           </p>
           <h3>Turnaround is the product</h3>
           <p>
-            Agents often schedule the listing launch around your delivery. Anything that slows the path from
-            &quot;shoot complete&quot; to &quot;agent has the files&quot; costs you goodwill, even if the photos are
-            excellent. Automation helps most in the hand-offs: the moment editing is done, the client should be able to
-            see the media and pay without waiting for you to get back to your laptop.
+            Agents schedule the listing launch around your delivery. Automation helps most in the hand-offs: when editing
+            is done, the agent should be able to see the media and pay without waiting for you to get back to your laptop.
           </p>
         </>
       ),
     },
     {
       id: "automate-vs-personal",
-      title: "What to automate and what to keep personal",
+      title: "What should you automate, and what should you keep personal?",
       tocLabel: "Automate vs. keep personal",
       body: () => (
         <>
           <p>
             The goal isn&apos;t a business with no human in it. Agents hire people they trust, and trust is built in the
             moments where something goes off-script. A useful test: if the task has the same correct answer every time,
-            automate it. If the correct answer depends on context or emotion, keep it personal.
+            automate it. If the answer depends on context or emotion, keep it personal.
           </p>
           <ComparisonTable
             caption="Which real estate photography tasks to automate and which to handle personally"
             columns={["Task", "Automate it?", "Why"]}
             rows={[
               ["Acknowledging a new request", "Yes", "Instant confirmation reassures the agent; the wording never changes."],
-              ["Preliminary price for a standard package", "Yes", "Package price plus a distance-based travel fee is pure arithmetic."],
-              ["Custom quote for a luxury or commercial property", "Partly", "Start from a template, but review scope and price yourself."],
-              ["Booking the shoot time", "Mostly", "Software can check hours, existing shoots, and drive time; you still decide which jobs need a hand-picked slot for light."],
-              ["Reminders about pending approvals or payments", "Yes", "Polite, consistent reminders are easier to send from a system than in person."],
+              ["Price for a standard package", "Yes", "Package price plus a mileage-based travel fee is pure arithmetic."],
+              ["Custom quote for a luxury or commercial property", "Partly", "Start from your catalog, but review scope and price yourself."],
+              ["Booking the shoot time", "Your choice", "Software can check hours, existing shoots, calendar and drive time; offer times yourself when light or weather matters."],
+              ["Reminders about approvals, scheduling or payment", "Yes", "Polite, consistent nudges are easier to send from a system."],
               ["Status updates (scheduled, in review, delivered)", "Yes", "Agents want to know where things stand without asking."],
-              ["Unlocking downloads once paid", "Yes", "Removes the manual “paid? ok, here’s the link” round trip."],
-              ["First call with a new agent or brokerage", "No", "Relationship-building; learn how they work and what they value."],
-              ["Reshoots, complaints, and scope disputes", "No", "These need judgment, tone, and sometimes a phone call."],
-              ["Requests for a favor or a discount", "No", "Policy exceptions should be deliberate, not automatic."],
+              ["Unlocking downloads once paid", "Yes", "Removes the \"paid? ok, here's the link\" round trip."],
+              ["Publishing new work to your website", "Mostly", "Software can suggest delivered shoots; you pick the photos."],
+              ["First call with a new agent or brokerage", "No", "Learn how they work and what they value."],
+              ["Reshoots, complaints and scope disputes", "No", "These need judgment, tone and sometimes a phone call."],
             ]}
             note="Editorial guidance, not a rule. Adjust to your market and how your agents prefer to work."
           />
           <Callout tone="tip" title="Automate the message, not the relationship">
             <p>
-              A template can still sound like you. Write your automated emails in your own voice, sign them with your
-              name, and make it easy to reply. Agents rarely mind that a confirmation was automatic. They mind when no
-              human answers the reply.
+              Write your automated emails in your own voice, sign them with your name and make replying easy. Agents
+              rarely mind that a confirmation was automatic. They mind when no human answers the reply.
             </p>
           </Callout>
         </>
@@ -217,13 +212,13 @@ export const article: BlogArticle = {
     },
     {
       id: "repeatable-workflows",
-      title: "Build the repeatable parts first: packages, templates, and rules",
-      tocLabel: "Build repeatable workflows",
+      title: "Write the rules first: packages, travel fees, booking and payment",
+      tocLabel: "Write the rules first",
       body: () => (
         <>
           <p>
-            Software can only automate decisions you&apos;ve already made. Most of the work of automation is
-            standardizing your business so that the decisions are written down. Do these in order:
+            Software can only automate decisions you&apos;ve already made. Most of the work of automation is writing
+            those decisions down. Do these in order:
           </p>
           <Steps
             items={[
@@ -231,30 +226,30 @@ export const article: BlogArticle = {
                 title: "Define a short package menu",
                 body: (
                   <>
-                    Three or four core packages (for example: photos only, photos plus drone, photos plus video) with
-                    clearly named add-ons like twilight, floor plans, or a 3D tour. Every package needs a fixed
-                    description, an &quot;includes&quot; list, and a starting price. If you&apos;re still working out
-                    numbers, our{" "}
+                    Three or four core packages (photos, photos plus drone, photos plus video) with add-ons like twilight,
+                    floor plans or a 3D tour. Each needs a description, an &quot;includes&quot; list, a starting price and
+                    a shoot length. The{" "}
                     <BlogLink slug="real-estate-photography-pricing-guide">real estate photography pricing guide</BlogLink>{" "}
-                    covers how to build them.
+                    covers how to set them.
                   </>
                 ),
               },
               {
-                title: "Write a travel-fee rule",
+                title: "Write a travel-fee rule by driving distance",
                 body: (
                   <>
-                    Decide on a free radius and a per-mile rate, or a set of distance tiers. Once it&apos;s a rule, a
-                    system can calculate it for every request instead of you checking a map.
+                    Free miles plus a per-mile rate (for example, 20 miles free, then $1.25 a mile), or distance tiers (0
+                    to 15 miles free, 15 to 30 miles $25, 30 and beyond $50), with a cap. Decide which distance needs a
+                    custom quote instead. Avoid ZIP-code zones: roads don&apos;t follow ZIP lines.
                   </>
                 ),
               },
               {
-                title: "Standardize intake questions",
+                title: "Write your booking rules",
                 body: (
                   <>
-                    Address, approximate square footage, occupied or vacant, access method, pets, preferred date, and
-                    anything the seller has asked for. Ask them once, in the request form, every time.
+                    Working hours, the buffer you want around each shoot, minimum notice, how far ahead agents can book,
+                    and a daily shoot limit. Then decide: may agents book instantly, or do you offer times?
                   </>
                 ),
               },
@@ -262,9 +257,9 @@ export const article: BlogArticle = {
                 title: "Write your payment and delivery rule",
                 body: (
                   <>
-                    For example: new agents pay a deposit on approval, balances are due before downloads unlock. See{" "}
+                    For example: new agents pay a deposit on approval, and downloads unlock when the balance is paid. See{" "}
                     <BlogLink slug="get-paid-before-delivering-real-estate-photos">how to get paid before delivering</BlogLink>{" "}
-                    for policy wording and the trade-offs.
+                    for policy wording.
                   </>
                 ),
               },
@@ -272,19 +267,58 @@ export const article: BlogArticle = {
                 title: "Draft your message templates",
                 body: (
                   <>
-                    Request received, estimate ready, shoot booked, shoot reminder, media ready for review,
-                    payment requested, payment received, delivered. That&apos;s most of the email a typical listing
-                    needs.
+                    Request received, estimate ready, shoot booked, shoot reminder, media ready, payment requested,
+                    payment received, delivered. That&apos;s most of the email a listing needs.
                   </>
                 ),
               },
             ]}
           />
-          <p>
-            Once those five pieces exist on paper, the software choice becomes much easier, because you know exactly
-            what you need it to do.
-          </p>
           <FreeResourceCallout resource="photography-project-workflow-checklist" />
+        </>
+      ),
+    },
+    {
+      id: "automate-getting-found",
+      title: "Can you automate getting found by new agents?",
+      tocLabel: "Automate getting found",
+      body: () => (
+        <>
+          <p>
+            Partly, and it&apos;s the automation most photographers skip. You can&apos;t automate reputation, but you can
+            stop doing the repetitive marketing chores by hand:
+          </p>
+          <ul>
+            <li>
+              <strong>A website that builds itself from your business.</strong> ShootPortal&apos;s setup creates a
+              business website from your services and branding in one of six designs, live at your ShootPortal address
+              right away, with Book a Shoot on every page. Connect your own domain and redirect up to 30 old pages.
+            </li>
+            <li>
+              <strong>A page for each town you serve.</strong> Pick towns by ZIP code and radius or by name, up to 1,000.
+              ShootPortal publishes a page for each, written from a template library (no AI), mentioning only services
+              you sell, with local work, reviews, an FAQ and a map of your area with highway numbers.
+            </li>
+            <li>
+              <strong>A portfolio that fills itself.</strong> Delivered projects show up as suggestions. One click
+              publishes the photos you pick to your portfolio and the matching town page. Addresses and client names are
+              never shown.
+            </li>
+            <li>
+              <strong>Search engines told when pages change.</strong> Every site has a sitemap and structured data; Bing
+              and others are notified the moment a page changes, and Google picks changes up from the sitemap.
+            </li>
+          </ul>
+          <p>
+            None of this guarantees rankings. It gives search engines specific, local pages to show and turns each one
+            into a way to book. The <BlogLink slug="local-seo-for-real-estate-photographers">local SEO guide</BlogLink>{" "}
+            covers the rest, including your Google Business Profile, and our{" "}
+            <SiteLink href="/real-estate-photography-website">real estate photography website</SiteLink> page shows the
+            six designs.
+          </p>
+          <Figure caption="Real ShootPortal screens: adding service areas by ZIP and radius (left), and delivered projects suggested for the portfolio (right).">
+            <TwoSidedScreens business="service-areas-search" client="portfolio-suggested" businessLabel="Pick your towns" clientLabel="Add finished work" />
+          </Figure>
         </>
       ),
     },
@@ -294,85 +328,87 @@ export const article: BlogArticle = {
       tocLabel: "The order-to-delivery loop",
       body: (ctx) => (
         <>
-          <p>
-            Here&apos;s what one listing looks like when the rules above are running in software, step by step.
-            Notice where the system acts and where you do.
-          </p>
+          <p>Here&apos;s one listing with the rules above running in software. Notice where the system acts and where you do.</p>
           <ol>
             <li>
-              <strong>The agent submits a request</strong> with the address, package, preferred date, and access notes.
-              The system acknowledges it immediately and creates the project.
+              <strong>The agent requests a shoot</strong> from your website, a town page or a link you sent, with the
+              address, services and access notes. The project is created and acknowledged immediately.
             </li>
             <li>
-              <strong>A preliminary estimate is calculated</strong> from the package and travel-fee rule. You glance at
-              it, adjust if the property is unusual, and send the official estimate.
+              <strong>The estimate is calculated</strong> from your prices plus the travel fee by driving distance, and
+              the agent sees it right away. You adjust and send the official proposal when the job is unusual.
             </li>
             <li>
-              <strong>The agent approves.</strong> If your rule calls for a deposit, the payment request goes out at the
-              same moment, and the project advances on its own.
-            </li>
-            <li>
-              <strong>The shoot gets booked.</strong> The agent picks an open time that already fits your hours,
-              existing shoots, and drive time, or chooses from up to 3 times you offer for light-sensitive jobs. The
+              <strong>The shoot gets booked.</strong> If you allow it, the agent picks an open time that already fits
+              your hours, buffers, existing shoots, Google or Outlook busy times and the real drive from your previous
+              shoot, held for 10 minutes while they finish. Or you offer up to 3 checked times, or propose one. The
               confirmed shoot lands on your calendar.
             </li>
             <li>
-              <strong>You shoot and edit.</strong> The creative work is yours. Software can still shorten it: quick
-              exposure, white balance, RAW, and HDR merge work can happen in a built-in editor that saves straight back
-              to the project instead of a round trip through another app.
+              <strong>The agent approves.</strong> A deposit request can go out at the same moment.
             </li>
             <li>
-              <strong>You upload the media.</strong> The agent is notified, can preview everything, and can request
-              changes on specific items. For the listing video, they leave time-stamped comments right on the frame
-              instead of a numbered list in an email.
+              <strong>Reminders go out</strong> before the shoot (2, 12, 24 or 48 hours ahead) and after a stalled
+              approval or payment.
             </li>
             <li>
-              <strong>Payment is requested,</strong> the agent pays online, a receipt goes out automatically, downloads
-              unlock, and the project moves to Delivered.
+              <strong>You shoot and edit.</strong> The creative work is yours. A built-in editor that opens RAW files and
+              merges brackets into HDR, saving back to the project, removes one export-and-upload round trip.
             </li>
             <li>
-              <strong>The listing gets marketed.</strong> A property website and social posts built from the photos you
-              just delivered are offered to the agent, included free or sold as an add-on.
+              <strong>You upload the media.</strong> The agent is notified, previews everything and requests changes on
+              specific items. On the listing video, they comment right on the frame.
+            </li>
+            <li>
+              <strong>The agent pays online,</strong> a receipt goes out, downloads unlock and the project moves to
+              Delivered.
+            </li>
+            <li>
+              <strong>The listing gets marketed.</strong> A property website and Social Media Kit built from the photos
+              are offered to the agent, included free or sold as add-ons, with the money going to you.
             </li>
           </ol>
           <p>
-            For a recurring agent, steps 1 to 3 become nearly frictionless: their details are already on file, they know
-            your packages, and the estimate matches what they paid last time. The difference over a full week adds up.
+            For a recurring agent, steps 1 to 4 become nearly frictionless: their details are on file, they know your
+            packages, and the estimate matches last time. For the booking step in depth, read{" "}
+            <BlogLink slug="best-real-estate-photography-booking-software">real estate photography booking software</BlogLink>.
           </p>
-          <ProductCallout title="Recurring agents stay on file, with every address they've sent you">
+          <Figure caption="Real ShootPortal client screen on a phone: Instant Booking shows only open times for the chosen day, already allowing for drive time.">
+            <PhoneScreen view="phone-booking-times" />
+          </Figure>
+          <ProductCallout title="Self-booking is optional">
             <p>
-              Each agent&apos;s client record keeps their contact details, timestamped notes (lockbox habits, preferred
-              package, who gets the delivery), the message timeline, and a property history listing every address with
-              its projects and revenue. When they request the next listing, you&apos;re not starting from a blank
-              email.
+              Instant Booking can be off, optional or required. Plenty of photographers keep control of their day and
+              offer times for aerials and twilights. Either way, every time is checked against the same rules, so a shoot
+              can never land somewhere you can&apos;t reach.
             </p>
           </ProductCallout>
           <InlineCta
             trialDays={ctx.trialDays}
             title="Stop sending &quot;just checking in on that invoice&quot;"
-            body="ShootPortal sends your branded payment reminders, collects the deposit on approval, and unlocks downloads the moment the agent pays. Set the rules once and run your next listing through it."
+            body="ShootPortal sends your branded reminders, collects the deposit on approval, and unlocks downloads the moment the agent pays. Set the rules once and run your next listing through it."
           />
-          <Figure caption="Illustrative comparison of a busy listing week handled manually versus with an automated workflow. Not measured data; your mileage will vary.">
+          <Figure caption="Illustrative comparison of a busy listing week handled manually versus with an automated workflow. Not measured data.">
             <BeforeAfter
               beforeTitle="Manual week"
               afterTitle="Automated week"
               before={[
-                "Reply to each agent text with availability and package prices",
-                "Look up every address to work out travel fees",
+                "Reply to each agent text with availability and prices",
+                "Look up every address to work out the travel fee",
+                "Check the map before agreeing to back-to-back shoots",
                 "Copy access notes from texts into calendar events",
-                "Keep a spreadsheet of what's shot, edited, and delivered",
-                "Send each invoice by hand, then check the bank to see who paid",
-                "Send download links one at a time after payment clears",
-                "Answer “are they ready yet?” several times a day",
+                "Send each invoice by hand, then check who paid",
+                "Send download links one at a time after payment",
+                "Update the website portfolio when you remember",
               ]}
               after={[
                 "Agents request through one form; acknowledgment is instant",
-                "Preliminary estimate and travel fee are calculated for you",
-                "Access notes live on the project; confirmed shoots push to your calendar",
-                "A pipeline shows every listing's stage at a glance",
-                "Deposit and balance requests go out from the project; receipts are automatic",
+                "Estimate and mileage travel fee are calculated for you",
+                "Open times already allow for the drive between shoots",
+                "Access notes live on the project; shoots go to your calendar",
+                "Deposit and balance requests go out; receipts are automatic",
                 "Downloads unlock when the balance is paid",
-                "Agents see status and media in their portal without asking",
+                "Delivered shoots are suggested for your portfolio",
               ]}
             />
           </Figure>
@@ -386,211 +422,133 @@ export const article: BlogArticle = {
       body: (ctx) => (
         <>
           <p>
-            ShootPortal is our product, so read this section with that in mind. It was built by the owner of a drone
-            photography business who shoots listings himself, around a simple observation: great listing media is only
-            half the business. The other half is the agent&apos;s request, the estimate, the shoot time, the revision
-            notes, the balance, and the download link, and that half is where most of the typing happens.
-          </p>
-          <p>
-            It helps to be precise about what software actually does here, because &quot;automation&quot; gets used
-            loosely. Some things in ShootPortal genuinely run on their own or on a toggle you set once. Many more are{" "}
-            <em>centralized</em>: not automatic, but kept on one project record so you stop hunting for them. And some
-            work stays manual by design.
+            ShootPortal is our product, so read this section with that in mind. &quot;Automation&quot; gets used loosely,
+            so here is the honest split: what runs on its own (or on a toggle you set once), what is simply kept in one
+            place, and what stays manual by design.
           </p>
           <div className="mk-reveal !mt-8 grid gap-3 md:grid-cols-3">
             <div className="rounded-2xl border border-[#C7D2FE] bg-[#EEF2FF]/60 p-5">
               <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#4F46E5]">Automated</p>
               <p className="mt-1 text-sm font-semibold text-[#0F172A]">Runs on its own, or on a toggle you set</p>
               <ul className="mk-plain-list mt-3 space-y-2 text-sm leading-snug text-[#334155]">
-                <li>Preliminary estimate from the agent&apos;s chosen service, plus a driving-distance travel fee</li>
-                <li>&quot;We received your request&quot; acknowledgment email</li>
-                <li>Branded emails at every step (proposal, shoot time, deliverables, payment request, receipt), each with an editable subject and body and an optional hold for review</li>
-                <li>Some stage changes as the agent approves, pays, or responds</li>
-                <li>Deposit request when an estimate is approved (if configured)</li>
-                <li>Move to Delivered after payment (if enabled)</li>
-                <li>Unlock downloads after final payment (if enabled)</li>
-                <li>Email receipts for payments</li>
-                <li>Reminder emails for proposals, scheduling, review, and payment</li>
-                <li>Instant Booking: open times checked against your hours, buffers, existing shoots, Google or Outlook busy times, and drive time, with 10-minute holds</li>
+                <li>Instant estimate from the agent&apos;s services, plus a travel fee by driving distance</li>
+                <li>Instant Booking (if on): open times checked against hours, buffers, existing shoots, calendar busy times and drive time, with 10-minute holds</li>
                 <li>Confirmed shoots written to your Google or Outlook calendar</li>
-                <li>Shoot reminders 2, 12, 24, or 48 hours before</li>
-                <li>Batched notifications for video comments</li>
-                <li>Per-stage email, in-app, and push notifications for you and your team</li>
+                <li>Branded emails at every step, each editable, with an optional hold for review before sending</li>
+                <li>Deposit request on approval (percent or fixed), if configured</li>
+                <li>Reminders after 24 hours, 3 days or 7 days; shoot reminders 2 to 48 hours before</li>
+                <li>Receipts, download unlock and move to Delivered when paid, if enabled</li>
+                <li>Town pages, sitemap and search engine notifications when your site changes</li>
               </ul>
             </div>
             <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5">
               <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#475569]">Centralized</p>
               <p className="mt-1 text-sm font-semibold text-[#0F172A]">Not automatic, but in one place</p>
               <ul className="mk-plain-list mt-3 space-y-2 text-sm leading-snug text-[#334155]">
-                <li>The agent&apos;s client record, notes, and property history</li>
-                <li>The listing project and its stage in the pipeline</li>
+                <li>The agent&apos;s client record, notes and property history</li>
+                <li>The listing project and its stage in the 8-stage pipeline</li>
                 <li>Messages with the agent, on the project</li>
-                <li>Uploaded photos, video, tours, and documents</li>
-                <li>Photo edits from the built-in editor, saved straight to the gallery</li>
-                <li>Video review comments, replies, and versions</li>
-                <li>The listing&apos;s property website and social media kit</li>
-                <li>The estimate, its versions, and its PDF</li>
-                <li>Payment status and outstanding balance</li>
-                <li>Your calendar, with your Google events shown alongside your shoots</li>
+                <li>Photos, video, tours and edits from the built-in editor</li>
+                <li>Video review comments, replies and versions</li>
+                <li>The estimate, its versions and PDF</li>
+                <li>Payment status and balance</li>
+                <li>Your calendar, with drive time between shoots</li>
               </ul>
             </div>
             <div className="rounded-2xl border border-dashed border-[#CBD5E1] bg-[#F8FAFC] p-5">
               <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#64748B]">Still manual</p>
               <p className="mt-1 text-sm font-semibold text-[#0F172A]">Your judgment, your time</p>
               <ul className="mk-plain-list mt-3 space-y-2 text-sm leading-snug text-[#334155]">
-                <li>Choosing whether agents book instantly or pick from up to 3 times you offer</li>
-                <li>Reviewing and sending the official estimate</li>
-                <li>Shooting, and your creative editing calls</li>
-                <li>Uploading the finals</li>
-                <li>Your final check before the agent sees anything</li>
+                <li>Choosing Instant Booking or offering times</li>
+                <li>Reviewing custom proposals</li>
+                <li>Shooting and your creative editing calls</li>
+                <li>Uploading the finals and your last check</li>
+                <li>Picking which photos go on your website</li>
                 <li>Follow-ups and review requests after delivery</li>
-                <li>Re-booking the agent&apos;s next listing</li>
               </ul>
             </div>
           </div>
           <p>
             The centralized column matters more than it looks. When an agent texts &quot;are the photos for Oak Street
-            ready, and did I pay the deposit?&quot;, the estimate, the confirmed shoot time, the messages, the uploaded
-            files, and the payment status all sit on the same project. You answer by opening one page instead of
-            checking your inbox, your calendar, a cloud folder, and Stripe. And because the agent sees the same project
-            in their branded portal, they can check the status themselves before they text.
+            ready, and did I pay the deposit?&quot;, everything is on one project, and the agent can check it themselves
+            in your branded portal before they text.
           </p>
-          <Figure caption="Real ShootPortal screen: Workflow Automation settings. Choose once whether a payment moves the project, unlocks downloads, and sends a receipt, and when reminders go out for proposals, scheduling, review, and payment (24 hours, 3 days, or 7 days).">
+          <Figure caption="Real ShootPortal screen: Workflow Automation settings. Choose whether a payment moves the project, unlocks downloads and sends a receipt, and when reminders go out (24 hours, 3 days or 7 days).">
             <AppScreen view="automation" />
           </Figure>
-          <p>
-            The payment automations are the ones agents notice first. When the balance is paid, the project can move to
-            Delivered, the downloads unlock, and the receipt goes out, without you checking Stripe and sending a link.
-            The reminders handle the awkward part: a polite nudge about an unapproved proposal, an unanswered shoot time,
-            or an unpaid balance, sent on the schedule you pick.
-          </p>
-          <Figure caption="Real ShootPortal screen: Automated Emails. Every client email, from Proposal and Shoot Time to Deliverables, Payment Request, and Payment Receipt, carries your logo and has an editable subject and body, with open and click tracking.">
+          <Figure caption="Real ShootPortal screen: Automated Emails. Every client email carries your logo and has an editable subject and body.">
             <AppScreen view="automated-emails" />
           </Figure>
-          <p>
-            Those emails are written once, in your voice, and sent under your brand. You can send them from your own
-            domain, and open and click tracking tells you whether the agent actually saw the payment request before you
-            follow up.
-          </p>
-          <Figure caption="Real ShootPortal screens: the project's Payments tab on your side (billed, paid, outstanding), and the agent's portal on a phone with Pay Now. One tap to pay, and the downloads unlock on their own.">
+          <Figure caption="Real ShootPortal screens: the project's Payments tab (billed, paid, outstanding), and the agent's portal on a phone with Pay Now. Downloads unlock on their own once paid.">
             <TwoSidedScreens business="payments" client="phone-portal-pay" />
           </Figure>
-          <Figure caption="Real ShootPortal screen: the ShootPortal studio view with a project pipeline and client activity (sample client data).">
-            <ProductPreview view="studio" />
-          </Figure>
           <p>
-            Booking can be instant: the agent picks an open time that already accounts for your route and existing
-            shoots. For twilight or weather-dependent jobs, you can offer up to 3 checked times instead. Confirmed shoots
-            go on your Google or Outlook calendar.{" "}
+            Clients pay by card, wallet or optional ACH through Stripe, straight to your own account, and ShootPortal
+            takes 0% of what they pay.{" "}
             {ctx.studioMonthly ? (
               <>
-                ShootPortal is a flat subscription ({ctx.studioMonthly}/month
-                {ctx.studioAnnual ? <>, or {ctx.studioAnnual}/month billed annually</> : null}) with no per-listing
-                fees; Stripe&apos;s standard processing fees apply to payments.
+                ShootPortal itself is {ctx.studioMonthly}/month
+                {ctx.studioAnnual ? <>, or {ctx.studioAnnual}/month billed annually</> : null}, one plan with every
+                feature and no per-listing fees.
               </>
             ) : (
               <>
-                See <SiteLink href="/pricing">current pricing</SiteLink>; Stripe&apos;s standard processing fees apply to
-                payments.
+                See <SiteLink href="/pricing">current pricing</SiteLink>: one plan with every feature and no per-listing
+                fees.
               </>
             )}
           </p>
-          <AllInOnePlatform intro="Automation works best when everything it touches lives in one place. ShootPortal covers your website, booking, proposals, scheduling, photo editing, video review, payments, delivery, and listing marketing on one subscription." />
+          <AllInOnePlatform intro="Automation works best when everything it touches lives in one place: your website and town pages, booking, proposals, editing, video review, payments, delivery and listing marketing." />
           <p>
-            For a step-by-step list of which hand-offs ShootPortal performs automatically and which stay with you, see our{" "}
-            <SiteLink href="/real-estate-photography-workflow-software">real estate photography workflow software</SiteLink> page.
-          </p>
-          <TrialCard
-            trialDays={ctx.trialDays}
-            title="Run your next listing on autopilot, under your brand"
-            body={
-              <>
-                Add your packages and travel-fee rule during setup, connect your own Stripe account, and send your next
-                agent the request link. Watch the instant estimate, branded emails, reminders, deposit request, receipt,
-                and download unlock happen on their own, while you keep control of the shoot time and the final check.
-              </>
-            }
-          />
-          <p>
-            For a feature-by-feature look, visit our{" "}
-            <SiteLink href="/real-estate-photography-software">software for real estate photographers</SiteLink>.
+            For a trigger-by-trigger list, see our{" "}
+            <SiteLink href="/real-estate-photography-workflow-software">real estate photography workflow software</SiteLink>{" "}
+            page.
           </p>
         </>
       ),
     },
     {
       id: "choosing-software",
-      title: "Choosing real estate photography automation software: platforms, CRMs, or Zapier",
+      title: "Choosing real estate photography automation software: platforms, CRMs or Zapier",
       tocLabel: "Choosing software",
       body: () => (
         <>
-          <p>
-            There are four realistic ways to automate a real estate media business. Here&apos;s how they compare, and
-            why we recommend one system that covers the whole job.
-          </p>
+          <p>There are four realistic ways to automate a listing business. Here&apos;s how they compare.</p>
           <h3>Real estate media platforms</h3>
           <p>
-            Aryeo, HDPhotoHub, Tonomo, Spiro, and similar platforms are built around agent orders and listing
-            delivery. Their automation is designed for the industry: Aryeo&apos;s{" "}
-            <Ext href="https://www.aryeo.com/products/orders">order forms</Ext> can require full payment upfront, a
-            deposit, or invoice on delivery; Tonomo&apos;s{" "}
-            <Ext href="https://www.tonomo.io/pricing">plans</Ext> include auto-assignment by skills and service area with
-            drive-time and travel-fee calculation; HDPhotoHub&apos;s{" "}
-            <Ext href="https://hdphotohub.com">platform</Ext> advertises drive-time-aware scheduling and pay-to-download.
-            The trade-off is that they&apos;re shaped around listings, so drone, commercial, or video work that needs a
-            custom quote can feel squeezed. Our{" "}
+            Aryeo, HDPhotoHub, Tonomo and Spiro are built around agent orders and listing delivery. Aryeo&apos;s{" "}
+            <Ext href="https://www.aryeo.com/products/orders">order forms</Ext> take payment upfront, as a deposit or by
+            invoice on delivery. <Ext href="https://www.tonomo.io/pricing">Tonomo</Ext> auto-assigns shoots by time and
+            skills and calculates drive time and travel fees. <Ext href="https://hdphotohub.com">HDPhotoHub</Ext> lists
+            scheduling that weighs drive time and pay to download. Pricing models vary a lot: per delivery, per listing,
+            or tiers with listing caps. Our{" "}
             <BlogLink slug="best-real-estate-photography-software">real estate photography software comparison</BlogLink>{" "}
-            covers pricing models and fit for ten of them, and the{" "}
-            <BlogLink slug="best-real-estate-photography-booking-software">booking software guide</BlogLink> goes
-            deeper on ordering and scheduling.
+            lays them out.
           </p>
           <h3>General photography CRMs</h3>
           <p>
-            HoneyBook, Dubsado, Studio Ninja, and similar tools are strong at forms, contracts, invoices, and email
-            sequences. Check which tier includes automation before you buy: HoneyBook&apos;s{" "}
-            <Ext href="https://www.honeybook.com/pricing">pricing page</Ext> lists automations from Essentials up, and
-            Dubsado&apos;s <Ext href="https://www.dubsado.com/pricing">pricing page</Ext> puts automated workflows on
-            Premier. None of them deliver listing media or resize for MLS natively, so you&apos;ll pair them with a
-            delivery tool. Our <BlogLink slug="best-photography-crm-software">photography CRM comparison</BlogLink> lays
-            out the options.
+            HoneyBook and Dubsado are strong at forms, contracts and invoices. Check the tier: HoneyBook&apos;s{" "}
+            <Ext href="https://www.honeybook.com/pricing">pricing page</Ext> puts automations on Essentials and up, and
+            Dubsado&apos;s <Ext href="https://www.dubsado.com/pricing">pricing page</Ext> puts workflows on Premier.
+            Neither delivers listing media itself, so you&apos;d pair them with a delivery tool. See the{" "}
+            <BlogLink slug="best-photography-crm-software">photography CRM comparison</BlogLink>.
           </p>
           <h3>Zapier (or Make) connecting separate apps</h3>
           <p>
-            You can wire a form tool, a calendar, a payment processor, and a cloud folder together with an automation
-            service. It&apos;s flexible and sometimes the only way to connect two tools you love. Be honest about the
-            costs, though: another subscription, another place for things to break silently, and a setup only you
-            understand. When a zap fails at 7am on a busy Friday, you&apos;re the support team.
+            Flexible, and sometimes the only way to connect two tools you love. But it&apos;s another subscription,
+            another place to break silently, and a setup only you understand. When a zap fails at 7 a.m. on a busy Friday,
+            you&apos;re the support team.
           </p>
           <ComparisonTable
-            caption="Three approaches to automating a real estate photography business"
+            caption="Four approaches to automating a real estate photography business"
             columns={["Approach", "Strengths", "Watch out for", "Best for"]}
             rows={[
-              [
-                "Real estate media platform",
-                "Agent ordering, listing delivery, MLS sizes, pay-to-download built in",
-                "Pricing models vary (per listing, caps, subscription); custom non-listing work can feel awkward",
-                "Listing-focused businesses, especially teams",
-              ],
-              [
-                "General photography CRM + delivery tool",
-                "Contracts, forms, and email automation; mature invoicing",
-                "Two systems to keep in sync; no native listing delivery",
-                "Mixed portfolios where contracts matter most",
-              ],
-              [
-                "Separate apps + Zapier",
-                "Maximum flexibility; reuse tools you already pay for",
-                "Fragile, hard to debug, more subscriptions",
-                "Tinkerers with unusual needs",
-              ],
-              [
-                "All-in-one platform (ShootPortal)",
-                "Website, request form, estimates, scheduling, branded emails, reminders, photo editor, video review, payments, pay-to-unlock delivery, and listing marketing on one project; flat subscription, 0% of payments",
-                "Built for client-facing delivery rather than editor plugins",
-                "Real estate photographers, drone pilots, and videographers, solo or with a small team",
-              ],
+              ["Real estate media platform", "Agent ordering, listing delivery, MLS sizes, pay to download", "Per-listing fees or listing caps; website and town pages not stated", "Listing-only businesses"],
+              ["Photography CRM + delivery tool", "Contracts, forms, email automation", "Two systems to keep in sync; no native listing delivery", "Mixed portfolios where contracts matter most"],
+              ["Separate apps + Zapier", "Maximum flexibility", "Fragile, hard to debug, more subscriptions", "Tinkerers with unusual needs"],
+              ["All-in-one (ShootPortal)", "Website and town pages, drive-time booking, mileage travel fees, emails, reminders, editor, video review, payments, pay-to-unlock delivery, property websites; one flat plan, 0% of payments", "No contracts or e-signatures; Stripe only", "Listing, drone and video businesses, solo or with a team"],
             ]}
-            note="Editorial summary. Third-party features from each vendor's official pages, checked October 15, 2026; follow the links above to confirm."
+            note="Editorial summary. Third-party features from each vendor's official pages, checked December 3, 2026."
           />
         </>
       ),
@@ -602,46 +560,35 @@ export const article: BlogArticle = {
       body: () => (
         <>
           <p>
-            The most common automation mistake isn&apos;t automating too little. It&apos;s building a system so
-            elaborate that you stop trusting it, and then quietly go back to doing things by hand on top of it. A few
-            guardrails:
+            The most common mistake isn&apos;t automating too little. It&apos;s building something so elaborate that you
+            stop trusting it and go back to doing things by hand on top of it.
           </p>
           <ul>
             <li>
-              <strong>One system of record.</strong> Every listing should live in exactly one place. If you have to
-              check two apps to know whether a job is paid, the automation isn&apos;t finished.
+              <strong>One system of record.</strong> If you have to check two apps to know whether a job is paid, the
+              automation isn&apos;t finished.
             </li>
             <li>
-              <strong>Keep a human checkpoint before money and media.</strong> Review the official estimate before it
-              goes out and check the upload before the agent is notified. Automation should save typing, not skip
-              thinking.
+              <strong>A human checkpoint before money and media.</strong> Review custom proposals and check the upload
+              before the agent is notified. ShootPortal can hold any automatic email for your review.
             </li>
             <li>
-              <strong>Fewer, better messages.</strong> Agents get a lot of email. If every stage triggers a message,
-              they&apos;ll start ignoring all of them. Keep the ones that ask the agent to do something or tell them
-              something they&apos;re waiting for.
+              <strong>Fewer, better messages.</strong> Keep the ones that ask the agent to act or tell them something
+              they&apos;re waiting for.
             </li>
             <li>
-              <strong>Don&apos;t automate exceptions.</strong> Discounts, reshoots, and scope changes should be
-              deliberate decisions, not rules.
+              <strong>Don&apos;t automate exceptions.</strong> Discounts, reshoots and scope changes should be deliberate.
             </li>
             <li>
-              <strong>Review it monthly.</strong> Read your own templates, check that the travel-fee rule still matches
-              your fuel costs, and ask one or two agents what&apos;s confusing.
+              <strong>Review it monthly.</strong> Read your templates, check that the travel rule still covers fuel, and
+              ask one or two agents what&apos;s confusing.
             </li>
           </ul>
-          <ProductCallout title="One system of record, with automations you can read at a glance">
-            <p>
-              ShootPortal&apos;s automations are toggles and timing choices on one settings page, not a chain of zaps.
-              Every listing&apos;s estimate, shoot time, files, video comments, and balance live on the same project, so
-              there&apos;s never a second app to check, and nothing reaches the agent until you upload and send it.
-            </p>
-          </ProductCallout>
           <Callout tone="warning" title="Test with a real listing">
             <p>
               Before you switch everyone over, run one real job end to end with an agent you trust: request, estimate,
-              reschedule once, upload, pay, download. Rescheduling and partial payments are where weak automation shows
-              itself.
+              book, reschedule once, upload, pay, download. Reschedules and partial payments are where weak automation
+              shows itself.
             </p>
           </Callout>
         </>
@@ -649,58 +596,49 @@ export const article: BlogArticle = {
     },
     {
       id: "rollout-plan",
-      title: "A simple rollout plan for the next month",
+      title: "A one-month rollout plan",
       tocLabel: "Rollout plan",
-      body: () => (
+      body: (ctx) => (
         <>
-          <p>
-            You don&apos;t need to rebuild your business in a weekend. Spread it out so each stage is working before you
-            add the next:
-          </p>
+          <p>You don&apos;t need to rebuild your business in a weekend. Get each stage working before adding the next:</p>
           <ol>
             <li>
-              <strong>Week one: standardize.</strong> Finalize packages, add-ons, travel-fee rule, intake questions, and
-              your payment rule.
+              <strong>Week one: rules and front door.</strong> Finalize packages, travel rule and payment rule. Publish
+              your website and pick the towns you serve.
             </li>
             <li>
-              <strong>Week two: front door.</strong> Set up one request form and route every new inquiry through it,
-              including the agents who text you. Reply with the link.
+              <strong>Week two: booking.</strong> Route every inquiry through Book a Shoot, including agents who text you
+              (reply with the link). Set your hours and buffers, connect your calendar, and choose off, optional or
+              required.
             </li>
             <li>
-              <strong>Week three: money.</strong> Turn on deposits for new clients and online payment requests for
-              everyone. Decide whether downloads unlock after payment.
+              <strong>Week three: money.</strong> Turn on deposits for new clients and online payment for everyone.
+              Decide whether downloads unlock after payment.
             </li>
             <li>
-              <strong>Week four: delivery and messages.</strong> Deliver through the same system, rewrite your email
-              templates in your own voice, and turn off any message nobody needs.
+              <strong>Week four: delivery and marketing.</strong> Deliver through the same system, rewrite your emails in
+              your own voice, add delivered work to your portfolio, and decide whether to sell property websites.
             </li>
           </ol>
-          <p>
-            If you want to see how those stages map onto one workspace before you start, the{" "}
-            <SiteLink href="/how-it-works">How it works page</SiteLink> walks through the flow from an agent&apos;s
-            request to a delivered, paid project.
-          </p>
-        </>
-      ),
-    },
-    {
-      id: "conclusion",
-      title: "The bottom line",
-      body: () => (
-        <>
-          <p>
-            Real estate photography is unusually well suited to automation because the same agents order the same
-            things under the same deadlines. Write the rules down first, automate the steps with a single right answer,
-            and keep your time for the conversations that build loyalty.
-          </p>
+          <TrialCard
+            trialDays={ctx.trialDays}
+            title="Run your next listing through ShootPortal"
+            body={
+              <>
+                Setup builds your website from your services and branding. Add your travel rule and hours, connect your
+                own Stripe, and send your next agent the link. Watch the estimate, booking, reminders, deposit, receipt
+                and download unlock happen on their own, while you keep the final check.
+              </>
+            }
+          />
           <KeyTakeaways
             items={[
-              "Eight buckets of admin repeat on every listing; only the shoot itself is creative work.",
-              "Automate acknowledgments, preliminary pricing, branded emails, reminders, payment requests, and download access.",
-              "Let payment trigger the hand-off: receipt, download unlock, and Delivered status in one step.",
-              "Keep first conversations, reshoots, and exceptions personal.",
-              "Standardize packages, travel fees, and payment rules before choosing software.",
-              "Prefer one system of record over a chain of connected apps, and test it on a real listing.",
+              "Nine buckets of admin repeat on every listing; only the shoot is creative work.",
+              "Automate acknowledgments, mileage-based pricing, booking checks, reminders, payment requests and download access.",
+              "Self-booking is optional; offer times yourself when light or weather matters.",
+              "Let payment trigger the hand-off: receipt, unlock and Delivered status in one step.",
+              "Automate the front of the funnel too: a website, town pages and a portfolio fed by delivered work.",
+              "Prefer one system of record over a chain of apps, and test it on a real listing.",
             ]}
           />
         </>
@@ -711,94 +649,93 @@ export const article: BlogArticle = {
     {
       question: "What parts of a real estate photography business can be automated?",
       answerText:
-        "Request acknowledgments, preliminary estimates and travel fees, booking open shoot times, status updates, reminder emails, payment requests and receipts, and download access after payment. The shoot, editing, and relationship conversations stay manual.",
+        "Request acknowledgments, estimates with travel fees by driving distance, booking open times that account for drive time, calendar entries, reminders, payment requests and receipts, download access after payment, and parts of your marketing such as town pages and portfolio suggestions. The shoot, editing and relationship conversations stay manual.",
       answer: (
         <p>
-          Request acknowledgments, preliminary estimates and travel fees, booking open shoot times, status updates,
-          reminder emails, payment requests and receipts, and download access after payment. The shoot, the editing, and the
-          relationship conversations stay manual.
+          Request acknowledgments, estimates with travel fees by driving distance, booking open times that account for
+          drive time, calendar entries, reminders, payment requests and receipts, download access after payment, and
+          parts of your marketing such as town pages and portfolio suggestions. The shoot, editing and relationship
+          conversations stay manual.
         </p>
       ),
     },
     {
       question: "Will agents mind automated emails?",
       answerText:
-        "Most agents appreciate fast, consistent confirmations and status updates. What frustrates them is too many messages or no human reply when they respond. Write templates in your own voice and keep only the messages that matter.",
+        "Most agents appreciate fast, consistent confirmations and status updates. What frustrates them is too many messages or no human reply. Write templates in your own voice and keep only the messages that ask for an action or share news they're waiting for.",
       answer: (
         <p>
-          Most agents appreciate fast, consistent confirmations and status updates. What frustrates them is a flood of
-          messages, or no human reply when they answer one. Write templates in your own voice and keep only the messages
-          that ask for an action or share news they&apos;re waiting for.
+          Most agents appreciate fast, consistent confirmations and status updates. What frustrates them is too many
+          messages or no human reply. Write templates in your own voice and keep only the messages that ask for an action
+          or share news they&apos;re waiting for.
         </p>
       ),
     },
     {
-      question: "Do I need Zapier to automate my photography business?",
+      question: "Can agents book their own shoot time without double-booking me?",
       answerText:
-        "Not usually. If your booking, payments, and delivery live in one platform, the automation is built in. Zapier is useful for connecting tools that don't integrate natively, but it adds cost and more places for things to break.",
+        "Yes, if the software checks more than free hours. ShootPortal's Instant Booking only shows times that fit your working hours, service lengths, buffers, existing shoots, Google and Outlook busy times and real drive time between shoots, and holds a picked time for 10 minutes. It can be off, optional or required, or you can offer up to 3 checked times instead.",
       answer: (
         <p>
-          Not usually. If booking, payments, and delivery live in one platform, the automation is built in. Zapier is
-          useful for connecting tools that don&apos;t integrate natively, but it adds a subscription and more places for
-          things to break quietly.
+          Yes, if the software checks more than free hours. ShootPortal&apos;s Instant Booking only shows times that fit
+          your working hours, service lengths, buffers, existing shoots, Google and Outlook busy times and real drive time
+          between shoots, and holds a picked time for 10 minutes. It can be off, optional or required, or you can offer up
+          to 3 checked times instead.
         </p>
       ),
     },
     {
-      question: "Can ShootPortal let agents book their own time slot?",
+      question: "How do I automate travel fees?",
       answerText:
-        "Yes. With Instant Booking on, agents pick an open time that ShootPortal has checked against your working hours, service lengths, buffers, daily limits, existing shoots, Google and Outlook busy times, and real drive time between shoots. The time is held for 10 minutes while they finish. You can make it optional or required, or turn it off and offer up to 3 checked times instead. Each agent can also get a personal booking link.",
+        "Set one rule by driving distance: free miles plus a per-mile rate, or distance tiers, with a maximum fee (trips over it are quoted by hand), and require a quote beyond your normal area. ShootPortal calculates the fee from the driving distance and adds it to the instant estimate.",
       answer: (
         <p>
-          Yes. With Instant Booking on, agents pick an open time that ShootPortal has checked against your working
-          hours, service lengths, buffers, daily limits, existing shoots, Google and Outlook busy times, and real drive
-          time between shoots. The time is held for 10 minutes while they finish. You can make it optional or required,
-          or turn it off and offer up to 3 checked times instead. Each agent can also get a personal booking link. For
-          more on booking flows, see our{" "}
-          <BlogLink slug="best-real-estate-photography-booking-software">booking software guide</BlogLink>.
+          Set one rule by driving distance: free miles plus a per-mile rate, or distance tiers, with a maximum fee (trips over it are quoted by hand), and
+          require a quote beyond your normal area. ShootPortal calculates the fee from the driving distance and adds it to
+          the instant estimate.
         </p>
       ),
     },
     {
       question: "Can photo downloads unlock automatically when the agent pays?",
       answerText:
-        "Yes. In ShootPortal you can keep downloads locked until the project is paid, as a business default or per project. When the agent pays online, the downloads unlock, the receipt email goes out, and the project can move to Delivered automatically.",
+        "Yes. In ShootPortal you can keep downloads locked until the project is paid, as a default or per project. When the agent pays online, the downloads unlock, the receipt goes out and the project can move to Delivered automatically.",
       answer: (
         <p>
-          Yes. In ShootPortal you can keep downloads locked until the project is paid, as a business default or per
-          project. When the agent pays online, the downloads unlock, the receipt email goes out, and the project can
-          move to Delivered automatically.
+          Yes. In ShootPortal you can keep downloads locked until the project is paid, as a default or per project. When
+          the agent pays online, the downloads unlock, the receipt goes out and the project can move to Delivered
+          automatically.
         </p>
       ),
     },
     {
-      question: "Can automated client emails carry my own branding?",
+      question: "Do I need Zapier to automate my photography business?",
       answerText:
-        "Yes. ShootPortal's automated emails, such as Proposal, Shoot Time, Deliverables, Payment Request, and Payment Receipt, use your logo and colors, have an editable subject and body, include open and click tracking, and can be sent from your own domain.",
+        "Not usually. If your website, booking, payments and delivery live in one platform, the automation is built in. Zapier helps connect tools that don't integrate, but adds cost and more places for things to break.",
       answer: (
         <p>
-          Yes. ShootPortal&apos;s automated emails, such as Proposal, Shoot Time, Deliverables, Payment Request, and
-          Payment Receipt, use your logo and colors, have an editable subject and body, include open and click tracking,
-          and can be sent from your own domain.
+          Not usually. If your website, booking, payments and delivery live in one platform, the automation is built in.
+          Zapier helps connect tools that don&apos;t integrate, but adds cost and more places for things to break.
         </p>
       ),
     },
     {
-      question: "How long does it take to automate a real estate photography workflow?",
+      question: "Do agents need an account to use my booking and delivery portal?",
       answerText:
-        "Spread it over about a month: standardize packages and rules first, then route all requests through one form, then automate payments, then delivery and messages. Test each stage on a real listing before moving on.",
+        "No. Clients never create an account or a password. The link in each project email opens their project in your branded portal, already signed in, where they approve, pay, download and comment on videos. Payment links work without a login too.",
       answer: (
         <p>
-          Spread it over about a month: standardize packages and rules, route all requests through one form, automate
-          payments, then delivery and messages. Test each stage on a real listing before moving on.
+          No. Clients never create an account or a password. The link in each project email opens their project in your
+          branded portal, already signed in, where they approve, pay, download and comment on videos. Payment links work
+          without a login too.
         </p>
       ),
     },
   ],
-  related: ["best-real-estate-photography-software", "photography-workflow-automation", "get-paid-before-delivering-real-estate-photos"],
+  related: ["best-real-estate-photography-booking-software", "photography-workflow-automation", "get-paid-before-delivering-real-estate-photos"],
   cta: {
-    title: "Automate every listing from request to paid delivery",
-    body: "Instant estimates with travel fees, branded emails, reminders, deposits on approval, receipts, and downloads that unlock when the agent pays all run on rules you set. Editing, video review, delivery, and listing marketing sit on the same project, and the agent only ever needs a link.",
+    title: "Automate every listing, from first search to paid delivery",
+    body: "Your website and town pages bring agents in, estimates price the drive, booking checks your calendar and real drive time, and reminders, deposits, receipts and download unlocks run on rules you set. Agents only ever need a link.",
     secondaryHref: "/how-it-works",
     secondaryLabel: "See the request-to-delivery flow",
   },

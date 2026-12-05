@@ -9,23 +9,23 @@ import {
   KeyTakeaways,
   SiteLink,
 } from "@/components/blog/article-parts";
-import { DocumentCard, FunnelDiagram } from "@/components/blog/business-diagrams";
+import { ChecklistCard, DocumentCard, FunnelDiagram } from "@/components/blog/business-diagrams";
 import { ProductPreview } from "@/components/blog/product-preview";
 import { ProductCallout, TrialCard } from "@/components/blog/conversion-parts";
 import { AllInOnePlatform, AppScreen, TwoSidedScreens } from "@/components/blog/app-screen";
 
 export const article: BlogArticle = {
   slug: "how-to-get-real-estate-photography-clients",
-  title: "How to Get More Real Estate Photography Clients: 15 Strategies That Work",
+  title: "How to Get Real Estate Photography Clients: 15 Strategies That Work",
   seoTitle: "How to Get Real Estate Photography Clients: 15 Strategies",
   description:
-    "How to get real estate photography clients: 15 strategies for your website, agent outreach, Google Business Profile, listing marketing, and retention.",
+    "How to get real estate photography clients: 15 proven strategies, from your website and town pages to office meetings, outreach scripts and agent retention.",
   excerpt:
-    "Fifteen practical ways to win listing agents and keep them booking, from a website with a Book a Shoot button and office presentations to property websites that credit your work and a marketing kit agents love.",
+    "Fifteen practical ways to win listing agents and keep them booking: a website that books, a page for every town you serve, Google reviews, office meetings, outreach that gets answered, and property websites that advertise your work.",
   category: "real-estate-photography",
   authorId: "jackson-bridges",
   publishedAt: "2026-10-15",
-  updatedAt: "2026-12-03",
+  updatedAt: "2026-12-05",
   primaryKeyword: "how to get real estate photography clients",
   secondaryKeywords: [
     "real estate photography marketing",
@@ -33,11 +33,12 @@ export const article: BlogArticle = {
     "real estate photographer outreach email",
     "grow real estate photography business",
     "real estate photography website",
+    "local seo for photographers",
+    "service area pages",
     "property website for listings",
-    "real estate marketing kit",
     "real estate photographer referrals",
   ],
-  readingMinutes: 13,
+  readingMinutes: 17,
   cover: {
     variant: "funnel",
     tint: "indigo",
@@ -48,75 +49,69 @@ export const article: BlogArticle = {
     heading: "The short answer",
     points: [
       <>
-        <strong>Give agents a professional business to hire and a reason to stay:</strong> ShootPortal gives you a
-        website with your portfolio and a Book a Shoot button, property websites that credit your photography to every
-        buyer, and a marketing kit that makes agents look good to their sellers.
+        <strong>To get real estate photography clients, be easy to find, easy to trust and easy to book,</strong> then
+        make every job so smooth the agent never looks for anyone else.
       </>,
       <>
-        <strong>Agents hire on trust and convenience.</strong> A focused portfolio and an easy booking path get you
-        considered; reliability and fast delivery get you rebooked.
+        <strong>Get found:</strong> a website with a focused portfolio and a Book a Shoot button, a page for every town
+        you serve, and a Google Business Profile with steady reviews.
       </>,
       <>
-        <strong>In-person beats ads for most new photographers.</strong> Brokerage office meetings, open houses, and
-        local events put you in front of active listing agents.
+        <strong>Get in front of agents:</strong> target active listing agents, ask for five minutes at brokerage office
+        meetings, and send short outreach that mentions their actual listings.
       </>,
       <>
-        <strong>Personal outreach works when it&apos;s specific.</strong> Reference the agent&apos;s actual listings,
-        offer something useful, and keep it short.
+        <strong>Let your work sell for you:</strong> property websites and social posts with a &quot;Photography
+        by&quot; credit put your name in front of every buyer, seller and agent who sees the listing.
       </>,
       <>
-        <strong>Google Business Profile and reviews matter locally.</strong> Set up a service-area profile and share
-        a review link, without offering incentives for reviews.
-      </>,
-      <>
-        <strong>Retention is the cheapest growth.</strong> Every repeat booking and referral is a client you
-        didn&apos;t have to find from scratch, and agents rebook the photographer who makes their listings easy to
-        market.
+        <strong>Keep them:</strong> fast delivery, easy downloads, simple payment and marketing that makes the agent
+        look good to their seller. Repeat agents and referrals are the cheapest growth there is.
       </>,
     ],
   },
-  intro: () => (
+  intro: (ctx) => (
     <>
       <p>
-        Real estate photography has an unusual sales dynamic. Your clients are agents who list homes over and over,
-        so a single good relationship can mean dozens of shoots a year. But agents are also busy, wary of
-        unreliable vendors, and often already have a photographer they&apos;re reasonably happy with. Winning them
-        is less about a clever ad and more about being the obvious, low-risk choice.
+        Real estate photography has an unusual sales dynamic. Your clients are agents who list homes over and over, so
+        one good relationship can mean dozens of shoots a year. But agents are busy, wary of unreliable vendors, and
+        often already have a photographer they&apos;re reasonably happy with. Winning them is less about a clever ad
+        and more about being the obvious, low-risk choice.
       </p>
       <p>
-        This guide covers <strong>how to get real estate photography clients</strong> with 15 practical strategies,
-        grouped by where they sit in the client journey: getting noticed, getting the first booking, and turning one
-        booking into a long-term account. None of them are shortcuts. All of them compound.
+        This guide covers <strong>how to get real estate photography clients</strong> with 15 strategies, in the order
+        an agent meets you: getting found, getting in front of agents, letting your work advertise you, and turning
+        one booking into a long-term account. I&apos;m a real estate and drone photographer on the Gulf Coast, and
+        these are the things that have actually brought me work, plus what I&apos;ve learned from photographers who do
+        it at bigger volume.
       </p>
       <p>
-        Several of them get much easier with the right platform behind you. ShootPortal gives you a real estate
-        photography website that turns visits into bookings, a single link per listing where agents approve, pay, and
-        download, and a property website and social media kit for every listing, which you can include or sell. Each
-        one either brings in a new agent or gives the current one a reason to come back.
-      </p>
-      <p>
-        If you&apos;re still setting up the business itself, start with our guide on{" "}
-        <BlogLink slug="how-to-start-real-estate-photography-business">how to start a real estate photography business</BlogLink>,
-        then come back here.
+        Several of them are much easier with the right platform. ShootPortal, our product, gives you a website that
+        books shoots, a page for every town you serve, a branded portal where agents approve, pay and download without
+        an account, and a property website for every listing
+        {ctx.trialDays > 0 ? <>. You can try all of it free for {ctx.trialDays} days</> : null}. If you&apos;re still
+        setting up the business itself, start with{" "}
+        <BlogLink slug="how-to-start-real-estate-photography-business">how to start a real estate photography business</BlogLink>
+        , then come back here.
       </p>
     </>
   ),
   sections: [
     {
       id: "client-journey",
-      title: "How agents actually choose a photographer",
+      title: "How do real estate agents choose a photographer?",
       tocLabel: "How agents choose",
       body: () => (
         <>
           <p>
-            Before the tactics, it helps to picture the path an agent takes from never having heard of you to booking
-            you for every listing. Each strategy in this guide moves agents from one stage to the next.
+            Before the tactics, picture the path an agent takes from never having heard of you to booking you for every
+            listing. Each strategy in this guide moves agents from one stage to the next.
           </p>
-          <Figure caption="Conceptual diagram: a typical real estate photography client acquisition funnel. Illustrative, not measured conversion data.">
+          <Figure caption="Conceptual diagram: a typical real estate photography client journey. Illustrative, not measured conversion data.">
             <FunnelDiagram
               stages={[
-                { label: "Aware", detail: "Sees your work at an office meeting, in search, or on social media" },
-                { label: "Interested", detail: "Looks at your portfolio, packages, and reviews" },
+                { label: "Aware", detail: "Finds you in search, at an office meeting, or on a listing you shot" },
+                { label: "Interested", detail: "Looks at your portfolio, services, prices and reviews" },
                 { label: "First booking", detail: "Tries you on one listing, often a lower-risk one" },
                 { label: "Repeat client", detail: "Books again because the first job was easy and on time" },
                 { label: "Advocate", detail: "Refers teammates and mentions you in the office" },
@@ -124,192 +119,110 @@ export const article: BlogArticle = {
             />
           </Figure>
           <p>
-            Most photographers focus on the top of this funnel, chasing awareness. In practice, the bottom stages are
-            where a real estate photography business is built. An agent who books you once and has a smooth experience
-            is far more likely to become a repeat client than a stranger is to become a first-time one.
+            Most photographers pour their energy into the top of this funnel. In practice, the bottom stages are where
+            the business gets built. An agent who books you once and has a smooth experience is far more likely to
+            become a repeat client than a stranger is to become a first-time one.
           </p>
           <ComparisonTable
-            caption="Real estate photography customer journey: what the agent needs at each stage and what you can do"
+            caption="What the agent needs at each stage and which strategies help"
             columns={["Stage", "What the agent needs", "What you can do", "Strategies"]}
             rows={[
-              ["Aware", "To know you exist and shoot listings like theirs", "Show up in person, in local search, and on property websites that credit you", "#3–#6, #9, #11"],
-              ["Interested", "Proof of quality and a clear offer", "A website with your portfolio, visible packages, and reviews", "#1, #2, #10"],
-              ["First booking", "Low risk and low effort to try", "Personal outreach, a Book a Shoot button, clear pricing", "#2, #7, #8"],
-              ["Repeat client", "Reliability, fast delivery, and marketing that makes them look good", "Consistent turnaround, organized delivery, a listing marketing kit", "#12, #13"],
-              ["Advocate", "A reason and an easy way to recommend you", "Ask for referrals; serve teammates well", "#14, #15"],
+              ["Aware", "To know you exist and shoot in their town", "Town pages, Google Business Profile, office meetings, listings that credit you", "#3, #4, #7, #13"],
+              ["Interested", "Proof of quality and a clear offer", "A focused portfolio, visible services and prices, reviews", "#1, #2, #5"],
+              ["First booking", "Low risk and low effort to try", "Specific outreach, a Book a Shoot button with an instant price", "#2, #10, #11"],
+              ["Repeat client", "Reliability, fast delivery, marketing that makes them look good", "Consistent turnaround, easy downloads, a listing marketing kit", "#12, #14"],
+              ["Advocate", "A reason and an easy way to recommend you", "Ask for referrals; serve teammates well", "#8, #15"],
             ]}
           />
         </>
       ),
     },
     {
-      id: "foundations",
-      title: "Strategies 1–2: Get your foundations right",
-      tocLabel: "Foundations",
+      id: "get-found",
+      title: "Strategies 1 to 5: Get found by agents searching in your area",
+      tocLabel: "1 to 5: Get found",
       body: (ctx) => (
         <>
           <h3>1. Build a portfolio that looks like the agent&apos;s listings</h3>
           <p>
             Agents scan a portfolio for one thing: &quot;Will my listings look like this?&quot; Show 20 to 30 of your
             best images, mostly from homes in the price range and style your target agents actually list. A portfolio
-            full of luxury homes can make a mid-market agent assume you&apos;re out of their budget. One heavy on
-            twilight shots tells agents nothing about your everyday interiors.
+            full of luxury homes can make a mid-market agent assume you&apos;re out of their budget, and one heavy on
+            twilights tells them nothing about your everyday interiors.
           </p>
           <p>
-            Include the basics agents notice: straight verticals, bright and natural interiors, clean windows, and a
-            consistent edit. If you offer drone, video, or floor plans, show one strong example of each, clearly
-            labelled.
+            Show the basics agents notice: straight verticals, bright and natural interiors, clean window views and a
+            consistent edit. If you offer drone, video, 3D tours or floor plans, show one strong example of each, clearly
+            labeled. Then keep it fresh. A portfolio that hasn&apos;t changed in a year tells agents you might not be
+            busy, or might not be around.
           </p>
+
           <h3>2. Put it on a website that makes booking you easy</h3>
           <p>
-            A professional presentation is mostly about removing friction. An agent who finds you should be able to
-            see your packages, a starting price or clear price range, your service area, and a way to request a shoot,
-            all within a minute. Use a business email address, a consistent logo and color, and the same business name
-            everywhere. If you&apos;re still working out packages, our{" "}
-            <BlogLink slug="real-estate-photography-pricing-guide">real estate photography pricing guide</BlogLink>{" "}
-            covers how to structure them.
+            An agent who finds you should be able to see your work, your services and starting prices, where you work,
+            and a way to request a shoot, all within a minute on a phone. The biggest upgrade most photographers can
+            make is replacing &quot;Contact me for a quote&quot; with a real price on the spot.
           </p>
-          <Figure caption="Real ShootPortal screen: a real estate media business website built in ShootPortal, with the portfolio, services, and a Book a Shoot button that opens your branded request form.">
-            <AppScreen view="business-website" />
+          <p>
+            I learned this early. The thing that made agents call me wasn&apos;t my design; it was a free instant quote
+            on my website. Agents don&apos;t want to wait a day to find out what a shoot costs. If you&apos;re still
+            building your packages, our{" "}
+            <BlogLink slug="real-estate-photography-pricing-guide">real estate photography pricing guide</BlogLink>{" "}
+            covers how to structure them, including travel fees.
+          </p>
+          <Figure caption="Real ShootPortal screens: a business website built in ShootPortal (left) and what an agent sees on a phone right after clicking Book a Shoot: the instant estimate, then book a time or request without scheduling (right). Demo business.">
+            <TwoSidedScreens
+              business="business-website"
+              client="phone-booking-estimate"
+              businessLabel="Your website"
+              clientLabel="What the agent sees after Book a Shoot"
+            />
           </Figure>
-          <ProductCallout title="Your website and your booking form are one system">
+          <ProductCallout title="A website that books, built during setup">
             <p>
-              ShootPortal builds your website during setup in one of six designs, live right away and ready for your own
-              domain. It shows your portfolio projects, up to nine featured services, testimonials you paste in, and
-              your social links. Book a
-              Shoot opens a branded request form where the agent enters their brokerage, picks services from your
-              catalog, and sees a preliminary estimate the moment they submit. No account needed, and the client and
-              project are created for you. Our{" "}
-              <SiteLink href="/real-estate-photography-website">real estate photography website</SiteLink> page shows
-              the designs.
+              ShootPortal builds your website from your services and branding in one of six designs, and it&apos;s live
+              at your ShootPortal address right away; connect your own domain when you&apos;re ready. Book a Shoot opens
+              your branded request form: the agent enters the property address, picks services from your catalog and
+              sees a preliminary estimate the moment they submit, including the travel fee by driving distance. No
+              account needed. See the designs on our{" "}
+              <SiteLink href="/real-estate-photography-website">real estate photography website</SiteLink> page.
             </p>
           </ProductCallout>
-          <InlineCta
-            trialDays={ctx.trialDays}
-            title="Look like the established choice to every agent who checks you out"
-            body="Publish a portfolio website with a Book a Shoot button, then let every listing you deliver advertise you with a property website that credits your photography."
-          />
-        </>
-      ),
-    },
-    {
-      id: "agent-networking",
-      title: "Strategies 3–6: Network with agents and brokerages",
-      tocLabel: "Agent networking",
-      body: () => (
-        <>
-          <h3>3. Target active listing agents, not all agents</h3>
           <p>
-            Many licensed agents list only a few homes a year. A smaller group lists consistently, and those are the
-            agents who need a reliable photographer. Look at current listings in your area and the brokerage sites
-            that show agent listing counts, and build a short list of active listers to focus on. It&apos;s
-            long-standing advice in the real estate photography community; PFRE&apos;s{" "}
-            <Ext href="https://photographyforrealestate.net/how-to-connect-with-agent-clients-when-you-are-starting-out-in-real-estate-photography/">
-              guide to connecting with agents when starting out
-            </Ext>{" "}
-            recommends targeting active listing agents and favoring in-person contact over advertising.
+            Scheduling is your choice. Some photographers let agents pick an open time on the spot; ShootPortal&apos;s
+            Instant Booking can be optional or required, and it only shows times that fit your working hours, buffers,
+            existing shoots, calendar busy times and the drive from your last shoot. Many photographers prefer to keep
+            control of the day and offer up to three times, or propose one. Both work. What loses agents is silence.
           </p>
-          <h3>4. Ask for a few minutes at a brokerage office meeting</h3>
+
+          <h3>3. Give every town you serve its own page</h3>
           <p>
-            Many brokerages hold regular office or sales meetings, and managing brokers are often open to short,
-            useful presentations. Ask for a slot, keep it to about five to ten minutes, and teach rather than sell.
-            Topics like &quot;how to prepare a home for photos&quot; or &quot;what makes a listing photo work on a
-            phone&quot; are genuinely useful to agents. Leave a one-page handout with your work, packages, and contact
-            details. PFRE has described this approach in{" "}
-            <Ext href="https://photographyforrealestate.net/giving-a-presentation-on-real-estate-photography-to-an-office-of-agents/">
-              its post on presenting to an office of agents
-            </Ext>
-            .
+            Agents search by town: &quot;real estate photographer Gulf Breeze,&quot; &quot;drone photography Orange
+            Beach.&quot; One homepage that says &quot;serving the Gulf Coast&quot; won&apos;t show up for those. A
+            useful page for each town you serve, with the services you sell there, local work, reviews, an FAQ and a way
+            to book, gives you a real chance in every town, not just the one you live in.
           </p>
-          <h3>5. Build relationships with brokerages, not just individual agents</h3>
           <p>
-            Managing brokers and team leads influence which vendors agents trust. A brokerage that knows you&apos;re
-            reliable may recommend you to new agents, invite you back to train new hires, or mention you when an agent
-            asks for a photographer. Treat each brokerage as an account: learn who the active listers are, how they
-            prefer to order, and what the office expects from listing media.
+            Building twenty of those by hand takes days, which is why most photographers never do it. In ShootPortal,
+            you enter a ZIP code and a radius (10 to 100 miles), tick the towns from the U.S. Census list, and it
+            publishes a page for each, up to 1,000. The copy comes from a written template library (no AI), mentions
+            only services you sell, and pulls in your portfolio work from that town. A Service Areas page maps them all
+            with the highways labeled.
           </p>
-          <h3>6. Show up where agents already are</h3>
-          <p>
-            Open houses, local REALTOR&reg; association events, and business networking groups are places where
-            agents expect to meet vendors. Don&apos;t pitch at an open house that&apos;s busy with buyers; introduce
-            yourself when it&apos;s quiet, compliment something specific about the listing, and leave a card or a
-            postcard showing one of your best images.
-          </p>
-        </>
-      ),
-    },
-    {
-      id: "outreach",
-      title: "Strategies 7–8: Reach out personally, then follow up",
-      tocLabel: "Outreach",
-      body: () => (
-        <>
-          <h3>7. Send short, specific outreach</h3>
-          <p>
-            Cold outreach to agents gets ignored when it looks like a template. It gets read when it&apos;s obviously
-            written for that agent. Reference one of their current listings, offer something concrete, and make it
-            easy to say yes. Avoid big promises like &quot;sell your listings faster&quot;; you can&apos;t guarantee
-            that, and agents know it.
-          </p>
-          <Figure caption="Example outreach email. Adapt the details to the agent and your own offer.">
-            <DocumentCard eyebrow="Example outreach email" title="Subject: Photos for your listings on Maple Street">
-              <p>Hi Jordan,</p>
-              <p>
-                I saw your new listing at 214 Maple Street. It&apos;s a lovely home, and the backyard looks like it
-                would photograph beautifully at golden hour.
-              </p>
-              <p>
-                I&apos;m a local real estate photographer covering the north side of town. I shoot interiors, exteriors,
-                and aerials, and I deliver MLS-sized and full-resolution files through one online link, usually by the
-                next business day.
-              </p>
-              <p>
-                If you have another listing coming up, I&apos;d be glad to shoot it so you can see the difference for
-                yourself. My packages and recent work are here: [link].
-              </p>
-              <p>
-                Thanks,
-                <br />
-                Alex Rivera
-                <br />
-                Rivera Listing Media · (555) 010-0100
-              </p>
-            </DocumentCard>
+          <Figure caption="Real ShootPortal screen: a service area page for Orange Beach, AL, with its own headline, local copy and a Book a Shoot button. Demo business.">
+            <AppScreen view="site-city" />
           </Figure>
           <p>
-            Only promise the turnaround you can actually deliver every time. Some photographers offer a discounted or
-            free first shoot to new agents; if you do, set clear limits so the first job isn&apos;t a loss you
-            can&apos;t sustain.
+            Our full guide to{" "}
+            <BlogLink slug="local-seo-for-real-estate-photographers">local SEO for real estate photographers</BlogLink>{" "}
+            covers how to make town pages genuinely useful (and avoid the thin ones Google dislikes), plus Search
+            Console and technical SEO.
           </p>
-          <h3>8. Follow up with something they can see</h3>
+
+          <h3>4. Set up a Google Business Profile as a service-area business</h3>
           <p>
-            Most outreach needs a follow-up. A week or two later, send a second short note with something visual: a
-            before-and-after of a room you shot, or a printed postcard with a single strong image. A postcard showing
-            your best image is a long-standing suggestion in the PFRE community because it gets the work in front of
-            agents without another email. Two or three thoughtful touches is plenty. After that, move on and revisit
-            in a few months.
-          </p>
-          <Callout tone="tip" title="Track every conversation">
-            <p>
-              Keep a simple record of which agents you&apos;ve contacted, when, and what they said. Outreach without
-              notes turns into accidental repeat pitches. Our guide to{" "}
-              <BlogLink slug="real-estate-photography-client-management">real estate photography client management</BlogLink>{" "}
-              covers how to organize agent records.
-            </p>
-          </Callout>
-        </>
-      ),
-    },
-    {
-      id: "local-search-social",
-      title: "Strategies 9–11: Local search, reviews, and social media",
-      tocLabel: "Local search and social",
-      body: () => (
-        <>
-          <h3>9. Set up a Google Business Profile as a service-area business</h3>
-          <p>
-            When agents or sellers search for a real estate photographer nearby, a Google Business Profile helps you
-            show up. You can{" "}
+            When agents search for a photographer nearby, a Google Business Profile is how you show up in the map
+            results. You can{" "}
             <Ext href="https://support.google.com/business/answer/2911778">create or claim a profile</Ext> and verify
             it. Because you travel to clients, Google treats you as a service-area business. Its{" "}
             <Ext href="https://support.google.com/business/answer/9157481">service area guidance</Ext> says to remove
@@ -318,209 +231,431 @@ export const article: BlogArticle = {
           </p>
           <p>
             Follow Google&apos;s{" "}
-            <Ext href="https://support.google.com/business/answer/3038177">guidelines for representing your business</Ext>:
-            use your real-world business name without stuffing in keywords, and choose the fewest, most specific
-            categories that describe what you do. P.O. boxes and virtual offices aren&apos;t eligible addresses.
+            <Ext href="https://support.google.com/business/answer/3038177">guidelines for representing your business</Ext>
+            : use your real business name without stuffing in keywords, and choose the most specific categories that
+            describe what you do. Add photos from recent shoots every month so the profile looks active.
           </p>
-          <p>
-            Your website can back up the profile with a page for each town you serve. In ShootPortal you pick towns by
-            ZIP code and radius or by name, and each gets a service area page with a map, the services you sell, and
-            local portfolio work. Our guide to{" "}
-            <SiteLink href="/local-seo-for-photographers">local SEO for photographers</SiteLink> covers how those
-            pages and your profile work together.
-          </p>
-          <h3>10. Ask for reviews the right way</h3>
+
+          <h3>5. Ask for reviews the right way</h3>
           <p>
             Reviews help agents trust a photographer they haven&apos;t worked with. Google&apos;s{" "}
             <Ext href="https://support.google.com/business/answer/3474122">tips for getting more reviews</Ext>{" "}
             recommend sharing a review link or QR code and replying to reviews. The same page is clear that you
-            can&apos;t offer incentives for reviews, so no discounts or freebies in exchange. Instead, ask right after a
-            smooth delivery, when the agent is happiest, and include the direct link so it takes them a minute.
+            can&apos;t offer incentives for reviews, so no discounts or freebies in exchange. Ask right after a smooth
+            delivery, when the agent is happiest, with the direct link so it takes them a minute.
           </p>
-          <h3>11. Use social media to show the work agents care about</h3>
+          <p>
+            ShootPortal&apos;s SEO &amp; Visibility dashboard has a step-by-step Google Business Profile setup guide and
+            a place to save your review link, and it makes a QR code you can print for leave-behinds. You still manage
+            the profile itself on Google.
+          </p>
+          <InlineCta
+            trialDays={ctx.trialDays}
+            title="Be the photographer agents find in every town you serve"
+            body="Publish a website with a Book a Shoot button and instant estimates, add a page for every town from your ZIP code, and connect Search Console to see what's getting found."
+          />
+        </>
+      ),
+    },
+    {
+      id: "agent-networking",
+      title: "Strategies 6 to 9: Network with agents and brokerages",
+      tocLabel: "6 to 9: Networking",
+      body: () => (
+        <>
+          <h3>6. Target active listing agents, not all agents</h3>
+          <p>
+            Many licensed agents list only a few homes a year. A smaller group lists consistently, and those are the
+            agents who need a reliable photographer. Look at current listings in your area and the brokerage sites that
+            show agent listing counts, and build a short list of active listers. It&apos;s long-standing advice in the
+            real estate photography community; PFRE&apos;s{" "}
+            <Ext href="https://photographyforrealestate.net/how-to-connect-with-agent-clients-when-you-are-starting-out-in-real-estate-photography/">
+              guide to connecting with agents when starting out
+            </Ext>{" "}
+            recommends targeting active listing agents and favoring in-person contact over advertising.
+          </p>
+          <p>
+            Keep the list to 20 or 30 names. You want to know their listings, their brokerage and how they market
+            homes, which is impossible with a list of 500.
+          </p>
+
+          <h3>7. Ask for five minutes at a brokerage office meeting</h3>
+          <p>
+            Many brokerages hold regular office or sales meetings, and managing brokers are often open to short, useful
+            presentations. Ask for a slot, keep it to five or ten minutes, and teach rather than sell. PFRE has
+            described this approach in{" "}
+            <Ext href="https://photographyforrealestate.net/giving-a-presentation-on-real-estate-photography-to-an-office-of-agents/">
+              its post on presenting to an office of agents
+            </Ext>
+            .
+          </p>
+          <DocumentCard eyebrow="Five-minute office talk outline" title="What makes a listing photo work on a phone">
+            <p>
+              <strong>Minute 1:</strong> who you are and the towns you shoot in. One sentence.
+            </p>
+            <p>
+              <strong>Minutes 2 to 3:</strong> two before-and-after examples. A dark kitchen versus a bright one; a
+              crooked exterior versus straight verticals.
+            </p>
+            <p>
+              <strong>Minute 4:</strong> a five-item prep list sellers can follow the night before (lights on, counters
+              cleared, cars out of the driveway, toilet lids down, blinds even).
+            </p>
+            <p>
+              <strong>Minute 5:</strong> how to book you and what it costs. Leave a one-page handout with a QR code to
+              your Book a Shoot page.
+            </p>
+          </DocumentCard>
+
+          <h3>8. Build relationships with brokerages, not just agents</h3>
+          <p>
+            Managing brokers and team leads influence which vendors agents trust. A brokerage that knows you&apos;re
+            reliable may recommend you to new agents, invite you back to train new hires, or put you on a preferred
+            vendor list. Treat each brokerage as an account: learn who the active listers are, how they prefer to order,
+            and what the office expects from listing media.
+          </p>
+
+          <h3>9. Show up where agents already are</h3>
+          <p>
+            Open houses, local REALTOR&reg; association events and business networking groups are places where agents
+            expect to meet vendors. Don&apos;t pitch at an open house that&apos;s busy with buyers; introduce yourself
+            when it&apos;s quiet, compliment something specific about the listing, and leave a card or a postcard with
+            one of your best images.
+          </p>
+          <p>
+            Look beyond real estate events too. Some of my first agent clients came from golfers I got to know while
+            working at a golf course. Agents are members of the same gyms,
+            churches, clubs and kids&apos; sports teams as everyone else. Be known as the real estate photographer in
+            the circles you&apos;re already in.
+          </p>
+        </>
+      ),
+    },
+    {
+      id: "outreach",
+      title: "Strategies 10 and 11: Reach out personally, then follow up",
+      tocLabel: "10 and 11: Outreach",
+      body: () => (
+        <>
+          <h3>10. Send short, specific outreach</h3>
+          <p>
+            Cold outreach to agents gets ignored when it looks like a template. It gets read when it&apos;s obviously
+            written for that agent. Reference one of their current listings, offer something concrete, and make it easy
+            to say yes. Avoid big promises like &quot;sell your listings faster&quot;; you can&apos;t guarantee that, and
+            agents know it.
+          </p>
+          <Figure caption="Example outreach email. Adapt the details to the agent and your own offer.">
+            <DocumentCard eyebrow="Example outreach email" title="Subject: Photos for your listings in Gulf Breeze">
+              <p>Hi Jordan,</p>
+              <p>
+                I saw your new listing on Maple Street. It&apos;s a lovely home, and the backyard looks like it would
+                photograph beautifully at golden hour.
+              </p>
+              <p>
+                I&apos;m a local real estate photographer covering Gulf Breeze and Pensacola. I shoot interiors,
+                exteriors and aerials, and I deliver MLS-size and full-resolution files through one link, usually by the
+                next business day. You can see a price for your next listing on my site in about a minute.
+              </p>
+              <p>
+                If you have another listing coming up, I&apos;d be glad to shoot it so you can see the difference for
+                yourself. Recent work from Gulf Breeze is here: [link to your Gulf Breeze page].
+              </p>
+              <p>
+                Thanks,
+                <br />
+                Alex Rivera
+                <br />
+                Rivera Listing Media, (555) 010-0100
+              </p>
+            </DocumentCard>
+          </Figure>
+          <p>
+            Notice the link: it goes to the page for the agent&apos;s own town, with local work, not your homepage. Only
+            promise the turnaround you can deliver every time. Some photographers offer a discounted first shoot to new
+            agents; if you do, set clear limits on what&apos;s included and who qualifies, so the first job isn&apos;t a
+            loss you can&apos;t sustain.
+          </p>
+
+          <h3>11. Follow up with something they can see</h3>
+          <p>
+            Most outreach needs a follow-up. A week or two later, send a second short note with something visual: a
+            before-and-after of a room you shot, or a printed postcard with a single strong image. A postcard showing
+            your best image is a long-standing suggestion in the PFRE community because it gets the work in front of
+            agents without another email. Two or three thoughtful touches is plenty. After that, move on and revisit in
+            a few months.
+          </p>
+          <Callout tone="tip" title="Track every conversation">
+            <p>
+              Keep a record of which agents you&apos;ve contacted, when, and what they said. Outreach without notes turns
+              into accidental repeat pitches. Our guide to{" "}
+              <BlogLink slug="real-estate-photography-client-management">real estate photography client management</BlogLink>{" "}
+              covers how to organize agent records.
+            </p>
+          </Callout>
+        </>
+      ),
+    },
+    {
+      id: "let-your-work-sell",
+      title: "Strategies 12 and 13: Let every listing advertise you",
+      tocLabel: "12 and 13: Listing marketing",
+      body: () => (
+        <>
+          <h3>12. Use social media to show the work agents care about</h3>
           <p>
             Agents scroll social media like everyone else. Post your best listing images, short aerial or walkthrough
-            clips, and small, practical tips like how to stage a kitchen counter for photos. Tag agents and brokerages
-            when they&apos;re happy for you to do so, which puts your work in front of their audience too. Consistency
-            matters more than volume; a steady stream of strong work keeps you top of mind.
+            clips, and practical tips like how to stage a kitchen counter for photos. Tag agents and brokerages when
+            they&apos;re happy for you to, which puts your work in front of their audience too. Consistency matters more
+            than volume.
           </p>
           <p>
             Better still, put your photos in the agent&apos;s own feed. When you hand the agent ready-made Just Listed,
-            Open House, and Just Sold posts built from your images, they post your work to their audience for you.
+            Open House and Just Sold posts built from your images, they post your work to their audience for you.
           </p>
-          <h3>Let every listing advertise you</h3>
+
+          <h3>13. Give every listing a property website that credits you</h3>
           <p>
-            A single-property website for each listing gives the agent a polished link to share with buyers, and it can
-            carry a &quot;Photography by&quot; credit with your business name. Every buyer, seller, and agent who opens
-            that link sees who shot the home. It&apos;s free advertising, placed in front of exactly the people who hire
-            real estate photographers.
+            A single-property website gives the agent a polished link to share with buyers, and it can carry a
+            &quot;Photography by&quot; credit with your business name in the footer and on the flyer. Every buyer,
+            seller and agent who opens that link sees who shot the home. It&apos;s advertising placed in front of
+            exactly the people who hire real estate photographers, and the agent is the one sharing it.
           </p>
-          <Figure caption="Real ShootPortal screens: the property website editor on your side (one of six designs), and the finished listing site on a buyer's phone, built automatically from the photos you delivered.">
+          <Figure caption="Real ShootPortal screens: the property website editor on your side (one of six designs), and the finished listing site on a buyer's phone, built from the photos you delivered. Demo business.">
             <TwoSidedScreens business="property-website-editor" client="phone-property-website" />
           </Figure>
           <p>
-            In ShootPortal, property websites are built from the delivered photos and project details, with sections
-            for key facts, the gallery, video, floor plans, a virtual tour, open house times, and the agent&apos;s
-            contact card. Status updates from Coming Soon to Sold, there&apos;s an unbranded MLS-safe version, and view
-            tracking shows the agent how much attention their listing is getting. You can include{" "}
-            <SiteLink href="/property-websites">property websites</SiteLink> free or sell them to agents, and the
-            payment goes to your own Stripe account.
+            In ShootPortal, every delivered listing can become a property website in one of six designs (Modern, Luxury,
+            Coastal, Architectural, Showcase, Editorial), built from the project&apos;s photos, video and tours. It has
+            status labels from Coming Soon to Sold, an unbranded MLS-safe version, and view counts the agent can show
+            their seller. The Social Media Kit adds five posts, three Stories, a carousel of up to ten slides and a print
+            flyer with a QR code. Include them free or sell them; the money goes to your Stripe account. Our guide on{" "}
+            <BlogLink slug="how-to-sell-property-websites-to-agents">how to sell property websites to agents</BlogLink>{" "}
+            covers pricing and the pitch, and the <SiteLink href="/property-websites">property websites</SiteLink> page
+            shows live examples.
           </p>
         </>
       ),
     },
     {
       id: "retention",
-      title: "Strategies 12–15: Keep clients and grow with them",
-      tocLabel: "Retention and growth",
+      title: "Strategies 14 and 15: Keep agents booking and referring",
+      tocLabel: "14 and 15: Retention",
       body: (ctx) => (
         <>
           <p>
-            Strategies 1–11 earn the first booking. Whether there&apos;s a second one depends on everything that
-            happens between the agent&apos;s request and the moment the photos go live on the MLS: how fast you
-            confirm, how clearly you price, whether the shoot time is settled without five texts, and how easy the
-            files are to get. Agents rarely tell you they found that part clumsy. They just book someone else next
-            time.
-          </p>
-          <h3>12. Make the client experience the reason agents stay</h3>
-          <p>
-            For a busy agent, a great photographer is one who is easy to book, shows up on time, delivers fast, and
-            never makes them hunt for files. Turnaround is often what agents notice most, because their listing
-            can&apos;t go live without photos. Easy downloads matter just as much: MLS-sized and full-resolution
-            versions, single files or everything at once, on a link that works on a phone.
+            Strategies 1 to 13 earn the first booking. Whether there&apos;s a second one depends on everything between
+            the agent&apos;s request and the moment the photos go live: how fast you confirm, how clearly you price,
+            whether the shoot time is settled without five texts, and how easy the files are to get. Agents rarely tell
+            you they found that part clumsy. They just book someone else next time.
           </p>
           <p>
-            A branded client portal brings that together. Instead of a cloud folder link and a separate payment link,
-            the agent sees their listings, media, messages, and payment in one place, with no app to install. Our guide on{" "}
-            <BlogLink slug="how-to-deliver-real-estate-photos">how to deliver real estate photos</BlogLink> walks
-            through delivery options and how to organize them.
+            Something I didn&apos;t expect: agents complimented my process more than my photos.
+            Good photos get you considered. An easy process gets you rebooked.
           </p>
-          <h3>Make the agent look good to their seller</h3>
-          <p>
-            The agent&apos;s real client is the seller, and sellers judge agents on how hard they market the home. A
-            photographer who delivers the photos plus a property website, social posts, and a print flyer is helping
-            the agent win their next listing, and agents remember who did that. It&apos;s retention and referrals in
-            one, and it can be paid: offer the kit free to your best accounts and sell it as an add-on to everyone else.
-          </p>
-          <Figure caption="Real ShootPortal screen: Marketing Kit settings, offering agents a Property Website and Social Media Kit, each set to included or paid. A new revenue stream on work you've already done.">
+
+          <h3>14. Make every job easy, and the next one easier</h3>
+          <ul>
+            <li>
+              <strong>Confirm fast.</strong> An instant estimate and a clear next step for scheduling beat a reply the
+              next morning.
+            </li>
+            <li>
+              <strong>Deliver on time, every time.</strong> The listing can&apos;t go live without photos, so turnaround
+              is often what agents notice most.
+            </li>
+            <li>
+              <strong>Make downloads painless.</strong> MLS-size and full-resolution files, one at a time or all at once,
+              on a link that works on a phone, with no account to create.
+            </li>
+            <li>
+              <strong>Make payment one tap.</strong> A payment link in the same place as the photos, not a separate
+              invoice email.
+            </li>
+            <li>
+              <strong>Remember their preferences.</strong> Their usual package, whether they want twilights on luxury
+              listings, how they share lockbox codes. Keep it on their client record so you never ask twice.
+            </li>
+            <li>
+              <strong>Make the agent look good to their seller.</strong> The agent&apos;s real client is the seller,
+              who judges them on how hard they market the home. Photos plus a property website, posts and a flyer help
+              the agent win their next listing, and they remember who did that.
+            </li>
+          </ul>
+          <Figure caption="Real ShootPortal screen: Marketing Kit settings, offering agents a Property Website and Social Media Kit, each set to Included or Paid. Demo business.">
             <AppScreen view="marketing-kit-tab" />
           </Figure>
-          <h3>13. Make rebooking effortless</h3>
-          <p>
-            Repeat bookings happen when the second job is easier than the first. Remember each agent&apos;s
-            preferences: their usual package, whether they want twilight on luxury listings, how they like lockbox
-            details shared. Keep that on their client record so you never have to ask twice. A short check-in after
-            delivery (&quot;Did the photos work for the launch?&quot;) catches issues early and keeps the conversation
-            open.
-          </p>
-          <h3>14. Ask for referrals inside the office</h3>
+
+          <h3>15. Ask for referrals inside the office</h3>
           <p>
             Agents talk to each other constantly, especially within a team or brokerage. When an agent tells you
-            they&apos;re happy, ask directly if anyone on their team could use a photographer. Serving one member of a
-            team well is often the easiest route to the rest of it.
+            they&apos;re happy, ask directly whether anyone on their team could use a photographer. Serving one member
+            of a team well is often the easiest route to the rest of it. A short check-in after delivery (&quot;Did the
+            photos work for the launch?&quot;) catches problems early and opens the door to that ask.
           </p>
-          <h3>15. Build systems before volume breaks you</h3>
-          <p>
-            Every strategy above works, which creates the next problem: more agents, more listings, more messages.
-            Without a system, growth shows up as late deliveries, missed details, and unpaid invoices, which quietly
-            undoes the reputation that brought the clients in. Keep each agent&apos;s history in one record, track
-            every listing by stage, and use consistent emails for confirmations and delivery.
-          </p>
+
           <h3>What a repeat-agent workflow looks like in ShootPortal</h3>
           <p>
-            ShootPortal (our product) is built around keeping agents once you&apos;ve won them. Here is how the
-            second, tenth, and fiftieth listing for the same agent works:
+            ShootPortal is built to win agents and keep them. Here is how the second, tenth and fiftieth listing for
+            the same agent works:
           </p>
           <ul>
             <li>
-              <strong>Booking is the same every time.</strong> The agent requests the next listing from your branded
-              request form, picks a package from your service list, and gets an estimate to approve in their portal.
-              They pick an open time with Instant Booking, choose from times you offer, or approve the one you send.
+              <strong>Booking is the same every time.</strong> The agent requests the next listing from your Book a
+              Shoot form, picks a package, and sees the estimate right away, with travel priced by driving distance.
+              They pick an open time with Instant Booking if you use it, choose from times you offer, or approve the one
+              you propose. The shoot lands on your calendar, synced with Google Calendar or Outlook, with the drive
+              between shoots shown.
             </li>
             <li>
-              <strong>You remember what they like.</strong> Their client record keeps timestamped notes (usual
-              package, lockbox habits, twilight on luxury listings), the full message history, and property history
-              by address, so when a home they listed last year comes back, you can see what you shot and what it
-              cost.
+              <strong>You remember what they like.</strong> Their client record keeps notes, the full message history
+              and every project, so when a home they listed before comes back, you can see what you shot.
             </li>
             <li>
-              <strong>Delivery is fast and phone-friendly.</strong> Photos download as MLS size or full-resolution
-              print files, one at a time or as a ZIP. Share links let a transaction coordinator or co-listing agent
-              download without an account.
+              <strong>No accounts, ever.</strong> The link in each project email opens their project in your branded
+              portal already signed in, where they approve, pay and download. Share links let a transaction coordinator
+              or co-listing agent get the files too.
             </li>
             <li>
-              <strong>Payment doesn&apos;t become a conversation.</strong> The agent pays by card, Apple Pay, Google
-              Pay, or bank transfer in the same portal, straight to your Stripe account, and downloads can unlock
-              automatically once the balance is paid.
+              <strong>Payment doesn&apos;t become a conversation.</strong> The agent pays by card, wallet or optional
+              bank transfer, straight to your Stripe account, and downloads can wait until the balance is paid.
+              ShootPortal takes 0% of client payments.
             </li>
             <li>
-              <strong>Their marketing is ready when the photos are.</strong> The property website and social kit reuse
-              the agent&apos;s saved headshot, brokerage logo, and colors, so every listing looks on-brand for them
-              without a single extra request.
+              <strong>Their marketing is ready when the photos are.</strong> The property website and Social Media Kit
+              reuse the agent&apos;s saved branding, so every listing looks on-brand for them without an extra request.
             </li>
           </ul>
-          <p>
-            To be clear about what each part does: reminder emails, receipts, and some stage changes happen
-            automatically. The client record, messages, files, and payment status are centralized on the agent and
-            the listing. The relationship itself (the check-in call, the referral ask, the office presentation) is
-            still yours, and now you have more time for it.
-          </p>
-          <AllInOnePlatform intro="From the website that wins the agent to the marketing kit that keeps them, everything a real estate photography business needs is on one subscription." />
-          <Figure caption="Real ShootPortal screen: an agent's view of a listing in the ShootPortal client portal, moving from estimate to shoot, media, payment, and files (sample client data).">
+          <Figure caption="Real ShootPortal screen: an agent's view of a listing in the client portal, from estimate to shoot, media, payment and files (sample client data).">
             <ProductPreview view="client-portal" />
           </Figure>
+          <AllInOnePlatform intro="From the website and town pages that win the agent to the marketing kit that keeps them, every part of a real estate photography business is in one plan." />
           <p>
-            Once agents start sending work, make ordering easy: our{" "}
-            <SiteLink href="/photography-booking-software">photography booking software</SiteLink> page shows how a request
-            turns into a confirmed shoot.
+            The relationship itself (the office talk, the check-in call, the referral ask) is still yours. ShootPortal
+            just takes the admin out of the way so you have time for it. See how the pieces connect on the{" "}
+            <SiteLink href="/how-it-works">How it works</SiteLink> page, or how a request turns into a confirmed shoot
+            on the <SiteLink href="/photography-booking-software">booking software</SiteLink> page.
           </p>
           <TrialCard
             trialDays={ctx.trialDays}
             title="Win more agents, and give them every reason to rebook"
             body={
               <>
-                Publish a portfolio website with a Book a Shoot button, keep each agent&apos;s notes and property history
-                on their record, deliver MLS-ready files they can grab from a phone, and hand them a property website
-                and social posts that credit your work. Try it on your next listing.
+                Publish a website with Book a Shoot and a page for every town you serve, deliver MLS-ready files agents
+                grab from a phone without an account, and hand them a property website that credits your work. Try it on
+                your next listing.
               </>
             }
           />
+        </>
+      ),
+    },
+    {
+      id: "thirty-day-plan",
+      title: "Where to start: a 30-day plan to get your first (or next) ten agents",
+      tocLabel: "30-day plan",
+      body: () => (
+        <>
           <p>
-            For a broader look at tools that track clients and leads, see our{" "}
-            <BlogLink slug="best-photography-crm-software">photography CRM software comparison</BlogLink>, or see how
-            ShootPortal&apos;s workflow fits together on the <SiteLink href="/how-it-works">How it works page</SiteLink>.
+            You don&apos;t need all 15 strategies at once. Fix the foundations, pick two or three channels you can keep
+            up, and put real effort into retention, since it makes every other effort pay off longer.
           </p>
+          <ChecklistCard
+            groups={[
+              {
+                title: "Week 1: be findable",
+                items: [
+                  "Cut your portfolio to 20 to 30 images that match your target agents",
+                  "Put a Book a Shoot button and a visible price on your website",
+                  "Publish a page for each town you want work in",
+                  "Claim your Google Business Profile as a service-area business",
+                ],
+              },
+              {
+                title: "Weeks 2 and 3: get in front of agents",
+                items: [
+                  "Build a list of 20 to 30 active listing agents",
+                  "Ask two brokerages for five minutes at an office meeting",
+                  "Send five specific outreach emails a week, linking their town's page",
+                  "Follow up once with a before-and-after or a postcard",
+                ],
+              },
+              {
+                title: "Week 4 and beyond: keep them",
+                items: [
+                  "Send a review link with every delivery",
+                  "Offer a property website on every listing, included or paid",
+                  "Check in after each delivery and ask happy agents for a referral",
+                  "Note where every new agent came from, and do more of what works",
+                ],
+              },
+            ]}
+          />
+        </>
+      ),
+    },
+    {
+      id: "mistakes",
+      title: "Mistakes that cost real estate photographers clients",
+      tocLabel: "Mistakes to avoid",
+      body: () => (
+        <>
+          <ul>
+            <li>
+              <strong>&quot;Contact me for pricing.&quot;</strong> Agents compare photographers in minutes. Hidden
+              prices send them to the one who shows a number.
+            </li>
+            <li>
+              <strong>A website that only talks about your home town.</strong> Agents in the next town over can&apos;t
+              find you.
+            </li>
+            <li>
+              <strong>Mass outreach.</strong> A hundred identical emails get fewer replies than ten specific ones.
+            </li>
+            <li>
+              <strong>Competing only on price.</strong> The cheapest photographer gets the agents who leave for someone
+              cheaper. Compete on reliability and ease.
+            </li>
+            <li>
+              <strong>Slow or messy delivery.</strong> A cloud folder link, a separate invoice and a text with the
+              password is three chances to annoy a busy agent.
+            </li>
+            <li>
+              <strong>Promising results you can&apos;t control.</strong> &quot;Sell faster&quot; and &quot;more
+              showings&quot; make agents trust you less, not more.
+            </li>
+            <li>
+              <strong>Never asking for reviews or referrals.</strong> Happy agents rarely volunteer either. Ask.
+            </li>
+          </ul>
         </>
       ),
     },
     {
       id: "putting-it-together",
-      title: "How to get real estate photography clients: putting the 15 strategies to work",
-      tocLabel: "Putting it together",
+      title: "How to get real estate photography clients: the summary",
+      tocLabel: "Summary",
       body: () => (
         <>
-          <p>
-            You don&apos;t need to do all 15 at once. A realistic plan for a new or growing real estate photographer is
-            to fix the foundations first (#1 and #2), pick two or three acquisition channels you can sustain (for
-            example, office presentations, personal outreach, and Google Business Profile), and invest heavily in the
-            retention strategies, since they make every other effort pay off longer.
-          </p>
-          <p>
-            Review what&apos;s working every few months. Note where each new agent came from, and keep doing more of
-            what brings in agents who rebook. Over time, a business built on repeat agents and referrals is steadier
-            than one that depends on constantly finding new clients.
-          </p>
           <KeyTakeaways
             items={[
               "Show a portfolio that matches the listings your target agents actually have.",
-              "Focus on active listing agents and meet them in person where you can.",
-              "Keep outreach short, specific, and free of promises you can't guarantee.",
+              "A website with a Book a Shoot button and an instant price turns interest into first bookings.",
+              "A useful page for every town you serve helps agents in those towns find you.",
               "Set up a service-area Google Business Profile and ask for reviews without incentives.",
-              "A website with a Book a Shoot button turns interest into first bookings.",
+              "Focus on active listing agents and meet them in person where you can.",
+              "Keep outreach short, specific and free of promises you can't guarantee.",
               "Property websites with your credit advertise you to every buyer and agent who views the listing.",
-              "Fast, organized delivery, easy rebooking, and marketing that makes agents look good turn first jobs into long-term clients.",
+              "Fast delivery, no client accounts, easy payment and marketing that makes agents look good turn first jobs into long-term clients.",
             ]}
           />
+          <p>
+            Building your site? Compare the options in our{" "}
+            <BlogLink slug="best-website-builder-for-real-estate-photographers">
+              best website builder for real estate photographers
+            </BlogLink>{" "}
+            guide. Looking at tools that track agents and leads? See our{" "}
+            <BlogLink slug="best-photography-crm-software">photography CRM software comparison</BlogLink>.
+          </p>
         </>
       ),
     },
@@ -529,19 +664,32 @@ export const article: BlogArticle = {
     {
       question: "How do real estate photographers get clients?",
       answerText:
-        "Most build a focused portfolio, then meet active listing agents in person through brokerage office meetings, open houses, and local events. Personal outreach, a Google Business Profile, reviews, and referrals from happy agents fill in the rest. Retention through fast, reliable delivery is what turns first bookings into steady work.",
+        "Most combine three things: being easy to find (a website with a Book a Shoot button, a page for each town they serve, and a Google Business Profile with reviews), meeting active listing agents in person and through specific outreach, and keeping every agent they win with fast delivery and easy booking. Repeat agents and referrals become most of the work over time.",
       answer: (
         <p>
-          Most build a focused portfolio, then meet active listing agents in person through brokerage office meetings,
-          open houses, and local events. Personal outreach, a Google Business Profile, reviews, and referrals fill in
-          the rest. Fast, reliable delivery is what turns first bookings into steady work.
+          Most combine three things: being easy to find (a website with a Book a Shoot button, a page for each town they
+          serve, and a Google Business Profile with reviews), meeting active listing agents in person and through
+          specific outreach, and keeping every agent they win with fast delivery and easy booking. Repeat agents and
+          referrals become most of the work over time.
+        </p>
+      ),
+    },
+    {
+      question: "How do I find real estate agents to photograph for?",
+      answerText:
+        "Look at current listings in the towns you serve and note which agents list regularly. Build a short list of 20 to 30 active listing agents, then reach them through brokerage office meetings, open houses, association events and short outreach that mentions their actual listings.",
+      answer: (
+        <p>
+          Look at current listings in the towns you serve and note which agents list regularly. Build a short list of 20
+          to 30 active listing agents, then reach them through brokerage office meetings, open houses, association
+          events and short outreach that mentions their actual listings.
         </p>
       ),
     },
     {
       question: "Should I offer a free shoot to get new agents?",
       answerText:
-        "Some photographers offer a discounted or free first shoot to let an agent try them with low risk. If you do, set clear limits on what's included and who qualifies, so you aren't taking on unpaid work you can't sustain.",
+        "Some photographers offer a discounted or free first shoot so an agent can try them with low risk. If you do, set clear limits on what's included and who qualifies, so you aren't taking on unpaid work you can't sustain.",
       answer: (
         <p>
           Some photographers offer a discounted or free first shoot so an agent can try them with low risk. If you do,
@@ -553,69 +701,72 @@ export const article: BlogArticle = {
     {
       question: "Can I give discounts in exchange for Google reviews?",
       answerText:
-        "No. Google's review guidance says incentives for reviews are prohibited. Instead, share a direct review link or QR code right after a successful delivery and reply to the reviews you receive.",
+        "No. Google's review guidance says incentives for reviews are prohibited. Share a direct review link or QR code right after a successful delivery and reply to the reviews you receive.",
       answer: (
         <p>
-          No. Google&apos;s review guidance says incentives for reviews are prohibited. Instead, share a direct review
-          link or QR code right after a successful delivery and reply to the reviews you receive.
+          No. Google&apos;s review guidance says incentives for reviews are prohibited. Share a direct review link or QR
+          code right after a successful delivery and reply to the reviews you receive.
         </p>
       ),
     },
     {
-      question: "How do I set up Google Business Profile if I work from home?",
+      question: "Do service area pages help real estate photographers get clients?",
       answerText:
-        "Set it up as a service-area business. Google's guidance says to remove your address if you don't serve customers there, and you can list up to 20 service areas by city or postal code. P.O. boxes and virtual offices aren't eligible.",
+        "They help agents in each town find you, because agents search by town. A useful page per town, with the services you sell there, local work, reviews and a way to book, gives you a chance in every town you serve. No one can guarantee rankings, and thin copy-and-paste pages don't help.",
       answer: (
         <p>
-          Set it up as a service-area business. Google&apos;s guidance says to remove your address if you don&apos;t
-          serve customers there, and you can list up to 20 service areas by city or postal code. P.O. boxes and virtual
-          offices aren&apos;t eligible.
+          They help agents in each town find you, because agents search by town. A useful page per town, with the
+          services you sell there, local work, reviews and a way to book, gives you a chance in every town you serve. No
+          one can guarantee rankings, and thin copy-and-paste pages don&apos;t help.
         </p>
       ),
     },
     {
       question: "What makes agents keep booking the same photographer?",
       answerText:
-        "Reliability, fast turnaround, and easy delivery. Agents rebook photographers who show up on time, deliver MLS-ready and full-resolution files quickly in one place, remember their preferences, make payment simple, and help them market the listing with ready-made posts and a property website.",
+        "Reliability and ease. Agents rebook photographers who confirm quickly, show up on time, deliver MLS-ready and full-resolution files fast in one place, remember their preferences, make payment simple, and help them market the listing with ready-made posts and a property website.",
       answer: (
         <p>
-          Reliability, fast turnaround, and easy delivery. Agents rebook photographers who show up on time, deliver
-          MLS-ready and full-resolution files quickly in one place, remember their preferences, make payment simple,
-          and help them market the listing with ready-made posts and a property website.
+          Reliability and ease. Agents rebook photographers who confirm quickly, show up on time, deliver MLS-ready and
+          full-resolution files fast in one place, remember their preferences, make payment simple, and help them market
+          the listing with ready-made posts and a property website.
         </p>
       ),
     },
     {
       question: "Do property websites help real estate photographers get more clients?",
       answerText:
-        "They can. A property website gives the agent a polished link to share, and an optional Photography by credit shows your business to every buyer, seller, and agent who views it. In ShootPortal, property websites are built from the photos you deliver, and you can include them free or sell them to the agent as an add-on.",
+        "They can. A property website gives the agent a polished link to share, and an optional Photography by credit shows your business name to every buyer, seller and agent who views it. In ShootPortal, property websites are built from the photos you deliver, and you can include them free or sell them to the agent.",
       answer: (
         <p>
           They can. A property website gives the agent a polished link to share, and an optional &quot;Photography
-          by&quot; credit shows your business to every buyer, seller, and agent who views it. In ShootPortal, property
-          websites are built from the photos you deliver, and you can include them free or sell them to the agent as
-          an add-on.
+          by&quot; credit shows your business name to every buyer, seller and agent who views it. In ShootPortal,
+          property websites are built from the photos you deliver, and you can include them free or sell them to the
+          agent.
         </p>
       ),
     },
     {
-      question: "What should a real estate photography website include?",
+      question: "Do my clients need an account to book or pay?",
       answerText:
-        "A focused portfolio of listings like the ones your target agents have, clear packages with starting prices, your service area, testimonials, and an obvious way to book. ShootPortal's website builder includes portfolio, services, testimonials, and a Book a Shoot button that opens a branded request form with an instant estimate.",
+        "Not in ShootPortal. Clients never create an account or a password. The link in each project email opens their project in your branded portal, already signed in, where they approve, pay, download and comment on videos. Payment links work without a login too.",
       answer: (
         <p>
-          A focused portfolio of listings like the ones your target agents have, clear packages with starting prices,
-          your service area, testimonials, and an obvious way to book. ShootPortal&apos;s website builder includes
-          portfolio, services, testimonials, and a Book a Shoot button that opens a branded request form with an
-          instant estimate.
+          Not in ShootPortal. Clients never create an account or a password. The link in each project email opens their
+          project in your branded portal, already signed in, where they approve, pay, download and comment on videos.
+          Payment links work without a login too.
         </p>
       ),
     },
   ],
-  related: ["best-photography-crm-software", "real-estate-photography-client-management", "how-to-start-real-estate-photography-business"],
+  related: [
+    "local-seo-for-real-estate-photographers",
+    "best-website-builder-for-real-estate-photographers",
+    "how-to-sell-property-websites-to-agents",
+  ],
   cta: {
-    title: "Win the agent with your website. Keep them with your marketing kit.",
-    body: "A portfolio website with Book a Shoot, estimates agents approve online, fast MLS-ready delivery with payment in the same portal, and property websites and social posts that credit your work and make agents look good.",
+    title: "Get found, get booked, and keep every agent you win",
+    body: "A website with Book a Shoot and instant estimates, a page for every town you serve, delivery and payment without client accounts, and property websites that credit your work.",
     secondaryHref: "/how-it-works",
     secondaryLabel: "See how it works",
   },

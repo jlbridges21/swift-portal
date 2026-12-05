@@ -164,7 +164,7 @@ export function BestFitPanel({
 }
 
 const COVERAGE: { key: string; label: string; icon: LucideIcon; features: string[] }[] = [
-  { key: "request", label: "Request", icon: ClipboardList, features: ["Your business website", "Branded request form", "Client record created"] },
+  { key: "request", label: "Request", icon: ClipboardList, features: ["Your website and city pages", "Branded request form", "Client record created"] },
   { key: "estimate", label: "Estimate", icon: FileText, features: ["Preliminary estimate", "driving-distance travel fees", "Versioned estimate + PDF"] },
   { key: "schedule", label: "Schedule", icon: CalendarClock, features: ["Instant Booking or offered times", "Drive time and busy times checked", "Google or Outlook calendar"] },
   { key: "shoot", label: "Shoot", icon: Camera, features: ["Brief, address, notes on the job", "Staff assigned to projects"] },
@@ -217,7 +217,8 @@ export function WorkflowCoverageMap({ highlight = [] }: { highlight?: string[] }
 export function TrialPlan({ steps }: { steps?: { title: string; body: ReactNode }[] }) {
   const items = steps ?? [
     { title: "Create your studio", body: "Sign up with Google or your email. Your portal address comes from your business name." },
-    { title: "Run the guided setup", body: "Add your logo and brand color, start from a service template, and connect Stripe. Any step can be skipped and finished later." },
+    { title: "Run the guided setup", body: "Add your logo and brand color, start from a service template, and connect Stripe. Your business website goes live with it. Any step can be skipped and finished later." },
+    { title: "Get found locally", body: "Pick the towns you serve by ZIP and radius. ShootPortal publishes a page for each one and a map of your area, and tells search engines about them." },
     { title: "Put one real job through it", body: "Create a project, send the estimate, propose the shoot time, and upload the finals." },
     { title: "Look at it as your client", body: "Open the portal the way your client would: approve, review, pay, and download." },
   ];
