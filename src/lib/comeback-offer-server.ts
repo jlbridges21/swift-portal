@@ -93,7 +93,9 @@ export async function loadComebackOfferDecision(
 export async function ensureComebackOfferCoupon(listMonthlyCents?: number | null): Promise<string | null> {
   // Sized to the Price actually charged, so the first month is $9 even if the catalog and the
   // schedule disagree for a moment around a price change.
-  const scheduled = comebackOfferTerms();
+  // Fallback when the charged Price couldn't be read: the schedule, with the date setting applied.
+  const { loadPriceSchedule } = await import("@/lib/pricing-schedule-store");
+  const scheduled = comebackOfferTerms(new Date(), await loadPriceSchedule().catch(() => undefined));
   const terms =
     typeof listMonthlyCents === "number" && listMonthlyCents > COMEBACK_FIRST_MONTH_CENTS
       ? { ...scheduled, amountOffCents: listMonthlyCents - COMEBACK_FIRST_MONTH_CENTS }
