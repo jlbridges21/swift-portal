@@ -28,7 +28,7 @@ import { condition, email, exit, waitUntil } from "./helpers";
 
 /** What gets deleted. The counts live in the deletion card, so a zero never reads "0 projects". */
 const WHAT_IS_DELETED =
-  "On **{{deletionDate}}**, ShootPortal permanently deletes the client information, projects, photos, videos and other uploaded media in your account. The card below shows what that includes and how to keep it.";
+  "On **{{deletionDate}}**, ShootPortal permanently deletes the client information, projects, photos, videos and other uploaded media in your account. Any gallery links you've sent to clients stop working that day too. The card below shows what that includes and how to keep it.";
 
 /** What stays, and the fine print. */
 const WHAT_STAYS =
@@ -87,7 +87,7 @@ export const dataRetention: SequenceDefinition = {
         preheader: "Your projects, photos and clients are deleted on {{deletionDate}} unless you act.",
         body: [
           "Hi {{firstName}},",
-          "A straight heads-up from me: in 30 days, on **{{deletionDate}}**, the work in your ShootPortal account is deleted for good. That's your projects, photos, videos, client details and other uploads. The card below has the numbers.",
+          "A straight heads-up from me: in 30 days, on **{{deletionDate}}**, the work in your ShootPortal account is deleted for good. That's your projects, photos, videos, client details and other uploads, and any gallery links your clients still have stop working. The card below has the numbers.",
           "I'd much rather you keep it. You can subscribe and carry on exactly where you left off. If your trial ended or you canceled, your first month back is $9. Or, if your trial ended without a subscription, you can [reopen your account free for 7 days](link:reopen), once, and download your photos.",
           "Either way, your login, business name and branding stay, so the door is always open. But once the photos and projects are deleted, I can't get them back.",
         ].join("\n\n"),
@@ -183,7 +183,7 @@ export const dataRetention: SequenceDefinition = {
         preheader: "On {{deletionDate}}, your ShootPortal projects, photos and clients are deleted for good.",
         body: [
           "Hi {{firstName}},",
-          "This is the last notice before your ShootPortal data is deleted. Tomorrow, **{{deletionDate}}**, we permanently delete the client information, projects, photos, videos and other uploaded media in your account. The card below shows what that includes.",
+          "This is the last notice before your ShootPortal data is deleted. Tomorrow, **{{deletionDate}}**, we permanently delete the client information, projects, photos, videos and other uploaded media in your account, and the gallery links you've sent clients stop working. The card below shows what that includes.",
           "If you want to keep any of it, today is the day. Subscribe and everything stays as it is (if your trial ended or you canceled, your first month back is $9). Or, if your trial ended without a subscription, [reopen your account free for 7 days](link:reopen), once, and download your photos.",
           "If you'd rather let it go, you don't need to do anything. Your login, business name and branding stay, and you're welcome back anytime to start fresh. Deleted data can't be recovered.",
         ].join("\n\n"),

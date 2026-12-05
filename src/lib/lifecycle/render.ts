@@ -153,12 +153,36 @@ function inlineText(src: string, vars: Record<string, string>, link: LinkResolve
     .join("");
 }
 
-type MdBlock = { kind: "p"; lines: string[] } | { kind: "ul"; items: string[] };
+type MdBlock = { kind: "p"; lines: string[] } | { kind: "ul"; items: string[] } | { kind: "img"; key: EmailImageKey; alt: string };
+
+/**
+ * Product screenshots an email can show, as a paragraph of its own: ![alt text](image:client-gallery).
+ * JPEGs in public/email/screens, 1040 px wide (2x of the 520 px column), so they're crisp on phones
+ * and work in Outlook (no WebP). Unknown keys render nothing.
+ */
+export const EMAIL_IMAGES = {
+  "client-gallery": { w: 1040, h: 650 },
+  "booking-page": { w: 1040, h: 650 },
+  payments: { w: 1040, h: 650 },
+  website: { w: 1040, h: 650 },
+  "team-pay": { w: 1040, h: 650 },
+  "folder-vs-gallery": { w: 1040, h: 585 },
+} as const;
+export type EmailImageKey = keyof typeof EMAIL_IMAGES;
+
+function isEmailImageKey(k: string): k is EmailImageKey {
+  return Object.prototype.hasOwnProperty.call(EMAIL_IMAGES, k);
+}
 
 function parseBlocks(body: string): MdBlock[] {
   const blocks: MdBlock[] = [];
   for (const para of body.replace(/\r\n/g, "\n").split(/\n\s*\n/)) {
     const lines = para.split("\n").map((l) => l.trimEnd()).filter((l) => l.trim() !== "");
+    const img = lines.length === 1 ? /^!\[([^\]]*)\]\(image:([a-z0-9-]+)\)$/.exec(lines[0].trim()) : null;
+    if (img) {
+      if (isEmailImageKey(img[2])) blocks.push({ kind: "img", key: img[2], alt: img[1] });
+      continue;
+    }
     let current: MdBlock | null = null;
     for (const line of lines) {
       const bullet = /^\s*[-*]\s+(.*)$/.exec(line);
@@ -182,9 +206,20 @@ function parseBlocks(body: string): MdBlock[] {
 
 const P_STYLE = `margin:0 0 16px 0;font-family:${T.font};font-size:16px;line-height:26px;color:${T.body};`;
 
+/** Column width inside the designed card (600 - 2 x 40 padding - borders) and the letter (560). */
+const IMG_WIDTH = 518;
+
+function imageHtml(key: EmailImageKey, alt: string, vars: Record<string, string>): string {
+  const { w, h } = EMAIL_IMAGES[key];
+  const height = Math.round((IMG_WIDTH * h) / w);
+  const altText = escapeHtml(interpolate(alt, vars));
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 20px 0;"><tr><td style="border:1px solid ${T.border};border-radius:12px;overflow:hidden;line-height:0;font-size:0;"><img src="${escapeHtml(`${site()}/email/screens/${key}.jpg`)}" width="${IMG_WIDTH}" height="${height}" alt="${altText}" style="display:block;width:100%;max-width:${IMG_WIDTH}px;height:auto;border:0;border-radius:12px;"></td></tr></table>`;
+}
+
 export function markdownToHtml(body: string, vars: Record<string, string>, link: LinkResolver): string {
   return parseBlocks(body)
     .map((b) => {
+      if (b.kind === "img") return imageHtml(b.key, b.alt, vars);
       if (b.kind === "p") {
         return `<p style="${P_STYLE}">${b.lines.map((l) => inlineHtml(l, vars, link)).join("<br>")}</p>`;
       }
@@ -201,7 +236,8 @@ export function markdownToHtml(body: string, vars: Record<string, string>, link:
 
 export function markdownToText(body: string, vars: Record<string, string>, link: LinkResolver): string {
   return parseBlocks(body)
-    .map((b) => (b.kind === "p" ? b.lines.map((l) => tidy(inlineText(l, vars, link))).join("\n") : b.items.map((i) => `- ${tidy(inlineText(i, vars, link))}`).join("\n")))
+    .filter((b) => b.kind !== "img")
+    .map((b) => (b.kind === "p" ? b.lines.map((l) => tidy(inlineText(l, vars, link))).join("\n") : b.kind === "ul" ? b.items.map((i) => `- ${tidy(inlineText(i, vars, link))}`).join("\n") : ""))
     .join("\n\n");
 }
 
@@ -425,10 +461,23 @@ function statCells(items: { value: string; label: string }[]): string {
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 20px 0;border-collapse:separate;"><tr>${cells}</tr></table>`;
 }
 
-function offerCard(title: string, lines: string[], note: string): string {
+type OfferPrice = { now: string; per: string; was?: string };
+
+function offerPriceText(price?: OfferPrice): string {
+  return price ? `${price.now}${price.per}${price.was ? ` (normally ${price.was})` : ""}` : "";
+}
+
+/** Offer card: label, a big price with the old price struck through, detail lines and a small note. */
+function offerCard(title: string, lines: string[], note: string, price?: OfferPrice): string {
+  const priceHtml = price
+    ? `<p style="margin:0 0 8px 0;font-family:${T.font};font-size:15px;line-height:22px;color:${T.body};"><span style="font-size:34px;line-height:40px;font-weight:700;color:${T.accent};letter-spacing:-0.02em;">${escapeHtml(price.now)}</span><span style="font-size:15px;font-weight:600;color:${T.heading};">${escapeHtml(price.per)}</span>${
+        price.was ? ` &nbsp;<span style="font-size:15px;color:${T.small};text-decoration:line-through;">${escapeHtml(price.was)}</span>` : ""
+      }</p>`
+    : "";
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 20px 0;border-collapse:separate;">
 <tr><td bgcolor="${T.offerFill}" style="background:${T.offerFill};border:1.5px dashed ${T.offerBorder};border-radius:12px;padding:20px;">
-<p style="margin:0 0 6px 0;font-family:${T.font};font-size:18px;line-height:24px;font-weight:700;color:${T.heading};">${escapeHtml(title)}</p>
+<p style="margin:0 0 6px 0;font-family:${T.font};font-size:12px;line-height:16px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:${T.accent};">${escapeHtml(title)}</p>
+${priceHtml}
 ${lines.map((l) => `<p style="margin:0 0 6px 0;font-family:${T.font};font-size:15px;line-height:22px;color:${T.body};">${escapeHtml(l)}</p>`).join("")}
 <p style="margin:8px 0 0 0;font-family:${T.font};font-size:13px;line-height:18px;color:${T.small};">${escapeHtml(note)}</p>
 </td></tr></table>`;
@@ -498,22 +547,25 @@ export function renderBlock(block: EmailBlock, ctx: LifecycleContext, link: Link
         const note = v.trialEndDate ? `Subscribe before ${v.trialEndDate} to keep everything live.` : "Subscribe anytime from Billing.";
         return { html: offerCard("Your partner discount is ready", lines, note), text: ["Your partner discount is ready", ...lines, note].join("\n") };
       }
-      const title = "Subscribe during your trial and save";
-      const lines = ["$24/mo for your first 3 months, then $29/mo.", "Or go annual: $263 for your first year (normally $288)."];
+      const title = "Trial price";
+      const price: OfferPrice = { now: "$24", per: "/mo for 3 months", was: "$29" };
+      const lines = ["Then $29/mo. Everything included, cancel anytime.", "Or go annual: $263 for your first year (normally $288)."];
       const note = `${v.trialEndDate ? `Ends with your trial on ${v.trialEndDate}. ` : ""}Applied automatically at checkout.`;
-      return { html: offerCard(title, lines, note), text: [title, ...lines, note].join("\n") };
+      return { html: offerCard(title, lines, note, price), text: [title, offerPriceText(price), ...lines, note].join("\n") };
     }
     case "offerComeback": {
-      const title = "Come back for $9";
-      const lines = ["Your first month back is $9, then $29/mo.", "Your login, branding and settings are still here, and anything not yet deleted comes back as you left it."];
-      const note = "Applied automatically at checkout. Cancel anytime.";
-      return { html: offerCard(title, lines, note), text: [title, ...lines, note].join("\n") };
+      const title = "Comeback offer";
+      const price: OfferPrice = { now: "$9", per: " for your first month", was: "$29" };
+      const lines = ["Then $29/mo. Your login, branding and settings are still here, and anything not yet deleted comes back as you left it."];
+      const note = "Monthly plan. Applied automatically at checkout. Cancel anytime.";
+      return { html: offerCard(title, lines, note, price), text: [title, offerPriceText(price), ...lines, note].join("\n") };
     }
     case "offerAnnual": {
-      const title = "Annual: $288 a year";
-      const lines = ["That's $24 a month instead of $29. You save $60 a year.", "Same plan, same features, one bill a year."];
+      const title = "Annual plan";
+      const price: OfferPrice = { now: "$288", per: "/year", was: "$348" };
+      const lines = ["That's $24 a month instead of $29, so you save $60 a year.", "Same plan, same features, one bill a year."];
       const note = "Switch from Billing whenever you like. Same account, nothing to set up again.";
-      return { html: offerCard(title, lines, note), text: [title, ...lines, note].join("\n") };
+      return { html: offerCard(title, lines, note, price), text: [title, offerPriceText(price), ...lines, note].join("\n") };
     }
     case "reasons": {
       const items = [
@@ -647,7 +699,7 @@ function deletionNoticeBlock(ctx: LifecycleContext, link: LinkResolver): BlockOu
     ...(v.storageSize && photos ? [`About ${v.storageSize} of storage`] : []),
   ];
   if (!items.length) items.push("Any client details, projects and uploads in your account");
-  const canReopen = ctx.meta?.retention?.reason === "trial_expired" && !ctx.flags.trial_reopened;
+  const canReopen = ctx.flags.can_reopen ?? (ctx.meta?.retention?.reason === "trial_expired" && !ctx.flags.trial_reopened);
   const ways: { label: string; note: string; href: string }[] = [
     { label: "Subscribe", note: "Everything stays exactly as it is.", href: link("checkoutComeback") },
     ...(canReopen ? [{ label: "Reopen free for 7 days", note: "Once, to download what you want to keep.", href: link("reopen") }] : []),
@@ -734,7 +786,7 @@ export function renderLifecycleEmail(input: {
 
   if (step.template === "letter") {
     const ctaPara = content.cta
-      ? `<p style="${P_STYLE}"><a href="${escapeHtml(ctaHref)}" style="color:${T.accent};text-decoration:underline;font-weight:600;">${escapeHtml(ctaLabel)}</a></p>`
+      ? `<p style="${P_STYLE}"><a href="${escapeHtml(ctaHref)}" style="color:${T.accent};text-decoration:underline;font-weight:600;">${escapeHtml(ctaLabel)}</a>&nbsp;<span style="color:${T.accent};font-weight:600;">&rarr;</span></p>`
       : "";
     const secPara = content.secondary
       ? `<p style="${P_STYLE}"><a href="${escapeHtml(secHref)}" style="color:${T.accent};text-decoration:underline;">${escapeHtml(secLabel)}</a></p>`

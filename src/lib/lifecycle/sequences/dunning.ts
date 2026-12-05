@@ -6,8 +6,10 @@
  * can't be a sequence yet. Its finished step is exported below as G1_CARD_EXPIRING for the
  * integrator to wire up (a "card_expiry" sequence with waits until card_expiry -30 and -7).
  *
- * Data retention: an unpaid account pauses, and if it stays unpaid its data is deleted 90 days
- * after access ends. G4 and G5 say so; sequence H sends the dated deletion notices.
+ * What actually happens (src/lib/subscription.ts): past_due keeps full access. Stripe cancels the
+ * subscription on day 15 ({{pauseDate}}); then the dashboard locks and the business's emails and
+ * notifications stop, while the public booking page, website and delivered galleries stay up.
+ * Data is deleted 90 days after access ends (sequence H sends the dated notices).
  */
 import type { EmailStep, SequenceDefinition } from "@/lib/lifecycle/types";
 import { email, exit, waitDays } from "./helpers";
@@ -38,7 +40,7 @@ export const dunning: SequenceDefinition = {
         headline: "Your payment of {{amount}} didn't go through",
         body: [
           "We tried to charge **{{amount}}** for {{businessName}}'s ShootPortal plan to the card ending in **{{cardLast4}}**, and it was declined. This happens a lot: an expired card, a new card number or a cautious bank.",
-          "Nothing has changed on your account. Your galleries, booking page and website are all still live. We'll retry the card automatically over the next few days, or you can update it now.",
+          "Nothing has changed on your account: galleries, booking and everything else keep working. We'll retry the card automatically over the next few days, or you can update it now and skip the wait.",
         ].join("\n\n"),
         cta: { label: "Update my card", link: "updateCard" },
       },
@@ -53,15 +55,15 @@ export const dunning: SequenceDefinition = {
       stream: "billing",
       category: "account",
       content: {
-        subject: "Update your card to keep your galleries live",
-        preheader: "Client galleries stay live for now. It takes 30 seconds to fix.",
+        subject: "Your ShootPortal card was declined again",
+        preheader: "Everything still works for now. Updating your card takes 30 seconds.",
         eyebrow: "Billing",
         headline: "Your card was declined again",
         body: [
           "We tried the card ending in **{{cardLast4}}** again for **{{amount}}**, and it was declined.",
-          "Everything is still live for now. If the payment doesn't go through, these pause:",
-          "- your client galleries and downloads\n- your booking page\n- your website",
-          "Updating your card takes about 30 seconds.",
+          "Everything still works for now. If the payment still hasn't gone through by **{{pauseDate}}**, your plan is canceled and:",
+          "- your dashboard locks, so you can't deliver galleries or answer booking requests\n- ShootPortal stops sending your client emails and your new-request alerts",
+          "Updating your card takes about 30 seconds, and we'll retry it right away.",
         ].join("\n\n"),
         cta: { label: "Update my card", link: "updateCard" },
       },
@@ -71,19 +73,19 @@ export const dunning: SequenceDefinition = {
     email({
       key: "g4_pause_date",
       code: "G4",
-      label: "Pause date",
+      label: "Cancel date",
       template: "designed",
       stream: "billing",
       category: "account",
       content: {
-        subject: "Your galleries pause on {{pauseDate}}",
-        preheader: "Clients won't be able to open them after that. Here's the fix.",
+        subject: "Update your card by {{pauseDate}}, please",
+        preheader: "After that your dashboard locks and booking alerts stop. Here's the 30-second fix.",
         eyebrow: "Billing",
-        headline: "{{businessName}} pauses on {{pauseDate}}",
+        headline: "{{businessName}}'s plan ends on {{pauseDate}}",
         body: [
-          "We still haven't been able to collect **{{amount}}** for your ShootPortal plan. If the card ending in **{{cardLast4}}** isn't updated by **{{pauseDate}}**, your account pauses:",
-          "- clients can't open their galleries or download photos\n- your booking page stops taking requests\n- your website goes offline",
-          "Nothing is deleted when it pauses. If it stays unpaid, your projects, photos and client details are kept for 90 days after the pause, then permanently deleted. Your clients will notice the pause first, so it's worth the 30 seconds now.",
+          "We still haven't been able to collect **{{amount}}** for your ShootPortal plan. If the card ending in **{{cardLast4}}** isn't updated by **{{pauseDate}}**, the plan is canceled. After that:",
+          "- your dashboard locks, so you can't start projects, deliver galleries or answer booking requests\n- your booking page stays up, but nobody gets told when an agent sends a request\n- your clients stop getting emails from you through ShootPortal",
+          "Nothing is deleted when the plan ends. Your projects, photos and client details are kept for 90 days, then permanently deleted if you haven't subscribed again.",
         ].join("\n\n"),
         cta: { label: "Update my card", link: "updateCard" },
         ps: "If money is tight this month, reply to this email and I'll work something out with you.",
@@ -99,13 +101,14 @@ export const dunning: SequenceDefinition = {
       stream: "billing",
       category: "account",
       content: {
-        subject: "Last notice before your account pauses",
-        preheader: "Your data is kept for 90 days after the pause. Update anytime to switch it back on.",
+        subject: "Final notice: your plan ends {{pauseDate}}",
+        preheader: "Update your card before then and nothing changes. Your data is kept 90 days after.",
         eyebrow: "Final notice",
-        headline: "Your account pauses on {{pauseDate}}",
+        headline: "Your plan ends on {{pauseDate}}",
         body: [
-          "This is the last reminder. We couldn't collect **{{amount}}**, and on **{{pauseDate}}** your ShootPortal account pauses. Client galleries, your booking page and your website go offline until the payment goes through.",
-          "Your projects, photos and client details stay saved for 90 days after the pause. Update your card anytime in those 90 days, even after the pause, and everything switches back on. If the account is still unpaid after that, they're permanently deleted.",
+          "This is the last reminder. We couldn't collect **{{amount}}**, and on **{{pauseDate}}** your ShootPortal plan is canceled. Your dashboard locks, and booking alerts and client emails stop.",
+          "Update your card before then and nothing changes at all.",
+          "If the plan does end, your projects, photos and client details stay saved for 90 days. Subscribe again from Billing in that time and everything comes back as you left it. After that they're permanently deleted, along with any gallery links your clients still have.",
         ].join("\n\n"),
         cta: { label: "Update my card now", link: "updateCard" },
       },
@@ -128,12 +131,12 @@ export const G1_CARD_EXPIRING: EmailStep = email({
   category: "account",
   content: {
     subject: "Your card for ShootPortal expires soon",
-    preheader: "Update it in 30 seconds so nothing pauses for your clients.",
+    preheader: "Update it in 30 seconds so your plan renews without a gap.",
     eyebrow: "Billing",
     headline: "Your card ending in {{cardLast4}} expires {{cardExpiry}}",
     body: [
       "The card we have on file for {{businessName}} expires at the end of **{{cardExpiry}}**. Once it does, your next ShootPortal payment won't go through.",
-      "Swap in your new card now and your galleries, booking page and website keep running without a gap.",
+      "Swap in your new card now and your plan renews without a gap, so nothing changes for you or your clients.",
     ].join("\n\n"),
     cta: { label: "Update my card", link: "updateCard" },
   },

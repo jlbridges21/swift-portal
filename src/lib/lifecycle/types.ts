@@ -73,7 +73,8 @@ export type ConditionKey =
   | "partner_has_trials"
   | "payment_recovered"
   | "data_purged" // the 90-day purge has run
-  | "retention_exempt"; // a super admin exempted this business from deletion
+  | "retention_exempt" // a super admin exempted this business from deletion
+  | "can_reopen"; // an expired, never-paid trial that hasn't used its one free 7-day reopen
 
 /** Outcomes that end a sequence early (counted as "goal reached"). */
 export type GoalKey =
