@@ -148,7 +148,7 @@ const ALL_VARIABLES: LifecycleVariable[] = [
   "cardExpiry", "milestone", "month", "partnerName", "commissionRatePct", "payoutAmount", "payableAmount",
   "periodLabel", "clicks", "trials", "earned", "deletionDate", "daysUntilDeletion", "accessEndedDate", "storageSize",
   "priceAnnual", "priceAnnualMonthly", "priceYearOfMonthly", "annualSavings", "introPrice", "introAnnualPrice",
-  "introAnnualSavings", "comebackPrice", "lockInPrice", "newPrice", "newPriceAnnual", "priceChangeDate", "lockInLastDay", "lockInYearlySavings",
+  "introAnnualSavings", "comebackPrice", "lockInPrice", "newPrice", "newPriceAnnual", "priceChangeDate", "lockInLastDay", "lockInYearlySavings", "customerYears",
 ];
 
 /**
@@ -539,6 +539,7 @@ export async function buildBusinessContext(businessId: string, now: Date = new D
     businessName,
     planName: plan?.name || (business.plan ? business.plan.charAt(0).toUpperCase() + business.plan.slice(1) : "Studio"),
     ...priceVariables(isPaying ? listPricesAt(firstPaidAt ? new Date(firstPaidAt) : now, priceSchedule) : listPricesAt(now, priceSchedule), priceSchedule),
+    customerYears: isPaying && firstPaidAt ? String(Math.max(1, Math.floor((now.getTime() - new Date(firstPaidAt).getTime()) / (365 * DAY_MS)))) : "",
     projectCount: count(projects),
     deliveryCount: count(deliveries),
     clientCount: count(clients),
@@ -582,6 +583,7 @@ export async function buildBusinessContext(businessId: string, now: Date = new D
       isPaying && !business.subscription_cancel_at_period_end && Number.isFinite(periodEndMs) && periodEndMs > now.getTime() && periodEndMs - now.getTime() <= 30 * DAY_MS,
     nps_answered: prefs?.nps_score != null,
     nps_promoter: prefs?.nps_score != null && prefs.nps_score >= 9,
+    nps_detractor: prefs?.nps_score != null && prefs.nps_score <= 6,
     reason_price: prefs?.leave_reason === "price",
     reason_time: prefs?.leave_reason === "time",
     reason_feature: prefs?.leave_reason === "feature",
@@ -758,6 +760,7 @@ export function sampleBusinessContext(now: Date = new Date(), priceSchedule: Pri
     businessName: "Coastal Light Media",
     planName: "Studio",
     ...priceVariables(listPricesAt(now, priceSchedule), priceSchedule),
+    customerYears: "2",
     projectCount: "12",
     deliveryCount: "9",
     clientCount: "7",

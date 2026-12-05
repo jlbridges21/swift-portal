@@ -554,6 +554,10 @@ async function processEmail(state: RunState, seq: SequenceDefinition, cur: Curso
   if (state.result.sent >= MAX_SENDS_PER_RUN || overBudget(state)) return "stop";
 
   if (content.blocks?.some((b) => b === "report" || b === "yearReview")) await attachReportStats(ctx, state.now);
+  // Card details come from Stripe, read only for an email that shows them (sequence X).
+  if (/\{\{\s*card(Last4|Expiry)\s*\}\}/.test(`${content.subject}\n${content.preheader}\n${content.headline ?? ""}\n${content.body}`)) {
+    await (await import("@/lib/lifecycle/card-on-file")).attachCardOnFile(ctx);
+  }
 
   const rendered = recipients.map((to) => {
     const link = buildLinkResolver({ ctx, sequenceKey: seq.key, stepKey: step.key, enrollmentId: row.id, recipient: to });
