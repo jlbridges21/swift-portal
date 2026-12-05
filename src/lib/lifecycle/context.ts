@@ -551,6 +551,14 @@ export async function buildBusinessContext(businessId: string, now: Date = new D
     payment_recovered: status === "active" && !sub.isComped,
     data_purged: Boolean(retention?.purged),
     retention_exempt: Boolean(retention?.exempt),
+    // Mirrors reopenTrial() in api/lifecycle/a/run-action.ts: expired trial, never paid, once.
+    can_reopen:
+      !sub.isComped &&
+      Boolean(business.trial_ends_at) &&
+      (status === "trial_expired" || (status === "trialing" && sub.isExpired)) &&
+      !firstPaidAt &&
+      !milestones.has("first_paid") &&
+      !milestones.has("trial_reopened"),
   };
 
   return {

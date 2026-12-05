@@ -12,7 +12,7 @@
  * run (a late first notice or a super admin exemption can delay or skip it).
  */
 import type { SequenceDefinition } from "@/lib/lifecycle/types";
-import { email, exit, waitDays } from "./helpers";
+import { condition, email, exit, waitDays } from "./helpers";
 
 export const nurture: SequenceDefinition = {
   key: "nurture",
@@ -41,7 +41,8 @@ export const nurture: SequenceDefinition = {
         body: [
           "Listing season always arrives faster than it seems. The week it does, nobody wants to be building a booking page or sorting out delivery.",
           "Your ShootPortal login, business name and branding are still there. Come back while it's quiet and have everything ready before the calls start:",
-          "- branded delivery galleries for every shoot\n- a booking page that quotes your prices instantly\n- a website with a page for every town you cover",
+          "- branded delivery galleries for every shoot\n- a booking page that quotes your prices instantly and offers open times\n- a website with a page for every town you cover",
+          "![A delivered ShootPortal client gallery](image:client-gallery)",
           "Your first month back is **$9**, then $29 a month.",
         ].join("\n\n"),
         blocks: ["offerComeback"],
@@ -49,7 +50,9 @@ export const nurture: SequenceDefinition = {
       },
       next: "d_wait_welcome",
     }),
-    waitDays("d_wait_welcome", 120, "d2_welcome_back"),
+    waitDays("d_wait_welcome", 120, "d_if_can_reopen"),
+    // A former customer (or a trial that already reopened once) can't use the free reopen.
+    condition("d_if_can_reopen", "Can still reopen the trial?", "can_reopen", "d2_welcome_back", "d2b_welcome_back_customer"),
     email({
       key: "d2_welcome_back",
       code: "D2",
@@ -59,14 +62,36 @@ export const nurture: SequenceDefinition = {
       category: "account",
       content: {
         subject: "Thinking about picking back up, {{firstName}}?",
-        preheader: "Your login and branding are still there. Start fresh whenever you're ready.",
+        preheader: "Your free 7-day reopen is still there. One click, no card.",
         body: [
           "Hi {{firstName}},",
           "Just checking in. If you've been meaning to sort out your delivery and booking, your ShootPortal login, business name and branding are still there, so you won't be starting from a blank page.",
-          "If you haven't used your free reopen yet, you can open your account for 7 days with one click and see what's changed. No card needed. ShootPortal keeps projects and photos for 90 days after access ends, so older ones may already have been deleted.",
+          "You also still have your free reopen: one click opens your account for 7 days, no card needed, so you can try it on your next shoot. In case you missed them, ShootPortal now has instant booking with open times, six website designs, property websites and team pay.",
+          "ShootPortal keeps projects and photos for 90 days after an account closes, so older ones may already be gone.",
         ].join("\n\n"),
         cta: { label: "Reopen my account for 7 days", link: "reopen" },
-        secondary: { label: "Already used your reopen? Come back for $9", link: "checkoutComeback" },
+        ps: "If something made ShootPortal a no last time, reply and tell me. There's a good chance it's changed.",
+      },
+      next: "d_wait_push2",
+    }),
+    email({
+      key: "d2b_welcome_back_customer",
+      code: "D2b",
+      label: "Welcome back, former customer",
+      template: "letter",
+      stream: "marketing",
+      category: "offers",
+      content: {
+        subject: "Thinking about picking back up, {{firstName}}?",
+        preheader: "Your login and branding are still here. Your first month back is $9.",
+        body: [
+          "Hi {{firstName}},",
+          "Just checking in. If you've been meaning to sort out your delivery and booking again, your ShootPortal login, business name and branding are still there, so you won't be starting from a blank page.",
+          "In case you missed them, ShootPortal now has instant booking with open times, six website designs, property websites for each listing and team pay for second shooters.",
+          "Whenever the timing is right, your first month back is $9, then $29 a month. ShootPortal keeps projects and photos for 90 days after an account closes, so older ones may already be gone.",
+        ].join("\n\n"),
+        cta: { label: "Come back for $9", link: "checkoutComeback" },
+        ps: "If something made you leave, reply and tell me. There's a good chance it's changed.",
       },
       next: "d_wait_push2",
     }),

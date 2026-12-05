@@ -61,7 +61,7 @@ export const customerOnboarding: SequenceDefinition = {
           "If you'd like a hand, reply and we'll set it up together on a quick call.",
         ].join("\n\n"),
         cta: { label: "Create my first project", link: "newProject" },
-        secondary: { label: "Watch the 2-minute walkthrough", link: "walkthroughVideo" },
+        secondary: { label: "Watch the 3-minute walkthrough", link: "walkthroughVideo" },
       },
       next: "e_wait_day3",
     }),
@@ -80,7 +80,7 @@ export const customerOnboarding: SequenceDefinition = {
         headline: "Three setups that pay off fastest",
         body: [
           "Your setup bar below shows what's already done. If any of these are still open, they're the three that pay off fastest:",
-          "- **Booking page.** Agents get an instant quote from your prices and request a shoot without texting you. [Set it up](link:bookingPage)\n- **Pay-to-unlock downloads.** Connect payments and the full-size files open when the client pays. [Connect payments](link:payments)\n- **Website town pages.** Add the towns you cover and get a page for each one, plus a service-area map. [Open my website](link:website)",
+          "- **Booking page.** Agents get an instant estimate from your prices and pick an open time without texting you. [Set it up](link:bookingPage)\n- **Pay-to-unlock downloads.** Connect payments and the full-size files open when the client pays. [Connect payments](link:payments)\n- **Website town pages.** Add the towns you cover and get a page for each one, plus a service-area map. [Open my website](link:website)",
         ].join("\n\n"),
         blocks: ["setup"],
         cta: { label: "Open my dashboard", link: "dashboard" },
@@ -127,7 +127,8 @@ export const customerOnboarding: SequenceDefinition = {
         headline: "Working with an editor or second shooter?",
         body: [
           "If anyone else touches your shoots, like an editor, a second shooter or an assistant, they can work inside ShootPortal with you.",
-          "- **Team members** get their own login and see the jobs you assign them.\n- **Team pay** tracks what you owe each photographer per job, so payday isn't a spreadsheet.",
+          "- **Team members** get their own login and see the jobs you assign them.\n- **Team pay** works out what you owe each photographer per job from your pay plan (per shoot, hourly, driving time or mileage), so payday isn't a spreadsheet.",
+          "![The team pay screen: shoots, hours on site, driving and the total to approve](image:team-pay)",
           "If you work solo, ignore this one. It'll be here when you grow.",
         ].join("\n\n"),
         cta: { label: "Add a team member", link: "team" },

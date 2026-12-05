@@ -30,7 +30,7 @@ function firstClicks(key: string, next: string): EmailStep {
       headline: "Photographers are clicking your link",
       body: [
         "Your ShootPortal partner link has its first visitors. Clicks so far: **{{clicks}}**.",
-        "Here's how it goes from here: a click becomes a trial when someone signs up, and a trial becomes a commission when they subscribe. You earn **{{commissionRatePct}}%** of every payment they make.",
+        "Here's how it goes from here: a click becomes a trial when someone signs up, and a trial becomes a commission when they subscribe. You earn **{{commissionRatePct}}%** of every payment they make for as long as they stay subscribed, paid out once each payment clears a 30-day hold.",
         "Sharing more than once is what turns clicks into trials. A second post a week later, a story or a reply in a group thread all add up.",
       ].join("\n\n"),
       cta: { label: "See my partner dashboard", link: "partnerDashboard" },

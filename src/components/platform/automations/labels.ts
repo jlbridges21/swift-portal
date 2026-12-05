@@ -46,6 +46,7 @@ export const CONDITION_LABELS: Record<ConditionKey, string> = {
   payment_recovered: "Payment recovered?",
   data_purged: "Data deleted?",
   retention_exempt: "Exempt from deletion?",
+  can_reopen: "Can still reopen the trial?",
 };
 
 export const GOAL_LABELS: Record<GoalKey, string> = {

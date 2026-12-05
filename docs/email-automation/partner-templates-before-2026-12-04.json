@@ -1,0 +1,32 @@
+[
+  {
+    "key": "partner_approved_existing",
+    "subject": "You're approved for the ShootPortal Partner Program",
+    "body": "Hi {{partnerName}},\n\nCongratulations — you're approved as a ShootPortal partner.\n\nYour commission rate: {{commissionRatePct}}%\nYour referral link: {{referralLink}}\nYour landing page: {{landingPageUrl}}\n\nSign in with your existing account and open Partner from your portal navigation, or visit {{partnerDashboardUrl}}.\n\n— ShootPortal",
+    "updated_at": "2026-08-25T22:25:45.572475+00:00"
+  },
+  {
+    "key": "partner_approved_invite",
+    "subject": "You're invited to the ShootPortal Partner Program",
+    "body": "Hi {{partnerName}},\n\nCongratulations — you're approved as a ShootPortal partner.\n\nYour commission rate: {{commissionRatePct}}%\nYour referral link: {{referralLink}}\nYour landing page: {{landingPageUrl}}\n\nClick below to set your password and open your partner dashboard at {{partnerDashboardUrl}}.\n\n— ShootPortal",
+    "updated_at": "2026-08-25T22:25:45.572475+00:00"
+  },
+  {
+    "key": "partner_application_declined",
+    "subject": "Update on your ShootPortal Partner Program application",
+    "body": "Hi {{partnerName}},\n\nThank you for applying to the ShootPortal Partner Program. After review, we're unable to approve your application at this time.\n\nYou're welcome to reapply in the future if your audience or promotion plan changes.\n\n— ShootPortal",
+    "updated_at": "2026-08-25T22:25:45.572475+00:00"
+  },
+  {
+    "key": "partner_payout_sent",
+    "subject": "Your ShootPortal commission payout of {{payoutAmount}} was sent",
+    "body": "Hi {{partnerName}},\n\nWe sent {{payoutAmount}} to your Stripe payout account for partner commissions earned through {{periodLabel}}.\n\nView payout history: {{partnerPayoutsUrl}}\n\n— ShootPortal",
+    "updated_at": "2026-08-26T20:04:36.831627+00:00"
+  },
+  {
+    "key": "partner_payout_skipped",
+    "subject": "Finish Stripe setup to receive your {{payableAmount}} commission payout",
+    "body": "Hi {{partnerName}},\n\nYou have {{payableAmount}} in payable commissions for {{periodLabel}}, but we could not send a Stripe transfer yet.\n\nReason: {{skipReason}}\n\nOpen payout details to finish setup: {{partnerPayoutDetailsUrl}}\n\n— ShootPortal",
+    "updated_at": "2026-08-27T13:22:15.080588+00:00"
+  }
+]
