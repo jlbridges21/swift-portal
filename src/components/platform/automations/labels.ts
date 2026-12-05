@@ -18,6 +18,14 @@ export const TRIGGER_LABELS: Record<TriggerKey, string> = {
   partner_approved: "A partner is approved",
   access_ended: "Access ends (trial ended unpaid, subscription ended or unpaid)",
   price_lock_in_window: "Not paying, while the lock-in campaign runs",
+  checkout_abandoned: "Started checkout (or chose Subscribe now) and didn't pay",
+  annual_renewal_upcoming: "Annual plan renews within 35 days (year two on)",
+  nps_low: "Answered the recommend question 0 to 8",
+  referral_signed_up: "Their referral link brought in a new trial",
+  referral_paid: "Their referral subscribed (free month earned)",
+  paying_anniversary: "Each full year as a paying customer",
+  partner_quarter: "Partners after 200 days, once a quarter",
+  monthly_update: "The monthly update was written this month",
 };
 
 export const CONDITION_LABELS: Record<ConditionKey, string> = {
@@ -49,6 +57,7 @@ export const CONDITION_LABELS: Record<ConditionKey, string> = {
   retention_exempt: "Exempt from deletion?",
   can_reopen: "Can still reopen the trial?",
   on_trial: "On a live trial?",
+  nps_detractor: "Scored 0 to 6?",
 };
 
 export const GOAL_LABELS: Record<GoalKey, string> = {
@@ -107,7 +116,18 @@ export const TRIGGER_DETAILS: Record<TriggerKey, string> = {
   partner_approved: "A partner as soon as they are approved.",
   access_ended: "A business that lost access (trial ended unpaid, subscription ended, or unpaid) and is counting down to the 90-day data deletion.",
   price_lock_in_window:
-    "Between December 30 and the January 30 price change: every business that isn't paying (live trials, expired trials, canceled accounts), not comped, suspended or deleted. Current subscribers never enter: their price is already locked in.",
+    "From the campaign start until the price change date set in Plans: every business that isn't paying (live trials, expired trials, canceled accounts), not comped, suspended or deleted. Current subscribers never enter: their price is already locked in.",
+  checkout_abandoned:
+    "A business that never paid and started Stripe checkout (or signed up on the Subscribe now path without a trial) between 2 hours and 14 days ago. Enters 2 hours after the checkout started; paying ends it.",
+  annual_renewal_upcoming:
+    "An annual customer whose plan renews in the next 35 days, not set to cancel, and a customer for 400+ days (the year-one renewal is in Customer growth). One cycle per renewal date.",
+  nps_low: "A business whose owner clicked 0 to 8 on the recommend question in the last 14 days. One cycle per answer.",
+  referral_signed_up: "A business whose referral link brought in a new signup in the last 30 days. One cycle per referred business.",
+  referral_paid: "A business whose referral subscribed in the last 30 days, which earns them a free month. One cycle per referred business.",
+  paying_anniversary: "A paying business on each anniversary of its first payment (within 30 days of it). One cycle per year.",
+  partner_quarter: "An active partner approved 200+ days ago (after the six monthly reports), a week into each quarter.",
+  monthly_update:
+    "Customers, live trials and accounts that ended in the last year, once the U1 email has been edited this month. Write it in the step's Edit copy; it goes out at the next run. Marketing preferences apply.",
 };
 
 /** Short "who it's for" line for the sequence list. */
@@ -125,6 +145,14 @@ export const AUDIENCE_LINE: Record<TriggerKey, string> = {
   partner_approved: "Approved partners",
   access_ended: "Accounts without access",
   price_lock_in_window: "Trials and past accounts, before the price change",
+  checkout_abandoned: "Unfinished checkouts",
+  annual_renewal_upcoming: "Annual renewals, year two on",
+  nps_low: "Low and middling NPS answers",
+  referral_signed_up: "Customers whose referral signed up",
+  referral_paid: "Customers who earned a referral month",
+  paying_anniversary: "Customer anniversaries",
+  partner_quarter: "Long-term partners",
+  monthly_update: "Everyone opted in, monthly",
 };
 
 /** Why an email was skipped or failed, or why someone left. */
@@ -171,6 +199,16 @@ export const STAGE_OF: Record<SequenceKey, Stage> = {
   data_retention: "lost",
   partners: "partners",
   price_lock_in: "trial",
+  checkout_recovery: "trial",
+  card_expiring: "at_risk",
+  annual_renewal: "paying",
+  at_risk: "at_risk",
+  nps_followup: "paying",
+  referral_signup: "paying",
+  referral_reward: "paying",
+  customer_anniversary: "paying",
+  partner_quarterly: "partners",
+  monthly_update: "paying",
 };
 export const STAGE_LABELS: Record<Stage, string> = {
   trial: "Trial",

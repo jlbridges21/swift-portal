@@ -52,6 +52,73 @@ import {
 type RetentionInputs = { ready: boolean; businesses: Map<string, RetentionBusinessRow>; rows: Map<string, RetentionRow>; facts: Map<string, RetentionFacts> };
 const retentionCache = new WeakMap<TriggerSnapshot, Promise<RetentionInputs>>();
 
+/** Per-snapshot lazy loads for the growth triggers (one query each per engine run, only when a sequence uses it). */
+const extraCache = new WeakMap<TriggerSnapshot, Map<string, Promise<unknown>>>();
+function once<T>(snapshot: TriggerSnapshot, key: string, load: () => Promise<T>): Promise<T> {
+  let m = extraCache.get(snapshot);
+  if (!m) extraCache.set(snapshot, (m = new Map()));
+  if (!m.has(key)) m.set(key, load());
+  return m.get(key) as Promise<T>;
+}
+
+type ReferralRow = { referrer_business_id: string; referred_business_id: string; status: string; created_at: string; paid_at: string | null };
+
+function referralRows(snapshot: TriggerSnapshot): Promise<Map<string, ReferralRow[]>> {
+  return once(snapshot, "referrals", async () => {
+    const db = await createServiceClient();
+    const since = iso(snapshot.now.getTime() - 60 * DAY_MS);
+    const rows = await safeRows<ReferralRow>(() =>
+      db.from("referral_rewards").select("referrer_business_id, referred_business_id, status, created_at, paid_at").gte("created_at", iso(snapshot.now.getTime() - 400 * DAY_MS)).limit(5000)
+    );
+    const by = new Map<string, ReferralRow[]>();
+    for (const r of rows) {
+      if (r.status === "void") continue;
+      if (r.created_at < since && (!r.paid_at || r.paid_at < since)) continue;
+      by.set(r.referrer_business_id, [...(by.get(r.referrer_business_id) ?? []), r]);
+    }
+    return by;
+  });
+}
+
+/** Latest NPS answer per business in the last 14 days (one-click answers are logged as "clicked" step events). */
+function recentNpsAnswers(snapshot: TriggerSnapshot): Promise<Map<string, { score: number; at: string }>> {
+  return once(snapshot, "nps", async () => {
+    const db = await createServiceClient();
+    const rows = await safeRows<{ subject_id: string; detail: Record<string, unknown> | null; created_at: string }>(() =>
+      db
+        .from("lifecycle_step_events")
+        .select("subject_id, detail, created_at")
+        .eq("kind", "clicked")
+        .gte("created_at", iso(snapshot.now.getTime() - 14 * DAY_MS))
+        .order("created_at", { ascending: false })
+        .limit(5000)
+    );
+    const by = new Map<string, { score: number; at: string }>();
+    for (const r of rows) {
+      if (r.detail?.action !== "nps" || by.has(r.subject_id)) continue;
+      const score = Number(r.detail.value);
+      if (Number.isInteger(score) && score >= 0 && score <= 10) by.set(r.subject_id, { score, at: r.created_at });
+    }
+    return by;
+  });
+}
+
+/** When the monthly update (U1) copy was saved this month, Central time; null when it hasn't been. */
+function monthlyUpdateSavedAt(snapshot: TriggerSnapshot): Promise<string | null> {
+  return once(snapshot, "monthly_update", async () => {
+    const db = await createServiceClient();
+    const rows = await safeRows<{ updated_at: string }>(() =>
+      db.from("lifecycle_step_overrides").select("updated_at").eq("sequence_key", "monthly_update").eq("step_key", "u1_update").limit(1)
+    );
+    const at = rows[0]?.updated_at ?? null;
+    return at && centralMonth(at) === centralMonth(snapshot.now.toISOString()) ? at : null;
+  });
+}
+
+function centralMonth(isoString: string): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago", year: "numeric", month: "2-digit" }).format(new Date(isoString));
+}
+
 /** Retention rows, cancel / failure facts and is_protected, loaded once per snapshot. */
 function retentionInputs(snapshot: TriggerSnapshot): Promise<RetentionInputs> {
   let p = retentionCache.get(snapshot);
@@ -66,6 +133,7 @@ function retentionInputs(snapshot: TriggerSnapshot): Promise<RetentionInputs> {
 }
 
 const DAY_MS = 86_400_000;
+const HOUR_MS = 3_600_000;
 const DELIVERY_EMAIL_TYPES = ["deliverables_uploaded", "project_delivery"];
 const FIRST_PAID_EVENTS = ["subscription_payment_succeeded", "trial_converted_to_paid", "immediate_subscription_activated"];
 
@@ -96,7 +164,10 @@ export type SnapshotBusiness = {
 export type TriggerSnapshot = {
   now: Date;
   businesses: SnapshotBusiness[];
-  journey: Map<string, { trial_started_at: string | null; subscription_interval: string | null; updated_at: string | null }>;
+  journey: Map<
+    string,
+    { trial_started_at: string | null; subscription_interval: string | null; updated_at: string | null; signup_path?: string | null; last_checkout_at?: string | null }
+  >;
   firstPaidAt: Map<string, string>;
   lastFailedAt: Map<string, string>;
   /** Filled lazily: earliest delivery per business (null = none). */
@@ -132,9 +203,14 @@ export async function loadTriggerSnapshot(now: Date = new Date()): Promise<Trigg
     );
   }
   const [journeyRows, paidEvents, paidInvoices, failedEvents, partners] = await Promise.all([
-    safeRows<{ business_id: string; trial_started_at: string | null; subscription_interval: string | null; updated_at: string | null }>(() =>
-      db.from("business_billing_journey").select("business_id, trial_started_at, subscription_interval, updated_at").limit(5000)
-    ),
+    safeRows<{
+      business_id: string;
+      trial_started_at: string | null;
+      subscription_interval: string | null;
+      updated_at: string | null;
+      signup_path: string | null;
+      last_checkout_at: string | null;
+    }>(() => db.from("business_billing_journey").select("business_id, trial_started_at, subscription_interval, updated_at, signup_path, last_checkout_at").limit(5000)),
     safeRows<{ business_id: string; occurred_at: string }>(() =>
       db.from("billing_conversion_events").select("business_id, occurred_at").in("event_type", FIRST_PAID_EVENTS).order("occurred_at", { ascending: true }).limit(20000)
     ),
@@ -161,7 +237,18 @@ export async function loadTriggerSnapshot(now: Date = new Date()): Promise<Trigg
   return {
     now,
     businesses,
-    journey: new Map(journeyRows.map((j) => [j.business_id, { trial_started_at: j.trial_started_at, subscription_interval: j.subscription_interval, updated_at: j.updated_at }])),
+    journey: new Map(
+      journeyRows.map((j) => [
+        j.business_id,
+        {
+          trial_started_at: j.trial_started_at,
+          subscription_interval: j.subscription_interval,
+          updated_at: j.updated_at,
+          signup_path: j.signup_path ?? null,
+          last_checkout_at: j.last_checkout_at ?? null,
+        },
+      ])
+    ),
     firstPaidAt,
     lastFailedAt,
     firstDelivery: new Map(),
@@ -271,7 +358,32 @@ export async function findTriggerCandidates(
     }
     return out;
   }
-  if (trigger === "card_expiring") return out;
+  if (trigger === "partner_quarter") {
+    // From day 200 (after the six monthly reports), once a quarter, a week into it.
+    const qIndex = Math.floor(now.getUTCMonth() / 3);
+    const qStart = Date.UTC(now.getUTCFullYear(), qIndex * 3, 1) + 7 * DAY_MS;
+    if (nowMs < qStart) return out;
+    for (const p of snapshot.partners) {
+      if (p.status !== "active" || !p.approved_at) continue;
+      if (ms(p.approved_at) + 200 * DAY_MS > nowMs) continue;
+      add(p.id, qStart, `${now.getUTCFullYear()}-Q${qIndex + 1}`, "partner");
+    }
+    return out;
+  }
+  if (trigger === "card_expiring") {
+    // One Stripe pass an hour a day (15:00 to 16:00 UTC); the cycle (card expiry month) keeps it to one email per card.
+    if (now.getUTCHours() !== 15) return out;
+    try {
+      const { findCardsExpiringBeforeRenewal } = await import("@/lib/lifecycle/card-on-file");
+      for (const c of await findCardsExpiringBeforeRenewal(now, 30)) {
+        if (enrolled(c.businessId, `${c.expYear}-${String(c.expMonth).padStart(2, "0")}`)) continue;
+        add(c.businessId, nowMs, `${c.expYear}-${String(c.expMonth).padStart(2, "0")}`);
+      }
+    } catch (err) {
+      console.warn("[lifecycle] card expiry scan failed", err instanceof Error ? err.message : err);
+    }
+    return out;
+  }
 
   let db: Db | null = null;
   const getDb = async () => (db ??= await createServiceClient());
@@ -362,6 +474,64 @@ export async function findTriggerCandidates(
         const start = ms(ps.campaignStartsAt);
         const started = ms(f.trialStartedAt);
         add(b.id, Number.isFinite(started) && started > start ? started : start, ps.key);
+        break;
+      }
+      case "checkout_abandoned": {
+        // Started Stripe checkout (or signed up on the "subscribe now" path) 2 hours to 14 days ago, never paid.
+        if (f.paying || f.everPaid || b.lifecycle_emails_suppressed) break;
+        if (f.status === "active" || f.status === "past_due") break;
+        const j = snapshot.journey.get(b.id);
+        const started = ms(j?.last_checkout_at);
+        const signedUp = j?.signup_path === "subscribe" && !b.trial_ends_at ? ms(b.created_at) : NaN;
+        const at = Number.isFinite(started) ? started : signedUp;
+        if (!Number.isFinite(at) || at > nowMs - 2 * HOUR_MS || at < nowMs - 14 * DAY_MS) break;
+        add(b.id, at + 2 * HOUR_MS, dateKey(iso(at)));
+        break;
+      }
+      case "annual_renewal_upcoming": {
+        if (!f.paying || b.subscription_cancel_at_period_end) break;
+        if (snapshot.journey.get(b.id)?.subscription_interval !== "annual") break;
+        const end = ms(b.subscription_current_period_end);
+        if (!Number.isFinite(end) || end <= nowMs || end - nowMs > 35 * DAY_MS) break;
+        // Year one's renewal is covered by F (customer_growth).
+        const fp = ms(f.firstPaid);
+        if (!Number.isFinite(fp) || nowMs - fp < 400 * DAY_MS) break;
+        add(b.id, end - 35 * DAY_MS, dateKey(b.subscription_current_period_end));
+        break;
+      }
+      case "paying_anniversary": {
+        if (!f.paying) break;
+        const fp = ms(f.firstPaid);
+        if (!Number.isFinite(fp)) break;
+        const years = Math.floor((nowMs - fp) / (365 * DAY_MS));
+        if (years < 1) break;
+        const at = fp + years * 365 * DAY_MS;
+        if (nowMs - at > 30 * DAY_MS) break;
+        add(b.id, at, `year-${years}`);
+        break;
+      }
+      case "nps_low": {
+        const answer = (await recentNpsAnswers(snapshot)).get(b.id);
+        if (!answer || answer.score > 8) break;
+        add(b.id, answer.at, dateKey(answer.at));
+        break;
+      }
+      case "referral_signed_up":
+      case "referral_paid": {
+        const since = nowMs - 30 * DAY_MS;
+        for (const r of (await referralRows(snapshot)).get(b.id) ?? []) {
+          if (trigger === "referral_signed_up" && ms(r.created_at) >= since) add(b.id, r.created_at, r.referred_business_id);
+          if (trigger === "referral_paid" && (r.status === "paid" || r.status === "applied") && ms(r.paid_at) >= since) add(b.id, r.paid_at, r.referred_business_id);
+        }
+        break;
+      }
+      case "monthly_update": {
+        const savedAt = await monthlyUpdateSavedAt(snapshot);
+        if (!savedAt || b.lifecycle_emails_suppressed) break;
+        // Customers, live trials, and accounts that ended in the last year (marketing preferences still apply).
+        const recentEnd = Number.isFinite(f.trialEnd) && f.trialEnd > nowMs - 365 * DAY_MS;
+        if (!f.paying && f.status !== "trialing" && f.status !== "canceled" && !recentEnd) break;
+        add(b.id, savedAt, centralMonth(savedAt));
         break;
       }
       case "low_usage": {

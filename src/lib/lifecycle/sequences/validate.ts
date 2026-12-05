@@ -77,6 +77,7 @@ export const SAMPLE_VARIABLES: Record<LifecycleVariable, string> = {
   priceChangeDate: "January 30",
   lockInLastDay: "January 29",
   lockInYearlySavings: "$120",
+  customerYears: "2",
 };
 
 const KNOWN_VARIABLES = new Set<string>(Object.keys(SAMPLE_VARIABLES));
@@ -92,7 +93,7 @@ const KNOWN_LINKS = new Set<string>([
 
 /** Plan codes allowed one emoji in the subject (celebrations). */
 const EMOJI_SUBJECT_CODES = new Set(["A5", "F1"]);
-const BILLING_SEQUENCES = new Set(["dunning", "cancellation", "data_retention"]);
+const BILLING_SEQUENCES = new Set(["dunning", "cancellation", "data_retention", "card_expiring", "annual_renewal"]);
 /** Upper-case words that are fine (acronyms). */
 const CAPS_ALLOWED = new Set(["OK", "SEO", "MLS", "GIF", "NPS", "PS"]);
 

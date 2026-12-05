@@ -24,7 +24,18 @@ export type SequenceKey =
   | "cancellation" // G6 to G9
   | "partners" // P1 to P9
   | "data_retention" // H1 to H7: 90-day deletion notices after access ends
-  | "price_lock_in"; // L1 to L4: "lock in $29" before the January 30, 2027 price change
+  | "price_lock_in" // L1 to L5: "lock in $29" before the price change
+  // Growth gaps (docs/email-automation/GROWTH-GAPS.md). All start paused.
+  | "checkout_recovery" // K: started checkout or chose "subscribe now", never paid
+  | "card_expiring" // X: the card on file expires before the next renewal
+  | "annual_renewal" // J: annual renewal notices from year two on (F covers year one)
+  | "at_risk" // S: a paying customer gone quiet for 21 days
+  | "nps_followup" // N: a 0 to 8 NPS answer gets a personal follow-up
+  | "referral_signup" // R: your referral link brought in a trial
+  | "referral_reward" // V: your referral subscribed, you earned a free month
+  | "customer_anniversary" // Y: every year as a customer, from year one on
+  | "partner_quarterly" // Q: partners after the six monthly reports
+  | "monthly_update"; // U: the monthly product update, sent once Jackson writes it
 
 /**
  * What puts a subject into a sequence. The engine checks triggers every run; a subject enters at
@@ -44,7 +55,15 @@ export type TriggerKey =
   | "low_usage" // paying, no admin login for 21 days (cycle = month)
   | "partner_approved" // partner approved (cycle = none)
   | "access_ended" // trial ended unpaid, subscription ended, or unpaid (cycle = access_ended_at date)
-  | "price_lock_in_window"; // not paying, not comped, while the lock-in campaign runs (pricing-schedule.ts); cycle = price change key
+  | "price_lock_in_window" // not paying, not comped, while the lock-in campaign runs (pricing-schedule.ts); cycle = price change key
+  | "checkout_abandoned" // a checkout started 2h to 14 days ago (or a "subscribe now" signup) and still not paying; cycle = checkout date
+  | "annual_renewal_upcoming" // annual plan renews within 35 days, customer for 400+ days; cycle = renewal date
+  | "nps_low" // answered the NPS question 0 to 8 in the last 14 days; cycle = answer date
+  | "referral_signed_up" // a business signed up through this business's referral link; cycle = referred business id
+  | "referral_paid" // that referred business subscribed (the referrer earned a free month); cycle = referred business id
+  | "paying_anniversary" // each full year since the first payment, still paying; cycle = "year-N"
+  | "partner_quarter" // partner approved 200+ days ago, once a quarter; cycle = "YYYY-Qn"
+  | "monthly_update"; // the U1 copy was saved this month in the console; cycle = "YYYY-MM"
 
 /**
  * Yes/no questions a condition step can ask about a subject. Evaluated against LifecycleContext.
@@ -77,7 +96,8 @@ export type ConditionKey =
   | "data_purged" // the 90-day purge has run
   | "retention_exempt" // a super admin exempted this business from deletion
   | "can_reopen" // an expired, never-paid trial that hasn't used its one free 7-day reopen
-  | "on_trial"; // a live (not yet ended) trial, not paying
+  | "on_trial" // a live (not yet ended) trial, not paying
+  | "nps_detractor"; // answered 0 to 6
 
 /** Outcomes that end a sequence early (counted as "goal reached"). */
 export type GoalKey =
@@ -142,7 +162,8 @@ export type LifecycleVariable =
   | "newPriceAnnual" // "$390"
   | "priceChangeDate" // "January 30"
   | "lockInLastDay" // "January 29"
-  | "lockInYearlySavings"; // "$120": (new - locked-in monthly price) x 12
+  | "lockInYearlySavings" // "$120": (new - locked-in monthly price) x 12
+  | "customerYears"; // "2": full years since the first payment
 
 /**
  * Links an email can point at. The engine turns each into a tracked, signed URL with UTM tags.

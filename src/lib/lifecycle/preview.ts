@@ -42,6 +42,9 @@ export async function renderStepPreview(input: {
   const overrides = await getStepOverrides();
   const content = applyOverride(step.content, overrides[`${seq.key}:${step.key}`]);
   if (content.blocks?.some((b) => b === "report" || b === "yearReview")) await attachReportStats(ctx, now);
+  if (!usedSample && /\{\{\s*card(Last4|Expiry)\s*\}\}/.test(`${content.subject}\n${content.headline ?? ""}\n${content.body}`)) {
+    await (await import("@/lib/lifecycle/card-on-file")).attachCardOnFile(ctx);
+  }
 
   const link = buildLinkResolver({ ctx, sequenceKey: seq.key, stepKey: step.key, preview: true });
   const footer = buildFooterLinks({ ctx, preview: true });
