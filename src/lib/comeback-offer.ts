@@ -14,7 +14,7 @@
  * - Offers never stack: a partner referral or customer referral discount wins.
  */
 
-import { COMEBACK_FIRST_MONTH_CENTS, listPricesAt } from "@/lib/pricing-schedule";
+import { COMEBACK_FIRST_MONTH_CENTS, listPricesAt, type PriceSchedule } from "@/lib/pricing-schedule";
 
 /** Bump when terms change so coupons / markers don't collide with old ones. */
 export const COMEBACK_OFFER_VERSION = "v1";
@@ -31,10 +31,10 @@ export type ComebackOfferTerms = { interval: "monthly"; amountOffCents: number; 
  * The first month back is always $9 (COMEBACK_FIRST_MONTH_CENTS): $20 off at $29, $30 off once the
  * scheduled price change (pricing-schedule.ts) moves new subscribers to $39.
  */
-export function comebackOfferTerms(at: Date = new Date()): ComebackOfferTerms {
+export function comebackOfferTerms(at: Date = new Date(), schedule?: PriceSchedule): ComebackOfferTerms {
   return {
     interval: "monthly",
-    amountOffCents: Math.max(0, listPricesAt(at).monthlyCents - COMEBACK_FIRST_MONTH_CENTS),
+    amountOffCents: Math.max(0, listPricesAt(at, schedule).monthlyCents - COMEBACK_FIRST_MONTH_CENTS),
     duration: "once",
   };
 }

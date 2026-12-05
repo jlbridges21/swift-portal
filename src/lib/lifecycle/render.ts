@@ -11,7 +11,7 @@
  */
 import { getSiteUrl } from "@/lib/site-metadata";
 import { formatMoney, type LifecycleContext } from "@/lib/lifecycle/context";
-import { isLockInWindow, priceFigures } from "@/lib/pricing-schedule";
+import { DEFAULT_PRICE_SCHEDULE, isLockInWindow, listPricesAt, priceFigures } from "@/lib/pricing-schedule";
 import type { EmailBlock, EmailContent, EmailStep, LifecycleLinkKey, LifecycleVariable } from "@/lib/lifecycle/types";
 
 // ── Tokens ───────────────────────────────────────────────────────────────────
@@ -47,7 +47,11 @@ const VARIABLE_FALLBACKS: Partial<Record<LifecycleVariable, string>> = {
   firstName: "there",
   businessName: "your studio",
   planName: "Studio",
-  price: "$29",
+  // A getter so it can never go stale: today's list price for new subscribers. Only used when a
+  // context somehow has no price (every real and sample context sets the price variables).
+  get price() {
+    return priceFigures(listPricesAt(new Date(), DEFAULT_PRICE_SCHEDULE)).monthly;
+  },
   partnerName: "there",
   // Only when the date is unknown; exempt businesses never get here (the engine skips them).
   deletionDate: "the 90-day deletion date",
@@ -549,7 +553,7 @@ export function renderBlock(block: EmailBlock, ctx: LifecycleContext, link: Link
         return { html: offerCard("Your partner discount is ready", lines, note), text: ["Your partner discount is ready", ...lines, note].join("\n") };
       }
       const title = "Trial price";
-      const price: OfferPrice = { now: v.introPrice || "$24", per: "/mo for 3 months", was: v.price || "$29" };
+      const price: OfferPrice = { now: v.introPrice || fb(ctx).introMonthly, per: "/mo for 3 months", was: v.price || fb(ctx).monthly };
       const lines = [
         `Then ${v.price}/mo. Everything included, cancel anytime.`,
         `Or go annual: ${v.introAnnualPrice} for your first year (normally ${v.priceAnnual}).`,
@@ -560,7 +564,7 @@ export function renderBlock(block: EmailBlock, ctx: LifecycleContext, link: Link
     }
     case "offerComeback": {
       const title = "Comeback offer";
-      const price: OfferPrice = { now: v.comebackPrice || "$9", per: " for your first month", was: v.price || "$29" };
+      const price: OfferPrice = { now: v.comebackPrice || fb(ctx).comebackFirstMonth, per: " for your first month", was: v.price || fb(ctx).monthly };
       const lines = [
         `Then ${v.price}/mo. Your login, branding and settings are still here, and anything not yet deleted comes back as you left it.`,
         ...lockInLine(ctx),
@@ -570,7 +574,7 @@ export function renderBlock(block: EmailBlock, ctx: LifecycleContext, link: Link
     }
     case "offerAnnual": {
       const title = "Annual plan";
-      const price: OfferPrice = { now: v.priceAnnual || "$288", per: "/year", was: v.priceYearOfMonthly || "$348" };
+      const price: OfferPrice = { now: v.priceAnnual || fb(ctx).annual, per: "/year", was: v.priceYearOfMonthly || fb(ctx).yearOfMonthly };
       const lines = [`That's ${v.priceAnnualMonthly} a month instead of ${v.price}, so you save ${v.annualSavings} a year.`, "Same plan, same features, one bill a year."];
       const note = "Switch from Billing whenever you like. Same account, nothing to set up again.";
       return { html: offerCard(title, lines, note, price), text: [title, offerPriceText(price), ...lines, note].join("\n") };
@@ -690,6 +694,11 @@ export function renderBlock(block: EmailBlock, ctx: LifecycleContext, link: Link
     default:
       return { html: "", text: "" };
   }
+}
+
+/** Fallback figures from the context's price schedule, for a context missing its price variables. */
+function fb(ctx: LifecycleContext) {
+  return priceFigures(listPricesAt(new Date(), ctx.priceSchedule ?? DEFAULT_PRICE_SCHEDULE));
 }
 
 function onLiveTrial(ctx: LifecycleContext): boolean {
