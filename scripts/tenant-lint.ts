@@ -243,6 +243,9 @@ const SERVICE_ROLE_ALLOWLIST = new Set([
  * tenant-wrapper files that use db.from (auto-filtered).
  */
 const FROM_UNSCOPED_ALLOWLIST = new Set([
+  // Cron: cross-tenant lookup of which businesses have due batches (business_id only); the flush
+  // itself runs per tenant through createTenantServiceClient.
+  "src/app/api/cron/video-review-notifications/route.ts",
   // Interface rollout (v121): platform/user-scoped tables + super-admin adoption counts.
   "src/lib/ui-rollout-server.ts",
   // Super-admin analytics: cross-tenant first-project dates (business_id, created_at only).
