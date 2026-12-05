@@ -176,6 +176,11 @@ export type LifecycleLinkKey =
   | "bookingPage"
   | "payments"
   | "website"
+  | "seoVisibility" // Sites → SEO & Visibility
+  | "calendar" // Shoot Calendar
+  | "media" // Media library
+  | "propertyWebsites" // Sites → Property websites
+  | "photoEditor"
   | "team"
   | "billing"
   | "checkoutIntro" // subscribe with the trial intro offer applied
@@ -327,6 +332,11 @@ export type SequenceDefinition = {
    * email can never arrive late.
    */
   schedule?: { startsAt: ScheduleEdge; endsAt: ScheduleEdge };
+  /**
+   * A broadcast sent by hand (/platform/updates): its enrollments are sent even while the sequence
+   * is paused. Being switched on still controls automatic enrollment by its trigger.
+   */
+  manualSend?: boolean;
 };
 
 /** A campaign window edge: a fixed ISO instant, or a point of the price schedule (moves with the setting). */

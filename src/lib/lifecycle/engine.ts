@@ -836,12 +836,14 @@ export async function runLifecycleEngine(opts?: {
       }
     }
 
-    if (!active.length) {
+    // Broadcasts sent by hand (manualSend) advance their enrollments even while paused.
+    const advanceable = valid.filter((s) => states[s.key]?.status === "active" || s.manualSend);
+    if (!advanceable.length) {
       notes.push("No active sequences.");
       return result;
     }
 
-    // 2. Enroll.
+    // 2. Enroll (switched-on sequences only).
     const enrolledKeys = await loadEnrollmentKeys(active.map((s) => s.key));
     if (enrolledKeys == null) {
       notes.push("Enrollments table unavailable; skipped enrolling and advancing.");
@@ -893,7 +895,7 @@ export async function runLifecycleEngine(opts?: {
     }
 
     // 3. Advance due enrollments. (A dry run can't see the enrollments it would have made.)
-    const due = await loadDueEnrollments(active.map((s) => s.key), now, limit);
+    const due = await loadDueEnrollments(advanceable.map((s) => s.key), now, limit);
     for (const row of due) {
       if (overBudget(state)) {
         notes.push("Stopped early: time budget reached.");
@@ -903,7 +905,7 @@ export async function runLifecycleEngine(opts?: {
         notes.push("Stopped early: send budget reached.");
         break;
       }
-      const seq = active.find((s) => s.key === row.sequence_key);
+      const seq = advanceable.find((s) => s.key === row.sequence_key);
       if (!seq) continue;
       try {
         await processEnrollment(state, seq, row);

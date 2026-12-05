@@ -27,6 +27,7 @@ export type ConsoleIcon =
   | "automations"
   | "lifecycle"
   | "sent"
+  | "update"
   | "audit"
   | "rollout"
   | "w9"
@@ -77,6 +78,7 @@ export const CONSOLE_GROUPS: ConsoleGroup[] = [
       { id: "analytics", label: "Analytics", href: "/platform/analytics", icon: "analytics", match: under("/platform/analytics") },
       { id: "growth", label: "Lifecycle metrics", href: "/platform/growth", icon: "growth", match: under("/platform/growth") },
       { id: "automations", label: "Automations", href: "/platform/automations", icon: "automations", match: under("/platform/automations") },
+      { id: "monthly-update", label: "Monthly update", href: "/platform/updates", icon: "update", match: under("/platform/updates") },
       { id: "sent-emails", label: "Sent emails", href: "/platform/emails", icon: "sent", match: under("/platform/emails") },
       { id: "lifecycle-emails", label: "Legacy email templates", href: "/platform/lifecycle-emails", icon: "lifecycle", match: under("/platform/lifecycle-emails") },
     ],

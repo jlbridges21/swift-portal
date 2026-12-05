@@ -26,8 +26,7 @@ import {
   Wallet,
   Workflow,
   X,
-  type LucideIcon,
-} from "lucide-react";
+  type LucideIcon, Megaphone } from "lucide-react";
 import { CommandPalette } from "@/components/platform/console/command-palette";
 import { cn } from "@/lib/utils";
 import { SITE_ICONS } from "@/lib/site-metadata";
@@ -54,6 +53,7 @@ const ICONS: Record<ConsoleIcon, LucideIcon> = {
   partners: Handshake,
   lifecycle: MailCheck,
   sent: Send,
+  update: Megaphone,
   w9: FileText,
   rollout: Sparkles,
   audit: ScrollText,

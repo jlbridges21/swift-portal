@@ -528,34 +528,54 @@ export const partnerQuarterly: SequenceDefinition = {
   ],
 };
 
-/** U. Monthly update: a broadcast channel, using the console's copy editor as the composer. */
+/**
+ * U. Monthly update: the product-update broadcast. Sent by hand from /platform/updates ("Send to
+ * all active users"), which enrolls every paying customer and live trial for the month and sends
+ * right away (manualSend: it sends even while the sequence is paused). If the sequence is switched
+ * on, it also goes out by itself in any month U1's copy is edited in the console.
+ *
+ * The copy below is the December 2026 update (everything shipped November 4 to December 5). Next
+ * month: edit U1's subject, preview line and body in Automations, then send from the same page.
+ */
 export const monthlyUpdate: SequenceDefinition = {
   key: "monthly_update",
   letter: "U",
   name: "Monthly update",
   description:
-    "The monthly product update to customers, trials and recent accounts. Write it in U1's Edit copy each month; it only goes out in a month where it was edited, once to each person.",
+    "The monthly what's-new email to customers and live trials. Send it from Growth → Monthly update; edit the copy in U1 each month.",
   audience: "business",
   trigger: "monthly_update",
+  manualSend: true,
   entry: "u1_update",
   steps: [
     email({
       key: "u1_update",
       code: "U1",
       label: "This month's update",
-      template: "letter",
+      template: "designed",
       stream: "marketing",
       category: "tips",
       content: {
-        subject: "What's new in ShootPortal this month",
-        preheader: "The new features, fixes and one tip worth trying this month.",
+        subject: "New in ShootPortal: websites, Google, RAW and more",
+        preheader: "Seven upgrades from the past month, and where to try each one in a couple of minutes.",
+        eyebrow: "What's new",
+        headline: "Seven upgrades from the past month",
         body: [
-          "Hi {{firstName}},",
-          "Here's what's new in ShootPortal this month.",
-          "- **New:** (write the month's biggest feature here)\n- **Improved:** (a fix or improvement people asked for)\n- **Tip:** (one thing worth trying this month)",
-          "As always, if there's something you'd like ShootPortal to do, reply and tell me.",
+          "Hi {{firstName}}, it's been a big month for ShootPortal. Here are the upgrades that make the most difference for a real estate or drone photographer, and where to find each one.",
+          "**1. Your website, upgraded**\nThree new designs (Cinematic, Studio and Architectural, six in all), a FAQ page, and a page for every town you cover with a service-area map that shows the highways. Those town pages are what agents find when they search for a photographer near them. [Open my website](link:website)",
+          "![A ShootPortal business website for a real estate photographer](image:website)",
+          "**2. SEO & Visibility, new in Sites**\nA step-by-step Google Business Profile setup, a QR code that takes clients straight to your Google review page, a Search Console connection, and a button that asks Google to index all your pages. [Open SEO & Visibility](link:seoVisibility)",
+          "**3. Instant Booking**\nClients can pick a real open time on your booking page. It knows your drive time between shoots and can assign the shoot to someone on your team. Address suggestions now fill in on every address field. [Set up Instant Booking](link:bookingPage)",
+          "**4. Google and Outlook in your Shoot Calendar**\nConnect Google or Outlook and Microsoft 365 calendars, then click to create a shoot, or drag to move and resize one. You can open, edit and delete your Google and Outlook events right there too.",
+          "![The Shoot Calendar week view with drive times between shoots](image:calendar)",
+          "[Open my calendar](link:calendar)",
+          "**5. RAW photos and HDR merge**\nUpload camera RAW files (CR2, CR3, NEF, ARW, DNG and 30+ more), edit them in the Photo Editor, and merge bracketed shots into one HDR photo. [Open the Photo Editor](link:photoEditor)",
+          "**6. Property websites, redesigned**\nSix designs for every listing you shoot, with better video, galleries that fit any photo shape, and a menu that jumps to each section. [Open property websites](link:propertyWebsites)",
+          "**7. Smoother delivery**\nMedia folders with subfolders, guest uploads and drag-and-drop. Shared folder links are redesigned with Download all. And when a project changes stage, you now see the client email before it goes out, and can switch emails off for any project. [Open my Media](link:media)",
+          "**Also new:** discounts on proposals, importing past payments from Stripe or a spreadsheet into your revenue, one-click sign-in links in every client email, and switching to the annual plan right from Billing.",
         ].join("\n\n"),
         cta: { label: "Open ShootPortal", link: "dashboard" },
+        ps: "On {{priceChangeDate}}, ShootPortal's price for new customers goes to {{newPrice}} a month. If you're already subscribed, nothing changes for you. If you're on a trial, subscribe before then to keep {{lockInPrice}} for as long as you stay subscribed.",
       },
       next: "u_exit",
     }),
