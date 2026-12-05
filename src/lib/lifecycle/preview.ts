@@ -21,6 +21,11 @@ export async function renderStepPreview(input: {
   stepKey: string;
   /** A business id (or a partner id for the partner sequence). Empty: sample data. */
   businessId?: string | null;
+  /**
+   * Test sends: real, signed footer links for this address (the super admin's own), so "Email
+   * preferences" and "Unsubscribe" in a test email open that person's own preferences.
+   */
+  footerRecipient?: string | null;
 }): Promise<{ subject: string; preheader: string; html: string; text: string; usedSample: boolean } | null> {
   const seq = getSequence(input.sequenceKey);
   if (!seq) return null;
@@ -47,7 +52,9 @@ export async function renderStepPreview(input: {
   }
 
   const link = buildLinkResolver({ ctx, sequenceKey: seq.key, stepKey: step.key, preview: true });
-  const footer = buildFooterLinks({ ctx, preview: true });
+  const footer = input.footerRecipient
+    ? buildFooterLinks({ ctx, recipient: input.footerRecipient, stepKey: step.key })
+    : buildFooterLinks({ ctx, preview: true });
   const rendered = renderLifecycleEmail({ step, content, ctx, link, footer });
   return { ...rendered, usedSample };
 }
