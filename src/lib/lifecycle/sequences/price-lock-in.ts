@@ -1,27 +1,29 @@
 /**
- * L. Price lock-in: "subscribe before January 30 and keep $29 a month".
+ * L. Price lock-in: "subscribe before the price change and keep $29 a month".
  *
- * On 2027-01-30 (12:00 AM Central) the price for NEW subscribers goes from $29 to $39 a month
- * ($288 to $390 a year), see src/lib/pricing-schedule.ts. Current subscribers are not affected and
- * never enter this sequence: their price is already locked in. This campaign is for everyone who
- * could still lock in the old price: live trials, expired trials and canceled accounts.
+ * At 12:00 AM Central on the change date (a super admin setting in /platform/plans, January 30,
+ * 2027 by default, see src/lib/pricing-schedule.ts) the price for NEW subscribers goes from $29 to
+ * $39 a month ($288 to $390 a year). Current subscribers are not affected and never enter this
+ * sequence: their price is already locked in. It's for everyone who could still lock in the old
+ * price: live trials (including every trial that starts before the change), expired trials and
+ * canceled accounts.
  *
- * It runs by itself: the sequence switches on at LOCK_IN_CAMPAIGN.startsAt (December 30, 9:30 AM
- * Central) unless a super admin pauses it, and the trigger only matches inside the window. Nothing
- * sends from the moment the price changes, so a capped "last day" email can never arrive late.
+ * It runs by itself from the campaign start (December 5, 2026) until the change, unless a super
+ * admin pauses it. Every date in it comes from the schedule: the trigger window, the waits
+ * ("until N days before the price change", re-checked on wake, so moving the date moves the
+ * emails) and the end (nothing sends from the change on, so a delayed "last day" email can never
+ * arrive late). {{priceChangeDate}} and {{lockInLastDay}} in the copy follow the setting too.
  *
- * Four emails, each with one action ("Lock in $29"), which goes to the best way in for that person:
+ * Five emails, each with one action ("Lock in $29"), which goes to the best way in for that person:
  * Subscribe & Save on a live trial ($24 x 3 months, then $29 kept), the $9 comeback month otherwise
- * ($9, then $29 kept). The offer card under each email shows that exact deal.
- * - L1, December 30 (or on entry for a trial that starts later): the announcement.
- * - L2, January 20: 10 days left, a short founder note.
- * - L3, January 27: 3 days left.
- * - L4, January 29: the last day.
- * Prices are variables, never typed: {{lockInPrice}} $29, {{newPrice}} $39, {{priceChangeDate}}.
+ * ($9, then $29 kept). The offer card in the designed emails shows that exact deal.
+ * - L1, two days after entry (so a new trial's welcome emails go first): the announcement.
+ * - L2, 3 weeks before; L3, 10 days before; L4, 3 days before; L5, the last day.
+ * A late enrollee gets only what's still ahead (the engine skips waits that already passed).
+ * Prices are variables, never typed: {{lockInPrice}} $29, {{newPrice}} $39.
  */
 import type { SequenceDefinition, WaitStep } from "@/lib/lifecycle/types";
-import { LOCK_IN_CAMPAIGN } from "@/lib/pricing-schedule";
-import { email, exit, waitUntil } from "./helpers";
+import { email, exit, waitDays, waitUntil } from "./helpers";
 
 /** A wait until N days before the price change, landing at 9:30 AM in the subscriber's time zone. */
 function morningBefore(key: string, daysBefore: number, next: string): WaitStep {
@@ -33,14 +35,16 @@ export const priceLockIn: SequenceDefinition = {
   letter: "L",
   name: "Price lock-in",
   description:
-    "Before the January 30 price change, tells trials and past accounts they can keep $29 a month for as long as they stay subscribed. Switches on December 30 and off on January 30 by itself.",
+    "Before the price change, tells every trial (and expired or canceled accounts) they can keep $29 a month for as long as they stay subscribed. Runs by itself until the change date set in Plans.",
   audience: "business",
   trigger: "price_lock_in_window",
   goal: "paid",
   goalLabel: "Subscribed at the old price",
-  schedule: { startsAt: LOCK_IN_CAMPAIGN.startsAt, endsAt: LOCK_IN_CAMPAIGN.endsAt },
-  entry: "l1_announce",
+  schedule: { startsAt: "price_campaign_start", endsAt: "price_change" },
+  entry: "l_wait_start",
   steps: [
+    // New trials get their welcome emails first; existing trials hear two mornings after launch.
+    waitDays("l_wait_start", 2, "l1_announce"),
     email({
       key: "l1_announce",
       code: "L1",
@@ -62,12 +66,34 @@ export const priceLockIn: SequenceDefinition = {
         cta: { label: "Lock in {{lockInPrice}} a month", link: "checkoutBest" },
         ps: "Questions about the change, or whether ShootPortal fits your business? Just reply. I read every one.",
       },
+      next: "l_wait_21",
+    }),
+    morningBefore("l_wait_21", 21, "l2_three_weeks"),
+    email({
+      key: "l2_three_weeks",
+      code: "L2",
+      label: "3 weeks left",
+      template: "letter",
+      stream: "marketing",
+      category: "offers",
+      content: {
+        subject: "3 weeks left to keep {{lockInPrice}} a month, {{firstName}}",
+        preheader: "On {{priceChangeDate}}, new subscribers start paying {{newPrice}}. Here's what you keep if you start now.",
+        body: [
+          "Hi {{firstName}},",
+          "A quick note while there's plenty of time: on {{priceChangeDate}}, ShootPortal goes to {{newPrice}} a month for new customers. Subscribe any time before then and you keep {{lockInPrice}} a month for as long as you stay subscribed.",
+          "Here's what that {{lockInPrice}} covers, all on one plan:",
+          "- branded client galleries with pay-to-unlock downloads\n- a booking page with instant estimates and open times\n- your website with town pages, plus property websites for each listing\n- team members and team pay",
+          "If you want a hand getting set up before you decide, reply and I'll walk you through it.",
+        ].join("\n\n"),
+        cta: { label: "Lock in {{lockInPrice}} a month", link: "checkoutBest" },
+      },
       next: "l_wait_10",
     }),
     morningBefore("l_wait_10", 10, "l2_ten_days"),
     email({
       key: "l2_ten_days",
-      code: "L2",
+      code: "L3",
       label: "10 days left",
       template: "letter",
       stream: "marketing",
@@ -88,7 +114,7 @@ export const priceLockIn: SequenceDefinition = {
     morningBefore("l_wait_3", 3, "l3_three_days"),
     email({
       key: "l3_three_days",
-      code: "L3",
+      code: "L4",
       label: "3 days left",
       template: "designed",
       stream: "marketing",
@@ -110,7 +136,7 @@ export const priceLockIn: SequenceDefinition = {
     morningBefore("l_wait_1", 1, "l4_last_day"),
     email({
       key: "l4_last_day",
-      code: "L4",
+      code: "L5",
       label: "Last day",
       template: "letter",
       stream: "marketing",

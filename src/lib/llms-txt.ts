@@ -1,5 +1,5 @@
 import { loadPriceFacts } from "@/lib/price-facts-server";
-import { getCanonicalSiteUrl, SITE } from "@/lib/site-metadata";
+import { getCanonicalSiteUrl, SITE, siteDefinitionWithPrice } from "@/lib/site-metadata";
 import { SOLUTION_GROUPS, SOLUTION_PAGES } from "@/lib/solutions";
 import { TOOLS } from "@/lib/tools/registry";
 import { RESOURCES } from "@/lib/resources/registry";
@@ -26,7 +26,7 @@ export async function buildLlmsTxt(full: boolean): Promise<string> {
   const link = (title: string, path: string, note?: string) => `- [${title}](${base}${path})${note ? `: ${note}` : ""}`;
   const out: string[] = [];
 
-  out.push(`# ${SITE.name}`, "", `> ${SITE.definition}`, "");
+  out.push(`# ${SITE.name}`, "", `> ${siteDefinitionWithPrice(price.monthly)}`, "");
   out.push(pricingSentence(price), "");
   out.push(
     "Built for real estate photographers, drone pilots, videographers and real estate media teams. Clients and agents don't need an account to pay and download. Sign up at " +

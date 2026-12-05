@@ -62,7 +62,7 @@ import { buildFooterLinks, buildLinkResolver } from "@/lib/lifecycle/links";
 import { emptyVariablesIn, renderLifecycleEmail } from "@/lib/lifecycle/render";
 import { lifecycleSendingAllowed, sendLifecycleEmail } from "@/lib/lifecycle/send";
 import { FINAL_NOTICE_STEP, RETENTION_SEQUENCE_KEY } from "@/lib/retention/policy";
-import { PRICE_CHANGE } from "@/lib/pricing-schedule";
+import { sequenceWindow } from "@/lib/lifecycle/schedule";
 import { markRetentionNotice } from "@/lib/retention/store";
 import {
   businessFacts,
@@ -166,7 +166,7 @@ export function waitTarget(step: WaitStep, ctx: LifecycleContext, nowMs: number)
           : w.until === "deletion"
             ? ctx.dates.deletionAt ?? null
             : w.until === "price_change"
-              ? PRICE_CHANGE.effectiveAt
+              ? ctx.priceSchedule.effectiveAt
               : ctx.dates.periodEnd;
     if (!anchor) return null;
     const base = new Date(anchor).getTime();
@@ -514,7 +514,8 @@ async function processEmail(state: RunState, seq: SequenceDefinition, cur: Curso
   };
 
   // A dated campaign never sends after it ends (a capped "last day" email must not arrive late).
-  if (seq.schedule && nowMs >= new Date(seq.schedule.endsAt).getTime()) return skipTo("schedule_ended");
+  const campaignWindow = sequenceWindow(seq, ctx.priceSchedule);
+  if (campaignWindow && nowMs >= campaignWindow.endsAt) return skipTo("schedule_ended");
   if (!recipients.length) return skipTo("no_recipient");
 
   const override = state.overrides[`${seq.key}:${step.key}`];

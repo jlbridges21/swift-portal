@@ -24,6 +24,7 @@ import {
 import { formatPlanPrice } from "@/lib/plan-catalog";
 import { Button } from "@/components/ui/button";
 import { listPricesAt, priceFigures } from "@/lib/pricing-schedule";
+import { loadPriceSchedule } from "@/lib/pricing-schedule-store";
 
 export const revalidate = 300;
 
@@ -66,7 +67,7 @@ export default async function HowItWorksPage() {
   }
 
   // Fallbacks (plans could not load) follow the price schedule, read per render.
-  const scheduled = priceFigures(listPricesAt(new Date()));
+  const scheduled = priceFigures(listPricesAt(new Date(), await loadPriceSchedule()));
   const monthlyPriceLabel =
     studioPlan?.price_monthly_cents != null
       ? formatPlanPrice(studioPlan.price_monthly_cents)

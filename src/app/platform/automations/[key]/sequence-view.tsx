@@ -1,3 +1,5 @@
+import { sequenceWindow } from "@/lib/lifecycle/schedule";
+import { loadPriceSchedule } from "@/lib/pricing-schedule-store";
 import { notFound } from "next/navigation";
 import { getSequence } from "@/lib/lifecycle/registry";
 import { getSequenceStates, getStepOverrides } from "@/lib/lifecycle/store";
@@ -57,6 +59,7 @@ export async function SequenceView({
   const overrides: Record<string, StepOverride> = {};
   for (const [k, v] of Object.entries(allOverrides)) if (k.startsWith(prefix)) overrides[k.slice(prefix.length)] = v;
   const state = states[seq.key];
+  const campaignWindow = seq.schedule ? sequenceWindow(seq, await loadPriceSchedule()) : null;
   const initialTab = (TABS as readonly string[]).includes(tab ?? "") ? (tab as (typeof TABS)[number]) : "workflow";
 
   return (
@@ -68,9 +71,9 @@ export async function SequenceView({
         meta={
           <>
             <ConsoleBadge tone={summary.status === "active" ? "good" : "neutral"}>{summary.status === "active" ? "Active: enrolling and sending" : "Paused: sends nothing"}</ConsoleBadge>
-            {seq.schedule ? (
-              <ConsoleBadge tone="accent" title="Switches itself on at the start and sends nothing after the end, unless you pause it here.">
-                Scheduled: {consoleDateTime(seq.schedule.startsAt)} to {consoleDateTime(seq.schedule.endsAt)} CT
+            {campaignWindow ? (
+              <ConsoleBadge tone="accent" title="Switches itself on at the start and sends nothing after the end, unless you pause it here. The end is the price change date in Plans.">
+                Scheduled: {consoleDateTime(new Date(campaignWindow.startsAt).toISOString())} to {consoleDateTime(new Date(campaignWindow.endsAt).toISOString())} CT
               </ConsoleBadge>
             ) : null}
             <ConsoleBadge tone="neutral">{STAGE_LABELS[summary.stage]}</ConsoleBadge>

@@ -54,8 +54,20 @@ async function main() {
   check("at change", ps.isPriceChangeInEffect(new Date("2027-01-30T06:00:00Z")));
   check("list before", ps.listPricesAt(new Date("2027-01-29T12:00:00Z")).monthlyCents === 2900);
   check("list after", ps.listPricesAt(new Date("2027-01-30T06:00:00Z")).monthlyCents === 3900);
-  check("window not yet", !ps.isLockInWindow(new Date("2026-12-30T15:29:59Z")));
-  check("window open", ps.isLockInWindow(new Date("2026-12-30T15:30:00Z")));
+  check("window not yet", !ps.isLockInWindow(new Date("2026-12-05T15:29:59Z")));
+  check("window open", ps.isLockInWindow(new Date("2026-12-05T15:30:00Z")));
+  check("labels default", ps.priceChangeDayLabel() === "January 30" && ps.lockInLastDayLabel() === "January 29", [ps.priceChangeDayLabel(), ps.lockInLastDayLabel()]);
+  check("date value", ps.priceChangeDateValue() === "2027-01-30", ps.priceChangeDateValue());
+
+  // 1b. Moving the date (the /platform/plans setting).
+  check("central midnight CST", ps.centralMidnightIso("2027-02-27") === "2027-02-27T06:00:00.000Z", ps.centralMidnightIso("2027-02-27"));
+  check("central midnight CDT", ps.centralMidnightIso("2027-04-15") === "2027-04-15T05:00:00.000Z", ps.centralMidnightIso("2027-04-15"));
+  check("central midnight invalid", ps.centralMidnightIso("2027-02-30") === null && ps.centralMidnightIso("soon") === null);
+  const moved = ps.withChangeDate(ps.centralMidnightIso("2027-02-27")!);
+  check("moved labels", ps.priceChangeDayLabel(moved) === "February 27" && ps.lockInLastDayLabel(moved) === "February 26");
+  check("moved: still $29 on Jan 30", ps.listPricesAt(new Date("2027-01-30T12:00:00Z"), moved).monthlyCents === 2900);
+  check("moved: $39 on Feb 27", ps.listPricesAt(new Date("2027-02-27T06:00:00Z"), moved).monthlyCents === 3900);
+  check("moved: window open Feb 10", ps.isLockInWindow(new Date("2027-02-10T12:00:00Z"), moved));
   check("window last second", ps.isLockInWindow(new Date("2027-01-30T05:59:59Z")));
   check("window closed", !ps.isLockInWindow(new Date("2027-01-30T06:00:00Z")));
   check("catalog after", JSON.stringify(ps.catalogCents(ps.PRICE_CHANGE.after)) === JSON.stringify({ price_monthly_cents: 3900, price_annual_cents: 3250 }));
@@ -94,10 +106,14 @@ async function main() {
       biz("lateTrial", "trialing", { created_at: "2027-01-15T00:00:00Z", trial_ends_at: "2027-01-29T00:00:00Z" }),
     ],
     journey: new Map(), firstPaidAt: new Map(), lastFailedAt: new Map(), firstDelivery: new Map(), partners: [],
+    priceSchedule: ps.DEFAULT_PRICE_SCHEDULE,
   });
    
   const ids = async (nowIso: string) => (await findTriggerCandidates("price_lock_in_window", snapshot(nowIso) as any)).map((c) => c.subjectId).sort();
-  check("trigger before window", (await ids("2026-12-29T12:00:00Z")).length === 0);
+  check("trigger before window", (await ids("2026-12-04T12:00:00Z")).length === 0);
+   
+  const movedIds = (await findTriggerCandidates("price_lock_in_window", { ...snapshot("2027-02-10T12:00:00Z"), priceSchedule: moved } as any)).length;
+  check("trigger follows moved date", movedIds > 0 && (await ids("2027-02-10T12:00:00Z")).length === 0, movedIds);
   const inWindow = await ids("2027-01-16T12:00:00Z");
   check("trigger in window", JSON.stringify(inWindow) === JSON.stringify(["canceled", "expired", "lateTrial", "trialing"]), inWindow);
   check("trigger after window", (await ids("2027-01-30T06:00:00Z")).length === 0);
@@ -117,15 +133,24 @@ async function main() {
   check("L3 Jan 27 9:30 CT", wt("l_wait_3") === "2027-01-27T15:30:00.000Z", wt("l_wait_3"));
   check("L4 Jan 29 9:30 CT", wt("l_wait_1") === "2027-01-29T15:30:00.000Z", wt("l_wait_1"));
   check("end at change", wt("l_wait_change") === "2027-01-30T06:00:00.000Z", wt("l_wait_change"));
+  check("L2 3 weeks Jan 9 9:30 CT", wt("l_wait_21") === "2027-01-09T15:30:00.000Z", wt("l_wait_21"));
+  const movedCtx = sampleBusinessContext(new Date("2026-12-30T16:00:00Z"), moved);
+  const s1 = seq.steps.find((x) => x.key === "l_wait_1");
+   
+  const movedLast = new RealDate(waitTarget(s1 as any, movedCtx, new RealDate("2026-12-30T16:00:00Z").getTime())!).toISOString();
+  check("moved: last-day email Feb 26", movedLast === "2027-02-26T15:30:00.000Z", movedLast);
+  const { sequenceWindow } = await import("@/lib/lifecycle/schedule");
+  const win = sequenceWindow(seq, moved);
+  check("moved: campaign ends Feb 27", win?.endsAt === new RealDate("2027-02-27T06:00:00.000Z").getTime(), win);
   check("sequences valid", validateSequences().length === 0, validateSequences());
 
   // 6. Rendered copy, before and after the change.
-  const render = (seqKey: string, stepKey: string, nowIso: string, tweak?: (c: ReturnType<typeof sampleBusinessContext>) => void) => {
+  const render = (seqKey: string, stepKey: string, nowIso: string, tweak?: (c: ReturnType<typeof sampleBusinessContext>) => void, schedule = ps.DEFAULT_PRICE_SCHEDULE) => {
     setNow(nowIso);
     const s = getSequence(seqKey)!;
     const step = s.steps.find((x) => x.key === stepKey);
     if (!step || step.kind !== "email") throw new Error(`no email ${seqKey}:${stepKey}`);
-    const c = sampleBusinessContext(new Date(nowIso));
+    const c = sampleBusinessContext(new Date(nowIso), schedule);
     tweak?.(c);
     const link = buildLinkResolver({ ctx: c, sequenceKey: s.key, stepKey: step.key, preview: true });
     const r = renderLifecycleEmail({ step, content: step.content, ctx: c, link, footer: buildFooterLinks({ ctx: c, preview: true }) });
@@ -146,7 +171,11 @@ async function main() {
   const l1x = render("price_lock_in", "l1_announce", "2026-12-30T16:00:00Z", expired);
   check("L1 expired gets comeback", l1x.text.includes("$9 for your first month") && l1x.text.includes("offer=comeback"), l1x.text);
   const l4 = render("price_lock_in", "l4_last_day", "2027-01-29T16:00:00Z");
-  check("L4 subject", l4.subject === "Last day to lock in $29 a month", l4.subject);
+  check("L5 subject", l4.subject === "Last day to lock in $29 a month", l4.subject);
+  const l1Moved = render("price_lock_in", "l1_announce", "2027-01-10T16:00:00Z", undefined, moved);
+  check("moved: L1 says February 27", l1Moved.subject === "Lock in $29 a month before February 27" && l1Moved.text.includes("Before February 27"), l1Moved.subject);
+  const b6Moved = render("trial_conversion", "b6_offer", "2027-02-05T16:00:00Z", undefined, moved);
+  check("moved: B6 on Feb 5 still $24/$29 with lock-in", b6Moved.text.includes("$24 a month for your first 3 months") && b6Moved.text.includes("keep $29/mo"), b6Moved.text);
 
   const b6In = render("trial_conversion", "b6_offer", "2027-01-10T16:00:00Z");
   check("B6 in window shows lock-in", b6In.text.includes("Subscribe before January 30 and keep $29/mo"), b6In.text);

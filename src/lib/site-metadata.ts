@@ -1,6 +1,5 @@
 import { pwaAppleIcon, pwaAppleMetadata, pwaIconVersion } from "@/lib/pwa/metadata";
 import type { Metadata } from "next";
-import { listPricesAt, priceFigures } from "@/lib/pricing-schedule";
 
 /** Brand guide: Portal Indigo — PWA theme / status bar. */
 export const SITE_THEME_COLOR = "#4F46E5" as const;
@@ -78,17 +77,9 @@ export const SITE = {
    * Quotable product definition for marketing pages, JSON-LD and llms.txt. Keep it factual
    * (see docs/marketing/MARKETING-SITE-AUDIT-2026-12.md §2).
    */
-  get definition(): string {
-    // A getter, not a constant: the price comes from the schedule each time it is read, so a warm
-    // server instance never keeps quoting the old price after the change (pricing-schedule.ts).
-    const { monthly } = priceFigures(listPricesAt(new Date()));
-    return `ShootPortal is all-in-one business software for real estate photographers, drone pilots and videographers. It builds your website and local SEO pages, lets clients book and pay online, and runs every job from request to delivery, plus property websites you can sell to agents, for ${monthly} a month.`;
-  },
-  /** Short marketing description (≤155 characters) for the platform homepage and listings. Read per request (getter). */
-  get marketingDescription(): string {
-    const { monthly } = priceFigures(listPricesAt(new Date()));
-    return `Website, local SEO, online booking, client portal, delivery and payments in one ${monthly}/month plan. Sell property websites to agents. Free 14-day trial.`;
-  },
+  /** Price-free so it can never go stale; pages that know the live price use siteDefinitionWithPrice(). */
+  definition:
+    "ShootPortal is all-in-one business software for real estate photographers, drone pilots and videographers. It builds your website and local SEO pages, lets clients book and pay online, and runs every job from request to delivery, plus property websites you can sell to agents, all in one plan.",
   /** Tenant fallback: describes a business's own client portal (used when a business has no tagline). */
   description:
     "Manage estimates, scheduling, client communication, media review, payments, and delivery from one professional portal built for photographers, videographers, drone operators, and media teams.",
@@ -131,4 +122,17 @@ export function metadataFromBusiness(business: {
       description,
     },
   };
+}
+
+/**
+ * SITE.definition with the live monthly price ("... for $29 a month."). Pass the price from the plan
+ * catalog (loadPriceFacts / the plans the page loaded), which flips at the scheduled price change.
+ */
+export function siteDefinitionWithPrice(monthly: string | null | undefined): string {
+  return monthly ? SITE.definition.replace(/, all in one plan\.$/, `, for ${monthly} a month.`) : SITE.definition;
+}
+
+/** Short marketing description (≤155 characters) for the platform homepage, with the live monthly price. */
+export function marketingDescriptionFor(monthly: string | null | undefined): string {
+  return `Website, local SEO, online booking, client portal, delivery and payments in one ${monthly ? `${monthly}/month ` : ""}plan. Sell property websites to agents. Free 14-day trial.`;
 }

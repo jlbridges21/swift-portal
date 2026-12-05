@@ -44,7 +44,7 @@ export type TriggerKey =
   | "low_usage" // paying, no admin login for 21 days (cycle = month)
   | "partner_approved" // partner approved (cycle = none)
   | "access_ended" // trial ended unpaid, subscription ended, or unpaid (cycle = access_ended_at date)
-  | "price_lock_in_window"; // not paying, not comped, during LOCK_IN_CAMPAIGN (pricing-schedule.ts); cycle = price change key
+  | "price_lock_in_window"; // not paying, not comped, while the lock-in campaign runs (pricing-schedule.ts); cycle = price change key
 
 /**
  * Yes/no questions a condition step can ask about a subject. Evaluated against LifecycleContext.
@@ -305,8 +305,11 @@ export type SequenceDefinition = {
    * console) and sends nothing from `endsAt`: emails still due then are skipped, so a "last day"
    * email can never arrive late.
    */
-  schedule?: { startsAt: string; endsAt: string };
+  schedule?: { startsAt: ScheduleEdge; endsAt: ScheduleEdge };
 };
+
+/** A campaign window edge: a fixed ISO instant, or a point of the price schedule (moves with the setting). */
+export type ScheduleEdge = "price_campaign_start" | "price_change" | (string & {});
 
 /** Runtime status of a sequence (lifecycle_sequences.status). New sequences start paused. */
 export type SequenceStatus = "paused" | "active";

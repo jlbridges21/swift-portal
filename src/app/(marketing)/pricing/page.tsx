@@ -19,6 +19,7 @@ import { MarketingShell } from "@/components/marketing/marketing-chrome";
 import { MarketingHomePricing } from "@/components/marketing/marketing-home-pricing";
 import { PriceLockInNote } from "@/components/marketing/price-lock-in-note";
 import { listPricesAt } from "@/lib/pricing-schedule";
+import { loadPriceSchedule } from "@/lib/pricing-schedule-store";
 import { platformPortalBrand } from "@/lib/public-host-chrome";
 import { requirePlatformMarketingHost } from "@/lib/marketing-host";
 import { marketingPageMetadata } from "@/lib/marketing";
@@ -157,7 +158,7 @@ export default async function PricingPage() {
   const savings = studioPlan ? formatAnnualSavingsLongLabel(studioPlan.price_monthly_cents, studioPlan.price_annual_cents) : null;
   const limits = planLimits(studioPlan);
   // Calculators: the live plan price, else the price schedule (read per render, never cached at import).
-  const planMonthly = (studioPlan?.price_monthly_cents ?? listPricesAt(new Date()).monthlyCents) / 100;
+  const planMonthly = (studioPlan?.price_monthly_cents ?? listPricesAt(new Date(), await loadPriceSchedule()).monthlyCents) / 100;
 
   const ctx = { trialDays, studioMonthly: monthly, studioAnnual: annual };
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { SITE_ICONS } from "@/lib/site-metadata";
@@ -40,6 +40,7 @@ export function SignupForm({
   pricing,
   offer = null,
   adminDemo = null,
+  priceNotice = null,
 }: {
   platformRootDomain: string;
   /** Studio plan trial_days for new signups (from plans table). */
@@ -55,6 +56,8 @@ export function SignupForm({
    * "Create without partner referral" option. The server re-verifies on submit.
    */
   adminDemo?: { adminEmail: string | null } | null;
+  /** Server-rendered "lock in the current price" note (PriceLockInNote); renders nothing outside the campaign. */
+  priceNotice?: ReactNode;
 }) {
   const [intent, setIntent] = useState<SignupIntent>(() =>
     initialIntent.path === "subscribe" && !initialIntent.interval
@@ -336,6 +339,7 @@ export function SignupForm({
         <div className="w-full max-w-[440px] sm:rounded-2xl sm:border sm:border-border sm:bg-card sm:p-8 sm:shadow-[0_24px_50px_-40px_rgba(79,70,229,0.45)]">
           <h1 className="text-balance text-2xl font-bold tracking-tight text-heading sm:text-[1.65rem] sm:leading-tight">{headline}</h1>
           <p className="mt-2 text-[0.95rem] leading-relaxed text-muted">{subline}</p>
+          {priceNotice ? <div className="mt-4">{priceNotice}</div> : null}
 
           {adminDemo && (
             <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">

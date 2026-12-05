@@ -22,10 +22,11 @@ import { DEMO_LINKS, MEDIA } from "@/lib/solution-media";
 import { AppWindow, CAPTURE_NOTE, DeviceDuo, LiveExampleLink, PhoneFrame, WinRunEarn } from "@/components/marketing/growth/growth-parts";
 import { jsonLdString } from "@/lib/blog/structured-data";
 import { graph, webPageNode, websiteNode, softwareNode } from "@/lib/marketing-jsonld";
-import { SITE } from "@/lib/site-metadata";
+import { SITE, siteDefinitionWithPrice } from "@/lib/site-metadata";
 import { Testimonials } from "@/components/marketing/testimonials";
 import { ArrowRight, Check } from "lucide-react";
 import { listPricesAt, priceFigures } from "@/lib/pricing-schedule";
+import { loadPriceSchedule } from "@/lib/pricing-schedule-store";
 
 /** The seven buying questions shown on the homepage; the rest live on /pricing and /features. */
 const HOME_FAQ = [
@@ -105,7 +106,7 @@ function SectionEyebrow({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function PlatformLanding({
+export async function PlatformLanding({
   trialDays,
   plans,
 }: {
@@ -116,7 +117,7 @@ export function PlatformLanding({
     plans.find((p) => p.key === "studio") ?? plans.find((p) => p.key !== "founding") ?? plans[0];
   const monthlyPriceLabel = studioPlan
     ? formatPlanPrice(studioPlan.price_monthly_cents)
-    : priceFigures(listPricesAt(new Date())).monthly;
+    : priceFigures(listPricesAt(new Date(), await loadPriceSchedule())).monthly;
   const annualPriceLabel = studioPlan?.price_annual_cents
     ? formatPlanPrice(studioPlan.price_annual_cents)
     : monthlyPriceLabel;
@@ -139,7 +140,7 @@ export function PlatformLanding({
             graph(
               websiteNode(),
               softwareNode(studioPlan ? monthlyPriceLabel : null, trialDays, studioPlan?.price_annual_cents != null ? annualPriceLabel : null),
-              webPageNode("/", SITE.title, SITE.definition)
+              webPageNode("/", SITE.title, siteDefinitionWithPrice(monthlyPriceLabel))
             )
           ),
         }}

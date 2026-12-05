@@ -16,7 +16,8 @@
  */
 import { revalidatePath } from "next/cache";
 import { createServiceClient } from "@/lib/supabase/server";
-import { PRICE_CHANGE, catalogCents, isPriceChangeInEffect } from "@/lib/pricing-schedule";
+import { catalogCents, isPriceChangeInEffect, type PriceSchedule } from "@/lib/pricing-schedule";
+import { appliedFlagKey, loadPriceSchedule } from "@/lib/pricing-schedule-store";
 
 export type PriceChangeOutcome =
   | { status: "not_yet" }
@@ -27,8 +28,7 @@ export type PriceChangeOutcome =
 
 /** Per Stripe mode: a preview or local run on test keys must never mark the live remap as done. */
 function flagKey(): string {
-  const mode = (process.env.STRIPE_SECRET_KEY ?? "").startsWith("sk_live_") ? "live" : "test";
-  return `price_change:${PRICE_CHANGE.key}:${mode}`;
+  return appliedFlagKey((process.env.STRIPE_SECRET_KEY ?? "").startsWith("sk_live_") ? "live" : "test");
 }
 
 // One process only needs to find out once that it already ran.
@@ -36,15 +36,17 @@ let appliedInProcess = false;
 let inFlight: Promise<PriceChangeOutcome> | null = null;
 
 export async function applyScheduledPriceChange(now: Date = new Date()): Promise<PriceChangeOutcome> {
-  if (!isPriceChangeInEffect(now)) return { status: "not_yet" };
+  // The date is a super admin setting (/platform/plans); loadPriceSchedule caches it for 30 seconds.
+  const schedule = await loadPriceSchedule();
+  if (!isPriceChangeInEffect(now, schedule)) return { status: "not_yet" };
   if (appliedInProcess) return { status: "already_applied" };
-  inFlight ??= run().finally(() => {
+  inFlight ??= run(schedule).finally(() => {
     inFlight = null;
   });
   return inFlight;
 }
 
-async function run(): Promise<PriceChangeOutcome> {
+async function run(schedule: PriceSchedule): Promise<PriceChangeOutcome> {
   try {
     const db = await createServiceClient();
     const flag = await db.from("platform_flags").select("key").eq("key", flagKey()).maybeSingle();
@@ -57,12 +59,12 @@ async function run(): Promise<PriceChangeOutcome> {
     const { data: plan, error } = await db
       .from("plans")
       .select("id, key, price_monthly_cents, price_annual_cents")
-      .eq("key", PRICE_CHANGE.planKey)
+      .eq("key", schedule.planKey)
       .maybeSingle();
-    if (error || !plan) return { status: "failed", error: error?.message ?? `plan ${PRICE_CHANGE.planKey} not found` };
+    if (error || !plan) return { status: "failed", error: error?.message ?? `plan ${schedule.planKey} not found` };
 
-    const before = catalogCents(PRICE_CHANGE.before);
-    const after = catalogCents(PRICE_CHANGE.after);
+    const before = catalogCents(schedule.before);
+    const after = catalogCents(schedule.after);
     const isBefore = plan.price_monthly_cents === before.price_monthly_cents && plan.price_annual_cents === before.price_annual_cents;
     const isAfter = plan.price_monthly_cents === after.price_monthly_cents && plan.price_annual_cents === after.price_annual_cents;
 
@@ -79,7 +81,7 @@ async function run(): Promise<PriceChangeOutcome> {
         .from("plans")
         .update({
           stripe_price_sync_ok: sync.ok,
-          stripe_price_sync_message: `Scheduled price change ${PRICE_CHANGE.key}: ${sync.message}`,
+          stripe_price_sync_message: `Scheduled price change ${schedule.key}: ${sync.message}`,
           stripe_price_sync_at: new Date().toISOString(),
           stripe_price_sync_mode: sync.mode,
         })
@@ -104,7 +106,7 @@ async function run(): Promise<PriceChangeOutcome> {
     } catch (err) {
       console.warn("[price-schedule] revalidate failed", err instanceof Error ? err.message : err);
     }
-    console.info("[price-schedule]", PRICE_CHANGE.key, outcome);
+    console.info("[price-schedule]", schedule.key, outcome);
     return outcome;
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);

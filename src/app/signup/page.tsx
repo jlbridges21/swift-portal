@@ -1,3 +1,4 @@
+import { PriceLockInNote } from "@/components/marketing/price-lock-in-note";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cookies, headers } from "next/headers";
@@ -102,6 +103,7 @@ export default async function SignupPage({
           pricing={pricing}
           offer={offer}
           adminDemo={demo?.ok ? { adminEmail: demo.actorEmail } : null}
+          priceNotice={<PriceLockInNote />}
         />
         <MarketingScrollReset />
         <MarketingAnalytics eventType="signup_start" />

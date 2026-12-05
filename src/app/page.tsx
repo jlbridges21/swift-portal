@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { loadPriceFacts } from "@/lib/price-facts-server";
 import { BrandProvider } from "@/components/brand/brand-provider";
 import { AuthFragmentHandler } from "@/components/auth/auth-fragment-handler";
 import { PlatformLanding } from "@/components/landing/platform-landing";
@@ -17,7 +18,7 @@ import {
 } from "@/lib/entitlements";
 import { loadResolvedLandingPage } from "@/lib/resolve-landing-page";
 import { marketingPageMetadata } from "@/lib/marketing";
-import { SITE } from "@/lib/site-metadata";
+import { SITE, marketingDescriptionFor } from "@/lib/site-metadata";
 import { SiteHome } from "@/components/website/site-home";
 import { StandaloneLaunchRedirect } from "@/components/pwa/standalone-launch-redirect";
 import { SiteNavProvider } from "@/components/website/site-ui";
@@ -63,7 +64,7 @@ export async function generateMetadata(): Promise<Metadata> {
   // Platform homepage only (tenants return above). SITE.description stays the tenant fallback.
   return marketingPageMetadata({
     title: SITE.title,
-    description: SITE.marketingDescription,
+    description: marketingDescriptionFor((await loadPriceFacts()).monthly),
     path: "/",
   });
 }

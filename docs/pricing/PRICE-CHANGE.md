@@ -1,10 +1,24 @@
 # Price change on January 30, 2027 ($29 → $39 for new subscribers)
 
-Source of truth: `src/lib/pricing-schedule.ts`. Check it all with `npx tsx scripts/verify-price-schedule.ts`.
+Source of truth: `src/lib/pricing-schedule.ts` (prices, the default date) and the **Price change date** setting on
+/platform/plans (`platform_flags` "price_schedule", read by `loadPriceSchedule()`). Check it all with
+`npx tsx scripts/verify-price-schedule.ts`.
+
+## Moving the date
+
+Open /platform/plans → Scheduled price change → pick a new date → Save date. It becomes 12:00 AM Central on that
+date. Everything follows:
+- the switch itself;
+- the campaign window and the "N days before" send dates (the engine re-checks waits on wake);
+- every {{priceChangeDate}} / {{lockInLastDay}} in the emails;
+- the lock-in notes on the site (saving revalidates every page).
+
+The date has to be tomorrow or later, and it locks once the new price has taken effect. Move it before the
+3-weeks-left reminder if you can, so nobody gets a reminder for a date that then changes.
 
 ## What changes, for whom
 
-| | Before Jan 30 | From Jan 30, 12:00 AM Central |
+| | Before the date | From the date (default Jan 30), 12:00 AM Central |
 | --- | --- | --- |
 | Monthly | $29 | $39 |
 | Annual | $288 ($24/mo) | $390 ($32.50/mo) |
@@ -23,7 +37,7 @@ Source of truth: `src/lib/pricing-schedule.ts`. Check it all with `npx tsx scrip
 
 ## How the switch happens (no one has to do anything)
 
-The first lifecycle cron run (every 10 minutes) or checkout after 06:00 UTC on January 30 calls
+The first lifecycle cron run (every 10 minutes) or checkout after the moment calls
 `applyScheduledPriceChange()` (`src/lib/pricing-schedule-server.ts`):
 
 1. It updates the Studio row in `plans` to 3900 / 3250 (annual is stored per month).
@@ -31,28 +45,28 @@ The first lifecycle cron run (every 10 minutes) or checkout after 06:00 UTC on J
    /platform. That creates or reuses the $39 and $390 Prices on the same product. The old Prices stay
    live for the subscriptions that use them, and `findPlanKeyByStripePriceId` still maps them to Studio.
 3. It refreshes every static page (`revalidatePath("/", "layout")`). The marketing site already reads
-   prices from the plans table.
-4. It writes `platform_flags` `price_change:studio-2027-01-30:<stripe mode>` so it never runs twice
+   prices from the plans table, so marketing pages carry no date logic of their own.
+4. It writes `platform_flags` `price_change:studio-29-to-39:<stripe mode>` so it never runs twice
    and never overwrites a price someone edits by hand later.
 
 The comeback coupon is sized to the Price actually charged, so the first month is $9 either way.
 
 ## The lock-in campaign (sequence L, `price_lock_in`)
 
-- **When:** it switches itself on December 30, 2026 at 9:30 AM Central, unless someone pauses it in
-  /platform/automations, and sends nothing from the moment the price changes.
-- **Who:** every business that isn't paying (live trials, expired trials, canceled accounts), not comped,
-  suspended or suppressed. Subscribers never enter. Marketing preferences and send caps apply.
+- **When:** it runs by itself from December 5, 2026, 9:30 AM Central, until the change date, unless someone
+  pauses it in /platform/automations. It sends nothing once the date passes.
+- **Who:** every business that isn't paying: live trials (including every trial that starts before the date),
+  expired trials and canceled accounts. Not comped, suspended or suppressed accounts. Paying subscribers never
+  enter. Marketing preferences and send caps apply.
 - **Emails:**
-  - L1 announcement, on December 30 or when a new trial starts.
-  - L2 on January 20, a founder note: 10 days left.
-  - L3 on January 27: 3 days left.
-  - L4 on January 29, the last day.
-- **Where the button goes:** "Lock in $29 a month" opens Subscribe & Save on a live trial, and the $9
-  comeback offer otherwise.
-- **The rest of the site:** while the window is open, the intro and comeback offer cards in the other
-  sequences add a "subscribe before January 30 and keep $29" line. The pricing page, the home pricing
-  card and the billing plan picker show the same note.
+  - L1 announcement, 2 mornings after entry (a new trial's welcome emails go first).
+  - L2, 3 weeks before; L3, 10 days before; L4, 3 days before; L5, the last day.
+  - A late enrollee only gets what's still ahead.
+- **Where the button goes:** "Lock in $29 a month" opens Subscribe & Save on a live trial, and the $9 comeback
+  offer otherwise.
+- **The rest of the site, while the campaign runs:**
+  - The intro and comeback offer cards in the other sequences add a "subscribe before {date} and keep $29" line.
+  - The pricing page, the home pricing card, /signup and the billing plan picker show the same note.
 
 ## Open items for Jackson
 
