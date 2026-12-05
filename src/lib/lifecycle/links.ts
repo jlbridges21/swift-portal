@@ -50,6 +50,16 @@ function destinationPath(key: LifecycleLinkKey, ctx: LifecycleContext): string {
       return "/admin/settings#settings-payments";
     case "website":
       return "/admin/sites/business";
+    case "seoVisibility":
+      return "/admin/sites/seo";
+    case "calendar":
+      return "/admin/calendar";
+    case "media":
+      return "/admin/media";
+    case "propertyWebsites":
+      return "/admin/sites/property";
+    case "photoEditor":
+      return "/admin/photo-editor";
     case "team":
       return "/admin/settings#settings-team";
     case "billing":

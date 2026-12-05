@@ -172,6 +172,7 @@ export const EMAIL_IMAGES = {
   website: { w: 1040, h: 650 },
   "team-pay": { w: 1040, h: 650 },
   "folder-vs-gallery": { w: 1040, h: 585 },
+  calendar: { w: 1040, h: 650 },
 } as const;
 export type EmailImageKey = keyof typeof EMAIL_IMAGES;
 

@@ -84,6 +84,7 @@ const KNOWN_VARIABLES = new Set<string>(Object.keys(SAMPLE_VARIABLES));
 
 const KNOWN_LINKS = new Set<string>([
   "dashboard", "newProject", "branding", "bookingPage", "payments", "website", "team", "billing",
+  "seoVisibility", "calendar", "media", "propertyWebsites", "photoEditor",
   "checkoutIntro", "checkoutAnnual", "checkoutComeback", "checkoutBest", "switchAnnual", "updateCard", "keepAccount",
   "extend", "reopen", "reason:price", "reason:time", "reason:feature", "reason:switch",
   "nps:0", "nps:1", "nps:2", "nps:3", "nps:4", "nps:5", "nps:6", "nps:7", "nps:8", "nps:9", "nps:10",
@@ -95,7 +96,7 @@ const KNOWN_LINKS = new Set<string>([
 const EMOJI_SUBJECT_CODES = new Set(["A5", "F1"]);
 const BILLING_SEQUENCES = new Set(["dunning", "cancellation", "data_retention", "card_expiring", "annual_renewal"]);
 /** Upper-case words that are fine (acronyms). */
-const CAPS_ALLOWED = new Set(["OK", "SEO", "MLS", "GIF", "NPS", "PS"]);
+const CAPS_ALLOWED = new Set(["OK", "SEO", "MLS", "GIF", "NPS", "PS", "FAQ", "QR", "RAW", "HDR", "NEF", "ARW", "DNG", "CSV", "PDF"]);
 
 const EMOJI_RE = new RegExp("\\p{Extended_Pictographic}", "gu");
 const DASH_RE = /[–—]/;
