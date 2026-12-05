@@ -72,15 +72,15 @@ const steps: SequenceStep[] = [
     category: "account",
     content: {
       subject: "Would you leave ShootPortal a quick review?",
-      preheader: "2 minutes on Google helps other photographers find us.",
+      preheader: "A few minutes on G2 helps other photographers find us.",
       body: [
         "Hi {{firstName}},",
         "Thank you for the high score. Honestly, it made my day.",
-        "Could I ask one more favor? A short Google review is the most helpful thing for a small business like ShootPortal. Other photographers read them before they ever try us.",
+        "Could I ask one more favor? A short review on G2, the software review site, is the most helpful thing for a small business like ShootPortal. Other photographers read them before they ever try us.",
         "Two or three sentences is plenty. If you're stuck, answer one of these:",
         "- What were you using before ShootPortal?\n- What do your clients say about the galleries?\n- Which feature would you miss most?",
       ].join("\n\n"),
-      cta: { label: "Leave a Google review", link: "review" },
+      cta: { label: "Leave a review on G2", link: "review" },
     },
     next: "f_wait_referral",
   }),

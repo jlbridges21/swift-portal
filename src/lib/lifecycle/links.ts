@@ -15,6 +15,9 @@ import { getSiteUrl } from "@/lib/site-metadata";
 import type { LifecycleContext } from "@/lib/lifecycle/context";
 import type { LifecycleLinkKey } from "@/lib/lifecycle/types";
 
+/** ShootPortal's review form on G2 (the "Leave a review" button in emails). */
+export const G2_REVIEW_URL = "https://www.g2.com/products/shootportal/take_survey?source_type=user_profile";
+
 const ACTION_KEYS = new Set(["extend", "reopen", "keepPosted", "stopEmails", "keepAccount"]);
 
 /** The token action for a one-click link key, or null for an ordinary link. */
@@ -96,7 +99,8 @@ function destinationPath(key: LifecycleLinkKey, ctx: LifecycleContext): string {
       // signup. Emails that want the shareable URL in the text can use ctx.referralUrl directly.
       return "/billing#referral";
     case "review":
-      return process.env.LIFECYCLE_REVIEW_URL?.trim() || `mailto:${founderEmail()}?subject=${encodeURIComponent("Review")}`;
+      // ShootPortal's G2 review form. LIFECYCLE_REVIEW_URL can point it somewhere else.
+      return process.env.LIFECYCLE_REVIEW_URL?.trim() || G2_REVIEW_URL;
     case "partnerDashboard":
       return "/partner/dashboard";
     case "partnerKit":
