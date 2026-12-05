@@ -211,7 +211,7 @@ export function buildFooterLinks(input: {
   if (input.preview || !recipient) {
     return {
       preferences: `${site}/email-preferences`,
-      unsubscribe: `${site}/email-preferences?unsubscribe=1`,
+      unsubscribe: `${site}/email-preferences?confirm=unsubscribe`,
       unsubscribePost: `${site}/api/lifecycle/unsubscribe`,
     };
   }

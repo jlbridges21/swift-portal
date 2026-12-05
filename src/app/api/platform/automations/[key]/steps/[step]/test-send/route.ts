@@ -35,7 +35,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ key
   const body = (await request.json().catch(() => ({}))) as { businessId?: unknown };
   const businessId = typeof body.businessId === "string" && UUID.test(body.businessId) ? body.businessId : null;
   try {
-    const preview = await renderStepPreview({ sequenceKey: seq.key, stepKey: step.key, businessId });
+    const preview = await renderStepPreview({ sequenceKey: seq.key, stepKey: step.key, businessId, footerRecipient: to });
     if (!preview) return NextResponse.json({ error: "This email can't be rendered." }, { status: 404 });
     const res = await sendLifecycleEmail({
       to,

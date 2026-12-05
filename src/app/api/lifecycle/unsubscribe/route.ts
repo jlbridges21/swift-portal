@@ -22,10 +22,15 @@ export async function POST(request: NextRequest) {
   return NextResponse.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
 }
 
-/** A person following the List-Unsubscribe URL in a browser: show the preferences page. */
+/**
+ * A person clicking "Unsubscribe" in an email: the preferences page opens on a one-click
+ * "Unsubscribe from marketing emails?" confirmation. GET never unsubscribes by itself, so security
+ * scanners that open every link in an email can't unsubscribe anyone.
+ */
 export async function GET(request: NextRequest) {
   const t = request.nextUrl.searchParams.get("t") ?? "";
   const url = new URL("/email-preferences", request.nextUrl.origin);
   if (t) url.searchParams.set("t", t);
+  url.searchParams.set("confirm", "unsubscribe");
   return redirectTo(url, 302);
 }
