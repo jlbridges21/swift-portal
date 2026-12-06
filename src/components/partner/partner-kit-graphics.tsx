@@ -372,7 +372,7 @@ function downscale(file: File): Promise<string> {
 }
 
 /**
- * Share graphics studio: 12 designs in 3 sizes, drawn in the browser over the partner's own photos
+ * Share graphics studio: 10 designs in 3 sizes, drawn in the browser over the partner's own photos
  * (library, landing photo or an upload) with their brand color. Every word is editable. Settings
  * are kept in this browser per partner.
  */

@@ -567,13 +567,7 @@ export const KIT_GRAPHICS: KitGraphic[] = [
     id: "drive",
     name: "Still using Drive links?",
     layout: "bottom",
-    text: (ctx) => ({ eyebrow: "For real estate photographers", headline: "Still delivering listings with a Drive link?", body: "One branded link. MLS-size downloads. Paid before they download.", cta: cta(ctx) }),
-  },
-  {
-    id: "paid",
-    name: "Pay to unlock",
-    layout: "top",
-    text: (ctx) => ({ eyebrow: "How I deliver", headline: "Agents pay, then the downloads unlock.", body: "I haven't chased an invoice since.", cta: cta(ctx) }),
+    text: (ctx) => ({ eyebrow: "For real estate photographers", headline: "Still delivering listings with a Drive link?", body: "One branded link. Your logo. MLS-size downloads, no login for agents.", cta: cta(ctx) }),
   },
   {
     id: "list",
@@ -591,12 +585,6 @@ export const KIT_GRAPHICS: KitGraphic[] = [
     name: "A page for every town",
     layout: "bottom",
     text: (ctx) => ({ eyebrow: "Get found locally", headline: "A page for every town you shoot in.", body: "Built from your services, filled with your local work.", cta: cta(ctx) }),
-  },
-  {
-    id: "zero",
-    name: "0% of client payments",
-    layout: "center",
-    text: (ctx) => ({ eyebrow: "No cut of your sales", headline: "0% of what your clients pay.", body: "Payments go straight to your Stripe account. One flat monthly plan.", cta: cta(ctx) }),
   },
   {
     id: "nologin",
