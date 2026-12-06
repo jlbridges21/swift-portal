@@ -2,12 +2,12 @@
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import QRCode from "qrcode";
-import { Check, Copy, Download, Film, Image as ImageIcon, Lightbulb, Mail, MessageSquareQuote, Play, QrCode, ShieldCheck, Sparkles } from "lucide-react";
+import { Check, Copy, Download, Film, Image as ImageIcon, Lightbulb, Mail, MessageSquareQuote, Play, QrCode, RotateCcw, ShieldCheck, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { PartnerKitGraphics } from "@/components/partner/partner-kit-graphics";
 import {
-  KIT_CARD_DESIGNS,
-  KIT_CARD_FORMATS,
   KIT_CHANNEL_LABELS,
+  KIT_DISCLOSURE_LABELS,
   KIT_GUIDELINES,
   KIT_MEDIA,
   kitCalendar,
@@ -17,8 +17,11 @@ import {
   kitProofPoints,
   kitScripts,
   kitShareLink,
-  type KitCardFormat,
+  renderKitText,
   type KitChannel,
+  type KitDisclosure,
+  type KitPost,
+  type KitVoice,
   type PartnerKitContext,
 } from "@/lib/partner-kit-content";
 
@@ -88,10 +91,11 @@ const NAV = [
 
 /**
  * The partner marketing kit: personalized share graphics, ready-made posts for every channel,
- * video scripts, talking points, downloadable media and a 30-day plan. `cardQuery` is added to
- * share-card URLs (the platform preview passes ?partner=<id>).
+ * video scripts, talking points, downloadable media and a 30-day plan. `photoQuery` is added to
+ * the photo API ("" for the signed-in partner, "partner=<id>" for the platform preview, null for
+ * the sample with kit photos only).
  */
-export function PartnerMarketingKit({ ctx, cardQuery = "", helpEmail, preview = false }: { ctx: PartnerKitContext; cardQuery?: string; helpEmail: string; preview?: boolean }) {
+export function PartnerMarketingKit({ ctx, photoQuery = "", helpEmail, preview = false, usesShootPortal = true }: { ctx: PartnerKitContext; photoQuery?: string | null; helpEmail: string; preview?: boolean; usesShootPortal?: boolean }) {
   const [copied, copy] = useCopy();
   const shareLink = kitShareLink(ctx);
   const posts = useMemo(() => kitPosts(ctx), [ctx]);
@@ -102,8 +106,10 @@ export function PartnerMarketingKit({ ctx, cardQuery = "", helpEmail, preview = 
   const calendar = useMemo(() => kitCalendar(), []);
   const channels = useMemo(() => Array.from(new Set(posts.map((p) => p.channel))), [posts]);
   const [channel, setChannel] = useState<KitChannel | "all">("all");
-  const shown = channel === "all" ? posts : posts.filter((p) => p.channel === channel);
-  const [format, setFormat] = useState<KitCardFormat>("square");
+  const [voice, setVoice] = useState<KitVoice>(usesShootPortal ? "user" : "any");
+  const [disclosure, setDisclosure] = useState<KitDisclosure>("short");
+  const voicePosts = voice === "user" ? posts : posts.filter((p) => p.voice === "any");
+  const shown = channel === "all" ? voicePosts : voicePosts.filter((p) => p.channel === channel);
   const [qr, setQr] = useState<string | null>(null);
 
   useEffect(() => {
@@ -136,11 +142,7 @@ export function PartnerMarketingKit({ ctx, cardQuery = "", helpEmail, preview = 
   const totalTasks = calendar.reduce((a, w) => a + w.tasks.length, 0);
   const doneCount = Object.values(done).filter(Boolean).length;
 
-  const cardUrl = (design: string, fmt: KitCardFormat, download = false) => {
-    const q = new URLSearchParams({ design, format: fmt });
-    if (download) q.set("download", "1");
-    return `/api/partner/kit/card?${q.toString()}${cardQuery ? `&${cardQuery}` : ""}`;
-  };
+
 
   return (
     <div className="space-y-6">
@@ -199,7 +201,7 @@ export function PartnerMarketingKit({ ctx, cardQuery = "", helpEmail, preview = 
         <ol className="grid gap-3 md:grid-cols-3">
           {[
             { n: 1, t: "Put your link where people already look", d: "Your Instagram bio, your website footer and your email signature. Set it once, it works forever." },
-            { n: 2, t: "Post one thing", d: "Grab the \"still using Drive links?\" post below and share it in one group you're active in. Two minutes." },
+            { n: 2, t: "Post one thing", d: "Ask the \"how are you delivering to agents?\" question in a group you're in, reply to answers, and share your link in the comments when people ask." },
             { n: 3, t: "Answer one question", d: "Next time someone asks \"how do you deliver photos?\", paste the reply template. Those readers are already looking." },
           ].map((s) => (
             <li key={s.n} className="rounded-xl border border-border bg-subtle/40 p-4">
@@ -230,83 +232,75 @@ export function PartnerMarketingKit({ ctx, cardQuery = "", helpEmail, preview = 
       <Section
         id="kit-graphics"
         icon={<ImageIcon className="h-5 w-5" />}
-        title="Share graphics, made for you"
-        intro={`Each graphic has your name${ctx.offerShort ? ", your discount" : ""} and a QR code to your link. Pick a size, then download.`}
+        title="Share graphics, made with your photos"
+        intro="12 designs in 3 sizes, drawn over your own work in your brand color. Change the photo, pick a color, edit every word, then download."
       >
-        <div role="tablist" aria-label="Graphic size" className="flex flex-wrap gap-1">
-          {(Object.keys(KIT_CARD_FORMATS) as KitCardFormat[]).map((f) => (
-            <button
-              key={f}
-              type="button"
-              role="tab"
-              aria-selected={format === f}
-              onClick={() => setFormat(f)}
-              className={cn("min-h-9 rounded-full px-3 text-sm font-medium", format === f ? "bg-slate-900 text-white" : "bg-subtle text-muted hover:text-heading")}
-            >
-              {KIT_CARD_FORMATS[f].label}
-            </button>
-          ))}
-        </div>
-        <p className="mt-2 text-xs text-muted">
-          {KIT_CARD_FORMATS[format].width} × {KIT_CARD_FORMATS[format].height}px. {KIT_CARD_FORMATS[format].hint}.
-        </p>
-        <div className={cn("mt-4 grid gap-4", format === "story" ? "grid-cols-2 md:grid-cols-3" : format === "landscape" ? "md:grid-cols-2 xl:grid-cols-3" : "sm:grid-cols-2 lg:grid-cols-3")}>
-          {KIT_CARD_DESIGNS.map((d) => (
-            <figure key={`${d.id}-${format}`} className="overflow-hidden rounded-xl border border-border bg-subtle">
-              {/* eslint-disable-next-line @next/next/no-img-element -- generated PNG */}
-              <img
-                src={cardUrl(d.id, format)}
-                alt={d.headline}
-                loading="lazy"
-                className="w-full bg-slate-900 object-cover"
-                style={{ aspectRatio: `${KIT_CARD_FORMATS[format].width} / ${KIT_CARD_FORMATS[format].height}` }}
-              />
-              <figcaption className="flex items-center justify-between gap-2 p-3">
-                <span className="truncate text-xs text-muted">{d.eyebrow}</span>
-                <a href={cardUrl(d.id, format, true)} className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-sm font-medium text-heading hover:bg-accent-subtle">
-                  <Download className="h-4 w-4" aria-hidden />
-                  PNG
-                </a>
-              </figcaption>
-            </figure>
-          ))}
-        </div>
+        <PartnerKitGraphics ctx={ctx} photoQuery={photoQuery} />
       </Section>
 
-      <Section id="kit-posts" icon={<MessageSquareQuote className="h-5 w-5" />} title="Ready-made posts" intro="Written for photographers, filled in with your link. Copy as is, or change a few words so it sounds like you.">
-        <div role="tablist" aria-label="Channel" className="flex flex-wrap gap-1">
-          {(["all", ...channels] as const).map((c) => (
-            <button
-              key={c}
-              type="button"
-              role="tab"
-              aria-selected={channel === c}
-              onClick={() => setChannel(c)}
-              className={cn("min-h-9 rounded-full px-3 text-sm font-medium", channel === c ? "bg-slate-900 text-white" : "bg-subtle text-muted hover:text-heading")}
-            >
-              {c === "all" ? `All (${posts.length})` : KIT_CHANNEL_LABELS[c]}
-            </button>
-          ))}
+      <Section
+        id="kit-posts"
+        icon={<MessageSquareQuote className="h-5 w-5" />}
+        title="Ready-made posts"
+        intro="Written the way photographers talk to each other: a real problem first, ShootPortal once, your link last. Edit anything before you copy, and fill in the [brackets]."
+      >
+        <div className="space-y-3 rounded-xl border border-border bg-subtle/40 p-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="w-24 shrink-0 text-xs font-semibold uppercase tracking-wide text-muted">I&apos;m posting as</span>
+            {(
+              [
+                ["user", "Someone who uses ShootPortal"],
+                ["any", "Someone who recommends it"],
+              ] as const
+            ).map(([v, label]) => (
+              <button
+                key={v}
+                type="button"
+                aria-pressed={voice === v}
+                onClick={() => setVoice(v)}
+                className={cn("min-h-9 rounded-full px-3 text-sm font-medium", voice === v ? "bg-slate-900 text-white" : "bg-card text-muted ring-1 ring-border hover:text-heading")}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="w-24 shrink-0 text-xs font-semibold uppercase tracking-wide text-muted">Disclosure</span>
+            {(Object.keys(KIT_DISCLOSURE_LABELS) as KitDisclosure[]).map((d) => (
+              <button
+                key={d}
+                type="button"
+                aria-pressed={disclosure === d}
+                onClick={() => setDisclosure(d)}
+                className={cn("min-h-9 rounded-full px-3 text-sm font-medium", disclosure === d ? "bg-slate-900 text-white" : "bg-card text-muted ring-1 ring-border hover:text-heading")}
+              >
+                {KIT_DISCLOSURE_LABELS[d]}
+              </button>
+            ))}
+            <span className="text-xs text-muted">Added next to your link. The FTC requires one.</span>
+          </div>
+          <div role="tablist" aria-label="Channel" className="flex flex-wrap gap-1 pt-1">
+            {(["all", ...channels] as const).map((c) => {
+              const count = c === "all" ? voicePosts.length : voicePosts.filter((p) => p.channel === c).length;
+              if (!count) return null;
+              return (
+                <button
+                  key={c}
+                  type="button"
+                  role="tab"
+                  aria-selected={channel === c}
+                  onClick={() => setChannel(c)}
+                  className={cn("min-h-9 rounded-full px-3 text-sm font-medium", channel === c ? "bg-accent text-white" : "bg-card text-muted ring-1 ring-border hover:text-heading")}
+                >
+                  {c === "all" ? `All (${count})` : `${KIT_CHANNEL_LABELS[c]} (${count})`}
+                </button>
+              );
+            })}
+          </div>
         </div>
         <div className="mt-4 grid gap-4 lg:grid-cols-2">
           {shown.map((p) => (
-            <article key={p.id} className="flex flex-col rounded-xl border border-border">
-              <header className="flex items-start justify-between gap-3 border-b border-border px-4 py-3">
-                <div className="min-w-0">
-                  <p className="text-[11px] font-semibold uppercase tracking-wide text-accent">{KIT_CHANNEL_LABELS[p.channel]}</p>
-                  <h3 className="text-sm font-semibold text-heading">{p.title}</h3>
-                  <p className="mt-0.5 text-xs text-muted">{p.when}</p>
-                </div>
-                <CopyButton id={p.id} text={p.subject ? `Subject: ${p.subject}\n\n${p.text}` : p.text} copied={copied} onCopy={copy} />
-              </header>
-              {p.subject ? (
-                <p className="border-b border-border bg-subtle/40 px-4 py-2 text-sm">
-                  <span className="text-muted">Subject: </span>
-                  <span className="font-medium text-heading">{p.subject}</span>
-                </p>
-              ) : null}
-              <p className="flex-1 whitespace-pre-wrap px-4 py-3 text-sm leading-relaxed text-foreground">{p.text}</p>
-            </article>
+            <PostCard key={p.id} post={p} link={shareLink} disclosure={disclosure} storeKey={`sp-kit-post:${ctx.referralCode}:${p.id}`} copied={copied} onCopy={copy} />
           ))}
         </div>
       </Section>
@@ -495,5 +489,85 @@ export function PartnerMarketingKit({ ctx, cardQuery = "", helpEmail, preview = 
         </a>
       </div>
     </div>
+  );
+}
+
+function PostCard({ post, link, disclosure, storeKey, copied, onCopy }: { post: KitPost; link: string; disclosure: KitDisclosure; storeKey: string; copied: string | null; onCopy: (k: string, t: string) => void }) {
+  const [draft, setDraft] = useState<string | null>(null);
+  useEffect(() => {
+    try {
+      setDraft(window.localStorage.getItem(storeKey));
+    } catch {
+      /* storage blocked */
+    }
+  }, [storeKey]);
+  const base = post.text;
+  const text = draft ?? base;
+  const save = (v: string | null) => {
+    setDraft(v);
+    try {
+      if (v === null) window.localStorage.removeItem(storeKey);
+      else window.localStorage.setItem(storeKey, v);
+    } catch {
+      /* storage blocked */
+    }
+  };
+  // Show the link filled in while editing; {link} stays the placeholder underneath.
+  const shownText = text.replaceAll("{link}", link);
+  const finalText = renderKitText(text, link, disclosure);
+  const copyText = post.subject ? `Subject: ${post.subject}\n\n${finalText}` : finalText;
+  const comment = post.comment ? renderKitText(post.comment, link, disclosure) : null;
+  const hasBrackets = /\[[^\]]+\]/.test(text);
+  return (
+    <article className="flex flex-col rounded-xl border border-border">
+      <header className="flex items-start justify-between gap-3 border-b border-border px-4 py-3">
+        <div className="min-w-0">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-accent">{KIT_CHANNEL_LABELS[post.channel]}</p>
+          <h3 className="text-sm font-semibold text-heading">{post.title}</h3>
+          <p className="mt-0.5 text-xs text-muted">{post.when}</p>
+          <div className="mt-1.5 flex flex-wrap gap-1">
+            {post.features.map((f) => (
+              <span key={f} className="rounded-full bg-subtle px-2 py-0.5 text-[11px] font-medium text-muted">
+                {f}
+              </span>
+            ))}
+          </div>
+        </div>
+        <CopyButton id={post.id} text={copyText} copied={copied} onCopy={onCopy} primary />
+      </header>
+      {post.subject ? (
+        <p className="border-b border-border bg-subtle/40 px-4 py-2 text-sm">
+          <span className="text-muted">Subject: </span>
+          <span className="font-medium text-heading">{post.subject}</span>
+        </p>
+      ) : null}
+      <textarea
+        value={shownText}
+        onChange={(e) => save(e.target.value.replaceAll(link, "{link}"))}
+        rows={Math.min(16, Math.max(4, Math.ceil(shownText.length / 62) + shownText.split("\n").length))}
+        aria-label={`Edit ${post.title}`}
+        className="w-full flex-1 resize-y border-0 bg-transparent px-4 py-3 text-sm leading-relaxed text-foreground focus:outline-none focus:ring-2 focus:ring-inset focus:ring-accent/40"
+      />
+      <footer className="space-y-2 border-t border-border px-4 py-2.5">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
+          {hasBrackets ? <span className="font-medium text-amber-700">Fill in the [brackets] before posting.</span> : <span>Click the text to edit it.</span>}
+          {draft !== null ? (
+            <button type="button" onClick={() => save(null)} className="inline-flex items-center gap-1 font-medium text-accent hover:underline">
+              <RotateCcw className="h-3 w-3" aria-hidden />
+              Reset
+            </button>
+          ) : null}
+        </div>
+        {comment ? (
+          <div className="rounded-lg bg-subtle/60 p-3">
+            <div className="flex items-start justify-between gap-2">
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted">First comment (your link)</p>
+              <CopyButton id={`${post.id}-comment`} text={comment} copied={copied} onCopy={onCopy} label="Copy comment" />
+            </div>
+            <p className="mt-1 whitespace-pre-wrap text-sm text-heading">{comment}</p>
+          </div>
+        ) : null}
+      </footer>
+    </article>
   );
 }

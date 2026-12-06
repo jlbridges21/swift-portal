@@ -1,11 +1,13 @@
 /**
  * Partner marketing kit: every ready-to-use asset a partner can copy, personalized with their
- * link, discount and name. Pure (no server imports) so the partner page, the platform preview
- * and the emails can all use it.
+ * link, discount and name. Pure (no server imports) so the partner page and the platform preview
+ * share it.
  *
- * Copy rules (owner, 2026-12-04): no em dashes or arrows, never promise Google rankings or
- * income, lead with the website / town pages, galleries and payments, and always call
- * self-booking optional. Facts must match src/lib/product-facts.ts.
+ * Copy rules (owner, 2026-12-04/06):
+ * - No em dashes or arrows. Never promise Google rankings or income. Booking is always optional.
+ * - Write like a photographer talking to other photographers, not like an ad. Lead with a real
+ *   problem or a story, mention ShootPortal once, and put the link last (or in a comment).
+ * - Facts must match src/lib/product-facts.ts.
  */
 
 export type PartnerKitContext = {
@@ -25,24 +27,37 @@ export type PartnerKitContext = {
   monthlyPrice: string | null;
   trialDays: number;
   commissionPct: number;
+  /** Graphic overlay colors: the partner's landing page or business branding, else ShootPortal's. */
+  brandPrimary: string;
+  brandAccent: string;
 };
 
+/* ---------------------------------------------------------------- posts */
+
 export type KitChannel = "facebook" | "instagram" | "linkedin" | "x" | "youtube" | "reply" | "email" | "dm";
+
+/**
+ * "user": written as someone who runs their business on ShootPortal.
+ * "any": true whether or not the partner uses it (educators, coaches, communities).
+ */
+export type KitVoice = "user" | "any";
 
 export type KitPost = {
   id: string;
   channel: KitChannel;
+  voice: KitVoice;
   title: string;
-  /** Who it's for or when to use it. */
+  /** Where and when it works. */
   when: string;
+  /** Features the post shows off, as short chips. */
+  features: string[];
   /** Email subject line, emails only. */
   subject?: string;
+  /** {link} is replaced with the partner's link. [Brackets] are for the partner to fill in. */
   text: string;
+  /** A first comment to post under it (many groups don't allow links in the post itself). */
+  comment?: string;
 };
-
-export type KitScript = { id: string; title: string; length: string; when: string; beats: { label: string; say: string; show: string }[] };
-export type KitObjection = { q: string; a: string };
-export type KitWeek = { week: string; focus: string; tasks: string[] };
 
 export const KIT_CHANNEL_LABELS: Record<KitChannel, string> = {
   facebook: "Facebook groups",
@@ -50,7 +65,7 @@ export const KIT_CHANNEL_LABELS: Record<KitChannel, string> = {
   linkedin: "LinkedIn",
   x: "X and Threads",
   youtube: "YouTube",
-  reply: "Replies in threads",
+  reply: "Replies",
   email: "Email",
   dm: "Direct messages",
 };
@@ -60,15 +75,28 @@ export function kitShareLink(ctx: PartnerKitContext): string {
   return ctx.landingUrl ?? ctx.link;
 }
 
-function trialLine(ctx: PartnerKitContext): string {
-  return ctx.trialDays > 0 ? `${ctx.trialDays}-day free trial, no credit card` : "free trial, no credit card";
-}
-
-function offerLine(ctx: PartnerKitContext, lead = "My link gets you"): string {
-  return ctx.offerShort ? `${lead} ${ctx.offerShort}.` : "";
+function trial(ctx: PartnerKitContext): string {
+  return ctx.trialDays > 0 ? `${ctx.trialDays}-day free trial, no card needed` : "free trial, no card needed";
 }
 
 const join = (...lines: (string | false | null | undefined)[]) => lines.filter(Boolean).join("\n\n");
+
+export type KitDisclosure = "short" | "full";
+
+export const KIT_DISCLOSURE_LABELS: Record<KitDisclosure, string> = {
+  short: "Short: (partner link)",
+  full: "Sentence: I'm a ShootPortal partner...",
+};
+
+/**
+ * Fills in a post: {link} becomes the partner's link plus the chosen disclosure. The FTC wants a
+ * clear disclosure next to the link, so there's no "off" option.
+ */
+export function renderKitText(text: string, link: string, disclosure: KitDisclosure): string {
+  if (!text.includes("{link}")) return text;
+  if (disclosure === "short") return text.replaceAll("{link}", `${link} (partner link)`);
+  return `${text.replaceAll("{link}", link)}\n\nI'm a ShootPortal partner, so I may earn a commission if you sign up.`;
+}
 
 /** One sentence, two sentences and a 30-second version of what ShootPortal is. */
 export function kitPitch(ctx: PartnerKitContext): { oneLiner: string; short: string; elevator: string } {
@@ -79,7 +107,7 @@ export function kitPitch(ctx: PartnerKitContext): { oneLiner: string; short: str
     elevator: join(
       "Most real estate photographers run their business on five tools: a website builder, Google Drive or Dropbox for delivery, a calendar, an invoicing app and a lot of texting.",
       "ShootPortal puts all of it in one place. Setup builds you a website with a page for every town you serve. Agents request shoots and see an estimate from your prices. You deliver photos, video and tours in a portal with your logo, and they pay by card to unlock downloads. Reminders, receipts and payment links go out on their own, and ShootPortal takes 0% of what clients pay.",
-      `There's one plan with every feature${ctx.monthlyPrice ? ` at ${ctx.monthlyPrice} a month` : ""} and a ${trialLine(ctx)}.${ctx.offerShort ? ` Through my link you get ${ctx.offerShort}.` : ""}`
+      `There's one plan with every feature${ctx.monthlyPrice ? ` at ${ctx.monthlyPrice} a month` : ""} and a ${trial(ctx)}.${ctx.offerShort ? ` Through my link you get ${ctx.offerShort}.` : ""}`
     ),
   };
 }
@@ -95,365 +123,417 @@ export function kitProofPoints(ctx: PartnerKitContext): string[] {
     "Property websites for every listing in six designs, which you can include or sell to the agent.",
     "Online booking is optional: let clients pick a time, offer a few times yourself, or keep booking by hand.",
     "Team ready: add photographers and editors with their own permissions and pay plans.",
-    `One plan, every feature${ctx.monthlyPrice ? `, ${ctx.monthlyPrice} a month` : ""}, ${trialLine(ctx)}. Cancel anytime.`,
+    `One plan, every feature${ctx.monthlyPrice ? `, ${ctx.monthlyPrice} a month` : ""}, ${trial(ctx)}. Cancel anytime.`,
   ];
 }
 
 export function kitPosts(ctx: PartnerKitContext): KitPost[] {
-  const L = kitShareLink(ctx);
-  const offer = offerLine(ctx);
-  const disclosure = "(I'm a ShootPortal partner and may earn a commission.)";
+  const offer = ctx.offerShort ? ` My link gets you ${ctx.offerShort}.` : "";
+  const offerSentence = ctx.offerShort ? `If you try it, my link gets you ${ctx.offerShort}: ` : "If you want to try it: ";
   return [
-    /* ---------------- Facebook groups */
+    /* ============ Facebook groups: story first, link in the comments ============ */
     {
-      id: "fb-drive-links",
+      id: "fb-invoices",
       channel: "facebook",
-      title: "The \"still using Drive links?\" post",
-      when: "Real estate photography groups. Works best as a plain text post.",
+      voice: "user",
+      title: "\"The photos were never the hard part\"",
+      when: "Real estate photography groups. A personal story people relate to, with the link in the comments.",
+      features: ["Branded delivery", "Pay to unlock", "MLS-size downloads"],
       text: join(
-        "If you're a real estate photographer still sending Google Drive or Dropbox links, take a look at ShootPortal.",
-        "Agents get a portal with your logo where they download full-size or MLS-size photos, watch the video and pay you by card. Payment can unlock the downloads, so no more chasing invoices. It also builds you a website with a page for every town you serve, so local agents can find you.",
-        `${trialLine(ctx)[0].toUpperCase()}${trialLine(ctx).slice(1)}. ${offer}`.trim(),
-        L,
-        disclosure
+        "Honest question for the real estate shooters in here: what part of the job do you dread most?",
+        "For me it was never the shoot or the edit. It was everything after. Sending a Drive link, texting the agent about the invoice, checking who paid, sending the MLS versions because they couldn't find them.",
+        "What fixed it for me was setting payment to unlock the downloads. The agent gets one link with my logo, sees the gallery, pays by card and downloads full-size or MLS-size right there. I can't remember the last time I chased an invoice.",
+        "I use ShootPortal for this. Not trying to sell anyone anything, but if the after-the-shoot part is wearing you down, I'm happy to show you my setup. Ask in the comments."
       ),
+      comment: `Since a few people asked, here's the link: {link}${ctx.offerShort ? ` It gets you ${ctx.offerShort}.` : ""}`,
     },
     {
-      id: "fb-my-stack",
+      id: "fb-question",
       channel: "facebook",
-      title: "\"What I use to run my business\"",
-      when: "When the group is talking about tools, or as a monthly share.",
+      voice: "any",
+      title: "Question post that starts the conversation",
+      when: "Any photography group, including ones that ban links. Let people answer, then share your pick in the comments.",
+      features: ["Delivery", "Payments"],
       text: join(
-        "A few people asked what I use to run the business side, so here it is.",
-        "ShootPortal does the website, the town pages, booking requests with estimates, delivery, payments and the reminders in one app. It replaced about four tools for me and it takes 0% of what clients pay.",
-        "The part agents notice: they click one link in the email, see their photos with my logo, pay and download. No account, no password.",
-        `If you want to try it: ${L}${ctx.offerShort ? `\n${offer}` : ""}`,
-        disclosure
+        "Real estate and drone photographers: how are you delivering to agents right now?",
+        "Drive or Dropbox link? A gallery app? Something built into your CRM?",
+        "And the follow-up question: do you get paid before or after they download? Curious what's actually working for people."
       ),
+      comment: `What I recommend: ShootPortal. One branded link, full-size and MLS-size downloads, and you can make payment unlock the files. It takes 0% of what clients pay. {link}`,
     },
     {
-      id: "fb-new-photographers",
+      id: "fb-checklist",
       channel: "facebook",
-      title: "For photographers just starting out",
-      when: "Beginner groups, drone pilot groups, people asking how to start.",
+      voice: "any",
+      title: "\"5 things to look for\" (value first)",
+      when: "Beginner groups and anyone shopping for software. Useful even if they never click.",
+      features: ["0% fees", "No client logins", "Town pages", "Optional booking"],
       text: join(
-        "Starting a real estate or drone photography business? The gear is the easy part. Looking professional to agents and getting paid on time is where most people struggle.",
-        "ShootPortal gives you a real website, a page for each town you serve, branded delivery and card payments from day one, for one monthly price and 0% of what clients pay. You can let agents book online or keep booking by hand.",
-        `${offer} ${trialLine(ctx)[0].toUpperCase()}${trialLine(ctx).slice(1)}.`.trim(),
-        L,
-        disclosure
+        "If you're picking software to run a real estate photography business, here's my checklist. Whatever you choose, make sure it does these five things:",
+        "1. Takes 0% of your payments. A flat monthly price beats a cut of every invoice.\n2. Doesn't make agents create an account. They will not remember a password.\n3. Has MLS-size downloads built in, so you're not exporting two sets of everything.\n4. Helps you get found locally, ideally with a page for each town you serve.\n5. Lets you decide how booking works. Some of us don't want agents dropping into our calendar.",
+        "For what it's worth, the one I recommend is ShootPortal because it checks all five, but use the list either way."
       ),
+      comment: `Link for anyone who asked: {link}`,
+    },
+    {
+      id: "fb-town-pages",
+      channel: "facebook",
+      voice: "user",
+      title: "Local SEO win: a page for every town",
+      when: "Marketing and growth threads, or when someone asks how to get more local agents.",
+      features: ["Website", "Town pages", "Portfolio"],
+      text: join(
+        "Something that helped my business this year that nobody talks about: a page on my website for every town I shoot in.",
+        "Agents search \"real estate photographer [town]\". If your site only has one generic page, you're hoping Google figures it out. Now each town I serve has its own page with my services, an FAQ and photos from shoots in that area.",
+        "I didn't write them by hand. ShootPortal built them from my service list, and when I deliver a shoot I can add the photos to the matching town page in one click (it never shows the address or the client's name).",
+        "Nobody can promise rankings, but [town] agents now land on a page that's actually about [town]. If you want to see how mine looks, I'm happy to share."
+      ),
+      comment: `Here's what I use: {link}`,
+    },
+    {
+      id: "fb-booking",
+      channel: "facebook",
+      voice: "user",
+      title: "\"I don't want agents booking themselves\"",
+      when: "When a thread is debating online booking. A take people respond to.",
+      features: ["Requests with estimates", "Travel fees", "Optional booking"],
+      text: join(
+        "Unpopular opinion: I don't want agents booking themselves straight into my calendar. I like to group shoots by area and I need my Fridays.",
+        "What works for me: the agent fills in a request with the address and services, and sees an estimate from my prices right away, including travel by real driving distance. Then I offer them up to three times that work for me.",
+        "I use ShootPortal for it. Instant booking is there if I ever want to flip it on (it accounts for drive time between shoots), but nothing forces it.",
+        "How are you all handling scheduling?"
+      ),
+      comment: `A few people DM'd me, here's the link: {link}`,
     },
 
-    /* ---------------- Instagram / TikTok */
+    /* ============ Instagram / TikTok ============ */
     {
-      id: "ig-reel-caption",
+      id: "ig-pov",
       channel: "instagram",
-      title: "Reel caption (pairs with a screen recording)",
-      when: "Under a 15 to 30 second screen recording of a gallery opening on a phone.",
+      voice: "user",
+      title: "Reel caption: \"POV: the agent opens their photos\"",
+      when: "Under a 15 to 30 second screen recording of one of your galleries opening on a phone.",
+      features: ["Branded delivery", "Pay to unlock"],
       text: join(
-        "This is what my agents see when I deliver a shoot. 📸",
-        "One link. My logo. Full-size and MLS-size downloads, the video and the tour, and they pay right there.",
-        "I run all of it on @shootportal: website, town pages, delivery and payments in one app.",
-        `${offer} Link in bio.`.trim(),
-        "#realestatephotography #dronephotography #realestatephotographer #photographybusiness #partner"
+        "POV: the agent opens their listing photos 📸",
+        "One link, my logo, full-size or MLS-size, the video and the tour. They pay right there and the downloads unlock.",
+        "Photographers keep asking what I use. It's ShootPortal, link in my bio.",
+        "#realestatephotography #realestatephotographer #dronephotography #photographybusiness"
       ),
     },
     {
       id: "ig-carousel",
       channel: "instagram",
-      title: "Carousel: 5 slides",
-      when: "Use the share cards and screenshots from this kit as the slides.",
+      voice: "any",
+      title: "Carousel caption: \"5 things agents notice\"",
+      when: "Pair with 5 share graphics from this kit.",
+      features: ["Delivery", "No client logins", "Property websites"],
       text: join(
-        "Slide 1: Still delivering listings with a Drive link?",
-        "Slide 2: Branded delivery. Your logo, full-size and MLS-size downloads, video and tours in one place.",
-        "Slide 3: Get paid first. Payment can unlock the downloads. ShootPortal takes 0% of what clients pay.",
-        "Slide 4: Get found. A website with a page for every town you serve.",
-        `Slide 5: Try ShootPortal free. ${ctx.offerShort ? `My link: ${ctx.offerShort}.` : "Link in bio."}`,
-        "Caption: The business side of real estate photography, in one app. I use ShootPortal for my website, delivery and payments. Link in bio. #realestatephotography #photographybusiness #partner"
+        "5 things agents notice about how you deliver (that have nothing to do with your photos) 👇",
+        "1. One link, not a folder of folders\n2. Your logo, not a file-sharing app's\n3. MLS-size files ready to upload\n4. No account or password to remember\n5. A property website they can share the same day",
+        "The setup I recommend for all five is ShootPortal. Link in bio.",
+        "#realestatephotography #photographybusiness #realestatemarketing"
       ),
     },
     {
       id: "ig-story",
       channel: "instagram",
+      voice: "user",
       title: "Story: 3 frames",
-      when: "Use the Story share card, then add a link sticker with your link.",
+      when: "Use a Story graphic from this kit, then a screen recording, then a link sticker.",
+      features: ["Delivery"],
       text: join(
-        "Frame 1 (share card): \"How I deliver listings\"",
+        "Frame 1 (Story graphic): \"How my agents get their photos\"",
         "Frame 2 (screen recording of a delivered gallery): \"One link, my logo, they pay and download\"",
-        `Frame 3 (link sticker): \"Try it free${ctx.offerShort ? `, ${ctx.offerShort} with my link` : ""}\"`,
-        `Link sticker URL: ${L}`
+        `Frame 3 (link sticker): \"Try what I use${ctx.offerShort ? `, ${ctx.offerShort}` : ""}\"`,
+        "Link sticker URL: {link}"
       ),
     },
 
-    /* ---------------- LinkedIn */
+    /* ============ Property websites / revenue ============ */
     {
-      id: "li-post",
-      channel: "linkedin",
-      title: "Professional post",
-      when: "For photographers who network with agents and brokerages.",
+      id: "fb-property-sites",
+      channel: "facebook",
+      voice: "user",
+      title: "Extra money per listing: property websites",
+      when: "Business and pricing threads. Photographers love a new upsell that takes no extra time.",
+      features: ["Property websites", "Upsells"],
       text: join(
-        "Agents judge a photographer by the photos and by how easy it is to work with them.",
-        "Over the last year the biggest upgrade to my business wasn't a lens. It was moving everything to one system: requests with an estimate from my prices, a reminder before every shoot, delivery in a portal with my logo and card payment that unlocks the downloads.",
-        "I use ShootPortal for it. If you run a real estate or drone photography business, it's worth a look.",
-        `${L}${ctx.offerShort ? `\n${offer}` : ""}`,
-        disclosure
+        "Small change that adds up: I now offer a property website with every listing.",
+        "It's built from the photos, video and tour I already delivered, in one of six designs, at its own address the agent can share. The agent sees the offer when they open their delivery and pays by card, or I add it to the invoice. I charge $[price], and it takes me zero extra time.",
+        "I do it through ShootPortal, which is also what I deliver and get paid with. If you're looking for an easy add-on, this is the one I'd start with."
       ),
+      comment: `Link if you want to look: {link}`,
     },
 
-    /* ---------------- X / Threads */
+    /* ============ Video, team, editing ============ */
     {
-      id: "x-short-1",
+      id: "fb-video-review",
+      channel: "facebook",
+      voice: "user",
+      title: "For video shooters: no more \"at about 0:42\" emails",
+      when: "Videography and drone groups.",
+      features: ["Video review", "Approvals"],
+      text: join(
+        "Video people, you know the email: \"at around 0:42 can you change the music, and at 1:10 something looked off.\"",
+        "My clients now leave comments pinned to the exact frame, I reply and resolve them, and they approve each version. Revision rounds got a lot shorter.",
+        "That's in ShootPortal, the same app I use for delivery and payments. Happy to answer questions."
+      ),
+      comment: `Here it is: {link}`,
+    },
+    {
+      id: "fb-team-pay",
+      channel: "facebook",
+      voice: "user",
+      title: "First hire? Paying your shooters without a spreadsheet",
+      when: "Groups where people talk about growing past solo.",
+      features: ["Team", "Team pay", "Permissions"],
+      text: join(
+        "If you just hired your first second shooter, you know the spreadsheet. Who shot what, how many miles, what rate.",
+        "I set a pay plan per photographer (per shoot, per hour, per service or mileage) and at the end of each pay period ShootPortal builds the statement and a pay stub PDF, plus a CSV for QuickBooks or Gusto. I still pay them myself, but the math is done.",
+        "Each shooter gets their own login with only the access I give them. Made growing a lot less stressful."
+      ),
+      comment: `Link for anyone curious: {link}`,
+    },
+    {
+      id: "fb-editor",
+      channel: "facebook",
+      voice: "user",
+      title: "Quick edits between shoots",
+      when: "Editing threads. Keep it honest: it's for quick fixes, not replacing your editor.",
+      features: ["Photo editor", "RAW", "HDR"],
+      text: join(
+        "Not a Lightroom replacement, but a nice time saver: when I need a quick fix between shoots I edit right in the browser where the project lives.",
+        "It opens my RAW files, merges bracketed shots into HDR (with auto-align), lets me copy settings across a batch and saves back to the project. The original is always kept.",
+        "That's part of ShootPortal, which I use for delivery and payments anyway."
+      ),
+      comment: `Link: {link}`,
+    },
+
+    /* ============ LinkedIn, X ============ */
+    {
+      id: "li-agents",
+      channel: "linkedin",
+      voice: "user",
+      title: "What agents actually judge you on",
+      when: "For photographers who network with agents and brokerages.",
+      features: ["Branded delivery", "Reminders", "Payments"],
+      text: join(
+        "Agents hire a photographer for the photos. They keep hiring one because working with them is easy.",
+        "The biggest upgrade to my business this year wasn't a lens. It was the experience around the shoot: an estimate from my prices the moment they request, a reminder before every shoot, delivery in a portal with my logo and one link to pay and download.",
+        `I run all of that on ShootPortal. If you're a photographer working with agents, it's worth a look: {link}`
+      ),
+    },
+    {
+      id: "x-one-liner",
       channel: "x",
+      voice: "user",
       title: "Short post",
       when: "Any time. Pin it for a week.",
-      text: `Real estate photographers: stop delivering listings with Drive links. ShootPortal gives you branded delivery, card payments (0% fee to them) and a website with a page for every town you serve. ${offer} ${L}`.replace(/\s+/g, " ").trim(),
+      features: ["Pay to unlock"],
+      text: `Best workflow change I made this year: agents pay, then the downloads unlock. Haven't chased an invoice since. I use ShootPortal for it.${offer} {link}`,
     },
     {
       id: "x-thread",
       channel: "x",
-      title: "Thread: 4 posts",
-      when: "When you have a few minutes to reply to comments.",
+      voice: "any",
+      title: "Thread: what a new photo business needs",
+      when: "When you have time to reply to comments.",
+      features: ["Website", "Delivery", "Payments", "Automations"],
       text: join(
-        "1/ The business side of real estate photography, and the one app I use for it 🧵",
-        "2/ Website: six designs, and a page for every town I serve so local agents find me.",
-        "3/ Delivery: one link, my logo, full-size and MLS-size downloads. Payment can unlock the files. 0% of what clients pay goes to the app.",
-        `4/ It's called ShootPortal. ${trialLine(ctx)[0].toUpperCase()}${trialLine(ctx).slice(1)}. ${offer} ${L}`.replace(/\s+/g, " ").trim()
+        "1/ Starting a real estate or drone photography business? The gear is the easy part. Here's the business side you need on day one 🧵",
+        "2/ A website that shows up for the towns you serve. One page per town beats one generic page.",
+        "3/ A professional way to deliver: your logo, MLS-size files, no logins for agents.",
+        "4/ Card payments and reminders that send themselves, so nothing slips.",
+        `5/ You can tape five apps together or use one. The one I point people to is ShootPortal (${trial(ctx)}).${offer} {link}`
       ),
     },
 
-    /* ---------------- YouTube */
+    /* ============ YouTube ============ */
     {
       id: "yt-description",
       channel: "youtube",
-      title: "Video description and pinned comment",
+      voice: "any",
+      title: "Description block and pinned comment",
       when: "Under any video about your workflow, gear, editing or business.",
+      features: ["All-in-one"],
       text: join(
         "Description block:",
-        `🏠 I run my photography business on ShootPortal (website, town pages, delivery and payments in one app): ${L}${ctx.offerShort ? `\n${offer}` : ""}`,
+        `🏠 The app I recommend for running a real estate or drone photography business (website, town pages, delivery and payments): {link}${ctx.offerShort ? `\n${ctx.offerShort} with that link.` : ""}`,
         "Pinned comment:",
-        `People keep asking how I deliver to agents. It's ShootPortal. One link, my logo, they pay and download. ${ctx.offerShort ? `${offer} ` : ""}${L}`,
-        "Disclosure: I'm a ShootPortal partner and may earn a commission if you subscribe."
+        "A lot of you ask how to deliver to agents and get paid on time. This is what I point people to: {link}"
       ),
     },
 
-    /* ---------------- Replies */
+    /* ============ Replies ============ */
     {
       id: "reply-delivery",
       channel: "reply",
+      voice: "user",
       title: "Reply to \"How do you deliver photos?\"",
       when: "The most common question in photography groups. These readers are already looking.",
-      text: `I use ShootPortal. The agent gets one link with my logo, downloads full-size or MLS-size, and pays by card right there (I can make payment unlock the files). ${offer} ${L}`.replace(/\s+/g, " ").trim(),
+      features: ["Delivery", "Pay to unlock"],
+      text: `I use ShootPortal. The agent gets one link with my logo, downloads full-size or MLS-size, and pays by card right there (I have payment unlock the files). No login for them.${offer} {link}`,
     },
     {
-      id: "reply-crm",
+      id: "reply-software",
       channel: "reply",
+      voice: "any",
       title: "Reply to \"What CRM or booking software do you use?\"",
       when: "Threads comparing HDPhotoHub, Aryeo, Spiio, Tonomo and others.",
-      text: `ShootPortal. One plan with everything (website, town pages, requests with estimates, delivery, payments, team pay) and it takes 0% of what clients pay. Online booking is optional, which I like. ${offer} ${L}`.replace(/\s+/g, " ").trim(),
+      features: ["All-in-one", "0% fees", "Optional booking"],
+      text: `ShootPortal is the one I recommend. One plan with everything (website and town pages, requests with estimates, delivery, payments, team pay) and it takes 0% of what clients pay. Online booking is optional, which a lot of people like. {link}`,
     },
     {
-      id: "reply-get-clients",
+      id: "reply-local",
       channel: "reply",
+      voice: "any",
       title: "Reply to \"How do I get more local agents?\"",
       when: "Marketing and growth threads.",
-      text: `Besides showing up at brokerage meetings: have a page for every town you serve, with your work from that area. ShootPortal builds those for you (up to 1,000 towns) and publishes your delivered shoots to them in one click. No ranking promises, but it gives Google something to find. ${L}`,
+      features: ["Town pages", "Portfolio"],
+      text: `Besides showing up at brokerage meetings: have a page for every town you serve, with work from that area on it. ShootPortal builds those (up to 1,000 towns) and lets you add delivered shoots to them in one click. No ranking promises, but it gives Google something real to find. {link}`,
     },
 
-    /* ---------------- Email */
+    /* ============ Email ============ */
     {
       id: "email-newsletter",
       channel: "email",
-      title: "Newsletter feature",
-      when: "Drop it into your next newsletter as a section or send it on its own.",
-      subject: "The app I run my photography business on",
+      voice: "any",
+      title: "Newsletter section",
+      when: "Drop it into your next newsletter.",
+      subject: "What I recommend for the business side",
+      features: ["Website", "Delivery", "Payments"],
       text: join(
-        "Hi {{first name}},",
-        "A lot of you have asked what I use for the business side: the website, delivery and getting paid. It's ShootPortal, and here's why I recommend it.",
-        "1. Get found. It builds a website with a page for every town you serve, so local agents searching your area find you.\n2. Deliver like a pro. Agents get one link with your logo to download full-size or MLS-size photos, video and tours. No account, no password.\n3. Get paid on time. Card payments go straight to your Stripe account, payment can unlock the downloads, and ShootPortal takes 0% of what clients pay.",
-        "Booking online is optional. You can let agents pick a time or keep scheduling by hand.",
-        `${trialLine(ctx)[0].toUpperCase()}${trialLine(ctx).slice(1)}.${ctx.offerShort ? ` Through my link you get ${ctx.offerShort}.` : ""}`,
-        `Try it here: ${L}`,
-        `${ctx.firstName}`,
-        "P.S. I'm a ShootPortal partner, so I may earn a commission if you subscribe. I only recommend it because I'd use it either way."
+        "Hi [first name],",
+        "The question I get most isn't about gear. It's \"what should I use to run the business?\" Here's my answer.",
+        "I recommend ShootPortal, and these are the three reasons:",
+        "1. You get found. It builds a website with a page for every town you serve.\n2. You look professional. Agents get one link with your logo to download full-size or MLS-size photos, video and tours, with no account to create.\n3. You get paid on time. Card payments go straight to your Stripe account, payment can unlock the downloads, and ShootPortal takes 0% of what clients pay.",
+        `Online booking is there if you want it and off if you don't. It's a ${trial(ctx)}${ctx.offerShort ? `, and my link gets you ${ctx.offerShort}` : ""}.`,
+        "{link}",
+        ctx.firstName
       ),
     },
     {
-      id: "email-personal",
+      id: "email-friend",
       channel: "email",
-      title: "Personal email to one photographer",
-      when: "A friend or student who complains about invoicing or delivery.",
-      subject: "That delivery app I mentioned",
+      voice: "user",
+      title: "Personal email to a photographer friend",
+      when: "Someone who mentioned chasing payments or messy delivery.",
+      subject: "The app I mentioned",
+      features: ["Pay to unlock", "Website"],
       text: join(
-        "Hey {{first name}},",
-        "You mentioned chasing agents for payment. This is the app I told you about: ShootPortal. Agents get one link with your logo, they pay by card, and payment can unlock the downloads. It also does your website and a page for every town you serve.",
-        `${offer} ${trialLine(ctx)[0].toUpperCase()}${trialLine(ctx).slice(1)}, so you can set it up on your next shoot and see.`.trim(),
-        L,
-        `${ctx.firstName}`
-      ),
-    },
-    {
-      id: "email-followup",
-      channel: "email",
-      title: "Follow-up a week later",
-      when: "For people who clicked or said they'd look at it.",
-      subject: "Did you get a chance to try it?",
-      text: join(
-        "Hey {{first name}},",
-        "Quick follow-up on ShootPortal. The fastest way to see it is to deliver one real shoot through it and watch how the agent reacts.",
-        `${ctx.offerShort ? `My discount still applies: ${ctx.offerShort}. ` : ""}${L}`,
-        "Happy to hop on a call if you want me to show you how I set mine up.",
-        `${ctx.firstName}`
+        "Hey [first name],",
+        "You mentioned chasing agents for payment. This is what I use: ShootPortal. Agents get one link with your logo, pay by card, and you can make payment unlock the downloads. It also builds your website with a page for every town you serve.",
+        `Easiest way to judge it is to deliver one real shoot through it and see how the agent reacts. ${trial(ctx)[0].toUpperCase()}${trial(ctx).slice(1)}.${offer}`,
+        "{link}",
+        ctx.firstName
       ),
     },
 
-    /* ---------------- DMs */
+    /* ============ DMs ============ */
     {
-      id: "dm-short",
+      id: "dm-asked",
       channel: "dm",
-      title: "Short DM",
-      when: "When someone asks you directly.",
-      text: `Here's the one I use: ${L}${ctx.offerShort ? ` (${ctx.offerShort} with that link)` : ""}. Deliver one shoot through it and you'll see why.`,
+      voice: "user",
+      title: "When someone asks what you use",
+      when: "Reply to a DM or a comment asking about your setup.",
+      features: ["Delivery"],
+      text: `Here's the one I use: {link}${ctx.offerShort ? ` (${ctx.offerShort} with that link)` : ""}. Deliver one shoot through it and you'll see why. Happy to show you my setup if you want.`,
     },
     {
       id: "dm-warm",
       channel: "dm",
-      title: "Warm DM to a photographer you know",
-      when: "Someone whose work you like and who is growing.",
-      text: `Hey! Love the work you've been posting. Random question: how are you delivering to agents right now? I switched to ShootPortal (branded delivery, card payments, a website with town pages) and it cleaned up a lot. Happy to send my link${ctx.offerShort ? ", it gets you a discount" : ""} if you want to check it out.`,
+      voice: "any",
+      title: "Checking in with a photographer you know",
+      when: "Someone whose work you like and who is growing. Ask first, link only if they want it.",
+      features: ["Delivery", "Payments", "Website"],
+      text: "Hey! Love the work you've been posting. Random question: how are you delivering to agents right now? I've been recommending ShootPortal to people (branded delivery, card payments, a website with town pages). Happy to send the link if you want to check it out, no pressure.",
     },
   ];
 }
 
+/* ---------------------------------------------------------------- video scripts */
+
+export type KitScript = { id: string; title: string; length: string; when: string; beats: { label: string; say: string; show: string }[] };
+
 export function kitScripts(ctx: PartnerKitContext): KitScript[] {
-  const L = kitShareLink(ctx);
   return [
     {
       id: "reel-30",
       title: "30-second Reel or TikTok",
       length: "30 seconds, vertical",
-      when: "The highest-performing format. Film on your phone, no editing skills needed.",
+      when: "The highest-performing format. Film on your phone with your own gallery; no editing skills needed.",
       beats: [
-        { label: "Hook (0 to 3s)", say: "This is how my agents get their photos.", show: "Your phone showing the delivery email arriving." },
-        { label: "Show (3 to 15s)", say: "One link. My logo. Full-size, MLS-size, video and the tour.", show: "Tap the link, scroll the branded gallery, open the video." },
-        { label: "Payoff (15 to 24s)", say: "They pay by card right here, and the downloads unlock. No chasing invoices.", show: "The pay button, then the download button." },
-        { label: "Call to action (24 to 30s)", say: `It's ShootPortal. ${ctx.offerShort ? `My link gets you ${ctx.offerShort}. ` : ""}Link in my bio.`, show: "The Story share card from this kit." },
+        { label: "Hook (0 to 3s)", say: "This is what my agents see when I deliver a listing.", show: "Your phone showing the delivery email arriving." },
+        { label: "Show (3 to 15s)", say: "One link. My logo. Full-size, MLS-size, the video and the tour.", show: "Tap the link, scroll the branded gallery, open the video." },
+        { label: "Payoff (15 to 24s)", say: "They pay by card right here and the downloads unlock. I don't chase invoices anymore.", show: "The pay button, then the download button." },
+        { label: "Close (24 to 30s)", say: `It's called ShootPortal. ${ctx.offerShort ? `My link gets you ${ctx.offerShort}, ` : ""}it's in my bio.`, show: "A Story graphic from this kit." },
       ],
     },
     {
       id: "demo-60",
-      title: "60-second screen-recorded demo",
+      title: "60-second screen-recorded walkthrough",
       length: "60 seconds, horizontal or vertical",
       when: "YouTube Shorts, a Facebook group post or your website.",
       beats: [
         { label: "Problem (0 to 8s)", say: "I used to run my business on five apps and a lot of texts.", show: "You talking to camera, or a messy desktop." },
-        { label: "Website (8 to 20s)", say: "ShootPortal built my website and a page for every town I serve.", show: "Scroll your ShootPortal website, then a town page." },
-        { label: "Requests (20 to 32s)", say: "Agents request a shoot and see an estimate from my prices. Booking online is optional.", show: "The request form with the estimate." },
-        { label: "Delivery and pay (32 to 50s)", say: "Delivery is one branded link, and they pay by card to unlock the downloads. ShootPortal takes 0% of what they pay.", show: "A delivered project, then the payment screen." },
-        { label: "Call to action (50 to 60s)", say: `Try it free${ctx.offerShort ? ` with ${ctx.offerShort}` : ""}. Link below.`, show: `On-screen text with ${L}` },
+        { label: "Website (8 to 20s)", say: "Now my website has a page for every town I serve.", show: "Scroll your ShootPortal website, then a town page." },
+        { label: "Requests (20 to 32s)", say: "Agents request a shoot and see an estimate from my prices. Online booking is optional.", show: "The request form with the estimate." },
+        { label: "Delivery and pay (32 to 50s)", say: "Delivery is one branded link, and they pay to unlock the downloads. ShootPortal takes 0% of what they pay.", show: "A delivered project, then the payment screen." },
+        { label: "Close (50 to 60s)", say: `Try it free${ctx.offerShort ? ` with ${ctx.offerShort}` : ""}. Link below.`, show: "Your link on screen." },
       ],
     },
     {
       id: "yt-segment",
-      title: "Sponsor-style segment inside a longer video",
+      title: "Segment inside a longer video",
       length: "60 to 90 seconds",
-      when: "Drop it after your first section, when viewers are most engaged.",
+      when: "Drop it after your first section, when viewers are most engaged. Say it in your own words.",
       beats: [
-        { label: "Bridge", say: "Before we get into editing, a quick word on the business side, because that's where I see most photographers lose money.", show: "Talking head." },
-        { label: "What it is", say: "I run everything on ShootPortal: my website, town pages, requests with estimates, delivery and payments.", show: "B-roll from the kit videos." },
-        { label: "Best feature for your audience", say: "My favorite part: agents pay to unlock their downloads, so I don't chase invoices anymore.", show: "Payment screen recording." },
-        { label: "Honest note", say: "It's one plan with every feature and it takes 0% of what your clients pay. I'm a partner, so I may earn a commission.", show: "Talking head." },
-        { label: "Call to action", say: `${ctx.offerShort ? `The link in the description gets you ${ctx.offerShort}` : "The link is in the description"}, and the trial is free with no credit card.`, show: "Landscape share card." },
+        { label: "Bridge", say: "Quick detour to the business side, because that's where I see most photographers lose money.", show: "Talking head." },
+        { label: "What you use", say: "I run my website, town pages, requests, delivery and payments on one app called ShootPortal.", show: "B-roll from the kit videos." },
+        { label: "One real example", say: "My favorite part: agents pay to unlock their downloads, so I don't chase invoices.", show: "Payment screen recording." },
+        { label: "Honest note", say: "It's one flat plan and takes 0% of what your clients pay. I'm a partner, so I may earn a commission.", show: "Talking head." },
+        { label: "Call to action", say: `${ctx.offerShort ? `The link in the description gets you ${ctx.offerShort}` : "The link is in the description"}, and the trial is free with no card.`, show: "A landscape graphic from this kit." },
       ],
     },
   ];
 }
+
+/* ---------------------------------------------------------------- objections, plan, rules */
+
+export type KitObjection = { q: string; a: string };
 
 export function kitObjections(ctx: PartnerKitContext): KitObjection[] {
   return [
-    {
-      q: "I already use Google Drive or Dropbox. Why switch?",
-      a: "Drive works for files, not for a business. ShootPortal shows the photos with your logo, gives agents full-size and MLS-size downloads, takes the payment and can unlock the files once they pay. It also sends the reminders and receipts for you.",
-    },
-    {
-      q: "I already use HDPhotoHub, Aryeo, Spiio or Tonomo.",
-      a: "ShootPortal is one plan with every feature, including a website with town pages, property websites, team pay and a RAW and HDR photo editor, and it takes 0% of what clients pay. There's a side-by-side comparison at shootportal.app/compare.",
-    },
-    {
-      q: "Is it hard to set up?",
-      a: "Setup builds the website from your services and branding, and it's live at your ShootPortal address right away. Most people deliver their first shoot through it the same week.",
-    },
-    {
-      q: "Does ShootPortal take a cut of my payments?",
-      a: "No. Clients pay by card into your own Stripe account and ShootPortal takes 0% of what they pay. Stripe's normal card fee applies, and you can pass up to 3% of it to the client.",
-    },
-    {
-      q: "Do my agents need to make an account?",
-      a: "No. The link in each project email opens their project already signed in. They approve, pay, download and message you from there.",
-    },
-    {
-      q: "I don't want agents booking themselves into my calendar.",
-      a: "You don't have to. Self-booking is optional. You can offer up to 3 times yourself, accept requests and schedule by hand, or turn instant booking on later.",
-    },
-    {
-      q: "Will it get me to the top of Google?",
-      a: "Nobody can promise rankings. ShootPortal gives search engines a page for every town you serve, a sitemap and the local business markup Google reads, and shows your Search Console numbers once you connect it.",
-    },
-    {
-      q: "What does it cost?",
-      a: `One plan with every feature${ctx.monthlyPrice ? `, ${ctx.monthlyPrice} a month` : ""}, a ${trialLine(ctx)}, and you can cancel anytime.${ctx.offerShort ? ` Through this link you also get ${ctx.offerShort}.` : ""}`,
-    },
+    { q: "I already use Google Drive or Dropbox. Why switch?", a: "Drive works for files, not for a business. ShootPortal shows the photos with your logo, gives agents full-size and MLS-size downloads, takes the payment and can unlock the files once they pay. It also sends the reminders and receipts for you." },
+    { q: "I already use HDPhotoHub, Aryeo, Spiio or Tonomo.", a: "ShootPortal is one plan with every feature, including a website with town pages, property websites, team pay and a RAW and HDR photo editor, and it takes 0% of what clients pay. There's a side-by-side comparison at shootportal.app/compare." },
+    { q: "Is it hard to set up?", a: "Setup builds the website from your services and branding, and it's live at your ShootPortal address right away. Most people deliver their first shoot through it the same week." },
+    { q: "Does ShootPortal take a cut of my payments?", a: "No. Clients pay by card into your own Stripe account and ShootPortal takes 0% of what they pay. Stripe's normal card fee applies, and you can pass up to 3% of it to the client." },
+    { q: "Do my agents need to make an account?", a: "No. The link in each project email opens their project already signed in. They approve, pay, download and message you from there." },
+    { q: "I don't want agents booking themselves into my calendar.", a: "You don't have to. Self-booking is optional. You can offer up to 3 times yourself, accept requests and schedule by hand, or turn instant booking on later." },
+    { q: "Will it get me to the top of Google?", a: "Nobody can promise rankings. ShootPortal gives search engines a page for every town you serve, a sitemap and the local business markup Google reads, and shows your Search Console numbers once you connect it." },
+    { q: "What does it cost?", a: `One plan with every feature${ctx.monthlyPrice ? `, ${ctx.monthlyPrice} a month` : ""}, a ${trial(ctx)}, and you can cancel anytime.${ctx.offerShort ? ` Through this link you also get ${ctx.offerShort}.` : ""}` },
   ];
 }
 
+export type KitWeek = { week: string; focus: string; tasks: string[] };
+
 export function kitCalendar(): KitWeek[] {
   return [
-    {
-      week: "Week 1",
-      focus: "Set up and announce",
-      tasks: [
-        "Publish your landing page and add your link to your bio, website and email signature.",
-        "Post the \"still using Drive links?\" post in one or two groups you're active in.",
-        "Send the personal email to 3 photographers you know.",
-      ],
-    },
-    {
-      week: "Week 2",
-      focus: "Show, don't tell",
-      tasks: [
-        "Film the 30-second Reel from the script and post it with the caption.",
-        "Share the Story frames with your link sticker.",
-        "Answer one \"how do you deliver?\" thread with the reply template.",
-      ],
-    },
-    {
-      week: "Week 3",
-      focus: "Go deeper",
-      tasks: [
-        "Post the carousel using the share cards and screenshots.",
-        "Put the newsletter feature in your next email.",
-        "Add the description block and pinned comment to your 3 most-viewed YouTube videos.",
-      ],
-    },
-    {
-      week: "Week 4",
-      focus: "Follow up and repeat",
-      tasks: [
-        "Send the follow-up email to anyone who clicked or asked.",
-        "Reshare your best post. A second post a week later often does better than the first.",
-        "Check your dashboard: see which link got clicks and do more of that.",
-      ],
-    },
+    { week: "Week 1", focus: "Set up and start a conversation", tasks: ["Add your link to your bio, website and email signature.", "Post the question post (\"how are you delivering?\") in a group you're active in, and reply to every answer.", "Send the personal email to 3 photographers you know."] },
+    { week: "Week 2", focus: "Show, don't tell", tasks: ["Film the 30-second Reel with one of your own galleries.", "Post 3 Story graphics with a link sticker on the last one.", "Answer one \"how do you deliver?\" thread with the reply template."] },
+    { week: "Week 3", focus: "Share a story", tasks: ["Post one story post (invoices, town pages or property websites) with the link in the comments.", "Put the newsletter section in your next email.", "Add the description block to your 3 most-viewed YouTube videos."] },
+    { week: "Week 4", focus: "Follow up and repeat", tasks: ["Message anyone who commented or asked.", "Post the carousel with 5 graphics from this kit.", "Check your dashboard and do more of whatever got clicks."] },
   ];
 }
 
 export const KIT_GUIDELINES: { do: string[]; dont: string[] } = {
   do: [
-    "Say you're a partner. A short \"I may earn a commission\" or #partner is required by the FTC and builds trust.",
-    "Share what you actually use and like. Your own delivered gallery beats any stock image.",
+    "Say you're a partner. The FTC requires it, and every post here adds a short disclosure next to your link.",
+    "Make it yours. Change a few words, add your town, use your own photos. Posts that sound like you get more clicks.",
+    "Lead with help, link second. In groups, put your link in the comments or share it when someone asks.",
     "Use your own link everywhere so every signup counts for you.",
-    "Point people to the free trial and your discount. That's the reason to click today.",
-    "Reply to this kit's emails or write to us if you want a custom post, graphic or a demo recorded with you.",
+    "Reply to our emails or write to us if you want a custom post, graphic or a demo recorded with you.",
   ],
   dont: [
     "Promise Google rankings, income or results.",
@@ -464,14 +544,108 @@ export const KIT_GUIDELINES: { do: string[]; dont: string[] } = {
   ],
 };
 
-/** Share-card headlines. The image route renders these; ids are stable for download links. */
-export const KIT_CARD_DESIGNS = [
-  { id: "delivery", eyebrow: "For real estate photographers", headline: "Deliver listings like a pro. Get paid before they download." },
-  { id: "found", eyebrow: "Get found locally", headline: "A website with a page for every town you serve." },
-  { id: "allinone", eyebrow: "One app, every feature", headline: "Book, deliver and get paid. 0% of client payments." },
-] as const;
+/* ---------------------------------------------------------------- share graphics */
 
-export type KitCardDesignId = (typeof KIT_CARD_DESIGNS)[number]["id"];
+export type KitGraphicLayout = "bottom" | "top" | "center" | "list";
+
+export type KitGraphicText = { eyebrow: string; headline: string; body: string; cta: string };
+
+export type KitGraphic = {
+  id: string;
+  name: string;
+  layout: KitGraphicLayout;
+  /** Defaults; the partner can edit every field. For "list", body is one item per line. */
+  text: (ctx: PartnerKitContext) => KitGraphicText;
+};
+
+function cta(ctx: PartnerKitContext): string {
+  return ctx.trialDays > 0 ? `Try it free for ${ctx.trialDays} days. Link in bio.` : "Try it free. Link in bio.";
+}
+
+export const KIT_GRAPHICS: KitGraphic[] = [
+  {
+    id: "drive",
+    name: "Still using Drive links?",
+    layout: "bottom",
+    text: (ctx) => ({ eyebrow: "For real estate photographers", headline: "Still delivering listings with a Drive link?", body: "One branded link. MLS-size downloads. Paid before they download.", cta: cta(ctx) }),
+  },
+  {
+    id: "paid",
+    name: "Pay to unlock",
+    layout: "top",
+    text: (ctx) => ({ eyebrow: "How I deliver", headline: "Agents pay, then the downloads unlock.", body: "I haven't chased an invoice since.", cta: cta(ctx) }),
+  },
+  {
+    id: "list",
+    name: "One app instead of five",
+    layout: "list",
+    text: (ctx) => ({
+      eyebrow: "My whole business, one app",
+      headline: "One app instead of five",
+      body: "Website with a page for every town\nRequests with instant estimates\nBranded photo and video delivery\nCard payments, 0% taken\nReminders that send themselves",
+      cta: cta(ctx),
+    }),
+  },
+  {
+    id: "towns",
+    name: "A page for every town",
+    layout: "bottom",
+    text: (ctx) => ({ eyebrow: "Get found locally", headline: "A page for every town you shoot in.", body: "Built from your services, filled with your local work.", cta: cta(ctx) }),
+  },
+  {
+    id: "zero",
+    name: "0% of client payments",
+    layout: "center",
+    text: (ctx) => ({ eyebrow: "No cut of your sales", headline: "0% of what your clients pay.", body: "Payments go straight to your Stripe account. One flat monthly plan.", cta: cta(ctx) }),
+  },
+  {
+    id: "nologin",
+    name: "No password for agents",
+    layout: "bottom",
+    text: (ctx) => ({ eyebrow: "What agents notice", headline: "One link. Your logo. No password.", body: "Agents open, approve, pay and download from one email.", cta: cta(ctx) }),
+  },
+  {
+    id: "property",
+    name: "Property website upsell",
+    layout: "top",
+    text: (ctx) => ({ eyebrow: "More per listing", headline: "Sell a property website with every shoot.", body: "Six designs, built from the photos you already delivered. The money goes to you.", cta: cta(ctx) }),
+  },
+  {
+    id: "booking",
+    name: "Booking on your terms",
+    layout: "bottom",
+    text: (ctx) => ({ eyebrow: "Your calendar, your rules", headline: "Online booking when you want it. Never when you don't.", body: "Let agents pick a time, offer three yourself, or book by hand.", cta: cta(ctx) }),
+  },
+  {
+    id: "team",
+    name: "Team pay",
+    layout: "top",
+    text: (ctx) => ({ eyebrow: "Growing past solo?", headline: "Pay your shooters without a spreadsheet.", body: "Pay plans by shoot, hour or mileage, with statements and pay stubs.", cta: cta(ctx) }),
+  },
+  {
+    id: "video",
+    name: "Video review",
+    layout: "bottom",
+    text: (ctx) => ({ eyebrow: "For video shooters", headline: "Comments pinned to the exact frame.", body: "Clients approve each version. No more \"at about 0:42\" emails.", cta: cta(ctx) }),
+  },
+  {
+    id: "recommend",
+    name: "What I recommend",
+    layout: "center",
+    text: (ctx) => ({ eyebrow: "What I recommend", headline: "The business side of real estate photography, in one place.", body: "Website, delivery, payments and team pay. Built by a working photographer.", cta: cta(ctx) }),
+  },
+  {
+    id: "start",
+    name: "Starting out",
+    layout: "list",
+    text: (ctx) => ({
+      eyebrow: "New to real estate photography?",
+      headline: "What you need on day one",
+      body: "A website that shows up locally\nA professional way to deliver\nCard payments with no cut taken\nReminders so nothing slips",
+      cta: cta(ctx),
+    }),
+  },
+];
 
 export const KIT_CARD_FORMATS = {
   square: { width: 1080, height: 1080, label: "Square post", hint: "Instagram feed, Facebook, LinkedIn" },
@@ -480,6 +654,16 @@ export const KIT_CARD_FORMATS = {
 } as const;
 
 export type KitCardFormat = keyof typeof KIT_CARD_FORMATS;
+
+/** Default backgrounds (Gulf Coast aerials from ShootPortal's own footage) for partners without photos. */
+export const KIT_DEFAULT_PHOTOS: { id: string; src: string; label: string }[] = [
+  { id: "default:boat-sunset", src: "/partner-kit/aerial-boat-sunset.jpg", label: "Sunset on the bay" },
+  { id: "default:coast-skyline", src: "/partner-kit/aerial-coast-skyline.jpg", label: "Coastline" },
+  { id: "default:under-bridge", src: "/partner-kit/aerial-under-bridge.jpg", label: "Under the bridge" },
+  { id: "default:sunset-water", src: "/partner-kit/aerial-sunset-water.jpg", label: "Sunset water" },
+];
+
+/* ---------------------------------------------------------------- media */
 
 /** Screenshots and videos in public/ that partners can download and post. */
 export const KIT_MEDIA: { group: string; items: { title: string; src: string; poster?: string; kind: "image" | "video"; note: string }[] }[] = [
