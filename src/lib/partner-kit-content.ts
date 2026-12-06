@@ -605,12 +605,6 @@ export const KIT_GRAPHICS: KitGraphic[] = [
     text: (ctx) => ({ eyebrow: "Your calendar, your rules", headline: "Online booking when you want it. Never when you don't.", body: "Let agents pick a time, offer three yourself, or book by hand.", cta: cta(ctx) }),
   },
   {
-    id: "team",
-    name: "Team pay",
-    layout: "top",
-    text: (ctx) => ({ eyebrow: "Growing past solo?", headline: "Pay your shooters without a spreadsheet.", body: "Pay plans by shoot, hour or mileage, with statements and pay stubs.", cta: cta(ctx) }),
-  },
-  {
     id: "video",
     name: "Video review",
     layout: "bottom",
@@ -653,39 +647,81 @@ export const KIT_DEFAULT_PHOTOS: { id: string; src: string; label: string }[] = 
 
 /* ---------------------------------------------------------------- media */
 
-/** Screenshots and videos in public/ that partners can download and post. */
-export const KIT_MEDIA: { group: string; items: { title: string; src: string; poster?: string; kind: "image" | "video"; note: string }[] }[] = [
-  {
-    group: "Short videos",
-    items: [
-      { title: "ShootPortal in 60 seconds", src: "/solutions/growth/shootportal-overview.mp4", poster: "/solutions/growth/shootportal-overview-poster.webp", kind: "video", note: "The whole app, start to finish." },
-      { title: "Branded delivery", src: "/solutions/media-delivery/media-delivery-demo.mp4", poster: "/solutions/media-delivery/media-delivery-demo-poster.webp", kind: "video", note: "What the agent sees." },
-      { title: "Website and town pages", src: "/solutions/growth/website-and-local-seo.mp4", poster: "/solutions/growth/website-and-local-seo-poster.webp", kind: "video", note: "Get found locally." },
-      { title: "Property websites", src: "/solutions/growth/property-websites-video.mp4", poster: "/solutions/growth/property-websites-video-poster.webp", kind: "video", note: "A website for every listing." },
-      { title: "Request to delivery", src: "/solutions/booking/booking-to-delivery-animation.mp4", poster: "/solutions/booking/booking-to-delivery-animation-poster.webp", kind: "video", note: "Animated, no sound. Great for Stories." },
-    ],
-  },
-  {
-    group: "Screenshots",
-    items: [
-      { title: "Delivery gallery", src: "/solutions/media-delivery/media-gallery-laptop.webp", kind: "image", note: "Branded portal on a laptop." },
-      { title: "Client portal on a phone", src: "/solutions/client-portal/client-portal-phone.webp", kind: "image", note: "What agents see on mobile." },
-      { title: "Business website", src: "/solutions/growth/site-home.webp", kind: "image", note: "One of six designs." },
-      { title: "Town page", src: "/solutions/growth/site-city.webp", kind: "image", note: "A page for every town you serve." },
-      { title: "Property website", src: "/solutions/growth/property-luxury.webp", kind: "image", note: "Listing site, Luxury design." },
-      { title: "Dashboard", src: "/solutions/analytics/command-center.webp", kind: "image", note: "Revenue, pipeline and upcoming shoots." },
-      { title: "Booking calendar", src: "/solutions/booking/booking-calendar-week.webp", kind: "image", note: "Drive time between shoots." },
-      { title: "Request with estimate", src: "/solutions/growth/booking-estimate-phone.webp", kind: "image", note: "Agents see an estimate from your prices." },
-    ],
-  },
-  {
-    group: "Logos",
-    items: [
-      { title: "Logo (dark text)", src: "/icons/sp-logo-primary.png", kind: "image", note: "For light backgrounds." },
-      { title: "Logo (white)", src: "/icons/sp-logo-white.png", kind: "image", note: "For dark backgrounds and photos." },
-      { title: "App icon", src: "/icons/sp-icon-512.png", kind: "image", note: "Square, for avatars and small spaces." },
-    ],
-  },
+export type KitVideo = { title: string; src: string; poster: string; note: string };
+
+/** Product videos partners can download and post (3 rows of 3). */
+export const KIT_VIDEOS: KitVideo[] = [
+  { title: "ShootPortal in 60 seconds", src: "/solutions/growth/shootportal-overview.mp4", poster: "/solutions/growth/shootportal-overview-poster.webp", note: "The whole app, start to finish." },
+  { title: "Branded delivery", src: "/solutions/media-delivery/media-delivery-demo.mp4", poster: "/solutions/media-delivery/media-delivery-demo-poster.webp", note: "What the agent sees." },
+  { title: "Website and town pages", src: "/solutions/growth/website-and-local-seo.mp4", poster: "/solutions/growth/website-and-local-seo-poster.webp", note: "Get found locally." },
+  { title: "Property websites", src: "/solutions/growth/property-websites-video.mp4", poster: "/solutions/growth/property-websites-video-poster.webp", note: "A website for every listing." },
+  { title: "Request to delivery", src: "/solutions/booking/booking-to-delivery-animation.mp4", poster: "/solutions/booking/booking-to-delivery-animation-poster.webp", note: "Animated, no sound. Great for Stories." },
+  { title: "Client portal walkthrough", src: "/solutions/client-portal/client-portal-hero.mp4", poster: "/solutions/client-portal/client-portal-hero-poster.webp", note: "Projects, proposals, payments and media." },
+  { title: "Getting paid", src: "/solutions/shared/checkout-motion.mp4", poster: "/solutions/shared/checkout-motion-poster.webp", note: "Pay by card, downloads unlock." },
+  { title: "Photo editor", src: "/solutions/shared/photo-editing-loop.mp4", poster: "/solutions/shared/photo-editing-loop-poster.webp", note: "Quick edits right in the project." },
+  { title: "Business analytics", src: "/solutions/analytics/analytics-video.mp4", poster: "/solutions/analytics/analytics-video-poster.webp", note: "Revenue, pipeline and projects by service." },
+];
+
+export type KitScreenKind = "desktop" | "mobile" | "both";
+
+export const KIT_SCREEN_KINDS: { id: KitScreenKind; label: string; hint: string }[] = [
+  { id: "desktop", label: "Desktop", hint: "2400 × 1500 JPEG" },
+  { id: "mobile", label: "Mobile", hint: "1080 × 2340 JPEG" },
+  { id: "both", label: "Desktop + mobile", hint: "2400 × 1350 laptop and phone mockup" },
+];
+
+/** Screenshot topics (demo account, fake data). Files: public/partner-kit/screens, built by scripts/partner-kit/build-screens.mjs. */
+export const KIT_SCREENS: { id: string; title: string; note: string }[] = [
+  { id: "dashboard", title: "Dashboard", note: "Revenue, pipeline and what's next." },
+  { id: "media-library", title: "Media library", note: "Every photo and video, searchable." },
+  { id: "project", title: "Project", note: "One shoot, start to delivered." },
+  { id: "video-review", title: "Video review", note: "Comments pinned to the frame." },
+  { id: "client-portal", title: "Client portal", note: "What the agent sees on delivery." },
+  { id: "website", title: "Business website", note: "One of six designs." },
+  { id: "town-page", title: "Town page", note: "A page for every town you serve." },
+  { id: "property-website", title: "Property website", note: "A website for every listing." },
+  { id: "request", title: "Request a shoot", note: "Agents request with an estimate." },
+];
+
+export function kitScreenSrc(kind: KitScreenKind, id: string, thumb = false): string {
+  return `/partner-kit/screens/${thumb ? "thumbs/" : ""}${kind}/${id}.jpg`;
+}
+
+export const KIT_LOGOS: { title: string; src: string; note: string; dark?: boolean }[] = [
+  { title: "Logo (dark text)", src: "/icons/sp-logo-primary.png", note: "For light backgrounds." },
+  { title: "Logo (white)", src: "/icons/sp-logo-white.png", note: "For dark backgrounds and photos.", dark: true },
+  { title: "App icon", src: "/icons/sp-icon-512.png", note: "Square, for avatars and small spaces." },
+];
+
+/* ---------------------------------------------------------------- make a video */
+
+export type KitVideoStep = { n: number; title: string; seconds: string; say: string; show: string };
+
+/** The 4-step video every partner can make in one take. */
+export function kitVideoSteps(ctx: PartnerKitContext): KitVideoStep[] {
+  return [
+    { n: 1, title: "Hook", seconds: "3 sec", say: "\"Here's how my agents get their photos.\"", show: "Your face, or your phone in your hand." },
+    { n: 2, title: "Show it", seconds: "15 sec", say: "Talk over it like you're showing a friend.", show: "Screen-record one real delivery, or scroll your website." },
+    { n: 3, title: "Your take", seconds: "10 sec", say: "Answer one question below, in your own words.", show: "Back to your face. One take is fine." },
+    { n: 4, title: "Invite", seconds: "3 sec", say: `"It's called ShootPortal. ${ctx.offerShort ? "My link gets you a discount, it's" : "Link's"} in my bio."`, show: "A Story graphic from this kit." },
+  ];
+}
+
+/** Questions to answer on camera. Pick one; there's no wrong answer. */
+export const KIT_VIDEO_PROMPTS: string[] = [
+  "What did you use before, and what was annoying about it?",
+  "What's the part of your week that got easier?",
+  "What do agents say when they open your delivery?",
+  "What would you tell a photographer who's just starting out?",
+  "What's one feature you didn't expect to use but now do?",
+];
+
+export const KIT_VIDEO_TIPS: string[] = [
+  "Hold your phone vertical, at eye level, near a window.",
+  "Talk like you're texting a friend. No script needed.",
+  "Under 45 seconds. One take is fine.",
+  "Add captions in the app you post with. Most people watch muted.",
+  "Say you're a partner, or add #partner in the caption.",
 ];
 
 /** "$5 off each of your first 3 months" from the discount numbers (no trailing period). */

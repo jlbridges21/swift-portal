@@ -372,7 +372,7 @@ function downscale(file: File): Promise<string> {
 }
 
 /**
- * Share graphics studio: 10 designs in 3 sizes, drawn in the browser over the partner's own photos
+ * Share graphics studio: 9 designs in 3 sizes, drawn in the browser over the partner's own photos
  * (library, landing photo or an upload) with their brand color. Every word is editable. Settings
  * are kept in this browser per partner.
  */
@@ -615,9 +615,9 @@ export function PartnerKitGraphics({ ctx, photoQuery }: { ctx: PartnerKitContext
       </div>
 
       {/* Gallery */}
-      <div className={cn("mt-4 grid gap-4", format === "story" ? "grid-cols-2 md:grid-cols-3 xl:grid-cols-4" : format === "landscape" ? "md:grid-cols-2 xl:grid-cols-3" : "sm:grid-cols-2 lg:grid-cols-3")}>
+      <div className={cn("mt-4 grid gap-4", format === "story" ? "grid-cols-2 md:grid-cols-3" : format === "landscape" ? "md:grid-cols-2 xl:grid-cols-3" : "sm:grid-cols-2 lg:grid-cols-3")}>
         {KIT_GRAPHICS.map((g, i) => (
-          <figure key={g.id} className="overflow-hidden rounded-xl border border-border bg-card">
+          <figure key={g.id} id={`graphic-${g.id}`} className="scroll-mt-28 overflow-hidden rounded-xl border border-border bg-card transition-shadow">
             <Preview ready={assets.ready && library !== null} draw={(c) => render(c, g, i, format, format === "story" ? 0.36 : 0.5)} deps={[render, format, g, i]} format={format} label={textFor(g).headline} />
             <figcaption className="flex flex-wrap items-center gap-1.5 p-2.5">
               <span className="w-full truncate text-xs font-medium text-heading">{g.name}</span>

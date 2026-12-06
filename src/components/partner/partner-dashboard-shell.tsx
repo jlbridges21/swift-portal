@@ -80,35 +80,20 @@ export async function PartnerShell({
         </header>
       )}
 
-      <div className="app-page mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-6 md:flex-row md:items-start">
+      <BrandProvider brand={shootPortalBrand} surfaceMode="light">
+        <div className="app-page mx-auto max-w-7xl px-4 pb-10 pt-5 sm:px-6 lg:px-8" data-partner-program-surface>
           {showPartnerSectionNav ? (
-            <aside className="w-full shrink-0 md:sticky md:top-20 md:w-56">
-              <p className="mb-3 hidden text-xs font-semibold uppercase tracking-[0.18em] text-accent md:block">
-                Partner program
-              </p>
-              <PartnerTabNav />
-            </aside>
-          ) : null}
-
-          <BrandProvider brand={shootPortalBrand} surfaceMode="light">
-            <div
-              className="min-w-0 flex-1 rounded-xl border border-indigo-200/80 bg-gradient-to-b from-indigo-50/40 to-white p-4 sm:p-6"
-              data-partner-program-surface
-            >
-              <div className="mb-4 flex flex-wrap items-center gap-2 border-b border-indigo-100 pb-4">
-                <span className="rounded-full bg-indigo-600 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
-                  ShootPortal Partner Program
-                </span>
-                {partnerBrandName ? (
-                  <span className="text-sm font-medium text-heading">{partnerBrandName}</span>
-                ) : null}
+            <div className="mb-6">
+              <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent">Partner program</p>
+                {partnerBrandName ? <span className="text-sm font-medium text-heading">{partnerBrandName}</span> : null}
               </div>
-              {children}
+              <PartnerTabNav />
             </div>
-          </BrandProvider>
+          ) : null}
+          {children}
         </div>
-      </div>
+      </BrandProvider>
     </div>
   );
 
