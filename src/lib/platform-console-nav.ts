@@ -193,7 +193,8 @@ const PARTNERS_PROGRAM_TABS: ConsoleTab[] = PLATFORM_PARTNERS_SECTIONS.map((s, i
 /** /platform/partners/{id}/… → partner id, else null. */
 export function partnerIdFromPathname(pathname: string): string | null {
   const m = /^\/platform\/partners\/([^/]+)/.exec(pathname);
-  return m ? decodeURIComponent(m[1]) : null;
+  // /platform/partners/kit is the sample marketing kit, not a partner.
+  return m && m[1] !== "kit" ? decodeURIComponent(m[1]) : null;
 }
 
 export function consoleTabsFor(pathname: string): ConsoleTabs | null {

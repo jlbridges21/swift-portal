@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { requireSuperAdminPage } from "@/lib/admin-access";
 import { listPartners } from "@/lib/partners";
 import { isPartnerCommissionEligible } from "@/lib/partner-commissions";
@@ -100,15 +101,23 @@ export default async function PlatformPartnersPage() {
           </>
         }
         actions={
-          owedTotal > 0 ? (
-            // Plain anchor: a hash-only change must fire "hashchange" so the tab switches.
-            <a
-              href="#partners-payouts"
-              className="inline-flex min-h-10 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
+          <>
+            <Link
+              href="/platform/partners/kit"
+              className="inline-flex min-h-10 items-center rounded-lg border border-border bg-card px-4 text-sm font-semibold text-heading hover:bg-accent-subtle"
             >
-              Pay partners
-            </a>
-          ) : null
+              Marketing kit
+            </Link>
+            {owedTotal > 0 ? (
+              // Plain anchor: a hash-only change must fire "hashchange" so the tab switches.
+              <a
+                href="#partners-payouts"
+                className="inline-flex min-h-10 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
+              >
+                Pay partners
+              </a>
+            ) : null}
+          </>
         }
       />
 
