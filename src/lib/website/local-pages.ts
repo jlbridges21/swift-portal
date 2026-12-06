@@ -3,7 +3,9 @@
  * server and by the editor's live preview). Theme components receive the finished model, so the
  * copy library never ships to website visitors' browsers.
  */
-import { deterministicCopy, withBusinessName } from "@/lib/website/local-content/generate";
+import { classifyServices } from "@/lib/website/local-content/classify";
+import { deterministicCopy } from "@/lib/website/local-content/generate";
+import { cityMetaDescription, withBusinessName } from "@/lib/website/local-content/meta";
 import { haversine } from "@/lib/website/local-geo";
 import {
   cityLabel,
@@ -290,6 +292,35 @@ export function nearbyAreas(view: SiteView, city: Pick<WebsiteServiceAreaCity, "
     .map((x) => x.a);
 }
 
+/**
+ * Automatic search title + description for a city page. The title is the page headline (H1),
+ * whether generated or written by the business; the description is built from that headline and
+ * the services the business actually sells. Advanced SEO overrides replace either one.
+ */
+function citySeo(input: {
+  view: SiteView;
+  city: WebsiteServiceAreaCity;
+  headline: string;
+  services: { name: string; description?: string | null; includes?: string[] | null }[];
+  businessContext: string;
+  localWork: number;
+}): { title: string; description: string } {
+  const { view, city } = input;
+  return {
+    title: input.headline,
+    description: cityMetaDescription({
+      headline: input.headline,
+      businessName: view.business.name,
+      city: city.city,
+      stateAbbr: city.stateAbbr,
+      stateName: city.stateName,
+      profile: classifyServices(input.services, input.businessContext),
+      localWork: input.localWork,
+      hasPortfolio: view.portfolio.length > 0,
+    }),
+  };
+}
+
 export function buildServiceAreaPage(input: {
   view: SiteView;
   website: WebsiteSettings;
@@ -335,7 +366,15 @@ export function buildServiceAreaPage(input: {
       : null;
 
   const body = city.body.trim();
-  const seoBase = city.seoTitle || copy.seoTitle;
+  const headline = city.headline || copy.headline;
+  const seo = citySeo({
+    view,
+    city,
+    headline,
+    services: classifiable,
+    businessContext: input.businessContext ?? view.business.tagline,
+    localWork: portfolio?.local.length ?? 0,
+  });
   return {
     slug: city.slug,
     href: `/service-areas/${city.slug}`,
@@ -344,7 +383,7 @@ export function buildServiceAreaPage(input: {
     stateName: city.stateName,
     cityState: cityLabel(city),
     coords: city.lat != null && city.lng != null ? { lat: city.lat, lng: city.lng } : null,
-    headline: city.headline || copy.headline,
+    headline,
     heroText: copy.heroText,
     heroImage,
     // A business-written body replaces the generated copy entirely (verified local context included).
@@ -361,8 +400,8 @@ export function buildServiceAreaPage(input: {
     nearby: nearbyAreas(view, city),
     nearbyHeading: copy.nearbyHeading,
     seo: {
-      title: city.seoTitle ? withBusinessName(city.seoTitle, view.business.name, 90) : withBusinessName(seoBase, view.business.name),
-      description: city.seoDescription || copy.metaDescription,
+      title: city.seoTitle ? withBusinessName(city.seoTitle, view.business.name, 90) : withBusinessName(headline, view.business.name),
+      description: city.seoDescription || seo.description,
       indexable: input.indexable ?? true,
     },
   };
@@ -378,6 +417,8 @@ export function generatedCityDefaults(input: {
   facts?: PlaceFacts | null;
 }) {
   const page = buildServiceAreaPage({ ...input, city: { ...input.city, headline: "", body: "", seoTitle: "", seoDescription: "" } });
+  // Search defaults follow the headline the page actually shows (the business's own, if written).
+  const live = buildServiceAreaPage({ ...input, city: { ...input.city, seoTitle: "", seoDescription: "" } });
   const services = cityServices(input.view, input.city);
   const shownIds = new Set(services.map((s) => s.id));
   const copy = deterministicCopy.compose(
@@ -398,8 +439,8 @@ export function generatedCityDefaults(input: {
   return {
     headline: page.headline,
     body: page.paragraphs.join("\n\n"),
-    seoTitle: copy.seoTitle,
-    seoDescription: copy.metaDescription,
+    seoTitle: live.headline,
+    seoDescription: live.seo.description,
     picks: copy.picks,
   };
 }

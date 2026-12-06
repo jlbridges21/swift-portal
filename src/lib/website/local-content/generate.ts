@@ -302,12 +302,4 @@ export const deterministicCopy: CopyProvider = {
 
 export { DEFAULT_AREAS_HEADLINE };
 
-/**
- * "Title | Business" — the business name is dropped only when it would make the title unwieldy
- * (very long names). Search engines may shorten long titles; that's guidance, not a hard limit.
- */
-export function withBusinessName(title: string, businessName: string, max = 82): string {
-  const name = businessName.trim();
-  const full = name ? `${title} | ${name}` : title;
-  return full.length <= max ? full : title;
-}
+export { withBusinessName } from "@/lib/website/local-content/meta";
