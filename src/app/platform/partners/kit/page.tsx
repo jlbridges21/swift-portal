@@ -18,7 +18,7 @@ export default async function PlatformPartnerKitSamplePage() {
         title="Partner marketing kit"
         description="What every partner sees at /partner/kit, shown here with a sample partner. Open a partner and choose Marketing kit to see theirs with their real link and discount."
       />
-      <PartnerMarketingKit ctx={ctx} helpEmail={HELP_EMAIL} cardQuery="sample=1" preview />
+      <PartnerMarketingKit ctx={ctx} helpEmail={HELP_EMAIL} photoQuery={null} preview />
     </ConsolePage>
   );
 }

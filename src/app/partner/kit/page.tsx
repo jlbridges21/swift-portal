@@ -23,5 +23,5 @@ export default async function PartnerKitPage() {
     redirect("/partner");
   }
   const ctx = await loadPartnerKitContext(access.partner);
-  return <PartnerMarketingKit ctx={ctx} helpEmail={HELP_EMAIL} />;
+  return <PartnerMarketingKit ctx={ctx} helpEmail={HELP_EMAIL} usesShootPortal={Boolean(profile.business_id)} />;
 }
