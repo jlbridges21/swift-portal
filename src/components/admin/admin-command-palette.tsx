@@ -119,13 +119,25 @@ export function AdminCommandPalette({
     return searchSettingsIndex(query, 10, { includeTax: caps.showTax });
   }, [query, caps.userRole, caps.showTax]);
 
-  const partnerHits = useMemo(
-    () =>
-      query.trim().length >= ADMIN_SEARCH_MIN_CHARS && caps.userRole !== "staff"
-        ? searchPartnerIndex(query, partnerMode, 8)
-        : [],
-    [query, partnerMode, caps.userRole]
-  );
+  // Marketing kit search (posts, graphics, videos...) loads only for accepted partners.
+  const [kitSearch, setKitSearch] = useState<((q: string, limit?: number) => PartnerSearchEntry[]) | null>(null);
+  useEffect(() => {
+    if (!open || partnerMode !== "active" || kitSearch) return;
+    let alive = true;
+    void import("@/lib/partner-kit-search").then((m) => {
+      if (alive) setKitSearch(() => m.searchPartnerKit);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [open, partnerMode, kitSearch]);
+
+  const partnerHits = useMemo(() => {
+    if (query.trim().length < ADMIN_SEARCH_MIN_CHARS || caps.userRole === "staff") return [];
+    const pages = searchPartnerIndex(query, partnerMode, 8);
+    const kit = partnerMode === "active" && kitSearch ? kitSearch(query, 6) : [];
+    return [...pages, ...kit];
+  }, [query, partnerMode, caps.userRole, kitSearch]);
 
   // Debounced server search
   useEffect(() => {
@@ -262,6 +274,8 @@ export function AdminCommandPalette({
     (href: string) => {
       close();
       router.push(href);
+      // Same-page hash links (the marketing kit) don't fire hashchange on router.push.
+      if (href.includes("#")) window.setTimeout(() => window.dispatchEvent(new HashChangeEvent("hashchange")), 60);
     },
     [close, router]
   );
@@ -375,7 +389,7 @@ export function AdminCommandPalette({
                 <li>Leads — name, email, phone</li>
                 <li>Media — title and file name</li>
                 <li>Settings — try “domain”, “stripe”, “reply-to”</li>
-                <li>Partner — try “partner”, “referral”, “commission”</li>
+                <li>Partner — try “partner”, “referral”, “commission”{partnerMode === "active" ? ", or any post or graphic in your marketing kit" : ""}</li>
               </ul>
               <p className="text-xs">
                 Message threads are not searched. Type at least {ADMIN_SEARCH_MIN_CHARS} characters.

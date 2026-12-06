@@ -83,7 +83,7 @@ export default async function PartnerLandingEditorPage() {
               <p className="mb-3 hidden text-xs font-semibold uppercase tracking-[0.18em] text-accent lg:block">
                 Partner program
               </p>
-              <PartnerTabNav />
+              <PartnerTabNav variant="rail" />
             </>
           }
           // Partner dashboard shell already shows PartnerTabNav below lg.
