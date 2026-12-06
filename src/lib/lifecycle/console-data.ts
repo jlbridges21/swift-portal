@@ -926,3 +926,95 @@ export async function loadPreviewSubjects(audience: "business" | "partner", limi
     return [];
   }
 }
+
+/* ---------------------------------------------------------------- one day of sends (overview chart drill-down) */
+
+/** One automation email sent on a day, and whether that person clicked it (any time since). */
+export type DaySend = {
+  id: string;
+  previewKey: string | null;
+  sequenceKey: string;
+  sequenceName: string;
+  stepKey: string;
+  stepName: string;
+  subject: SubjectRef;
+  recipient: string | null;
+  subjectLine: string | null;
+  sentAt: string;
+  clickedAt: string | null;
+};
+
+/** A click on the day for an email sent on an earlier day (so the day's click count adds up). */
+export type DayLateClick = { id: string; sequenceName: string; stepName: string; subject: SubjectRef; clickedAt: string };
+
+/**
+ * Every automation email sent on one console-zone day (YYYY-MM-DD), each with its click status,
+ * plus clicks made that day on emails sent earlier. Bounded to 1,000 sends.
+ */
+export async function loadDaySends(day: string): Promise<{ ready: boolean; day: string; sends: DaySend[]; lateClicks: DayLateClick[] }> {
+  const empty = (ready: boolean) => ({ ready, day, sends: [] as DaySend[], lateClicks: [] as DayLateClick[] });
+  const noon = Date.parse(`${day}T12:00:00Z`);
+  if (!Number.isFinite(noon)) return empty(true);
+  // Wide UTC bounds, then keep the rows whose console-zone day matches.
+  const from = new Date(noon - 1.5 * DAY).toISOString();
+  const to = new Date(noon + 1.5 * DAY).toISOString();
+  try {
+    const db = await createServiceClient();
+    const { data: sentData, error: sentErr } = await db
+      .from("lifecycle_step_events")
+      .select(EVENT_COLUMNS)
+      .eq("kind", "sent")
+      .gte("created_at", from)
+      .lt("created_at", to)
+      .order("created_at", { ascending: true })
+      .limit(3000);
+    if (sentErr) return empty(!isMissingTable(sentErr));
+    const sent = ((sentData ?? []) as EventFullRow[]).filter((r) => dayKey(Date.parse(r.created_at)) === day).slice(0, 1000);
+
+    // Clicks for those emails (any time after the day started) and anything clicked on the day.
+    const { data: clickData } = await db
+      .from("lifecycle_step_events")
+      .select(EVENT_COLUMNS)
+      .eq("kind", "clicked")
+      .gte("created_at", from)
+      .order("created_at", { ascending: true })
+      .limit(5000);
+    const clicks = (clickData ?? []) as EventFullRow[];
+    const key = (r: { sequence_key: string; step_key: string; subject_id: string }) => `${r.sequence_key}|${r.step_key}|${r.subject_id}`;
+    const firstClick = new Map<string, string>();
+    for (const c of clicks) if (!firstClick.has(key(c))) firstClick.set(key(c), c.created_at);
+
+    const sentKeys = new Set(sent.map(key));
+    const lateRows: EventFullRow[] = [];
+    const seenLate = new Set<string>();
+    for (const c of clicks) {
+      if (dayKey(Date.parse(c.created_at)) !== day) continue;
+      const k = key(c);
+      if (sentKeys.has(k) || seenLate.has(k)) continue;
+      seenLate.add(k);
+      lateRows.push(c);
+    }
+
+    const names = await resolveSubjects([...sent.map((r) => r.subject_id), ...lateRows.map((r) => r.subject_id)]);
+    const sends: DaySend[] = sent.map((r) => {
+      const clickedAt = firstClick.get(key(r)) ?? null;
+      return {
+        id: String(r.id),
+        previewKey: r.resend_email_id ? `automation:${r.id}` : null,
+        sequenceKey: r.sequence_key,
+        ...stepNameOf(r.sequence_key, r.step_key),
+        stepKey: r.step_key,
+        subject: refOf(names, r.subject_id),
+        recipient: r.recipient,
+        subjectLine: r.subject_line,
+        sentAt: r.created_at,
+        clickedAt: clickedAt && Date.parse(clickedAt) >= Date.parse(r.created_at) ? clickedAt : null,
+      };
+    });
+    const lateClicks: DayLateClick[] = lateRows.map((r) => ({ id: String(r.id), ...stepNameOf(r.sequence_key, r.step_key), subject: refOf(names, r.subject_id), clickedAt: r.created_at }));
+    return { ready: true, day, sends, lateClicks };
+  } catch (err) {
+    console.warn("[lifecycle console] day sends failed:", err instanceof Error ? err.message : err);
+    return empty(false);
+  }
+}

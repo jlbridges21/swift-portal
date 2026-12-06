@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from "react";
-import { ArrowDown, ArrowRight, CheckCircle2, ChevronRight, CircleSlash, Info, MailWarning, PauseCircle, TriangleAlert, UserMinus, Users } from "lucide-react";
+import { ArrowDown, ArrowRight, CheckCircle2, ChevronRight, CircleSlash, Info, Loader2, Mail, MailWarning, PauseCircle, TriangleAlert, UserMinus, Users, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { consoleDateTime, consoleDay, consoleRelative } from "@/lib/platform-time";
-import type { DailyPoint, LifecycleTotals, SequenceEligibility } from "@/lib/lifecycle/console-data";
+import type { DailyPoint, DayLateClick, DaySend, LifecycleTotals, SequenceEligibility } from "@/lib/lifecycle/console-data";
+import { PlatformEmailPreviewProvider, useOpenPlatformEmail } from "@/components/platform/emails/sent-email-modal";
 import { ConsoleBadge } from "@/components/platform/console/status-badge";
 import { SequenceStatusControl, type SequenceSummary } from "@/components/platform/automations/sequence-actions";
 import { STAGE_LABELS, reasonLabel, type Stage } from "@/components/platform/automations/labels";
@@ -48,10 +49,14 @@ function Kpi({ label, value, hint, tone }: { label: string; value: string; hint?
   );
 }
 
-/** Emails sent per day across the window (bars), clicks as a darker overlay. */
-function DailyBars({ daily }: { daily: DailyPoint[] }) {
+/** Emails sent per day across the window (bars), clicks as a darker overlay. Hover for the counts, click a bar for who got what. */
+export function DailyBars({ daily }: { daily: DailyPoint[] }) {
   const max = Math.max(1, ...daily.map((d) => d.sent));
   const total = daily.reduce((a, d) => a + d.sent, 0);
+  const [hover, setHover] = useState<number | null>(null);
+  const [selected, setSelected] = useState<string | null>(null);
+  const label = (day: string) => consoleDay(`${day}T18:00:00Z`);
+  const hovered = hover != null ? daily[hover] : null;
   return (
     <div className="rounded-xl border border-border bg-card px-4 py-3">
       <div className="flex items-baseline justify-between gap-2">
@@ -68,16 +73,164 @@ function DailyBars({ daily }: { daily: DailyPoint[] }) {
       {total === 0 ? (
         <p className="flex h-16 items-center justify-center text-sm text-muted">No automation emails sent in this window yet.</p>
       ) : (
-        <div className="mt-2 flex h-16 items-end gap-[2px]" role="img" aria-label={`${n(total)} emails sent in the window`}>
-          {daily.map((d) => (
-            <div key={d.day} className="relative flex h-full flex-1 items-end" title={`${consoleDay(`${d.day}T18:00:00Z`)}: ${n(d.sent)} sent, ${n(d.clicked)} clicked`}>
-              <div className="w-full rounded-t-sm bg-indigo-300" style={{ height: `${(d.sent / max) * 100}%`, minHeight: d.sent ? 2 : 0 }} />
-              {d.clicked ? <div className="absolute bottom-0 w-full rounded-t-sm bg-indigo-700" style={{ height: `${(Math.min(d.clicked, d.sent) / max) * 100}%` }} /> : null}
+        <>
+          <div className="relative mt-2">
+            {hovered && hover != null ? (
+              <div
+                className="pointer-events-none absolute bottom-full z-10 mb-1.5 -translate-x-1/2 whitespace-nowrap rounded-lg bg-slate-900 px-2.5 py-1.5 text-xs text-white shadow-lg"
+                style={{ left: `clamp(70px, ${((hover + 0.5) / daily.length) * 100}%, calc(100% - 70px))` }}
+                role="tooltip"
+              >
+                <p className="font-semibold">{label(hovered.day)}</p>
+                <p className="tabular-nums">
+                  {n(hovered.sent)} sent · {n(hovered.clicked)} clicked
+                </p>
+                {hovered.sent || hovered.clicked ? <p className="text-[11px] text-slate-300">Click for who got what</p> : null}
+              </div>
+            ) : null}
+            <div className="flex h-20 items-end gap-[2px]" onMouseLeave={() => setHover(null)}>
+              {daily.map((d, i) => {
+                const empty = !d.sent && !d.clicked;
+                const isSel = selected === d.day;
+                return (
+                  <button
+                    key={d.day}
+                    type="button"
+                    disabled={empty}
+                    onMouseEnter={() => setHover(i)}
+                    onFocus={() => setHover(i)}
+                    onBlur={() => setHover(null)}
+                    onClick={() => setSelected(isSel ? null : d.day)}
+                    aria-label={`${label(d.day)}: ${n(d.sent)} sent, ${n(d.clicked)} clicked`}
+                    aria-pressed={isSel}
+                    className={cn(
+                      "relative flex h-full flex-1 items-end rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                      empty ? "cursor-default" : "cursor-pointer hover:bg-indigo-50",
+                      isSel && "bg-indigo-100"
+                    )}
+                  >
+                    <span className={cn("block w-full rounded-t-sm", isSel ? "bg-indigo-400" : "bg-indigo-300")} style={{ height: `${(d.sent / max) * 100}%`, minHeight: d.sent ? 2 : 0 }} />
+                    {d.clicked ? <span className="absolute bottom-0 block w-full rounded-t-sm bg-indigo-700" style={{ height: `${(Math.min(d.clicked, d.sent || d.clicked) / max) * 100}%`, minHeight: 2 }} /> : null}
+                  </button>
+                );
+              })}
             </div>
-          ))}
-        </div>
+          </div>
+          <div className="mt-1 flex justify-between text-[11px] text-muted">
+            <span>{label(daily[0].day)}</span>
+            <span>{label(daily[daily.length - 1].day)}</span>
+          </div>
+          {selected ? <DayDetail day={selected} label={label(selected)} onClose={() => setSelected(null)} /> : null}
+        </>
       )}
     </div>
+  );
+}
+
+type DayState = { status: "loading" } | { status: "error" } | { status: "ready"; sends: DaySend[]; lateClicks: DayLateClick[] };
+
+/** Everyone who got an automation email on one day, which email, and whether they clicked it. */
+function DayDetail({ day, label, onClose }: { day: string; label: string; onClose: () => void }) {
+  const [state, setState] = useState<DayState>({ status: "loading" });
+  const open = useOpenPlatformEmail();
+  useEffect(() => {
+    const controller = new AbortController();
+    setState({ status: "loading" });
+    fetch(`/api/platform/automations/daily/${day}`, { credentials: "include", cache: "no-store", signal: controller.signal })
+      .then(async (res) => {
+        const data = (await res.json().catch(() => ({}))) as { sends?: DaySend[]; lateClicks?: DayLateClick[] };
+        setState(res.ok ? { status: "ready", sends: data.sends ?? [], lateClicks: data.lateClicks ?? [] } : { status: "error" });
+      })
+      .catch((err: Error) => {
+        if (err.name !== "AbortError") setState({ status: "error" });
+      });
+    return () => controller.abort();
+  }, [day]);
+
+  const clicked = state.status === "ready" ? state.sends.filter((s) => s.clickedAt).length : 0;
+  const subjectLink = (s: { id: string; name: string; href: string | null }) =>
+    s.href ? (
+      <Link href={s.href} className="font-medium text-accent hover:underline">
+        {s.name}
+      </Link>
+    ) : (
+      <span className="font-medium text-heading">{s.name}</span>
+    );
+
+  return (
+    <section className="mt-3 rounded-lg border border-border" aria-label={`Emails sent ${label}`}>
+      <header className="flex items-center gap-2 border-b border-border bg-subtle/50 px-3 py-2">
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-semibold text-heading">{label}</p>
+          {state.status === "ready" ? (
+            <p className="text-xs text-muted">
+              {plural(state.sends.length, "email")} sent · {n(clicked)} clicked{state.sends.length ? ` (${pct(clicked / state.sends.length)})` : ""}
+            </p>
+          ) : null}
+        </div>
+        <button type="button" onClick={onClose} className="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted hover:bg-subtle hover:text-heading" aria-label="Close day details">
+          <X className="h-4 w-4" aria-hidden />
+        </button>
+      </header>
+      {state.status === "loading" ? (
+        <div className="flex h-24 items-center justify-center text-muted">
+          <Loader2 className="h-5 w-5 animate-spin" aria-label="Loading" />
+        </div>
+      ) : state.status === "error" ? (
+        <p className="px-3 py-6 text-center text-sm text-muted">Couldn&apos;t load this day right now.</p>
+      ) : (
+        <>
+          {state.sends.length ? (
+            <ul className="divide-y divide-border">
+              {state.sends.map((s) => (
+                <li key={s.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2.5 sm:flex-nowrap">
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm">{subjectLink(s.subject)}</p>
+                    <p className="truncate text-xs text-muted">
+                      <Link href={`/platform/automations/${s.sequenceKey}?step=${encodeURIComponent(s.stepKey)}`} className="hover:text-accent hover:underline">
+                        {s.sequenceName} · {s.stepName}
+                      </Link>
+                      {s.subjectLine ? <> · &ldquo;{s.subjectLine}&rdquo;</> : null}
+                    </p>
+                  </div>
+                  <span className="shrink-0 text-xs text-muted tabular-nums">{consoleDateTime(s.sentAt)} CT</span>
+                  <span className="shrink-0" title={s.clickedAt ? `Clicked ${consoleDateTime(s.clickedAt)} CT` : "No click yet"}>
+                    <ConsoleBadge tone={s.clickedAt ? "good" : "neutral"}>{s.clickedAt ? "Clicked" : "Not clicked"}</ConsoleBadge>
+                  </span>
+                  {s.previewKey && open ? (
+                    <button
+                      type="button"
+                      onClick={() => open(s.previewKey!)}
+                      className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-md border border-border bg-card px-2 text-xs font-medium text-accent hover:bg-accent-subtle"
+                    >
+                      <Mail className="h-3.5 w-3.5" aria-hidden />
+                      View email
+                    </button>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="px-3 py-4 text-sm text-muted">No automation emails were sent this day.</p>
+          )}
+          {state.lateClicks.length ? (
+            <div className="border-t border-border px-3 py-2.5">
+              <p className="text-xs font-medium uppercase tracking-wide text-muted">Also clicked this day (sent earlier)</p>
+              <ul className="mt-1 space-y-1">
+                {state.lateClicks.map((c) => (
+                  <li key={c.id} className="flex flex-wrap items-center gap-x-2 text-sm">
+                    {subjectLink(c.subject)}
+                    <span className="text-xs text-muted">
+                      {c.sequenceName} · {c.stepName} · {consoleDateTime(c.clickedAt)} CT
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+        </>
+      )}
+    </section>
   );
 }
 
@@ -525,7 +678,9 @@ export function AutomationsOverview({
         <Kpi label="Click rate" value={pct(clickRate)} hint={`${n(totals.clicked)} people clicked`} />
       </dl>
 
-      <DailyBars daily={daily} />
+      <PlatformEmailPreviewProvider>
+        <DailyBars daily={daily} />
+      </PlatformEmailPreviewProvider>
 
       <div className="grid gap-4 lg:grid-cols-2">
         <HealthStrip alerts={alerts} loading={loading} />
