@@ -13,7 +13,7 @@ import { buildServiceAreaPage, cityPortfolio, matchPortfolioPlaces, CITY_PORTFOL
 import type { WebsiteServiceAreaCity } from "../src/lib/website/local-settings";
 import { mergeWebsiteSettings } from "../src/lib/website/settings";
 import { buildSiteView, type SitePortfolioProject } from "../src/lib/website/view";
-import { diffUrls, fingerprintOf, websitePages, type DiscoverySite } from "../src/lib/website/discovery/pages";
+import { diffUrls, fingerprintOf, googleResubmitsDue, websitePages, type DiscoverySite } from "../src/lib/website/discovery/pages";
 import { backoffMs, classifyIndexNowResponse, generateIndexNowKey, isIndexNowKey, isSubmittableHost, keyLocation, submitIndexNow, INDEXNOW_ENDPOINT } from "../src/lib/website/discovery/indexnow";
 import { businessLd, projectLd, serviceAreaLd } from "../src/lib/website/structured-data";
 
@@ -244,6 +244,39 @@ async function main() {
       .concat(d.map((x) => ({ url: x.url, fingerprint: x.fingerprint, removed: x.removed, pending: false })));
     assert.deepEqual(diffUrls(applied, current, now), [], "second run with unchanged content changes nothing");
     assert.equal(fingerprintOf({ a: 1 }), fingerprintOf({ a: 1 }));
+  });
+
+  await check("Google: sitemap resubmitted only after a change, at most hourly, never skipping a change", () => {
+    const now = new Date("2026-12-06T12:00:00.000Z");
+    const latest = new Map([
+      ["changed-long-ago-sent", "2026-12-06T11:30:00.000Z"],
+      ["changed-recently-sent", "2026-12-06T11:55:00.000Z"],
+      ["unchanged", "2026-12-05T00:00:00.000Z"],
+      ["never-sent", "2026-12-06T08:00:00.000Z"],
+    ]);
+    const due = googleResubmitsDue(
+      [
+        { businessId: "changed-long-ago-sent", submittedAt: "2026-12-06T09:00:00.000Z" },
+        { businessId: "changed-recently-sent", submittedAt: "2026-12-06T11:40:00.000Z" },
+        { businessId: "unchanged", submittedAt: "2026-12-06T09:00:00.000Z" },
+        { businessId: "never-sent", submittedAt: null },
+        { businessId: "no-pages", submittedAt: null },
+      ],
+      latest,
+      now
+    );
+    assert.deepEqual(due, ["changed-long-ago-sent", "never-sent"]);
+    // The throttled one is due once the hour has passed.
+    assert.ok(googleResubmitsDue([{ businessId: "changed-recently-sent", submittedAt: "2026-12-06T11:40:00.000Z" }], latest, new Date("2026-12-06T12:41:00.000Z")).length === 1);
+  });
+
+  await check("city page fingerprint changes when its headline (and so its search title/description) changes", () => {
+    const s = siteFor([]);
+    const before = websitePages(s, placeFacts).find((p) => p.path.startsWith("/service-areas/") && p.path !== "/service-areas")!;
+    const slug = before.path.split("/").pop();
+    const edited = siteFor([], { serviceAreas: { ...website.serviceAreas, cities: cities.map((c) => (c.slug === slug ? { ...c, headline: "Luxury Home Photography" } : c)) } });
+    const after = websitePages(edited, placeFacts).find((p) => p.path === before.path)!;
+    assert.notEqual(after.fingerprint, before.fingerprint);
   });
 
   // -------------------------------------------------------------------------

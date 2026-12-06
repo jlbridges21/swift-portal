@@ -316,8 +316,10 @@ function sitemapInfoForStorage(info: Awaited<ReturnType<typeof getSitemap>>): Re
 }
 
 /**
- * Submit the website's canonical sitemap once per (property, sitemap URL). Unchanged URLs are
- * never resubmitted — Google re-reads sitemaps on its own; we only refresh Google's status info.
+ * Submit the website's canonical sitemap once per (property, sitemap URL). Without `force`, an
+ * already-submitted sitemap only gets its status info refreshed. `force` resubmits — used by
+ * "Request indexing for all pages" and by the discovery worker when public pages changed since the
+ * last submission (at most hourly), so Google re-reads the updated <lastmod> values promptly.
  */
 export async function submitWebsiteSitemap(businessId: string, opts: { force?: boolean; transport?: FetchLike } = {}): Promise<{ status: ConnectionRow["sitemap_status"]; reason?: string }> {
   const row = await loadConnection(businessId);

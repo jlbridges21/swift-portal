@@ -120,3 +120,26 @@ export function diffUrls(existing: UrlRow[], current: Map<string, string>, nowIs
   return out;
 }
 
+
+/** Shortest gap between two automatic sitemap resubmissions to Google for one website. */
+export const GOOGLE_RESUBMIT_MIN_MS = 60 * 60_000;
+
+/**
+ * Websites whose public pages changed after their sitemap was last sent to Google, and whose last
+ * send is old enough to send again (pure — unit tested). A change made inside the throttle window
+ * stays "due" and goes out on a later run, so no change is ever skipped.
+ */
+export function googleResubmitsDue(
+  connections: { businessId: string; submittedAt: string | null }[],
+  latestChange: Map<string, string>,
+  now: Date
+): string[] {
+  return connections
+    .filter((c) => {
+      const changed = latestChange.get(c.businessId);
+      if (!changed) return false;
+      const sent = c.submittedAt ? Date.parse(c.submittedAt) : 0;
+      return Date.parse(changed) > sent && now.getTime() - sent >= GOOGLE_RESUBMIT_MIN_MS;
+    })
+    .map((c) => c.businessId);
+}

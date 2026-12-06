@@ -9,7 +9,11 @@
  *   3. Submit  — per site and hostname, POST pending URLs to IndexNow with the hostname's key.
  *                Exponential backoff, Retry-After, a per-run request cap, and permanent errors stop
  *                retrying the same batch.
- *   4. Prune   — log rows after 60 days; removed URLs 30 days after their removal was submitted.
+ *   4. Google  — Google has no IndexNow and no general "request indexing" API, so for websites
+ *                connected to Search Console, resubmit the sitemap (whose <lastmod> values come from
+ *                the same fingerprints) when pages changed since the last submission. At most once
+ *                an hour per website; a change inside that hour goes out on a later run.
+ *   5. Prune   — log rows after 60 days; removed URLs 30 days after their removal was submitted.
  *
  * Concurrency: each site is claimed with a short lease (conditional update), so overlapping runs
  * never process the same site twice. Every step is idempotent: re-running a sweep with unchanged
@@ -18,7 +22,8 @@
 import { createServiceClient } from "@/lib/supabase/server";
 import { resolveRequestHost } from "@/lib/host-resolution";
 import { placeFacts } from "@/lib/geo/place-facts";
-import { diffUrls, websitePages, type UrlRow } from "@/lib/website/discovery/pages";
+import { diffUrls, googleResubmitsDue, websitePages, type UrlRow } from "@/lib/website/discovery/pages";
+import { submitWebsiteSitemap } from "@/lib/google-seo/connection";
 import { loadDiscoverySite } from "@/lib/website/discovery/site";
 import { DISCOVERY_TABLES as T, isMissingTableError } from "@/lib/website/discovery/store";
 import { backoffMs, generateIndexNowKey, INDEXNOW_BATCH_MAX, isSubmittableHost, submitIndexNow, type IndexNowOutcome } from "@/lib/website/discovery/indexnow";
@@ -36,6 +41,10 @@ export type DiscoveryRunOptions = {
   maxRequests?: number;
   /** false → sweep and record, but never call IndexNow (non-production, dry runs). */
   submit: boolean;
+  /** Resubmit changed websites' sitemaps to Google Search Console (production only). */
+  notifyGoogle?: boolean;
+  /** Google sitemap resubmissions per run. */
+  maxGoogle?: number;
 };
 
 export type DiscoveryRunResult = {
@@ -46,6 +55,7 @@ export type DiscoveryRunResult = {
   requests: number;
   accepted: number;
   failed: number;
+  googleSitemaps: number;
   skipped: string[];
 };
 
@@ -224,9 +234,44 @@ async function submitSite(db: Db, businessId: string, now: Date, opts: Discovery
   }
 }
 
+/** Step 4: resubmit sitemaps to Google for connected websites with changes since the last send. */
+async function notifyGoogle(db: Db, now: Date, max: number): Promise<number> {
+  const conns = await db
+    .from("search_console_connections")
+    .select("business_id, sitemap_submitted_at")
+    .in("status", ["connected", "limited"])
+    .eq("sitemap_status", "submitted")
+    .limit(2000);
+  if (conns.error || !conns.data?.length) return 0;
+  const rows = (conns.data as { business_id: string; sitemap_submitted_at: string | null }[]).map((r) => ({ businessId: r.business_id, submittedAt: r.sitemap_submitted_at }));
+  // One query: the newest content change per connected website within the last week.
+  const since = new Date(now.getTime() - 7 * 86_400_000).toISOString();
+  const changes = await db
+    .from(T.urls)
+    .select("business_id, content_changed_at")
+    .in("business_id", rows.map((r) => r.businessId))
+    .gt("content_changed_at", since)
+    .order("content_changed_at", { ascending: false })
+    .limit(5000);
+  if (changes.error) return 0;
+  const latest = new Map<string, string>();
+  for (const r of (changes.data ?? []) as { business_id: string; content_changed_at: string }[]) if (!latest.has(r.business_id)) latest.set(r.business_id, r.content_changed_at);
+  let sent = 0;
+  for (const businessId of googleResubmitsDue(rows, latest, now).slice(0, max)) {
+    try {
+      const r = await submitWebsiteSitemap(businessId, { force: true });
+      if (r.status === "submitted") sent++;
+      else console.warn("[discovery] google sitemap not submitted", businessId, r.reason ?? r.status);
+    } catch (err) {
+      console.error("[discovery] google sitemap failed", businessId, err instanceof Error ? err.message : err);
+    }
+  }
+  return sent;
+}
+
 export async function runSearchDiscovery(opts: DiscoveryRunOptions): Promise<DiscoveryRunResult> {
   const now = opts.now ?? new Date();
-  const result: DiscoveryRunResult = { available: true, enrolled: 0, swept: 0, changedUrls: 0, requests: 0, accepted: 0, failed: 0, skipped: [] };
+  const result: DiscoveryRunResult = { available: true, enrolled: 0, swept: 0, changedUrls: 0, requests: 0, accepted: 0, failed: 0, googleSitemaps: 0, skipped: [] };
   const db = await createServiceClient();
   const probe = await db.from(T.sites).select("business_id").limit(1);
   if (probe.error) {
@@ -276,6 +321,8 @@ export async function runSearchDiscovery(opts: DiscoveryRunOptions): Promise<Dis
       await release(db, id);
     }
   }
+
+  if (opts.notifyGoogle) result.googleSitemaps = await notifyGoogle(db, now, opts.maxGoogle ?? 5);
 
   // Retention.
   await db.from(T.log).delete().lt("created_at", new Date(now.getTime() - 60 * 86_400_000).toISOString());
