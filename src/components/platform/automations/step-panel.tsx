@@ -2,12 +2,13 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { AlertTriangle, Loader2, Monitor, RotateCcw, Send, Smartphone, X } from "lucide-react";
+import { AlertTriangle, Loader2, Monitor, RotateCcw, Send, Smartphone, UserMinus, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { SequenceDefinition, SequenceStep } from "@/lib/lifecycle/types";
 import type { ActivityEvent, SequenceStats, StepMember, StepStats } from "@/lib/lifecycle/console-data";
 import { EmailHtmlFrame } from "@/components/admin/email-html-frame";
 import { ConsoleBadge } from "@/components/platform/console/status-badge";
+import { ConfirmAction } from "@/components/platform/console/confirm-action";
 import { consoleDateTime } from "@/lib/platform-time";
 import { CONDITION_LABELS, GOAL_LABELS, TRIGGER_DETAILS, TRIGGER_LABELS, reasonLabel, waitForLabel, waitLabel } from "@/components/platform/automations/labels";
 import { ActivityFeed } from "@/components/platform/automations/activity-feed";
@@ -127,7 +128,7 @@ export function StepPanel({
           {tab === "edit" && target.kind === "step" && target.step.kind === "email" ? (
             <EditCopy sequenceKey={sequence.key} step={target.step} override={override} onSaved={() => setTab("preview")} />
           ) : null}
-          {tab === "people" ? <People sequenceKey={sequence.key} target={target} onOpenJourney={onOpenJourney} /> : null}
+          {tab === "people" ? <People sequenceKey={sequence.key} sequenceName={sequence.name} target={target} onOpenJourney={onOpenJourney} /> : null}
           {tab === "activity" && target.kind === "step" ? <StepActivity sequenceKey={sequence.key} stepKey={target.step.key} onOpenJourney={onOpenJourney} /> : null}
         </div>
       </aside>
@@ -656,7 +657,7 @@ function Field({ label, count, hint, children }: { label: string; count?: number
 
 type MembersState = { status: "loading" } | { status: "ready"; total: number; members: StepMember[] } | { status: "error"; message: string };
 
-function useMembers(sequenceKey: string, stepKey: string, finished: boolean): MembersState {
+function useMembers(sequenceKey: string, stepKey: string, finished: boolean, reload: number): MembersState {
   const [state, setState] = useState<MembersState>({ status: "loading" });
   useEffect(() => {
     const controller = new AbortController();
@@ -678,7 +679,7 @@ function useMembers(sequenceKey: string, stepKey: string, finished: boolean): Me
         if (err.name !== "AbortError") setState({ status: "error", message: "Couldn't load this step right now." });
       });
     return () => controller.abort();
-  }, [sequenceKey, stepKey, finished]);
+  }, [sequenceKey, stepKey, finished, reload]);
   return state;
 }
 
@@ -690,31 +691,84 @@ function Loading() {
   );
 }
 
-function People({ sequenceKey, target, onOpenJourney }: { sequenceKey: string; target: PanelTarget; onOpenJourney: (id: string) => void }) {
+function People({ sequenceKey, sequenceName, target, onOpenJourney }: { sequenceKey: string; sequenceName: string; target: PanelTarget; onOpenJourney: (id: string) => void }) {
+  const router = useRouter();
   const stepKey = target.kind === "trigger" ? "__trigger" : target.kind === "goal" ? "__goal" : target.kind === "end" ? "__end" : target.step.key;
   const finished = target.kind === "step" && target.step.kind === "exit";
-  const state = useMembers(sequenceKey, stepKey, finished);
+  const [reload, setReload] = useState(0);
+  const state = useMembers(sequenceKey, stepKey, finished, reload);
+  /** Who the confirm dialog is about: one person, or everyone active on this step. */
+  const [removing, setRemoving] = useState<StepMember[] | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const remove = async () => {
+    if (!removing?.length) return;
+    setBusy(true);
+    setError(null);
+    let done = 0;
+    const failed: string[] = [];
+    for (const m of removing) {
+      try {
+        const res = await fetch(`/api/platform/automations/enrollments/${m.enrollmentId}/exit`, { method: "POST", credentials: "include" });
+        if (res.ok) done += 1;
+        else failed.push(m.subject.name);
+      } catch {
+        failed.push(m.subject.name);
+      }
+    }
+    setBusy(false);
+    if (failed.length && !done) {
+      setError(`Couldn't remove ${failed.join(", ")}. Try again.`);
+      return;
+    }
+    setRemoving(null);
+    setNotice(
+      `Removed ${done === 1 ? removing[0].subject.name : `${n(done)} accounts`} from ${sequenceName}.${failed.length ? ` Couldn't remove ${failed.join(", ")}.` : ""}`
+    );
+    setReload((r) => r + 1);
+    router.refresh();
+  };
+
   if (state.status === "loading") return <Loading />;
   if (state.status === "error") return <p className="text-sm text-muted">{state.message}</p>;
+  const active = state.members.filter((m) => m.status === "active");
   if (!state.members.length) {
     return (
-      <p className="rounded-lg border border-dashed border-border px-4 py-8 text-center text-sm text-muted">
-        {target.kind === "trigger"
-          ? "Nobody has entered yet."
-          : target.kind === "goal"
-            ? "Nobody has reached the goal yet."
-            : finished || target.kind === "end"
-              ? "Nobody has left here yet."
-              : "Nobody is on this step right now."}
-      </p>
+      <div className="space-y-2">
+        {notice ? <p className="rounded-lg bg-emerald-50 px-3 py-2 text-xs text-emerald-800">{notice}</p> : null}
+        <p className="rounded-lg border border-dashed border-border px-4 py-8 text-center text-sm text-muted">
+          {target.kind === "trigger"
+            ? "Nobody has entered yet."
+            : target.kind === "goal"
+              ? "Nobody has reached the goal yet."
+              : finished || target.kind === "end"
+                ? "Nobody has left here yet."
+                : "Nobody is on this step right now."}
+        </p>
+      </div>
     );
   }
   return (
     <div className="space-y-2">
-      <p className="text-xs text-muted">
-        {n(state.total)} {state.total === 1 ? "account" : "accounts"}
-        {state.total > state.members.length ? `, showing ${n(state.members.length)}` : ""}. Click a name for its journey.
-      </p>
+      {notice ? <p className="rounded-lg bg-emerald-50 px-3 py-2 text-xs text-emerald-800">{notice}</p> : null}
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-xs text-muted">
+          {n(state.total)} {state.total === 1 ? "account" : "accounts"}
+          {state.total > state.members.length ? `, showing ${n(state.members.length)}` : ""}. Click a name for its journey.
+        </p>
+        {target.kind === "step" && active.length > 1 ? (
+          <button
+            type="button"
+            onClick={() => setRemoving(active)}
+            className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-md border border-border px-2 text-xs font-medium text-muted hover:border-red-200 hover:bg-red-50 hover:text-red-700"
+          >
+            <UserMinus className="h-3.5 w-3.5" aria-hidden />
+            Remove all {n(active.length)}
+          </button>
+        ) : null}
+      </div>
       <ul className="divide-y divide-border rounded-lg border border-border">
         {state.members.map((m) => (
           <li key={m.enrollmentId} className="px-3 py-2.5">
@@ -722,7 +776,21 @@ function People({ sequenceKey, target, onOpenJourney }: { sequenceKey: string; t
               <button type="button" onClick={() => onOpenJourney(m.subject.id)} className="truncate text-left text-sm font-medium text-accent hover:underline">
                 {m.subject.name}
               </button>
-              {m.enrolledBy === "manual" ? <ConsoleBadge tone="neutral">Added by hand</ConsoleBadge> : null}
+              <div className="flex shrink-0 items-center gap-1.5">
+                {m.enrolledBy === "manual" ? <ConsoleBadge tone="neutral">Added by hand</ConsoleBadge> : null}
+                {m.status === "active" ? (
+                  <button
+                    type="button"
+                    onClick={() => setRemoving([m])}
+                    aria-label={`Remove ${m.subject.name} from ${sequenceName}`}
+                    title="Remove from this sequence"
+                    className="inline-flex min-h-8 items-center gap-1 rounded-md border border-border px-2 text-xs font-medium text-muted hover:border-red-200 hover:bg-red-50 hover:text-red-700"
+                  >
+                    <UserMinus className="h-3.5 w-3.5" aria-hidden />
+                    Remove
+                  </button>
+                ) : null}
+              </div>
             </div>
             <p className="mt-0.5 text-xs text-muted">
               Entered {consoleDateTime(m.enteredAt)} CT
@@ -732,6 +800,28 @@ function People({ sequenceKey, target, onOpenJourney }: { sequenceKey: string; t
           </li>
         ))}
       </ul>
+      <ConfirmAction
+        open={removing !== null}
+        onClose={() => {
+          setRemoving(null);
+          setError(null);
+        }}
+        onConfirm={() => void remove()}
+        busy={busy}
+        destructive
+        title={
+          removing && removing.length === 1
+            ? `Remove ${removing[0].subject.name} from ${sequenceName}?`
+            : `Remove all ${n(removing?.length ?? 0)} on this step from ${sequenceName}?`
+        }
+        description={error ? <p className="text-red-700">{error}</p> : undefined}
+        consequences={[
+          removing && removing.length === 1 ? "They leave now and get no more emails from this sequence." : "They all leave now and get no more emails from this sequence.",
+          "They won't re-enter it this cycle. Other sequences aren't affected.",
+          "It shows in their journey as Removed by a super admin.",
+        ]}
+        confirmLabel={removing && removing.length > 1 ? `Remove ${n(removing.length)}` : "Remove"}
+      />
     </div>
   );
 }
