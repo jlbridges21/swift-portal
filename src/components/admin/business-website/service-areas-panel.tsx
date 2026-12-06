@@ -473,11 +473,13 @@ export function CityEditor({
               <Label htmlFor="city-seo-title">Search title</Label>
               <Input id="city-seo-title" value={city.seoTitle} maxLength={LOCAL_LIMITS.seoTitle} placeholder={defaults.seoTitle} onChange={(e) => set({ seoTitle: e.target.value })} />
               <SeoCount value={city.seoTitle || defaults.seoTitle} ideal={60} />
+              {!city.seoTitle ? <p className="text-xs text-muted">Matches your page headline automatically, with your business name added after it. Type here only if you want Google to show a different title.</p> : null}
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="city-seo-desc">Search description</Label>
               <Textarea id="city-seo-desc" rows={3} value={city.seoDescription} maxLength={LOCAL_LIMITS.seoDescription} placeholder={defaults.seoDescription} onChange={(e) => set({ seoDescription: e.target.value })} />
               <SeoCount value={city.seoDescription || defaults.seoDescription} ideal={155} />
+              {!city.seoDescription ? <p className="text-xs text-muted">Written automatically from your headline and the services you offer, and updated when you change either.</p> : null}
             </div>
             <div className="space-y-1">
               <p className="text-xs font-medium text-heading">Page address</p>

@@ -307,6 +307,22 @@ check("city page: local work first, labeled honestly, nearby areas, FAQ placemen
   // City overrides never change a price, only hide it.
   const hidden = buildServiceAreaPage({ view, website, city: { ...cities[0]!, services: { hidden: [], hidePrice: ["11111111-1111-4111-8111-111111111111"], descriptions: {} } }, services: [] });
   assert.equal(hidden.services[0]!.priceLabel, null);
+
+  // Search title = the H1 (+ business name); description is built from that headline.
+  const svc = [{ id: "11111111-1111-4111-8111-111111111111", name: "Real Estate Photography", description: "HDR listing photos", includes: ["Drone photos", "Matterport 3D tour"] }];
+  const auto = buildServiceAreaPage({ view, website, city: cities[0]!, services: svc as never });
+  assert.equal(auto.seo.title, `${auto.headline} | ${view.business.name}`, "title follows the generated headline");
+  assert.ok(auto.seo.description.length <= 160 && auto.seo.description.length >= 100, `description length ${auto.seo.description.length}`);
+  assert.match(auto.seo.description, /Gulf Shores, Alabama/);
+  assert.ok(auto.seo.description.includes(view.business.name));
+  const custom = buildServiceAreaPage({ view, website, city: { ...cities[0]!, headline: "Luxury Home Photography in Gulf Shores" }, services: svc as never });
+  assert.equal(custom.seo.title, `Luxury Home Photography in Gulf Shores | ${view.business.name}`, "title follows a custom headline");
+  assert.match(custom.seo.description, /provides luxury home photography/, "description leads with the custom headline's service");
+  const vague = buildServiceAreaPage({ view, website, city: { ...cities[0]!, headline: "Your Listing, Elevated" }, services: svc as never });
+  assert.match(vague.seo.description, /real estate/i, "non-service headline falls back to the business's services");
+  const override = buildServiceAreaPage({ view, website, city: { ...cities[0]!, headline: "Anything", seoTitle: "My Title", seoDescription: "My description." }, services: svc as never });
+  assert.equal(override.seo.title, `My Title | ${view.business.name}`, "Advanced SEO title wins");
+  assert.equal(override.seo.description, "My description.");
 });
 
 check("FAQ: starred questions go to the homepage and city pages; none starred → first six", () => {
