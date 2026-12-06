@@ -114,7 +114,7 @@ export function SearchConsolePanel({ data, compact = false }: { data: SeoDashboa
           <div>
             <p className="text-sm text-foreground">Connect your Google account to see how customers discover your website, monitor Google indexing, and track which pages bring search traffic.</p>
             <ul className="mt-3 space-y-1.5 text-sm text-muted">
-              {["Your website is verified with Google automatically where possible", "Your sitemap is submitted for you", "Search data updates daily — no setup to maintain"].map((t) => (
+              {["Your website is verified with Google automatically where possible", "Your sitemap is submitted for you, and resubmitted whenever your pages change", "Search data updates daily — no setup to maintain"].map((t) => (
                 <li key={t} className="flex gap-2">
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden />
                   {t}
