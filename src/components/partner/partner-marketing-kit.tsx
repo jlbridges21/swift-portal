@@ -233,7 +233,7 @@ export function PartnerMarketingKit({ ctx, photoQuery = "", helpEmail, preview =
         id="kit-graphics"
         icon={<ImageIcon className="h-5 w-5" />}
         title="Share graphics, made with your photos"
-        intro="12 designs in 3 sizes, drawn over your own work in your brand color. Change the photo, pick a color, edit every word, then download."
+        intro="10 designs in 3 sizes, drawn over your own work in your brand color. Change the photo, pick a color, edit every word, then download."
       >
         <PartnerKitGraphics ctx={ctx} photoQuery={photoQuery} />
       </Section>
