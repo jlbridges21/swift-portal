@@ -75,7 +75,7 @@ export function platformPartnersSectionForHash(hash: string): PlatformPartnersSe
 }
 
 /** One partner — real routes under /platform/partners/{id}/… */
-export const PLATFORM_PARTNER_DETAIL_SECTION_IDS = ["summary", "money", "referrals", "profile"] as const;
+export const PLATFORM_PARTNER_DETAIL_SECTION_IDS = ["summary", "money", "referrals", "profile", "kit"] as const;
 
 export type PlatformPartnerDetailSectionId = (typeof PLATFORM_PARTNER_DETAIL_SECTION_IDS)[number];
 
@@ -91,6 +91,7 @@ export const PLATFORM_PARTNER_DETAIL_SECTIONS: PlatformPartnerDetailSection[] = 
   { id: "money", label: "Money", segment: "payouts" },
   { id: "referrals", label: "Referrals", segment: "referrals" },
   { id: "profile", label: "Profile", segment: "settings" },
+  { id: "kit", label: "Marketing kit", segment: "kit" },
 ];
 
 /**

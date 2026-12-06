@@ -104,7 +104,7 @@ function destinationPath(key: LifecycleLinkKey, ctx: LifecycleContext): string {
     case "partnerDashboard":
       return "/partner/dashboard";
     case "partnerKit":
-      return "/partner/landing";
+      return "/partner/kit";
     case "partnerPayouts":
       return "/partner/payouts";
     case "partnerPayoutSetup":

@@ -23,6 +23,8 @@ const nextConfig = {
     // Official proposal PDFs render on the server with the same Inter files the editor preview loads.
     "/api/quotes": ["./public/fonts/Inter-*.ttf"],
     "/api/quotes/[id]/pdf": ["./public/fonts/Inter-*.ttf"],
+    // Partner kit share graphics read the font and white logo from disk.
+    "/api/partner/kit/card": ["./public/fonts/Inter-Bold.ttf", "./public/icons/sp-logo-white.png"],
     // Service Areas city search reads the shared Census reference files (server only).
     "/api/admin/website/service-areas/search": ["./data/geo/us-places-2026.tsv", "./data/us-zcta-centroids-2026.csv"],
     // Verified local context on city pages (shared Census-derived facts, server only).

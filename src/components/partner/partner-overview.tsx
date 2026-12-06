@@ -89,8 +89,8 @@ export function PartnerOverview({
     },
     {
       done: clicks.available ? clicks.totalClicks > 0 : summary.totalReferredCustomers > 0,
-      label: "Share your link (on your website, socials, or email)",
-      href: null,
+      label: "Share your link (ready-made posts are in your marketing kit)",
+      href: "/partner/kit",
     },
   ];
   const stepsDone = steps.filter((s) => s.done).length;

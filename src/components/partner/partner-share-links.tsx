@@ -21,6 +21,12 @@ export function PartnerShareLinks({ referralLink, landingUrl, referralCode, prom
           Links, landing pages, and promo codes all earn the same commission when someone signs up
           and becomes a paying ShootPortal customer. Use whichever fits your audience.
         </p>
+        <p className="text-sm">
+          <Link href="/partner/kit" className="font-medium text-accent hover:underline">
+            Open your marketing kit
+          </Link>{" "}
+          <span className="text-muted">for ready-made posts, share graphics with your QR code and video scripts.</span>
+        </p>
       </CardHeader>
       <CardContent className="space-y-5">
         <div className="space-y-2">
