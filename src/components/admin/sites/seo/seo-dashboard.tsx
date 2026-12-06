@@ -78,6 +78,20 @@ function useReports(initial: ReportsPayload | null, connected: boolean) {
     if (!r || r.summary.state !== "ok" || r.queries.state !== "ok" || r.pages.state !== "ok") void load({ preset: "28d" });
   }, [connected, initial, load]);
 
+  // New server data (router.refresh after "Refresh data", reconnect, sitemap…) replaces what's
+  // on screen: the server's reports are the default range, so use them directly when that range
+  // is showing, otherwise re-fetch the range the owner picked.
+  const rangeRef = useRef(range);
+  rangeRef.current = range;
+  const firstInitial = useRef(initial);
+  useEffect(() => {
+    if (initial === firstInitial.current) return;
+    firstInitial.current = initial;
+    const r = rangeRef.current;
+    if (r.preset === "28d" && initial) setReports(initial);
+    else if (connected && !(r.preset === "custom" && (!r.start || !r.end))) void load(r);
+  }, [initial, connected, load]);
+
   const change = (r: RangeInput) => {
     setRange(r);
     if (r.preset === "custom" && (!r.start || !r.end)) return;
