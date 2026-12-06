@@ -132,6 +132,8 @@ export type SendPlatformEmailOptions = {
    * anything carrying a login token, such as sign-in links.
    */
   keepCopy?: boolean;
+  /** Overrides the default platform Reply-To (e.g. the user who wrote in, on support alerts). */
+  replyTo?: string;
 };
 
 /**
@@ -139,7 +141,7 @@ export type SendPlatformEmailOptions = {
  * Renders through the lifecycle "designed" template (slim header, white card, grey footer); see
  * src/lib/lifecycle/render.ts.
  */
-export function buildPlatformEmailHtml(options: Omit<SendPlatformEmailOptions, "to" | "subject" | "keepCopy">): string {
+export function buildPlatformEmailHtml(options: Omit<SendPlatformEmailOptions, "to" | "subject" | "keepCopy" | "replyTo">): string {
   const body = options.isTest
     ? `[TEST MESSAGE: not a real lifecycle send]\n\n${options.body}`
     : options.body;
@@ -154,7 +156,7 @@ export function buildPlatformEmailHtml(options: Omit<SendPlatformEmailOptions, "
 }
 
 /** Plain-text part sent alongside buildPlatformEmailHtml. */
-export function buildPlatformEmailText(options: Omit<SendPlatformEmailOptions, "to" | "subject" | "keepCopy">): string {
+export function buildPlatformEmailText(options: Omit<SendPlatformEmailOptions, "to" | "subject" | "keepCopy" | "replyTo">): string {
   return renderPlatformNoticeText({
     title: options.isTest ? `[TEST] ${options.title}` : options.title,
     body: options.isTest ? `[TEST MESSAGE: not a real lifecycle send]\n\n${options.body}` : options.body,
@@ -194,7 +196,7 @@ export async function sendPlatformEmail(
 
   const html = buildPlatformEmailHtml(options);
 
-  const replyTo = getPlatformLifecycleReplyTo();
+  const replyTo = options.replyTo?.trim() || getPlatformLifecycleReplyTo();
 
   try {
     const { data, error } = await client.emails.send({

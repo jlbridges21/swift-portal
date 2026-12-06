@@ -7,12 +7,13 @@ import { PlatformConsoleShell } from "@/components/platform/platform-console-she
 import { ImpersonationBanner } from "@/components/platform/impersonation-banner";
 import { CONSOLE_SIDEBAR_COOKIE } from "@/lib/platform-console-nav";
 import { getTenantContext } from "@/lib/tenant";
+import { countUnreadSupportMessages } from "@/lib/support-inbox";
 
 export const dynamic = "force-dynamic";
 
 export default async function PlatformLayout({ children }: { children: React.ReactNode }) {
   await requireSuperAdminPage();
-  const tenant = await getTenantContext();
+  const [tenant, inboxUnread] = await Promise.all([getTenantContext(), countUnreadSupportMessages()]);
   const brand = getPortalBrandFromSettings(DEFAULT_APP_SETTINGS);
   const collapsed = (await cookies()).get(CONSOLE_SIDEBAR_COOKIE)?.value === "collapsed";
 
@@ -20,6 +21,7 @@ export default async function PlatformLayout({ children }: { children: React.Rea
     <BrandProvider brand={brand} surfaceMode="light">
       <PlatformConsoleShell
         initialCollapsed={collapsed}
+        initialInboxUnread={inboxUnread}
         banner={
           tenant?.impersonating ? (
             <ImpersonationBanner

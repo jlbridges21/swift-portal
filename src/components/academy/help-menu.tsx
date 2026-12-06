@@ -3,21 +3,27 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Award, CircleHelp, GraduationCap, Mail, Play } from "lucide-react";
+import { Award, ChevronRight, CircleHelp, GraduationCap, Mail, MessageSquarePlus, Play } from "lucide-react";
 import { academyLessonByKey, formatDuration, type AcademyLesson } from "@/lib/academy/catalog";
 import { useAcademy } from "@/components/academy/academy-progress";
 import { usePageLessons } from "@/components/academy/use-page-lessons";
 import { LessonModal } from "@/components/academy/lesson-modal";
 import { LessonThumb } from "@/components/academy/lesson-thumb";
+import { HelpMessageComposer, type ComposerDraft } from "@/components/academy/help-message-composer";
+import type { SupportMessageKind } from "@/lib/support-inbox.shared";
 import { cn } from "@/lib/utils";
 
 /**
  * Top-bar help button. Leads with the lesson for the page on screen, then the Academy with
- * course progress, then support.
+ * course progress, then support: "Send us a message" opens a composer in the same popover
+ * (lands in /platform/inbox), with plain email as the fallback.
  */
 export function HelpMenu({ className }: { className?: string }) {
   const [open, setOpen] = useState(false);
   const [playing, setPlaying] = useState<AcademyLesson | null>(null);
+  const [view, setView] = useState<"menu" | "compose">("menu");
+  const [draft, setDraft] = useState<ComposerDraft>({ kind: "feature", body: "" });
+  const [sent, setSent] = useState<SupportMessageKind | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const page = usePageLessons();
@@ -26,6 +32,13 @@ export function HelpMenu({ className }: { className?: string }) {
   const related = page.related.map((k) => academyLessonByKey(k)).filter((l): l is AcademyLesson => Boolean(l)).slice(0, 2);
 
   useEffect(() => setOpen(false), [pathname]);
+  // After a message is sent, the next open starts fresh. An unsent draft is kept (and reopens in the composer).
+  const hasDraft = draft.body.trim().length > 0;
+  useEffect(() => {
+    if (open) return;
+    if (sent) setSent(null);
+    if (sent || !hasDraft) setView("menu");
+  }, [open, sent, hasDraft]);
   useEffect(() => {
     if (!open) return;
     const onDown = (e: PointerEvent) => {
@@ -67,7 +80,29 @@ export function HelpMenu({ className }: { className?: string }) {
       </button>
 
       {open ? (
-        <div role="menu" className="absolute right-0 top-full z-[80] mt-2 w-[min(360px,calc(100vw-24px))] rounded-2xl border border-border bg-card p-2 shadow-xl">
+        <div
+          role={view === "menu" ? "menu" : "dialog"}
+          aria-label={view === "menu" ? undefined : "Send us a message"}
+          className="absolute right-0 top-full z-[80] mt-2 w-[min(360px,calc(100vw-24px))] rounded-2xl border border-border bg-card p-2 shadow-xl"
+        >
+          {view === "compose" ? (
+            <HelpMessageComposer
+              draft={draft}
+              onDraftChange={setDraft}
+              sent={sent}
+              onSent={(k) => {
+                setSent(k);
+                setDraft((d) => ({ ...d, body: "" }));
+              }}
+              onBack={() => {
+                if (sent) setSent(null);
+                setView("menu");
+              }}
+              onClose={() => setOpen(false)}
+              pagePath={pathname}
+            />
+          ) : (
+          <>
           {primary ? (
             <>
               <p className="px-2.5 pb-1.5 pt-2 text-[11px] font-bold uppercase tracking-[0.08em] text-muted">On this page</p>
@@ -114,13 +149,30 @@ export function HelpMenu({ className }: { className?: string }) {
             </button>
           ) : null}
           <div className="mx-1 my-1.5 border-t border-border" />
+          <p className="px-2.5 pb-1 pt-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-muted">Contact us</p>
+          <button type="button" role="menuitem" onClick={() => setView("compose")} className={cn(item, "group")}>
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent-subtle text-accent">
+              <MessageSquarePlus className="h-4 w-4" aria-hidden />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-semibold text-heading">Send us a message</span>
+              <span className="block text-xs text-muted">
+                {hasDraft ? "Finish your draft" : "Ideas, problems or questions"}
+              </span>
+            </span>
+            <ChevronRight className="h-4 w-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5" aria-hidden />
+          </button>
           <a href="mailto:support@shootportal.app" role="menuitem" className={item}>
-            <Mail className="h-4 w-4 shrink-0 text-muted" aria-hidden />
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center">
+              <Mail className="h-4 w-4 text-muted" aria-hidden />
+            </span>
             <span className="min-w-0 flex-1">
               Email support
               <span className="block text-xs text-muted">support@shootportal.app</span>
             </span>
           </a>
+          </>
+          )}
         </div>
       ) : null}
       {playing ? <LessonModal lesson={playing} onClose={() => setPlaying(null)} /> : null}

@@ -16,6 +16,7 @@ import {
 
 export type ConsoleIcon =
   | "home"
+  | "inbox"
   | "businesses"
   | "partners"
   | "money"
@@ -54,7 +55,10 @@ export const CONSOLE_GROUPS: ConsoleGroup[] = [
   {
     // No heading: one link needs no group label.
     label: "",
-    sections: [{ id: "home", label: "Home", href: "/platform", icon: "home", match: (p) => p === "/platform" }],
+    sections: [
+      { id: "home", label: "Home", href: "/platform", icon: "home", match: (p) => p === "/platform" },
+      { id: "inbox", label: "Inbox", href: "/platform/inbox", icon: "inbox", match: under("/platform/inbox") },
+    ],
   },
   {
     label: "Customers",
@@ -103,6 +107,8 @@ export function activeConsoleSection(pathname: string): ConsoleSection | null {
 /** Every page, for the Cmd-K search (label, its area, extra words people might type). */
 export const CONSOLE_PAGES: { label: string; group: string; href: string; keywords?: string }[] = [
   { label: "Home", group: "Home", href: "/platform", keywords: "dashboard attention today" },
+  { label: "Inbox", group: "Home", href: "/platform/inbox", keywords: "messages feature requests feedback support problems questions" },
+  { label: "Notes", group: "Home", href: "/platform/inbox/notes", keywords: "notes ideas todo reminders" },
   { label: "Businesses", group: "Customers", href: "/platform/businesses", keywords: "customers tenants accounts studios" },
   { label: "New business", group: "Customers", href: "/platform/businesses/new", keywords: "create add onboard" },
   { label: "Partners", group: "Customers", href: "/platform/partners", keywords: "affiliates referrals commissions payouts" },
@@ -167,6 +173,11 @@ const ANALYTICS_TABS: ConsoleTab[] = [
   { kind: "route", href: "/platform/analytics/seo", label: "SEO", preserveQuery: ANALYTICS_RANGE },
 ];
 
+const INBOX_TABS: ConsoleTab[] = [
+  { kind: "route", href: "/platform/inbox", label: "Messages", exact: true },
+  { kind: "route", href: "/platform/inbox/notes", label: "Notes" },
+];
+
 const REVENUE_TABS: ConsoleTab[] = [
   { kind: "route", href: "/platform/revenue/subscriptions", label: "Subscriptions", preserveQuery: PERIOD },
   { kind: "route", href: "/platform/revenue/client-payments", label: "Client payments", preserveQuery: PERIOD },
@@ -189,6 +200,7 @@ export function consoleTabsFor(pathname: string): ConsoleTabs | null {
   if (under("/platform/economics")(pathname)) return { ariaLabel: "Platform economics sections", tabs: ECONOMICS_TABS };
   if (under("/platform/analytics")(pathname)) return { ariaLabel: "Analytics sections", tabs: ANALYTICS_TABS };
   if (under("/platform/revenue")(pathname)) return { ariaLabel: "Revenue sections", tabs: REVENUE_TABS };
+  if (under("/platform/inbox")(pathname)) return { ariaLabel: "Inbox sections", tabs: INBOX_TABS };
   if (pathname === "/platform/partners") return { ariaLabel: "Partner program sections", tabs: PARTNERS_PROGRAM_TABS };
   const partnerId = partnerIdFromPathname(pathname);
   if (partnerId) {
@@ -212,3 +224,6 @@ export function routeTabActive(tab: Extract<ConsoleTab, { kind: "route" }>, path
 
 /** Cookie that remembers the collapsed sidebar, read server-side to avoid a layout flash. */
 export const CONSOLE_SIDEBAR_COOKIE = "platform_sidebar";
+
+/** Window event the inbox page fires after read/unread/archive so the sidebar badge updates at once. */
+export const INBOX_UNREAD_EVENT = "platform-inbox-unread";

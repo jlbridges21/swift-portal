@@ -10,6 +10,7 @@ import {
   FileText,
   Handshake,
   House,
+  Inbox,
   LogOut,
   MailCheck,
   Send,
@@ -33,6 +34,7 @@ import { SITE_ICONS } from "@/lib/site-metadata";
 import {
   CONSOLE_GROUPS,
   CONSOLE_SIDEBAR_COOKIE,
+  INBOX_UNREAD_EVENT,
   activeConsoleSection,
   consoleTabsFor,
   routeTabActive,
@@ -42,6 +44,7 @@ import {
 
 const ICONS: Record<ConsoleIcon, LucideIcon> = {
   home: House,
+  inbox: Inbox,
   businesses: Building2,
   money: Wallet,
   revenue: Receipt,
@@ -73,14 +76,19 @@ const SIDEBAR_W_COLLAPSED = 72;
  */
 export function PlatformConsoleShell({
   initialCollapsed,
+  initialInboxUnread = 0,
   banner,
   children,
 }: {
   initialCollapsed: boolean;
+  /** Unread user messages, for the Inbox badge. Kept fresh by polling while the console is open. */
+  initialInboxUnread?: number;
   banner?: ReactNode;
   children: ReactNode;
 }) {
   const pathname = usePathname() ?? "/platform";
+  const inboxUnread = useInboxUnread(initialInboxUnread);
+  const badges: Record<string, number> = { inbox: inboxUnread };
   const [collapsed, setCollapsed] = useState(initialCollapsed);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -154,7 +162,7 @@ export function PlatformConsoleShell({
         style={{ width: railCollapsed ? SIDEBAR_W_COLLAPSED : SIDEBAR_W }}
         aria-label="Platform console"
       >
-        <SidebarBody pathname={pathname} collapsed={railCollapsed} onToggleCollapsed={narrow ? undefined : toggleCollapsed} onSearch={() => setSearchOpen(true)} />
+        <SidebarBody pathname={pathname} badges={badges} collapsed={railCollapsed} onToggleCollapsed={narrow ? undefined : toggleCollapsed} onSearch={() => setSearchOpen(true)} />
       </aside>
 
       {/* Mobile drawer */}
@@ -167,7 +175,7 @@ export function PlatformConsoleShell({
             onClick={() => setMobileOpen(false)}
           />
           <div className="absolute inset-y-0 left-0 w-72 max-w-[85vw] shadow-2xl">
-            <SidebarBody pathname={pathname} collapsed={false} onClose={() => setMobileOpen(false)} onSearch={() => { setMobileOpen(false); setSearchOpen(true); }} />
+            <SidebarBody pathname={pathname} badges={badges} collapsed={false} onClose={() => setMobileOpen(false)} onSearch={() => { setMobileOpen(false); setSearchOpen(true); }} />
           </div>
         </div>
       ) : null}
@@ -180,11 +188,14 @@ export function PlatformConsoleShell({
               <button
                 type="button"
                 className="-ml-1 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-subtle hover:text-heading md:hidden"
-                aria-label="Open navigation"
+                aria-label={inboxUnread ? `Open navigation (${inboxUnread} unread in Inbox)` : "Open navigation"}
                 aria-expanded={mobileOpen}
                 onClick={() => setMobileOpen(true)}
               >
-                <Menu className="h-5 w-5" aria-hidden />
+                <span className="relative">
+                  <Menu className="h-5 w-5" aria-hidden />
+                  {inboxUnread ? <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-accent ring-2 ring-card" aria-hidden /> : null}
+                </span>
               </button>
               <div className="flex shrink-0 items-center gap-2">
                 {SectionIcon ? <SectionIcon className="hidden h-4 w-4 text-muted sm:block" aria-hidden /> : null}
@@ -224,12 +235,14 @@ export function PlatformConsoleShell({
 
 function SidebarBody({
   pathname,
+  badges,
   collapsed,
   onToggleCollapsed,
   onClose,
   onSearch,
 }: {
   pathname: string;
+  badges: Record<string, number>;
   collapsed: boolean;
   onToggleCollapsed?: () => void;
   onClose?: () => void;
@@ -295,12 +308,14 @@ function SidebarBody({
               {group.sections.map((s) => {
                 const Icon = ICONS[s.icon];
                 const active = s.match(pathname);
+                const count = badges[s.id] ?? 0;
+                const countLabel = count > 99 ? "99+" : String(count);
                 return (
                   <li key={s.id}>
                     <Link
                       href={s.href}
                       aria-current={active ? "page" : undefined}
-                      title={collapsed ? s.label : undefined}
+                      title={collapsed ? (count ? `${s.label} (${count} unread)` : s.label) : undefined}
                       className={cn(
                         "group relative flex h-10 items-center gap-3 rounded-lg text-sm font-medium transition-colors",
                         collapsed ? "justify-center px-0" : "px-3",
@@ -310,8 +325,27 @@ function SidebarBody({
                       {active ? (
                         <span className="absolute inset-y-2 left-0 w-0.5 rounded-full bg-accent" aria-hidden />
                       ) : null}
-                      <Icon className={cn("h-[18px] w-[18px] shrink-0", active ? "text-accent" : "text-slate-500 group-hover:text-slate-300")} aria-hidden />
-                      {collapsed ? <span className="sr-only">{s.label}</span> : <span className="truncate">{s.label}</span>}
+                      <span className="relative shrink-0">
+                        <Icon className={cn("h-[18px] w-[18px]", active ? "text-accent" : "text-slate-500 group-hover:text-slate-300")} aria-hidden />
+                        {collapsed && count ? (
+                          <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-bold leading-none text-accent-foreground ring-2 ring-slate-950" aria-hidden>
+                            {countLabel}
+                          </span>
+                        ) : null}
+                      </span>
+                      {collapsed ? (
+                        <span className="sr-only">{count ? `${s.label}, ${count} unread` : s.label}</span>
+                      ) : (
+                        <>
+                          <span className="truncate">{s.label}</span>
+                          {count ? (
+                            <span className="ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1.5 text-[11px] font-bold tabular-nums leading-none text-accent-foreground">
+                              <span aria-hidden>{countLabel}</span>
+                              <span className="sr-only">{count} unread</span>
+                            </span>
+                          ) : null}
+                        </>
+                      )}
                     </Link>
                   </li>
                 );
@@ -433,4 +467,41 @@ function useLocationHash(pathname: string): string {
     return () => window.removeEventListener("hashchange", sync);
   }, [pathname]);
   return hash;
+}
+
+/**
+ * Inbox unread count: starts from the server value, then refreshes every minute and whenever the
+ * tab comes back into focus. The inbox page also pushes the new count right after you read or archive.
+ */
+function useInboxUnread(initial: number): number {
+  const [count, setCount] = useState(initial);
+  useEffect(() => setCount(initial), [initial]);
+  useEffect(() => {
+    let stopped = false;
+    const refresh = async () => {
+      if (document.visibilityState !== "visible") return;
+      try {
+        const res = await fetch("/api/platform/inbox/unread", { cache: "no-store", credentials: "include" });
+        if (!res.ok) return;
+        const json = (await res.json()) as { unread?: number };
+        if (!stopped && typeof json.unread === "number") setCount(json.unread);
+      } catch {
+        /* offline: keep the last count */
+      }
+    };
+    const onPush = (e: Event) => {
+      const n = (e as CustomEvent<number>).detail;
+      if (typeof n === "number") setCount(n);
+    };
+    const timer = window.setInterval(refresh, 60_000);
+    document.addEventListener("visibilitychange", refresh);
+    window.addEventListener(INBOX_UNREAD_EVENT, onPush);
+    return () => {
+      stopped = true;
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+      window.removeEventListener(INBOX_UNREAD_EVENT, onPush);
+    };
+  }, []);
+  return count;
 }
