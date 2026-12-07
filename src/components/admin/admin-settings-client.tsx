@@ -19,7 +19,6 @@ import { LandingPageSettingsCard } from "@/components/admin/landing-page-setting
 import { BusinessWebsiteEditor } from "@/components/admin/business-website/business-website-editor";
 
 import { getPortalBrandFromSettings, PLATFORM_BUSINESS_DEFAULTS } from "@/lib/portal-brand";
-import { PLATFORM_EMAIL_SENDER_DEFAULTS } from "@/lib/email-sender-policy";
 
 import { brandContrastWarnings, parseSurfaceMode, sanitizeCssColor, type SurfaceMode } from "@/lib/brand-color";
 
@@ -240,10 +239,28 @@ export function AdminSettingsClient({
 
   async function restorePlatformDefaults() {
     setRestoring(true);
+    // Only identity names, logo, and branding/colors go back to platform defaults.
+    // Contact info (address, phone, emails, website), admin display name, legal
+    // links, and the email sender setup are the business's own data and are kept.
+    const d = PLATFORM_BUSINESS_DEFAULTS;
     const restored = {
       ...settings,
-      business: { ...PLATFORM_BUSINESS_DEFAULTS },
-      email: { ...settings.email, ...PLATFORM_EMAIL_SENDER_DEFAULTS },
+      business: {
+        ...settings.business,
+        businessName: d.businessName,
+        portalName: d.portalName,
+        legalName: d.legalName,
+        tagline: d.tagline,
+        logoUrl: d.logoUrl,
+        portalLogoSizePx: d.portalLogoSizePx,
+        logoLuminance: d.logoLuminance,
+        logoSuggestionDismissedFor: d.logoSuggestionDismissedFor,
+        faviconUrl: d.faviconUrl,
+        emailLogoUrl: d.emailLogoUrl,
+        brandPrimaryColor: d.brandPrimaryColor,
+        brandAccentColor: d.brandAccentColor,
+        surfaceMode: d.surfaceMode,
+      },
     };
     setSettings(restored);
     setRestoreOpen(false);
@@ -496,8 +513,8 @@ export function AdminSettingsClient({
             <div className="w-full max-w-md rounded-2xl bg-card p-6 shadow-xl">
               <h3 className="text-lg font-semibold text-heading">Restore platform defaults?</h3>
               <p className="mt-2 text-sm text-muted">
-                This resets business name, portal name, contact info, logo URL, and brand colors to generic
-                platform defaults and saves immediately.
+                This resets your business name, portal name, legal name, tagline, logo, and brand colors to
+                platform defaults and saves immediately. Your contact info and address are kept.
               </p>
               <div className="mt-6 flex flex-wrap justify-end gap-2">
                 <Button type="button" variant="outline" onClick={() => setRestoreOpen(false)} disabled={restoring}>
@@ -539,8 +556,8 @@ export function AdminSettingsClient({
             <div className="w-full max-w-md rounded-2xl bg-card p-6 shadow-xl">
               <h3 className="text-lg font-semibold text-heading">Restore platform defaults?</h3>
               <p className="mt-2 text-sm text-muted">
-                This resets business name, portal name, contact info, logo URL, and brand colors to generic
-                platform defaults and saves immediately.
+                This resets your business name, portal name, legal name, tagline, logo, and brand colors to
+                platform defaults and saves immediately. Your contact info and address are kept.
               </p>
               <div className="mt-6 flex flex-wrap justify-end gap-2">
                 <Button type="button" variant="outline" onClick={() => setRestoreOpen(false)} disabled={restoring}>
@@ -644,8 +661,8 @@ export function AdminSettingsClient({
             <div className="w-full max-w-md rounded-2xl bg-card p-6 shadow-xl">
               <h3 className="text-lg font-semibold text-heading">Restore platform defaults?</h3>
               <p className="mt-2 text-sm text-muted">
-                This resets business name, portal name, contact info, logo URL, and brand colors to generic
-                platform defaults and saves immediately.
+                This resets your business name, portal name, legal name, tagline, logo, and brand colors to
+                platform defaults and saves immediately. Your contact info and address are kept.
               </p>
               <div className="mt-6 flex flex-wrap justify-end gap-2">
                 <Button type="button" variant="outline" onClick={() => setRestoreOpen(false)} disabled={restoring}>
