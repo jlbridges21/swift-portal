@@ -15,7 +15,7 @@ export type SequenceSummary = {
   audience: "business" | "partner";
   /** "New trials", "Customers who canceled"... */
   audienceLine: string;
-  stage: "trial" | "paying" | "at_risk" | "lost" | "partners";
+  stage: "alerts" | "trial" | "paying" | "at_risk" | "lost" | "partners";
   triggerLabel: string;
   goalLabel: string | null;
   status: "active" | "paused";

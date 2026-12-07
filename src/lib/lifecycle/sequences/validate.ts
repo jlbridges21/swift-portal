@@ -7,7 +7,7 @@
  * Copy (DESIGN.md rules): subject 30 to 50 characters and preheader 40 to 90 after filling the
  * variables with sample values; no em or en dashes; no "!" in subjects; no ALL CAPS words; at
  * most one emoji and only in the A5 / F1 celebration subjects; only known {{variables}} and
- * link:keys; billing stream only in dunning, cancellation and data retention; letters have no headline/eyebrow.
+ * link:keys; billing stream only in dunning, cancellation, data retention and the founder alerts; letters have no headline/eyebrow.
  */
 import type {
   EmailStep,
@@ -78,6 +78,15 @@ export const SAMPLE_VARIABLES: Record<LifecycleVariable, string> = {
   lockInLastDay: "January 29",
   lockInYearlySavings: "$120",
   customerYears: "2",
+  accountName: "Maya Torres",
+  accountEmail: "maya@coastallightmedia.com",
+  signupDate: "December 6, 2026 at 2:14 PM CT",
+  signupPath: "Started the 14-day free trial (ends December 20, 2026)",
+  referredBy: "Direct signup",
+  billingInterval: "Monthly",
+  recurringPrice: "$29 a month",
+  firstCharge: "$24 on December 15, 2026 (a discount or offer was applied)",
+  conversionPath: "Converted from the free trial on day 9",
 };
 
 const KNOWN_VARIABLES = new Set<string>(Object.keys(SAMPLE_VARIABLES));
@@ -94,7 +103,7 @@ const KNOWN_LINKS = new Set<string>([
 
 /** Plan codes allowed one emoji in the subject (celebrations). */
 const EMOJI_SUBJECT_CODES = new Set(["A5", "F1"]);
-const BILLING_SEQUENCES = new Set(["dunning", "cancellation", "data_retention", "card_expiring", "annual_renewal"]);
+const BILLING_SEQUENCES = new Set(["dunning", "cancellation", "data_retention", "card_expiring", "annual_renewal", "founder_new_signup", "founder_new_customer"]);
 /** Upper-case words that are fine (acronyms). */
 const CAPS_ALLOWED = new Set(["OK", "SEO", "MLS", "GIF", "NPS", "PS", "FAQ", "QR", "RAW", "HDR", "NEF", "ARW", "DNG", "CSV", "PDF"]);
 

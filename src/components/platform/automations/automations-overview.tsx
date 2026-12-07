@@ -431,7 +431,7 @@ function LifecycleStory({ byKey, eligible }: { byKey: Map<string, SequenceSummar
 
 /* ---------------------------------------------------------------- sequence table */
 
-const STAGE_ORDER: Stage[] = ["trial", "paying", "at_risk", "lost", "partners"];
+const STAGE_ORDER: Stage[] = ["alerts", "trial", "paying", "at_risk", "lost", "partners"];
 
 function EligibleCell({ s, eligible, loading }: { s: SequenceSummary; eligible: number | null | undefined; loading: boolean }) {
   if (loading && eligible === undefined) return <span className="text-muted">…</span>;

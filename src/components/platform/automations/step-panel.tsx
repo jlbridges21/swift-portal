@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { AlertTriangle, Loader2, Monitor, RotateCcw, Send, Smartphone, UserMinus, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { DEFAULT_FOUNDER_ALERT_EMAIL } from "@/lib/lifecycle/sequences/founder-alerts";
 import type { SequenceDefinition, SequenceStep } from "@/lib/lifecycle/types";
 import type { ActivityEvent, SequenceStats, StepMember, StepStats } from "@/lib/lifecycle/console-data";
 import { EmailHtmlFrame } from "@/components/admin/email-html-frame";
@@ -236,7 +237,7 @@ function Overview({
           ]}
         />
         <dl className="divide-y divide-border">
-          <Row label="Audience">{sequence.audience === "partner" ? "Partners" : "Businesses"}</Row>
+          <Row label="Audience">{sequence.founderAlert ? "You (an internal alert about each business)" : sequence.audience === "partner" ? "Partners" : "Businesses"}</Row>
           <Row label="First step">
             <StepLink seq={sequence} k={sequence.entry} nums={nums} onSelectStep={onSelectStep} />
           </Row>
@@ -284,7 +285,9 @@ function Overview({
         <div className="space-y-4">
           <Plain>
             {describeStep(step, override?.subject)}.{" "}
-            {step.stream === "billing"
+            {sequence.founderAlert
+              ? "An alert to you, not to the customer: it always sends and doesn't count toward their send cap."
+              : step.stream === "billing"
               ? "A billing email: it always sends, even to people who unsubscribed from marketing."
               : "A marketing email: it skips anyone unsubscribed and respects the send cap (1 a day, 4 a week)."}
           </Plain>
@@ -306,7 +309,8 @@ function Overview({
             <Row label="Stream">
               <ConsoleBadge tone={step.stream === "billing" ? "info" : "accent"}>{step.stream === "billing" ? "Billing (always sends)" : `Marketing · ${step.category}`}</ConsoleBadge>
             </Row>
-            <Row label="From">{step.stream === "billing" && sequence.audience === "business" ? "ShootPortal Billing" : "Jackson at ShootPortal"}</Row>
+            <Row label="From">{sequence.founderAlert ? "ShootPortal Alerts" : step.stream === "billing" && sequence.audience === "business" ? "ShootPortal Billing" : "Jackson at ShootPortal"}</Row>
+            {sequence.founderAlert ? <Row label="To">{DEFAULT_FOUNDER_ALERT_EMAIL}</Row> : null}
             <Row label="Design">{step.template === "letter" ? "Plain letter" : "Designed"}</Row>
             <Row label="Then">
               <StepLink seq={sequence} k={step.next} nums={nums} onSelectStep={onSelectStep} />

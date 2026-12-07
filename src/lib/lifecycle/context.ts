@@ -102,6 +102,8 @@ export type LifecycleContextMeta = {
   report?: { current: MonthStats; previous: MonthStats };
   partner?: { clicks: number; clicksLastMonth: number; trials: number; paying: number; earnedCents: number; referralCode: string };
   isSample?: boolean;
+  /** Set by attachFounderAlertVars: the email is an internal alert to the founder, not to this subject. */
+  founderAlert?: boolean;
   /** 90-day data retention (src/lib/retention/policy.ts). */
   retention?: {
     status: RetentionStatus;
@@ -149,6 +151,7 @@ const ALL_VARIABLES: LifecycleVariable[] = [
   "periodLabel", "clicks", "trials", "earned", "deletionDate", "daysUntilDeletion", "accessEndedDate", "storageSize",
   "priceAnnual", "priceAnnualMonthly", "priceYearOfMonthly", "annualSavings", "introPrice", "introAnnualPrice",
   "introAnnualSavings", "comebackPrice", "lockInPrice", "newPrice", "newPriceAnnual", "priceChangeDate", "lockInLastDay", "lockInYearlySavings", "customerYears",
+  "accountName", "accountEmail", "signupDate", "signupPath", "referredBy", "billingInterval", "recurringPrice", "firstCharge", "conversionPath",
 ];
 
 /**

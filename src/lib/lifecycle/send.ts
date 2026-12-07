@@ -5,7 +5,7 @@
  * so previews, local runs and preview deployments can never email real customers.
  */
 import { Resend } from "resend";
-import { formatFromHeader, getPlatformEmailDomain } from "@/lib/email-sender-policy";
+import { formatFromHeader, getPlatformEmailDomain, getPlatformFromAddress } from "@/lib/email-sender-policy";
 import { savePlatformEmailSnapshot } from "@/lib/platform-email-snapshots";
 import type { EmailStream, LifecycleAudience } from "@/lib/lifecycle/types";
 
@@ -41,8 +41,9 @@ export function lifecycleSendingAllowed(): boolean {
   return process.env.VERCEL_ENV === "production" || process.env.LIFECYCLE_ALLOW_SEND === "1";
 }
 
-export function lifecycleFromHeader(stream: EmailStream, audience: LifecycleAudience): string {
+export function lifecycleFromHeader(stream: EmailStream, audience: LifecycleAudience, founderAlert?: boolean): string {
   const domain = getPlatformEmailDomain() || "shootportal.app";
+  if (founderAlert) return formatFromHeader("ShootPortal Alerts", getPlatformFromAddress() || `noreply@${domain}`);
   if (stream === "billing" && audience === "business") return formatFromHeader("ShootPortal Billing", `billing@${domain}`);
   return formatFromHeader("Jackson at ShootPortal", `jackson@${domain}`);
 }
@@ -66,8 +67,10 @@ export async function sendLifecycleEmail(input: {
   /** Resend idempotency key, so a retried send within 24 h can't go out twice. */
   idempotencyKey?: string | null;
   subjectId?: string | null;
+  /** An internal alert to the founder (sequences O1, O2): sent as "ShootPortal Alerts". */
+  founderAlert?: boolean;
 }): Promise<LifecycleSendResult> {
-  const from = lifecycleFromHeader(input.stream, input.audience);
+  const from = lifecycleFromHeader(input.stream, input.audience, input.founderAlert);
   if (!lifecycleSendingAllowed()) {
     return { sent: false, skipped: "sending_disabled_outside_production", from };
   }
