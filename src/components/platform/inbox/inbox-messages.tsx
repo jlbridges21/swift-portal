@@ -16,6 +16,7 @@ import {
   MailOpen,
   MapPin,
   NotebookPen,
+  Paperclip,
   Plus,
   Reply,
   Search,
@@ -27,7 +28,8 @@ import { ConsolePageHeader } from "@/components/platform/console/page-header";
 import { cn } from "@/lib/utils";
 import { consoleDateTime, consoleRelative } from "@/lib/platform-time";
 import { INBOX_UNREAD_EVENT } from "@/lib/platform-console-nav";
-import { SUPPORT_KIND_COPY, type SupportMessage, type SupportMessageKind } from "@/lib/support-inbox.shared";
+import { SUPPORT_KIND_COPY, formatAttachmentSize, type SupportMessage, type SupportMessageKind } from "@/lib/support-inbox.shared";
+import { InboxAttachments } from "@/components/platform/inbox/inbox-attachments";
 
 const KIND_META: Record<SupportMessageKind, { icon: typeof Lightbulb; plural: string; pill: string }> = {
   feature: { icon: Lightbulb, plural: "Ideas", pill: "bg-amber-50 text-amber-800 ring-amber-200" },
@@ -70,11 +72,14 @@ export function InboxMessages({
   initialArchived,
   initialSelectedId,
   now,
+  attachmentBytes = 0,
 }: {
   initialMessages: SupportMessage[];
   initialArchived: SupportMessage[];
   initialSelectedId: string | null;
   now: number;
+  /** Total stored attachment size, shown under the inbox. */
+  attachmentBytes?: number;
 }) {
   const router = useRouter();
   const [messages, setMessages] = useState(initialMessages);
@@ -330,6 +335,14 @@ export function InboxMessages({
                             <Meta.icon className="h-3 w-3" aria-hidden />
                             {SUPPORT_KIND_COPY[m.kind].label}
                           </span>
+                          {m.attachments?.length ? (
+                            <span
+                              className="mt-px inline-flex shrink-0 items-center gap-0.5 text-[10px] font-semibold text-muted"
+                              title={`${m.attachments.length} attachment${m.attachments.length === 1 ? "" : "s"}`}
+                            >
+                              <Paperclip className="h-3 w-3" aria-hidden /> {m.attachments.length}
+                            </span>
+                          ) : null}
                           {m.replied_at ? (
                             <span className="mt-px inline-flex shrink-0 items-center gap-0.5 text-[10px] font-semibold text-emerald-700">
                               <Reply className="h-3 w-3" aria-hidden /> Replied
@@ -360,6 +373,7 @@ export function InboxMessages({
               onArchive={() => void archive(selected)}
               onUnarchive={() => void unarchive(selected)}
               onMarkUnread={() => void markUnread(selected)}
+              onAttachmentsChange={(attachments) => replaceMessage({ ...selected, attachments })}
               onReplied={(m) => {
                 replaceMessage(m);
                 setFlash({ text: `Reply sent to ${m.sender_email}.` });
@@ -380,6 +394,12 @@ export function InboxMessages({
           )}
         </section>
       </div>
+
+      {attachmentBytes > 0 ? (
+        <p className="text-right text-xs text-muted">
+          Attachments use {formatAttachmentSize(attachmentBytes)} of storage. Screenshots are shrunk before upload and kept until you delete them.
+        </p>
+      ) : null}
 
       {flash ? (
         <div role="status" className="fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-full bg-slate-900 px-4 py-2.5 text-sm text-white shadow-xl">
@@ -405,6 +425,7 @@ function MessageDetail({
   onMarkUnread,
   onReplied,
   onSavedNote,
+  onAttachmentsChange,
 }: {
   message: SupportMessage;
   now: number;
@@ -414,6 +435,7 @@ function MessageDetail({
   onMarkUnread: () => void;
   onReplied: (m: SupportMessage) => void;
   onSavedNote: () => void;
+  onAttachmentsChange: (next: NonNullable<SupportMessage["attachments"]>) => void;
 }) {
   const Meta = KIND_META[m.kind];
   const [replying, setReplying] = useState(false);
@@ -461,7 +483,12 @@ function MessageDetail({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({ body: `${SUPPORT_KIND_COPY[m.kind].label} from ${from}:\n\n${m.body}`, sourceMessageId: m.id }),
+        body: JSON.stringify({
+          body: `${SUPPORT_KIND_COPY[m.kind].label} from ${from}:\n\n${m.body}${
+            m.attachments?.length ? `\n\n(${m.attachments.length} attachment${m.attachments.length === 1 ? "" : "s"} on the original message)` : ""
+          }`,
+          sourceMessageId: m.id,
+        }),
       });
       if (res.ok) {
         setNoteSaved(true);
@@ -550,6 +577,8 @@ function MessageDetail({
         </div>
 
         <div className="mt-5 whitespace-pre-wrap break-words text-[15px] leading-relaxed text-foreground">{m.body}</div>
+
+        <InboxAttachments messageId={m.id} attachments={m.attachments ?? []} onChange={onAttachmentsChange} />
 
         {replying ? (
           <form

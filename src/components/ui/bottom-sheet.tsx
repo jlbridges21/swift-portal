@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useVisualViewport } from "@/hooks/use-visual-viewport";
 
 interface BottomSheetProps {
   open: boolean;
@@ -19,6 +20,11 @@ interface BottomSheetProps {
    * apply (same approach as ActionMenu). Falls back to <body>.
    */
   surfaceFrom?: HTMLElement | null;
+  /**
+   * Pin the sheet to the visible area so a text field inside stays above the on-screen keyboard
+   * (iOS pans the page instead of resizing it). Use for sheets with inputs.
+   */
+  followKeyboard?: boolean;
 }
 
 /**
@@ -26,7 +32,8 @@ interface BottomSheetProps {
  * scrollers, cards) or stacking context can clip it. Sits above the admin tab bar (z-100) like
  * ActionMenu's sheet, scrolls its body, and pads the footer for the home indicator.
  */
-export function BottomSheet({ open, onClose, title, description, children, footer, surfaceFrom }: BottomSheetProps) {
+export function BottomSheet({ open, onClose, title, description, children, footer, surfaceFrom, followKeyboard = false }: BottomSheetProps) {
+  const vv = useVisualViewport(open && followKeyboard);
   const panelRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const onCloseRef = useRef(onClose);
@@ -59,7 +66,11 @@ export function BottomSheet({ open, onClose, title, description, children, foote
   const target = (surfaceFrom?.closest("[data-surface]") as HTMLElement | null) ?? document.body;
 
   return createPortal(
-    <div className="fixed inset-0 z-[110] flex items-end" role="presentation">
+    <div
+      className="fixed inset-x-0 z-[110] flex items-end"
+      style={vv ? { top: vv.top, height: vv.height } : { top: 0, bottom: 0 }}
+      role="presentation"
+    >
       <button
         type="button"
         aria-label="Close"
@@ -75,7 +86,7 @@ export function BottomSheet({ open, onClose, title, description, children, foote
         tabIndex={-1}
         className={cn(
           "sp-sheet-panel relative z-10 flex w-full flex-col rounded-t-2xl border-t border-border bg-card shadow-xl outline-none",
-          "max-h-[calc(var(--app-height)-2.5rem)]"
+          vv ? "max-h-[calc(100%-var(--sat)-1rem)]" : "max-h-[calc(var(--app-height)-2.5rem)]"
         )}
         style={{ paddingLeft: "env(safe-area-inset-left)", paddingRight: "env(safe-area-inset-right)" }}
       >
@@ -108,7 +119,7 @@ export function BottomSheet({ open, onClose, title, description, children, foote
           >
             {footer}
           </div>
-        ) : (
+        ) : vv?.keyboardOpen ? null : (
           <div style={{ height: "env(safe-area-inset-bottom)" }} aria-hidden />
         )}
       </div>

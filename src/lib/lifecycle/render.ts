@@ -806,6 +806,9 @@ ${ways
 export type RenderedLifecycleEmail = { subject: string; preheader: string; html: string; text: string };
 
 function footerFor(step: EmailStep, ctx: LifecycleContext, footer?: { preferences: string; unsubscribe: string } | null): FooterInput {
+  if (ctx.meta?.founderAlert) {
+    return { reason: "An internal alert from ShootPortal Automations. Switch it off any time in /platform/automations, under Alerts to you." };
+  }
   const who =
     ctx.audience === "partner"
       ? "You're getting this because you're a ShootPortal partner."
@@ -876,7 +879,7 @@ export function renderLifecycleEmail(input: {
       eyebrow: content.eyebrow ? line(content.eyebrow, vars) : null,
       headline: content.headline ? line(content.headline, vars) : null,
       contentHtml: `${bodyHtml}\n${blocksHtml}\n${cta}${sec}`,
-      signoff: true,
+      signoff: !ctx.meta?.founderAlert,
       psHtml: ps,
       footer,
     });
@@ -885,7 +888,7 @@ export function renderLifecycleEmail(input: {
     if (blocksText) textParts.push(blocksText);
     if (content.cta) textParts.push(`${ctaLabel}: ${ctaHref}`);
     if (content.secondary) textParts.push(`${secLabel}: ${secHref}`);
-    textParts.push("Jackson\nFounder, ShootPortal");
+    if (!ctx.meta?.founderAlert) textParts.push("Jackson\nFounder, ShootPortal");
   }
   if (psText) textParts.push(psText);
   textParts.push(`--\n${footerText(footer)}`);

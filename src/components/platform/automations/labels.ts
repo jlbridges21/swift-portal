@@ -26,6 +26,7 @@ export const TRIGGER_LABELS: Record<TriggerKey, string> = {
   paying_anniversary: "Each full year as a paying customer",
   partner_quarter: "Partners after 200 days, once a quarter",
   monthly_update: "The monthly update was written this month",
+  business_signed_up: "A new account signs up (trial or pay now)",
 };
 
 export const CONDITION_LABELS: Record<ConditionKey, string> = {
@@ -128,6 +129,8 @@ export const TRIGGER_DETAILS: Record<TriggerKey, string> = {
   partner_quarter: "An active partner approved 200+ days ago (after the six monthly reports), a week into each quarter.",
   monthly_update:
     "Customers, live trials and accounts that ended in the last year, once the U1 email has been edited this month. Write it in the step's Edit copy; it goes out at the next run. Marketing preferences apply.",
+  business_signed_up:
+    "Every new business account the moment it is created, whether it started the free trial or chose to pay now. Comped accounts are left out.",
 };
 
 /** Short "who it's for" line for the sequence list. */
@@ -153,6 +156,7 @@ export const AUDIENCE_LINE: Record<TriggerKey, string> = {
   paying_anniversary: "Customer anniversaries",
   partner_quarter: "Long-term partners",
   monthly_update: "Everyone opted in, monthly",
+  business_signed_up: "New signups",
 };
 
 /** Why an email was skipped or failed, or why someone left. */
@@ -186,8 +190,10 @@ export function reasonLabel(reason: string | null | undefined): string {
 }
 
 /** Lifecycle stage of each sequence, for grouping and the story map. */
-export type Stage = "trial" | "paying" | "at_risk" | "lost" | "partners";
+export type Stage = "alerts" | "trial" | "paying" | "at_risk" | "lost" | "partners";
 export const STAGE_OF: Record<SequenceKey, Stage> = {
+  founder_new_signup: "alerts",
+  founder_new_customer: "alerts",
   trial_activation: "trial",
   trial_conversion: "trial",
   customer_onboarding: "paying",
@@ -211,6 +217,7 @@ export const STAGE_OF: Record<SequenceKey, Stage> = {
   monthly_update: "paying",
 };
 export const STAGE_LABELS: Record<Stage, string> = {
+  alerts: "Alerts to you",
   trial: "Trial",
   paying: "Paying customer",
   at_risk: "At risk",

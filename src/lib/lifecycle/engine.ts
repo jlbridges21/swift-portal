@@ -81,6 +81,7 @@ import type {
   StepEventKind,
   WaitStep,
 } from "@/lib/lifecycle/types";
+import { founderAlertContext } from "@/lib/lifecycle/founder-alerts";
 
 export { evaluateCondition } from "@/lib/lifecycle/conditions";
 
@@ -392,7 +393,8 @@ export async function enrollSubject(input: {
 /** Subjects matching the sequence's trigger right now that aren't enrolled (this cycle). */
 export async function countEligibleExisting(key: SequenceKey): Promise<number> {
   const seq = getSequence(key);
-  if (!seq) return 0;
+  // Founder alerts are about new events only: no backfill alert for every past signup.
+  if (!seq || seq.founderAlert) return 0;
   const enrolled = await loadEnrollmentKeys([seq.key]);
   if (enrolled == null) return 0;
   const snapshot = await loadTriggerSnapshot(new Date());
@@ -402,7 +404,8 @@ export async function countEligibleExisting(key: SequenceKey): Promise<number> {
 /** Enroll everyone countEligibleExisting counts ("Enroll existing" in the console). */
 export async function enrollExisting(key: SequenceKey, actor: string): Promise<number> {
   const seq = getSequence(key);
-  if (!seq) return 0;
+  // Founder alerts are about new events only: no backfill alert for every past signup.
+  if (!seq || seq.founderAlert) return 0;
   const enrolled = await loadEnrollmentKeys([seq.key]);
   if (enrolled == null) return 0;
   const snapshot = await loadTriggerSnapshot(new Date());
@@ -498,7 +501,9 @@ async function marketingGate(state: RunState, step: EmailStep, ctx: LifecycleCon
   return { ok: true };
 }
 
-async function processEmail(state: RunState, seq: SequenceDefinition, cur: Cursor, step: EmailStep, ctx: LifecycleContext): Promise<"continue" | "stop"> {
+async function processEmail(state: RunState, seq: SequenceDefinition, cur: Cursor, step: EmailStep, subjectCtx: LifecycleContext): Promise<"continue" | "stop"> {
+  // Founder alerts (O1, O2) go to the founder with the signup and billing facts, not to the subject.
+  const ctx = seq.founderAlert ? await founderAlertContext(subjectCtx) : subjectCtx;
   const row = cur.row;
   const nowMs = state.now.getTime();
   const marketing = step.stream === "marketing";
@@ -529,7 +534,7 @@ async function processEmail(state: RunState, seq: SequenceDefinition, cur: Curso
     const hard = emptyRetention.filter((v) => v !== "deletionDate");
     if (hard.length) return skipTo("missing_variable", { variables: hard });
   }
-  if (marketing) {
+  if (marketing && !seq.founderAlert) {
     const gate = await marketingGate(state, step, ctx, recipients[0]);
     if (!gate.ok) {
       if (gate.reason === "capped") {
@@ -594,7 +599,8 @@ async function processEmail(state: RunState, seq: SequenceDefinition, cur: Curso
       audience: seq.audience,
       sequenceKey: seq.key,
       stepKey: step.key,
-      unsubscribeUrl: marketing ? r.footer.unsubscribePost : null,
+      unsubscribeUrl: marketing && !seq.founderAlert ? r.footer.unsubscribePost : null,
+      founderAlert: seq.founderAlert,
       idempotencyKey: `lifecycle-${row.id}-${step.key}-${r.to}`,
       subjectId: row.subject_id,
     });

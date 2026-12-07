@@ -15,6 +15,7 @@ import {
 } from "@/lib/lifecycle/context";
 import { buildFooterLinks, buildLinkResolver } from "@/lib/lifecycle/links";
 import { renderLifecycleEmail } from "@/lib/lifecycle/render";
+import { founderAlertContext } from "@/lib/lifecycle/founder-alerts";
 
 export async function renderStepPreview(input: {
   sequenceKey: string;
@@ -43,6 +44,8 @@ export async function renderStepPreview(input: {
   }
   const usedSample = !ctx;
   if (!ctx) ctx = seq.audience === "partner" ? samplePartnerContext(now) : sampleBusinessContext(now);
+
+  if (seq.founderAlert) ctx = await founderAlertContext(ctx);
 
   const overrides = await getStepOverrides();
   const content = applyOverride(step.content, overrides[`${seq.key}:${step.key}`]);
