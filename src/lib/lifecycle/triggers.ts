@@ -25,6 +25,7 @@
  *   At: billing journey updated_at (when the billing webhook last synced), else period end.
  * - low_usage: paying, and the latest admin sign-in (auth) and admin activity_logs entry are both
  *   21+ days old. Cycle: YYYY-MM. At: last activity + 21 days.
+ * - business_signed_up: every active business (trial or "subscribe now"), not comped. At: created_at.
  * - partner_approved: partners status active with approved_at. At: approved_at.
  * - access_ended: the business has no access and is counting down to (or due for) the 90-day data
  *   purge (src/lib/retention/policy.ts): not exempt, protected, comped, suspended, suppressed or
@@ -394,6 +395,10 @@ export async function findTriggerCandidates(
     if (f.comped) continue;
 
     switch (trigger) {
+      case "business_signed_up": {
+        if (b.created_at) add(b.id, b.created_at);
+        break;
+      }
       case "trial_started": {
         if (f.status === "trialing" && b.trial_ends_at && !f.paying && f.trialEnd > nowMs) add(b.id, f.trialStartedAt);
         break;

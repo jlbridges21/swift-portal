@@ -35,7 +35,10 @@ export type SequenceKey =
   | "referral_reward" // V: your referral subscribed, you earned a free month
   | "customer_anniversary" // Y: every year as a customer, from year one on
   | "partner_quarterly" // Q: partners after the six monthly reports
-  | "monthly_update"; // U: the monthly product update, sent once Jackson writes it
+  | "monthly_update" // U: the monthly product update, sent once Jackson writes it
+  // Alerts to the founder (not to the subject). See src/lib/lifecycle/founder-alerts.ts.
+  | "founder_new_signup" // O1: a new business signed up (trial or subscribe now)
+  | "founder_new_customer"; // O2: a business made its first payment (monthly or annual, and how much)
 
 /**
  * What puts a subject into a sequence. The engine checks triggers every run; a subject enters at
@@ -63,7 +66,8 @@ export type TriggerKey =
   | "referral_paid" // that referred business subscribed (the referrer earned a free month); cycle = referred business id
   | "paying_anniversary" // each full year since the first payment, still paying; cycle = "year-N"
   | "partner_quarter" // partner approved 200+ days ago, once a quarter; cycle = "YYYY-Qn"
-  | "monthly_update"; // the U1 copy was saved this month in the console; cycle = "YYYY-MM"
+  | "monthly_update" // the U1 copy was saved this month in the console; cycle = "YYYY-MM"
+  | "business_signed_up"; // a new business account was created (trial or "subscribe now"), not comped; at = created_at
 
 /**
  * Yes/no questions a condition step can ask about a subject. Evaluated against LifecycleContext.
@@ -163,7 +167,17 @@ export type LifecycleVariable =
   | "priceChangeDate" // "January 30"
   | "lockInLastDay" // "January 29"
   | "lockInYearlySavings" // "$120": (new - locked-in monthly price) x 12
-  | "customerYears"; // "2": full years since the first payment
+  | "customerYears" // "2": full years since the first payment
+  // Founder alerts only (filled by attachFounderAlertVars, empty elsewhere).
+  | "accountName" // "Maya Torres": the owner's full name, else their email
+  | "accountEmail" // "maya@coastallightmedia.com"
+  | "signupDate" // "December 6, 2026 at 2:14 PM CT"
+  | "signupPath" // "Started the 14-day free trial" / "Chose to pay now and skip the trial"
+  | "referredBy" // "A partner referral" / "A customer referral" / "Direct signup"
+  | "billingInterval" // "Monthly" / "Annual"
+  | "recurringPrice" // "$29 a month" / "$288 a year ($24 a month)"
+  | "firstCharge" // "$24 on December 6, 2026 (intro discount applied)"
+  | "conversionPath"; // "Converted from the free trial on day 9" / "Paid right away, no trial"
 
 /**
  * Links an email can point at. The engine turns each into a tracked, signed URL with UTM tags.
@@ -209,7 +223,8 @@ export type LifecycleLinkKey =
   | "partnerDashboard"
   | "partnerKit"
   | "partnerPayouts"
-  | "partnerPayoutSetup";
+  | "partnerPayoutSetup"
+  | "platformBusiness"; // the business in the super admin console (/platform/businesses/<id>)
 
 /** Ready-made content blocks the designed template can render from LifecycleContext. */
 export type EmailBlock =
@@ -337,6 +352,11 @@ export type SequenceDefinition = {
    * is paused. Being switched on still controls automatic enrollment by its trigger.
    */
   manualSend?: boolean;
+  /**
+   * An internal alert to the founder: every email goes to LIFECYCLE_OWNER_ALERT_EMAIL (default
+   * jackson@shootportal.app), never to the subject, and skips preferences, caps and suppression.
+   */
+  founderAlert?: boolean;
 };
 
 /** A campaign window edge: a fixed ISO instant, or a point of the price schedule (moves with the setting). */

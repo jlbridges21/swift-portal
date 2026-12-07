@@ -109,6 +109,8 @@ function destinationPath(key: LifecycleLinkKey, ctx: LifecycleContext): string {
       return "/partner/payouts";
     case "partnerPayoutSetup":
       return "/partner/payout-details";
+    case "platformBusiness":
+      return `/platform/businesses/${encodeURIComponent(ctx.subjectId)}`;
     default: {
       const action = actionForLink(key);
       if (action) {
