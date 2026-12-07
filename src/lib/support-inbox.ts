@@ -9,7 +9,13 @@ import {
   SUPPORT_KIND_COPY,
   SUPPORT_MESSAGE_MAX,
   PLATFORM_NOTE_MAX,
+  SUPPORT_ATTACHMENTS_BUCKET,
+  SUPPORT_ATTACHMENT_MAX_FILES,
+  SUPPORT_ATTACHMENT_PATH,
+  isPreviewableImage,
+  supportAttachmentBlocked,
   type PlatformNote,
+  type SupportAttachment,
   type SupportMessage,
   type SupportMessageKind,
 } from "@/lib/support-inbox.shared";
@@ -30,8 +36,30 @@ function isMissingTable(error: { code?: string; message?: string } | null | unde
   return error.code === "42P01" || error.code === "PGRST205" || /does not exist|schema cache/i.test(error.message ?? "");
 }
 
-const MESSAGE_COLUMNS =
+const BASE_MESSAGE_COLUMNS =
   "id, kind, body, profile_id, business_id, sender_name, sender_email, sender_role, business_name, page_path, read_at, archived_at, replied_at, created_at";
+/** v152 adds `attachments`; until it's applied every read falls back to the base columns. */
+const MESSAGE_COLUMNS = `${BASE_MESSAGE_COLUMNS}, attachments`;
+
+export class SupportAttachmentsNotReady extends Error {
+  constructor() {
+    super("Support attachments are missing (apply supabase/migration-v152-support-attachments.sql).");
+  }
+}
+
+function isMissingAttachmentsColumn(error: { code?: string; message?: string } | null | undefined): boolean {
+  if (!error) return false;
+  return (error.code === "42703" || error.code === "PGRST204" || /column/i.test(error.message ?? "")) && /attachments/i.test(error.message ?? "");
+}
+
+/** Runs a select with the attachments column, retrying without it before v152. */
+async function withAttachmentsFallback<T extends { error: { code?: string; message?: string } | null }>(
+  run: (columns: string) => PromiseLike<T>
+): Promise<T> {
+  const first = await run(MESSAGE_COLUMNS);
+  if (!isMissingAttachmentsColumn(first.error)) return first;
+  return run(BASE_MESSAGE_COLUMNS);
+}
 const NOTE_COLUMNS = "id, body, pinned, source_message_id, created_at, updated_at";
 
 export function supportInboxAddress(): string {
@@ -61,22 +89,70 @@ export async function supportInboxReady(): Promise<boolean> {
   return !isMissingTable(error);
 }
 
-export type InboxData = { ready: boolean; messages: SupportMessage[]; archived: SupportMessage[]; notes: PlatformNote[] };
+export type InboxData = {
+  ready: boolean;
+  messages: SupportMessage[];
+  archived: SupportMessage[];
+  notes: PlatformNote[];
+  /** Total stored attachment bytes across every message (for the inbox footer). */
+  attachmentBytes: number;
+};
+
+/** How long inbox links to attachments work. The page is dynamic, so a reload mints fresh ones. */
+const ATTACHMENT_URL_TTL = 60 * 60 * 6;
+
+function downloadName(name: string) {
+  return name.replace(/[^\w.\- ()]+/g, "_").slice(0, 120) || "attachment";
+}
+
+/** Adds signed view + download URLs to every attachment, in one storage call. */
+export async function signSupportAttachments(messages: SupportMessage[]): Promise<void> {
+  const all = messages.flatMap((m) => m.attachments ?? []);
+  if (!all.length) return;
+  const db = await createServiceClient();
+  const { data, error } = await db.storage
+    .from(SUPPORT_ATTACHMENTS_BUCKET)
+    .createSignedUrls([...new Set(all.map((a) => a.path))], ATTACHMENT_URL_TTL);
+  if (error || !data) {
+    console.error("[support-inbox] signing attachments failed", error?.message);
+    return;
+  }
+  const byPath = new Map(data.filter((d) => d.signedUrl).map((d) => [d.path, d.signedUrl]));
+  for (const a of all) {
+    const url = byPath.get(a.path) ?? null;
+    a.url = url;
+    a.downloadUrl = url ? `${url}&download=${encodeURIComponent(downloadName(a.name))}` : null;
+  }
+}
 
 export async function loadInbox(): Promise<InboxData> {
   const db = await createServiceClient();
   const [active, archived, notes] = await Promise.all([
-    db.from("support_messages").select(MESSAGE_COLUMNS).is("archived_at", null).order("created_at", { ascending: false }).limit(300),
-    db.from("support_messages").select(MESSAGE_COLUMNS).not("archived_at", "is", null).order("archived_at", { ascending: false }).limit(200),
+    withAttachmentsFallback((cols) =>
+      db.from("support_messages").select(cols).is("archived_at", null).order("created_at", { ascending: false }).limit(300)
+    ),
+    withAttachmentsFallback((cols) =>
+      db.from("support_messages").select(cols).not("archived_at", "is", null).order("archived_at", { ascending: false }).limit(200)
+    ),
     db.from("platform_notes").select(NOTE_COLUMNS).order("pinned", { ascending: false }).order("updated_at", { ascending: false }).limit(500),
   ]);
-  if (isMissingTable(active.error) || isMissingTable(notes.error)) return { ready: false, messages: [], archived: [], notes: [] };
+  if (isMissingTable(active.error) || isMissingTable(notes.error)) {
+    return { ready: false, messages: [], archived: [], notes: [], attachmentBytes: 0 };
+  }
   if (active.error) throw new Error(active.error.message);
+  const messages = (active.data ?? []) as unknown as SupportMessage[];
+  const archivedList = (archived.data ?? []) as unknown as SupportMessage[];
+  await signSupportAttachments([...messages, ...archivedList]);
+  const attachmentBytes = [...messages, ...archivedList].reduce(
+    (sum, m) => sum + (m.attachments ?? []).reduce((s, a) => s + (Number(a.size) || 0), 0),
+    0
+  );
   return {
     ready: true,
-    messages: (active.data ?? []) as SupportMessage[],
-    archived: (archived.data ?? []) as SupportMessage[],
+    messages,
+    archived: archivedList,
     notes: (notes.data ?? []) as PlatformNote[],
+    attachmentBytes,
   };
 }
 
@@ -91,7 +167,37 @@ export type NewSupportMessage = {
   businessName: string | null;
   pagePath: string | null;
   userAgent: string | null;
+  /** Paths the sender uploaded through /api/support/attachments (checked here). */
+  attachments?: SupportAttachment[];
 };
+
+/**
+ * Keeps only attachments the sender really uploaded: the path must sit in their own folder and
+ * the object must exist. Size and type come from storage, not the browser.
+ */
+async function verifyAttachments(profileId: string, list: SupportAttachment[]): Promise<SupportAttachment[]> {
+  const db = await createServiceClient();
+  const out: SupportAttachment[] = [];
+  for (const a of list.slice(0, SUPPORT_ATTACHMENT_MAX_FILES)) {
+    const match = typeof a?.path === "string" ? a.path.match(SUPPORT_ATTACHMENT_PATH) : null;
+    if (!match || match[1].toLowerCase() !== profileId.toLowerCase()) continue;
+    const file = a.path.slice(a.path.indexOf("/") + 1);
+    const { data, error } = await db.storage.from(SUPPORT_ATTACHMENTS_BUCKET).list(match[1], { search: match[2], limit: 5 });
+    if (error) {
+      if (/not.?found|bucket/i.test(error.message)) throw new SupportAttachmentsNotReady();
+      throw new Error(error.message);
+    }
+    const obj = data?.find((o) => o.name === file);
+    if (!obj) continue;
+    const meta = (obj.metadata ?? {}) as { size?: number; mimetype?: string };
+    const name = (typeof a.name === "string" && a.name.trim() ? a.name.trim() : file).slice(0, 200);
+    const type = meta.mimetype || (typeof a.type === "string" ? a.type : "application/octet-stream");
+    if (supportAttachmentBlocked(name, type)) continue;
+    const dim = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v > 0 && v < 100000 ? Math.round(v) : null);
+    out.push({ path: a.path, name, type, size: Number(meta.size ?? a.size) || 0, width: dim(a.width), height: dim(a.height) });
+  }
+  return out;
+}
 
 /** Saves the message, then emails the support inbox (live site only). The email never blocks the save. */
 export async function createSupportMessage(input: NewSupportMessage): Promise<SupportMessage> {
@@ -107,9 +213,12 @@ export async function createSupportMessage(input: NewSupportMessage): Promise<Su
   if (isMissingTable(recent.error)) throw new SupportInboxNotReady();
   if ((recent.count ?? 0) >= 10) throw new Error("rate_limited");
 
+  const attachments = input.attachments?.length ? await verifyAttachments(input.profileId, input.attachments) : [];
+
   const { data, error } = await db
     .from("support_messages")
     .insert({
+      ...(attachments.length ? { attachments: attachments.map(({ url: _u, downloadUrl: _d, ...a }) => a) } : {}),
       kind: input.kind,
       body: input.body.slice(0, SUPPORT_MESSAGE_MAX),
       profile_id: input.profileId,
@@ -121,11 +230,12 @@ export async function createSupportMessage(input: NewSupportMessage): Promise<Su
       page_path: input.pagePath?.slice(0, 500) ?? null,
       user_agent: input.userAgent?.slice(0, 500) ?? null,
     })
-    .select(MESSAGE_COLUMNS)
+    .select(attachments.length ? MESSAGE_COLUMNS : BASE_MESSAGE_COLUMNS)
     .single();
   if (isMissingTable(error)) throw new SupportInboxNotReady();
+  if (isMissingAttachmentsColumn(error)) throw new SupportAttachmentsNotReady();
   if (error || !data) throw new Error(error?.message ?? "Insert failed");
-  const message = data as SupportMessage;
+  const message = data as unknown as SupportMessage;
 
   try {
     await sendSupportAlert(message);
@@ -148,7 +258,13 @@ async function sendSupportAlert(m: SupportMessage) {
     subject: `${label} from ${who}${m.business_name ? ` (${m.business_name})` : ""}`,
     title: `New ${label.toLowerCase()} from ${who}`,
     body: m.body,
-    secondaryInfo: [where, m.sender_email ? `Reply to this email to answer ${m.sender_email} directly.` : null].filter(Boolean).join("\n"),
+    secondaryInfo: [
+      where,
+      attachmentSummary(m.attachments),
+      m.sender_email ? `Reply to this email to answer ${m.sender_email} directly.` : null,
+    ]
+      .filter(Boolean)
+      .join("\n"),
     ctaLabel: "Open the inbox",
     ctaUrl: `${getSiteUrl()}/platform/inbox?m=${m.id}`,
     replyTo: m.sender_email ?? undefined,
@@ -156,20 +272,48 @@ async function sendSupportAlert(m: SupportMessage) {
   });
 }
 
+function attachmentSummary(list: SupportAttachment[] | undefined): string | null {
+  if (!list?.length) return null;
+  const images = list.filter((a) => isPreviewableImage(a.type)).length;
+  const files = list.length - images;
+  const parts = [images ? `${images} screenshot${images === 1 ? "" : "s"}` : null, files ? `${files} file${files === 1 ? "" : "s"}` : null];
+  return `Attached: ${parts.filter(Boolean).join(" and ")} (open the inbox to view).`;
+}
+
 export async function getSupportMessage(id: string): Promise<SupportMessage | null> {
   const db = await createServiceClient();
-  const { data } = await db.from("support_messages").select(MESSAGE_COLUMNS).eq("id", id).maybeSingle();
-  return (data as SupportMessage | null) ?? null;
+  const { data } = await withAttachmentsFallback((cols) => db.from("support_messages").select(cols).eq("id", id).maybeSingle());
+  return (data as unknown as SupportMessage | null) ?? null;
 }
+
+/** Super admin: deletes one attachment from storage and from the message. Returns the updated list. */
+export async function deleteSupportAttachment(messageId: string, path: string): Promise<SupportAttachment[] | null> {
+  const message = await getSupportMessage(messageId);
+  if (!message) return null;
+  const list = message.attachments ?? [];
+  if (!list.some((a) => a.path === path)) return null;
+  const db = await createServiceClient();
+  const removed = await db.storage.from(SUPPORT_ATTACHMENTS_BUCKET).remove([path]);
+  if (removed.error) throw new Error(removed.error.message);
+  const next = list.filter((a) => a.path !== path);
+  const { error } = await db.from("support_messages").update({ attachments: next }).eq("id", messageId);
+  if (error) throw new Error(error.message);
+  return next;
+}
+
 
 export async function updateSupportMessage(
   id: string,
   patch: Partial<Pick<SupportMessage, "read_at" | "archived_at" | "replied_at">>
 ): Promise<SupportMessage | null> {
   const db = await createServiceClient();
-  const { data, error } = await db.from("support_messages").update(patch).eq("id", id).select(MESSAGE_COLUMNS).maybeSingle();
+  const { data, error } = await withAttachmentsFallback((cols) =>
+    db.from("support_messages").update(patch).eq("id", id).select(cols).maybeSingle()
+  );
   if (error) throw new Error(error.message);
-  return (data as SupportMessage | null) ?? null;
+  const message = (data as unknown as SupportMessage | null) ?? null;
+  if (message) await signSupportAttachments([message]);
+  return message;
 }
 
 export async function markAllSupportMessagesRead(): Promise<void> {

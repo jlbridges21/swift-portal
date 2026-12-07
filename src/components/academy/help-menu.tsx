@@ -22,7 +22,7 @@ export function HelpMenu({ className }: { className?: string }) {
   const [open, setOpen] = useState(false);
   const [playing, setPlaying] = useState<AcademyLesson | null>(null);
   const [view, setView] = useState<"menu" | "compose">("menu");
-  const [draft, setDraft] = useState<ComposerDraft>({ kind: "feature", body: "" });
+  const [draft, setDraft] = useState<ComposerDraft>({ kind: "feature", body: "", attachments: [] });
   const [sent, setSent] = useState<SupportMessageKind | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
@@ -33,7 +33,7 @@ export function HelpMenu({ className }: { className?: string }) {
 
   useEffect(() => setOpen(false), [pathname]);
   // After a message is sent, the next open starts fresh. An unsent draft is kept (and reopens in the composer).
-  const hasDraft = draft.body.trim().length > 0;
+  const hasDraft = draft.body.trim().length > 0 || draft.attachments.length > 0;
   useEffect(() => {
     if (open) return;
     if (sent) setSent(null);
@@ -92,7 +92,10 @@ export function HelpMenu({ className }: { className?: string }) {
               sent={sent}
               onSent={(k) => {
                 setSent(k);
-                setDraft((d) => ({ ...d, body: "" }));
+                setDraft((d) => {
+                  for (const f of d.attachments) if (f.previewUrl) URL.revokeObjectURL(f.previewUrl);
+                  return { ...d, body: "", attachments: [] };
+                });
               }}
               onBack={() => {
                 if (sent) setSent(null);

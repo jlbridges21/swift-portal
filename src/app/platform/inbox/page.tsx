@@ -14,7 +14,7 @@ export default async function PlatformInboxPage({ searchParams }: { searchParams
   if (!inbox.ready) return <InboxNotReady />;
   return (
     <ConsolePage className="max-w-[1400px]">
-      <InboxMessages initialMessages={inbox.messages} initialArchived={inbox.archived} initialSelectedId={m ?? null} now={requestNow()} />
+      <InboxMessages initialMessages={inbox.messages} initialArchived={inbox.archived} initialSelectedId={m ?? null} now={requestNow()} attachmentBytes={inbox.attachmentBytes} />
     </ConsolePage>
   );
 }
