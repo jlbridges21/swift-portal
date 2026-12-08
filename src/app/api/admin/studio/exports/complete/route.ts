@@ -6,8 +6,6 @@ import { cleanVideoFileName } from "@/lib/studio/shared";
 import { isTenantPrefixedStoragePath } from "@/lib/media-upload";
 import { verifyStorageObject } from "@/lib/upload/storage-verify";
 import { logProjectActivity } from "@/lib/activity";
-import { notifyProjectClients } from "@/lib/notifications";
-import { deliverablesClientNotifyEnabled, incidentalMediaNotificationKey } from "@/lib/client-notification-window";
 import { canAccessProject } from "@/lib/project-access";
 import { isOwnerAdmin } from "@/lib/staff-access";
 
@@ -48,7 +46,7 @@ const bodySchema = z.object({
  *
  * Unlike the generic upload completion, the media row is created with the visibility the
  * user chose (default: hidden from client) in the same insert, so a hidden export is never
- * briefly visible, and clients are only notified when the video is visible to them.
+ * briefly visible. Studio never sends clients an email or notification about it.
  * Idempotent on `clientToken` and on the storage path: a retried completion returns the
  * row created the first time instead of a duplicate.
  */
@@ -192,17 +190,8 @@ export async function POST(request: Request) {
         projectId,
         metadata: { mediaType: "video", assetId, source: "studio", visibility },
       });
-      if (visibility === "client" && (await deliverablesClientNotifyEnabled(businessId))) {
-        await notifyProjectClients({
-          type: "deliverables_uploaded",
-          eventKey: "deliverables_ready",
-          title: "Media in Production",
-          body: "A new video has been added to your project.",
-          link: `/dashboard/projects/${projectId}#deliverables`,
-          projectId,
-          idempotencyKey: incidentalMediaNotificationKey(projectId),
-        });
-      }
+      // Studio never emails clients (owner's decision, 2026-12-08): a video saved as visible
+      // simply appears in the client's gallery. Business-side activity is still logged.
     } catch {
       /* side effects never fail the save */
     }

@@ -35,7 +35,7 @@ The dev harness (`/dev/studio-harness`) mounts the real landing page and the rea
 ## Not yet tested (needs a signed-in browser against a database with v153 applied)
 
 - The real API routes end to end (only typechecked, linted and reviewed; the harness mocks them).
-- Delivery into a real project (upload, media row, client visibility, client notifications) and the review page's **Open in Studio** button with `?t=` seeking.
+- Delivery into a real project (upload, media row, client visibility, and that no client email is sent) and the review page's **Open in Studio** button with `?t=` seeking.
 - Cross-device open with library re-download and relink of local footage on a second computer.
 - Conflict flow between two browsers on the real API (logic is unit-tested and exercised with the mock).
 - Offline cold start of `/admin/studio/edit/<id>` with the worker controlling a real signed-in page.

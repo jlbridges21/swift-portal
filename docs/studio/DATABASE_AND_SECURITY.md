@@ -33,7 +33,7 @@ Verified in a throwaway Postgres 17 cluster (`npm run test:studio-migration`): a
 | Link a project / pick footage from ShootPortal | Same staff project scope as the rest of ShootPortal (`canAccessProject`, `canAccessMediaAsset`) |
 | Deliver to a project | `media.upload` permission and access to that project; **Hidden from client** is the default |
 | Deliver to the media library (no project) | Owner only (same rule as the media library) |
-| Visible-to-client delivery | Creates a normal client-visible media asset; client notifications follow the project's existing delivery rules |
+| Visible-to-client delivery | Creates a normal client-visible media asset; Studio never emails or notifies the client (the video just appears in their gallery) |
 | Use saved templates and brand kits | Business-wide for Studio users; staff only see agent kits for clients they can access |
 | Change or delete a saved template or brand kit | Owner, or the person who created it |
 | Import originals from the media library into Studio | Owner, or staff with **Download originals** (`media.download_originals`), plus project scope; the signed link lasts 1 hour |

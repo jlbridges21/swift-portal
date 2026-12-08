@@ -54,8 +54,7 @@ function groupKey(e: HeldEmail): string {
  * "Send email to client" or "Don't send".
  */
 export function HeldEmailsGate() {
-  // Studio is a full-screen editor: no confirm-the-email step there. Saving a video as
-  // "Visible to client" follows the business's normal new-video email setting instead.
+  // Studio is a full-screen editor and never emails clients, so there is nothing to confirm there.
   const inStudio = usePathname()?.startsWith("/admin/studio") ?? false;
   const [queue, setQueue] = useState<HeldEmail[]>([]);
   const [busy, setBusy] = useState<"send" | "discard" | null>(null);

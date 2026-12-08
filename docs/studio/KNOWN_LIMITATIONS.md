@@ -3,7 +3,7 @@
 ## Release blockers (must be done before customers use Studio)
 
 - **Migration v153 is not applied** to any Supabase project. Apply to staging, run the manual test plan, then production ([DEPLOYMENT.md](DEPLOYMENT.md)).
-- **Real API routes are not browser-tested end to end.** All browser testing used the dev harness with a mocked API. Delivery into real projects, client visibility and notifications, the review page's *Open in Studio*, cross-device relink, staff scoping and the conflict dialog against the real server still need a signed-in run on a preview with a staging database.
+- **Real API routes are not browser-tested end to end.** All browser testing used the dev harness with a mocked API. Delivery into real projects, client visibility, the review page's *Open in Studio*, cross-device relink, staff scoping and the conflict dialog against the real server still need a signed-in run on a preview with a staging database.
 - **Vercel previews share the production database** in this project. Studio is on in previews by default; once v153 is in production, signing in to a preview can create real Studio data. Consider `STUDIO_DISABLED=1` for Preview.
 
 ## Browsers and devices
