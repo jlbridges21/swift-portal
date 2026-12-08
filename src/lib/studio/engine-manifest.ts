@@ -10,7 +10,8 @@ export interface StudioEngineManifest {
   builtAt: string;
 }
 
-let cached: StudioEngineManifest | null | undefined;
+// Same file for every tenant (build output), so a process-wide memo is safe.
+const memo: { value?: StudioEngineManifest | null } = {};
 
 /**
  * The engine bundle's hashed entry/CSS paths, written by scripts/studio/build-engine.mjs
@@ -18,13 +19,13 @@ let cached: StudioEngineManifest | null | undefined;
  * (STUDIO_ENGINE_SKIP=1) — the editor page then shows a setup notice.
  */
 export function readStudioEngineManifest(): StudioEngineManifest | null {
-  if (cached !== undefined && process.env.NODE_ENV === "production") return cached;
+  if (memo.value !== undefined && process.env.NODE_ENV === "production") return memo.value;
   try {
     const raw = readFileSync(join(process.cwd(), "src", "lib", "studio", "engine-manifest.generated.json"), "utf8");
     const parsed = JSON.parse(raw) as StudioEngineManifest;
-    cached = typeof parsed.entry === "string" && parsed.entry.startsWith("/studio-engine/") ? parsed : null;
+    memo.value = typeof parsed.entry === "string" && parsed.entry.startsWith("/studio-engine/") ? parsed : null;
   } catch {
-    cached = null;
+    memo.value = null;
   }
-  return cached;
+  return memo.value;
 }
