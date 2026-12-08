@@ -212,3 +212,28 @@ export async function restoreCloudMedia(
   })
   return true
 }
+
+/**
+ * Import a File the user picked without a persistent handle (e.g. their own music in
+ * browsers without the File System Access API): the bytes are copied into this
+ * business's private Studio cache, then linked like any other file.
+ */
+export async function importLocalFileCopy(file: File, projectId: string): Promise<MediaMetadata> {
+  const dir = await cacheDir(['local', crypto.randomUUID()])
+  const handle = await dir.getFileHandle(safeName(file.name), { create: true })
+  const writable = await handle.createWritable()
+  await file.stream().pipeTo(writable)
+  return mediaLibraryService.importMediaWithHandle(handle, projectId)
+}
+
+/** Ask for files with persistent handles when the browser supports it (originals stay put). */
+export async function pickLocalFiles(accept: Record<string, string[]>, multiple = true): Promise<FileSystemFileHandle[] | null> {
+  const picker = (window as Window & { showOpenFilePicker?: (o: unknown) => Promise<FileSystemFileHandle[]> }).showOpenFilePicker
+  if (!picker) return null
+  try {
+    return await picker({ multiple, types: [{ description: 'Media', accept }] })
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError') return []
+    throw error
+  }
+}

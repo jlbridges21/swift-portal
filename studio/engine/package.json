@@ -53,7 +53,8 @@
     "changelog:rollup": "node scripts/changelog-rollup.mjs",
     "coverage:headless": "node scripts/headless-coverage.mjs",
     "build:shootportal": "vp build --config vite.shootportal.config.ts",
-    "typecheck:shootportal": "tsc --noEmit -p tsconfig.shootportal.json"
+    "typecheck:shootportal": "tsc --noEmit -p tsconfig.shootportal.json",
+    "test:shootportal": "vp test run --config vite.shootportal.config.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "5.2.2",

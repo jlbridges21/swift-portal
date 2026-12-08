@@ -1,3 +1,5 @@
+import { maybeHostConfig } from '@/shootportal/host'
+import { FolderOpen, Music, BadgeCheck } from 'lucide-react'
 import { useCallback, useMemo, useRef, useEffect, memo, lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -63,6 +65,15 @@ import { EffectThumbnail, useGpuEffectPreviewData } from '@/features/editor/deps
 import { createLogger } from '@/shared/logging/logger'
 import { useSettingsStore } from '@/features/editor/deps/settings'
 import { resolveGeneratedLayerCanvasSize } from '../utils/generated-layer-canvas-size'
+const LazyShootPortalLibraryPanel = lazy(() =>
+  import('@/shootportal/panels/library-panel').then((m) => ({ default: m.LibraryPanel })),
+)
+const LazyShootPortalMusicPanel = lazy(() =>
+  import('@/shootportal/panels/music-panel').then((m) => ({ default: m.MusicPanel })),
+)
+const LazyShootPortalBrandPanel = lazy(() =>
+  import('@/shootportal/panels/brand-panel').then((m) => ({ default: m.BrandPanel })),
+)
 const LazyAiPanel = lazy(() => import('./ai-tab').then((m) => ({ default: m.AiTab })))
 const LazyTranscriptEditorPanel = lazy(() =>
   importTranscriptEditorPanel().then(({ TranscriptEditorPanel }) => ({
@@ -539,7 +550,7 @@ export const MediaSidebar = memo(function MediaSidebar() {
   }, [])
 
   // Category items for the vertical nav
-  const categories = [
+  const upstreamCategories = [
     { id: 'media' as const, icon: Film, label: t('editor.mediaSidebar.media') },
     { id: 'text' as const, icon: Type, label: t('editor.mediaSidebar.text') },
     { id: 'shapes' as const, icon: Pentagon, label: t('editor.mediaSidebar.shapes') },
@@ -549,6 +560,21 @@ export const MediaSidebar = memo(function MediaSidebar() {
     { id: 'transcript' as const, icon: Captions, label: t('transcript.tabLabel') },
     { id: 'ai' as const, icon: WandSparkles, label: t('editor.mediaSidebar.ai') },
   ]
+  // ShootPortal: library/music/brand tabs; no local-AI, transcript or third-party
+  // (LottieFiles) browsers. Upstream list is kept for the non-ShootPortal build.
+  const categories: Array<{ id: (typeof upstreamCategories)[number]['id'] | 'library' | 'music' | 'brand'; icon: typeof Film; label: string }> =
+    maybeHostConfig()
+      ? [
+          { id: 'library', icon: FolderOpen, label: 'ShootPortal' },
+          { id: 'media', icon: Film, label: 'This video' },
+          { id: 'music', icon: Music, label: 'Music' },
+          { id: 'text', icon: Type, label: t('editor.mediaSidebar.text') },
+          { id: 'shapes', icon: Pentagon, label: t('editor.mediaSidebar.shapes') },
+          { id: 'effects', icon: Layers, label: t('editor.mediaSidebar.effects') },
+          { id: 'transitions', icon: Blend, label: t('editor.mediaSidebar.transitions') },
+          { id: 'brand', icon: BadgeCheck, label: 'Brand' },
+        ]
+      : upstreamCategories
 
   const shouldSuppressGeneratedItemClick = useCallback(() => {
     if (!suppressGeneratedItemClickRef.current) {
@@ -1158,6 +1184,29 @@ export const MediaSidebar = memo(function MediaSidebar() {
               {activeTab === 'transcript' && (
                 <Suspense fallback={null}>
                   <LazyTranscriptEditorPanel active />
+                </Suspense>
+              )}
+            </div>
+
+            {/* ShootPortal tabs */}
+            <div className={`min-h-0 flex-1 overflow-hidden ${activeTab === 'library' ? 'block' : 'hidden'}`}>
+              {activeTab === 'library' && (
+                <Suspense fallback={null}>
+                  <LazyShootPortalLibraryPanel />
+                </Suspense>
+              )}
+            </div>
+            <div className={`min-h-0 flex-1 overflow-hidden ${activeTab === 'music' ? 'block' : 'hidden'}`}>
+              {activeTab === 'music' && (
+                <Suspense fallback={null}>
+                  <LazyShootPortalMusicPanel />
+                </Suspense>
+              )}
+            </div>
+            <div className={`min-h-0 flex-1 overflow-hidden ${activeTab === 'brand' ? 'block' : 'hidden'}`}>
+              {activeTab === 'brand' && (
+                <Suspense fallback={null}>
+                  <LazyShootPortalBrandPanel />
                 </Suspense>
               )}
             </div>

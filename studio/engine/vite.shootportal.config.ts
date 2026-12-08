@@ -48,6 +48,12 @@ export default defineConfig({
   worker: {
     format: 'es',
   },
+  test: {
+    // ShootPortal-only unit tests (pure logic: analysis, composition, CV, sync).
+    include: ['src/shootportal/**/*.test.ts'],
+    environment: 'node',
+    globals: true,
+  },
   build: {
     target: 'esnext',
     outDir,
