@@ -15,6 +15,8 @@ import type { StudioEngineManifest } from "@/lib/studio/engine-manifest";
 const API = "/api/admin/studio";
 const SP_PROJECT = { id: "00000000-0000-4000-8000-0000000000b1", name: "42 Harbor View Lane", address: "42 Harbor View Lane, Seaside", clientName: "Alex Rivera", status: "editing", shootDate: null, createdAt: new Date().toISOString(), clientId: null };
 const LS = "sp-harness:";
+// Fixed reference time for the sample project list (render must stay pure).
+const SAMPLE_NOW = Date.parse("2026-12-08T12:00:00Z");
 
 function json(data: unknown, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json" } });
@@ -209,7 +211,7 @@ export function StudioHarness(props: {
   if (!ready) return null;
 
   if (props.view === "home") {
-    const now = Date.now();
+    const now = SAMPLE_NOW;
     const sample: StudioProjectSummary[] = [
       { id: "p1", name: "42 Harbor View Lane — listing video", status: "draft", creationMode: "quick", templateId: "modern-showcase", shootportalProjectId: SP_PROJECT.id, shootportalProjectName: SP_PROJECT.name, shootportalProjectAddress: SP_PROJECT.address, brandKitId: null, width: 1920, height: 1080, fps: 30, durationSeconds: 62, revision: 14, mediaCount: 18, thumbnailUrl: null, archived: false, createdAt: new Date(now - 864e5).toISOString(), updatedAt: new Date(now - 36e5).toISOString(), lastOpenedAt: null, exportCount: 2, lastExportAt: new Date(now - 72e5).toISOString(), openFeedbackCount: 3 },
       { id: "p2", name: "Ridgecrest Ranch — 40 acres", status: "finished", creationMode: "template", templateId: "land-acreage", shootportalProjectId: null, shootportalProjectName: null, shootportalProjectAddress: null, brandKitId: null, width: 1920, height: 1080, fps: 30, durationSeconds: 48, revision: 7, mediaCount: 9, thumbnailUrl: null, archived: false, createdAt: new Date(now - 5 * 864e5).toISOString(), updatedAt: new Date(now - 3 * 864e5).toISOString(), lastOpenedAt: null, exportCount: 1, lastExportAt: null, openFeedbackCount: 0 },

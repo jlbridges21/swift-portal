@@ -48,7 +48,7 @@ The nav item is hidden when Studio is off or the staff member lacks Media access
 
 ## Privacy and third parties
 
-- No AI or ML service is called. FreeCut's on-device AI features (transcription, TTS, background removal) are removed from the bundle and their UI is hidden.
+- No AI or ML service is called. FreeCut's on-device ML features (transcription, captions, text-to-speech, AI scene search, upscaling, frame interpolation, tagging) have their runtimes stubbed out of the bundle and every entry point hidden, so nothing downloads models or runtimes from third-party CDNs.
 - No paid render or transcoding service: decode, analysis, rendering and encoding run in the browser.
 - Footage from the user's computer stays there unless they press **Back up footage** (shows size and storage use first).
 - Service-role credentials are used only in server code (`src/lib/supabase/*`, API routes). The engine bundle contains no keys; it calls ShootPortal's own API with the user's session cookie.

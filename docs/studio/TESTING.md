@@ -28,6 +28,7 @@ The dev harness (`/dev/studio-harness`) mounts the real landing page and the rea
 11. Performance preset applied at boot (Automatic → Best quality on this Mac).
 12. Offline toggle registers `/studio-sw.js` at scope `/admin/studio`; an unauthenticated visit to `/admin/studio` still redirects to `/login` through the worker, and nothing is cached.
 13. Dialogs, menus and tooltips render above the editor (z-index fix found in this testing).
+14. No ML features are offered: media card menu shows only Proxy/Delete, text clip menu has no text-to-speech, no scene-search view, no AI settings (these were visible and non-functional before; fixed).
 
 ## Not yet tested (needs a signed-in browser against a database with v153 applied)
 
