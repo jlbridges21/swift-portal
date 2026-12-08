@@ -34,7 +34,6 @@ import { parseTemplateRef } from "@/lib/studio/catalog/custom-template";
 import { TemplateGallery } from "./template-gallery";
 import { ProjectPickerModal } from "./project-picker-modal";
 import { ExportHistoryModal } from "./export-history-modal";
-import { StudioInstallHint } from "./studio-install-hint";
 import { StudioStoragePanel } from "./studio-storage-panel";
 
 type Tab = "all" | "drafts" | "finished" | "archived" | "templates";
@@ -214,7 +213,6 @@ export function StudioHome({ initialProjects, schemaMissing, businessId, userId 
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <StudioInstallHint />
           {businessId && <StudioStoragePanel businessId={businessId} userId={userId ?? null} />}
           <Button variant="accent" onClick={() => setCreating({ mode: "quick" })}>
             <Plus className="h-4 w-4" /> Create video
