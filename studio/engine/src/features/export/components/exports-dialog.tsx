@@ -22,6 +22,8 @@ import {
 import { formatBytes } from '../deps/renderer'
 import { useRenderQueueStore } from '../stores/render-queue-store'
 import { RenderQueueList } from './render-queue-panel'
+import { canDeliverExport, DeliverExportButton } from '@/shootportal/export/deliver-file'
+import { maybeHostConfig } from '@/shootportal/host'
 
 const log = createLogger('Export')
 
@@ -94,6 +96,7 @@ function ExportFileRow({ entry, onChanged }: { entry: ExportFileEntry; onChanged
         </div>
       </div>
       <div className="flex flex-shrink-0 items-center gap-0.5">
+        {canDeliverExport(entry) && <DeliverExportButton entry={entry} />}
         <Button
           variant="ghost"
           size="icon"
@@ -130,6 +133,7 @@ function ExportsList({ projectId }: { projectId: string }) {
     (s) => s.jobs.filter((j) => j.status === 'completed').length,
   )
   const folder = workspaceFolderName()
+  const studio = !!maybeHostConfig()
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -153,9 +157,11 @@ function ExportsList({ projectId }: { projectId: string }) {
       <div className="flex items-start gap-2 rounded-md border border-border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
         <FolderOpen className="mt-0.5 h-4 w-4 flex-shrink-0" />
         <span>
-          {folder
-            ? t('export.renderQueue.exportsLocation', { folder })
-            : t('export.renderQueue.exportsLocationGeneric')}
+          {studio
+            ? 'Finished files are kept in this browser on this computer. Use the send button to save one to a ShootPortal project or your media library, or download it.'
+            : folder
+              ? t('export.renderQueue.exportsLocation', { folder })
+              : t('export.renderQueue.exportsLocationGeneric')}
         </span>
       </div>
 

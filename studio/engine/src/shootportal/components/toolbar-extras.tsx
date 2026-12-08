@@ -3,7 +3,7 @@
  * resolution), version history + named checkpoints, and Save as template.
  */
 
-import { useCallback, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { AlertTriangle, Cloud, CloudOff, History, LayoutTemplate, Loader2, RotateCcw, Save } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -16,6 +16,10 @@ import { getDocument, postSnapshot } from '../document-transport'
 import { buildManifest } from '../media-manifest'
 import { hashDocument, writeSyncState } from '../sync-state'
 import { buildCustomTemplateFromTimeline } from '../templates/custom-template-builder'
+
+const LazyOutputVersionsDialog = lazy(() =>
+  import('../export/output-versions-dialog').then((m) => ({ default: m.OutputVersionsDialog })),
+)
 
 function CloudStatus() {
   const { status, message, lastSavedAt } = useCloudSyncStore()
@@ -254,6 +258,12 @@ export function StudioToolbarExtras() {
   const config = getHostConfig()
   const [versionsOpen, setVersionsOpen] = useState(false)
   const [templateOpen, setTemplateOpen] = useState(config.initialAction === 'save-template')
+  const [outputsOpen, setOutputsOpen] = useState(false)
+  useEffect(() => {
+    const open = () => setOutputsOpen(true)
+    window.addEventListener('sp:open-output-versions', open)
+    return () => window.removeEventListener('sp:open-output-versions', open)
+  }, [])
   return (
     <div className="flex items-center gap-1">
       <CloudStatus />
@@ -265,6 +275,11 @@ export function StudioToolbarExtras() {
       </Button>
       <VersionsDialog open={versionsOpen} onOpenChange={setVersionsOpen} />
       <SaveTemplateDialog open={templateOpen} onOpenChange={setTemplateOpen} />
+      {outputsOpen && (
+        <Suspense fallback={null}>
+          <LazyOutputVersionsDialog open={outputsOpen} onOpenChange={setOutputsOpen} />
+        </Suspense>
+      )}
     </div>
   )
 }

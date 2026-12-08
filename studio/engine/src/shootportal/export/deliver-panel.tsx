@@ -218,7 +218,7 @@ export function DeliverPanel({
           ? 'Upload cancelled.'
           : error instanceof Error
             ? error.message
-            : 'Upload failed. Try again — it will not create a duplicate.',
+            : 'Upload failed. Try again. It will not create a duplicate.',
       })
     } finally {
       abort.current = null
@@ -501,7 +501,7 @@ export function DeliverPanel({
                 ? 'Saved to this computer.'
                 : dest === 'library'
                   ? 'Saved to your Media Library.'
-                  : `Saved to ${projects?.find((p) => p.id === s.projectId)?.name ?? 'the project'} — ${
+                  : `Saved to ${projects?.find((p) => p.id === s.projectId)?.name ?? 'the project'}, ${
                       s.visibility === 'client' ? 'visible to the client' : 'hidden from the client'
                     }.`}
               {dest === 'project' && s.projectId && (

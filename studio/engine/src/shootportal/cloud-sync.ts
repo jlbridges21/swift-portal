@@ -130,13 +130,18 @@ export function startCloudSync(projectId: string, initialRevision: number): () =
     import('@/features/timeline/stores/keyframes-store'),
     import('@/features/timeline/stores/transitions-store'),
     import('@/features/timeline/stores/markers-store'),
-  ]).then(([items, keyframes, transitions, markers]) => {
+    import('@/features/timeline/stores/compositions-store'),
+    import('@/features/timeline/stores/sequences-store'),
+  ]).then(([items, keyframes, transitions, markers, compositions, sequences]) => {
     if (!started) return
     const subs = [
       items.useItemsStore.subscribe((a, b) => (a.items !== b.items || a.tracks !== b.tracks) && bump()),
       keyframes.useKeyframesStore.subscribe((a, b) => a.keyframes !== b.keyframes && bump()),
       transitions.useTransitionsStore.subscribe((a, b) => a.transitions !== b.transitions && bump()),
       markers.useMarkersStore.subscribe((a, b) => a.markers !== b.markers && bump()),
+      // Output versions and other sequence tabs live in the compositions registry.
+      compositions.useCompositionsStore.subscribe((a, b) => a.compositions !== b.compositions && bump()),
+      sequences.useSequencesStore.subscribe((a, b) => a.topLevelSequenceIds !== b.topLevelSequenceIds && bump()),
     ]
     stopFns.push(() => subs.forEach((u) => u()))
   })

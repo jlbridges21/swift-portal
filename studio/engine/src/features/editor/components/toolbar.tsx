@@ -17,6 +17,7 @@ import {
   Settings,
   Sparkles,
   Video,
+  Layers,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { DiscordIcon } from '@/components/brand/discord-icon'
@@ -184,7 +185,7 @@ export const Toolbar = memo(function Toolbar({
           onClick={handleBackClick}
           data-tooltip={studio ? 'Back to Studio' : t('toolbar.backToProjects')}
           data-tooltip-side="right"
-          aria-label={t('toolbar.backToProjectsAria')}
+          aria-label={studio ? 'Back to Studio' : t('toolbar.backToProjectsAria')}
         >
           <ArrowLeft className="h-4 w-4" />
         </Button>
@@ -374,6 +375,12 @@ export const Toolbar = memo(function Toolbar({
               <Video className="h-4 w-4" />
               {t('toolbar.exportVideo')}
             </DropdownMenuItem>
+            {studio && (
+              <DropdownMenuItem onClick={() => window.dispatchEvent(new CustomEvent('sp:open-output-versions'))} className="gap-2">
+                <Layers className="h-4 w-4" />
+                Export versions…
+              </DropdownMenuItem>
+            )}
             <DropdownMenuItem onClick={onExportBundle} className="gap-2">
               <FolderArchive className="h-4 w-4" />
               {t('toolbar.downloadProjectZip')}

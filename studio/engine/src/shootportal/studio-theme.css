@@ -18,11 +18,15 @@ html.sp-studio-engine body {
   overscroll-behavior: none;
 }
 
-/* The editor mounts as a full-viewport layer above ShootPortal's page chrome. */
+/*
+ * The editor mounts as a full-viewport layer. The edit route renders no
+ * ShootPortal chrome, so it only has to cover the page; it must stay BELOW the
+ * engine's own dialogs, menus and tooltips (Radix portals to <body> at z-50).
+ */
 #sp-studio-root {
   position: fixed;
   inset: 0;
-  z-index: 150;
+  z-index: 40;
   /* The editor fills the viewport exactly; setup screens may be taller and scroll. */
   overflow-y: auto;
   background: var(--background);
