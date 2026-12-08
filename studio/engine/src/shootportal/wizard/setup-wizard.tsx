@@ -18,6 +18,8 @@ import { cn } from '@/shared/ui/cn'
 import type { MediaMetadata } from '@/types/storage'
 import { getMediaForProject } from '@/infrastructure/storage'
 import { BUILT_IN_TEMPLATES, getBuiltInTemplate } from '@sp-catalog/templates'
+import { parseTemplateRef, sanitizeCustomTemplateDefinition, type CustomTemplateDefinition } from '@sp-catalog/custom-template'
+import { customTemplateShell, resolveCustomGraphics } from '../generator/compose-custom'
 import { EDITING_STYLES, QUICK_DURATIONS, QUICK_VIDEO_TYPES, getEditingStyle } from '@sp-catalog/styles'
 import { MUSIC_TRACKS, recommendTracks } from '@sp-catalog/music'
 import { FOOTAGE_ROLE_LABELS, type EditingStyleId, type FootageRole, type OverlayKind } from '@sp-catalog/types'
@@ -51,10 +53,52 @@ const WARNING_LABEL: Record<string, string> = {
   vertical: 'Vertical',
 }
 
-export function SetupWizard({ onDone, onSkip }: { onDone: () => void; onSkip: () => void }) {
+const GEN_KEY = (projectId: string) => `sp-studio:generation:${projectId}`
+
+interface SavedGeneration {
+  videoType?: string
+  styleId?: EditingStyleId
+  durationId?: string
+  customDuration?: string
+  musicId?: string | null
+  profile?: SourceProfileId
+  includeBranding?: boolean
+  seed?: number
+  info?: Record<string, string>
+  rows?: Array<{ id: string; role?: FootageRole; excluded?: boolean; pinned?: boolean }>
+}
+
+function readSavedGeneration(projectId: string): SavedGeneration | null {
+  try {
+    return JSON.parse(localStorage.getItem(GEN_KEY(projectId)) ?? 'null') as SavedGeneration | null
+  } catch {
+    return null
+  }
+}
+
+export function SetupWizard({ onDone, onSkip, regenerate = false }: { onDone: () => void; onSkip: () => void; regenerate?: boolean }) {
   const config = getHostConfig()
   const isTemplate = config.project.creationMode === 'template'
-  const template0 = getBuiltInTemplate(config.project.templateId)
+  const templateRef = parseTemplateRef(config.project.templateId)
+  // Saved business template ("custom:<uuid>"): fixed shot slots + graphics, fetched once.
+  const [saved, setSaved] = useState<{ id: string; name: string; definition: CustomTemplateDefinition } | null>(null)
+  const [savedError, setSavedError] = useState<string | null>(null)
+  useEffect(() => {
+    if (templateRef?.kind !== 'custom') return
+    void hostApi<{ template: { id: string; name: string; definition: unknown } }>(`/templates/${templateRef.id}`)
+      .then(({ template: t }) => {
+        const definition = sanitizeCustomTemplateDefinition(t.definition)
+        if (definition) setSaved({ id: t.id, name: t.name, definition })
+        else setSavedError('This saved template could not be read. You can still make a Quick Edit.')
+      })
+      .catch(() => setSavedError('This saved template is no longer available. You can still make a Quick Edit.'))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [config.project.templateId])
+  const template0 = saved
+    ? customTemplateShell(saved.id, saved.name, saved.definition)
+    : templateRef?.kind === 'built-in'
+      ? getBuiltInTemplate(templateRef.id)
+      : undefined
   const [step, setStep] = useState<Step>('footage')
   const [media, setMedia] = useState<MediaMetadata[]>([])
   const [rows, setRows] = useState<ClipRow[]>([])
@@ -63,27 +107,28 @@ export function SetupWizard({ onDone, onSkip }: { onDone: () => void; onSkip: ()
   const [dragOver, setDragOver] = useState(false)
   const abortRef = useRef<AbortController | null>(null)
 
-  // Options
-  const [videoType, setVideoType] = useState(QUICK_VIDEO_TYPES[0]!.id)
-  const [styleId, setStyleId] = useState<EditingStyleId>(QUICK_VIDEO_TYPES[0]!.defaultStyle)
+  // Options (Regenerate starts from the choices used last time on this computer)
+  const [prev] = useState(() => (regenerate ? readSavedGeneration(config.projectId) : null))
+  const [videoType, setVideoType] = useState(prev?.videoType ?? QUICK_VIDEO_TYPES[0]!.id)
+  const [styleId, setStyleId] = useState<EditingStyleId>(prev?.styleId ?? QUICK_VIDEO_TYPES[0]!.defaultStyle)
   const template = useMemo(() => {
     if (isTemplate && template0) return template0
     const type = QUICK_VIDEO_TYPES.find((t) => t.id === videoType)!
     return applyStyle(getBuiltInTemplate(type.templateId) ?? BUILT_IN_TEMPLATES[0]!, styleId, getEditingStyle(styleId))
   }, [isTemplate, template0, videoType, styleId])
-  const [durationId, setDurationId] = useState<string>(isTemplate && template0 ? String(template0.defaultDuration) : 'auto')
-  const [customDuration, setCustomDuration] = useState('')
-  const [musicId, setMusicId] = useState<string | null>(null)
+  const [durationId, setDurationId] = useState<string>(prev?.durationId ?? (isTemplate && template0 ? String(template0.defaultDuration) : 'auto'))
+  const [customDuration, setCustomDuration] = useState(prev?.customDuration ?? '')
+  const [musicId, setMusicId] = useState<string | null>(prev?.musicId ?? null)
   const text: Partial<Record<OverlayKind, string>> = {}
-  const [info, setInfo] = useState({ address: '', price: '', beds: '', baths: '', sqft: '', agent: '', phone: '', brokerage: '', cta: '', acreage: '', title: '' })
-  const [includeBranding, setIncludeBranding] = useState(true)
+  const [info, setInfo] = useState({ address: '', price: '', beds: '', baths: '', sqft: '', agent: '', phone: '', brokerage: '', cta: '', acreage: '', title: '', ...(prev?.info ?? {}) })
+  const [includeBranding, setIncludeBranding] = useState(prev?.includeBranding ?? true)
   const [brand, setBrand] = useState<{ primaryColor: string; accentColor: string | null; logoUrl: string | null; headshotUrl: string | null }>({
     primaryColor: config.brand.primaryColor,
     accentColor: config.brand.accentColor,
     logoUrl: config.brand.logoUrl,
     headshotUrl: null,
   })
-  const [profile, setProfile] = useState<SourceProfileId>('standard')
+  const [profile, setProfile] = useState<SourceProfileId>(prev?.profile ?? 'standard')
   const [limitedRange, setLimitedRange] = useState(true)
   const [hasDlogM, setHasDlogM] = useState(false)
   const [seed] = useState(() => Math.floor(Math.random() * 1e9))
@@ -98,7 +143,7 @@ export function SetupWizard({ onDone, onSkip }: { onDone: () => void; onSkip: ()
         `/property-info?projectId=${config.project.shootportalProjectId}`,
       )
         .then(({ info: p }) => {
-          if (!p) return
+          if (!p || prev?.info) return
           setInfo((i) => ({
             ...i,
             address: [p.address, p.locality].filter(Boolean).join(', '),
@@ -118,9 +163,13 @@ export function SetupWizard({ onDone, onSkip }: { onDone: () => void; onSkip: ()
   }, [config.projectId, config.project.shootportalProjectId])
 
   useEffect(() => {
+    if (saved) {
+      setMusicId(saved.definition.musicTrackId)
+      return
+    }
     const rec = recommendTracks(template.musicMoods, 1)[0]
     setMusicId((current) => current ?? rec?.id ?? null)
-  }, [template])
+  }, [template, saved])
 
   const addMedia = (list: MediaMetadata[]) => setMedia((prev) => [...prev, ...list.filter((m) => !prev.some((p) => p.id === m.id))])
 
@@ -148,14 +197,18 @@ export function SetupWizard({ onDone, onSkip }: { onDone: () => void; onSkip: ()
     const results = await analyzeClips(visual, (done, total, name) => setAnalysis({ done, total, name }), controller.signal)
     setAnalysis(null)
     setRows(
-      visual.map((m, i) => ({
-        media: m,
-        analysis: results.get(m.id)?.analysis ?? null,
-        error: results.get(m.id)?.error ?? null,
-        excluded: !results.get(m.id)?.analysis,
-        pinned: false,
-        order: i,
-      })),
+      visual.map((m, i) => {
+        const before = prev?.rows?.find((r) => r.id === m.id)
+        return {
+          media: m,
+          analysis: results.get(m.id)?.analysis ?? null,
+          error: results.get(m.id)?.error ?? null,
+          excluded: !results.get(m.id)?.analysis || !!before?.excluded,
+          pinned: !!before?.pinned,
+          ...(before?.role ? { role: before.role } : {}),
+          order: i,
+        }
+      }),
     )
   }
 
@@ -207,15 +260,54 @@ export function SetupWizard({ onDone, onSkip }: { onDone: () => void; onSkip: ()
           brand,
           sourceProfile: profile,
           dlogLimitedRange: limitedRange,
+          custom: saved
+            ? {
+                definition: saved.definition,
+                graphics: resolveCustomGraphics(
+                  saved.definition,
+                  {
+                    address: info.address,
+                    city: info.address.split(',')[1]?.trim() ?? '',
+                    price: info.price,
+                    beds: info.beds,
+                    baths: info.baths,
+                    sqft: info.sqft,
+                    acreage: info.acreage,
+                    agentName: info.agent,
+                    agentPhone: info.phone,
+                    agentEmail: config.brand.email,
+                    brokerage: info.brokerage,
+                    businessName: config.brand.businessName,
+                    website: config.brand.website,
+                    cta: info.cta || (info.agent ? 'Schedule a private showing' : ''),
+                    title: info.title || info.address.split(',')[0] || '',
+                  },
+                  includeBranding,
+                ),
+              }
+            : null,
         },
         setGenStep,
       )
+      try {
+        const remember: SavedGeneration = {
+          videoType, styleId, durationId, customDuration, musicId, profile, includeBranding, seed: nextSeed, info,
+          rows: rows.map((r) => ({ id: r.media.id, role: r.role, excluded: r.excluded, pinned: r.pinned })),
+        }
+        localStorage.setItem(GEN_KEY(config.projectId), JSON.stringify(remember))
+      } catch {
+        /* storage full or blocked: Regenerate just starts from defaults */
+      }
       void hostApi(`/projects/${config.projectId}`, {
         method: 'PATCH',
         json: { settings: { generation: { videoType, styleId, durationId, musicId, profile, seed: nextSeed, includeBranding } } },
       }).catch(() => undefined)
-      toast.success('Your first cut is ready', {
-        description: warnings.length ? warnings.slice(0, 2).join(' ') : 'Every clip, title and transition is editable.',
+      toast.success(regenerate ? 'Your new version is ready' : 'Your first cut is ready', {
+        description: warnings.length
+          ? warnings.slice(0, 2).join(' ')
+          : regenerate
+            ? 'Your previous edit is saved in Version history.'
+            : 'Every clip, title and transition is editable.',
         duration: 8000,
       })
       onDone()
@@ -233,8 +325,8 @@ export function SetupWizard({ onDone, onSkip }: { onDone: () => void; onSkip: ()
         <div className="flex items-center gap-3">
           <Sparkles className="h-5 w-5 text-primary" />
           <div>
-            <h1 className="text-sm font-semibold">{isTemplate && template0 ? `New video · ${template0.name}` : 'Quick Edit'}</h1>
-            <p className="text-xs text-muted-foreground">{config.project.name}</p>
+            <h1 className="text-sm font-semibold">{regenerate ? 'Regenerate' : isTemplate && template0 ? `New video · ${template0.name}` : 'Quick Edit'}</h1>
+            <p className="text-xs text-muted-foreground">{savedError ?? config.project.name}</p>
           </div>
         </div>
         <ol className="hidden items-center gap-4 text-xs text-muted-foreground md:flex" aria-label="Steps">
@@ -246,7 +338,7 @@ export function SetupWizard({ onDone, onSkip }: { onDone: () => void; onSkip: ()
           ))}
         </ol>
         <Button variant="ghost" size="sm" onClick={onSkip}>
-          Skip to the editor
+          {regenerate ? 'Back to the editor' : 'Skip to the editor'}
         </Button>
       </header>
 
@@ -454,6 +546,14 @@ export function SetupWizard({ onDone, onSkip }: { onDone: () => void; onSkip: ()
                   </fieldset>
                 </>
               )}
+              {saved ? (
+                <fieldset>
+                  <legend className="mb-2 text-sm font-medium">Length</legend>
+                  <p className="text-xs text-muted-foreground">
+                    {template.description} Your saved template keeps its timing, transitions and looks; Studio picks your best clip for each shot.
+                  </p>
+                </fieldset>
+              ) : (
               <fieldset>
                 <legend className="mb-2 text-sm font-medium">Length</legend>
                 <div className="flex flex-wrap items-center gap-2">
@@ -475,6 +575,7 @@ export function SetupWizard({ onDone, onSkip }: { onDone: () => void; onSkip: ()
                 </div>
                 <p className="mt-1 text-[11px] text-muted-foreground">{template.name} works best between {template.durationRange[0]} and {template.durationRange[1]} seconds.</p>
               </fieldset>
+              )}
               <fieldset>
                 <legend className="mb-2 text-sm font-medium">Music</legend>
                 <select value={musicId ?? ''} onChange={(e) => setMusicId(e.target.value || null)} className="h-9 w-full rounded-md border border-border bg-background px-2 text-sm" aria-label="Music">
@@ -494,7 +595,11 @@ export function SetupWizard({ onDone, onSkip }: { onDone: () => void; onSkip: ()
                     ))}
                   </optgroup>
                 </select>
-                <p className="mt-1 text-[11px] text-muted-foreground">Cuts land on the beat. You can change the music or use your own later in the Music tab.</p>
+                <p className="mt-1 text-[11px] text-muted-foreground">
+                  {saved
+                    ? 'Your template’s music is selected. Shot timing stays as saved, so cuts don’t move to a new beat.'
+                    : 'Cuts land on the beat. You can change the music or use your own later in the Music tab.'}
+                </p>
               </fieldset>
               <fieldset>
                 <legend className="mb-2 text-sm font-medium">Camera color</legend>

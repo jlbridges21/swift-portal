@@ -508,3 +508,38 @@ export async function listExports(db: TenantServiceClient, projectId: string): P
     projectRevision: r.project_revision,
   }));
 }
+
+/* ───────────────────── Review page → Studio links ───────────────────── */
+
+export interface StudioReviewLink {
+  studioProjectId: string;
+  /** Export of the main timeline: a review timestamp maps to the same editor time. */
+  mappable: boolean;
+}
+
+/**
+ * For a video review: which versions were exported from Studio, so admins can
+ * jump from a client's timestamped comment to that moment in the editor.
+ * Returns {} when Studio is off for the business or its tables are not there yet.
+ */
+export async function studioLinksForMediaAssets(
+  db: TenantServiceClient,
+  mediaAssetIds: string[],
+): Promise<Record<string, StudioReviewLink>> {
+  const ids = [...new Set(mediaAssetIds.filter(Boolean))].slice(0, 200);
+  if (ids.length === 0) return {};
+  const { data, error } = await db
+    .from("studio_exports")
+    .select("media_asset_id, studio_project_id, variant_label, settings, studio_projects!inner(deleted_at)")
+    .in("media_asset_id", ids)
+    .eq("status", "completed")
+    .is("studio_projects.deleted_at", null);
+  if (error || !data) return {};
+  const out: Record<string, StudioReviewLink> = {};
+  for (const row of data as Array<{ media_asset_id: string | null; studio_project_id: string; variant_label: string | null; settings: Record<string, unknown> | null }>) {
+    if (!row.media_asset_id) continue;
+    const mappable = row.settings?.timelineMappable === true || (!row.variant_label && row.settings?.timelineMappable !== false);
+    out[row.media_asset_id] = { studioProjectId: row.studio_project_id, mappable };
+  }
+  return out;
+}

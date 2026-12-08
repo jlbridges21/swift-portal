@@ -45,6 +45,8 @@ export interface CustomTemplateGraphic {
   text?: string;
   /** Style-only subset of the engine item (font, size, color, transform, shape fields). */
   style: Record<string, string | number | boolean | null>;
+  /** Studio overlay kind it came from (e.g. "agent-card"), so branding stays identifiable. */
+  overlay?: string;
 }
 
 export interface CustomTemplateDefinition {
@@ -131,6 +133,7 @@ export function sanitizeCustomTemplateDefinition(raw: unknown): CustomTemplateDe
       seconds: num(graphic.seconds, 0.1, 3600, 3),
       text: graphic.kind === "text" ? cleanText(graphic.text) : undefined,
       style,
+      ...(typeof graphic.overlay === "string" && /^[a-z][a-z-]{0,39}$/.test(graphic.overlay) ? { overlay: graphic.overlay } : {}),
     });
   }
   const musicTrackId = typeof r.musicTrackId === "string" && /^[a-z0-9-]{1,80}$/.test(r.musicTrackId) ? r.musicTrackId : null;
@@ -143,6 +146,14 @@ export function sanitizeCustomTemplateDefinition(raw: unknown): CustomTemplateDe
     musicTrackId,
     musicVolumeDb: num(r.musicVolumeDb, -60, 6, -8),
   };
+}
+
+/** Parse a project's template reference: built-in id, or "custom:<uuid>" for a saved business template. */
+export function parseTemplateRef(value: string | null | undefined): { kind: "built-in"; id: string } | { kind: "custom"; id: string } | null {
+  if (!value) return null;
+  const m = /^custom:([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i.exec(value);
+  if (m) return { kind: "custom", id: m[1]!.toLowerCase() };
+  return { kind: "built-in", id: value };
 }
 
 /** Replace {{tokens}} with brand/property values; unknown or empty tokens collapse cleanly. */

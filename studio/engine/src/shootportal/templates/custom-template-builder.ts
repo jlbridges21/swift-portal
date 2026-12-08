@@ -81,6 +81,8 @@ export async function buildCustomTemplateFromTimeline(options: { keepLiteralText
   const graphics: CustomTemplateGraphic[] = []
   for (const item of items) {
     if (item.trackId === mainTrack || (item.type !== 'text' && item.type !== 'shape')) continue
+    // Boundaries, pins and other tracked or drawn paths belong to this footage only.
+    if (item.type === 'shape' && ((item as ShapeItem).shapeType === 'path' || item.sp?.overlay === 'boundary' || (item.sp as { track?: unknown } | undefined)?.track)) continue
     const style: Record<string, string | number | boolean | null> = {}
     for (const key of STYLE_KEYS) {
       const v = (item as unknown as Record<string, unknown>)[key]
@@ -99,7 +101,14 @@ export async function buildCustomTemplateFromTimeline(options: { keepLiteralText
     } else {
       style.shapeType = (item as ShapeItem).shapeType
     }
-    graphics.push({ kind: item.type === 'text' ? 'text' : 'shape', startSeconds: item.from / fps, seconds: item.durationInFrames / fps, text, style })
+    graphics.push({
+      kind: item.type === 'text' ? 'text' : 'shape',
+      startSeconds: item.from / fps,
+      seconds: item.durationInFrames / fps,
+      text,
+      style,
+      ...(item.sp?.overlay ? { overlay: item.sp.overlay } : {}),
+    })
   }
 
   let musicTrackId: string | null = null

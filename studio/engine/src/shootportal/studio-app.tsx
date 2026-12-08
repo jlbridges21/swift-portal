@@ -33,7 +33,7 @@ const SetupWizard = lazy(() =>
 type BootState =
   | { kind: 'booting'; step: string }
   | { kind: 'unsupported'; capabilities: StudioCapabilities }
-  | { kind: 'wizard'; hydrate: HydrateResult }
+  | { kind: 'wizard'; hydrate: HydrateResult; regenerate?: boolean }
   | { kind: 'ready'; hydrate: HydrateResult }
   | { kind: 'error'; message: string }
 
@@ -139,6 +139,34 @@ export function StudioApp() {
     }
   }, [config])
 
+  // Opened from a client's timestamped comment (?t=): move the playhead there once
+  // the timeline has loaded.
+  const seeked = useRef(false)
+  useEffect(() => {
+    if (state.kind !== 'ready' || seeked.current || !config.seekSeconds) return
+    seeked.current = true
+    const seconds = config.seekSeconds
+    let tries = 0
+    const timer = window.setInterval(async () => {
+      tries += 1
+      const [{ useItemsStore }, { usePlaybackStore }] = await Promise.all([
+        import('@/features/timeline/stores/items-store'),
+        import('@/shared/state/playback'),
+      ])
+      if (useItemsStore.getState().items.length === 0 && tries < 40) return
+      window.clearInterval(timer)
+      usePlaybackStore.getState().setCurrentFrame(Math.max(0, Math.round(seconds * config.project.fps)))
+    }, 250)
+    return () => window.clearInterval(timer)
+  }, [state.kind, config])
+
+  // "Regenerate" in the editor: back to the setup screens with the same footage.
+  useEffect(() => {
+    const open = () => setState((s) => (s.kind === 'ready' ? { kind: 'wizard', hydrate: s.hydrate, regenerate: true } : s))
+    window.addEventListener('sp:open-wizard', open)
+    return () => window.removeEventListener('sp:open-wizard', open)
+  }, [])
+
   let body: React.ReactNode
   if (state.kind === 'booting') {
     body = (
@@ -175,6 +203,7 @@ export function StudioApp() {
     body = (
       <Suspense fallback={null}>
         <SetupWizard
+          regenerate={state.regenerate}
           onDone={() => setState({ kind: 'ready', hydrate: state.hydrate })}
           onSkip={() => setState({ kind: 'ready', hydrate: state.hydrate })}
         />

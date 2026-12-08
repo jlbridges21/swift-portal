@@ -22,6 +22,7 @@ import { seedMediaLibrary } from '@/headless/seed-media'
 import { getGradePreset } from '@sp-catalog/grades'
 import { getSpeedPreset, planRampSegments } from '@sp-catalog/speed'
 import type { GradePresetId, OverlayKind, TemplateDefinition, TitleStyle, TransitionStyle } from '@sp-catalog/types'
+import type { ResolvedGraphic } from './compose-custom'
 import type { EditPlan, PlannedOverlay, PlannedShot } from './compose'
 
 export interface BuildContext {
@@ -39,6 +40,8 @@ export interface BuildContext {
   profileEffect?: { gpuEffectType: string; params: Record<string, number | string | boolean> } | null
   /** Clip ids whose source profile should get `profileEffect`. */
   profileClipIds?: Set<string>
+  /** Saved business template graphics, already filled with this video's details. */
+  customGraphics?: ResolvedGraphic[]
 }
 
 const TRANSITION_PRESENTATION: Record<Exclude<TransitionStyle, 'cut'>, { presentation: string; direction?: string; properties?: Record<string, unknown> }> = {
@@ -195,7 +198,13 @@ export async function buildTimelineFromPlan(plan: EditPlan, ctx: BuildContext): 
         sourceCursor += seg.sourceSeconds
       }
       run({ op: 'addItem', item })
-      addGrade(id, shot.clipId)
+      if (shot.effects) {
+        // Saved template slot: its own look, plus the camera profile conversion.
+        if (ctx.profileEffect && ctx.profileClipIds?.has(shot.clipId)) {
+          run({ op: 'addEffect', itemId: id, gpuEffectType: ctx.profileEffect.gpuEffectType, params: ctx.profileEffect.params }, true)
+        }
+        for (const e of shot.effects) run({ op: 'addEffect', itemId: id, gpuEffectType: e.gpuEffectType, params: { ...e.params } }, true)
+      } else addGrade(id, shot.clipId)
       if (!first) first = id
       footageItemIds.push({ id, shot })
       cursor += durationInFrames / fps
@@ -229,7 +238,7 @@ export async function buildTimelineFromPlan(plan: EditPlan, ctx: BuildContext): 
     if (cur.shot === prev.shot) continue
     const style = cur.shot.transitionIn
     if (!style || style === 'cut') continue
-    const mapping = TRANSITION_PRESENTATION[style]
+    const mapping = cur.shot.presentation ? { presentation: cur.shot.presentation } as { presentation: string; direction?: string; properties?: Record<string, unknown> } : TRANSITION_PRESENTATION[style]
     run(
       {
         op: 'addTransition',
@@ -304,6 +313,44 @@ export async function buildTimelineFromPlan(plan: EditPlan, ctx: BuildContext): 
       }
     }
   })
+
+  // ---- Saved template graphics (positions/styles as saved, text filled in) ----
+  if (ctx.customGraphics?.length) {
+    const gLanes = assignLanes(ctx.customGraphics.map((g) => [g.startSeconds, g.startSeconds + g.seconds] as Interval))
+    const gTracks: string[] = []
+    ctx.customGraphics.forEach((g, idx) => {
+      const lane = gLanes[idx]!
+      while (gTracks.length <= lane) gTracks.push((run({ op: 'addTrack', kind: 'video' }) as { trackId: string }).trackId)
+      const st = g.style
+      const numOr = (v: unknown, d: number) => (typeof v === 'number' && Number.isFinite(v) ? v : d)
+      const transform = {
+        x: numOr(st.x, 0),
+        y: numOr(st.y, 0),
+        width: numOr(st.width, ctx.width * 0.6),
+        height: numOr(st.height, ctx.height * 0.12),
+        rotation: numOr(st.rotation, 0),
+        opacity: numOr(st.opacity, 1),
+      }
+      const styleFields: Record<string, unknown> = {}
+      for (const [key, value] of Object.entries(st)) {
+        if (['x', 'y', 'width', 'height', 'rotation', 'opacity', 'trackOrder'].includes(key)) continue
+        styleFields[key] = value
+      }
+      const common = {
+        id: crypto.randomUUID(),
+        trackId: gTracks[lane]!,
+        from: f(g.startSeconds),
+        durationInFrames: Math.max(1, f(g.seconds)),
+        transform,
+        sp: { ...(g.overlay ? { overlay: g.overlay } : {}), ...(g.brand ? { brand: true } : {}), template: true },
+      }
+      const item =
+        g.kind === 'text'
+          ? ({ ...styleFields, ...common, type: 'text', label: g.overlay ?? 'Text', text: g.filledText ?? '' } as unknown as TimelineItem)
+          : ({ shapeType: 'rectangle', fillColor: '#000000', ...styleFields, ...common, type: 'shape', label: g.overlay ?? 'Shape' } as unknown as TimelineItem)
+      run({ op: 'addItem', item }, true)
+    })
+  }
 
   const timeline = buildTimelineFromStores()
   const next: Partial<Project> = {

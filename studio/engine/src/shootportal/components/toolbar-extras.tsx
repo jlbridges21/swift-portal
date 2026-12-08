@@ -4,7 +4,7 @@
  */
 
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
-import { AlertTriangle, Cloud, CloudOff, History, LayoutTemplate, Loader2, RotateCcw, Save } from 'lucide-react'
+import { AlertTriangle, Cloud, CloudOff, History, LayoutTemplate, Loader2, RotateCcw, Save, Wand2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -254,11 +254,62 @@ function SaveTemplateDialog({ open, onOpenChange }: { open: boolean; onOpenChang
   )
 }
 
+/** Regenerate: keep the current edit in Version history, then build a new variation. */
+function RegenerateDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+  const config = getHostConfig()
+  const [busy, setBusy] = useState(false)
+  const go = async () => {
+    setBusy(true)
+    try {
+      const { saveTimeline } = await import('@/features/timeline/stores/timeline-persistence')
+      await saveTimeline(config.projectId)
+      const doc = await readLocalDocument(config.projectId)
+      if (doc) {
+        const media = await getMediaForProject(config.projectId).catch(() => [])
+        await postSnapshot(
+          config.projectId,
+          { document: doc, mediaManifest: buildManifest(media) as Record<string, unknown>, durationSeconds: documentDurationSeconds(doc) },
+          { kind: 'named', label: `Before regenerating (${new Date().toLocaleString()})` },
+        )
+      }
+      onOpenChange(false)
+      window.dispatchEvent(new CustomEvent('sp:open-wizard'))
+    } catch (e) {
+      toast.error('Could not save your current edit first, so nothing was changed.', { description: e instanceof Error ? e.message : undefined })
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-[440px]">
+        <DialogHeader>
+          <DialogTitle>Make a new version?</DialogTitle>
+          <DialogDescription>
+            Studio rebuilds the edit from the same footage with different shot choices. You can change the video type, length, music and text first. Your current edit is saved in Version history, so you can restore it.
+          </DialogDescription>
+        </DialogHeader>
+        <div className="flex justify-end gap-2">
+          <Button variant="ghost" size="sm" onClick={() => onOpenChange(false)} disabled={busy}>
+            Cancel
+          </Button>
+          <Button size="sm" onClick={() => void go()} disabled={busy}>
+            {busy && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />}
+            Continue
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
 export function StudioToolbarExtras() {
   const config = getHostConfig()
   const [versionsOpen, setVersionsOpen] = useState(false)
   const [templateOpen, setTemplateOpen] = useState(config.initialAction === 'save-template')
   const [outputsOpen, setOutputsOpen] = useState(false)
+  const [regenOpen, setRegenOpen] = useState(false)
+  const canRegenerate = config.project.creationMode !== 'blank'
   useEffect(() => {
     const open = () => setOutputsOpen(true)
     window.addEventListener('sp:open-output-versions', open)
@@ -273,7 +324,13 @@ export function StudioToolbarExtras() {
       <Button variant="outline" size="icon" className="h-7 w-7" onClick={() => setTemplateOpen(true)} data-tooltip="Save as template" data-tooltip-side="bottom" aria-label="Save as template">
         <LayoutTemplate className="h-4 w-4" />
       </Button>
+      {canRegenerate && (
+        <Button variant="outline" size="icon" className="h-7 w-7" onClick={() => setRegenOpen(true)} data-tooltip="Regenerate" data-tooltip-side="bottom" aria-label="Regenerate">
+          <Wand2 className="h-4 w-4" />
+        </Button>
+      )}
       <VersionsDialog open={versionsOpen} onOpenChange={setVersionsOpen} />
+      {regenOpen && <RegenerateDialog open={regenOpen} onOpenChange={setRegenOpen} />}
       <SaveTemplateDialog open={templateOpen} onOpenChange={setTemplateOpen} />
       {outputsOpen && (
         <Suspense fallback={null}>

@@ -4,6 +4,7 @@ import { studioRouteContext, studioSetupRequired, canUseShootPortalProject } fro
 import { isStudioSchemaMissing, listStudioProjects, PROJECT_COLUMNS } from "@/lib/studio/server";
 import { STUDIO_ASPECTS, cleanName } from "@/lib/studio/shared";
 import { isBuiltInTemplateId } from "@/lib/studio/catalog/templates";
+import { parseTemplateRef } from "@/lib/studio/catalog/custom-template";
 
 /** GET /api/admin/studio/projects — every Studio project this viewer may open. */
 export async function GET() {
@@ -36,10 +37,13 @@ export async function POST(request: Request) {
   if (!canUseShootPortalProject(ctx.viewer, spProjectId)) {
     return NextResponse.json({ error: "You don't have access to that project." }, { status: 403 });
   }
-  let templateId: string | null = input.templateId ?? null;
-  if (templateId && !isBuiltInTemplateId(templateId)) {
-    const { data: custom } = await ctx.db.from("studio_templates").select("id").eq("id", templateId).is("deleted_at", null).maybeSingle();
-    if (!custom) templateId = null;
+  // Built-in template id, or "custom:<uuid>" for one of this business's saved templates.
+  let templateId: string | null = null;
+  const ref = parseTemplateRef(input.templateId);
+  if (ref?.kind === "built-in" && isBuiltInTemplateId(ref.id)) templateId = ref.id;
+  else if (ref?.kind === "custom") {
+    const { data: custom } = await ctx.db.from("studio_templates").select("id").eq("id", ref.id).is("deleted_at", null).maybeSingle();
+    if (custom) templateId = `custom:${ref.id}`;
   }
   let name = cleanName(input.name, "");
   if (!name && spProjectId) {

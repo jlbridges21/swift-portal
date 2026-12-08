@@ -73,6 +73,10 @@ export interface PlannedShot {
   transitionSeconds: number
   motion: CameraMotion
   isImage: boolean
+  /** Saved-template slot: exact transition presentation (overrides `transitionIn` mapping). */
+  presentation?: string
+  /** Saved-template slot: exact effect stack (replaces the template grade). */
+  effects?: Array<{ gpuEffectType: string; params: Record<string, number | string | boolean> }>
 }
 
 export interface PlannedOverlay {

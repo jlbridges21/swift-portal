@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { StudioHome } from "@/components/studio/studio-home";
 import { StudioEditorHost, type StudioEditorHostConfig } from "@/components/studio/studio-editor-host";
 import { MUSIC_TRACKS } from "@/lib/studio/catalog/music";
+import { sanitizeCustomTemplateDefinition } from "@/lib/studio/catalog/custom-template";
 import type { StudioProjectSummary } from "@/lib/studio/shared";
 import type { StudioEngineManifest } from "@/lib/studio/engine-manifest";
 
@@ -115,6 +116,23 @@ function installMock(fixtures: string[]) {
       const name = fixtures[idx];
       if (!name) return json({ error: "Not found." }, 404);
       return json({ url: "/dev/studio-fixtures/" + name, fileName: name, fileSize: null, mimeType: null });
+    }
+    if (path === "/templates") {
+      const list: Array<Record<string, unknown>> = JSON.parse(localStorage.getItem(LS + "templates") ?? "[]");
+      if (method === "POST") {
+        const body = JSON.parse(String(init?.body ?? "{}")) as { name: string; description?: string; aspect: string; durationSeconds?: number; definition: unknown };
+        const definition = sanitizeCustomTemplateDefinition(body.definition);
+        if (!definition) return json({ error: "This project has no shots to turn into a template." }, 400);
+        const row = { id: crypto.randomUUID(), name: body.name, description: body.description ?? null, aspect: body.aspect, durationSeconds: body.durationSeconds ?? null, thumbnailUrl: null, updatedAt: new Date().toISOString(), definition };
+        localStorage.setItem(LS + "templates", JSON.stringify([row, ...list]));
+        return json({ template: { id: row.id, name: row.name } }, 201);
+      }
+      return json({ templates: list.map(({ definition: _d, ...rest }) => rest) });
+    }
+    if ((m = path.match(/^\/templates\/([^/]+)$/))) {
+      const list: Array<Record<string, unknown>> = JSON.parse(localStorage.getItem(LS + "templates") ?? "[]");
+      const row = list.find((t) => t.id === m![1]);
+      return row ? json({ template: { id: row.id, name: row.name, description: row.description, aspect: row.aspect, duration_seconds: row.durationSeconds, definition: row.definition } }) : json({ error: "Not found." }, 404);
     }
     if (path === "/music") return json({ tracks: MUSIC_TRACKS });
     if ((m = path.match(/^\/music\/(.+)$/))) {

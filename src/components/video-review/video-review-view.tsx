@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowLeft,
+  Clapperboard,
   Loader2,
   MapPin,
   MessageSquarePlus,
@@ -80,6 +81,8 @@ interface VideoReviewViewProps {
   backLabel?: string;
   /** First comment creates review + V1 atomically, then redirects to the real review URL. */
   lazyMode?: VideoReviewLazyMode;
+  /** media_asset_id → Studio editing project the version was exported from (admins only). */
+  studioLinks?: Record<string, { studioProjectId: string; mappable: boolean }>;
 }
 
 export function VideoReviewView({
@@ -94,6 +97,7 @@ export function VideoReviewView({
   backHref,
   backLabel = "Back to project",
   lazyMode,
+  studioLinks,
 }: VideoReviewViewProps) {
   const router = useRouter();
   const isLazyReview = Boolean(lazyMode);
@@ -858,6 +862,30 @@ export function VideoReviewView({
                 Video review · {isAdmin ? "Admin" : "Client"}
               </p>
             </div>
+            {isAdmin && mediaAssetId && studioLinks?.[mediaAssetId] && (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className="shrink-0"
+                title={
+                  studioLinks[mediaAssetId]!.mappable
+                    ? "Open the edit in Studio at this moment of the video"
+                    : "Open the edit in Studio"
+                }
+                onClick={() => {
+                  const link = studioLinks[mediaAssetId]!;
+                  const t = link.mappable ? videoRef.current?.currentTime ?? 0 : 0;
+                  window.location.assign(
+                    `/admin/studio/edit/${link.studioProjectId}${t > 0 ? `?t=${Math.round(t * 100) / 100}` : ""}`
+                  );
+                }}
+              >
+                <Clapperboard className="mr-1.5 h-4 w-4" />
+                <span className="hidden sm:inline">Open in Studio</span>
+                <span className="sm:hidden">Studio</span>
+              </Button>
+            )}
             {isAdmin && !isLazyReview && (
               <VideoReviewVersionUpload
                 reviewId={reviewId}

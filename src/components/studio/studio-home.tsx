@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
   Archive,
@@ -30,6 +30,7 @@ import { ActionMenu, type ActionMenuAnchor } from "@/components/ui/action-menu";
 import { cn } from "@/lib/utils";
 import { STUDIO_ASPECTS, aspectOf, formatDuration, type StudioAspect, type StudioProjectSummary } from "@/lib/studio/shared";
 import { getBuiltInTemplate } from "@/lib/studio/catalog/templates";
+import { parseTemplateRef } from "@/lib/studio/catalog/custom-template";
 import { TemplateGallery } from "./template-gallery";
 import { ProjectPickerModal } from "./project-picker-modal";
 import { ExportHistoryModal } from "./export-history-modal";
@@ -558,9 +559,28 @@ function CreateVideoModal({
   onClose: () => void;
   onCreated: (id: string) => void;
 }) {
-  const template = getBuiltInTemplate(templateId);
+  const ref = parseTemplateRef(templateId);
+  const builtIn = ref?.kind === "built-in" ? getBuiltInTemplate(ref.id) : undefined;
+  // A saved business template: its name and aspect come from the server.
+  const [saved, setSaved] = useState<{ id: string; name: string; aspect: StudioAspect } | null>(null);
+  const template = builtIn ?? (saved ? { id: `custom:${saved.id}`, name: saved.name, aspect: saved.aspect, aspects: [saved.aspect] } : undefined);
   const [mode, setMode] = useState(initialMode);
-  const [aspect, setAspect] = useState<StudioAspect>(template?.aspect ?? "16:9");
+  const [aspect, setAspect] = useState<StudioAspect>(builtIn?.aspect ?? "16:9");
+  useEffect(() => {
+    if (ref?.kind !== "custom") return;
+    let cancelled = false;
+    void api<{ template: { id: string; name: string; aspect: StudioAspect } }>(`/templates/${ref.id}`)
+      .then(({ template: t }) => {
+        if (cancelled) return;
+        setSaved({ id: t.id, name: t.name, aspect: t.aspect });
+        setAspect(t.aspect);
+      })
+      .catch(() => !cancelled && setError("That template is no longer available."));
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [templateId]);
   const [fps, setFps] = useState<24 | 25 | 30 | 50 | 60>(30);
   const [name, setName] = useState("");
   const [linkProject, setLinkProject] = useState<{ id: string; name: string } | null>(null);
@@ -577,8 +597,8 @@ function CreateVideoModal({
         method: "POST",
         json: {
           name: name.trim() || undefined,
-          creationMode: template ? "template" : mode,
-          templateId: template?.id ?? null,
+          creationMode: template || ref?.kind === "custom" ? "template" : mode,
+          templateId: template?.id ?? (ref?.kind === "custom" ? `custom:${ref.id}` : null),
           aspect,
           fps,
           shootportalProjectId: linkProject?.id ?? null,
@@ -604,7 +624,7 @@ function CreateVideoModal({
               <Button variant="outline" onClick={onClose}>
                 Cancel
               </Button>
-              <Button variant="accent" onClick={create} disabled={saving}>
+              <Button variant="accent" onClick={create} disabled={saving || (ref?.kind === "custom" && !saved)}>
                 {saving && <Loader2 className="h-4 w-4 animate-spin" />} Continue
               </Button>
             </div>

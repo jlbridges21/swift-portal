@@ -16,6 +16,8 @@ import { importBrandAsset, importMusicTrack } from '../library-import'
 import { buildDlogLut, HLG_RESTORE_WHEELS, PROFILE_LUT_SIZE, type SourceProfileId } from '../color/source-profiles'
 import { getImportedLut } from '../color/lut-library'
 import { compose, type ComposeClip, type EditPlan } from './compose'
+import { composeCustom, type ResolvedGraphic } from './compose-custom'
+import type { CustomTemplateDefinition } from '@sp-catalog/custom-template'
 import { buildTimelineFromPlan } from './build-timeline'
 
 const analysisCache = new Map<string, ClipAnalysis>()
@@ -67,6 +69,8 @@ export interface GenerationOptions {
   brand: { primaryColor: string; accentColor: string | null; logoUrl: string | null; headshotUrl: string | null }
   sourceProfile: SourceProfileId
   dlogLimitedRange: boolean
+  /** Saved business template: fixed shot slots + graphics (replaces automatic composition). */
+  custom?: { definition: CustomTemplateDefinition; graphics: ResolvedGraphic[] } | null
 }
 
 export interface GenerationResult {
@@ -100,13 +104,13 @@ export async function generateVideo(options: GenerationOptions, onStep: (step: s
         else warnings.push('The music has no steady beat, so cuts follow the template pacing instead.')
         // Start on the first downbeat so the edit opens on the music's pulse.
         const start = analysis.confidence >= 0.25 ? (analysis.downbeats[0] ?? 0) : 0
-        music = { mediaId: musicMedia.id, startSeconds: start < 4 ? start : 0, volumeDb: -4 }
+        music = { mediaId: musicMedia.id, startSeconds: start < 4 ? start : 0, volumeDb: options.custom?.definition.musicVolumeDb ?? -4 }
         if (beats && music.startSeconds > 0) {
           const shift = music.startSeconds
           beats = { ...beats, beats: beats.beats.map((b) => b - shift).filter((b) => b >= 0), downbeats: beats.downbeats.map((b) => b - shift).filter((b) => b >= 0) }
         }
       } catch {
-        music = { mediaId: musicMedia.id, startSeconds: 0, volumeDb: -4 }
+        music = { mediaId: musicMedia.id, startSeconds: 0, volumeDb: options.custom?.definition.musicVolumeDb ?? -4 }
         warnings.push('The music could not be analyzed; cuts follow the template pacing.')
       }
     }
@@ -150,7 +154,9 @@ export async function generateVideo(options: GenerationOptions, onStep: (step: s
     pinned: c.pinned,
     order: c.order,
   }))
-  const plan = compose({
+  const plan = options.custom
+    ? composeCustom(options.custom.definition, composeClips, options.seed)
+    : compose({
     template: options.template,
     style: options.style,
     clips: composeClips,
@@ -197,6 +203,7 @@ export async function generateVideo(options: GenerationOptions, onStep: (step: s
     brand: { primaryColor: options.brand.primaryColor, accentColor: options.brand.accentColor, logoMediaId, headshotMediaId },
     profileEffect,
     profileClipIds: new Set(options.clips.filter((c) => c.media.mimeType.startsWith('video/')).map((c) => c.media.id)),
+    customGraphics: options.custom?.graphics,
   })
   return { plan, warnings }
 }
