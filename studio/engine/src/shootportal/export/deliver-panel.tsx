@@ -447,8 +447,8 @@ export function DeliverPanel({
                   <span className="flex items-center gap-1 font-medium text-foreground">
                     <Users className="h-3.5 w-3.5" /> Visible to client
                   </span>
-                  Appears in the client's gallery (your delivery and payment settings still apply). They can leave
-                  timestamped comments.
+                  Appears in the client's gallery (your delivery and payment settings still apply). They get your usual
+                  new-video email if you have it turned on, and can leave timestamped comments.
                 </span>
               </label>
             </div>

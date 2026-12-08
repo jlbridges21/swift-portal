@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { Loader2, MailCheck, MailX } from "lucide-react";
 import { toast } from "sonner";
 import { Modal } from "@/components/ui/modal";
@@ -53,6 +54,9 @@ function groupKey(e: HeldEmail): string {
  * "Send email to client" or "Don't send".
  */
 export function HeldEmailsGate() {
+  // Studio is a full-screen editor: no confirm-the-email step there. Saving a video as
+  // "Visible to client" follows the business's normal new-video email setting instead.
+  const inStudio = usePathname()?.startsWith("/admin/studio") ?? false;
   const [queue, setQueue] = useState<HeldEmail[]>([]);
   const [busy, setBusy] = useState<"send" | "discard" | null>(null);
   const timers = useRef<number[]>([]);
@@ -88,6 +92,7 @@ export function HeldEmailsGate() {
   }, []);
 
   useEffect(() => {
+    if (inStudio) return;
     const original = window.fetch;
     const patched: typeof window.fetch = (input, init) => {
       if (!isMutatingApiCall(input, init)) return original(input, init);
@@ -116,7 +121,7 @@ export function HeldEmailsGate() {
       if (window.fetch === patched) window.fetch = original;
       pending.forEach((t) => window.clearTimeout(t));
     };
-  }, [check]);
+  }, [check, inStudio]);
 
   const groups: HeldEmail[][] = [];
   for (const e of queue) {
@@ -161,6 +166,7 @@ export function HeldEmailsGate() {
     }
   }
 
+  if (inStudio) return null;
   return (
     <Modal
       open={current !== null}
