@@ -328,6 +328,8 @@ export interface ShapeStyleFields {
   strokeLineCap?: 'butt' | 'round' | 'square'
   strokeLineJoin?: 'miter' | 'round' | 'bevel'
   strokeMiterLimit?: number
+  /** ShootPortal: dashed stroke pattern in px (e.g. [18, 12]); ignored while trim-path is active. */
+  strokeDashArray?: number[]
   /** Percentage of the outline at which the visible stroke begins (0-100). */
   trimPathStart?: number
   /** Percentage of the outline at which the visible stroke ends (0-100). */

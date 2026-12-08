@@ -247,8 +247,11 @@ function renderShapeStroke(
   }
 
   ctx.lineWidth = shape.strokeWidth
+  // ShootPortal: dashed outlines (trim-path animation takes precedence while active).
+  if (shape.strokeDashArray?.length) ctx.setLineDash(shape.strokeDashArray)
   applyTrimPathStroke(ctx, shape, transform)
   ctx.stroke(path)
+  ctx.setLineDash([])
 }
 
 function getShapeFillStyle(

@@ -206,6 +206,8 @@ function resolveGpuShapePathGap(
 
 /** Trim metrics are canvas-only: a trimmed non-path shape must not render directly. */
 function resolveGpuShapeTrimGap(shape: ShapeItem): GpuShapeUnsupportedReason | null {
+  // ShootPortal: dashed strokes are drawn by the Canvas 2D path.
+  if (shape.strokeDashArray?.length) return 'canvas-trim-path-metrics-required'
   if (shape.shapeType === 'path') return null
   if ((shape.trimPathStart ?? 0) === 0 && (shape.trimPathEnd ?? 100) === 100) return null
   return 'canvas-trim-path-metrics-required'

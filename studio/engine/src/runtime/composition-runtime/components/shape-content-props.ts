@@ -51,6 +51,7 @@ export interface ShapeStrokePaintProps {
   strokeLinecap?: 'butt' | 'round' | 'square'
   strokeLinejoin?: 'miter' | 'round' | 'bevel'
   strokeMiterlimit?: number
+  strokeDasharray?: string
 }
 
 /** Every shape property ShapeContent renders from, after preview resolution. */
@@ -176,6 +177,9 @@ export function resolveShapeRenderProps(
             strokeLinecap: strokeLineCap,
             strokeLinejoin: strokeLineJoin,
             strokeMiterlimit: strokeMiterLimit,
+            ...((resolved as { strokeDashArray?: number[] }).strokeDashArray?.length
+              ? { strokeDasharray: (resolved as { strokeDashArray?: number[] }).strokeDashArray!.map((v) => v * renderScale).join(' ') }
+              : {}),
           }
         : {},
   }

@@ -1,3 +1,4 @@
+import { maybeHostConfig } from '@/shootportal/host'
 import {
   Activity,
   lazy,
@@ -35,6 +36,10 @@ function loadClipPropertiesPanel() {
 }
 
 const LazyClipPanel = lazy(loadClipPropertiesPanel)
+// ShootPortal Studio: drone & property tools above the clip inspector.
+const LazyStudioClipTools = lazy(() =>
+  import('@/shootportal/panels/clip-tools').then((m) => ({ default: m.StudioClipTools })),
+)
 const LazyMarkerPanel = lazy(() =>
   import('./marker-panel').then((module) => ({ default: module.MarkerPanel })),
 )
@@ -406,6 +411,11 @@ export const PropertiesSidebar = memo(function PropertiesSidebar() {
                         : undefined
                     }
                   >
+                    {maybeHostConfig() && hasClipSelection && (
+                      <Suspense fallback={null}>
+                        <LazyStudioClipTools />
+                      </Suspense>
+                    )}
                     <Suspense fallback={<PropertiesPanelLoadingFallback />}>
                       <LazyClipPanel />
                     </Suspense>

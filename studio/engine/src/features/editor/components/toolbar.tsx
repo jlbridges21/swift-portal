@@ -1,3 +1,5 @@
+import { maybeHostConfig } from '@/shootportal/host'
+import { StudioToolbarExtras } from '@/shootportal/components/toolbar-extras'
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -86,6 +88,8 @@ export const Toolbar = memo(function Toolbar({
 }: ToolbarProps) {
   const navigate = useNavigate()
   const { t } = useTranslation()
+  // ShootPortal Studio: hide upstream community/docs/language controls, add cloud status.
+  const studio = maybeHostConfig()
   const [showUnsavedDialog, setShowUnsavedDialog] = useState(false)
   const [showShortcutsDialog, setShowShortcutsDialog] = useState(false)
   const [showSettingsDialog, setShowSettingsDialog] = useState(false)
@@ -178,7 +182,7 @@ export const Toolbar = memo(function Toolbar({
           size="icon"
           className="h-8 w-8"
           onClick={handleBackClick}
-          data-tooltip={t('toolbar.backToProjects')}
+          data-tooltip={studio ? 'Back to Studio' : t('toolbar.backToProjects')}
           data-tooltip-side="right"
           aria-label={t('toolbar.backToProjectsAria')}
         >
@@ -216,7 +220,7 @@ export const Toolbar = memo(function Toolbar({
         <WorkspaceSwitcher />
       </div>
 
-      <LocalInferenceStatusPill />
+      {!studio && <LocalInferenceStatusPill />}
 
       <ShortcutsDialog open={showShortcutsDialog} onOpenChange={setShowShortcutsDialog} />
 
@@ -229,7 +233,10 @@ export const Toolbar = memo(function Toolbar({
           <DebugPopover projectId={projectId} />
         )}
 
+        {studio && <StudioToolbarExtras />}
+
         {/* Socials */}
+        {!studio && (<>
         <Button variant="outline" size="icon" className="h-7 w-7" asChild>
           <a
             href="https://github.com/walterlow/freecut"
@@ -254,10 +261,12 @@ export const Toolbar = memo(function Toolbar({
             <DiscordIcon className="h-4 w-4" />
           </a>
         </Button>
+        </>)}
 
         <Separator orientation="vertical" className="h-5" />
 
         {/* Utility */}
+        {!studio && (<>
         <Button variant="outline" size="icon" className="h-7 w-7" asChild>
           <a
             href="/docs"
@@ -287,6 +296,7 @@ export const Toolbar = memo(function Toolbar({
             />
           )}
         </Button>
+        </>)}
         <Button
           variant="outline"
           size="icon"
@@ -309,7 +319,7 @@ export const Toolbar = memo(function Toolbar({
         >
           <Keyboard className="h-4 w-4" />
         </Button>
-        <LanguageSwitcher size="sm" align="end" side="bottom" />
+        {!studio && <LanguageSwitcher size="sm" align="end" side="bottom" />}
 
         <Separator orientation="vertical" className="h-5" />
 
