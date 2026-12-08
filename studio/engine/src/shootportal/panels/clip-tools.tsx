@@ -8,6 +8,7 @@
 import { useMemo, useRef, useState } from 'react'
 import { ChevronDown, Crosshair, Gauge, Loader2, Palette, Ruler, Spline, Waves, X } from 'lucide-react'
 import { toast } from 'sonner'
+import { useShallow } from 'zustand/react/shallow'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/shared/ui/cn'
 import { useSelectionStore } from '@/shared/state/selection'
@@ -100,7 +101,11 @@ function Progress({ busy, onCancel, label }: { busy: { pct: number } | null; onC
 
 export function StudioClipTools() {
   const selectedIds = useSelectionStore((s) => s.selectedItemIds)
-  const items = useItemsStore((s) => selectedIds.map((id) => s.itemById[id]).filter(Boolean)) as SpItem[]
+  // useShallow: the selector builds a new array on every read; without it React sees a
+  // changed snapshot each render and loops (React error #185) as soon as a clip is selected.
+  const items = useItemsStore(
+    useShallow((s) => selectedIds.map((id) => s.itemById[id]).filter(Boolean)),
+  ) as SpItem[]
   const videos = useMemo(() => items.filter((i) => i.type === 'video'), [items])
   const graphics = useMemo(() => items.filter((i) => i.type === 'shape' || i.type === 'text' || i.type === 'image'), [items])
   const first = videos[0]

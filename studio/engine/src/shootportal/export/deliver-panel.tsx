@@ -13,6 +13,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   CheckCircle2,
   Download,
+  ExternalLink,
   EyeOff,
   FolderOpen,
   HardDrive,
@@ -297,6 +298,11 @@ export function DeliverPanel({
   }
 
   const current = states[destination]
+  // Saved to the currently chosen target (same project and visibility, or the library).
+  const savedHere =
+    destination === 'project'
+      ? states.project.status === 'done' && states.project.projectId === projectId && states.project.visibility === visibility
+      : destination === 'library' && states.library.status === 'done'
   const doneAny = Object.entries(states).filter(([, s]) => s.status === 'done')
   const canRun =
     current.status !== 'working' &&
@@ -525,7 +531,7 @@ export function DeliverPanel({
       )}
 
       <div className="flex flex-wrap justify-between gap-2">
-        <Button variant="ghost" onClick={onReturnToEditor} disabled={busy}>
+        <Button variant="secondary" onClick={onReturnToEditor} disabled={busy}>
           Return to editor
         </Button>
         <div className="flex gap-2">
@@ -534,14 +540,24 @@ export function DeliverPanel({
               Cancel upload
             </Button>
           )}
-          <Button onClick={run} disabled={!canRun}>
-            {current.status === 'working' && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            {destination === 'download'
-              ? states.download.status === 'done'
-                ? 'Download again'
-                : 'Download'
-              : states[destination].status === 'done'
-                ? 'Saved'
+          {savedHere ? (
+            // Already delivered to this exact target: the next useful step is to look at it,
+            // not to save again.
+            <Button
+              onClick={() =>
+                window.open(destination === 'project' ? `/admin/projects/${projectId}` : '/admin/media', '_blank', 'noopener')
+              }
+            >
+              <ExternalLink className="mr-2 h-4 w-4" />
+              {destination === 'project' ? 'Open project' : 'Open Media Library'}
+            </Button>
+          ) : (
+            <Button onClick={run} disabled={!canRun}>
+              {current.status === 'working' && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {destination === 'download'
+                ? states.download.status === 'done'
+                  ? 'Download again'
+                  : 'Download'
                 : states[destination].status === 'error'
                   ? 'Retry'
                   : destination === 'project'
@@ -549,7 +565,8 @@ export function DeliverPanel({
                       ? 'Save & show to client'
                       : 'Save (hidden from client)'
                     : 'Save to library'}
-          </Button>
+            </Button>
+          )}
         </div>
       </div>
     </div>

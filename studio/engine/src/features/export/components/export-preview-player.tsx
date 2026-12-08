@@ -133,7 +133,7 @@ export function ExportPreviewPlayer({ src, isVideo }: ExportPreviewPlayerProps) 
           ref={mediaRef as React.RefObject<HTMLVideoElement>}
           src={src}
           className={`w-full object-contain cursor-pointer ${
-            isFullscreen ? 'flex-1 min-h-0 bg-black' : 'max-h-[280px] bg-background'
+            isFullscreen ? 'flex-1 min-h-0 bg-black' : 'max-h-[min(280px,32vh)] bg-background'
           }`}
           onClick={togglePlay}
           preload="metadata"

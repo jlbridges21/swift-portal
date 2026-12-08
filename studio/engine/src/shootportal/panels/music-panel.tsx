@@ -103,7 +103,7 @@ export function MusicPanel() {
     }
   }
 
-  const useOwn = async () => {
+  const addOwnMusic = async () => {
     try {
       const handles = await pickLocalFiles({ 'audio/*': ['.mp3', '.m4a', '.aac', '.wav', '.ogg', '.flac'] }, false)
       const { mediaLibraryService } = await import('@/features/media-library/services/media-library-service')
@@ -269,7 +269,7 @@ export function MusicPanel() {
         <button type="button" className="text-[10px] text-muted-foreground underline" onClick={() => void beatTool('clear')}>
           Remove beat markers
         </button>
-        <Button size="sm" variant="secondary" className="h-8 w-full text-[11px]" onClick={() => void useOwn()}>
+        <Button size="sm" variant="secondary" className="h-8 w-full text-[11px]" onClick={() => void addOwnMusic()}>
           <Upload className="mr-1 h-3.5 w-3.5" /> Use your own music
         </Button>
         <p className="flex items-start gap-1 text-[10px] leading-snug text-muted-foreground">

@@ -575,7 +575,11 @@ export function ExportDialog({ open, onClose, onOpenRenderQueue }: ExportDialogP
   return (
     <Dialog open={open} onOpenChange={handleClose} modal>
       <DialogContent
-        className={`overflow-hidden ${
+        className={`${
+          // ShootPortal: the finished view (preview + delivery choices) can be taller than
+          // the window; keep the dialog inside the viewport and scroll its content.
+          view === 'complete' ? 'max-h-[calc(100dvh-2rem)] overflow-y-auto' : 'overflow-hidden'
+        } ${
           view === 'settings'
             ? 'sm:max-w-[900px]'
             : view === 'complete' && isVideoResult
