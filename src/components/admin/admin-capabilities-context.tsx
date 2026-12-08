@@ -30,6 +30,8 @@ type AdminCapabilitiesContextValue = {
   showTeamPay: boolean;
   /** Team pay is on and this person is on a pay plan. */
   showMyPay: boolean;
+  /** Studio (video editor) is enabled for this business and the viewer has the Media area. */
+  showStudio: boolean;
 };
 
 const AdminCapabilitiesContext = createContext<AdminCapabilitiesContextValue>({
@@ -44,6 +46,7 @@ const AdminCapabilitiesContext = createContext<AdminCapabilitiesContextValue>({
   showTax: false,
   showTeamPay: false,
   showMyPay: false,
+  showStudio: false,
 });
 
 export function AdminCapabilitiesProvider({
@@ -58,6 +61,7 @@ export function AdminCapabilitiesProvider({
   showTax = false,
   showTeamPay = false,
   showMyPay = false,
+  showStudio = false,
   children,
 }: {
   showPartner: boolean;
@@ -71,6 +75,7 @@ export function AdminCapabilitiesProvider({
   showTax?: boolean;
   showTeamPay?: boolean;
   showMyPay?: boolean;
+  showStudio?: boolean;
   children: React.ReactNode;
 }) {
   return (
@@ -87,6 +92,7 @@ export function AdminCapabilitiesProvider({
         showTax,
         showTeamPay,
         showMyPay,
+        showStudio,
       }}
     >
       {children}

@@ -67,6 +67,9 @@ export interface UploadMediaOptions {
    * the retry resume from the bytes storage already has instead of starting over.
    */
   resumeFilePath?: string;
+  /** See PendingSavePayload.completeEndpoint. */
+  completeEndpoint?: string;
+  completeExtra?: Record<string, unknown>;
 }
 
 export interface UploadMediaResult {
@@ -236,12 +239,17 @@ export async function completeUpload(payload: PendingSavePayload): Promise<Recor
   });
 
   // Never send skipStorageVerify — server always verifies the object exists.
-  const body: Record<string, unknown> = { ...payload };
+  const { completeEndpoint, completeExtra, ...rest } = payload;
+  const body: Record<string, unknown> = { ...rest, ...(completeExtra ?? {}) };
   delete body.skipStorageVerify;
+  const endpoint =
+    typeof completeEndpoint === "string" && /^\/api\/[a-z0-9/_-]+$/i.test(completeEndpoint)
+      ? completeEndpoint
+      : "/api/media/upload/complete";
 
   let res: Response;
   try {
-    res = await fetch("/api/media/upload/complete", {
+    res = await fetch(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       credentials: "include",
@@ -852,7 +860,8 @@ export async function retryMediaSave(
 
 /** Upload a media file directly to Supabase Storage with validation, progress, and finalize. */
 export async function uploadMediaFile(options: UploadMediaOptions): Promise<UploadMediaResult> {
-  const { projectId, file, mediaType, onProgress, signal, metadata, resumeFilePath } = options;
+  const { projectId, file, mediaType, onProgress, signal, metadata, resumeFilePath, completeEndpoint, completeExtra } =
+    options;
 
   resetUploadTimeline();
   logUploadTimeline("started", file.name);
@@ -909,6 +918,8 @@ export async function uploadMediaFile(options: UploadMediaOptions): Promise<Uplo
     description: metadata?.description,
     tags: metadata?.tags,
     binaryUploaded: false,
+    completeEndpoint,
+    completeExtra,
   };
 
   const onBinaryComplete = () => {

@@ -118,6 +118,8 @@ export function adminPathArea(pathname: string): StaffArea | "adminOnly" | "shel
   }
   if (pathname.startsWith("/admin/clients")) return "clients";
   if (pathname.startsWith("/admin/media")) return "media";
+  // Studio edits media-library footage; pages + APIs also enforce the Studio rollout gate.
+  if (pathname === "/admin/studio" || pathname.startsWith("/admin/studio/")) return "media";
   if (pathname.startsWith("/admin/calendar")) return "calendar";
   if (pathname.startsWith("/admin/messages")) return "messages";
   if (pathname === "/admin" || pathname === "/admin/") return "shell";

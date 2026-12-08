@@ -9,6 +9,8 @@ const nextConfig = {
     "*": [
       "./public/solutions/**/*",
       "./public/lightcraft/**/*", // photo editor engine (browser WASM), ~37 MB
+      "./public/studio-engine/**/*", // Studio video engine (browser bundle), ~20 MB
+      "./public/studio-music/**/*", // Studio CC0 music library, ~60 MB
       "./public/geo/**/*", // map tiles, ~19 MB
       "./public/blog/**/*",
       "./public/academy/**/*",
@@ -20,6 +22,8 @@ const nextConfig = {
     "/api/admin/website/service-areas/search": ["./data/us-places-centroids-*.txt"],
   },
   outputFileTracingIncludes: {
+    // Hashed entry/CSS paths of the Studio engine bundle (scripts/studio/build-engine.mjs).
+    "/admin/studio/edit/[id]": ["./src/lib/studio/engine-manifest.generated.json"],
     "/api/marketing/[projectId]/export": ["./public/marketing-fonts/**/*"],
     // Official proposal PDFs render on the server with the same Inter files the editor preview loads.
     "/api/quotes": ["./public/fonts/Inter-*.ttf"],
@@ -97,6 +101,27 @@ const nextConfig = {
       },
       {
         source: "/lightcraft/:path*.wasm",
+        headers: [{ key: "Content-Type", value: "application/wasm" }],
+      },
+      // Studio video engine (scripts/studio/build-engine.mjs): content-hashed file names.
+      {
+        source: "/studio-engine/assets/:path*",
+        headers: [
+          ...staticAssetCache,
+          { key: "X-Robots-Tag", value: "noindex" },
+          { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
+        ],
+      },
+      // Studio's built-in CC0 music (public/studio-music). Stable names → revalidate daily.
+      {
+        source: "/studio-music/:path*",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=86400" },
+          { key: "X-Robots-Tag", value: "noindex" },
+        ],
+      },
+      {
+        source: "/studio-engine/:path*.wasm",
         headers: [{ key: "Content-Type", value: "application/wasm" }],
       },
       // Service Areas map outlines (Census boundaries). Requested with ?v=<STATE_SHAPE_VERSION>,

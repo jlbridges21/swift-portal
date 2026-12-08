@@ -8,6 +8,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ChevronsUpDown,
+  Clapperboard,
   CreditCard,
   FolderKanban,
   HandCoins,
@@ -71,7 +72,11 @@ const prefix = (href: string) => (pathname: string) => pathname === href || path
 
 /** Full-screen editors bring their own chrome (same routes the mobile tab bar steps aside for). */
 function isFullScreenRoute(pathname: string): boolean {
-  return /^\/admin\/projects\/[^/]+\/marketing(\/|$)/.test(pathname) || pathname.startsWith("/admin/photo-editor/");
+  return (
+    /^\/admin\/projects\/[^/]+\/marketing(\/|$)/.test(pathname) ||
+    pathname.startsWith("/admin/photo-editor/") ||
+    pathname.startsWith("/admin/studio/edit/")
+  );
 }
 
 /**
@@ -87,6 +92,7 @@ function routePageTitle(pathname: string, isStaff: boolean): ShellPageTitle {
   if (p.startsWith("/admin/projects/")) return { title: "Project", crumbs: [projects] };
   if (p.startsWith("/admin/projects")) return { title: "Project Pipeline" };
   if (p.startsWith("/admin/media")) return { title: "Media Library" };
+  if (p.startsWith("/admin/studio")) return { title: "Studio", description: "Edit and deliver videos" };
   if (p.startsWith("/admin/messages")) return { title: "Messages", description: "Conversations with your clients" };
   if (p.startsWith("/admin/calendar")) return { title: "Shoot Calendar" };
   if (p === "/admin/clients/new") return { title: "New Client", crumbs: [clients] };
@@ -150,6 +156,9 @@ export function AdminAppShell({
     }
     if (allow("projects")) items.push({ key: "projects", href: "/admin/projects", label: "Projects", icon: FolderKanban, match: prefix("/admin/projects") });
     if (allow("media")) items.push({ key: "media", href: "/admin/media", label: "Media", icon: ImageIcon, match: prefix("/admin/media") });
+    if (allow("media") && caps.showStudio) {
+      items.push({ key: "studio", href: "/admin/studio", label: "Studio", icon: Clapperboard, match: prefix("/admin/studio") });
+    }
     if (allow("messages")) {
       items.push({
         key: "messages",
@@ -170,7 +179,7 @@ export function AdminAppShell({
     if (caps.showTeamPay) items.push({ key: "team-pay", href: "/admin/team-pay", label: "Team pay", icon: HandCoins, match: prefix("/admin/team-pay") });
     if (caps.showMyPay) items.push({ key: "my-pay", href: "/admin/my-pay", label: "My pay", icon: Wallet, match: prefix("/admin/my-pay") });
     return items;
-  }, [isStaff, staffAreas, caps.showPartner, caps.partnerNavHref, caps.showTeamPay, caps.showMyPay, messagesUnread]);
+  }, [isStaff, staffAreas, caps.showPartner, caps.partnerNavHref, caps.showTeamPay, caps.showMyPay, caps.showStudio, messagesUnread]);
 
   const homeHref = isStaff ? (staffAreas?.[0] ? STAFF_AREA_HOME[staffAreas[0]] : "/staff") : "/admin";
   const settingsHref = isStaff ? "/admin/account" : "/admin/settings";
