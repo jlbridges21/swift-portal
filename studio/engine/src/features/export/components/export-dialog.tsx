@@ -1,3 +1,5 @@
+import { maybeHostConfig } from '@/shootportal/host'
+import { DeliverPanel } from '@/shootportal/export/deliver-panel'
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
@@ -690,6 +692,22 @@ export function ExportDialog({ open, onClose, onOpenRenderQueue }: ExportDialogP
             elapsedSeconds={elapsedSeconds}
             onClose={handleClose}
             onDownload={downloadVideo}
+            deliver={
+              maybeHostConfig() && clientRender.result && exportMode === 'video' ? (
+                <DeliverPanel
+                  result={clientRender.result}
+                  info={{
+                    width: settings.resolution.width,
+                    height: settings.resolution.height,
+                    fps,
+                    codec: settings.codec,
+                    container: videoContainer,
+                    quality: settings.quality,
+                  }}
+                  onReturnToEditor={handleClose}
+                />
+              ) : undefined
+            }
           />
         )}
 

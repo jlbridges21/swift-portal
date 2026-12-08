@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["./src/*"],
+      "@sp-catalog/*": ["../../src/lib/studio/catalog/*"],
+      "@huggingface/transformers": ["./src/shootportal/stubs/disabled-ai-types.d.ts"],
+      "onnxruntime-web": ["./src/shootportal/stubs/disabled-ai-types.d.ts"],
+      "onnxruntime-web/*": ["./src/shootportal/stubs/disabled-ai-types.d.ts"],
+      "kokoro-js": ["./src/shootportal/stubs/disabled-ai-types.d.ts"]
+    }
+  },
+  "include": ["src", "../../src/lib/studio/catalog"],
+  "exclude": ["src/**/*.test.ts", "src/**/*.test.tsx", "src/test"]
+}

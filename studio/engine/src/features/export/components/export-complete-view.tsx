@@ -20,6 +20,8 @@ export interface ExportCompleteViewProps {
   elapsedSeconds: number
   onClose: () => void
   onDownload: () => void
+  /** ShootPortal Studio: replaces the download button with the delivery destinations. */
+  deliver?: React.ReactNode
 }
 
 export function ExportCompleteView({
@@ -30,6 +32,7 @@ export function ExportCompleteView({
   elapsedSeconds,
   onClose,
   onDownload,
+  deliver,
 }: ExportCompleteViewProps) {
   const { t } = useTranslation()
 
@@ -61,15 +64,17 @@ export function ExportCompleteView({
         )}
       </div>
 
-      <div className="flex justify-end gap-2">
-        <Button variant="outline" onClick={onClose}>
-          {t('common.close')}
-        </Button>
-        <Button onClick={onDownload}>
-          <Download className="mr-2 h-4 w-4" />
-          {t('export.complete.download')}
-        </Button>
-      </div>
+      {deliver ?? (
+        <div className="flex justify-end gap-2">
+          <Button variant="outline" onClick={onClose}>
+            {t('common.close')}
+          </Button>
+          <Button onClick={onDownload}>
+            <Download className="mr-2 h-4 w-4" />
+            {t('export.complete.download')}
+          </Button>
+        </div>
+      )}
     </div>
   )
 }

@@ -1,0 +1,196 @@
+/**
+ * Root component of the embedded Studio editor.
+ *
+ * Replaces FreeCut's App + WorkspaceGate: the workspace is the business's OPFS
+ * folder (no folder picker), the router runs on in-memory history pinned to
+ * this one project, and leaving the editor hands control back to ShootPortal.
+ */
+
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react'
+import { RouterProvider, createMemoryHistory, createRouter } from '@tanstack/react-router'
+import { toast } from 'sonner'
+import { Loader2 } from 'lucide-react'
+import { GlobalTooltip } from '@/components/ui/global-tooltip'
+import { TooltipProvider } from '@/components/ui/tooltip'
+import { Toaster } from '@/components/ui/sonner'
+import { ErrorBoundary } from '@/components/error-boundary'
+import { RouteErrorScreen } from '@/app/route-error'
+import { setWorkspaceRoot } from '@/infrastructure/storage/workspace-fs/root'
+import { routeTree } from '../routeTree.gen'
+import { getHostConfig } from './host'
+import { getBusinessWorkspaceRoot, requestPersistentStorage } from './workspace'
+import { hydrateProject, type HydrateResult } from './project-hydrate'
+import { startCloudSync } from './cloud-sync'
+import { restoreCloudMedia } from './library-import'
+import { detectStudioCapabilities, type StudioCapabilities } from './capabilities'
+import { UnsupportedBrowser } from './components/unsupported-browser'
+import { useStudioSessionStore } from './session-store'
+
+const SetupWizard = lazy(() =>
+  import('./wizard/setup-wizard').then((module) => ({ default: module.SetupWizard })),
+)
+
+type BootState =
+  | { kind: 'booting'; step: string }
+  | { kind: 'unsupported'; capabilities: StudioCapabilities }
+  | { kind: 'wizard'; hydrate: HydrateResult }
+  | { kind: 'ready'; hydrate: HydrateResult }
+  | { kind: 'error'; message: string }
+
+function exitToShootPortal(): void {
+  window.location.assign(getHostConfig().exitUrl)
+}
+
+function useEditorRouter(projectId: string) {
+  return useMemo(() => {
+    const router = createRouter({
+      routeTree,
+      history: createMemoryHistory({ initialEntries: [`/editor/${projectId}`] }),
+      defaultErrorComponent: RouteErrorScreen,
+    })
+    router.subscribe('onResolved', ({ toLocation }) => {
+      if (!toLocation.pathname.startsWith('/editor')) exitToShootPortal()
+    })
+    return router
+  }, [projectId])
+}
+
+async function restoreInBackground(hydrate: HydrateResult): Promise<void> {
+  if (hydrate.missingLocal.length > 0) {
+    toast.warning(
+      `${hydrate.missingLocal.length} clip${hydrate.missingLocal.length === 1 ? '' : 's'} came from another computer`,
+      {
+        description:
+          'Their original files are not on this computer. Use “Relink” on the red clips to point Studio at your copies.',
+        duration: 12_000,
+      },
+    )
+  }
+  if (hydrate.downloads.length === 0) return
+  const toastId = toast.loading(`Downloading ${hydrate.downloads.length} file(s) from ShootPortal…`)
+  let restored = 0
+  for (const { mediaId, entry } of hydrate.downloads) {
+    try {
+      if (await restoreCloudMedia(mediaId, entry)) restored += 1
+    } catch {
+      /* counted below */
+    }
+  }
+  const failed = hydrate.downloads.length - restored
+  if (failed > 0) {
+    toast.error(`${failed} file(s) could not be downloaded`, {
+      id: toastId,
+      description: 'They may have been deleted from your media library. Reopen to retry.',
+    })
+  } else {
+    toast.success('All media is ready', { id: toastId })
+  }
+  const { useMediaLibraryStore } = await import('@/features/media-library/stores/media-library-store')
+  const store = useMediaLibraryStore.getState() as unknown as { loadMediaItems?: () => Promise<void> }
+  await store.loadMediaItems?.().catch(() => undefined)
+}
+
+export function StudioApp() {
+  const config = getHostConfig()
+  const [state, setState] = useState<BootState>({ kind: 'booting', step: 'Checking your browser…' })
+  const router = useEditorRouter(config.projectId)
+  const booted = useRef(false)
+
+  useEffect(() => {
+    if (booted.current) return
+    booted.current = true
+    let stopSync: (() => void) | null = null
+    ;(async () => {
+      const capabilities = await detectStudioCapabilities()
+      useStudioSessionStore.getState().setCapabilities(capabilities)
+      if (!capabilities.canEdit) {
+        setState({ kind: 'unsupported', capabilities })
+        return
+      }
+      setState({ kind: 'booting', step: 'Opening your Studio workspace…' })
+      const root = await getBusinessWorkspaceRoot(config.businessId)
+      setWorkspaceRoot(root)
+      const { bootstrapWorkspace } = await import('@/infrastructure/storage/workspace-fs/bootstrap')
+      await bootstrapWorkspace(root).catch(() => undefined)
+      void requestPersistentStorage()
+
+      setState({ kind: 'booting', step: 'Loading your project…' })
+      const hydrate = await hydrateProject(config.project)
+      if (hydrate.preservedLocalConflict) {
+        toast.info('A newer version from another computer was opened', {
+          description: 'Your unsynced changes from this computer were saved in Version history.',
+          duration: 12_000,
+        })
+      }
+      stopSync = startCloudSync(config.projectId, config.project.revision)
+      const needsWizard =
+        hydrate.isNewProject &&
+        (config.project.creationMode === 'quick' || config.project.creationMode === 'template')
+      setState(needsWizard ? { kind: 'wizard', hydrate } : { kind: 'ready', hydrate })
+      void restoreInBackground(hydrate)
+    })().catch((error: unknown) => {
+      setState({
+        kind: 'error',
+        message: error instanceof Error ? error.message : 'Studio could not start.',
+      })
+    })
+    return () => {
+      stopSync?.()
+    }
+  }, [config])
+
+  let body: React.ReactNode
+  if (state.kind === 'booting') {
+    body = (
+      <div className="flex h-full min-h-screen items-center justify-center bg-background text-muted-foreground">
+        <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden />
+        <span>{state.step}</span>
+      </div>
+    )
+  } else if (state.kind === 'unsupported') {
+    body = <UnsupportedBrowser capabilities={state.capabilities} onExit={exitToShootPortal} />
+  } else if (state.kind === 'error') {
+    body = (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background p-6 text-center">
+        <p className="max-w-md text-sm text-foreground">{state.message}</p>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
+            onClick={() => window.location.reload()}
+          >
+            Try again
+          </button>
+          <button
+            type="button"
+            className="rounded-md border border-border px-4 py-2 text-sm"
+            onClick={exitToShootPortal}
+          >
+            Back to Studio
+          </button>
+        </div>
+      </div>
+    )
+  } else if (state.kind === 'wizard') {
+    body = (
+      <Suspense fallback={null}>
+        <SetupWizard
+          onDone={() => setState({ kind: 'ready', hydrate: state.hydrate })}
+          onSkip={() => setState({ kind: 'ready', hydrate: state.hydrate })}
+        />
+      </Suspense>
+    )
+  } else {
+    body = <RouterProvider router={router} />
+  }
+
+  return (
+    <ErrorBoundary level="app">
+      <TooltipProvider delayDuration={300}>
+        {body}
+        <GlobalTooltip />
+        <Toaster />
+      </TooltipProvider>
+    </ErrorBoundary>
+  )
+}

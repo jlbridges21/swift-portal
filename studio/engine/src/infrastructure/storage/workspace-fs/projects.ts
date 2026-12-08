@@ -1,3 +1,4 @@
+import { emitProjectPersisted } from '@/shootportal/persistence-events'
 /**
  * Projects store backed by the workspace folder.
  *
@@ -289,6 +290,8 @@ export async function updateProject(id: string, updates: Partial<Project>): Prom
 
     await writeJsonAtomic(root, projectJsonPath(id), nextSerialized)
     await upsertIndexEntry(root, { id, name: nextSerialized.name, updatedAt })
+    // ShootPortal: let cloud sync pick up the new local save.
+    emitProjectPersisted(id, updatedAt)
     return restoreRootFolderHandle(nextSerialized)
   } catch (error) {
     logger.error(`updateProject(${id}) failed`, error)

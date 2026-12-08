@@ -1,3 +1,4 @@
+import { shouldMirrorLinkedSources } from '@/shootportal/engine-policy'
 import type { MediaAttribution, MediaMetadata, ThumbnailData } from '@/types/storage'
 import { createLogger } from '@/shared/logging/logger'
 import { mapWithConcurrency } from '@/shared/utils/async-utils'
@@ -27,6 +28,8 @@ function mirrorSourceToWorkspaceInBackground(
   blob: Blob,
   fileName: string | undefined,
 ): void {
+  // ShootPortal: originals stay on the user's drive; see shootportal/engine-policy.ts.
+  if (!shouldMirrorLinkedSources()) return
   void (async () => {
     try {
       if (await hasMediaSource(id)) return
