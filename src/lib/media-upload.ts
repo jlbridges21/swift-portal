@@ -75,9 +75,36 @@ export function buildStoragePath(options: {
   return `${businessId}/library/${unique}`;
 }
 
-/** True when `filePath` is a v36+ object key for this business (never `library/unassigned/`). */
+/**
+ * True when `filePath` is a plain object key: non-empty `/`-separated segments with no
+ * `.`/`..`, backslashes, percent-escapes, `?`/`#` or control characters. Storage clients
+ * put the key into a URL, and URL parsing collapses dot segments, so `A/../B/x` would
+ * otherwise pass a prefix check for A and address B's object.
+ */
+export function isSafeStorageKey(filePath: string): boolean {
+  if (typeof filePath !== "string" || filePath.length === 0 || filePath.length > 1024) return false;
+  if (/[\\%?#\u0000-\u001f\u007f]/.test(filePath)) return false;
+  return filePath.split("/").every((segment) => segment.length > 0 && segment !== "." && segment !== "..");
+}
+
+/** True when `filePath` is a safe v36+ object key for this business (never `library/unassigned/`). */
 export function isTenantPrefixedStoragePath(filePath: string, businessId: string): boolean {
-  return Boolean(businessId) && filePath.startsWith(`${businessId}/`);
+  return Boolean(businessId) && isSafeStorageKey(filePath) && filePath.startsWith(`${businessId}/`);
+}
+
+/**
+ * True when `filePath` is a safe key in the exact folder `buildStoragePath` uses for this
+ * upload: `{businessId}/{projectId}/` for project media, `{businessId}/library/` otherwise.
+ */
+export function isScopedUploadStoragePath(
+  filePath: string,
+  businessId: string,
+  projectId?: string | null
+): boolean {
+  if (!isTenantPrefixedStoragePath(filePath, businessId)) return false;
+  const folder = projectId ? projectId : "library";
+  if (!isSafeStorageKey(folder) || folder.includes("/")) return false;
+  return filePath.startsWith(`${businessId}/${folder}/`);
 }
 
 /** Sibling object key for a derived thumbnail (same tenant prefix as the original). */
