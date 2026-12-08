@@ -11,7 +11,7 @@ import { getTenantContext, missingTenantResponse } from "@/lib/tenant";
 import { logUploadStep } from "@/lib/upload/logger";
 import { verifyStorageObject } from "@/lib/upload/storage-verify";
 import { setMediaTags } from "@/lib/media-library";
-import { isTenantPrefixedStoragePath } from "@/lib/media-upload";
+import { isScopedUploadStoragePath } from "@/lib/media-upload";
 
 export async function POST(request: Request) {
   try {
@@ -78,11 +78,11 @@ export async function POST(request: Request) {
     );
   }
 
-  if (!isTenantPrefixedStoragePath(filePath, tenant.businessId)) {
+  if (!isScopedUploadStoragePath(filePath, tenant.businessId, projectId)) {
     logUploadStep("error", {
       step: "validate_request",
       ...logContext,
-      providerMessage: "filePath is not prefixed with this business",
+      providerMessage: "filePath is not in this business's project/library folder",
     });
     return NextResponse.json(
       { success: false, error: "Invalid storage path.", step: "validate_request" },
@@ -92,7 +92,7 @@ export async function POST(request: Request) {
   if (
     typeof thumbnailPath === "string" &&
     thumbnailPath &&
-    !isTenantPrefixedStoragePath(thumbnailPath, tenant.businessId)
+    !isScopedUploadStoragePath(thumbnailPath, tenant.businessId, projectId)
   ) {
     return NextResponse.json(
       { success: false, error: "Invalid thumbnail path.", step: "validate_request" },

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { createTenantServiceClient } from "@/lib/supabase/tenant-service";
 import { requireAdminApi } from "@/lib/api-auth";
 import { formatFileSize } from "@/lib/brand";
-import { buildStoragePath, isTenantPrefixedStoragePath } from "@/lib/media-upload";
+import { buildStoragePath, isScopedUploadStoragePath } from "@/lib/media-upload";
 import { validateMediaFileBeforeUpload } from "@/lib/upload/validation";
 import { MAX_VIDEO_FILE_SIZE_BYTES, shouldUseTusUpload } from "@/lib/upload/constants";
 import { logUploadStep } from "@/lib/upload/logger";
@@ -62,10 +62,11 @@ export async function POST(request: Request) {
 
     let filePath: string;
     if (typeof resumeFilePath === "string" && resumeFilePath.trim()) {
-      if (!isTenantPrefixedStoragePath(resumeFilePath, tenant.businessId)) {
+      const resumeKey = resumeFilePath.trim();
+      if (!isScopedUploadStoragePath(resumeKey, tenant.businessId, projectId || null)) {
         return NextResponse.json({ error: "Invalid storage path." }, { status: 400 });
       }
-      filePath = resumeFilePath.trim();
+      filePath = resumeKey;
     } else {
       filePath = buildStoragePath({
         businessId: tenant.businessId,
