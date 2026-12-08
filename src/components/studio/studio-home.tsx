@@ -103,6 +103,10 @@ export interface StudioHomeProps {
 export function StudioHome({ initialProjects, schemaMissing, businessId, userId }: StudioHomeProps) {
   const [projects, setProjects] = useState(initialProjects);
   const [tab, setTab] = useState<Tab>("all");
+  const showTemplates = () => {
+    setTab("templates");
+    requestAnimationFrame(() => document.getElementById("studio-videos")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  };
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<Sort>("updated");
   const [spFilter, setSpFilter] = useState<string>("all");
@@ -225,7 +229,7 @@ export function StudioHome({ initialProjects, schemaMissing, businessId, userId 
           <button
             key={m.mode}
             type="button"
-            onClick={() => (m.mode === "template" ? setTab("templates") : setCreating({ mode: m.mode }))}
+            onClick={() => (m.mode === "template" ? showTemplates() : setCreating({ mode: m.mode }))}
             className="group relative flex flex-col items-start justify-start overflow-hidden rounded-2xl border border-border bg-card p-5 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             <div className={cn("mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-sm", m.accent)}>
@@ -238,7 +242,7 @@ export function StudioHome({ initialProjects, schemaMissing, businessId, userId 
         ))}
       </section>
 
-      <section aria-label="Your videos" className="space-y-4">
+      <section id="studio-videos" aria-label="Your videos" className="scroll-mt-6 space-y-4">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div role="tablist" aria-label="Filter videos" className="flex max-w-full shrink-0 gap-1 overflow-x-auto rounded-xl bg-subtle p-1">
             {tabs.map((t) => (
@@ -386,6 +390,10 @@ export function StudioHome({ initialProjects, schemaMissing, businessId, userId 
           initialMode={creating.mode}
           templateId={creating.templateId}
           onClose={() => setCreating(null)}
+          onBrowseTemplates={() => {
+            setCreating(null);
+            showTemplates();
+          }}
           onCreated={(id) => openEditor(id)}
         />
       )}
@@ -555,11 +563,13 @@ function CreateVideoModal({
   initialMode,
   templateId,
   onClose,
+  onBrowseTemplates,
   onCreated,
 }: {
   initialMode: "quick" | "template" | "blank";
   templateId?: string;
   onClose: () => void;
+  onBrowseTemplates: () => void;
   onCreated: (id: string) => void;
 }) {
   const ref = parseTemplateRef(templateId);
@@ -656,7 +666,7 @@ function CreateVideoModal({
                 ))}
                 <button
                   type="button"
-                  onClick={onClose}
+                  onClick={onBrowseTemplates}
                   className="flex flex-col gap-1 rounded-xl border border-border p-3 text-left text-sm hover:bg-subtle"
                   title="Close this and open the Templates tab"
                 >

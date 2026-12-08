@@ -51,6 +51,16 @@ describe('compose', () => {
     expect(['aerial', 'aerial-detail']).toContain(plan.shots.at(-1)!.role)
   })
 
+  it('keeps one timeline clip per shot: ramped sections become a constant speed', () => {
+    const drone = getBuiltInTemplate('cinematic-aerial')!
+    const plan = compose({ template: drone, clips: footage, targetSeconds: 60, fps: 30, beats: null, seed: 2, text: {}, includeBranding: false, style: getEditingStyle('cinematic') })
+    expect(plan.shots.length).toBeGreaterThan(3)
+    for (const s of plan.shots) {
+      expect(s.ramp).toBeNull()
+      expect(s.sourceSeconds).toBeCloseTo(s.outSeconds * s.speed, 5)
+    }
+  })
+
   it('does not reuse clips when there is enough footage and keeps interiors in shooting order', () => {
     const plan = compose({ template, clips: footage, targetSeconds: 60, fps: 30, beats: null, seed: 3, text: {}, includeBranding: false })
     const ids = plan.shots.map((s) => s.clipId)

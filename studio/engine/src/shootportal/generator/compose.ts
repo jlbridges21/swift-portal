@@ -378,6 +378,14 @@ export function compose(input: ComposeInput): EditPlan {
         sourceSeconds = finalOut
       }
     }
+    // One timeline clip per shot: the engine has no variable speed, so a ramp would mean slicing
+    // the shot into many short pieces (hard to edit, and every cut costs a decoder seek). Keep the
+    // ramp's overall pace as a constant speed; ramps stay available per clip in Speed & ramps.
+    if (ramp) {
+      speed = Math.round(Math.min(2.5, Math.max(0.4, sourceSeconds / Math.max(0.1, finalOut))) * 100) / 100
+      sourceSeconds = finalOut * speed
+      ramp = null
+    }
     let sourceStart = 0
     if (!isImage) {
       const avoid = usedWindows.get(clip.info.id) ?? []

@@ -39,7 +39,7 @@ The editor is a full multi-track timeline: trim, split, move, keyframes, transit
 
 - **Stabilize** — smooths shaky footage (choose strength; slight crop).
 - **Level horizon** — straightens tilted shots.
-- **Speed ramp** — presets like Slow to fast or Cinematic reveal, or draw your own curve. For smooth slow motion, shoot at 60 fps or more.
+- **Speed ramp** — presets like Slow to fast or Cinematic reveal, or draw your own curve. A ramp splits the clip into short pieces on the timeline; Quick Edit never adds one on its own. For smooth slow motion, shoot at 60 fps or more.
 - **Color** — grading looks, LUT import, copy and paste a grade to other clips. For DJI D-Log M, import DJI's official LUT once.
 - **Boundary and labels** — draw a property boundary or place a pin or label, then **Track** so it follows the ground as the drone moves. Check flagged frames. Boundaries are illustrations, not surveys.
 
@@ -78,3 +78,7 @@ When a client comments on a video you exported from Studio, open the review and 
 ## Studio on this computer
 
 On the Studio page, **Storage** shows what Studio keeps in this browser and lets you clear renders, downloaded footage copies and preview files. You can also choose **Playback performance** (Automatic, Best performance, Balanced, Best quality) and turn on **Open Studio without internet**, which keeps projects you've opened available when you're offline. Leave that off on shared computers.
+
+## Changing numbers quickly
+
+In the Properties panel, hover a property name (for example Shadow X). The cursor becomes a left-right arrow: drag right to increase the value, left to decrease it. Hold Shift for fine steps. Each drag is one undo step.

@@ -1,5 +1,6 @@
 import { memo, useState, useCallback, useRef, useEffect } from 'react'
 import { cn } from '@/shared/ui/cn'
+import { useScrubTarget } from './property-scrub'
 
 type MixedValue = number | 'mixed'
 
@@ -122,6 +123,21 @@ export const SliderInput = memo(function SliderInput({
 }: SliderInputProps) {
   const isMixed = value === 'mixed'
   const numericValue = isMixed ? (min + max) / 2 : value
+
+  // Dragging the row's label scrubs this value (see PropertyRow): full range in about 200px.
+  useScrubTarget({
+    value,
+    min,
+    max,
+    step,
+    perPixel: Math.max(step, (max - min) / 200),
+    disabled,
+    onLive: onLiveChange,
+    onCommit: onChange,
+    show: (v) => {
+      if (fillRef.current) fillRef.current.style.width = `${Math.max(0, Math.min(100, ((v - min) / (max - min || 1)) * 100))}%`
+    },
+  })
 
   // Refs
   const trackRef = useRef<HTMLDivElement>(null)

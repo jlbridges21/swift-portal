@@ -718,22 +718,7 @@ export const MediaLibrary = memo(function MediaLibrary({ onMediaSelect }: MediaL
               </DropdownMenu>
             </div>
 
-            <HeaderActionTooltip label={t('media.library.importMediaFromUrl')}>
-              <button
-                onClick={() => setShowImportUrlDialog(true)}
-                disabled={!currentProjectId}
-                className="flex items-center gap-1.5 h-7 px-2.5 rounded-md shrink-0 border
-                  bg-secondary border-border text-muted-foreground
-                  hover:text-primary hover:bg-primary/10 hover:border-primary/40
-                  disabled:opacity-40 disabled:cursor-not-allowed
-                  transition-colors duration-150"
-              >
-                <Link className="w-3.5 h-3.5" />
-                <span className={headerCompactLevel >= 2 ? 'hidden' : 'hidden @[360px]:inline'}>
-                  {t('media.library.url')}
-                </span>
-              </button>
-            </HeaderActionTooltip>
+            {/* ShootPortal: no Import from URL (removed by request). */}
 
             {maybeHostConfig() && (
               <HeaderActionTooltip

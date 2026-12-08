@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState, useEffect } from 'react'
 import { cn } from '@/shared/ui/cn'
+import { useScrubTarget } from './property-scrub'
 
 type MixedValue = number | 'mixed'
 
@@ -116,6 +117,19 @@ export function NumberInput({
       setLocalValue(nextValue)
     }
   }, [value, formatValue])
+
+  // Dragging the row's label scrubs this value (see PropertyRow).
+  useScrubTarget({
+    value,
+    min,
+    max,
+    step,
+    perPixel: step,
+    disabled: disabled || !scrubEnabled,
+    onLive: onLiveChange,
+    onCommit: onChange,
+    show: (v) => setLocalValue(formatValue(v)),
+  })
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setLocalValue(e.target.value)
