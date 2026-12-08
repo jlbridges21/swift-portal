@@ -3,14 +3,16 @@ import { useTranslation } from 'react-i18next'
 import { Blend, Info } from 'lucide-react'
 import { TransitionPreview } from './transition-preview/transition-preview'
 import {
-  addTransition,
-  updateTransition,
   useItemsStore,
   useTimelineSettingsStore,
   useTransitionsStore,
 } from '@/features/editor/deps/timeline-store'
 import { useSelectionStore } from '@/shared/state/selection'
 import { resolveTransitionTargetFromSelection } from '@/features/editor/deps/timeline-utils'
+import {
+  canSmartApplyTransition,
+  smartApplyTransition,
+} from '@/features/timeline/stores/actions/smart-transition'
 import type {
   WipeDirection,
   SlideDirection,
@@ -226,9 +228,9 @@ export const TransitionsPanel = memo(function TransitionsPanel() {
         timelineFps: currentFps,
       })
 
-      if (!info || (!info.hasExisting && !info.canApply)) return
+      if (!info) return
 
-      const { leftClipId, rightClipId, hasExisting, existingTransitionId } = info
+      const { leftClipId, rightClipId } = info
       const presentation = config.id
       const direction = (config.direction ?? config.defaultDirection) as
         | WipeDirection
@@ -236,23 +238,15 @@ export const TransitionsPanel = memo(function TransitionsPanel() {
         | FlipDirection
         | undefined
 
-      if (hasExisting && existingTransitionId) {
-        updateTransition(existingTransitionId, { presentation, direction })
-      } else {
-        addTransition(
-          leftClipId,
-          rightClipId,
-          'crossfade',
-          info.suggestedDurationInFrames,
-          presentation,
-          direction,
-        )
-      }
+      // ShootPortal: replaces an existing transition, or trims the clips to make room.
+      smartApplyTransition({ leftClipId, rightClipId, presentation, direction })
     },
     [],
   )
 
-  const hasValidClickTarget = !!adjacentInfo && (adjacentInfo.hasExisting || adjacentInfo.canApply)
+  const hasValidClickTarget =
+    !!adjacentInfo &&
+    (adjacentInfo.hasExisting || adjacentInfo.canApply || canSmartApplyTransition(adjacentInfo.leftClip, adjacentInfo.rightClip))
 
   return (
     <div className="h-full flex flex-col">

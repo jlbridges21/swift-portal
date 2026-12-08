@@ -372,7 +372,7 @@ export function clampDeltaToLastValidValue(
  * @param side 'start' for head handle, 'end' for tail handle
  * @returns Number of available frames for transition
  */
-function getAvailableHandle(
+export function getAvailableHandle(
   clip: TimelineItem,
   side: 'start' | 'end',
   timelineFps: number,

@@ -82,3 +82,14 @@ On the Studio page, **Storage** shows what Studio keeps in this browser and lets
 ## Changing numbers quickly
 
 In the Properties panel, hover a property name (for example Shadow X). The cursor becomes a left-right arrow: drag right to increase the value, left to decrease it. Hold Shift for fine steps. Each drag is one undo step.
+
+## Transitions between clips
+
+Open **Transitions** in the left toolbar and drag one onto the cut between two clips (or select a clip and click a transition to put it on the clip's next cut).
+
+- If the cut already has a transition, the new one replaces it.
+- If the clips have no spare footage past the cut, Studio trims a few frames off them at the cut to make room and slides the rest of that track left, so no gap is left. One Undo puts everything back.
+
+## Closing gaps
+
+Click the empty space between two clips to select it (it's outlined in blue), then press Delete or Backspace. The clips after it on that track slide left to close it. Music, titles and other tracks don't move, so check overlay timing and trim the end of the music if it now runs past the video. You can also right-click a gap and choose Close gap.

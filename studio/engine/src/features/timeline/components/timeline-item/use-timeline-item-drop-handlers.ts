@@ -10,7 +10,6 @@ import {
 } from '@/shared/state/transition-drag'
 import { useSelectionStore } from '@/shared/state/selection'
 import { useTimelineSettingsStore } from '../../stores/timeline-settings-store'
-import { addTransition } from '../../stores/timeline-actions'
 import type { TimelineActions } from '../../types'
 import { useItemsStore } from '../../stores/items-store'
 import { useTransitionsStore } from '../../stores/transitions-store'
@@ -19,6 +18,7 @@ import {
   hasTrackDropGhostPreviews,
   useTrackDropPreviewStore,
 } from '../../stores/track-drop-preview-store'
+import { canSmartApplyTransition, smartApplyTransition } from '@/features/timeline/stores/actions/smart-transition'
 import { resolveTransitionTargetForEdge } from '@/features/timeline/utils/transition-targets'
 import { resolveEffectiveTrackStates } from '@/features/timeline/utils/group-utils'
 import { isDragPointInsideElement, resolveEffectDropTargetIds } from '../../utils/effect-drop'
@@ -106,17 +106,9 @@ export function useTimelineItemDropHandlers({
         return
       }
 
-      if (target.hasExisting) {
-        dragState.clearPreview()
-        dragState.setInvalidHint({
-          x: e.clientX,
-          y: e.clientY,
-          message: 'Drop on the existing transition bridge to replace it',
-        })
-        return
-      }
-
-      if (!target.canApply) {
+      // ShootPortal: replacing a transition, or making room for one, is handled on drop.
+      const smart = target.hasExisting || canSmartApplyTransition(target.leftClip, target.rightClip)
+      if (!target.canApply && !smart) {
         dragState.clearPreview()
         dragState.setInvalidHint({
           x: e.clientX,
@@ -130,6 +122,11 @@ export function useTimelineItemDropHandlers({
       e.stopPropagation()
       e.dataTransfer.dropEffect = 'copy'
       dragState.setInvalidHint(null)
+      if (target.hasExisting) {
+        // Dropping here replaces the transition already on this cut.
+        dragState.clearPreview()
+        return
+      }
       dragState.setPreview({
         leftClipId: target.leftClipId,
         rightClipId: target.rightClipId,
@@ -170,7 +167,7 @@ export function useTimelineItemDropHandlers({
         allowDurationClamp: false,
       })
 
-      if (!target || target.hasExisting || !target.canApply) {
+      if (!target) {
         useTransitionDragStore.getState().clearDrag()
         return
       }
@@ -178,15 +175,13 @@ export function useTimelineItemDropHandlers({
       e.preventDefault()
       e.stopPropagation()
 
-      addTransition(
-        target.leftClipId,
-        target.rightClipId,
-        'crossfade',
-        target.suggestedDurationInFrames,
-        dragDescriptor.presentation,
-        dragDescriptor.direction,
-        target.alignment,
-      )
+      smartApplyTransition({
+        leftClipId: target.leftClipId,
+        rightClipId: target.rightClipId,
+        presentation: dragDescriptor.presentation,
+        direction: dragDescriptor.direction,
+        alignment: target.alignment,
+      })
       useTransitionDragStore.getState().clearDrag()
     },
     [item.id, trackLocked],

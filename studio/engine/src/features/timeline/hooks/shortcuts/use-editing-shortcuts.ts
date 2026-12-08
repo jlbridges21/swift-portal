@@ -32,6 +32,18 @@ import { useClearKeyframesDialogStore } from '@/shared/state/clear-keyframes-dia
 import { useResolvedHotkeys } from '@/features/timeline/deps/settings'
 import { useKeyframeSelectionStore } from '../../stores/keyframe-selection-store'
 
+import { closeGap, useGapSelectionStore } from '../../stores/gap-selection-store'
+
+/** ShootPortal: Delete on a selected gap closes it and slides later clips left. */
+function closeSelectedGap(): boolean {
+  const gap = useGapSelectionStore.getState().gap
+  if (!gap) return false
+  useGapSelectionStore.getState().setGap(null)
+  closeGap(gap)
+  return true
+}
+
+
 export function useEditingShortcuts(callbacks: TimelineShortcutCallbacks) {
   const hotkeys = useResolvedHotkeys()
   const selectedItemIds = useSelectionStore((s) => s.selectedItemIds)
@@ -90,6 +102,10 @@ export function useEditingShortcuts(callbacks: TimelineShortcutCallbacks) {
         event.stopPropagation()
         return
       }
+      if (closeSelectedGap()) {
+        event.preventDefault()
+        return
+      }
       if (selectedTransitionId) {
         event.preventDefault()
         removeTransition(selectedTransitionId)
@@ -131,6 +147,10 @@ export function useEditingShortcuts(callbacks: TimelineShortcutCallbacks) {
       if (deleteOwnedByPanel) {
         event.preventDefault()
         event.stopPropagation()
+        return
+      }
+      if (closeSelectedGap()) {
+        event.preventDefault()
         return
       }
       if (selectedTransitionId) {

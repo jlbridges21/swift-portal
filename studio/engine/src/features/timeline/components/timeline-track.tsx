@@ -11,7 +11,7 @@ import type {
 import type { MediaMetadata } from '@/types/storage'
 import { TransitionItem } from './transition-item'
 import { useTimelineSettingsStore } from '../stores/timeline-settings-store'
-import { addItem, addItems, closeGapAtPosition, setTracks } from '../stores/timeline-actions'
+import { addItem, addItems, setTracks } from '../stores/timeline-actions'
 import {
   registerTrackDropGhostOverlay,
   useTrackDropPreviewStore,
@@ -85,6 +85,7 @@ import {
 } from '../utils/drop-preview-owner'
 import { isDragPointInsideElement } from '../utils/effect-drop'
 import { frameToPixelsNow, pixelsToFrameNow } from '@/features/timeline/utils/zoom-conversions'
+import { closeGap, findGapAt, useGapSelectionStore } from '../stores/gap-selection-store'
 import type { LazyContextMenuEventInit } from '../utils/lazy-context-menu'
 import { captureContextMenuEventInit, replayContextMenuEvent } from '../utils/lazy-context-menu'
 import {
@@ -943,10 +944,35 @@ export const TimelineTrack = memo(function TimelineTrack({ track }: TimelineTrac
     [isFrameInGap],
   )
 
+  // ShootPortal: click a gap between clips to select it; Delete closes it (Resolve-style).
+  const selectedGap = useGapSelectionStore((s) => (s.gap?.trackId === track.id ? s.gap : null))
+  const handleTrackClick = useCallback(
+    (e: React.MouseEvent) => {
+      if (e.button !== 0 || e.shiftKey || e.metaKey || e.ctrlKey) return
+      const target = e.target as HTMLElement
+      if (target.closest('[data-item-id], [data-item-context-anchor], button')) return
+      if (!trackRef.current) return
+      const timelineContainer = trackRef.current.closest('.timeline-container') as HTMLElement | null
+      if (!timelineContainer) return
+      const containerRect = timelineContainer.getBoundingClientRect()
+      const frame = pixelsToFrameNow(e.clientX - containerRect.left + (timelineContainer.scrollLeft || 0))
+      const gap = findGapAt(useItemsStore.getState().itemsByTrackId[track.id] ?? [], frame)
+      if (gap && !isTrackLocked) {
+        useSelectionStore.getState().clearSelection()
+        useGapSelectionStore.getState().setGap({ trackId: track.id, ...gap })
+      } else if (useGapSelectionStore.getState().gap) {
+        useGapSelectionStore.getState().setGap(null)
+      }
+    },
+    [track.id, isTrackLocked],
+  )
+
   // Handle closing the gap
   const handleCloseGap = useCallback(() => {
     if (gapContextMenuRequest) {
-      closeGapAtPosition(track.id, gapContextMenuRequest.frame)
+      // ShootPortal: slide only this track's clips (never cut music or overlays on other tracks).
+      const gap = findGapAt(useItemsStore.getState().itemsByTrackId[track.id] ?? [], gapContextMenuRequest.frame)
+      if (gap) closeGap({ trackId: track.id, ...gap })
       setGapContextMenuRequest(null)
     }
   }, [gapContextMenuRequest, track.id])
@@ -1237,6 +1263,7 @@ export const TimelineTrack = memo(function TimelineTrack({ track }: TimelineTrac
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
         onContextMenu={handleContextMenu}
+        onClick={handleTrackClick}
       >
         <div className="relative" style={{ height: `${track.height}px` }}>
           <div
@@ -1246,6 +1273,17 @@ export const TimelineTrack = memo(function TimelineTrack({ track }: TimelineTrac
             style={{ width: '100%', contain: 'layout style' }}
           >
             {!isDropDisabled && <TrackDropGhostOverlay trackId={track.id} />}
+            {selectedGap && (
+              <div
+                aria-label="Selected gap — press Delete to close it"
+                title="Press Delete to close this gap"
+                className="pointer-events-none absolute inset-y-1 rounded-sm border-2 border-primary bg-primary/20"
+                style={{
+                  left: frameToPixelsNow(selectedGap.start),
+                  width: Math.max(2, frameToPixelsNow(selectedGap.end) - frameToPixelsNow(selectedGap.start)),
+                }}
+              />
+            )}
 
             {/* Render all items for this track - dimmed when the track is disabled */}
             <TimelineTrackItems

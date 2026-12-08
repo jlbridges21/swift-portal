@@ -9,6 +9,10 @@ import { usePlaybackStore } from '@/shared/state/playback'
 import { analyzeStabilization, resetStabilization } from './tools/stabilize-tool'
 import { drawBoundary, trackGraphic } from './tools/boundary-tool'
 import { applySpeedRamp, detectHorizon } from './tools/clip-tools'
+import { smartApplyTransition } from '@/features/timeline/stores/actions/smart-transition'
+import { useTransitionsStore } from '@/features/timeline/stores/transitions-store'
+import { useTimelineCommandStore } from '@/features/timeline/stores/timeline-command-store'
+import { trimItemEnd } from '@/features/timeline/stores/actions/edit/trim-actions'
 
 export function installDebugHooks(): void {
   ;(window as unknown as { __spStudioDebug: unknown }).__spStudioDebug = {
@@ -23,5 +27,13 @@ export function installDebugHooks(): void {
     ramp: (id: string, preset: string) => applySpeedRamp(id, preset as never),
     boundary: (id: string) => drawBoundary(id),
     track: (id: string) => trackGraphic(id, { hideUnreliable: true }),
+    transition: (leftClipId: string, rightClipId: string, presentation = 'fade') =>
+      smartApplyTransition({ leftClipId, rightClipId, presentation: presentation as never }),
+    transitions: () => useTransitionsStore.getState().transitions.map((t) => ({ left: t.leftClipId, right: t.rightClipId, dur: t.durationInFrames, presentation: t.presentation })),
+    trimEnd: (id: string, frames: number) => trimItemEnd(id, frames),
+    clearTransitions: () => useTransitionsStore.getState()._removeTransitionsForItems(useItemsStore.getState().items.map((i) => i.id)),
+    patch: (id: string, updates: Record<string, unknown>) => useItemsStore.getState()._updateItem(id, updates as never),
+    undo: () => useTimelineCommandStore.getState().undo(),
+    undoDepth: () => useTimelineCommandStore.getState().undoStack.length,
   }
 }
