@@ -101,7 +101,9 @@ function main() {
     readFileSync(depsHashFile, "utf8").trim() !== lockHash();
   if (needsInstall) {
     log("installing engine dependencies…");
-    run("npm", ["ci", "--no-audit", "--no-fund", "--loglevel=error"], engine);
+    // The engine's build tools are devDependencies; CI (Vercel) runs with
+    // NODE_ENV=production, which would skip them without --include=dev.
+    run("npm", ["ci", "--include=dev", "--no-audit", "--no-fund", "--loglevel=error"], engine);
     writeFileSync(depsHashFile, `${lockHash()}\n`);
   }
 
