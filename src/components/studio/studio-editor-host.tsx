@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AlertTriangle, ArrowLeft, Loader2, MonitorSmartphone } from "lucide-react";
 import { uploadMediaFile, type UploadProgressUpdate } from "@/lib/upload/media-upload-client";
+import { useStudioOfflineIdentity } from "./studio-storage-panel";
 
 /** Config passed to the engine (mirrors studio/engine/src/shootportal/host.ts, minus the bridge). */
 export interface StudioEditorHostConfig {
@@ -160,6 +161,7 @@ export function StudioEditorHost({
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<"loading" | "ready" | "phone" | "error">("loading");
+  useStudioOfflineIdentity(config.userId);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {

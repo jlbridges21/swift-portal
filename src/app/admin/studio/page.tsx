@@ -26,6 +26,8 @@ export default async function StudioPage() {
       schemaMissing={schemaMissing}
       canSaveToLibrary={isOwner}
       canUpload={isOwner || staffCan(profile, "media.upload")}
+      businessId={tenant.businessId}
+      userId={profile.id}
     />
   );
   if ((await getUiExperience(profile)).mode === "new") {

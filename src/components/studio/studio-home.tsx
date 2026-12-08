@@ -35,6 +35,7 @@ import { TemplateGallery } from "./template-gallery";
 import { ProjectPickerModal } from "./project-picker-modal";
 import { ExportHistoryModal } from "./export-history-modal";
 import { StudioInstallHint } from "./studio-install-hint";
+import { StudioStoragePanel } from "./studio-storage-panel";
 
 type Tab = "all" | "drafts" | "finished" | "archived" | "templates";
 type Sort = "updated" | "created" | "name";
@@ -95,9 +96,12 @@ export interface StudioHomeProps {
   schemaMissing: boolean;
   canSaveToLibrary: boolean;
   canUpload: boolean;
+  /** For the "Storage on this computer" panel (this business's Studio workspace). */
+  businessId?: string;
+  userId?: string;
 }
 
-export function StudioHome({ initialProjects, schemaMissing }: StudioHomeProps) {
+export function StudioHome({ initialProjects, schemaMissing, businessId, userId }: StudioHomeProps) {
   const [projects, setProjects] = useState(initialProjects);
   const [tab, setTab] = useState<Tab>("all");
   const [query, setQuery] = useState("");
@@ -211,6 +215,7 @@ export function StudioHome({ initialProjects, schemaMissing }: StudioHomeProps) 
         </div>
         <div className="flex items-center gap-2">
           <StudioInstallHint />
+          {businessId && <StudioStoragePanel businessId={businessId} userId={userId ?? null} />}
           <Button variant="accent" onClick={() => setCreating({ mode: "quick" })}>
             <Plus className="h-4 w-4" /> Create video
           </Button>

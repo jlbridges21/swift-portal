@@ -84,3 +84,16 @@ describe('media manifest', () => {
     expect('fileHandle' in manifest.m1!.meta).toBe(false)
   })
 })
+
+describe('performance presets', async () => {
+  const { playbackSettingsFor, resolvePreset } = await import('../performance')
+  it('maps presets to playback settings', () => {
+    expect(resolvePreset('auto', { recommendedPerformance: 'best-quality' })).toBe('best-quality')
+    expect(resolvePreset('balanced', { recommendedPerformance: 'best-quality' })).toBe('balanced')
+    expect(resolvePreset('nonsense', { recommendedPerformance: 'best-performance' })).toBe('best-performance')
+    expect(playbackSettingsFor('best-performance', { width: 1920, height: 1080 })).toMatchObject({ useProxy: true, previewQuality: 0.5 })
+    expect(playbackSettingsFor('balanced', { width: 1920, height: 1080 }).previewQuality).toBe(1)
+    expect(playbackSettingsFor('balanced', { width: 3840, height: 2160 }).previewQuality).toBe(0.5)
+    expect(playbackSettingsFor('best-quality', { width: 3840, height: 2160 })).toMatchObject({ useProxy: false, previewQuality: 1 })
+  })
+})

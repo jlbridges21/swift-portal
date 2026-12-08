@@ -112,6 +112,14 @@ const nextConfig = {
           { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
         ],
       },
+      // Studio's opt-in offline worker: always revalidate so fixes reach browsers quickly.
+      {
+        source: "/studio-sw.js",
+        headers: [
+          { key: "Cache-Control", value: "no-cache, max-age=0" },
+          { key: "X-Robots-Tag", value: "noindex" },
+        ],
+      },
       // Studio's built-in CC0 music (public/studio-music). Stable names → revalidate daily.
       {
         source: "/studio-music/:path*",

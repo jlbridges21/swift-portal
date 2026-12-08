@@ -17,7 +17,8 @@ import { ErrorBoundary } from '@/components/error-boundary'
 import { RouteErrorScreen } from '@/app/route-error'
 import { setWorkspaceRoot } from '@/infrastructure/storage/workspace-fs/root'
 import { routeTree } from '../routeTree.gen'
-import { getHostConfig } from './host'
+import { getHostConfig, hostApi } from './host'
+import { applyPerformancePreference } from './performance'
 import { getBusinessWorkspaceRoot, requestPersistentStorage } from './workspace'
 import { hydrateProject, type HydrateResult } from './project-hydrate'
 import { startCloudSync } from './cloud-sync'
@@ -107,6 +108,11 @@ export function StudioApp() {
         setState({ kind: 'unsupported', capabilities })
         return
       }
+      // Performance preset (Automatic = from the capability check). Never blocks opening.
+      void hostApi<{ prefs?: { performance?: string } }>('/preferences')
+        .catch(() => ({ prefs: undefined }))
+        .then((res) => applyPerformancePreference(res.prefs?.performance ?? 'auto', capabilities, config.project))
+        .catch(() => undefined)
       setState({ kind: 'booting', step: 'Opening your Studio workspace…' })
       const root = await getBusinessWorkspaceRoot(config.businessId)
       setWorkspaceRoot(root)

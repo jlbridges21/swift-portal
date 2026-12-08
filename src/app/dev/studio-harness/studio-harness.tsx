@@ -218,7 +218,7 @@ export function StudioHarness(props: {
     return (
       <div className="min-h-screen bg-background">
         <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-          <StudioHome initialProjects={sample} schemaMissing={false} canSaveToLibrary canUpload />
+          <StudioHome initialProjects={sample} schemaMissing={false} canSaveToLibrary canUpload businessId="00000000-0000-4000-8000-0000000000aa" userId="00000000-0000-4000-8000-0000000000c1" />
         </main>
       </div>
     );
