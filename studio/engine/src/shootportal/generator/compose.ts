@@ -57,6 +57,20 @@ export interface ComposeInput {
   /** Overlay text values (already resolved from property info / brand kit). */
   text: Partial<Record<OverlayKind, string>>
   includeBranding: boolean
+  /**
+   * Still photos: `hold` shows each photo for `seconds` (with a slow push-in) inside
+   * the template's sections; `montage` cuts all photos together as one fast run on
+   * the beat (about a beat or half-beat each), right after the opening.
+   */
+  stills?: { mode: 'hold' | 'montage'; seconds: number }
+}
+
+/** Seconds per photo in a montage: half a beat when that is still readable, else a beat. */
+export function montageShotSeconds(beats: BeatAnalysis | null): number {
+  if (!beats || beats.bpm <= 0) return 0.4
+  const beat = 60 / beats.bpm
+  const per = beat / 2 >= 0.28 ? beat / 2 : beat
+  return Math.max(0.25, Math.min(0.75, per))
 }
 
 export interface PlannedShot {
@@ -152,12 +166,34 @@ export function compose(input: ComposeInput): EditPlan {
   const style = input.style ?? null
   const pace = style?.pace ?? 1
   const template = input.template
-  const usable = input.clips.filter((c) => !c.excluded)
-  if (usable.length === 0) {
+  const included = input.clips.filter((c) => !c.excluded)
+  const stills = input.stills ?? { mode: 'hold' as const, seconds: 3 }
+  const montageClips =
+    stills.mode === 'montage' ? included.filter((c) => c.info.isImage).sort((a, b) => a.order - b.order).slice(0, 60) : []
+  const usable = stills.mode === 'montage' ? included.filter((c) => !c.info.isImage) : included
+  if (usable.length === 0 && montageClips.length === 0) {
     return { shots: [], overlays: [], totalSeconds: 0, warnings: ['No footage selected.'], seed: input.seed }
   }
-  const footageSeconds = usable.reduce((a, c) => a + (c.info.isImage ? 4 : c.info.duration), 0)
-  const target = resolveTarget(template, input.targetSeconds, footageSeconds)
+  const montagePer = montageShotSeconds(input.beats)
+  const montageShots: PlannedShot[] = montageClips.map((clip) => ({
+    clipId: clip.info.id,
+    sectionId: 'photo-montage',
+    role: effectiveRole(clip),
+    sourceStart: 0,
+    sourceSeconds: montagePer,
+    outSeconds: montagePer,
+    speed: 1,
+    ramp: null,
+    transitionIn: null,
+    transitionSeconds: 0,
+    motion: 'none',
+    isImage: true,
+  }))
+  const montageSeconds = montageShots.length * montagePer
+  if (usable.length === 0) return finishPlan(montageShots, [], template, input, warnings)
+  const footageSeconds = usable.reduce((a, c) => a + (c.info.isImage ? stills.seconds : c.info.duration), 0)
+  const requested = input.targetSeconds ? Math.max(6, input.targetSeconds - montageSeconds) : null
+  const target = Math.max(6, resolveTarget(template, requested, footageSeconds) - (input.targetSeconds ? 0 : montageSeconds * 0.5))
   const transitionStyle = style?.transition ?? template.transition
   const transitionSeconds = style?.transitionSeconds ?? template.transitionSeconds
   const beatSync = style?.beatSync ?? template.beatSync
@@ -278,6 +314,7 @@ export function compose(input: ComposeInput): EditPlan {
   const sum = desired.reduce((a, b) => a + b, 0)
   const scale = target / sum
   const durations = desired.map((d, i) => {
+    if (picked[i]!.clip.info.isImage) return Math.max(0.5, stills.seconds)
     const [lo, hi] = picked[i]!.section.shotSeconds
     return Math.max(lo * pace * 0.6, Math.min(hi * pace * 1.6, d * scale))
   })
@@ -365,7 +402,26 @@ export function compose(input: ComposeInput): EditPlan {
     })
   })
 
-  // 6) Overlays.
+  // Photo montage goes right after the opening section.
+  if (montageShots.length) {
+    const openingId = sections[0]?.id
+    let at = 0
+    shots.forEach((shot, i) => {
+      if (shot.sectionId === openingId) at = i + 1
+    })
+    shots.splice(at, 0, ...montageShots)
+  }
+  return finishPlan(shots, sections, template, input, warnings)
+}
+
+/** 6) Overlays + listing details on the final shot list. */
+function finishPlan(
+  shots: PlannedShot[],
+  sections: TemplateSection[],
+  template: TemplateDefinition,
+  input: ComposeInput,
+  warnings: string[],
+): EditPlan {
   const starts: number[] = []
   let acc = 0
   for (const s of shots) {
@@ -378,14 +434,17 @@ export function compose(input: ComposeInput): EditPlan {
     if (!input.includeBranding && BRANDING_OVERLAYS.has(kind)) return
     if (template.branding === 'none' && BRANDING_OVERLAYS.has(kind)) return
     const text = input.text[kind] ?? ''
-    const needsText = !['boundary', 'progress-bar', 'logo-intro', 'logo-outro', 'watermark', 'location-pin'].includes(kind)
+    // progress-bar needs a value too: an empty bar reads as a broken graphic.
+    const needsText = !['boundary', 'logo-intro', 'logo-outro', 'watermark', 'location-pin'].includes(kind)
     if (needsText && !text.trim()) return
     const shotStart = starts[shotIndex] ?? 0
     const shotLen = shots[shotIndex]?.outSeconds ?? 3
+    // Long enough to read: may run over the next couple of shots (fast cuts, photo montages).
+    const nextShots = (shots[shotIndex + 1]?.outSeconds ?? 0) + (shots[shotIndex + 2]?.outSeconds ?? 0) + (shots[shotIndex + 3]?.outSeconds ?? 0)
     const seconds =
       kind === 'agent-card' || kind === 'logo-outro' || kind === 'boundary'
         ? shotLen
-        : Math.min(shotLen + (shots[shotIndex + 1]?.outSeconds ?? 0), OVERLAY_SECONDS[kind] ?? 3)
+        : Math.min(shotLen + nextShots, OVERLAY_SECONDS[kind] ?? 3)
     const startSeconds = atEnd ? Math.max(shotStart, shotStart + shotLen - seconds) : shotStart + (kind === 'title-card' ? 0.4 : 0.2)
     overlays.push({ kind, startSeconds, seconds: Math.max(0.8, Math.min(seconds, total - startSeconds)), text, shotIndex })
   }
@@ -403,6 +462,26 @@ export function compose(input: ComposeInput): EditPlan {
         if (s.sectionId === section.id) addOverlay(section.perShotOverlay!, i)
       })
     }
+  }
+  // Listing details the user typed always make it into the video, even when this
+  // template's sections don't place them: address early, specs + price a third of the
+  // way in (stacked), agent + call to action on the closing shot (branding rules apply).
+  if (shots.length > 0) {
+    const placed = new Set(overlays.map((o) => o.kind))
+    const last = shots.length - 1
+    // Titles go on real footage, not on a half-second montage photo (unless that's all there is).
+    const candidates = shots.map((_, i) => i).filter((i) => shots[i]!.sectionId !== 'photo-montage')
+    const pool = candidates.length ? candidates : shots.map((_, i) => i)
+    const at = (fraction: number) => pool[Math.min(pool.length - 1, Math.max(0, Math.round((pool.length - 1) * fraction)))]!
+    const titleOnFirst = placed.has('title-card') || placed.has('hook-text')
+    const addressShot = titleOnFirst && pool.length >= 2 ? Math.max(pool[1]!, at(0.12)) : pool[0]!
+    if (!placed.has('address-lower-third')) addOverlay('address-lower-third', addressShot)
+    const after = pool.find((i) => i > addressShot) ?? addressShot
+    const detailsShot = Math.max(after, at(0.33))
+    if (!placed.has('specs')) addOverlay('specs', detailsShot)
+    if (!placed.has('price')) addOverlay('price', detailsShot)
+    if (!placed.has('agent-card')) addOverlay('agent-card', last, true)
+    if (!placed.has('cta')) addOverlay('cta', last, true)
   }
   if (input.includeBranding && template.branding !== 'none' && input.text.watermark !== undefined) {
     overlays.push({ kind: 'watermark', startSeconds: 0, seconds: total, text: '', shotIndex: 0 })

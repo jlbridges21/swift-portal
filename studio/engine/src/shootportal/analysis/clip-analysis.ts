@@ -26,6 +26,8 @@ export interface ClipInfo {
   width: number
   height: number
   isImage?: boolean
+  /** Camera family from file metadata (make/model/encoder tags), when known. */
+  camera?: 'drone' | 'phone' | 'camera' | null
 }
 
 export type QualityWarning =
@@ -83,23 +85,30 @@ export function sharpnessScore(m: FrameMetrics): number {
 
 export function guessRole(info: ClipInfo, samples: ClipSample[], motion: number): { role: FootageRole; confidence: number } {
   const ms = samples.map((s) => s.metrics)
-  const sky = median(ms.map((m) => m.skyTop))
+  const blueSky = median(ms.map((m) => m.skyTop))
+  // Sunset / hazy skies aren't blue or white but are bright and smooth.
+  const sky = Math.max(blueSky, median(ms.map((m) => m.brightSmoothTop ?? 0)) * 0.85)
   const green = median(ms.map((m) => m.green))
   const warm = median(ms.map((m) => m.warmLight))
+  const soil = median(ms.map((m) => m.soil ?? 0))
   const focusRatio = median(ms.map((m) => m.centerFocusRatio))
   const name = info.fileName.toLowerCase()
-  const droneName = /^dji_|_d\.mp4$|dji/.test(name)
   const fpvName = /fpv|avata|gopro|^gx\d|^gh\d/.test(name)
+  // The camera is the strongest cheap signal: drones record DJI_xxxx files and tag
+  // their make in the metadata; phones tag theirs (Apple, Samsung, Google…).
+  const drone = info.camera === 'drone' || (info.camera == null && /^dji_|dji/.test(name))
+  const handheld = info.camera === 'phone' || info.camera === 'camera'
 
   const scores: Partial<Record<FootageRole, number>> = {}
-  // Sky alone can't separate a drone shot from a ground-level exterior; the strongest
-  // cheap signal is the camera itself (DJI drones name files DJI_xxxx). Without it,
-  // sky + ground leans "exterior", and the user confirms in the review step.
-  scores.aerial = sky * 1.0 + green * 0.8 + (droneName ? 0.8 : 0) - warm * 1.2 + (motion < 2.5 ? 0.1 : 0)
-  scores['aerial-detail'] = (droneName ? 0.55 : 0) + green * 0.4 + sky * 0.3 - warm
-  scores.exterior = sky * 0.9 + green * 0.6 - warm * 0.8 + (droneName ? -0.2 : 0.35)
-  scores.interior = warm * 2.2 + (sky < 0.08 ? 0.4 : -0.3) + (droneName ? -0.4 : 0.1) - green * 0.8
-  scores.detail = (focusRatio > 1.8 ? 0.6 : 0) + (motion < 1 ? 0.2 : -0.2) + (sky < 0.05 ? 0.1 : -0.3)
+  scores.aerial = sky * 0.9 + green * 0.5 + (drone ? 0.9 : 0) - (handheld ? 0.9 : 0) + (motion < 2.5 ? 0.1 : 0) - soil * 0.3
+  scores['aerial-detail'] = (drone ? 0.6 : -0.5) + green * 0.3 + (sky < 0.04 ? 0.2 : 0) - soil * 0.4
+  // Bare earth / clay / sand with little vegetation reads as a site or lot under construction.
+  scores.construction = soil * 2.4 - green * 1.2 + (drone ? 0.15 : 0) - (sky > 0.3 ? 0.15 : 0)
+  scores.exterior = sky * 0.9 + green * 0.6 - soil * 0.4 + (drone ? -0.45 : 0.35)
+  // Interiors: no sky, warm light, little vegetation or earth. Drones almost never film
+  // inside (FPV fly-throughs are classified as FPV).
+  scores.interior = drone ? -1 : warm * 1.8 + (sky < 0.06 ? 0.35 : -0.6) - green * 1.0 - soil * 0.5 + (handheld ? 0.05 : 0)
+  scores.detail = (focusRatio > 1.8 ? 0.6 : 0) + (motion < 1 ? 0.2 : -0.2) + (sky < 0.05 ? 0.1 : -0.3) - (drone ? 0.6 : 0)
   scores.fpv = (fpvName ? 0.8 : 0) + (motion > 4 ? 0.6 : 0) + (info.fps >= 50 && motion > 3 ? 0.2 : 0)
 
   const ranked = (Object.entries(scores) as Array<[FootageRole, number]>).sort((a, b) => b[1] - a[1])
@@ -155,9 +164,7 @@ export function analyzeClip(info: ClipInfo, samples: ClipSample[]): ClipAnalysis
   const vertical = info.height > info.width
   if (vertical) warnings.push('vertical')
 
-  const { role, confidence } = info.isImage
-    ? { role: 'detail' as FootageRole, confidence: 0.3 }
-    : guessRole(info, samples, motion)
+  const { role, confidence } = guessRole(info, samples, motion)
 
   const sorted = [...sampleScores].sort((a, b) => b - a)
   const topCount = Math.max(1, Math.ceil(sorted.length * 0.4))

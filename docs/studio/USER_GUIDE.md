@@ -16,16 +16,20 @@ Choose the shape (16:9, 9:16 vertical, 1:1, 4:5), the frame rate, and optionally
 
 ## 1. Footage
 
-- **From ShootPortal:** browse your media by project, search, select several, **Use selected**. Studio keeps an editing copy on this computer; nothing is duplicated in your ShootPortal storage.
-- **From this computer:** drop files or whole folders (SD cards and drives work) or **Choose files**. Your originals stay where they are.
+- **From ShootPortal:** pick a project, filter to **Videos** or **Photos**, tap clips or **Select all**, then **Use selected**. A project's videos are preselected. Studio keeps an editing copy on this computer; nothing is duplicated in your ShootPortal storage. RAW and HEIC photos can't be used (use the JPEG).
+- **From this computer:** drop videos, photos or whole folders (SD cards and drives work) or **Choose files**. Your originals stay where they are.
 
 ## 2. Review
 
-Studio looks at every clip (on your computer) and labels it: aerial, exterior, interior, detail, FPV, and so on, with warnings for shaky, dark, overexposed or soft shots. Fix any label, untick clips you don't want, and pin must-have shots.
+Studio looks at every clip and photo (on your computer) and labels it: aerial, exterior, interior, construction, detail, FPV, and so on, with warnings for shaky, dark, overexposed or soft shots. It uses the camera recorded in the file (a DJI drone, a phone) and the colors in the picture, so labels are a best guess: each row has a thumbnail so you can check, and "Not sure, please check" marks the weak guesses. Fix any label, untick clips you don't want, and pin must-have shots.
 
 ## 3. Style and music
 
-Choose the video type, style, length (or Automatic), music (20 licensed tracks, free to use commercially), the camera color profile (Standard, DJI D-Log, D-Log M, HLG) and the titles. **Include branding** adds your logo, agent card and call to action.
+Choose the video type, style, length (or Automatic), music, the camera color profile (Standard, DJI D-Log, D-Log M, HLG) and the listing details.
+
+- **Music:** 20 licensed tracks, free to use commercially. Press play on any track to listen before you choose; the top line shows the one selected. Until you pick one, Studio picks a track that suits the video type.
+- **Photos** (when you added any): **Show each photo** for 1.5–5 seconds with a slow push-in, or **Quick photo montage**, which cuts all your photos together on the beat (about half a second each) right after the opening.
+- **Listing details:** everything you fill in (address, price, beds, baths, square feet, agent, phone, brokerage, call to action, construction progress) appears as titles in the video, even if the chosen video type doesn't normally show it. A price typed as `549000` shows as `$549,000`. **Include branding** adds your logo, agent card and call to action.
 
 **Generate video** builds the edit. Everything in it is a normal clip, title or transition you can change.
 
@@ -40,6 +44,8 @@ The editor is a full multi-track timeline: trim, split, move, keyframes, transit
 - **Boundary and labels** — draw a property boundary or place a pin or label, then **Track** so it follows the ground as the drone moves. Check flagged frames. Boundaries are illustrations, not surveys.
 
 Left sidebar: **Library** (ShootPortal media, backing up local footage), **Media**, **Music**, **Text**, **Shapes**, **Effects**, **Transitions**, **Brand** (business and agent brand kits).
+
+**Brand tab:** the agent name, phone, brokerage and call to action you typed in Quick Edit are already filled in. Hover over **Logo** or **Headshot** and choose **Upload from library** (photos in ShootPortal) or **Upload from computer**. **Apply to this video** updates the branding titles and images; the headshot is placed above the agent card. Changes to business branding apply to this video only; **Save as agent kit** keeps them for next time.
 
 Top bar: save status (Saved / Offline · saved on this computer / Saved elsewhere), **Version history** (automatic versions, named checkpoints, restore), **Save as template**, **Regenerate** (a new variation from the same footage; your current edit is kept in Version history).
 

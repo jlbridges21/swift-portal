@@ -10,19 +10,20 @@
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { AlertTriangle, ArrowLeft, ArrowRight, Check, CloudDownload, FolderOpen, HardDrive, Loader2, Pin, Sparkles, Upload } from 'lucide-react'
+import { AlertTriangle, ArrowLeft, ArrowRight, Check, CloudDownload, FolderOpen, HardDrive, Loader2, Pause, Pin, Play, Sparkles, Upload } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/shared/ui/cn'
 import type { MediaMetadata } from '@/types/storage'
 import { getMediaForProject } from '@/infrastructure/storage'
+import { mediaLibraryService } from '@/features/media-library/services/media-library-service'
 import { BUILT_IN_TEMPLATES, getBuiltInTemplate } from '@sp-catalog/templates'
 import { parseTemplateRef, sanitizeCustomTemplateDefinition, type CustomTemplateDefinition } from '@sp-catalog/custom-template'
 import { customTemplateShell, resolveCustomGraphics } from '../generator/compose-custom'
 import { EDITING_STYLES, QUICK_DURATIONS, QUICK_VIDEO_TYPES, getEditingStyle } from '@sp-catalog/styles'
-import { MUSIC_TRACKS, recommendTracks } from '@sp-catalog/music'
-import { FOOTAGE_ROLE_LABELS, type EditingStyleId, type FootageRole, type OverlayKind } from '@sp-catalog/types'
+import { MUSIC_TRACKS, recommendTracks, type MusicTrack } from '@sp-catalog/music'
+import { FOOTAGE_ROLE_LABELS, type EditingStyleId, type FootageRole, type MusicMood, type OverlayKind } from '@sp-catalog/types'
 import { getHostConfig, hostApi } from '../host'
 import { importLibraryAsset } from '../library-import'
 import type { ClipAnalysis } from '../analysis/clip-analysis'
@@ -65,6 +66,8 @@ interface SavedGeneration {
   includeBranding?: boolean
   seed?: number
   info?: Record<string, string>
+  stillsMode?: 'hold' | 'montage'
+  stillSeconds?: number
   rows?: Array<{ id: string; role?: FootageRole; excluded?: boolean; pinned?: boolean }>
 }
 
@@ -119,8 +122,10 @@ export function SetupWizard({ onDone, onSkip, regenerate = false }: { onDone: ()
   const [durationId, setDurationId] = useState<string>(prev?.durationId ?? (isTemplate && template0 ? String(template0.defaultDuration) : 'auto'))
   const [customDuration, setCustomDuration] = useState(prev?.customDuration ?? '')
   const [musicId, setMusicId] = useState<string | null>(prev?.musicId ?? null)
+  // Until the user picks a track, the pick follows the video type's recommendation.
+  const [musicTouched, setMusicTouched] = useState(prev?.musicId !== undefined)
   const text: Partial<Record<OverlayKind, string>> = {}
-  const [info, setInfo] = useState({ address: '', price: '', beds: '', baths: '', sqft: '', agent: '', phone: '', brokerage: '', cta: '', acreage: '', title: '', ...(prev?.info ?? {}) })
+  const [info, setInfo] = useState({ address: '', price: '', beds: '', baths: '', sqft: '', agent: '', phone: '', brokerage: '', cta: '', acreage: '', title: '', progress: '', ...(prev?.info ?? {}) })
   const [includeBranding, setIncludeBranding] = useState(prev?.includeBranding ?? true)
   const [brand, setBrand] = useState<{ primaryColor: string; accentColor: string | null; logoUrl: string | null; headshotUrl: string | null }>({
     primaryColor: config.brand.primaryColor,
@@ -129,6 +134,8 @@ export function SetupWizard({ onDone, onSkip, regenerate = false }: { onDone: ()
     headshotUrl: null,
   })
   const [profile, setProfile] = useState<SourceProfileId>(prev?.profile ?? 'standard')
+  const [stillsMode, setStillsMode] = useState<'hold' | 'montage'>(prev?.stillsMode ?? 'hold')
+  const [stillSeconds, setStillSeconds] = useState(prev?.stillSeconds ?? 3)
   const [limitedRange, setLimitedRange] = useState(true)
   const [hasDlogM, setHasDlogM] = useState(false)
   const [seed] = useState(() => Math.floor(Math.random() * 1e9))
@@ -168,8 +175,8 @@ export function SetupWizard({ onDone, onSkip, regenerate = false }: { onDone: ()
       return
     }
     const rec = recommendTracks(template.musicMoods, 1)[0]
-    setMusicId((current) => current ?? rec?.id ?? null)
-  }, [template, saved])
+    if (!musicTouched) setMusicId(rec?.id ?? null)
+  }, [template, saved, musicTouched])
 
   const addMedia = (list: MediaMetadata[]) => setMedia((prev) => [...prev, ...list.filter((m) => !prev.some((p) => p.id === m.id))])
 
@@ -221,16 +228,21 @@ export function SetupWizard({ onDone, onSkip, regenerate = false }: { onDone: ()
       return
     }
     setStep('generating')
+    // "549000" or "$549,000" -> "$549,000"; anything else ("Call for price") as typed.
+    const price = /^\$?[\d,]+(\.\d+)?$/.test(info.price.trim())
+      ? `$${Number(info.price.replace(/[$,]/g, '')).toLocaleString('en-US', { maximumFractionDigits: 0 })}`
+      : info.price.trim()
     const specs = [info.beds && `${info.beds} bd`, info.baths && `${info.baths} ba`, info.sqft && `${info.sqft} sq ft`].filter(Boolean).join(' · ')
     const agentLine = [info.agent, info.phone, info.brokerage].filter(Boolean).join(' · ')
     const overlayText: Partial<Record<OverlayKind, string>> = {
       'title-card': info.title || info.address.split(',')[0] || '',
       'address-lower-third': info.address,
       specs,
-      price: info.price,
+      price,
       'agent-card': agentLine,
       cta: info.cta || (agentLine ? 'Schedule a private showing' : ''),
       'acreage-label': info.acreage,
+      'progress-bar': info.progress,
       'hook-text': info.title || (info.address ? `Inside ${info.address.split(',')[0]}` : ''),
       'just-listed-badge': 'Just Listed',
       'sold-badge': 'Sold',
@@ -255,6 +267,7 @@ export function SetupWizard({ onDone, onSkip, regenerate = false }: { onDone: ()
           clips: usable.map((r) => ({ media: r.media, analysis: r.analysis!, role: r.role, excluded: r.excluded, pinned: r.pinned, order: r.order })),
           musicTrackId: musicId,
           ownMusicMediaId: null,
+          stills: { mode: stillsMode, seconds: stillSeconds },
           text: overlayText,
           includeBranding: includeBranding && template.branding !== 'none',
           brand,
@@ -291,7 +304,7 @@ export function SetupWizard({ onDone, onSkip, regenerate = false }: { onDone: ()
       )
       try {
         const remember: SavedGeneration = {
-          videoType, styleId, durationId, customDuration, musicId, profile, includeBranding, seed: nextSeed, info,
+          videoType, styleId, durationId, customDuration, musicId, profile, includeBranding, seed: nextSeed, info, stillsMode, stillSeconds,
           rows: rows.map((r) => ({ id: r.media.id, role: r.role, excluded: r.excluded, pinned: r.pinned })),
         }
         localStorage.setItem(GEN_KEY(config.projectId), JSON.stringify(remember))
@@ -300,7 +313,13 @@ export function SetupWizard({ onDone, onSkip, regenerate = false }: { onDone: ()
       }
       void hostApi(`/projects/${config.projectId}`, {
         method: 'PATCH',
-        json: { settings: { generation: { videoType, styleId, durationId, musicId, profile, seed: nextSeed, includeBranding } } },
+        json: {
+          settings: {
+            generation: { videoType, styleId, durationId, musicId, profile, seed: nextSeed, includeBranding, stillsMode, stillSeconds },
+            // Listing / agent details, so the Brand tab and Regenerate can reuse them.
+            listing: info,
+          },
+        },
       }).catch(() => undefined)
       toast.success(regenerate ? 'Your new version is ready' : 'Your first cut is ready', {
         description: warnings.length
@@ -318,6 +337,7 @@ export function SetupWizard({ onDone, onSkip, regenerate = false }: { onDone: ()
   }
 
   const includedCount = rows.filter((r) => r.analysis && !r.excluded).length
+  const stillCount = rows.filter((r) => r.analysis && !r.excluded && r.media.mimeType.startsWith('image/')).length
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
@@ -367,7 +387,7 @@ export function SetupWizard({ onDone, onSkip, regenerate = false }: { onDone: ()
                 <p className="flex items-center gap-2 text-sm font-medium">
                   <HardDrive className="h-4 w-4" /> From this computer
                 </p>
-                <p className="text-xs text-muted-foreground">Drop files or a folder here — SD cards and external drives work too.</p>
+                <p className="text-xs text-muted-foreground">Drop videos, photos or a folder here. SD cards and external drives work too.</p>
                 <div className="flex flex-wrap gap-2">
                   <Button size="sm" onClick={() => void runImport((p) => importFromPicker(config.projectId, p))}>
                     <Upload className="mr-1 h-3.5 w-3.5" /> Choose files
@@ -445,6 +465,7 @@ export function SetupWizard({ onDone, onSkip, regenerate = false }: { onDone: ()
                       disabled={!r.analysis}
                       onChange={() => setRows((list) => list.map((x, j) => (j === i ? { ...x, excluded: !x.excluded } : x)))}
                     />
+                    <MediaThumb media={r.media} />
                     <span className="min-w-0 flex-1 truncate font-medium">{r.media.fileName}</span>
                     {r.analysis ? (
                       <>
@@ -452,7 +473,7 @@ export function SetupWizard({ onDone, onSkip, regenerate = false }: { onDone: ()
                           aria-label="Shot type"
                           value={r.role ?? r.analysis.role}
                           onChange={(e) => setRows((list) => list.map((x, j) => (j === i ? { ...x, role: e.target.value as FootageRole } : x)))}
-                          className="h-7 rounded border border-border bg-background px-1"
+                          className="h-7 w-36 rounded border border-border bg-background px-1"
                         >
                           {(Object.keys(FOOTAGE_ROLE_LABELS) as FootageRole[]).map((role) => (
                             <option key={role} value={role}>
@@ -460,11 +481,9 @@ export function SetupWizard({ onDone, onSkip, regenerate = false }: { onDone: ()
                             </option>
                           ))}
                         </select>
-                        {!r.role && (
-                          <span className={cn('text-[11px]', r.analysis.roleConfidence < 0.4 ? 'text-amber-300' : 'text-muted-foreground')}>
-                            {r.analysis.roleConfidence < 0.4 ? 'Not sure — please check' : `${Math.round(r.analysis.roleConfidence * 100)}% sure`}
-                          </span>
-                        )}
+                        <span className={cn('w-36 text-[11px]', !r.role && r.analysis.roleConfidence < 0.4 ? 'text-amber-300' : 'text-muted-foreground')}>
+                          {r.role ? 'Set by you' : r.analysis.roleConfidence < 0.4 ? 'Not sure, please check' : `${Math.round(r.analysis.roleConfidence * 100)}% sure`}
+                        </span>
                         <span className="text-muted-foreground">Quality {Math.round(r.analysis.score * 100)}</span>
                         {r.analysis.warnings.filter((w) => WARNING_LABEL[w]).map((w) => (
                           <span key={w} className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] text-amber-200">
@@ -576,25 +595,54 @@ export function SetupWizard({ onDone, onSkip, regenerate = false }: { onDone: ()
                 <p className="mt-1 text-[11px] text-muted-foreground">{template.name} works best between {template.durationRange[0]} and {template.durationRange[1]} seconds.</p>
               </fieldset>
               )}
+              {stillCount > 0 && !saved && (
+                <fieldset>
+                  <legend className="mb-2 text-sm font-medium">Photos ({stillCount})</legend>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    <label className={cn('flex cursor-pointer gap-2 rounded-lg border p-2 text-xs', stillsMode === 'hold' ? 'border-primary bg-primary/10' : 'border-border')}>
+                      <input type="radio" name="sp-stills" checked={stillsMode === 'hold'} onChange={() => setStillsMode('hold')} />
+                      <span>
+                        <span className="block font-medium">Show each photo</span>
+                        <span className="text-muted-foreground">Photos mix in with your clips, with a slow push-in.</span>
+                        {stillsMode === 'hold' && (
+                          <span className="mt-1.5 flex flex-wrap gap-1">
+                            {[1.5, 2, 3, 4, 5].map((sec) => (
+                              <button
+                                key={sec}
+                                type="button"
+                                aria-pressed={stillSeconds === sec}
+                                onClick={() => setStillSeconds(sec)}
+                                className={cn('rounded-full border px-2 py-0.5', stillSeconds === sec ? 'border-primary bg-primary/15' : 'border-border')}
+                              >
+                                {sec} s
+                              </button>
+                            ))}
+                          </span>
+                        )}
+                      </span>
+                    </label>
+                    <label className={cn('flex cursor-pointer gap-2 rounded-lg border p-2 text-xs', stillsMode === 'montage' ? 'border-primary bg-primary/10' : 'border-border')}>
+                      <input type="radio" name="sp-stills" checked={stillsMode === 'montage'} onChange={() => setStillsMode('montage')} />
+                      <span>
+                        <span className="block font-medium">Quick photo montage</span>
+                        <span className="text-muted-foreground">
+                          All photos in a fast run on the beat (about half a second each), right after the opening.
+                        </span>
+                      </span>
+                    </label>
+                  </div>
+                </fieldset>
+              )}
               <fieldset>
                 <legend className="mb-2 text-sm font-medium">Music</legend>
-                <select value={musicId ?? ''} onChange={(e) => setMusicId(e.target.value || null)} className="h-9 w-full rounded-md border border-border bg-background px-2 text-sm" aria-label="Music">
-                  <option value="">No music</option>
-                  <optgroup label="Recommended">
-                    {recommendTracks(template.musicMoods, 6).map((t) => (
-                      <option key={`r-${t.id}`} value={t.id}>
-                        {t.title} — {t.artist}
-                      </option>
-                    ))}
-                  </optgroup>
-                  <optgroup label="All tracks">
-                    {MUSIC_TRACKS.map((t) => (
-                      <option key={t.id} value={t.id}>
-                        {t.title} — {t.artist}
-                      </option>
-                    ))}
-                  </optgroup>
-                </select>
+                <MusicPicker
+                  value={musicId}
+                  onChange={(id) => {
+                    setMusicTouched(true)
+                    setMusicId(id)
+                  }}
+                  moods={template.musicMoods}
+                />
                 <p className="mt-1 text-[11px] text-muted-foreground">
                   {saved
                     ? 'Your template’s music is selected. Shot timing stays as saved, so cuts don’t move to a new beat.'
@@ -655,7 +703,8 @@ export function SetupWizard({ onDone, onSkip, regenerate = false }: { onDone: ()
               </fieldset>
             </div>
             <aside className="space-y-3 rounded-xl border border-border p-4">
-              <h3 className="text-sm font-medium">Titles (optional)</h3>
+              <h3 className="text-sm font-medium">Listing details</h3>
+              <p className="text-[11px] text-muted-foreground">Everything you fill in appears as titles in the video. You can edit or move them in the editor.</p>
               {(
                 [
                   ['title', 'Title'],
@@ -665,6 +714,7 @@ export function SetupWizard({ onDone, onSkip, regenerate = false }: { onDone: ()
                   ['baths', 'Baths'],
                   ['sqft', 'Sq ft'],
                   ...(template.sections.some((s) => s.overlays?.includes('acreage-label')) ? [['acreage', 'Acreage']] : []),
+                  ...(template.sections.some((s) => s.overlays?.includes('progress-bar')) ? [['progress', 'Construction progress (%)']] : []),
                   ['agent', 'Agent name'],
                   ['phone', 'Phone'],
                   ['brokerage', 'Brokerage'],
@@ -676,7 +726,7 @@ export function SetupWizard({ onDone, onSkip, regenerate = false }: { onDone: ()
                   <Input className="mt-0.5 h-8 text-xs" value={info[key]} onChange={(e) => setInfo((i) => ({ ...i, [key]: e.target.value }))} />
                 </label>
               ))}
-              <p className="text-[10px] text-muted-foreground">Leave blank to skip a title. Acreage and boundaries are your annotations, not a survey.</p>
+              <p className="text-[10px] text-muted-foreground">Leave a field blank to skip it. Acreage and boundaries are your annotations, not a survey.</p>
               {template.branding !== 'none' ? (
                 <label className="flex items-center gap-2 text-xs">
                   <input type="checkbox" checked={includeBranding} onChange={(e) => setIncludeBranding(e.target.checked)} /> Include branding (logo, agent, call to action)
@@ -708,13 +758,30 @@ export function SetupWizard({ onDone, onSkip, regenerate = false }: { onDone: ()
   )
 }
 
+interface LibraryAsset {
+  id: string
+  title: string
+  kind: string
+  mimeType: string | null
+  thumbnailUrl: string | null
+  fileSize: number | null
+  durationSeconds: number | null
+}
+
+/** Browsers decode JPEG, PNG and WebP stills; RAW and HEIC stills are skipped. */
+function usable(a: LibraryAsset): boolean {
+  if (a.kind !== 'photo') return true
+  return !a.mimeType || /^image\/(jpeg|png|webp)$/i.test(a.mimeType)
+}
+
 /** Compact ShootPortal-library picker used in the wizard's first step. */
 function LibraryPick({ onImported }: { onImported: (media: MediaMetadata[]) => void }) {
   const config = getHostConfig()
   const [projects, setProjects] = useState<Array<{ id: string; name: string }>>([])
   const [projectId, setProjectId] = useState<string>(config.project.shootportalProjectId ?? 'all')
-  const [assets, setAssets] = useState<Array<{ id: string; title: string; kind: string; thumbnailUrl: string | null; fileSize: number | null }> | null>(null)
+  const [assets, setAssets] = useState<LibraryAsset[] | null>(null)
   const [selected, setSelected] = useState<string[]>([])
+  const [kind, setKind] = useState<'all' | 'video' | 'photo'>('all')
   const [progress, setProgress] = useState<string | null>(null)
 
   useEffect(() => {
@@ -722,13 +789,18 @@ function LibraryPick({ onImported }: { onImported: (media: MediaMetadata[]) => v
   }, [])
   useEffect(() => {
     setAssets(null)
-    void hostApi<{ assets: Array<{ id: string; title: string; kind: string; thumbnailUrl: string | null; fileSize: number | null }> }>(`/media?project=${projectId}&type=all`)
+    void hostApi<{ assets: LibraryAsset[] }>(`/media?project=${projectId}&type=all`)
       .then((d) => {
         setAssets(d.assets)
+        // A project's videos are preselected; photos are one click away ("Select all" or tap).
         setSelected(projectId !== 'all' ? d.assets.filter((a) => a.kind === 'video').map((a) => a.id) : [])
       })
       .catch(() => setAssets([]))
   }, [projectId])
+
+  const shown = (assets ?? []).filter((a) => kind === 'all' || a.kind === kind)
+  const videoCount = (assets ?? []).filter((a) => a.kind === 'video').length
+  const photoCount = (assets ?? []).filter((a) => a.kind === 'photo').length
 
   const run = async () => {
     const imported: MediaMetadata[] = []
@@ -759,27 +831,69 @@ function LibraryPick({ onImported }: { onImported: (media: MediaMetadata[]) => v
           </option>
         ))}
       </select>
-      <div className="max-h-48 overflow-y-auto">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex gap-1" role="group" aria-label="Show">
+          {(['all', 'video', 'photo'] as const).map((k) => (
+            <button
+              key={k}
+              type="button"
+              aria-pressed={kind === k}
+              onClick={() => setKind(k)}
+              className={cn('rounded-full border px-2 py-0.5 text-[11px]', kind === k ? 'border-primary bg-primary/15' : 'border-border text-muted-foreground')}
+            >
+              {k === 'all' ? 'All' : k === 'video' ? `Videos (${videoCount})` : `Photos (${photoCount})`}
+            </button>
+          ))}
+        </div>
+        {shown.some((a) => usable(a)) && (
+          <button
+            type="button"
+            className="text-[11px] text-primary hover:underline"
+            onClick={() => {
+              const ids = shown.filter(usable).map((a) => a.id)
+              const all = ids.every((id) => selected.includes(id))
+              setSelected((s) => (all ? s.filter((id) => !ids.includes(id)) : [...new Set([...s, ...ids])]))
+            }}
+          >
+            {shown.filter(usable).every((a) => selected.includes(a.id)) ? 'Clear' : 'Select all'}
+          </button>
+        )}
+      </div>
+      <div className="max-h-56 overflow-y-auto">
         {assets === null ? (
           <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
-        ) : assets.length === 0 ? (
-          <p className="text-xs text-muted-foreground">No media in this project yet.</p>
+        ) : shown.length === 0 ? (
+          <p className="text-xs text-muted-foreground">{assets.length === 0 ? 'No media in this project yet.' : 'Nothing of this type here.'}</p>
         ) : (
           <ul className="grid grid-cols-4 gap-1">
-            {assets.map((a) => (
-              <li key={a.id}>
-                <button
-                  type="button"
-                  aria-pressed={selected.includes(a.id)}
-                  title={a.title}
-                  onClick={() => setSelected((s) => (s.includes(a.id) ? s.filter((x) => x !== a.id) : [...s, a.id]))}
-                  className={cn('relative block aspect-video w-full overflow-hidden rounded border bg-black', selected.includes(a.id) ? 'border-primary ring-1 ring-primary' : 'border-border')}
-                >
-                  {a.thumbnailUrl && <img src={a.thumbnailUrl} alt="" className="h-full w-full object-cover" loading="lazy" />}
-                  {selected.includes(a.id) && <Check className="absolute right-0.5 top-0.5 h-3 w-3 rounded-full bg-primary text-primary-foreground" />}
-                </button>
-              </li>
-            ))}
+            {shown.map((a) => {
+              const ok = usable(a)
+              return (
+                <li key={a.id}>
+                  <button
+                    type="button"
+                    aria-pressed={selected.includes(a.id)}
+                    disabled={!ok}
+                    title={ok ? a.title : `${a.title}: RAW photos can't be used in videos. Use the JPEG.`}
+                    onClick={() => setSelected((s) => (s.includes(a.id) ? s.filter((x) => x !== a.id) : [...s, a.id]))}
+                    className={cn(
+                      'relative block aspect-video w-full overflow-hidden rounded border bg-black disabled:cursor-not-allowed disabled:opacity-40',
+                      selected.includes(a.id) ? 'border-primary ring-1 ring-primary' : 'border-border',
+                    )}
+                  >
+                    {a.thumbnailUrl ? (
+                      <img src={a.thumbnailUrl} alt="" className="h-full w-full object-cover" loading="lazy" />
+                    ) : (
+                      <span className="flex h-full items-center justify-center p-0.5 text-[9px] text-muted-foreground">{a.title}</span>
+                    )}
+                    <span className="absolute bottom-0.5 left-0.5 rounded bg-black/70 px-1 text-[9px] text-white">
+                      {a.kind === 'photo' ? 'Photo' : a.durationSeconds ? `${Math.round(a.durationSeconds)}s` : 'Video'}
+                    </span>
+                    {selected.includes(a.id) && <Check className="absolute right-0.5 top-0.5 h-3 w-3 rounded-full bg-primary text-primary-foreground" />}
+                  </button>
+                </li>
+              )
+            })}
           </ul>
         )}
       </div>
@@ -792,6 +906,142 @@ function LibraryPick({ onImported }: { onImported: (media: MediaMetadata[]) => v
           Use {selected.length || ''} selected
         </Button>
       )}
+    </div>
+  )
+}
+
+/** Small thumbnail so shot types can be checked at a glance. */
+function MediaThumb({ media }: { media: MediaMetadata }) {
+  const [url, setUrl] = useState<string | null>(null)
+  useEffect(() => {
+    let cancelled = false
+    void mediaLibraryService
+      .getThumbnailBlobUrl(media.id, media.thumbnailId)
+      .then((u) => !cancelled && setUrl(u ?? null))
+      .catch(() => undefined)
+    return () => {
+      cancelled = true
+    }
+  }, [media.id, media.thumbnailId])
+  return (
+    <span className="relative h-9 w-16 shrink-0 overflow-hidden rounded bg-black">
+      {url && <img src={url} alt="" className="h-full w-full object-cover" />}
+      {media.mimeType.startsWith('image/') && <span className="absolute bottom-0 left-0 bg-black/70 px-0.5 text-[8px] text-white">Photo</span>}
+    </span>
+  )
+}
+
+/** Music choice with listen-before-you-pick previews (one shared <audio>, stops on unmount). */
+function MusicPicker({ value, onChange, moods }: { value: string | null; onChange: (id: string | null) => void; moods: MusicMood[] }) {
+  const [playing, setPlaying] = useState<string | null>(null)
+  const [position, setPosition] = useState(0)
+  const audioRef = useRef<HTMLAudioElement | null>(null)
+  const recommended = useMemo(() => recommendTracks(moods, 6), [moods])
+  const others = useMemo(() => MUSIC_TRACKS.filter((t) => !recommended.some((r) => r.id === t.id)), [recommended])
+
+  useEffect(
+    () => () => {
+      audioRef.current?.pause()
+      audioRef.current = null
+    },
+    [],
+  )
+
+  const toggle = (track: MusicTrack) => {
+    let audio = audioRef.current
+    if (!audio) {
+      audio = new Audio()
+      audio.preload = 'none'
+      audio.addEventListener('timeupdate', () => setPosition(audio!.currentTime))
+      audio.addEventListener('ended', () => setPlaying(null))
+      audioRef.current = audio
+    }
+    if (playing === track.id) {
+      audio.pause()
+      setPlaying(null)
+      return
+    }
+    audio.src = track.url
+    audio.currentTime = 0
+    void audio.play().catch(() => toast.error('Preview could not play.'))
+    setPlaying(track.id)
+    setPosition(0)
+  }
+
+  const row = (t: MusicTrack) => {
+    const selected = value === t.id
+    return (
+      <li key={t.id} className={cn('flex items-center gap-2 px-2 py-1.5', selected && 'bg-primary/10')}>
+        <button
+          type="button"
+          onClick={() => toggle(t)}
+          aria-label={playing === t.id ? `Pause ${t.title}` : `Listen to ${t.title}`}
+          className={cn('flex h-7 w-7 shrink-0 items-center justify-center rounded-full border', playing === t.id ? 'border-primary bg-primary text-primary-foreground' : 'border-border hover:bg-accent')}
+        >
+          {playing === t.id ? <Pause className="h-3.5 w-3.5" /> : <Play className="ml-0.5 h-3.5 w-3.5" />}
+        </button>
+        <button type="button" onClick={() => onChange(t.id)} aria-pressed={selected} className="min-w-0 flex-1 text-left">
+          <span className="block truncate text-xs font-medium">
+            {t.title} <span className="font-normal text-muted-foreground">· {t.artist}</span>
+          </span>
+          <span className="block truncate text-[11px] text-muted-foreground">
+            {t.description} {t.bpm ? `· ≈${t.bpm} BPM` : ''} · {Math.floor(t.durationSeconds / 60)}:{String(Math.round(t.durationSeconds % 60)).padStart(2, '0')}
+          </span>
+          {playing === t.id && (
+            <span className="mt-1 block h-1 overflow-hidden rounded bg-muted">
+              <span className="block h-full bg-primary" style={{ width: `${Math.min(100, (position / t.durationSeconds) * 100)}%` }} />
+            </span>
+          )}
+        </button>
+        {selected ? (
+          <span className="flex shrink-0 items-center gap-1 text-[11px] text-primary">
+            <Check className="h-3.5 w-3.5" /> Selected
+          </span>
+        ) : (
+          <Button type="button" size="sm" variant="outline" className="h-7 shrink-0 text-[11px]" onClick={() => onChange(t.id)}>
+            Use
+          </Button>
+        )}
+      </li>
+    )
+  }
+
+  const current = MUSIC_TRACKS.find((t) => t.id === value) ?? null
+  return (
+    <div className="overflow-hidden rounded-lg border border-border">
+      <div className="flex items-center gap-2 border-b border-border bg-muted/40 px-2 py-1.5 text-xs">
+        <span className="text-muted-foreground">Selected:</span>
+        {current ? (
+          <>
+            <span className="min-w-0 flex-1 truncate font-medium">
+              {current.title} <span className="font-normal text-muted-foreground">· {current.artist}</span>
+            </span>
+            <button
+              type="button"
+              onClick={() => toggle(current)}
+              className="flex shrink-0 items-center gap-1 rounded border border-border px-1.5 py-0.5 text-[11px] hover:bg-accent"
+            >
+              {playing === current.id ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />} {playing === current.id ? 'Pause' : 'Listen'}
+            </button>
+          </>
+        ) : (
+          <span className="flex-1 font-medium">No music</span>
+        )}
+      </div>
+      <div className="max-h-72 overflow-y-auto">
+        <p className="sticky top-0 z-10 bg-background px-2 py-1 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">Recommended for this video</p>
+        <ul className="divide-y divide-border">{recommended.map(row)}</ul>
+        <p className="sticky top-0 z-10 bg-background px-2 py-1 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">All tracks</p>
+        <ul className="divide-y divide-border">{others.map(row)}</ul>
+      </div>
+      <button
+        type="button"
+        onClick={() => onChange(null)}
+        aria-pressed={value === null}
+        className={cn('flex w-full items-center gap-2 border-t border-border px-2 py-1.5 text-left text-xs', value === null ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:bg-accent')}
+      >
+        {value === null && <Check className="h-3.5 w-3.5" />} No music
+      </button>
     </div>
   )
 }

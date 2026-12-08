@@ -6,16 +6,20 @@
  */
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { BadgeCheck, EyeOff, ImagePlus, Loader2, Save, Trash2, Wand2 } from 'lucide-react'
+import { BadgeCheck, CloudDownload, EyeOff, HardDrive, ImagePlus, Loader2, Save, Trash2, Wand2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import type { TextItem, TimelineItem, ImageItem } from '@/types/timeline'
+import type { MediaMetadata } from '@/types/storage'
 import { useItemsStore } from '@/features/timeline/stores/items-store'
 import { addItem } from '@/features/timeline/stores/timeline-actions'
 import { getHostConfig, hostApi } from '../host'
-import { importBrandAsset } from '../library-import'
-import { canvasSize, refreshMediaLibrary, removeItems, updateItem } from '../timeline-helpers'
+import { importBrandAsset, importLibraryAsset, signLibraryAsset } from '../library-import'
+import { importFiles } from '../wizard/footage-import'
+import { mediaLibraryService } from '@/features/media-library/services/media-library-service'
+import { canvasSize, freeVideoTrack, refreshMediaLibrary, removeItems, updateItem } from '../timeline-helpers'
 
 interface KitData {
   businessName?: string
@@ -49,6 +53,28 @@ export function brandItems(): SpItem[] {
   return (useItemsStore.getState().items as SpItem[]).filter((i) => i.sp?.brand)
 }
 
+type ImageField = 'logoPath' | 'headshotPath'
+
+/** Agent details typed in Quick Edit / template setup on this computer (see setup-wizard). */
+function wizardDetails(projectId: string): Partial<KitData> {
+  try {
+    const saved = JSON.parse(localStorage.getItem(`sp-studio:generation:${projectId}`) ?? 'null') as {
+      info?: Record<string, string>
+    } | null
+    const info = saved?.info ?? {}
+    const out: Partial<KitData> = {}
+    if (info.agent?.trim()) out.agentName = info.agent.trim()
+    if (info.phone?.trim()) out.phone = info.phone.trim()
+    if (info.brokerage?.trim()) out.brokerage = info.brokerage.trim()
+    if (info.cta?.trim()) out.cta = info.cta.trim()
+    return out
+  } catch {
+    return {}
+  }
+}
+
+const IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp'])
+
 export function BrandPanel() {
   const config = getHostConfig()
   const [business, setBusiness] = useState<{ kit: KitData; logoUrl: string | null } | null>(null)
@@ -57,6 +83,9 @@ export function BrandPanel() {
   const [draft, setDraft] = useState<KitData & { name?: string }>({})
   const [images, setImages] = useState<{ logoUrl: string | null; headshotUrl: string | null }>({ logoUrl: null, headshotUrl: null })
   const [busy, setBusy] = useState<string | null>(null)
+  // Images picked for this video (already in the project's media): applied directly.
+  const [picked, setPicked] = useState<{ logoPath?: MediaMetadata; headshotPath?: MediaMetadata }>({})
+  const [libraryFor, setLibraryFor] = useState<ImageField | null>(null)
   const brandCount = useItemsStore((s) => (s.items as SpItem[]).filter((i) => i.sp?.brand).length)
 
   const load = useCallback(async () => {
@@ -78,15 +107,20 @@ export function BrandPanel() {
   // Pre-fill a new agent kit from the linked project's client profile (Marketing Kit data).
   useEffect(() => {
     if (selection.kind === 'business') {
-      setDraft({ ...(business?.kit ?? {}), name: 'Business branding' })
+      // Business branding comes from Settings; the agent details typed in Quick Edit fill
+      // in (and override) the per-video fields so they don't have to be typed twice.
+      setDraft({ ...(business?.kit ?? {}), ...wizardDetails(config.projectId), name: 'Business branding' })
       setImages({ logoUrl: business?.logoUrl ?? null, headshotUrl: null })
+      setPicked({})
     } else if (selection.kind === 'kit') {
       const kit = kits.find((k) => k.id === selection.id)
       setDraft({ ...(kit?.kit ?? {}), name: kit?.name })
       setImages({ logoUrl: kit?.images.logoUrl ?? null, headshotUrl: kit?.images.headshotUrl ?? null })
+      setPicked({})
     } else {
-      setDraft({ name: 'New agent kit', primaryColor: business?.kit.primaryColor })
+      setDraft({ name: 'New agent kit', primaryColor: business?.kit.primaryColor, ...wizardDetails(config.projectId) })
       setImages({ logoUrl: null, headshotUrl: null })
+      setPicked({})
       if (config.project.shootportalProjectId) {
         void hostApi<{ info: { agent: { name: string; phone: string; email: string; website: string; brokerage: string; headshotUrl: string | null } | null } | null }>(
           `/property-info?projectId=${config.project.shootportalProjectId}`,
@@ -106,11 +140,24 @@ export function BrandPanel() {
           .catch(() => undefined)
       }
     }
-  }, [selection, kits, business, config.project.shootportalProjectId])
+  }, [selection, kits, business, config.project.shootportalProjectId, config.projectId])
 
-  const editable = selection.kind !== 'business'
+  const isKit = selection.kind !== 'business'
 
-  const uploadImage = async (field: 'logoPath' | 'headshotPath') => {
+  /** Persist an image in the kit's storage (kits are reused across videos). */
+  const storeInKit = async (field: ImageField, file: Blob) => {
+    const res = await fetch(`${config.apiBase}/brand-kits/assets`, { method: 'POST', credentials: 'same-origin', body: file })
+    const data = (await res.json()) as { path?: string; url?: string; error?: string }
+    if (!res.ok || !data.path) throw new Error(data.error || 'Upload failed')
+    setDraft((d) => ({ ...d, [field]: data.path }))
+  }
+
+  const applyPicked = (field: ImageField, media: MediaMetadata, previewUrl: string | null) => {
+    setPicked((p) => ({ ...p, [field]: media }))
+    setImages((im) => ({ ...im, [field === 'logoPath' ? 'logoUrl' : 'headshotUrl']: previewUrl }))
+  }
+
+  const pickFromComputer = async (field: ImageField) => {
     const input = document.createElement('input')
     input.type = 'file'
     input.accept = 'image/png,image/jpeg,image/webp'
@@ -121,13 +168,33 @@ export function BrandPanel() {
     if (!file) return
     setBusy(field)
     try {
-      const res = await fetch(`${config.apiBase}/brand-kits/assets`, { method: 'POST', credentials: 'same-origin', body: file })
-      const data = (await res.json()) as { path?: string; url?: string; error?: string }
-      if (!res.ok || !data.path) throw new Error(data.error || 'Upload failed')
-      setDraft((d) => ({ ...d, [field]: data.path }))
-      setImages((im) => ({ ...im, [field === 'logoPath' ? 'logoUrl' : 'headshotUrl']: data.url ?? null }))
+      const { media, failed } = await importFiles([file], config.projectId)
+      if (!media[0]) throw new Error(failed[0]?.reason ?? 'Could not read the image')
+      await refreshMediaLibrary()
+      applyPicked(field, media[0], URL.createObjectURL(file))
+      if (isKit) await storeInKit(field, file)
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'Upload failed')
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  const pickFromLibrary = async (field: ImageField, asset: LibraryImage) => {
+    setLibraryFor(null)
+    setBusy(field)
+    try {
+      const media = await importLibraryAsset(asset.id, config.projectId)
+      await refreshMediaLibrary()
+      const local = await mediaLibraryService.getMediaFile(media).catch(() => null)
+      applyPicked(field, media, local ? URL.createObjectURL(local) : asset.thumbnailUrl)
+      if (isKit) {
+        const source = await signLibraryAsset(asset.id)
+        const blob = await (await fetch(source.url)).blob()
+        await storeInKit(field, blob)
+      }
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Could not use that image')
     } finally {
       setBusy(null)
     }
@@ -137,8 +204,9 @@ export function BrandPanel() {
     setBusy('save')
     try {
       const { name, ...kit } = draft
-      if (selection.kind === 'new') {
-        const res = await hostApi<{ id: string }>('/brand-kits', { method: 'POST', json: { kind: 'agent', name: name || 'Agent kit', kit } })
+      if (selection.kind === 'new' || selection.kind === 'business') {
+        const kitName = selection.kind === 'business' ? kit.agentName || 'Agent kit' : name || 'Agent kit'
+        const res = await hostApi<{ id: string }>('/brand-kits', { method: 'POST', json: { kind: 'agent', name: kitName, kit } })
         await load()
         setSelection({ kind: 'kit', id: res.id })
       } else if (selection.kind === 'kit') {
@@ -173,9 +241,54 @@ export function BrandPanel() {
           updateItem(item.id, { backgroundColor: `${draft.primaryColor}d9` } as Partial<TextItem>)
         }
       }
+      // Headshot layers → the chosen headshot (added beside the agent card if missing).
+      const headshot = picked.headshotPath
+        ? picked.headshotPath
+        : images.headshotUrl
+          ? await importBrandAsset({ url: images.headshotUrl, fileName: 'headshot.jpg' }, config.projectId)
+          : null
+      if (headshot) {
+        await refreshMediaLibrary()
+        const existing = items.filter((i) => i.type === 'image' && i.sp?.overlay === 'agent-card')
+        for (const item of existing) {
+          updateItem(item.id, { mediaId: headshot.id, sourceWidth: headshot.width || undefined, sourceHeight: headshot.height || undefined } as Partial<ImageItem>)
+          changed += 1
+        }
+        if (existing.length === 0) {
+          for (const card of items.filter((i) => i.type === 'text' && i.sp?.overlay === 'agent-card')) {
+            const t = card.transform ?? { x: 0, y: 0, width: 0, height: 80 }
+            const size = Math.max(60, (t.height ?? 80) * 2.2)
+            // Sit above the call to action when one is on screen at the same time.
+            const cta = items.find(
+              (i) => i.type === 'text' && i.sp?.overlay === 'cta' && i.from < card.from + card.durationInFrames && i.from + i.durationInFrames > card.from,
+            )
+            const topOf = cta?.transform ? (cta.transform.y ?? 0) - (cta.transform.height ?? 0) / 2 : (t.y ?? 0) - (t.height ?? 80) / 2
+            const headY = topOf - (t.height ?? 80) * 0.3 - size / 2
+            addItem({
+              id: crypto.randomUUID(),
+              type: 'image',
+              trackId: freeVideoTrack(card.from, card.from + card.durationInFrames),
+              from: card.from,
+              durationInFrames: card.durationInFrames,
+              label: 'Headshot',
+              mediaId: headshot.id,
+              src: '',
+              sourceWidth: headshot.width || undefined,
+              sourceHeight: headshot.height || undefined,
+              transform: { x: t.x ?? 0, y: headY, width: size, height: size, rotation: 0, opacity: 1, cornerRadius: size / 2 },
+              sp: { overlay: 'agent-card', brand: true },
+            } as ImageItem & { sp: unknown })
+            changed += 1
+          }
+        }
+      }
       // Logo layers → this kit's logo.
-      if (images.logoUrl) {
-        const logo = await importBrandAsset({ url: images.logoUrl, fileName: 'logo.png' }, config.projectId)
+      const logo = picked.logoPath
+        ? picked.logoPath
+        : images.logoUrl
+          ? await importBrandAsset({ url: images.logoUrl, fileName: 'logo.png' }, config.projectId)
+          : null
+      if (logo) {
         await refreshMediaLibrary()
         const logoItems = items.filter((i) => i.type === 'image' && ['logo-intro', 'logo-outro', 'watermark'].includes(i.sp?.overlay ?? ''))
         for (const item of logoItems) {
@@ -187,13 +300,11 @@ export function BrandPanel() {
           const end = items.filter((i) => i.type !== 'audio').reduce((m, i) => Math.max(m, i.from + i.durationInFrames), 0)
           if (end > 0 && logo.width && logo.height) {
             const s = Math.min((width * 0.12) / logo.width, (height * 0.08) / logo.height)
-            const tracks = useItemsStore.getState().tracks
-            const top = [...tracks].filter((t) => (t.kind ?? 'video') === 'video').sort((a, b) => a.order - b.order)[0]
-            if (top) {
+            {
               addItem({
                 id: crypto.randomUUID(),
                 type: 'image',
-                trackId: top.id,
+                trackId: freeVideoTrack(0, end),
                 from: 0,
                 durationInFrames: end,
                 label: 'Watermark',
@@ -270,7 +381,7 @@ export function BrandPanel() {
         {selection.kind === 'business' && (
           <p className="text-[11px] text-muted-foreground">Business branding comes from ShootPortal Settings → Branding. Create an agent kit to brand videos for a client.</p>
         )}
-        {editable && (
+        {isKit && (
           <div>
             <label className="text-[11px] text-muted-foreground" htmlFor="sp-kit-name">
               Kit name
@@ -281,20 +392,48 @@ export function BrandPanel() {
         <div className="grid grid-cols-2 gap-2">
           {(['logoPath', 'headshotPath'] as const).map((field) => {
             const url = field === 'logoPath' ? images.logoUrl : images.headshotUrl
+            const label = field === 'logoPath' ? 'Logo' : 'Headshot'
             return (
-              <button
+              <div
                 key={field}
-                type="button"
-                disabled={!editable || busy === field}
-                onClick={() => void uploadImage(field)}
-                className="flex aspect-video flex-col items-center justify-center gap-1 overflow-hidden rounded-md border border-dashed border-border text-[11px] text-muted-foreground hover:border-primary disabled:hover:border-border"
+                className="group relative flex aspect-video flex-col items-center justify-center gap-1 overflow-hidden rounded-md border border-dashed border-border text-[11px] text-muted-foreground focus-within:border-primary hover:border-primary"
               >
-                {url ? <img src={url} alt="" className="max-h-full max-w-full object-contain" /> : <ImagePlus className="h-4 w-4" />}
-                {!url && (field === 'logoPath' ? 'Logo' : 'Headshot')}
-              </button>
+                {busy === field ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : url ? (
+                  <img src={url} alt={label} className="max-h-full max-w-full object-contain" />
+                ) : (
+                  <>
+                    <ImagePlus className="h-4 w-4" />
+                    {label}
+                  </>
+                )}
+                {/* Choices appear on hover (and on keyboard focus). */}
+                <div className="absolute inset-0 flex flex-col items-stretch justify-center gap-1 bg-background/90 p-1.5 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
+                  <button
+                    type="button"
+                    disabled={busy === field}
+                    onClick={() => setLibraryFor(field)}
+                    className="flex items-center justify-center gap-1 rounded border border-border bg-secondary px-1 py-1 text-[10px] text-foreground hover:bg-accent"
+                  >
+                    <CloudDownload className="h-3 w-3" /> Upload from library
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busy === field}
+                    onClick={() => void pickFromComputer(field)}
+                    className="flex items-center justify-center gap-1 rounded border border-border bg-secondary px-1 py-1 text-[10px] text-foreground hover:bg-accent"
+                  >
+                    <HardDrive className="h-3 w-3" /> Upload from computer
+                  </button>
+                </div>
+              </div>
             )
           })}
         </div>
+        {selection.kind === 'business' && (
+          <p className="text-[10px] text-muted-foreground">Changes here apply to this video only. Save them as an agent kit to reuse them.</p>
+        )}
         {fields.map((f) => (
           <div key={f.key}>
             <label className="text-[11px] text-muted-foreground" htmlFor={`sp-kit-${f.key}`}>
@@ -303,7 +442,6 @@ export function BrandPanel() {
             <Input
               id={`sp-kit-${f.key}`}
               className="h-8 text-xs"
-              disabled={!editable}
               placeholder={f.placeholder}
               value={(draft[f.key] as string | undefined) ?? ''}
               onChange={(e) => setDraft((d) => ({ ...d, [f.key]: e.target.value }))}
@@ -315,24 +453,22 @@ export function BrandPanel() {
             Brand color
             <input
               type="color"
-              disabled={!editable}
               value={draft.primaryColor ?? '#1d4ed8'}
               onChange={(e) => setDraft((d) => ({ ...d, primaryColor: e.target.value }))}
               className="h-6 w-8 rounded border border-border bg-transparent"
             />
           </label>
           <label className="flex items-center gap-1 text-[11px] text-muted-foreground">
-            <input type="checkbox" disabled={!editable} checked={!!draft.watermark} onChange={(e) => setDraft((d) => ({ ...d, watermark: e.target.checked }))} />
+            <input type="checkbox" checked={!!draft.watermark} onChange={(e) => setDraft((d) => ({ ...d, watermark: e.target.checked }))} />
             Logo watermark
           </label>
         </div>
       </div>
       <div className="space-y-1 border-t border-border p-2">
-        {editable && (
-          <Button size="sm" variant="outline" className="h-8 w-full text-[11px]" disabled={busy === 'save'} onClick={() => void save()}>
-            {busy === 'save' ? <Loader2 className="mr-1 h-3 w-3 animate-spin" /> : <Save className="mr-1 h-3 w-3" />} Save kit
-          </Button>
-        )}
+        <Button size="sm" variant="outline" className="h-8 w-full text-[11px]" disabled={busy === 'save'} onClick={() => void save()}>
+          {busy === 'save' ? <Loader2 className="mr-1 h-3 w-3 animate-spin" /> : <Save className="mr-1 h-3 w-3" />}{' '}
+          {isKit ? 'Save kit' : 'Save as agent kit'}
+        </Button>
         <Button size="sm" className="h-8 w-full text-[11px]" disabled={busy === 'apply'} onClick={() => void apply()}>
           {busy === 'apply' ? <Loader2 className="mr-1 h-3 w-3 animate-spin" /> : <Wand2 className="mr-1 h-3 w-3" />} Apply to this video
         </Button>
@@ -356,6 +492,67 @@ export function BrandPanel() {
           <BadgeCheck className="mt-0.5 h-3 w-3 shrink-0" /> Branding layers are tagged so unbranded / MLS versions can drop them automatically. Branding burned into the footage itself (signs, vehicles) can't be removed.
         </p>
       </div>
+      <LibraryImageDialog
+        open={libraryFor !== null}
+        title={libraryFor === 'headshotPath' ? 'Choose a headshot' : 'Choose a logo'}
+        onClose={() => setLibraryFor(null)}
+        onPick={(asset) => libraryFor && void pickFromLibrary(libraryFor, asset)}
+      />
     </div>
+  )
+}
+
+interface LibraryImage {
+  id: string
+  title: string
+  thumbnailUrl: string | null
+  mimeType: string | null
+}
+
+/** Photos from the ShootPortal media library (JPEG/PNG/WebP only; RAW can't be used as a logo). */
+function LibraryImageDialog({ open, title, onClose, onPick }: { open: boolean; title: string; onClose: () => void; onPick: (asset: LibraryImage) => void }) {
+  const [assets, setAssets] = useState<LibraryImage[] | null>(null)
+  const [query, setQuery] = useState('')
+  useEffect(() => {
+    if (!open || assets) return
+    void hostApi<{ assets: Array<LibraryImage & { kind: string }> }>('/media?project=all&type=photo')
+      .then((d) => setAssets(d.assets.filter((a) => !a.mimeType || IMAGE_TYPES.has(a.mimeType))))
+      .catch(() => setAssets([]))
+  }, [open, assets])
+  const list = (assets ?? []).filter((a) => !query.trim() || a.title.toLowerCase().includes(query.trim().toLowerCase()))
+  return (
+    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-[560px]">
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>From your ShootPortal media library.</DialogDescription>
+        </DialogHeader>
+        <Input placeholder="Search photos" value={query} onChange={(e) => setQuery(e.target.value)} className="h-8 text-xs" />
+        {assets === null ? (
+          <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+        ) : list.length === 0 ? (
+          <p className="text-xs text-muted-foreground">No photos found.</p>
+        ) : (
+          <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+            {list.map((a) => (
+              <li key={a.id}>
+                <button
+                  type="button"
+                  title={a.title}
+                  onClick={() => onPick(a)}
+                  className="block aspect-square w-full overflow-hidden rounded border border-border bg-black hover:border-primary"
+                >
+                  {a.thumbnailUrl ? (
+                    <img src={a.thumbnailUrl} alt={a.title} className="h-full w-full object-contain" loading="lazy" />
+                  ) : (
+                    <span className="flex h-full items-center justify-center p-1 text-[10px] text-muted-foreground">{a.title}</span>
+                  )}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </DialogContent>
+    </Dialog>
   )
 }

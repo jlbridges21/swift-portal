@@ -41,6 +41,24 @@ function ensureTrack(kind: 'video' | 'audio'): string {
   return track.id
 }
 
+/**
+ * A video track with nothing in [from, to), topmost first; creates a new top track when
+ * every track is busy (items on one track can't overlap).
+ */
+export function freeVideoTrack(from: number, to: number): string {
+  const tracks = useItemsStore.getState().tracks as TimelineTrack[]
+  const items = useItemsStore.getState().items as TimelineItem[]
+  const free = tracks
+    .filter((t) => (t.kind ?? 'video') === 'video' && !t.isGroup)
+    .sort((a, b) => a.order - b.order)
+    .find((t) => !items.some((i) => i.trackId === t.id && i.from < to && i.from + i.durationInFrames > from))
+  if (free) return free.id
+  const orders = tracks.map((t) => t.order)
+  const track = createClassicTrack({ tracks, kind: 'video', order: Math.min(0, ...orders) - 1 })
+  setTracks([...tracks, track])
+  return track.id
+}
+
 function trackEnd(trackId: string): number {
   return (useItemsStore.getState().items as TimelineItem[])
     .filter((i) => i.trackId === trackId)

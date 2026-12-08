@@ -28,7 +28,53 @@ function pixelsOf(canvas: OffscreenCanvas | HTMLCanvasElement): Uint8ClampedArra
   return ctx.getImageData(0, 0, W, H).data
 }
 
+/** Camera family from free-form metadata text (make, model, encoder, handler names). */
+export function cameraFromText(text: string): ClipInfo['camera'] {
+  if (/\bDJI\b|DJI[ _-]|Mavic|Phantom|Inspire|Autel|EVO II|Skydio|Avata/i.test(text)) return 'drone'
+  if (/\bApple\b|iPhone|iPad|samsung|Galaxy|Google|Pixel|OnePlus|Xiaomi|motorola|HUAWEI/i.test(text)) return 'phone'
+  if (/Canon|NIKON|SONY|FUJIFILM|Panasonic|OLYMPUS|OM Digital|Blackmagic|Leica/i.test(text)) return 'camera'
+  return null
+}
+
+/** Reads printable text from the first bytes of a still (EXIF Make/Model live there). */
+async function imageCamera(file: Blob): Promise<ClipInfo['camera']> {
+  try {
+    const bytes = new Uint8Array(await file.slice(0, 128 * 1024).arrayBuffer())
+    let text = ''
+    for (let i = 0; i < bytes.length; i += 1) {
+      const c = bytes[i]!
+      text += c >= 32 && c < 127 ? String.fromCharCode(c) : ' '
+    }
+    return cameraFromText(text)
+  } catch {
+    return null
+  }
+}
+
+/** Container metadata (QuickTime/MP4 udta & meta, Matroska tags) flattened to text. */
+async function videoCamera(input: Input): Promise<ClipInfo['camera']> {
+  try {
+    const tags = (await input.getMetadataTags()) as { raw?: Record<string, unknown> } & Record<string, unknown>
+    const parts: string[] = []
+    const visit = (v: unknown, depth: number) => {
+      if (depth > 3 || parts.length > 200) return
+      if (typeof v === 'string') parts.push(v.slice(0, 200))
+      else if (v && typeof v === 'object' && !(v instanceof Uint8Array)) {
+        for (const [k, x] of Object.entries(v)) {
+          parts.push(k)
+          visit(x, depth + 1)
+        }
+      }
+    }
+    visit(tags, 0)
+    return cameraFromText(parts.join(' '))
+  } catch {
+    return null
+  }
+}
+
 async function analyzeImage(file: Blob, info: ClipInfo): Promise<ClipAnalysis> {
+  info.camera = await imageCamera(file)
   const bitmap = await createImageBitmap(file, { resizeWidth: W, resizeHeight: H, resizeQuality: 'medium' })
   const canvas = new OffscreenCanvas(W, H)
   const ctx = canvas.getContext('2d', { willReadFrequently: true })!
@@ -58,6 +104,7 @@ export async function analyzeMediaFile(
   try {
     const track = await input.getPrimaryVideoTrack()
     if (!track) throw new Error('No video track')
+    info.camera = await videoCamera(input)
     if (!(await track.canDecode())) throw new Error('This browser cannot decode this video')
     const duration = info.duration || (await input.computeDuration())
     info.duration = duration

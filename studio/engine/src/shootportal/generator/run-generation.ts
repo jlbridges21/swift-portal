@@ -69,6 +69,8 @@ export interface GenerationOptions {
   brand: { primaryColor: string; accentColor: string | null; logoUrl: string | null; headshotUrl: string | null }
   sourceProfile: SourceProfileId
   dlogLimitedRange: boolean
+  /** Still photos: hold each for N seconds, or cut them as a fast montage on the beat. */
+  stills?: { mode: 'hold' | 'montage'; seconds: number }
   /** Saved business template: fixed shot slots + graphics (replaces automatic composition). */
   custom?: { definition: CustomTemplateDefinition; graphics: ResolvedGraphic[] } | null
 }
@@ -166,6 +168,7 @@ export async function generateVideo(options: GenerationOptions, onStep: (step: s
     seed: options.seed,
     text: { ...options.text, ...(options.includeBranding && logoMediaId ? { watermark: '' } : {}) },
     includeBranding: options.includeBranding,
+    stills: options.stills,
   })
   warnings.push(...plan.warnings)
   if (plan.shots.length === 0) throw new Error(plan.warnings[0] ?? 'No usable footage.')

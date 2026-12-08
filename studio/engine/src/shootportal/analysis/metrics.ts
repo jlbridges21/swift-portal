@@ -21,6 +21,10 @@ export interface FrameMetrics {
   green: number
   /** Fraction of warm, mid-bright pixels typical of artificial interior light */
   warmLight: number
+  /** Fraction of the lower two thirds that looks like bare earth / clay / sand (construction, lots) */
+  soil: number
+  /** Fraction of the top third that is very bright and smooth (sky of any color, incl. sunsets) */
+  brightSmoothTop: number
   /** Fraction of strong-gradient pixels (structure / texture) */
   edgeDensity: number
   /** Sharpness ratio center vs. border (>1.5 suggests shallow depth of field / detail shot) */
@@ -82,6 +86,8 @@ export function computeFrameMetrics(rgba: Uint8ClampedArray | Uint8Array, width:
   let warm = 0
   let skyTop = 0
   let edges = 0
+  let soil = 0
+  let smoothTop = 0
   // Colorfulness accumulators
   let rgSum = 0
   let rgSq = 0
@@ -104,6 +110,13 @@ export function computeFrameMetrics(rgba: Uint8ClampedArray | Uint8Array, width:
       const [h, s, v] = rgbToHsv(r, g, b)
       if (h >= 70 && h <= 170 && s > 0.25 && v > 0.15) green += 1
       if (h >= 15 && h <= 50 && s > 0.2 && s < 0.75 && v > 0.35 && v < 0.95) warm += 1
+      // Saturated enough to exclude beige walls and white trim; sand and pale gravel are missed.
+      if (y >= topRows && h >= 8 && h <= 45 && s >= 0.42 && s < 0.9 && v > 0.22 && v < 0.88) soil += 1
+      if (y < topRows && v > 0.88 && s < 0.6 && x > 0 && y > 0) {
+        const gx = l - luma[i - 1]!
+        const gy = l - luma[i - width]!
+        if (gx * gx + gy * gy < 0.0009) smoothTop += 1
+      }
       if (y < topRows) {
         const blueSky = h >= 185 && h <= 250 && s > 0.12 && v > 0.45
         const overcast = s < 0.12 && v > 0.7
@@ -154,6 +167,8 @@ export function computeFrameMetrics(rgba: Uint8ClampedArray | Uint8Array, width:
     skyTop: skyTop / (topRows * width),
     green: green / total,
     warmLight: warm / total,
+    soil: soil / Math.max(1, total - topRows * width),
+    brightSmoothTop: smoothTop / (topRows * width),
     edgeDensity: edges / total,
     centerFocusRatio: border > 1e-6 ? center / border : 1,
     histogram,

@@ -292,7 +292,10 @@ export async function buildTimelineFromPlan(plan: EditPlan, ctx: BuildContext): 
   }
 
   // ---- Graphics --------------------------------------------------------------
-  const lanes = assignLanes(plan.overlays.map((o) => [o.startSeconds, o.startSeconds + o.seconds] as Interval))
+  // Lanes per item, not per overlay: one overlay can be several layers at the same time
+  // (agent card + headshot, progress bar + label) and items on one track can't overlap.
+  const overlayLayers = plan.overlays.flatMap((overlay) => overlayItems(overlay, '', ctx, k).map((item) => ({ overlay, item })))
+  const lanes = assignLanes(overlayLayers.map(({ item }) => [item.from, item.from + item.durationInFrames] as Interval))
   const laneTracks: string[] = []
   const laneTrack = (lane: number) => {
     while (laneTracks.length <= lane) {
@@ -300,17 +303,15 @@ export async function buildTimelineFromPlan(plan: EditPlan, ctx: BuildContext): 
     }
     return laneTracks[lane]!
   }
-  plan.overlays.forEach((overlay, idx) => {
-    const trackId = laneTrack(lanes[idx]!)
-    for (const item of overlayItems(overlay, trackId, ctx, k)) {
-      run({ op: 'addItem', item })
-      const fadeFrames = Math.min(Math.round(0.35 * fps), Math.floor(item.durationInFrames / 3))
-      if (fadeFrames > 1 && overlay.kind !== 'boundary' && overlay.kind !== 'watermark') {
-        run({ op: 'addKeyframe', itemId: item.id, property: 'opacity', frame: 0, value: 0, easing: 'ease-out' }, true)
-        run({ op: 'addKeyframe', itemId: item.id, property: 'opacity', frame: fadeFrames, value: item.transform?.opacity ?? 1, easing: 'ease-out' }, true)
-        run({ op: 'addKeyframe', itemId: item.id, property: 'opacity', frame: item.durationInFrames - fadeFrames, value: item.transform?.opacity ?? 1, easing: 'ease-in' }, true)
-        run({ op: 'addKeyframe', itemId: item.id, property: 'opacity', frame: item.durationInFrames - 1, value: 0, easing: 'ease-in' }, true)
-      }
+  overlayLayers.forEach(({ overlay, item: layer }, idx) => {
+    const item = { ...layer, trackId: laneTrack(lanes[idx]!) } as TimelineItem
+    run({ op: 'addItem', item })
+    const fadeFrames = Math.min(Math.round(0.35 * fps), Math.floor(item.durationInFrames / 3))
+    if (fadeFrames > 1 && overlay.kind !== 'boundary' && overlay.kind !== 'watermark') {
+      run({ op: 'addKeyframe', itemId: item.id, property: 'opacity', frame: 0, value: 0, easing: 'ease-out' }, true)
+      run({ op: 'addKeyframe', itemId: item.id, property: 'opacity', frame: fadeFrames, value: item.transform?.opacity ?? 1, easing: 'ease-out' }, true)
+      run({ op: 'addKeyframe', itemId: item.id, property: 'opacity', frame: item.durationInFrames - fadeFrames, value: item.transform?.opacity ?? 1, easing: 'ease-in' }, true)
+      run({ op: 'addKeyframe', itemId: item.id, property: 'opacity', frame: item.durationInFrames - 1, value: 0, easing: 'ease-in' }, true)
     }
   })
 
@@ -470,6 +471,10 @@ function overlayItems(overlay: PlannedOverlay, trackId: string, ctx: BuildContex
         const media = ctx.media[ctx.brand.headshotMediaId]
         if (media) {
           const s = lineH * 2.2
+          // Above the call-to-action slot (same math as the cta case) so the two never overlap.
+          const ctaLineH = style.bodySize * k * 1.1 * 2
+          const ctaY = H / 2 - bottomSafe - ctaLineH * 2.4
+          const headY = ctaY - ctaLineH / 2 - lineH * 0.3 - s / 2
           items.push({
             id: crypto.randomUUID(),
             type: 'image',
@@ -481,7 +486,7 @@ function overlayItems(overlay: PlannedOverlay, trackId: string, ctx: BuildContex
             src: '',
             sourceWidth: media.width || undefined,
             sourceHeight: media.height || undefined,
-            transform: { x: 0, y: y - lineH * 1.7, width: s, height: s, rotation: 0, opacity: 1, cornerRadius: s / 2 },
+            transform: { x: 0, y: headY, width: s, height: s, rotation: 0, opacity: 1, cornerRadius: s / 2 },
             sp: { overlay: 'agent-card', brand: true },
           } as ImageItem & { sp: unknown })
         }
@@ -531,9 +536,11 @@ function overlayItems(overlay: PlannedOverlay, trackId: string, ctx: BuildContex
       ]
     }
     case 'progress-bar': {
-      const barW = W * 0.5
+      const pct = Math.max(0, Math.min(100, parseFloat(overlay.text.replace(/[^0-9.]/g, '')) || 0))
+      const barW = W * (vertical ? 0.7 : 0.4)
       const barH = Math.max(6, 10 * k)
-      const y = -H / 2 + H * 0.16
+      const y = -H / 2 + H * (vertical ? 0.16 : 0.2)
+      const labelSize = style.bodySize * 0.85 * k
       const trackItem: ShapeItem & { sp: unknown } = {
         id: crypto.randomUUID(),
         type: 'shape',
@@ -544,17 +551,29 @@ function overlayItems(overlay: PlannedOverlay, trackId: string, ctx: BuildContex
         label: 'Progress track',
         fillColor: 'rgba(255,255,255,0.25)',
         cornerRadius: barH / 2,
-        transform: { x: -W / 2 + sideMargin + barW / 2, y, width: barW, height: barH, rotation: 0, opacity: 1 },
+        // Only the unfilled part, so the two bars sit side by side (no layering needed).
+        transform: { x: -W / 2 + sideMargin + (barW * (100 + pct)) / 200, y, width: Math.max(barH, (barW * (100 - pct)) / 100), height: barH, rotation: 0, opacity: 1 },
         sp: { overlay: 'progress-bar' },
       } as ShapeItem & { sp: unknown }
       const fill: ShapeItem & { sp: unknown } = {
         ...trackItem,
         id: crypto.randomUUID(),
-        label: 'Progress (set %)',
+        label: `Progress ${pct}%`,
         fillColor: brandColor,
-        transform: { x: -W / 2 + sideMargin + (barW * 0.6) / 2, y, width: barW * 0.6, height: barH, rotation: 0, opacity: 1 },
+        transform: { x: -W / 2 + sideMargin + (barW * pct) / 200, y, width: Math.max(barH, (barW * pct) / 100), height: barH, rotation: 0, opacity: 1 },
       }
-      return [trackItem, fill]
+      const label = textItem({
+        ...base,
+        text: `${Math.round(pct)}% complete`,
+        x: -W / 2 + sideMargin + barW / 2,
+        y: y - barH / 2 - labelSize * 0.9,
+        width: barW,
+        height: labelSize * 1.6,
+        fontSize: labelSize,
+        align: 'left',
+        role: 'Progress label',
+      })
+      return [trackItem, fill, label]
     }
     case 'location-pin': {
       const r = 18 * k
