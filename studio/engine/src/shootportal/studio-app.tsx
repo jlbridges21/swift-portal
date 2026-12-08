@@ -22,6 +22,7 @@ import { applyPerformancePreference } from './performance'
 import { getBusinessWorkspaceRoot, requestPersistentStorage } from './workspace'
 import { hydrateProject, type HydrateResult } from './project-hydrate'
 import { startCloudSync } from './cloud-sync'
+import { startAutoProxies } from './auto-proxies'
 import { restoreCloudMedia } from './library-import'
 import { detectStudioCapabilities, type StudioCapabilities } from './capabilities'
 import { UnsupportedBrowser } from './components/unsupported-browser'
@@ -128,7 +129,12 @@ export function StudioApp() {
           duration: 12_000,
         })
       }
-      stopSync = startCloudSync(config.projectId, config.project.revision)
+      const stopCloud = startCloudSync(config.projectId, config.project.revision)
+      const stopProxies = startAutoProxies()
+      stopSync = () => {
+        stopCloud()
+        stopProxies()
+      }
       const needsWizard =
         hydrate.isNewProject &&
         (config.project.creationMode === 'quick' || config.project.creationMode === 'template')

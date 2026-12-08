@@ -21,7 +21,7 @@ On open, `capabilities.ts` probes the real browser: `VideoDecoder.isConfigSuppor
 
 ## Proxies and performance
 
-FreeCut generates lightweight proxy files in a worker and plays them back instead of the originals when **proxy playback** is on; exports always use the originals. Studio's performance presets (Studio on this computer → Playback performance) set proxy playback, preview resolution and undo depth: *Best performance* (proxies, half-size preview), *Balanced* (proxies, full preview up to 1080p canvases), *Best quality* (originals, full preview); *Automatic* picks from cores, memory, WebGPU and 4K H.264 encode support. A preset is applied when it changes, so manual toggles in the editor stick.
+FreeCut generates lightweight proxy files in a worker and plays them back instead of the originals when **proxy playback** is on; exports always use the originals. Studio's performance presets (Studio on this computer → Playback performance) set proxy playback, preview resolution and undo depth: *Best performance* (proxies, half-size preview), *Balanced* (proxies, full preview up to 1080p canvases), *Best quality* (proxies, full preview); *Automatic* picks from cores, memory, WebGPU and 4K H.264 encode support. Proxies stay on in every preset because 4K/H.265 drone originals stall or flash black at transitions in the browser even on fast Macs. Studio also creates proxies automatically, in the background, for every video above 720p or in H.265/ProRes (`auto-proxies.ts`); the ⚡ button in the This video tab shows how many are missing and makes them on demand. A preset is applied when it changes, so manual toggles in the editor stick.
 
 ## Footage analysis (Quick Edit and templates)
 

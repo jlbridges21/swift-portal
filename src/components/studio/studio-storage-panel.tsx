@@ -320,7 +320,7 @@ export function StudioStoragePanel({ businessId, userId }: { businessId: string;
               <option value="auto">Automatic (picked for this computer)</option>
               <option value="best-performance">Best performance: half-size preview, proxies on</option>
               <option value="balanced">Balanced: proxies on, full preview up to 1080p</option>
-              <option value="best-quality">Best quality: full-size preview, original files</option>
+              <option value="best-quality">Best quality: full-size preview</option>
             </select>
           </label>
           <label className="flex items-start gap-3 rounded-xl border border-border p-3">

@@ -11,7 +11,8 @@ import type { StudioCapabilities } from './capabilities'
 export type PerformancePreset = 'best-performance' | 'balanced' | 'best-quality'
 export type PerformancePreference = PerformancePreset | 'auto'
 
-const APPLIED_KEY = 'sp-studio:performance-applied'
+// v2: proxies are now on in every preset (re-apply once for people who had Best quality).
+const APPLIED_KEY = 'sp-studio:performance-applied-v2'
 
 export interface PlaybackSettings {
   useProxy: boolean
@@ -28,7 +29,9 @@ export function resolvePreset(preference: unknown, capabilities: Pick<StudioCapa
 export function playbackSettingsFor(preset: PerformancePreset, canvas: { width: number; height: number }): PlaybackSettings {
   const pixels = canvas.width * canvas.height
   if (preset === 'best-performance') return { useProxy: true, previewQuality: 0.5, maxUndoHistory: 30 }
-  if (preset === 'best-quality') return { useProxy: false, previewQuality: 1, maxUndoHistory: 100 }
+  // Proxies stay on even here: 4K/H.265 drone originals stall at transitions in the
+  // browser. Preview quality is full; exports always use the originals.
+  if (preset === 'best-quality') return { useProxy: true, previewQuality: 1, maxUndoHistory: 100 }
   return { useProxy: true, previewQuality: pixels > 1920 * 1080 ? 0.5 : 1, maxUndoHistory: 50 }
 }
 

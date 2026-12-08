@@ -514,6 +514,42 @@ export const MediaLibrary = memo(function MediaLibrary({ onMediaSelect }: MediaL
     })
   }
 
+  // ShootPortal Studio: one-click "smooth playback" for every video still missing a proxy.
+  const missingProxyMedia = useMemo(
+    () =>
+      Object.values(mediaById).filter(
+        (m): m is MediaMetadata =>
+          !!m &&
+          m.mimeType.startsWith('video/') &&
+          proxyService.canGenerateProxy(m.mimeType) &&
+          proxyStatus.get(m.id) !== 'ready' &&
+          proxyStatus.get(m.id) !== 'generating',
+      ),
+    [mediaById, proxyStatus],
+  )
+  const generatingProxyCount = useMemo(
+    () => [...proxyStatus.values()].filter((status) => status === 'generating').length,
+    [proxyStatus],
+  )
+  const handleGenerateAllMissingProxies = () => {
+    missingProxyMedia.forEach((item) => {
+      const proxyKey = getSharedProxyKey(item)
+      proxyService.setProxyKey(item.id, proxyKey)
+      proxyService.generateProxy(
+        item.id,
+        item.storageType === 'opfs' && item.opfsPath
+          ? { kind: 'opfs', path: item.opfsPath, mimeType: item.mimeType }
+          : async () => {
+              const { mediaLibraryService } = await importMediaLibraryService()
+              return mediaLibraryService.getMediaFile(item.id)
+            },
+        item.width,
+        item.height,
+        proxyKey,
+      )
+    })
+  }
+
   const handleCancelAllProxies = () => {
     for (const [mediaId, status] of proxyStatus.entries()) {
       if (status !== 'generating') {
@@ -698,6 +734,41 @@ export const MediaLibrary = memo(function MediaLibrary({ onMediaSelect }: MediaL
                 </span>
               </button>
             </HeaderActionTooltip>
+
+            {maybeHostConfig() && (
+              <HeaderActionTooltip
+                label={
+                  generatingProxyCount > 0
+                    ? `Making smooth-playback copies (${generatingProxyCount} left). Editing gets smoother as each one finishes.`
+                    : missingProxyMedia.length > 0
+                      ? `Smooth playback: make lightweight editing copies of ${missingProxyMedia.length} video${missingProxyMedia.length === 1 ? '' : 's'}. Exports still use your full-quality originals.`
+                      : 'Smooth playback is on: every video has a lightweight editing copy. Exports use the full-quality originals.'
+                }
+              >
+                <button
+                  type="button"
+                  onClick={handleGenerateAllMissingProxies}
+                  disabled={!currentProjectId || missingProxyMedia.length === 0}
+                  aria-label={
+                    missingProxyMedia.length > 0
+                      ? `Make smooth-playback copies of ${missingProxyMedia.length} videos`
+                      : 'Smooth playback copies are ready'
+                  }
+                  className={`relative flex items-center gap-1 h-7 px-2 rounded-md shrink-0 border transition-colors duration-150
+                    disabled:cursor-default
+                    ${
+                      missingProxyMedia.length > 0
+                        ? 'bg-amber-500/15 border-amber-500/50 text-amber-300 hover:bg-amber-500/25'
+                        : 'bg-secondary border-border text-emerald-400'
+                    }`}
+                >
+                  <Zap className={`w-3.5 h-3.5 ${generatingProxyCount > 0 ? 'animate-pulse' : ''}`} />
+                  {missingProxyMedia.length > 0 && (
+                    <span className="text-[11px] tabular-nums">{missingProxyMedia.length}</span>
+                  )}
+                </button>
+              </HeaderActionTooltip>
+            )}
 
             {/* Workspace health scan indicator */}
             {isScanningMediaHealth && (
