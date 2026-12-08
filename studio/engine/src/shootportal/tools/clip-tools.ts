@@ -173,7 +173,7 @@ export function applyGradePreset(itemIds: string[], presetId: GradePresetId): vo
   for (const id of itemIds) {
     removeTagged(id, SP_EFFECT_TAG)
     if (!preset) continue
-    upsertEffect(id, 'gpu-color-wheels', preset.wheels, SP_EFFECT_TAG)
+    upsertEffect(id, 'gpu-color-wheels', { ...preset.wheels, spLook: preset.id }, SP_EFFECT_TAG)
     if (preset.vignette) upsertEffect(id, 'gpu-vignette', { roundness: 1, ...preset.vignette }, SP_EFFECT_TAG)
     if (preset.sharpen) upsertEffect(id, 'gpu-sharpen', preset.sharpen, SP_EFFECT_TAG)
   }
@@ -195,7 +195,7 @@ export async function applySourceProfile(itemIds: string[], profile: SourceProfi
   }
   for (const id of itemIds) {
     removeTagged(id, tag)
-    if (params) upsertEffect(id, type, params, tag)
+    if (params) upsertEffect(id, type, { ...params, spProfile: profile }, tag)
   }
 }
 
@@ -251,4 +251,67 @@ export function pasteGrade(itemIds: string[]): number {
 
 export function hasGradeClipboard(): boolean {
   return !!gradeClipboard?.length
+}
+
+
+// ---- Simple color (Color tab → Simple) ------------------------------------------
+
+/** Apply a LUT saved on this computer (Color → Your LUTs) at the given strength. */
+export function applyStoredLut(itemIds: string[], lut: { name: string; size: number; data: string }, intensity = 1): void {
+  for (const id of itemIds) upsertEffect(id, 'gpu-lut', { intensity, lutName: lut.name, lutSize: String(lut.size), lutData: lut.data }, 'sp-lut')
+}
+
+export function removeLut(itemIds: string[]): void {
+  for (const id of itemIds) removeTagged(id, 'sp-lut')
+}
+
+export function removeLook(itemIds: string[]): void {
+  for (const id of itemIds) removeTagged(id, SP_EFFECT_TAG)
+}
+
+/** Merge parameters into one of Studio's tagged effects (creating it when missing). */
+export function setTaggedParams(itemIds: string[], tag: string, gpuEffectType: string, patch: Record<string, number>): void {
+  for (const id of itemIds) {
+    const item = getItem(id)
+    if (!item) continue
+    const existing = findEffect(item, gpuEffectType, tag)
+    const params = { ...((existing?.effect.params as Record<string, number | string | boolean>) ?? {}), ...patch }
+    upsertEffect(id, gpuEffectType, params, tag)
+  }
+}
+
+export interface SimpleColorState {
+  profile: SourceProfileId
+  look: string | null
+  lut: { name: string; intensity: number } | null
+  adjust: { exposure: number; contrast: number; temperature: number; saturation: number }
+}
+
+/** What the simple color panel shows for a clip (Studio-tagged effects only). */
+export function readSimpleColor(item: TimelineItem | null | undefined): SimpleColorState {
+  const tagged = (tag: string) =>
+    (item?.effects ?? []).find((e) => (e.effect.params as Record<string, unknown>).spTag === tag)?.effect.params as
+      | Record<string, number | string | boolean>
+      | undefined
+  const profile = tagged('sp-profile')
+  const look = tagged(SP_EFFECT_TAG)
+  const lut = tagged('sp-lut')
+  const adjust = tagged('sp-adjust')
+  const num = (v: unknown, d: number) => (typeof v === 'number' && Number.isFinite(v) ? v : d)
+  return {
+    profile: (typeof profile?.spProfile === 'string' ? profile.spProfile : profile ? 'dji-dlog' : 'standard') as SourceProfileId,
+    look: typeof look?.spLook === 'string' ? look.spLook : look ? 'custom' : null,
+    lut: lut ? { name: String(lut.lutName ?? 'LUT'), intensity: num(lut.intensity, 1) } : null,
+    adjust: {
+      exposure: num(adjust?.exposure, 0),
+      contrast: num(adjust?.contrast, 1),
+      temperature: num(adjust?.temperature, 0),
+      saturation: num(adjust?.saturation, 0),
+    },
+  }
+}
+
+/** Every video clip on the main timeline (for "apply to all clips"). */
+export function allVideoItemIds(): string[] {
+  return (useItemsStore.getState().items as TimelineItem[]).filter((i) => i.type === 'video').map((i) => i.id)
 }

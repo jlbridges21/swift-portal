@@ -22,7 +22,7 @@ import { BUILT_IN_TEMPLATES, getBuiltInTemplate } from '@sp-catalog/templates'
 import { parseTemplateRef, sanitizeCustomTemplateDefinition, type CustomTemplateDefinition } from '@sp-catalog/custom-template'
 import { customTemplateShell, resolveCustomGraphics } from '../generator/compose-custom'
 import { EDITING_STYLES, QUICK_DURATIONS, QUICK_VIDEO_TYPES, getEditingStyle } from '@sp-catalog/styles'
-import { MUSIC_TRACKS, recommendTracks, type MusicTrack } from '@sp-catalog/music'
+import { MUSIC_TRACKS, MUSIC_VIBES, recommendTracks, type MusicTrack } from '@sp-catalog/music'
 import { FOOTAGE_ROLE_LABELS, type EditingStyleId, type FootageRole, type MusicMood, type OverlayKind } from '@sp-catalog/types'
 import { getHostConfig, hostApi } from '../host'
 import { importLibraryAsset } from '../library-import'
@@ -937,7 +937,9 @@ function MusicPicker({ value, onChange, moods }: { value: string | null; onChang
   const [position, setPosition] = useState(0)
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const recommended = useMemo(() => recommendTracks(moods, 6), [moods])
-  const others = useMemo(() => MUSIC_TRACKS.filter((t) => !recommended.some((r) => r.id === t.id)), [recommended])
+  const [vibe, setVibe] = useState<MusicTrack['category'] | 'recommended'>('recommended')
+  const shown = vibe === 'recommended' ? recommended : MUSIC_TRACKS.filter((t) => t.category === vibe)
+  const vibeInfo = MUSIC_VIBES.find((v) => v.id === vibe)
 
   useEffect(
     () => () => {
@@ -1028,11 +1030,27 @@ function MusicPicker({ value, onChange, moods }: { value: string | null; onChang
           <span className="flex-1 font-medium">No music</span>
         )}
       </div>
-      <div className="max-h-72 overflow-y-auto">
-        <p className="sticky top-0 z-10 bg-background px-2 py-1 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">Recommended for this video</p>
-        <ul className="divide-y divide-border">{recommended.map(row)}</ul>
-        <p className="sticky top-0 z-10 bg-background px-2 py-1 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">All tracks</p>
-        <ul className="divide-y divide-border">{others.map(row)}</ul>
+      <div className="border-b border-border px-2 py-1.5">
+        <div className="flex flex-wrap gap-1" role="group" aria-label="Music vibe">
+          {[{ id: 'recommended' as const, label: 'Recommended' }, ...MUSIC_VIBES].map((v) => (
+            <button
+              key={v.id}
+              type="button"
+              aria-pressed={vibe === v.id}
+              onClick={() => setVibe(v.id)}
+              className={cn('rounded-full border px-2 py-0.5 text-[11px]', vibe === v.id ? 'border-primary bg-primary/15 text-foreground' : 'border-border text-muted-foreground hover:bg-accent')}
+            >
+              {v.label}
+              {v.id !== 'recommended' && <span className="ml-1 opacity-60">{MUSIC_TRACKS.filter((t) => t.category === v.id).length}</span>}
+            </button>
+          ))}
+        </div>
+        <p className="mt-1 text-[11px] text-muted-foreground">
+          {vibeInfo ? vibeInfo.description : 'Tracks that suit the kind of video you picked.'}
+        </p>
+      </div>
+      <div className="max-h-64 overflow-y-auto">
+        <ul className="divide-y divide-border">{shown.map(row)}</ul>
       </div>
       <button
         type="button"

@@ -5,7 +5,7 @@
  * tool is a collapsible row with sensible defaults; advanced settings appear after use.
  */
 
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronDown, Crosshair, Gauge, Loader2, Palette, Ruler, Spline, Waves, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { useShallow } from 'zustand/react/shallow'
@@ -34,6 +34,7 @@ import {
   resetHorizon,
   setConstantSpeed,
 } from '../tools/clip-tools'
+import { adoptLegacyProgress, setProgress, setProgressColor } from '../tools/progress-bar'
 import { addFollowingLabel, addRevealAnimation, drawBoundary, resetTracking, styleBoundary, trackGraphic } from '../tools/boundary-tool'
 import type { SpItem, StabilizeState } from '../tools/clip-context'
 
@@ -116,6 +117,31 @@ export function StudioClipTools() {
   const [customPts, setCustomPts] = useState([1, 1, 1, 1, 1])
   const [profile, setProfile] = useState<SourceProfileId>('standard')
   const [tilt, setTilt] = useState(first?.sp?.horizon?.degrees ?? 0)
+  const progressItem = graphics.find((g) => (g.sp as { progressId?: string } | undefined)?.progressId)
+  const progressId = (progressItem?.sp as { progressId?: string } | undefined)?.progressId ?? null
+  const progress = useItemsStore(
+    useShallow((s) => {
+      if (!progressId) return null
+      const parts = (s.items as SpItem[]).filter((i) => (i.sp as { progressId?: string } | undefined)?.progressId === progressId)
+      const part = (name: string) => parts.find((i) => (i.sp as { progressPart?: string }).progressPart === name) as
+        | (SpItem & { fillColor?: string; color?: string })
+        | undefined
+      const info = (part('fill')?.sp as { progress?: { pct: number; animate: boolean } } | undefined)?.progress
+      return {
+        fill: part('fill')?.fillColor ?? '#1d4ed8',
+        track: part('track')?.fillColor ?? '#ffffff',
+        label: part('label')?.color ?? '#ffffff',
+        pct: info?.pct ?? 0,
+        animate: info?.animate ?? false,
+        ready: !!info,
+      }
+    }),
+  )
+  // Bars made before the layers were linked: link them once, when selected.
+  const legacyProgress = graphics.find((g) => (g.sp as { overlay?: string; progressId?: string } | undefined)?.overlay === 'progress-bar' && !(g.sp as { progressId?: string }).progressId)
+  useEffect(() => {
+    if (legacyProgress) adoptLegacyProgress(legacyProgress)
+  }, [legacyProgress])
   const boundary = graphics.find((g) => g.type === 'shape' && g.sp?.overlay === 'boundary') ?? graphics.find((g) => g.type === 'shape')
 
   if (items.length === 0) return null
@@ -123,6 +149,36 @@ export function StudioClipTools() {
   return (
     <div className="border-b border-border bg-primary/[0.03]" aria-label="Drone and property tools">
       <p className="px-3 pt-2 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Drone & property tools</p>
+
+      {progressId && progress?.ready && (
+        <Section icon={Gauge} title="Progress bar" badge={`${progress.pct}%`} defaultOpen>
+          <Slider label="Complete" value={progress.pct} min={0} max={100} step={1} format={(v) => `${v}%`} onChange={(v) => setProgress(progressId, { pct: v })} />
+          <div className="grid grid-cols-3 gap-2">
+            {(
+              [
+                ['fill', 'Bar'],
+                ['track', 'Background'],
+                ['label', 'Text'],
+              ] as const
+            ).map(([part, label]) => (
+              <label key={part} className="flex flex-col items-start gap-1 text-[11px] text-muted-foreground">
+                {label}
+                <input
+                  type="color"
+                  aria-label={`${label} color`}
+                  value={/^#[0-9a-f]{6}$/i.test(progress[part]) ? progress[part] : '#ffffff'}
+                  onChange={(e) => setProgressColor(progressId, part, e.target.value)}
+                  className="h-7 w-full cursor-pointer rounded border border-border bg-transparent"
+                />
+              </label>
+            ))}
+          </div>
+          <label className="flex items-center gap-2 text-[11px] text-muted-foreground">
+            <input type="checkbox" checked={progress.animate} onChange={(e) => setProgress(progressId, { animate: e.target.checked })} />
+            Animate: fill grows from 0 to {progress.pct}%
+          </label>
+        </Section>
+      )}
 
       {first && (
         <Section icon={Waves} title="Stabilize" badge={stab?.enabled ? 'On' : undefined} defaultOpen={!!stab}>

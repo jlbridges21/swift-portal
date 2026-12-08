@@ -27,7 +27,7 @@ Studio looks at every clip and photo (on your computer) and labels it: aerial, e
 
 Choose the video type, style, length (or Automatic), music, the camera color profile (Standard, DJI D-Log, D-Log M, HLG) and the listing details.
 
-- **Music:** 20 licensed tracks, free to use commercially. Press play on any track to listen before you choose; the top line shows the one selected. Until you pick one, Studio picks a track that suits the video type.
+- **Music:** 20 licensed tracks, free to use commercially, grouped by vibe (Cinematic & inspiring, Elegant, Upbeat & modern, Energetic, Calm & ambient, Clean & professional) with a one-line description of each group. Press play on any track to listen before you choose; the top line shows the one selected. Until you pick one, Studio picks a track that suits the video type.
 - **Photos** (when you added any): **Show each photo** for 1.5–5 seconds with a slow push-in, or **Quick photo montage**, which cuts all your photos together on the beat (about half a second each) right after the opening.
 - **Listing details:** everything you fill in (address, price, beds, baths, square feet, agent, phone, brokerage, call to action, construction progress) appears as titles in the video, even if the chosen video type doesn't normally show it. A price typed as `549000` shows as `$549,000`. **Include branding** adds your logo, agent card and call to action.
 
@@ -44,6 +44,12 @@ The editor is a full multi-track timeline: trim, split, move, keyframes, transit
 - **Boundary and labels** — draw a property boundary or place a pin or label, then **Track** so it follows the ground as the drone moves. Check flagged frames. Boundaries are illustrations, not surveys.
 
 Left sidebar: **Library** (ShootPortal media, backing up local footage), **Media**, **Music**, **Text**, **Shapes**, **Effects**, **Transitions**, **Brand** (business and agent brand kits).
+
+**Smooth playback:** Studio makes lightweight editing copies (proxies) of 4K and H.265 videos in the background as soon as they're added, and plays those while you edit; exports always use the full-quality originals. The ⚡ button next to **Import** shows how many videos still have no copy and makes them on demand. The ⚡ under the preview turns proxy playback off and on.
+
+**Color tab:** **Simple** (the default) has four steps: how it was filmed (Standard, DJI D-Log, D-Log M, HLG), a look, your LUTs (**Import .cube** once and it's saved on this computer for every video, with a Strength slider), and Brightness, Contrast, Warmth and Saturation. Apply to **All clips** or the **Selected clip**; **Auto fix** balances exposure per clip. **Advanced** has the full color wheels, curves and keyframes. **Show scopes / Hide scopes** brings the waveform and parade back.
+
+**Construction progress bar:** select any part of it to get **Progress bar** at the top of Properties: the percentage, Bar / Background / Text colors, and **Animate** (the bar grows from 0 to the percentage).
 
 **Brand tab:** the agent name, phone, brokerage and call to action you typed in Quick Edit are already filled in. Hover over **Logo** or **Headshot** and choose **Upload from library** (photos in ShootPortal) or **Upload from computer**. **Apply to this video** updates the branding titles and images; the headshot is placed above the agent card. Changes to business branding apply to this video only; **Save as agent kit** keeps them for next time.
 

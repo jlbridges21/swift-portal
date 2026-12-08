@@ -24,6 +24,7 @@ import { getSpeedPreset, planRampSegments } from '@sp-catalog/speed'
 import type { GradePresetId, OverlayKind, TemplateDefinition, TitleStyle, TransitionStyle } from '@sp-catalog/types'
 import type { ResolvedGraphic } from './compose-custom'
 import type { EditPlan, PlannedOverlay, PlannedShot } from './compose'
+import { progressKeyframes, type ProgressInfo } from '../tools/progress-bar'
 
 export interface BuildContext {
   projectId: string
@@ -38,6 +39,8 @@ export interface BuildContext {
   brand: { primaryColor: string; accentColor: string | null; logoMediaId: string | null; headshotMediaId: string | null }
   /** Optional source-profile LUT effect (e.g. DJI D-Log → Rec.709) applied to every footage clip. */
   profileEffect?: { gpuEffectType: string; params: Record<string, number | string | boolean> } | null
+  /** Which camera profile profileEffect implements (shown in Color → Simple). */
+  profileId?: string
   /** Clip ids whose source profile should get `profileEffect`. */
   profileClipIds?: Set<string>
   /** Saved business template graphics, already filled with this video's details. */
@@ -124,13 +127,14 @@ export async function buildTimelineFromPlan(plan: EditPlan, ctx: BuildContext): 
   let cursor = 0
   const grade = getGradePreset(ctx.grade)
   const addGrade = (itemId: string, clipId: string) => {
+    // Tagged like the Color tab's own effects, so Simple color can show and replace them.
     if (ctx.profileEffect && ctx.profileClipIds?.has(clipId)) {
-      run({ op: 'addEffect', itemId, gpuEffectType: ctx.profileEffect.gpuEffectType, params: ctx.profileEffect.params }, true)
+      run({ op: 'addEffect', itemId, gpuEffectType: ctx.profileEffect.gpuEffectType, params: { ...ctx.profileEffect.params, spTag: 'sp-profile', ...(ctx.profileId ? { spProfile: ctx.profileId } : {}) } }, true)
     }
     if (!grade) return
-    run({ op: 'addEffect', itemId, gpuEffectType: 'gpu-color-wheels', params: { ...grade.wheels } }, true)
-    if (grade.vignette) run({ op: 'addEffect', itemId, gpuEffectType: 'gpu-vignette', params: { roundness: 1, ...grade.vignette } }, true)
-    if (grade.sharpen) run({ op: 'addEffect', itemId, gpuEffectType: 'gpu-sharpen', params: { ...grade.sharpen } }, true)
+    run({ op: 'addEffect', itemId, gpuEffectType: 'gpu-color-wheels', params: { ...grade.wheels, spTag: 'sp-grade', spLook: grade.id } }, true)
+    if (grade.vignette) run({ op: 'addEffect', itemId, gpuEffectType: 'gpu-vignette', params: { roundness: 1, ...grade.vignette, spTag: 'sp-grade' } }, true)
+    if (grade.sharpen) run({ op: 'addEffect', itemId, gpuEffectType: 'gpu-sharpen', params: { ...grade.sharpen, spTag: 'sp-grade' } }, true)
   }
 
   for (const shot of plan.shots) {
@@ -306,6 +310,12 @@ export async function buildTimelineFromPlan(plan: EditPlan, ctx: BuildContext): 
   overlayLayers.forEach(({ overlay, item: layer }, idx) => {
     const item = { ...layer, trackId: laneTrack(lanes[idx]!) } as TimelineItem
     run({ op: 'addItem', item })
+    const progress = (item as { sp?: { progressPart?: string; progress?: ProgressInfo } }).sp
+    if (progress?.progressPart === 'fill' && progress.progress?.animate) {
+      for (const k of progressKeyframes(progress.progress, item.durationInFrames)) {
+        run({ op: 'addKeyframe', itemId: item.id, property: k.property, frame: k.frame, value: k.value, easing: 'ease-out' }, true)
+      }
+    }
     const fadeFrames = Math.min(Math.round(0.35 * fps), Math.floor(item.durationInFrames / 3))
     if (fadeFrames > 1 && overlay.kind !== 'boundary' && overlay.kind !== 'watermark') {
       run({ op: 'addKeyframe', itemId: item.id, property: 'opacity', frame: 0, value: 0, easing: 'ease-out' }, true)
@@ -536,11 +546,16 @@ function overlayItems(overlay: PlannedOverlay, trackId: string, ctx: BuildContex
       ]
     }
     case 'progress-bar': {
-      const pct = Math.max(0, Math.min(100, parseFloat(overlay.text.replace(/[^0-9.]/g, '')) || 0))
+      const pct = Math.max(0, Math.min(100, Math.round(parseFloat(overlay.text.replace(/[^0-9.]/g, '')) || 0)))
       const barW = W * (vertical ? 0.7 : 0.4)
       const barH = Math.max(6, 10 * k)
       const y = -H / 2 + H * (vertical ? 0.16 : 0.2)
       const labelSize = style.bodySize * 0.85 * k
+      const left = -W / 2 + sideMargin
+      const progressId = crypto.randomUUID()
+      const info: ProgressInfo = { progressId, left, width: barW, pct, animate: true }
+      // Three linked layers; the fill is drawn above the track (later lane) and grows
+      // from 0 to the percentage (keyframes added with the item, see overlay loop).
       const trackItem: ShapeItem & { sp: unknown } = {
         id: crypto.randomUUID(),
         type: 'shape',
@@ -548,24 +563,25 @@ function overlayItems(overlay: PlannedOverlay, trackId: string, ctx: BuildContex
         trackId,
         from,
         durationInFrames,
-        label: 'Progress track',
-        fillColor: 'rgba(255,255,255,0.25)',
+        label: 'Progress background',
+        fillColor: '#ffffff',
         cornerRadius: barH / 2,
-        // Only the unfilled part, so the two bars sit side by side (no layering needed).
-        transform: { x: -W / 2 + sideMargin + (barW * (100 + pct)) / 200, y, width: Math.max(barH, (barW * (100 - pct)) / 100), height: barH, rotation: 0, opacity: 1 },
-        sp: { overlay: 'progress-bar' },
+        transform: { x: left + barW / 2, y, width: barW, height: barH, rotation: 0, opacity: 0.3 },
+        sp: { overlay: 'progress-bar', progressId, progressPart: 'track' },
       } as ShapeItem & { sp: unknown }
+      const finalW = Math.max(1, (barW * pct) / 100)
       const fill: ShapeItem & { sp: unknown } = {
         ...trackItem,
         id: crypto.randomUUID(),
         label: `Progress ${pct}%`,
         fillColor: brandColor,
-        transform: { x: -W / 2 + sideMargin + (barW * pct) / 200, y, width: Math.max(barH, (barW * pct) / 100), height: barH, rotation: 0, opacity: 1 },
+        transform: { x: left + finalW / 2, y, width: finalW, height: barH, rotation: 0, opacity: 1 },
+        sp: { overlay: 'progress-bar', progressId, progressPart: 'fill', progress: info },
       }
       const label = textItem({
         ...base,
-        text: `${Math.round(pct)}% complete`,
-        x: -W / 2 + sideMargin + barW / 2,
+        text: `${pct}% complete`,
+        x: left + barW / 2,
         y: y - barH / 2 - labelSize * 0.9,
         width: barW,
         height: labelSize * 1.6,
@@ -573,6 +589,7 @@ function overlayItems(overlay: PlannedOverlay, trackId: string, ctx: BuildContex
         align: 'left',
         role: 'Progress label',
       })
+      ;(label as unknown as { sp: Record<string, unknown> }).sp = { overlay: 'progress-bar', brand: false, progressId, progressPart: 'label' }
       return [trackItem, fill, label]
     }
     case 'location-pin': {

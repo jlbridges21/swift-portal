@@ -9,21 +9,14 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/shared/ui/cn'
-import type { MusicTrack } from '@sp-catalog/music'
+import { MUSIC_VIBES, type MusicTrack } from '@sp-catalog/music'
 import { getBuiltInTemplate } from '@sp-catalog/templates'
 import { getHostConfig, hostApi } from '../host'
 import { importLocalFileCopy, importMusicTrack, pickLocalFiles } from '../library-import'
 import { addMusicToTimeline, refreshMediaLibrary } from '../timeline-helpers'
 import { addBeatMarkers, beatsForMedia, clearBeatMarkers, findMusicItem, snapCutsToBeats, timelineBeats } from '../audio/beat-sync'
 
-const CATEGORY_LABEL: Record<MusicTrack['category'], string> = {
-  cinematic: 'Cinematic',
-  luxury: 'Elegant',
-  upbeat: 'Upbeat',
-  energetic: 'Energetic',
-  calm: 'Calm',
-  corporate: 'Corporate',
-}
+const CATEGORY_LABEL = Object.fromEntries(MUSIC_VIBES.map((v) => [v.id, v.label])) as Record<MusicTrack['category'], string>
 
 function fmt(seconds: number): string {
   return `${Math.floor(seconds / 60)}:${String(Math.round(seconds % 60)).padStart(2, '0')}`
@@ -189,6 +182,9 @@ export function MusicPanel() {
             </button>
           ))}
         </div>
+        {MUSIC_VIBES.find((v) => v.id === category) && (
+          <p className="mt-1 text-[11px] text-muted-foreground">{MUSIC_VIBES.find((v) => v.id === category)!.description}</p>
+        )}
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto">

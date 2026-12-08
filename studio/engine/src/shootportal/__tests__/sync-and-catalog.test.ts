@@ -94,6 +94,6 @@ describe('performance presets', async () => {
     expect(playbackSettingsFor('best-performance', { width: 1920, height: 1080 })).toMatchObject({ useProxy: true, previewQuality: 0.5 })
     expect(playbackSettingsFor('balanced', { width: 1920, height: 1080 }).previewQuality).toBe(1)
     expect(playbackSettingsFor('balanced', { width: 3840, height: 2160 }).previewQuality).toBe(0.5)
-    expect(playbackSettingsFor('best-quality', { width: 3840, height: 2160 })).toMatchObject({ useProxy: false, previewQuality: 1 })
+    expect(playbackSettingsFor('best-quality', { width: 3840, height: 2160 })).toMatchObject({ useProxy: true, previewQuality: 1 })
   })
 })

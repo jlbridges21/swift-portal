@@ -30,6 +30,16 @@ export interface MusicTrack {
   originalSha256: string;
 }
 
+/** The vibe groups shown in Studio (so users needn't play every track to find the feel). */
+export const MUSIC_VIBES: Array<{ id: MusicTrack["category"]; label: string; description: string }> = [
+  { id: "cinematic", label: "Cinematic & inspiring", description: "Big, uplifting orchestral builds for aerial reveals and showcases." },
+  { id: "luxury", label: "Elegant", description: "Piano and strings for high-end homes and slow, graceful edits." },
+  { id: "upbeat", label: "Upbeat & modern", description: "Bright, positive pop for everyday listings and quick tours." },
+  { id: "energetic", label: "Energetic", description: "Fast and punchy for FPV, social reels and photo montages." },
+  { id: "calm", label: "Calm & ambient", description: "Soft, spacious background that stays out of the way." },
+  { id: "corporate", label: "Clean & professional", description: "Steady, polished beds for commercial properties and businesses." },
+];
+
 export const MUSIC_TRACKS: MusicTrack[] = [
   {
     id: "motions",

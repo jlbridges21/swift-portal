@@ -205,6 +205,7 @@ export async function generateVideo(options: GenerationOptions, onStep: (step: s
     music,
     brand: { primaryColor: options.brand.primaryColor, accentColor: options.brand.accentColor, logoMediaId, headshotMediaId },
     profileEffect,
+    profileId: options.sourceProfile,
     profileClipIds: new Set(options.clips.filter((c) => c.media.mimeType.startsWith('video/')).map((c) => c.media.id)),
     customGraphics: options.custom?.graphics,
   })
