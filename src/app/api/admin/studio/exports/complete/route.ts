@@ -73,6 +73,11 @@ export async function POST(request: Request) {
   if (input.destination === "project" && !projectId) {
     return NextResponse.json({ success: false, error: "Choose a project.", step: "validate_request" }, { status: 400 });
   }
+  // The upload was signed for exactly this destination: {business}/{project}/… or {business}/library/….
+  const expectedPrefix = `${businessId}/${projectId ?? "library"}/`;
+  if (!input.filePath.startsWith(expectedPrefix) || (input.thumbnailPath && !input.thumbnailPath.startsWith(expectedPrefix))) {
+    return NextResponse.json({ success: false, error: "Invalid storage path.", step: "validate_request" }, { status: 400 });
+  }
   if (projectId) {
     if (!(await canAccessProject(profile, projectId))) {
       return NextResponse.json({ success: false, error: "Not found", step: "authorize" }, { status: 404 });
@@ -86,11 +91,13 @@ export async function POST(request: Request) {
   if (schemaMissing) return studioSetupRequired();
   if (!row || !canSeeStudioProject(row, ctx.viewer)) return studioNotFound();
 
-  // Idempotency: same token → same result.
+  // Idempotency: same token → same result, only for this project and this user's own retries.
   const { data: existingExport } = await db
     .from("studio_exports")
     .select("id, media_asset_id, status")
     .eq("client_token", input.clientToken)
+    .eq("studio_project_id", row.id)
+    .eq("created_by", profile.id)
     .maybeSingle();
   const prior = existingExport as { id: string; media_asset_id: string | null; status: string } | null;
   if (prior?.media_asset_id && prior.status === "completed") {

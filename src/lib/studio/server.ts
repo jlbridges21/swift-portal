@@ -4,12 +4,14 @@
  */
 import "server-only";
 import { gunzipSync } from "node:zlib";
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import type { TenantServiceClient } from "@/lib/supabase/tenant-service";
 import {
   MAX_AUTO_VERSIONS,
   MAX_DOCUMENT_GZIP_BYTES,
   MAX_DOCUMENT_JSON_BYTES,
+  MAX_NAMED_VERSIONS,
+  MAX_SYSTEM_VERSIONS,
   STUDIO_DOCUMENTS_BUCKET,
   shouldSnapshot,
   type StudioCreationMode,
@@ -295,10 +297,12 @@ export async function saveProjectDocument(
     return { ok: false, conflict: true, currentRevision: row.revision };
   }
   const nextRevision = row.revision + 1;
-  const path = documentPath(db.businessId, row.id, nextRevision);
+  // A unique key per attempt: two windows saving the same base revision must never
+  // write (or, on losing the race, delete) the same object.
+  const path = documentPath(db.businessId, row.id, nextRevision, `-${randomUUID().slice(0, 12)}`);
   const upload = await db.raw.storage
     .from(STUDIO_DOCUMENTS_BUCKET)
-    .upload(path, gzip, { contentType: "application/gzip", upsert: true, cacheControl: "0" });
+    .upload(path, gzip, { contentType: "application/gzip", upsert: false, cacheControl: "0" });
   if (upload.error) throw new Error(`document upload failed: ${upload.error.message}`);
 
   const now = new Date().toISOString();
@@ -361,13 +365,17 @@ async function shouldKeepSnapshot(db: TenantServiceClient, row: StudioProjectRow
 }
 
 async function pruneAutoVersions(db: TenantServiceClient, projectId: string): Promise<void> {
+  await pruneVersions(db, projectId, "auto", MAX_AUTO_VERSIONS);
+}
+
+async function pruneVersions(db: TenantServiceClient, projectId: string, kind: string, keep: number): Promise<void> {
   const { data } = await db
     .from("studio_project_versions")
     .select("id, document_path")
     .eq("studio_project_id", projectId)
-    .eq("kind", "auto")
+    .eq("kind", kind)
     .order("created_at", { ascending: false })
-    .range(MAX_AUTO_VERSIONS, MAX_AUTO_VERSIONS + 50);
+    .range(keep, keep + 50);
   const stale = (data ?? []) as Array<{ id: string; document_path: string }>;
   if (stale.length === 0) return;
   await db.raw.storage.from(STUDIO_DOCUMENTS_BUCKET).remove(stale.map((v) => v.document_path)).catch(() => undefined);
@@ -390,7 +398,17 @@ export async function storeSnapshot(
   decoded: DecodedDocument,
   opts: { kind: "named" | "conflict" | "before-restore"; label: string | null; userId: string }
 ): Promise<StudioVersionRecord> {
-  const path = documentPath(db.businessId, row.id, row.revision, `-${opts.kind}-${Date.now().toString(36)}`);
+  if (opts.kind === "named") {
+    const { count } = await db
+      .from("studio_project_versions")
+      .select("id", { count: "exact", head: true })
+      .eq("studio_project_id", row.id)
+      .eq("kind", "named");
+    if ((count ?? 0) >= MAX_NAMED_VERSIONS) {
+      throw new DocumentError(`This project already has ${MAX_NAMED_VERSIONS} checkpoints, the most Studio keeps.`, 409);
+    }
+  }
+  const path = documentPath(db.businessId, row.id, row.revision, `-${opts.kind}-${randomUUID().slice(0, 12)}`);
   const upload = await db.raw.storage
     .from(STUDIO_DOCUMENTS_BUCKET)
     .upload(path, gzip, { contentType: "application/gzip", upsert: false });
@@ -413,6 +431,8 @@ export async function storeSnapshot(
     await db.raw.storage.from(STUDIO_DOCUMENTS_BUCKET).remove([path]).catch(() => undefined);
     throw new Error(error?.message ?? "snapshot insert failed");
   }
+  // Automatic copies (conflicts, before-restore) are bounded; named checkpoints are capped above.
+  if (opts.kind !== "named") await pruneVersions(db, row.id, opts.kind, MAX_SYSTEM_VERSIONS);
   return versionRecord(data as VersionRow, null);
 }
 
@@ -461,7 +481,12 @@ export async function listVersions(db: TenantServiceClient, projectId: string): 
 
 /* ───────────────────────────── Exports ───────────────────────────── */
 
-export async function listExports(db: TenantServiceClient, projectId: string): Promise<StudioExportRecord[]> {
+/** Export history. Staff only see the names of ShootPortal projects they can access. */
+export async function listExports(
+  db: TenantServiceClient,
+  projectId: string,
+  visibleProjects: "all" | string[] = "all"
+): Promise<StudioExportRecord[]> {
   const { data } = await db
     .from("studio_exports")
     .select("id, destination, visibility, project_id, media_asset_id, variant_label, file_name, file_size, width, height, duration_seconds, status, created_at, project_revision")
@@ -495,7 +520,11 @@ export async function listExports(db: TenantServiceClient, projectId: string): P
     destination: r.destination,
     visibility: r.visibility,
     projectId: r.project_id,
-    projectName: r.project_id ? names.get(r.project_id) ?? null : null,
+    projectName: r.project_id
+      ? visibleProjects === "all" || visibleProjects.includes(r.project_id)
+        ? names.get(r.project_id) ?? null
+        : "Another project"
+      : null,
     mediaAssetId: r.media_asset_id,
     variantLabel: r.variant_label,
     fileName: r.file_name,

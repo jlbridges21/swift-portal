@@ -1,19 +1,27 @@
 import { NextResponse } from "next/server";
 import { studioRouteContext } from "@/lib/studio/route-context";
-import { canAccessMediaAsset } from "@/lib/staff-access";
+import { canAccessMediaAsset, isOwnerAdmin, staffCan } from "@/lib/staff-access";
 import { isUuid } from "@/lib/studio/shared";
 
-const SOURCE_TTL_SECONDS = 6 * 3600;
+// Requested right before each download starts; an in-progress download is not cut off.
+const SOURCE_TTL_SECONDS = 3600;
 
 /**
  * GET — short-lived signed URL for an original file, so Studio can stream it into the
  * browser's local cache (Range requests supported by Storage). Authorization: same
  * business (tenant client) + staff project scope. Media is referenced, never copied in
- * ShootPortal storage.
+ * ShootPortal storage. Staff also need `media.download_originals`.
  */
 export async function GET(_request: Request, { params }: { params: Promise<{ assetId: string }> }) {
   const ctx = await studioRouteContext("view");
   if (!ctx.ok) return ctx.response;
+  // Editing needs the original file, so the same rule as downloading originals applies.
+  if (!isOwnerAdmin(ctx.profile) && !staffCan(ctx.profile, "media.download_originals")) {
+    return NextResponse.json(
+      { error: "Your account can't open original files from the media library. Ask the account owner for access, or use footage from your computer." },
+      { status: 403 }
+    );
+  }
   const { assetId } = await params;
   if (!isUuid(assetId)) return NextResponse.json({ error: "Not found." }, { status: 404 });
   const { data } = await ctx.db

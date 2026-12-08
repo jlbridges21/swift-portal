@@ -4,6 +4,7 @@ import { studioRouteContext, studioSetupRequired } from "@/lib/studio/route-cont
 import { isStudioSchemaMissing } from "@/lib/studio/server";
 import { businessDefaultKit, listBrandKits, sanitizeKit } from "@/lib/studio/brand-kits";
 import { cleanName } from "@/lib/studio/shared";
+import { canAccessClient, visibleClientIdsFor } from "@/lib/staff-access";
 
 /** GET — business branding (from Settings) + saved business/agent kits. */
 export async function GET() {
@@ -12,7 +13,7 @@ export async function GET() {
   const business = await businessDefaultKit(ctx.businessId);
   let kits: Awaited<ReturnType<typeof listBrandKits>> = [];
   try {
-    kits = await listBrandKits(ctx.db);
+    kits = await listBrandKits(ctx.db, ctx.viewer.isOwner ? "all" : await visibleClientIdsFor(ctx.businessId, ctx.profile));
   } catch {
     kits = [];
   }
@@ -31,6 +32,9 @@ export async function POST(request: Request) {
   if (!ctx.ok) return ctx.response;
   const parsed = createSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Invalid brand kit." }, { status: 400 });
+  if (parsed.data.clientId && !(await canAccessClient(ctx.businessId, ctx.profile, parsed.data.clientId))) {
+    return NextResponse.json({ error: "Unknown client." }, { status: 400 });
+  }
   const { data, error } = await ctx.db
     .from("studio_brand_kits")
     .insert({

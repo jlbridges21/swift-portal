@@ -6,6 +6,7 @@
 |---|---|---|
 | `npm run test:studio-engine` | 51 engine unit tests: stabilization on synthetic shake (>75% jitter reduction, pan preserved), planar tracking under perspective (<1.5 px), RANSAC, Lucas–Kanade, horizon (±0.5°), D-Log reference code values, beat tempo/phase (±3 BPM, 40 ms), template composition rules, saved-template slot filling, output versions (unbranded, reframing, boundary mapping, teaser cuts, branding review, presets), sync reconcile, ramps, template sanitizer, media manifest, performance presets | 51 passed |
 | `npm run test:studio-sw` | The real offline worker against mocked caches/fetch: network-first, offline copies, offline list (escaped), sign-in redirects/404 forget copies, static code, never intercepting API/media/other pages/POSTs, user switch, pruning, clear | 10 passed |
+| `npm run test:storage-key-guard` | Storage key guard: generated keys accepted; traversal, `//`, `%`, `?`, `#`, backslashes and other businesses rejected | Passed |
 | `npm run test:studio-migration` | Migration v153 in a throwaway local Postgres 17: re-runnable, tenant-integrity triggers, anon/authenticated refused, idempotency tokens, checks, cascades, private bucket | All checks passed |
 | `npx tsc --noEmit` (root) and `npm run studio:engine` (engine typecheck + build) | Types | Clean |
 | `npx eslint` on all changed app files | Lint | Clean (the repo-wide lint has a pre-existing error in `src/components/admin/sites/seo/seo-dashboard.tsx` from main) |
@@ -29,6 +30,7 @@ The dev harness (`/dev/studio-harness`) mounts the real landing page and the rea
 12. Offline toggle registers `/studio-sw.js` at scope `/admin/studio`; an unauthenticated visit to `/admin/studio` still redirects to `/login` through the worker, and nothing is cached.
 13. Dialogs, menus and tooltips render above the editor (z-index fix found in this testing).
 14. No ML features are offered: media card menu shows only Proxy/Delete, text clip menu has no text-to-speech, no scene-search view, no AI settings (these were visible and non-functional before; fixed).
+15. Signing out clears Studio's offline copies and unregisters the worker (marker cookie → next page load).
 
 ## Not yet tested (needs a signed-in browser against a database with v153 applied)
 

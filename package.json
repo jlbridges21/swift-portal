@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit",
     "test:seo-discovery": "npx tsx scripts/verify-seo-discovery.ts",
     "test:studio-sw": "npx tsx scripts/verify-studio-sw.ts",
+    "test:storage-key-guard": "npx tsx scripts/verify-storage-key-guard.ts",
     "test:studio-migration": "bash scripts/studio/verify-migration-v153.sh",
     "test:studio-engine": "cd studio/engine && npm run test:shootportal",
     "test:google-business-profile": "npx tsx scripts/verify-google-business-profile.ts",

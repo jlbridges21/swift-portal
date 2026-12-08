@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { studioRouteContext, studioNotFound, studioSetupRequired } from "@/lib/studio/route-context";
 import {
+  DocumentError,
   canSeeStudioProject,
   decodeDocumentPayload,
   downloadDocument,
@@ -36,17 +37,30 @@ export async function POST(_request: Request, { params }: Params) {
   const snapshot = await downloadDocument(ctx.db, path);
   if (!snapshot) return NextResponse.json({ error: "That version could not be loaded." }, { status: 502 });
 
+  let decodedSnapshot;
+  try {
+    decodedSnapshot = decodeDocumentPayload(snapshot);
+  } catch (err) {
+    if (err instanceof DocumentError) return NextResponse.json({ error: "That version can't be restored." }, { status: 422 });
+    throw err;
+  }
+
   if (row.document_path) {
     const current = await downloadDocument(ctx.db, row.document_path);
     if (current) {
-      await storeSnapshot(ctx.db, row, current, decodeDocumentPayload(current), {
-        kind: "before-restore",
-        label: "Before restoring an earlier version",
-        userId: ctx.profile.id,
-      });
+      try {
+        await storeSnapshot(ctx.db, row, current, decodeDocumentPayload(current), {
+          kind: "before-restore",
+          label: "Before restoring an earlier version",
+          userId: ctx.profile.id,
+        });
+      } catch (err) {
+        // An unreadable current copy can't be kept, but must not block restoring a good one.
+        if (!(err instanceof DocumentError)) throw err;
+      }
     }
   }
-  const result = await saveProjectDocument(ctx.db, row, snapshot, decodeDocumentPayload(snapshot), {
+  const result = await saveProjectDocument(ctx.db, row, snapshot, decodedSnapshot, {
     baseRevision: row.revision,
     force: false,
     userId: ctx.profile.id,

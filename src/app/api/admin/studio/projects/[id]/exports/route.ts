@@ -14,5 +14,5 @@ export async function GET(_request: Request, { params }: Params) {
   const { row, schemaMissing } = await loadStudioProject(ctx.db, id);
   if (schemaMissing) return studioSetupRequired();
   if (!row || !canSeeStudioProject(row, ctx.viewer)) return studioNotFound();
-  return NextResponse.json({ exports: await listExports(ctx.db, id) });
+  return NextResponse.json({ exports: await listExports(ctx.db, id, ctx.viewer.visibleProjects) });
 }

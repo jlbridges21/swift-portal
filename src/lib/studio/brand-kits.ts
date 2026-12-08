@@ -91,14 +91,19 @@ export async function businessDefaultKit(businessId: string): Promise<{ kit: Stu
   };
 }
 
-export async function listBrandKits(db: TenantServiceClient): Promise<StudioBrandKitView[]> {
+/**
+ * Saved kits for this business. `visibleClients` limits agent kits tied to a client to the
+ * clients a staff member can access (their contact details are client data).
+ */
+export async function listBrandKits(db: TenantServiceClient, visibleClients: "all" | string[] = "all"): Promise<StudioBrandKitView[]> {
   const { data } = await db
     .from("studio_brand_kits")
     .select("id, kind, name, client_id, is_default, kit")
     .is("deleted_at", null)
     .order("updated_at", { ascending: false })
     .limit(200);
-  const rows = (data ?? []) as Array<{ id: string; kind: "business" | "agent"; name: string; client_id: string | null; is_default: boolean; kit: StudioBrandKitData }>;
+  const all = (data ?? []) as Array<{ id: string; kind: "business" | "agent"; name: string; client_id: string | null; is_default: boolean; kit: StudioBrandKitData }>;
+  const rows = visibleClients === "all" ? all : all.filter((r) => !r.client_id || visibleClients.includes(r.client_id));
   return Promise.all(
     rows.map(async (r) => ({
       id: r.id,

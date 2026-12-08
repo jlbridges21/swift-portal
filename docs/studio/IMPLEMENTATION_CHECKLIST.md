@@ -65,7 +65,7 @@ Recovery note for a new context: read this file, [ARCHITECTURE.md](ARCHITECTURE.
 ## Phase 9 — Security and quality
 - [x] Tenant isolation: server-only tables, tenant client, same-business triggers (verified in Postgres), tenant-lint clean for Studio
 - [x] No AI services, no paid processing, no third-party runtime downloads (ML entry points hidden)
-- [ ] Independent security review findings addressed — see IMPLEMENTATION_REPORT.md
+- [x] Independent security review: high/medium/low findings fixed (storage quota accounting for the Studio bucket open) — see IMPLEMENTATION_REPORT.md
 - [x] Unit tests (51), worker test (10), migration test, root + engine typecheck, lint on changed files
 
 ## Phase 10 — Docs and handoff

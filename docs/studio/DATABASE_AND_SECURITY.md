@@ -20,7 +20,7 @@ Bucket `studio-documents`: private, 25 MB per object, `application/gzip`, JPEG, 
 1. **Server-only tables.** RLS is enabled on all six tables with **no policies**, and `anon`/`authenticated`/`PUBLIC` have all privileges revoked; only `service_role` is granted. The browser can never query Studio tables directly, even with a valid user JWT.
 2. **Every query goes through `TenantServiceClient`** (`createTenantServiceClient(businessId)`), which appends `business_id = <tenant>` to every select/update/delete and stamps it on inserts (refusing a mismatching value). Studio files are listed in `scripts/tenant-lint.ts` on that basis; tenant-lint reports no Studio findings.
 3. **Database triggers** (`enforce_same_business`, from v30) reject any row whose foreign key points at another business: linked ShootPortal project, brand kit, client, media asset, source project of a template, and version/export rows of a project.
-4. **Storage paths** are prefixed with the business id; signed URLs are created server-side only after the access checks below.
+4. **Storage paths** are prefixed with the business id and must be plain keys (`isSafeStorageKey`: no `.`/`..` segments, `//`, backslashes, `%`, `?`, `#` or control characters). Storage clients put keys into URLs, where `A/../B/x` collapses to `B/x`; without this a business could register another business's file as its own media and mint signed URLs for it. Studio's delivery route additionally requires the exact `{business}/{project}/` or `{business}/library/` prefix the upload was signed for. Signed URLs are created server-side only after the access checks below.
 
 Verified in a throwaway Postgres 17 cluster (`npm run test:studio-migration`): applies twice cleanly; cross-business links are refused by the triggers; `anon` and `authenticated` get `permission denied` for select, insert and delete on every table; duplicate delivery tokens are rejected; length/enum checks hold; deleting a project removes its versions and exports and keeps templates made from it; the bucket is private with the limits above.
 
@@ -34,13 +34,16 @@ Verified in a throwaway Postgres 17 cluster (`npm run test:studio-migration`): a
 | Deliver to a project | `media.upload` permission and access to that project; **Hidden from client** is the default |
 | Deliver to the media library (no project) | Owner only (same rule as the media library) |
 | Visible-to-client delivery | Creates a normal client-visible media asset; client notifications follow the project's existing delivery rules |
-| Saved templates, brand kits | Business-wide for Studio users |
+| Use saved templates and brand kits | Business-wide for Studio users; staff only see agent kits for clients they can access |
+| Change or delete a saved template or brand kit | Owner, or the person who created it |
+| Import originals from the media library into Studio | Owner, or staff with **Download originals** (`media.download_originals`), plus project scope; the signed link lasts 1 hour |
+| Export history | Staff see "Another project" instead of names of projects outside their scope |
 
 The nav item is hidden when Studio is off or the staff member lacks Media access, but every page and API route checks the gate and permissions itself.
 
 ## Input validation
 
-- Project documents: gzip ≤ 4 MB, decompressed ≤ 48 MB (`gunzipSync` with `maxOutputLength`), must parse as an object with the expected top-level shape; media manifest validated entry by entry. Optimistic concurrency via `X-Studio-Base-Revision` (409 on mismatch); forced saves keep the overwritten copy as a conflict version.
+- Project documents: gzip ≤ 4 MB (checked from `Content-Length` before reading), decompressed ≤ 24 MB (`gunzipSync` with `maxOutputLength`), must parse as an object with the expected top-level shape; media manifest validated entry by entry. Optimistic concurrency via `X-Studio-Base-Revision` (409 on mismatch); forced saves keep the overwritten copy as a conflict version. Every save attempt writes its own uniquely named object (never overwrites), so two windows saving at once cannot delete each other's document. Named checkpoints are capped at 100 per project; conflict and before-restore copies keep the newest 20.
 - Thumbnails ≤ 400 KB; brand images detected by magic bytes (PNG/JPEG/WebP only, **no SVG**).
 - Saved templates are re-sanitized on the server (`sanitizeCustomTemplateDefinition`): only known keys, bounded numbers and strings, no media ids, file names, thumbnails or source paths; text that came from property/agent details is stored as `{{tokens}}`. Templates never carry a previous client's footage or details.
 - Delivery completion (`exports/complete`) verifies the uploaded object exists at the expected business path in storage before creating the media row; it is idempotent on `client_token` and `file_path`.
@@ -58,5 +61,10 @@ The nav item is hidden when Studio is off or the staff member lacks Media access
 - Opt-in per browser ("Open Studio without internet"), scoped to `/admin/studio`; the app-wide push worker at `/` is unaffected.
 - Network first: online behaviour is unchanged. It keeps copies of Studio pages and static code only (`/_next/static`, `/studio-engine/assets`); it never caches API responses, signed media URLs or uploads.
 - A redirect (signed out), 401, 403 or 404 for a page removes its copy. When a different user signs in on the same browser, the previous user's pages are deleted. Turning the option off unregisters the worker and deletes all copies.
+- Signing out (`/api/auth/signout`) sets a short-lived marker cookie; the next page load deletes all Studio offline copies and unregisters the worker. Studio's working files (OPFS) are kept, since they may hold unsynced edits.
 - The panel recommends leaving it off on shared computers. Studio's working files (OPFS) are, by design, on the device; "Studio on this computer" shows them and can clear the rebuildable ones.
-- Covered by `npm run test:studio-sw` (10 checks against the real worker file).
+- Covered by `npm run test:studio-sw` (10 checks against the real worker file); sign-out cleanup verified in a browser.
+
+## Security review
+
+An independent review of the Studio API, pages, worker and migration was done on 2026-12-08. Fixed: storage key traversal (high; the same weakness exists on main in `/api/media/upload/complete`, which the hardened shared helper also fixes once merged), concurrent saves deleting the live document (medium), staff scope for agent kits and edits to shared kits/templates, the download-originals permission and a 1-hour link for Studio's original-file route, Media-area requirement for upload actions, export idempotency scoped to project and user, version label/restore error handling, size prechecks and version caps, offline copies cleared on sign-out, out-of-scope project names in export history. Open items are in KNOWN_LIMITATIONS.md (brand-image cleanup, Studio bucket not counted toward storage limits, previews sharing the production database). `npm run test:storage-key-guard` covers the path guard.

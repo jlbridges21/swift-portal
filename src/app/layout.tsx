@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import { SurfaceToaster } from "@/components/brand/surface-toaster";
 import { StandaloneAppBoot } from "@/components/pwa/standalone-app-boot";
+import { StudioSignOutCleanup } from "@/components/studio/studio-signout-cleanup";
 import { getCanonicalSiteUrl, SITE, SITE_ICONS } from "@/lib/site-metadata";
 import "./globals.css";
 
@@ -91,6 +92,7 @@ export default function RootLayout({
         {children}
         <SurfaceToaster />
         <StandaloneAppBoot />
+        <StudioSignOutCleanup />
       </body>
     </html>
   );

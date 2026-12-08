@@ -35,7 +35,8 @@
 - Projects (timeline JSON) sync to ShootPortal; footage from the user's computer does not unless backed up. Opening on another computer requires relinking local-only clips.
 - Browser storage can be evicted under disk pressure unless the browser grants persistent storage (requested when offline mode is turned on; Chromium decides).
 - Offline mode opens projects that were opened on this computer before, with the project data cached at that time. It cannot open new projects or fetch library media while offline. Cold-start offline was verified only with an automated test of the worker, not with a real signed-in page.
-- Cloud documents are limited to 4 MB gzipped (48 MB uncompressed) per save.
+- Cloud documents are limited to 4 MB gzipped (24 MB uncompressed) per save; 100 named checkpoints per project.
+- Files in the private `studio-documents` bucket (project documents, versions, thumbnails, brand images) are not yet counted toward a business's storage limit, and brand images uploaded but never saved in a kit are not cleaned up automatically.
 
 ## Performance
 

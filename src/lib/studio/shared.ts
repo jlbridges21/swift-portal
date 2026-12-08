@@ -8,10 +8,14 @@ export const STUDIO_DOCUMENTS_BUCKET = "studio-documents";
 /** Largest gzipped project document accepted (Vercel request bodies cap at 4.5 MB). */
 export const MAX_DOCUMENT_GZIP_BYTES = 4 * 1024 * 1024;
 /** Largest decompressed document accepted (guards against gzip bombs). */
-export const MAX_DOCUMENT_JSON_BYTES = 48 * 1024 * 1024;
+export const MAX_DOCUMENT_JSON_BYTES = 24 * 1024 * 1024;
 export const MAX_THUMBNAIL_BYTES = 400 * 1024;
 /** Keep at most this many automatic snapshots per project (named ones are kept). */
 export const MAX_AUTO_VERSIONS = 30;
+/** Named checkpoints per project (user-created; refused beyond this). */
+export const MAX_NAMED_VERSIONS = 100;
+/** Conflict and before-restore copies per kind (oldest pruned). */
+export const MAX_SYSTEM_VERSIONS = 20;
 /** Minimum gap between automatic snapshots. */
 export const AUTO_VERSION_INTERVAL_MS = 15 * 60 * 1000;
 
