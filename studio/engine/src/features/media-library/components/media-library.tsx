@@ -1,3 +1,4 @@
+import { maybeHostConfig } from '@/shootportal/host'
 import {
   useEffect,
   useLayoutEffect,
@@ -980,6 +981,8 @@ export const MediaLibrary = memo(function MediaLibrary({ onMediaSelect }: MediaL
             </div>
           )}
           {sceneBrowserOpen && <div className="flex-1 min-w-0" aria-hidden />}
+          {/* Scene search relies on AI captions, which ShootPortal Studio does not ship. */}
+          {!maybeHostConfig() && (
           <div
             role="group"
             aria-label={t('media.library.libraryView')}
@@ -1020,6 +1023,7 @@ export const MediaLibrary = memo(function MediaLibrary({ onMediaSelect }: MediaL
               </button>
             </HeaderActionTooltip>
           </div>
+          )}
         </div>
 
         {!sceneBrowserOpen && (

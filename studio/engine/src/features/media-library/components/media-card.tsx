@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from 'react'
 import { useTranslation } from 'react-i18next'
+import { maybeHostConfig } from '@/shootportal/host'
 import { i18n } from '@/i18n'
 import {
   Video,
@@ -303,14 +304,19 @@ function resolveTranscriptGroupVisibility(props: MediaCardActionMenuProps) {
  * body stays a flat list of `if (show) push(...)` rather than a thicket of boolean chains.
  */
 function resolveMenuVisibility(props: MediaCardActionMenuProps) {
+  // ShootPortal Studio ships without on-device ML (transcription, tagging, upscaling,
+  // frame interpolation): their runtimes are not in the bundle, so never offer them.
+  const studio = !!maybeHostConfig()
+  const transcript = resolveTranscriptGroupVisibility(props)
   return {
     ...resolveProxyGroupVisibility(props),
-    ...resolveTranscriptGroupVisibility(props),
+    ...transcript,
+    showTranscriptGroup: transcript.showTranscriptGroup && !studio,
     showBrokenGroup: props.isBroken && Boolean(props.onRelink),
-    showInterpolationGroup: props.canInterpolate && !props.isBroken,
-    showUpscaleGroup: props.canUpscale && !props.isBroken,
+    showInterpolationGroup: props.canInterpolate && !props.isBroken && !studio,
+    showUpscaleGroup: props.canUpscale && !props.isBroken && !studio,
     showEmbeddedSubtitleGroup: props.canExtractEmbeddedSubtitles && !props.isBroken,
-    showAiGroup: props.isTaggable && !props.isBroken && !props.isTagging,
+    showAiGroup: props.isTaggable && !props.isBroken && !props.isTagging && !studio,
   }
 }
 

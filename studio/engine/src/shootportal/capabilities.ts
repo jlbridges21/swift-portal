@@ -102,9 +102,9 @@ async function probe(): Promise<StudioCapabilities> {
     warnings.push('This browser cannot keep links to files on your drives, so local footage must be re-selected after a reload. Chrome or Edge recommended.')
   }
   if (webCodecs && !hevcDecode8bit) {
-    warnings.push('H.265/HEVC footage cannot be decoded here. Studio can convert it, or record in H.264.')
+    warnings.push('H.265/HEVC footage cannot be decoded in this browser. Use Chrome or Edge on a computer with HEVC support, convert the files to H.264 first, or record in H.264.')
   } else if (webCodecs && !hevcDecode10bit) {
-    warnings.push('10-bit H.265 footage (D-Log M, HLG) cannot be decoded here; Studio will offer a conversion.')
+    warnings.push('10-bit H.265 footage (D-Log M, HLG) cannot be decoded on this computer. Use a computer with 10-bit HEVC support or convert the files to H.264 first.')
   }
   if (webCodecs && !h264Encode4k) warnings.push('4K H.264 export is not supported on this machine; exports are limited to 1440p.')
 

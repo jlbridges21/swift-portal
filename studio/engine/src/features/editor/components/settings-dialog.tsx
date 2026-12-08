@@ -1,3 +1,4 @@
+import { maybeHostConfig } from '@/shootportal/host'
 import { useState, useCallback, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
@@ -590,7 +591,7 @@ export function SettingsDialog({ open, onOpenChange }: SettingsDialogProps) {
         <div className="flex min-h-0">
           {/* Sidebar */}
           <nav className="flex w-44 shrink-0 flex-col gap-0.5 border-r border-white/6 p-2">
-            {SETTINGS_SECTIONS.map((section) => {
+            {SETTINGS_SECTIONS.filter((section) => !(section.id === 'ai' && maybeHostConfig())).map((section) => {
               const Icon = section.icon
               return (
                 <button

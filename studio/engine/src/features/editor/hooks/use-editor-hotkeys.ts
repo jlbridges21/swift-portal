@@ -1,3 +1,4 @@
+import { maybeHostConfig } from '@/shootportal/host'
 import { useHotkeys } from 'react-hotkeys-hook'
 import { HOTKEY_OPTIONS } from '@/config/hotkeys'
 import { useResolvedHotkeys } from '@/features/editor/deps/settings'
@@ -58,6 +59,8 @@ export function useEditorHotkeys(callbacks: EditorHotkeyCallbacks = {}) {
     hotkeys.OPEN_SCENE_BROWSER,
     (event) => {
       event.preventDefault()
+      // No scene search in ShootPortal Studio (it relies on AI captions).
+      if (maybeHostConfig()) return
       useSceneBrowserStore.getState().openBrowser({ focus: true })
     },
     { ...HOTKEY_OPTIONS, eventListenerOptions: { capture: true } },

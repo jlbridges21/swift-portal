@@ -1,3 +1,4 @@
+import { maybeHostConfig } from '@/shootportal/host'
 import { memo, ReactNode, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -272,7 +273,17 @@ const ItemContextMenuFull = memo(function ItemContextMenuFull({
     if (!keyframeActions?.keyframedProperties) return []
     return keyframeActions.keyframedProperties.filter((p) => p.keyframes.length > 0)
   }, [keyframeActions?.keyframedProperties])
-  const sceneVerificationModelOptions = useMemo(() => getSceneVerificationModelOptions(), [])
+  // ShootPortal Studio ships without on-device ML: no AI scene verification, captions
+  // (transcription), filler-word removal or text-to-speech. Histogram scene detection stays.
+  const studio = !!maybeHostConfig()
+  const sceneVerificationModelOptions = useMemo(
+    () => (studio ? [] : getSceneVerificationModelOptions()),
+    [studio],
+  )
+  const visibleMediaActions = mediaActions && studio
+    ? { ...mediaActions, onGenerateAudioFromText: undefined, canRemoveFillers: false, onRemoveFillers: undefined }
+    : mediaActions
+  const visibleCaptionActions = studio ? undefined : captionActions
 
   useLayoutEffect(() => {
     if (!pendingActivation || !triggerRef.current) {
@@ -310,7 +321,7 @@ const ItemContextMenuFull = memo(function ItemContextMenuFull({
           selectedCount={selectedCount}
           onBentoLayout={layoutActions?.onBentoLayout}
         />
-        {mediaActions && <MediaActions t={t} hotkeys={hotkeys} {...mediaActions} />}
+        {visibleMediaActions && <MediaActions t={t} hotkeys={hotkeys} {...visibleMediaActions} />}
         {sceneDetectionActions && (
           <SceneDetectionActions
             t={t}
@@ -319,7 +330,7 @@ const ItemContextMenuFull = memo(function ItemContextMenuFull({
             {...sceneDetectionActions}
           />
         )}
-        {captionActions && <CaptionActions t={t} hotkeys={hotkeys} {...captionActions} />}
+        {visibleCaptionActions && <CaptionActions t={t} hotkeys={hotkeys} {...visibleCaptionActions} />}
         <GradeActions t={t} />
         {compositionActions && (
           <CompositionActions t={t} hotkeys={hotkeys} {...compositionActions} />

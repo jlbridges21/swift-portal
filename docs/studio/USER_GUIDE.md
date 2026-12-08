@@ -1,0 +1,68 @@
+# Studio user guide
+
+Studio turns your footage into finished property and drone videos inside ShootPortal, then delivers them to your projects. It runs in your browser: your computer does the editing, so your footage doesn't have to be uploaded first.
+
+**What you need:** a computer with Chrome or Microsoft Edge. Phones can't edit (Studio explains why and sends you back). On a phone you can still watch and share finished videos from your projects.
+
+## Start a video
+
+Open **Studio** in the sidebar and choose **Create video**:
+
+- **Quick Edit** — pick footage, Studio builds a first cut for you.
+- **Start from Template** — pick one of 15 templates (Luxury Estate, Modern Property Showcase, Cinematic Aerial, Social Reel, Luxury Vertical Reel, Land and Acreage, Commercial, Interior Walkthrough, FPV Flythrough, Construction Progress, Neighborhood, Just Listed, Just Sold, Drone Pilot Showreel, Minimal MLS Tour) or one of **Your business templates**.
+- **Advanced Editor** — an empty timeline for full control.
+
+Choose the shape (16:9, 9:16 vertical, 1:1, 4:5), the frame rate, and optionally link a ShootPortal project. Linking pre-fills the address, price, beds/baths, agent details and makes delivery one click.
+
+## 1. Footage
+
+- **From ShootPortal:** browse your media by project, search, select several, **Use selected**. Studio keeps an editing copy on this computer; nothing is duplicated in your ShootPortal storage.
+- **From this computer:** drop files or whole folders (SD cards and drives work) or **Choose files**. Your originals stay where they are.
+
+## 2. Review
+
+Studio looks at every clip (on your computer) and labels it: aerial, exterior, interior, detail, FPV, and so on, with warnings for shaky, dark, overexposed or soft shots. Fix any label, untick clips you don't want, and pin must-have shots.
+
+## 3. Style and music
+
+Choose the video type, style, length (or Automatic), music (20 licensed tracks, free to use commercially), the camera color profile (Standard, DJI D-Log, D-Log M, HLG) and the titles. **Include branding** adds your logo, agent card and call to action.
+
+**Generate video** builds the edit. Everything in it is a normal clip, title or transition you can change.
+
+## Editing
+
+The editor is a full multi-track timeline: trim, split, move, keyframes, transitions, titles, effects, audio levels and fades, color, scopes. Studio adds, in the panel on the right when a clip is selected:
+
+- **Stabilize** — smooths shaky footage (choose strength; slight crop).
+- **Level horizon** — straightens tilted shots.
+- **Speed ramp** — presets like Slow to fast or Cinematic reveal, or draw your own curve. For smooth slow motion, shoot at 60 fps or more.
+- **Color** — grading looks, LUT import, copy and paste a grade to other clips. For DJI D-Log M, import DJI's official LUT once.
+- **Boundary and labels** — draw a property boundary or place a pin or label, then **Track** so it follows the ground as the drone moves. Check flagged frames. Boundaries are illustrations, not surveys.
+
+Left sidebar: **Library** (ShootPortal media, backing up local footage), **Media**, **Music**, **Text**, **Shapes**, **Effects**, **Transitions**, **Brand** (business and agent brand kits).
+
+Top bar: save status (Saved / Offline · saved on this computer / Saved elsewhere), **Version history** (automatic versions, named checkpoints, restore), **Save as template**, **Regenerate** (a new variation from the same footage; your current edit is kept in Version history).
+
+## Saving
+
+Studio saves as you work, on this computer and to ShootPortal. If you lose internet, keep editing; it syncs when you're back. If you edited the same video on two computers, Studio asks which copy to keep; the other one is kept in Version history.
+
+On another computer your project opens with your ShootPortal footage downloaded automatically. Clips that only existed on the first computer show in red; use **Relink** to point at your copy.
+
+## Export and deliver
+
+**Export → Export video**, choose quality, and render. When it's done, choose where it goes:
+
+- **Save to a project** — pick the project and whether the client can see it. **Hidden from client** is the default; choose **Visible to client** to deliver it (your usual delivery and payment settings apply, and the client can leave timestamped comments).
+- **Save to Media Library** — keep it without a project (account owner only).
+- **Download to this computer** — nothing is uploaded.
+
+**Export → Export versions…** makes several videos at once: vertical 9:16, square, 4:5, 15 or 30 second teasers, branded, unbranded or both, with a quality preset (Recommended, High, Maximum, Social, Website, MLS unbranded). Studio lists the branding it will remove and anything that might be branding, and reminds you that logos filmed in the footage can't be detected. Each version becomes its own tab so you can adjust framing, then they render one at a time. Finished files are under **Render queue → Exports**, each with a send button to deliver it.
+
+## Client feedback
+
+When a client comments on a video you exported from Studio, open the review and press **Open in Studio**: the editor opens the project at that moment in the video.
+
+## Studio on this computer
+
+On the Studio page, **Storage** shows what Studio keeps in this browser and lets you clear renders, downloaded footage copies and preview files. You can also choose **Playback performance** (Automatic, Best performance, Balanced, Best quality) and turn on **Open Studio without internet**, which keeps projects you've opened available when you're offline. Leave that off on shared computers.
