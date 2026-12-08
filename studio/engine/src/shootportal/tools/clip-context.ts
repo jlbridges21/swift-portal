@@ -7,6 +7,7 @@ import { useKeyframesStore } from '@/features/timeline/stores/keyframes-store'
 import { addKeyframes, removeKeyframesForProperty, updateItem } from '@/features/timeline/stores/timeline-actions'
 import { useMediaLibraryStore } from '@/features/media-library/stores/media-library-store'
 import { canvasSize } from '../timeline-helpers'
+import { resolveAnimatedTransform } from '@/features/keyframes/utils/animated-transform-resolver'
 
 export type SpFields = {
   role?: string
@@ -100,4 +101,17 @@ export function replaceKeyframes(itemId: string, entries: Array<{ property: Anim
 
 export function selectedItems(ids: string[]): SpItem[] {
   return ids.map((id) => getItem(id)).filter((i): i is SpItem => !!i)
+}
+
+/** The item's rendered rect at a frame (relative to item start), including keyframes (e.g. stabilization). */
+export function rectAt(item: TimelineItem, relativeFrame: number): { x: number; y: number; width: number; height: number; rotation: number } {
+  const base = baseRect(item)
+  const kf = useKeyframesStore.getState().keyframesByItemId[item.id]
+  if (!kf) return base
+  const resolved = resolveAnimatedTransform(
+    { ...base, anchorX: base.width / 2, anchorY: base.height / 2, opacity: 1, cornerRadius: 0 },
+    kf,
+    relativeFrame,
+  )
+  return { x: resolved.x, y: resolved.y, width: resolved.width, height: resolved.height, rotation: resolved.rotation }
 }

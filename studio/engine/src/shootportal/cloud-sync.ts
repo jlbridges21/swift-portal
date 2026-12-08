@@ -12,7 +12,6 @@
 
 import { create } from 'zustand'
 import { getProject, getMediaForProject } from '@/infrastructure/storage'
-import { useTimelineSettingsStore } from '@/features/timeline/stores/timeline-settings-store'
 import { getHostConfig, HostApiError } from './host'
 import { putDocument, putThumbnail } from './document-transport'
 import { onProjectPersisted } from './persistence-events'
@@ -89,29 +88,59 @@ export function startCloudSync(projectId: string, initialRevision: number): () =
     }),
   )
 
-  // Continuous local autosave: FreeCut's own autosave runs on a minutes
-  // interval; Studio also saves a few seconds after the last edit.
+  // Continuous local autosave. FreeCut's own autosave runs on a minutes interval and
+  // its save marks the timeline clean when it finishes — edits made *during* a save
+  // would then never be written. Studio counts every change to the timeline stores
+  // and saves again whenever the counter moved while a save was in flight.
+  let changeCounter = 0
+  let savedCounter = 0
   let localTimer: number | undefined
-  // `isDirty` flips true on the first edit after a save and stays true until
-  // the next save, so this saves ~2.5 s after an editing burst starts.
-  const unsubscribeDirty = useTimelineSettingsStore.subscribe((state, prev) => {
-    if (!state.isDirty || prev.isDirty) return
+  let saving = false
+  const scheduleLocalSave = () => {
     if (localTimer !== undefined) window.clearTimeout(localTimer)
-    localTimer = window.setTimeout(() => {
-      localTimer = undefined
-      if (!useTimelineSettingsStore.getState().isDirty) return
-      void import('@/features/timeline/stores/timeline-persistence')
-        .then(({ saveTimeline }) => saveTimeline(projectId))
-        .catch(() => {
-          useCloudSyncStore.setState({ status: 'error', message: 'Could not save on this device.' })
-        })
-    }, LOCAL_AUTOSAVE_DEBOUNCE_MS)
-    if (useCloudSyncStore.getState().status === 'saved') {
-      useCloudSyncStore.setState({ status: 'pending' })
+    localTimer = window.setTimeout(runLocalSave, LOCAL_AUTOSAVE_DEBOUNCE_MS)
+    if (useCloudSyncStore.getState().status === 'saved') useCloudSyncStore.setState({ status: 'pending' })
+  }
+  const runLocalSave = async () => {
+    localTimer = undefined
+    if (saving) {
+      scheduleLocalSave()
+      return
     }
+    if (changeCounter === savedCounter) return
+    saving = true
+    const target = changeCounter
+    try {
+      const { saveTimeline } = await import('@/features/timeline/stores/timeline-persistence')
+      await saveTimeline(projectId)
+      savedCounter = target
+    } catch {
+      useCloudSyncStore.setState({ status: 'error', message: 'Could not save on this device.' })
+    } finally {
+      saving = false
+      if (changeCounter !== savedCounter) scheduleLocalSave()
+    }
+  }
+  const bump = () => {
+    changeCounter += 1
+    scheduleLocalSave()
+  }
+  void Promise.all([
+    import('@/features/timeline/stores/items-store'),
+    import('@/features/timeline/stores/keyframes-store'),
+    import('@/features/timeline/stores/transitions-store'),
+    import('@/features/timeline/stores/markers-store'),
+  ]).then(([items, keyframes, transitions, markers]) => {
+    if (!started) return
+    const subs = [
+      items.useItemsStore.subscribe((a, b) => (a.items !== b.items || a.tracks !== b.tracks) && bump()),
+      keyframes.useKeyframesStore.subscribe((a, b) => a.keyframes !== b.keyframes && bump()),
+      transitions.useTransitionsStore.subscribe((a, b) => a.transitions !== b.transitions && bump()),
+      markers.useMarkersStore.subscribe((a, b) => a.markers !== b.markers && bump()),
+    ]
+    stopFns.push(() => subs.forEach((u) => u()))
   })
   stopFns.push(() => {
-    unsubscribeDirty()
     if (localTimer !== undefined) window.clearTimeout(localTimer)
   })
 

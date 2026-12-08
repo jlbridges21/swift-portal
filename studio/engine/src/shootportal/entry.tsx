@@ -26,6 +26,7 @@ async function mount(element: HTMLElement, config: StudioHostConfig): Promise<()
   setHostConfig(config)
   document.documentElement.classList.add('dark', 'sp-studio-engine')
   await i18nReady
+  if (config.debug) void import('./debug-hooks').then((m) => m.installDebugHooks())
   root = createRoot(element)
   root.render(
     <StrictMode>

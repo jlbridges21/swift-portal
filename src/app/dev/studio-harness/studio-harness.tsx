@@ -236,5 +236,6 @@ export function StudioHarness(props: {
     permissions: { saveToProject: true, saveToLibrary: true },
     initialAction: null,
   };
+  (config as StudioEditorHostConfig & { debug?: boolean }).debug = true;
   return <StudioEditorHost config={config} engine={props.engine} bridgeOverride={harnessBridge()} />;
 }

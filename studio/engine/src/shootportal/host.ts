@@ -100,6 +100,8 @@ export interface StudioHostConfig {
   seekSeconds?: number
   /** Functions implemented by the ShootPortal page (existing upload pipeline). */
   bridge: StudioHostBridge
+  /** Dev harness only: expose window.__spStudioDebug for automated checks. */
+  debug?: boolean
 }
 
 export interface UploadProgress {

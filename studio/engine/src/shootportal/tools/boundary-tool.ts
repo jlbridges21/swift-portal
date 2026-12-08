@@ -25,7 +25,7 @@ import { runCv } from '../cv/cv-client'
 import type { CvResponse } from '../cv/cv-worker'
 import type { Point } from '../cv/features'
 import { canvasSize } from '../timeline-helpers'
-import { baseRect, getItem, mediaFileFor, replaceKeyframes, setSp, sourceRange, sourceTimeAt, type SpItem } from './clip-context'
+import { baseRect, getItem, mediaFileFor, rectAt, replaceKeyframes, setSp, sourceRange, sourceTimeAt, type SpItem } from './clip-context'
 
 export interface BoundaryStyle {
   color: string
@@ -42,13 +42,15 @@ function hexToRgba(hex: string, alpha: number): string {
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${alpha})`
 }
 
-function topVideoTrackAbove(trackId: string): string {
+/** A video track above `trackId` that is free for [from, from+duration); otherwise a new top track. */
+function freeTrackAbove(trackId: string, from: number, duration: number): string {
   const tracks = useItemsStore.getState().tracks
+  const items = useItemsStore.getState().items as TimelineItem[]
   const base = tracks.find((t) => t.id === trackId)
-  const above = tracks.filter((t) => (t.kind ?? 'video') === 'video' && base && t.order < base.order).sort((a, b) => b.order - a.order)[0]
-  if (above) {
-    // Only reuse if free during the clip
-    return above.id
+  const candidates = tracks.filter((t) => (t.kind ?? 'video') === 'video' && !t.isGroup && base && t.order < base.order).sort((a, b) => b.order - a.order)
+  for (const t of candidates) {
+    const busy = items.some((i) => i.trackId === t.id && i.from < from + duration && i.from + i.durationInFrames > from)
+    if (!busy && !t.locked) return t.id
   }
   const orders = tracks.map((t) => t.order)
   const track = createClassicTrack({ tracks, kind: 'video', order: Math.min(0, ...orders) - 1 })
@@ -71,7 +73,8 @@ export function drawBoundary(videoItemId: string, style: BoundaryStyle = DEFAULT
   const video = getItem(videoItemId)
   if (!video || video.type !== 'video') throw new Error('Select an aerial video clip first.')
   const { width: W, height: H } = canvasSize()
-  const trackId = topVideoTrackAbove(video.trackId)
+  // A free track, so the outline starts and ends exactly with its clip.
+  const trackId = freeTrackAbove(video.trackId, video.from, video.durationInFrames)
   const id = crypto.randomUUID()
   const vertices: MaskVertex[] = [
     [0.33, 0.36],
@@ -134,19 +137,28 @@ export function addRevealAnimation(shapeId: string, seconds = 1.5): void {
   )
 }
 
-/** Canvas px ↔ source-analysis px for a (non-rotated) video item at a given frame. */
-function canvasToSource(p: Point, rect: { x: number; y: number; width: number; height: number }, aw: number, ah: number): Point {
+type Rect = { x: number; y: number; width: number; height: number; rotation: number }
+
+/** Canvas px → source-analysis px for a video item drawn with `rect` (rotation about its centre). */
+function canvasToSource(p: Point, rect: Rect, aw: number, ah: number): Point {
   const { width: W, height: H } = canvasSize()
-  const left = W / 2 + rect.x - rect.width / 2
-  const top = H / 2 + rect.y - rect.height / 2
-  return { x: ((p.x - left) / rect.width) * aw, y: ((p.y - top) / rect.height) * ah }
+  const cx = W / 2 + rect.x
+  const cy = H / 2 + rect.y
+  const t = (-rect.rotation * Math.PI) / 180
+  const dx = p.x - cx
+  const dy = p.y - cy
+  const lx = dx * Math.cos(t) - dy * Math.sin(t)
+  const ly = dx * Math.sin(t) + dy * Math.cos(t)
+  return { x: (lx / rect.width + 0.5) * aw, y: (ly / rect.height + 0.5) * ah }
 }
 
-function sourceToCanvas(p: Point, rect: { x: number; y: number; width: number; height: number }, aw: number, ah: number): Point {
+/** Source-analysis px → canvas px (inverse of canvasToSource). */
+function sourceToCanvas(p: Point, rect: Rect, aw: number, ah: number): Point {
   const { width: W, height: H } = canvasSize()
-  const left = W / 2 + rect.x - rect.width / 2
-  const top = H / 2 + rect.y - rect.height / 2
-  return { x: left + (p.x / aw) * rect.width, y: top + (p.y / ah) * rect.height }
+  const lx = (p.x / aw - 0.5) * rect.width
+  const ly = (p.y / ah - 0.5) * rect.height
+  const t = (rect.rotation * Math.PI) / 180
+  return { x: W / 2 + rect.x + lx * Math.cos(t) - ly * Math.sin(t), y: H / 2 + rect.y + lx * Math.sin(t) + ly * Math.cos(t) }
 }
 
 export interface TrackReport {
@@ -171,10 +183,8 @@ export async function trackGraphic(
   const refFrame = Math.min(item.from + item.durationInFrames - 1, Math.max(item.from, playhead))
   const video = videoUnder(item, refFrame)
   if (!video) throw new Error('Place the graphic over a video clip (on a track above it).')
-  if ((video.transform?.rotation ?? 0) !== 0 && !(video as VideoItem & SpItem).sp?.horizon) {
-    throw new Error('Tracking needs the video clip unrotated. Reset its rotation, track, then rotate.')
-  }
-  const rect = baseRect(video)
+  // Use the clip's rendered transform at each frame (stabilization, leveling, zoom keyframes).
+  const refRect = rectAt(video, refFrame - video.from)
   const file = await mediaFileFor(video)
 
   // Polygon in canvas px at the reference frame.
@@ -202,7 +212,7 @@ export async function trackGraphic(
   const probeW = 480
   const aspect = (video.sourceHeight ?? 1080) / (video.sourceWidth ?? 1920)
   const ah = Math.round(probeW * aspect) & ~1
-  const sourcePoly = canvasPoly.map((p) => canvasToSource(p, rect, probeW, ah))
+  const sourcePoly = canvasPoly.map((p) => canvasToSource(p, refRect, probeW, ah))
 
   const res = await runCv<Extract<CvResponse, { type: 'track-result' }>>(
     { type: 'track', file, start: Math.max(start, srcStart - 0.05), end: Math.min(end + 0.05, srcEnd + 0.05), maxWidth: probeW, refTime, polygon: sourcePoly },
@@ -212,7 +222,13 @@ export async function trackGraphic(
   const scaleY = ah / res.height
 
   const entries: Array<{ property: AnimatableProperty; frame: number; value: number }> = []
-  const low: Array<[number, number]> = []
+  // Confidence is noisy frame to frame; judge reliability on a 7-frame running median
+  // and only flag sustained spans (≥ 6 frames). Hiding single frames would flicker.
+  const smoothConf = res.frames.map((_, i) => {
+    const win = res.frames.slice(Math.max(0, i - 3), i + 4).map((fr) => (fr.polygon ? fr.confidence : 0)).sort((a, b) => a - b)
+    return win[Math.floor(win.length / 2)] ?? 0
+  })
+  const lowRaw: Array<[number, number]> = []
   let tracked = 0
   let ti = 0
   for (let f = overlapStart; f < overlapEnd; f += 1) {
@@ -220,14 +236,15 @@ export async function trackGraphic(
     while (ti < res.times.length - 1 && Math.abs(res.times[ti + 1]! - t) <= Math.abs(res.times[ti]! - t)) ti += 1
     const frameResult = res.frames[ti]
     const rel = f - item.from
-    if (!frameResult?.polygon || frameResult.confidence < 0.35) {
-      const lastLow = low[low.length - 1]
+    if (!frameResult?.polygon || (smoothConf[ti] ?? 0) < 0.3) {
+      const lastLow = lowRaw[lowRaw.length - 1]
       if (lastLow && lastLow[1] === rel - 1) lastLow[1] = rel
-      else low.push([rel, rel])
+      else lowRaw.push([rel, rel])
       if (!frameResult?.polygon) continue
     }
     tracked += 1
-    const canvasPts = frameResult.polygon.map((p) => sourceToCanvas({ x: p.x * scaleX, y: p.y * scaleY }, rect, probeW, ah))
+    const frameRect = rectAt(video, f - video.from)
+    const canvasPts = frameResult.polygon.map((p) => sourceToCanvas({ x: p.x * scaleX, y: p.y * scaleY }, frameRect, probeW, ah))
     if (isPath) {
       const left = W / 2 + shapeRect.x - shapeRect.width / 2
       const top = H / 2 + shapeRect.y - shapeRect.height / 2
@@ -243,6 +260,7 @@ export async function trackGraphic(
       entries.push({ property: 'x', frame: rel, value: cx - W / 2 }, { property: 'y', frame: rel, value: cy - H / 2 })
     }
   }
+  const low = lowRaw.filter(([a, b]) => b - a + 1 >= 6)
   if (tracked === 0) throw new Error('Tracking failed: there is not enough ground detail in this area. Try a larger outline or a different reference frame.')
 
   const props: AnimatableProperty[] = isPath

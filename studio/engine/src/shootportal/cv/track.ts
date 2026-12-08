@@ -91,7 +91,7 @@ export class PlanarTracker {
         this.H = fit.model
         this.ref = refKept.filter((_, i) => fit.inliers[i])
         this.cur = curKept.filter((_, i) => fit.inliers[i])
-        const confidence = Math.max(0, Math.min(1, fit.inlierRatio * (1 - Math.min(1, fit.rmse / 3))))
+        const confidence = Math.max(0, Math.min(1, fit.inlierRatio * (1 - Math.min(1, fit.rmse / 4))))
         result = { H: fit.model, confidence, rmse: fit.rmse, points: this.cur.length }
       } else {
         this.ref = refKept
