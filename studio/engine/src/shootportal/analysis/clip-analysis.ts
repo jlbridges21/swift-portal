@@ -92,9 +92,12 @@ export function guessRole(info: ClipInfo, samples: ClipSample[], motion: number)
   const fpvName = /fpv|avata|gopro|^gx\d|^gh\d/.test(name)
 
   const scores: Partial<Record<FootageRole, number>> = {}
-  scores.aerial = sky * 1.6 + green * 0.8 + (droneName ? 0.55 : 0) - warm * 1.2 + (motion < 2.5 ? 0.1 : 0)
-  scores['aerial-detail'] = (droneName ? 0.45 : 0) + green * 0.4 + sky * 0.4 - warm
-  scores.exterior = sky * 0.9 + green * 0.6 - warm * 0.8 + (droneName ? -0.2 : 0.15)
+  // Sky alone can't separate a drone shot from a ground-level exterior; the strongest
+  // cheap signal is the camera itself (DJI drones name files DJI_xxxx). Without it,
+  // sky + ground leans "exterior", and the user confirms in the review step.
+  scores.aerial = sky * 1.0 + green * 0.8 + (droneName ? 0.8 : 0) - warm * 1.2 + (motion < 2.5 ? 0.1 : 0)
+  scores['aerial-detail'] = (droneName ? 0.55 : 0) + green * 0.4 + sky * 0.3 - warm
+  scores.exterior = sky * 0.9 + green * 0.6 - warm * 0.8 + (droneName ? -0.2 : 0.35)
   scores.interior = warm * 2.2 + (sky < 0.08 ? 0.4 : -0.3) + (droneName ? -0.4 : 0.1) - green * 0.8
   scores.detail = (focusRatio > 1.8 ? 0.6 : 0) + (motion < 1 ? 0.2 : -0.2) + (sky < 0.05 ? 0.1 : -0.3)
   scores.fpv = (fpvName ? 0.8 : 0) + (motion > 4 ? 0.6 : 0) + (info.fps >= 50 && motion > 3 ? 0.2 : 0)

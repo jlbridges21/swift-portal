@@ -148,7 +148,16 @@ function createBridge(config: StudioEditorHostConfig) {
  * the upload bridge. Engine styles are removed again when leaving, so they never leak
  * into the rest of ShootPortal.
  */
-export function StudioEditorHost({ config, engine }: { config: StudioEditorHostConfig; engine: EngineManifest | null }) {
+export function StudioEditorHost({
+  config,
+  engine,
+  bridgeOverride,
+}: {
+  config: StudioEditorHostConfig;
+  engine: EngineManifest | null;
+  /** Dev harness only: simulated uploads. */
+  bridgeOverride?: unknown;
+}) {
   const rootRef = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<"loading" | "ready" | "phone" | "error">("loading");
   const [error, setError] = useState<string | null>(null);
@@ -186,7 +195,7 @@ export function StudioEditorHost({ config, engine }: { config: StudioEditorHostC
       if (disposed) return;
       const api = window.ShootPortalStudio;
       if (!api || !rootRef.current) throw new Error("The Studio editor did not load.");
-      unmount = await api.mount(rootRef.current, { ...config, bridge: createBridge(config) });
+      unmount = await api.mount(rootRef.current, { ...config, bridge: bridgeOverride ?? createBridge(config) });
       setState("ready");
       void fetch(`${config.apiBase}/projects/${config.projectId}`, {
         method: "PATCH",
@@ -212,6 +221,8 @@ export function StudioEditorHost({ config, engine }: { config: StudioEditorHostC
       engineStyleNodes.forEach((node) => node.parentNode?.removeChild(node));
       document.documentElement.classList.remove("dark", "sp-studio-engine");
     };
+    // bridgeOverride is a dev-harness constant; config identity drives remounts.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [config, engine]);
 
   if (!engine) {

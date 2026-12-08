@@ -16,7 +16,7 @@
  */
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -108,6 +108,9 @@ function main() {
   log("type-checking…");
   const started = Date.now();
   run("npx", ["tsc", "--noEmit", "-p", "tsconfig.shootportal.json"], engine);
+  // Clean the output ourselves: on iCloud-synced folders Vite's emptyOutDir can race the
+  // sync daemon (ENOTEMPTY); rmSync retries.
+  rmSync(outDir, { recursive: true, force: true, maxRetries: 8, retryDelay: 250 });
   log("building…");
   run("npx", ["vp", "build", "--config", "vite.shootportal.config.ts", "--logLevel", "error"], engine);
   writeManifest();

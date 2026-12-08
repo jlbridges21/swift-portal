@@ -57,7 +57,8 @@ export default defineConfig({
   build: {
     target: 'esnext',
     outDir,
-    emptyOutDir: true,
+    // Cleaned by scripts/studio/build-engine.mjs (retries for iCloud-synced folders).
+    emptyOutDir: false,
     manifest: true,
     sourcemap: false,
     chunkSizeWarningLimit: 2500,

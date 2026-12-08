@@ -222,21 +222,21 @@ export function StudioHome({ initialProjects, schemaMissing }: StudioHomeProps) 
             key={m.mode}
             type="button"
             onClick={() => (m.mode === "template" ? setTab("templates") : setCreating({ mode: m.mode }))}
-            className="group relative overflow-hidden rounded-2xl border border-border bg-card p-5 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="group relative flex flex-col items-start justify-start overflow-hidden rounded-2xl border border-border bg-card p-5 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             <div className={cn("mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-sm", m.accent)}>
               <m.icon className="h-5 w-5" aria-hidden />
             </div>
             <h2 className="text-base font-semibold text-heading">{m.title}</h2>
             <p className="mt-1 text-sm text-muted">{m.blurb}</p>
-            <span className="mt-4 inline-flex items-center text-sm font-medium text-accent">{m.cta} →</span>
+            <span className="mt-auto inline-flex items-center pt-4 text-sm font-medium text-accent">{m.cta} →</span>
           </button>
         ))}
       </section>
 
       <section aria-label="Your videos" className="space-y-4">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <div role="tablist" aria-label="Filter videos" className="flex flex-wrap gap-1 rounded-xl bg-subtle p-1">
+          <div role="tablist" aria-label="Filter videos" className="flex max-w-full shrink-0 gap-1 overflow-x-auto rounded-xl bg-subtle p-1">
             {tabs.map((t) => (
               <button
                 key={t.id}
@@ -245,7 +245,7 @@ export function StudioHome({ initialProjects, schemaMissing }: StudioHomeProps) 
                 aria-selected={tab === t.id}
                 onClick={() => setTab(t.id)}
                 className={cn(
-                  "rounded-lg px-3 py-1.5 text-sm font-medium transition",
+                  "whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition",
                   tab === t.id ? "bg-card text-heading shadow-sm" : "text-muted hover:text-heading"
                 )}
               >
