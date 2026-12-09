@@ -22,6 +22,14 @@ import { projectPaymentStatus, type ProjectsSort } from "@/lib/projects-workspac
 import { formatStorageSize } from "@/lib/format-bytes";
 import { cn } from "@/lib/utils";
 import { SelectCheckbox } from "@/components/admin/projects-workspace/projects-bulk";
+import {
+  BOARD_FALLBACK_HEIGHT_CLASS,
+  BOARD_SCROLLBAR_CLASS,
+  BoardScrollArrows,
+  COLUMN_SCROLL_CLASS,
+  scrollStageIntoView,
+  useBoardScroll,
+} from "@/components/admin/projects-workspace/board-scroll";
 
 type Move = (project: ClientViewProjectRow, next: ProjectStatus) => void;
 type MenuActions = (project: ClientViewProjectRow) => ProjectMenuActions | undefined;
@@ -161,15 +169,28 @@ export function ProjectsBoard({
 }) {
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [overColumn, setOverColumn] = useState<string | null>(null);
+  const { scrollerRef, scrollerProps, frameProps, arrowProps, panning } = useBoardScroll();
 
   useEffect(() => {
     if (!scrollToStatus) return;
-    document.querySelector(`[data-stage="${scrollToStatus}"]`)?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
-  }, [scrollToStatus]);
+    scrollStageIntoView(scrollerRef.current, scrollToStatus);
+  }, [scrollToStatus, scrollerRef]);
 
   return (
-    <div className="-mx-4 overflow-x-auto overscroll-x-contain scroll-smooth px-4 pb-3 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8 [scrollbar-width:thin]">
-      <div className="flex min-w-max items-start gap-3">
+    // Fills the rest of the window so the horizontal scrollbar is always on screen; each column
+    // scrolls its own cards. Arrows, background drag and drag-near-edge also scroll sideways.
+    <div className="relative -mx-4 sm:-mx-6 lg:-mx-8" {...frameProps}>
+      <div
+        ref={scrollerRef}
+        {...scrollerProps}
+        className={cn(
+          "overflow-x-auto overflow-y-hidden overscroll-x-contain px-4 pb-2 pt-0.5 sm:px-6 lg:px-8",
+          BOARD_FALLBACK_HEIGHT_CLASS,
+          BOARD_SCROLLBAR_CLASS,
+          panning ? "cursor-grabbing select-none" : "md:cursor-grab"
+        )}
+      >
+      <div className="flex h-full min-w-max items-start gap-3">
         {CLIENT_VIEW_STAGES.map((stage) => {
           const items = projects.filter((p) => p.status === stage.value);
           const accent = STAGE_ACCENTS[stage.value];
@@ -194,12 +215,12 @@ export function ProjectsBoard({
                 if (project && project.status !== stage.value) onMove(project, stage.value);
               }}
               className={cn(
-                "flex w-[17rem] shrink-0 flex-col rounded-2xl border transition-colors xl:w-[18rem]",
+                "flex max-h-full w-[17rem] shrink-0 flex-col rounded-2xl border transition-colors xl:w-[18rem]",
                 accent.tint,
                 isOver ? "border-accent ring-2 ring-accent/20" : "border-border/70"
               )}
             >
-              <header className="flex items-center gap-2 px-3 pb-2 pt-3">
+              <header className="flex shrink-0 items-center gap-2 px-3 pb-2 pt-3">
                 <span className={cn("h-5 w-1 shrink-0 rounded-full", accent.bar)} aria-hidden />
                 <h3 className="min-w-0 flex-1 truncate text-sm font-semibold text-heading" title={stage.label}>
                   {stage.label}
@@ -207,7 +228,7 @@ export function ProjectsBoard({
                 <span className="shrink-0 rounded-full border border-border bg-card px-2 py-0.5 text-xs font-medium text-muted">{items.length}</span>
               </header>
 
-              <div className="flex flex-col gap-2.5 px-2.5 pb-2.5">
+              <div data-column-scroll="" className={cn("flex flex-col gap-2.5 px-2.5", canCreateProject ? "pb-1" : "pb-2.5", COLUMN_SCROLL_CLASS)}>
                 {items.map((project) => (
                   <div
                     key={project.id}
@@ -238,19 +259,23 @@ export function ProjectsBoard({
                     {isOver ? "Drop to move here" : "No projects"}
                   </p>
                 ) : null}
-                {canCreateProject ? (
+              </div>
+              {canCreateProject ? (
+                <div className="shrink-0 px-2.5 pb-2.5">
                   <Link
                     href={`/admin/projects/new?status=${stage.value}`}
                     className="flex h-9 items-center justify-center gap-1.5 rounded-xl text-sm font-medium text-muted transition-colors hover:bg-card/80 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
                   >
                     <Plus className="h-4 w-4" aria-hidden /> Add Project
                   </Link>
-                ) : null}
-              </div>
+                </div>
+              ) : null}
             </section>
           );
         })}
       </div>
+      </div>
+      <BoardScrollArrows {...arrowProps} />
     </div>
   );
 }

@@ -99,7 +99,7 @@ function AreaCard({ a, accent }: { a: SiteAreaSummary; accent: boolean }) {
 export function StudioAreas({ view, preview, device }: { view: SiteView; preview: boolean; device: Device }) {
   const areas = view.serviceAreas!;
   const search = useAreaSearch(areas.areas);
-  const groups = groupAreasByState(areas.areas);
+  const groups = groupAreasByState(areas.areas, areas.order);
   const compact = areas.areas.length > 9;
   return (
     <SiteShell view={view} page="service-areas" preview={preview} device={device}>

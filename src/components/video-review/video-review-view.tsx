@@ -1,5 +1,6 @@
 "use client";
 
+import { CHAT_SEND_HINT, handleChatComposerKeyDown } from "@/lib/chat-composer-keys";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -44,6 +45,7 @@ import {
   clusterEnrichedReviewComments,
 } from "@/lib/video-review-timeline-markers";
 import { useVideoReviewStream } from "@/lib/use-video-review-stream";
+import { QualityToggle, useSmartVideoSource, type VideoQuality } from "@/components/media/smart-video";
 import { useVideoReviewPoll } from "@/lib/use-video-review-poll";
 import {
   mergeCommentStore,
@@ -176,7 +178,10 @@ export function VideoReviewView({
   );
 
   const mediaAssetId = activeVersion?.media_asset_id ?? null;
-  const { url, loading, error, refresh, registerVideo } = useVideoReviewStream(mediaAssetId, true);
+  const { url, stream, loading, error, refresh, registerVideo } = useVideoReviewStream(mediaAssetId, true);
+  // Frame-accurate review plays the original by default; the faster 1080p stream is one tap away
+  // when one exists (VIDEO_STREAMING_ENABLED). Without a stream nothing changes.
+  const smartVideo = useSmartVideoSource(videoRef, { stream, originalSrc: url, defaultQuality: "original" });
 
   const applyStoreSnapshot = useCallback(
     (store: Map<string, VideoReviewCommentEnriched>, nextCounts: VideoReviewCommentCounts) => {
@@ -803,6 +808,12 @@ export function VideoReviewView({
         onFocus={() => setComposerFocused(true)}
         onBlur={() => setComposerFocused(false)}
         placeholder="Describe what you'd like changed…"
+        title={CHAT_SEND_HINT}
+        enterKeyHint="send"
+        onKeyDown={(e) => {
+          const form = e.currentTarget.form;
+          handleChatComposerKeyDown(e, () => form?.requestSubmit());
+        }}
         rows={2}
         className="min-h-[56px] resize-y text-sm"
         disabled={submitting}
@@ -929,7 +940,7 @@ export function VideoReviewView({
               <video
                 ref={videoRef}
                 key={url}
-                src={url}
+                src={stream ? undefined : url}
                 controls
                 playsInline
                 className="h-full w-full object-contain"
@@ -1005,6 +1016,14 @@ export function VideoReviewView({
             )}
           </div>
 
+          {smartVideo.label ? (
+            <ReviewQualityToggle
+              label={smartVideo.label}
+              quality={smartVideo.quality}
+              onChange={smartVideo.switchQuality}
+            />
+          ) : null}
+
           {duration > 0 && (
             <div
               className="relative h-11 shrink-0 rounded-lg bg-slate-100 px-1"
@@ -1053,4 +1072,31 @@ export function VideoReviewView({
       }
     />
   );
+}
+
+/** Review copy of the quality switch: the original is the default here (frame accuracy). */
+function ReviewQualityToggle({
+  label,
+  quality,
+  onChange,
+}: {
+  label: string;
+  quality: VideoQuality;
+  onChange: (next: VideoQuality) => void;
+}) {
+  if (quality === "original") {
+    return (
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+        <button
+          type="button"
+          onClick={() => onChange("stream")}
+          className="inline-flex min-h-9 items-center rounded-full px-3.5 py-1.5 font-semibold text-foreground ring-1 ring-border hover:bg-muted"
+        >
+          Switch to faster HD
+        </button>
+        <span>{`Playing the ${label} original, best for frame-accurate notes`}</span>
+      </div>
+    );
+  }
+  return <QualityToggle label={label} quality={quality} onChange={onChange} className="text-foreground" />;
 }

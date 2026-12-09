@@ -1,10 +1,11 @@
 "use client";
 
+import { CHAT_SEND_HINT, handleChatComposerKeyDown } from "@/lib/chat-composer-keys";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { ArrowLeft, ArrowUp, ExternalLink, Loader2, RotateCw, X } from "lucide-react";
-import { TimelineRow } from "@/components/admin/admin-messages-inbox";
+import { TimelineRow, type TimelineMessagePatch } from "@/components/admin/admin-messages-inbox";
 import { SentEmailPreviewProvider } from "@/components/admin/sent-email-preview";
 import type { CrmTimelineItem } from "@/lib/messaging-types";
 import type { ClientWorkspaceRow } from "@/lib/clients-workspace";
@@ -54,9 +55,12 @@ function ClientPanelMessagesInner({
   const nearBottomRef = useRef(true);
   const firstScrollRef = useRef(true);
   const scrollAfterSendRef = useRef(false);
+  /** Bumped by local changes (reaction, unsend) so an older poll response can't undo them. */
+  const changeSeqRef = useRef(0);
 
   const load = useCallback(
     async (opts?: { quiet?: boolean }) => {
+      const seq = changeSeqRef.current;
       try {
         const res = await fetch(`/api/messages?client_id=${encodeURIComponent(client.id)}&timeline=1`, {
           credentials: "include",
@@ -65,6 +69,7 @@ function ClientPanelMessagesInner({
         if (!res.ok) throw new Error();
         const data = (await res.json()) as CrmTimelineItem[];
         const list = Array.isArray(data) ? data : [];
+        if (opts?.quiet && seq !== changeSeqRef.current) return;
         setItems(list);
         setStatus("ready");
         // Opening the thread reads the client's messages (same as the inbox).
@@ -98,6 +103,11 @@ function ClientPanelMessagesInner({
       window.removeEventListener("focus", onFocus);
     };
   }, [load]);
+
+  const patchMessage = useCallback<TimelineMessagePatch>((messageId, patch) => {
+    changeSeqRef.current += 1;
+    setItems((prev) => prev.map((i) => (i.kind === "message" && i.message_id === messageId ? { ...i, ...patch } : i)));
+  }, []);
 
   // Focus the composer when the thread opens (desktop only — avoids popping the phone keyboard).
   useEffect(() => {
@@ -210,6 +220,7 @@ function ClientPanelMessagesInner({
       {/* Thread */}
       <div
         ref={listRef}
+        data-chat-thread
         onScroll={() => {
           const list = listRef.current;
           if (list) nearBottomRef.current = list.scrollHeight - list.scrollTop - list.clientHeight < NEAR_BOTTOM_PX;
@@ -246,7 +257,7 @@ function ClientPanelMessagesInner({
               </p>
             ) : null}
             {items.map((item) => (
-              <TimelineRow key={item.id} item={item} />
+              <TimelineRow key={item.id} item={item} onPatch={patchMessage} />
             ))}
           </>
         )}
@@ -273,12 +284,8 @@ function ClientPanelMessagesInner({
             placeholder={`Message ${client.name.split(" ")[0]}…`}
             enterKeyHint="send"
             maxLength={5000}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-                e.preventDefault();
-                void send();
-              }
-            }}
+            onKeyDown={(e) => handleChatComposerKeyDown(e, () => void send())}
+            title={CHAT_SEND_HINT}
             style={{ maxHeight: COMPOSER_MAX_PX }}
             className="block min-h-10 min-w-0 flex-1 resize-none overflow-hidden rounded-[20px] border border-border bg-subtle/60 px-4 py-[9px] text-base leading-5 text-heading placeholder:text-muted focus-visible:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/25 sm:text-[15px]"
           />

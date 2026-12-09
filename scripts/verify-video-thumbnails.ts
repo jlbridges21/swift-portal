@@ -93,7 +93,9 @@ async function main() {
   console.log("5s clip primary:", chooseVideoPosterSeekSeconds(5, "primary"), "fallback:", chooseVideoPosterSeekSeconds(5, "fallback"));
   console.log("30s clip primary:", chooseVideoPosterSeekSeconds(30, "primary"), "fallback:", chooseVideoPosterSeekSeconds(30, "fallback"));
   assert(chooseVideoPosterSeekSeconds(5, "primary") === 0.5, "short clip uses 10% seek");
-  assert(chooseVideoPosterSeekSeconds(30, "primary") === 1, "long clip uses ~1s seek");
+  assert(chooseVideoPosterSeekSeconds(30, "primary") === 2, "long clip uses ~2s seek");
+  assert(chooseVideoPosterSeekSeconds(15, "primary") === 1.5, "clip under 20s uses 10% seek");
+  assert(chooseVideoPosterSeekSeconds(40, "fallback") === 10, "fallback uses 25% of duration");
 
   section("Storage path tenant prefix");
   const samplePath = `${SWIFT}/${JOY_PROJECT}/1234-test-video.mp4`;

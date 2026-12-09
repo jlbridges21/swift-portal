@@ -1,5 +1,6 @@
 "use client";
 
+import { CHAT_SEND_HINT, handleChatComposerKeyDown } from "@/lib/chat-composer-keys";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -11,6 +12,11 @@ import { ComposeMessageModal } from "@/components/admin/compose-message-modal";
 import { ArrowLeft, Loader2, MessageSquare, PenSquare, Send } from "lucide-react";
 import { toast } from "sonner";
 import { PreviewEmailButton, SentEmailPreviewProvider, useOpenSentEmail } from "@/components/admin/sent-email-preview";
+import { MessageBubbleActions, UnsentPlaceholder } from "@/components/messages/message-bubble-actions";
+import { useOpenThreadPolling } from "@/lib/use-client-unread-messages";
+
+/** Local change to one message in a timeline (reaction, unsend). */
+export type TimelineMessagePatch = (messageId: string, patch: Partial<CrmTimelineItem>) => void;
 
 function formatTimelineStamp(iso: string): string {
   const date = new Date(iso);
@@ -91,6 +97,10 @@ function AdminMessagesInboxInner() {
   const [draft, setDraft] = useState("");
   const [composeOpen, setComposeOpen] = useState(false);
   const threadScrollRef = useRef<HTMLDivElement>(null);
+  /** Reader is at the latest message; polled updates only follow the thread then. */
+  const nearBottomRef = useRef(true);
+  /** Bumped by local changes so an older poll response can't undo them. */
+  const changeSeqRef = useRef(0);
 
   const selected = useMemo(
     () => conversations.find((c) => c.client_id === selectedId) ?? null,
@@ -123,14 +133,23 @@ function AdminMessagesInboxInner() {
     })();
   }, [selectedId, conversations]);
 
-  const loadTimeline = useCallback(async (clientId: string) => {
-    setLoadingThread(true);
+  const loadTimeline = useCallback(async (clientId: string, opts?: { quiet?: boolean }) => {
+    const seq = changeSeqRef.current;
+    if (!opts?.quiet) {
+      setLoadingThread(true);
+      nearBottomRef.current = true;
+    }
     try {
       const res = await fetch(`/api/messages?client_id=${clientId}&timeline=1`, {
         credentials: "include",
+        cache: "no-store",
       });
       if (!res.ok) return;
-      setTimeline(await res.json());
+      const items = (await res.json()) as CrmTimelineItem[];
+      if (opts?.quiet && seq !== changeSeqRef.current) return;
+      setTimeline(items);
+      // Polls only mark read when something new came in.
+      if (opts?.quiet && !items.some((i) => i.kind === "message" && i.is_unread)) return;
       await fetch("/api/messages", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
@@ -154,11 +173,23 @@ function AdminMessagesInboxInner() {
     else setTimeline([]);
   }, [selectedId, loadTimeline]);
 
-  // Scroll only the thread pane — never the page (unlike embedded compact chat).
+  // While a thread is open and the tab is visible: reactions, read receipts, new replies.
+  const pollThread = useCallback(() => {
+    if (selectedId) void loadTimeline(selectedId, { quiet: true });
+  }, [selectedId, loadTimeline]);
+  useOpenThreadPolling(pollThread, Boolean(selectedId) && !loadingThread);
+
+  const patchTimelineMessage = useCallback<TimelineMessagePatch>((messageId, patch) => {
+    changeSeqRef.current += 1;
+    setTimeline((prev) => prev.map((i) => (i.kind === "message" && i.message_id === messageId ? { ...i, ...patch } : i)));
+  }, []);
+
+  // Scroll only the thread pane — never the page (unlike embedded compact chat). Polled updates
+  // only follow the thread when the reader is already at the bottom.
   useEffect(() => {
     if (!selectedId || loadingThread) return;
     const pane = threadScrollRef.current;
-    if (!pane) return;
+    if (!pane || !nearBottomRef.current) return;
     pane.scrollTop = pane.scrollHeight;
   }, [timeline.length, selectedId, loadingThread]);
 
@@ -318,6 +349,11 @@ function AdminMessagesInboxInner() {
 
             <div
               ref={threadScrollRef}
+              data-chat-thread
+              onScroll={() => {
+                const pane = threadScrollRef.current;
+                if (pane) nearBottomRef.current = pane.scrollHeight - pane.scrollTop - pane.clientHeight < 96;
+              }}
               className="flex-1 space-y-2 overflow-y-auto bg-[#F2F4F7] surface-dark:bg-subtle px-3 py-4 sm:px-5"
             >
               {loadingThread ? (
@@ -330,7 +366,7 @@ function AdminMessagesInboxInner() {
                 </p>
               ) : (
                 timeline.map((item) => (
-                  <TimelineRow key={item.id} item={item} />
+                  <TimelineRow key={item.id} item={item} onPatch={patchTimelineMessage} />
                 ))
               )}
             </div>
@@ -341,15 +377,12 @@ function AdminMessagesInboxInner() {
                 onChange={(e) => setDraft(e.target.value)}
                 rows={3}
                 placeholder="Write a message to this client…"
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
-                    e.preventDefault();
-                    void handleSend();
-                  }
-                }}
+                enterKeyHint="send"
+                onKeyDown={(e) => handleChatComposerKeyDown(e, () => void handleSend())}
               />
               <div className="mt-2 flex items-center justify-between">
-                <p className="text-[11px] text-muted">⌘/Ctrl + Enter to send</p>
+                <p className="hidden text-[11px] text-muted [@media(hover:hover)]:block">{CHAT_SEND_HINT}</p>
+                <span className="[@media(hover:hover)]:hidden" />
                 <Button
                   variant="accent"
                   size="sm"
@@ -376,17 +409,31 @@ function AdminMessagesInboxInner() {
 }
 
 /** One thread entry (message bubble or activity line) — shared with the Clients page panel. */
-export function TimelineRow({ item }: { item: CrmTimelineItem }) {
+export function TimelineRow({ item, onPatch }: { item: CrmTimelineItem; onPatch?: TimelineMessagePatch }) {
   const openSentEmail = useOpenSentEmail();
   if (item.kind === "message") {
     const mine = item.sender_role === "admin";
+    if (item.unsent) return <UnsentPlaceholder align={mine ? "end" : "start"} />;
     const receipt =
       mine && item.read_receipt ? formatReadReceiptLabel(item.read_receipt) : null;
+    const messageId = item.message_id;
     return (
       <div className={cn("flex py-1", mine ? "justify-end" : "justify-start")}>
+        <MessageBubbleActions
+          messageId={messageId ?? item.id}
+          mine={mine}
+          reactions={messageId && onPatch ? item.reactions : undefined}
+          unsend={messageId && onPatch ? item.unsend : undefined}
+          onReactionsChange={(reactions) => messageId && onPatch?.(messageId, { reactions })}
+          onUnsendChange={(unsend) => messageId && onPatch?.(messageId, { unsend })}
+          onUnsent={() =>
+            messageId && onPatch?.(messageId, { unsent: true, body: "", reactions: undefined, unsend: null })
+          }
+          className="max-w-[min(92%,28rem)]"
+        >
         <div
           className={cn(
-            "max-w-[min(92%,28rem)] px-4 py-2.5 text-[15px] leading-relaxed shadow-sm",
+            "px-4 py-2.5 text-[15px] leading-relaxed shadow-sm",
             mine
               ? "rounded-[20px] rounded-br-md bg-accent text-accent-foreground"
               : "rounded-[20px] rounded-bl-md bg-white surface-dark:bg-card text-slate-900 surface-dark:text-heading ring-1 ring-black/[0.06]",
@@ -419,6 +466,7 @@ export function TimelineRow({ item }: { item: CrmTimelineItem }) {
             </p>
           )}
         </div>
+        </MessageBubbleActions>
       </div>
     );
   }

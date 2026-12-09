@@ -13,6 +13,7 @@ import { ArrowUpRight, ChevronLeft, ChevronRight, Globe, Mail, MapPin, Phone, Pl
 import type { SiteImage, SitePageKey, SitePortfolioProject, SiteView } from "@/lib/website/view";
 import { cn } from "@/lib/utils";
 import { SiteImg, SiteLink, useSiteNav } from "@/components/website/site-ui";
+import { SmartVideo } from "@/components/media/smart-video";
 
 // ---------------------------------------------------------------------------
 // Hero media (photo, uploaded background video, YouTube background) with a designed fallback
@@ -42,6 +43,20 @@ export function HeroMedia({
             <Play className="h-3 w-3 fill-current" /> Background video
           </span>
         </>
+      );
+    }
+    if (m.stream) {
+      // Fast playback: muted 1080p (or smaller, to fit) stream, poster shown until the first frame.
+      return (
+        <SmartVideo
+          variant="background"
+          src={m.src}
+          stream={m.stream}
+          poster={m.posterUrl}
+          preload="metadata"
+          ariaHidden
+          className="absolute inset-0 h-full w-full object-cover"
+        />
       );
     }
     return (
@@ -361,7 +376,21 @@ export function ProjectFilms({
         <section>
           {heading(project.videos.length > 1 ? "Films" : "Film")}
           <div className="grid gap-6">
-            {project.videos.map((v) => (
+            {project.videos.map((v) =>
+              v.kind === "file" && v.stream && !nav.preview ? (
+                // Fast playback: 1080p stream with "Watch in 4K" (the original) under the player.
+                <SmartVideo
+                  key={v.id}
+                  src={v.src}
+                  stream={v.stream}
+                  poster={v.posterUrl}
+                  preload="none"
+                  ariaLabel={v.title}
+                  wrapperClassName="site-reveal"
+                  frameClassName={cn("aspect-video overflow-hidden bg-black", frameClassName)}
+                  className="h-full w-full object-contain"
+                />
+              ) : (
               <div key={v.id} className={cn("site-reveal aspect-video overflow-hidden bg-black", frameClassName)}>
                 {nav.preview ? (
                   <div className="relative h-full w-full">
@@ -374,7 +403,8 @@ export function ProjectFilms({
                   <video src={v.src} poster={v.posterUrl ?? undefined} controls playsInline preload="none" className="h-full w-full object-contain" />
                 )}
               </div>
-            ))}
+              )
+            )}
           </div>
         </section>
       ) : null}

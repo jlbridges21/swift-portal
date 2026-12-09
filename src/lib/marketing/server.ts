@@ -17,6 +17,9 @@ import { isOwnerAdmin, staffCan } from "@/lib/staff-access";
 import { createTenantServiceClient, type TenantServiceClient } from "@/lib/supabase/tenant-service";
 import { filterMediaForVideoReviewDelivery, loadVideoReviewVersionMap } from "@/lib/video-review-media";
 import { getYouTubeEmbedUrl, getYouTubeThumbnail } from "@/lib/youtube";
+import { isPosterPathColumnMissing, notePosterColumnMissing, withPosterColumn } from "@/lib/video-poster";
+import { attachStreamFields } from "@/lib/video-stream/server";
+import type { StreamColumns } from "@/lib/video-stream/playable";
 import { BRAND } from "@/lib/brand";
 import { buildPublicTenantUrlForBusiness } from "@/lib/project-link-access";
 import { logProjectActivity } from "@/lib/activity";
@@ -166,6 +169,8 @@ export type EligibleMediaRow = {
   file_path: string;
   file_size: number | null;
   thumbnail_url: string | null;
+  /** v154: large video poster (absent before the migration, null for older videos). */
+  poster_path?: string | null;
   title: string | null;
   alt_text: string | null;
   width: number | null;
@@ -174,7 +179,8 @@ export type EligibleMediaRow = {
   embed_url: string | null;
   visibility?: "client" | "admin" | "both";
   mime_type: string;
-};
+  /** Set only when VIDEO_STREAMING_ENABLED is on (v157); absent otherwise. */
+} & StreamColumns;
 
 const MEDIA_COLUMNS =
   "id, media_type, media_source, file_name, file_path, file_size, thumbnail_url, title, alt_text, width, height, youtube_url, embed_url, visibility, mime_type, display_order";
@@ -208,17 +214,26 @@ export async function loadEligibleMedia(db: TenantServiceClient, project: Projec
   if (sections.photos) types.push("photo");
   if (sections.videos) types.push("video");
   if (!types.length) return [];
-  const { data } = await db
-    .from("media_assets")
-    .select(MEDIA_COLUMNS)
-    .eq("project_id", project.id)
-    .in("media_type", types)
-    .order("display_order", { ascending: true });
-  const rows = ((data ?? []) as EligibleMediaRow[]).filter(
+  const query = (columns: string) =>
+    db
+      .from("media_assets")
+      .select(columns)
+      .eq("project_id", project.id)
+      .in("media_type", types)
+      .order("display_order", { ascending: true });
+  let { data, error } = await query(withPosterColumn(MEDIA_COLUMNS));
+  if (error && isPosterPathColumnMissing(error)) {
+    // v154 not applied yet: no large posters, players use thumbnail_url.
+    notePosterColumnMissing();
+    ({ data, error } = await query(MEDIA_COLUMNS));
+  }
+  const rows = ((data ?? []) as unknown as EligibleMediaRow[]).filter(
     (m) => isClientVisibleMedia(m) && (m.media_type === "photo" || m.media_source === "upload" || m.media_source === "youtube")
   );
   const versionMap = await loadVideoReviewVersionMap(db, project.id);
-  return filterMediaForVideoReviewDelivery(rows, versionMap, false);
+  const delivered = filterMediaForVideoReviewDelivery(rows, versionMap, false);
+  // Fast playback (flag on only): one extra read of the v157 stream columns for the videos.
+  return attachStreamFields(db, delivered);
 }
 
 export function toMediaIndex(rows: EligibleMediaRow[]): MediaIndexItem[] {

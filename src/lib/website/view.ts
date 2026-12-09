@@ -6,10 +6,13 @@
  * Settings → Business Website both call it, so the preview is exactly what visitors see.
  */
 
+import type { StreamSources } from "@/lib/video-stream/playable";
 import { contrastRatio, sanitizeCssColor } from "@/lib/brand-color";
 import { extractYouTubeId } from "@/lib/youtube";
 import {
   DEFAULT_WEBSITE_CTA_LABEL,
+  DEFAULT_PROJECT_BUTTON_LABEL,
+  formatTestimonialDate,
   WEBSITE_LIMITS,
   WEBSITE_SOCIAL_KEYS,
   WEBSITE_SOCIAL_LABELS,
@@ -17,7 +20,7 @@ import {
   type WebsiteSocialKey,
   type WebsiteTemplateId,
 } from "@/lib/website/settings";
-import { DEFAULT_FAQ_HEADLINE, featuredFaqItems, publishedFaqItems } from "@/lib/website/local-settings";
+import { DEFAULT_FAQ_HEADLINE, featuredFaqItems, orderServiceAreaCities, publishedFaqItems, type ServiceAreaOrder } from "@/lib/website/local-settings";
 import { areasIndexIntro, classifyServices } from "@/lib/website/local-content/classify";
 
 export type SiteImage = {
@@ -40,6 +43,8 @@ export type SiteVideo = {
   /** file: playback route. youtube: embed URL. */
   src: string;
   posterUrl: string | null;
+  /** Fast playback (1080p HLS via the same route, `?f=hls`) once the streaming copy is ready. */
+  stream?: StreamSources | null;
 };
 
 /** `url` opens the tour; `embedUrl` is set only for hosts known to allow iframes. */
@@ -68,6 +73,8 @@ export type SitePortfolioProject = {
   photos: SiteImage[];
   videos: SiteVideo[];
   tours: SiteTour[];
+  /** Button label on project cards (the business can rename "View project"). Set by buildSiteView. */
+  buttonLabel?: string;
 };
 
 export type SiteService = {
@@ -117,7 +124,7 @@ export type SiteLinks = {
 export type SiteHeroMedia =
   | { kind: "image"; url: string; alt: string }
   | { kind: "video"; youtubeId: string; posterUrl: string }
-  | { kind: "file-video"; src: string; posterUrl: string | null }
+  | { kind: "file-video"; src: string; posterUrl: string | null; stream?: StreamSources | null }
   | { kind: "design" };
 
 /** Where hero media picked from ShootPortal media is served from (public site vs. editor preview). */
@@ -167,6 +174,8 @@ export type SiteView = {
   portfolio: SitePortfolioProject[];
   featured: SitePortfolioProject[];
   cta: { label: string; heading: string; text: string };
+  /** Label on portfolio project buttons ("View project" unless the business renamed it). */
+  projectButtonLabel: string;
   contactIntro: string;
   /** Footer platform credit. */
   poweredBy: boolean;
@@ -209,7 +218,16 @@ export type SiteAreaSummary = {
   image: { url: string; alt: string } | null;
 };
 
-export type SiteServiceAreas = { headline: string; intro: string; showMap: boolean; showOnHome: boolean; areas: SiteAreaSummary[] };
+export type SiteServiceAreas = {
+  headline: string;
+  intro: string;
+  showMap: boolean;
+  showOnHome: boolean;
+  /** "custom": `areas` is in the business's own order (keep it, and group states by first appearance). */
+  order: ServiceAreaOrder;
+  /** Display order: A→Z by state then city, or the business's own order when `order` is "custom". */
+  areas: SiteAreaSummary[];
+};
 
 export type SiteAbout = {
   headline: string;
@@ -218,7 +236,14 @@ export type SiteAbout = {
   image: { url: string; alt: string } | null;
 };
 
-export type SiteTestimonial = { id: string; quote: string; name: string; title: string };
+export type SiteTestimonial = {
+  id: string;
+  quote: string;
+  name: string;
+  title: string;
+  /** "March 2026" when review dates are turned on and this review has one; otherwise "". */
+  dateLabel: string;
+};
 
 /** About Us copy from known facts only (name, services, tagline) — no invented history or claims. */
 export function defaultAboutCopy(businessName: string, serviceNames: string[], tagline = "") {
@@ -367,10 +392,13 @@ export function buildSiteView(input: {
   }
   services = services.slice(0, WEBSITE_LIMITS.featuredServicesMax);
 
-  const portfolio = [...input.portfolio].sort((a, b) => {
-    if (a.featured !== b.featured) return a.featured ? -1 : 1;
-    return b.publishedAt.localeCompare(a.publishedAt) || a.slug.localeCompare(b.slug);
-  });
+  const projectButtonLabel = website.projectButtonLabel || DEFAULT_PROJECT_BUTTON_LABEL;
+  const portfolio = [...input.portfolio]
+    .sort((a, b) => {
+      if (a.featured !== b.featured) return a.featured ? -1 : 1;
+      return b.publishedAt.localeCompare(a.publishedAt) || a.slug.localeCompare(b.slug);
+    })
+    .map((p) => ({ ...p, buttonLabel: projectButtonLabel }));
   const featuredOnly = portfolio.filter((p) => p.featured);
   const featured = (featuredOnly.length ? featuredOnly : portfolio).slice(0, 6);
 
@@ -467,6 +495,7 @@ export function buildSiteView(input: {
       heading: website.ctaHeading || defaultCtaHeading(serviceNames, business.tagline),
       text: website.ctaText || "Tell us a little about your project. It only takes a minute.",
     },
+    projectButtonLabel,
     contactIntro:
       website.contactIntro ||
       `Have a project in mind? Send us the details below and ${name} will get back to you shortly.`,
@@ -490,28 +519,33 @@ export function buildSiteView(input: {
           intro: website.serviceAreas.intro || areasIndexIntro(classifyServices(input.services, business.tagline)),
           showMap: website.serviceAreas.showMap,
           showOnHome: website.serviceAreas.showOnHome,
-          areas: areaCities
-            .map((c) => ({
-              slug: c.slug,
-              href: `/service-areas/${c.slug}`,
-              city: c.city,
-              stateAbbr: c.stateAbbr,
-              stateName: c.stateName,
-              lat: c.lat,
-              lng: c.lng,
-              image: c.heroImageMedia
-                ? { url: mediaUrls.image(c.heroImageMedia.id), alt: c.heroAlt || `${name} — ${c.city}, ${c.stateAbbr}` }
-                : c.heroImageUrl
-                  ? { url: c.heroImageUrl, alt: c.heroAlt || `${name} — ${c.city}, ${c.stateAbbr}` }
-                  : null,
-            }))
-            .sort((a, b) => a.stateName.localeCompare(b.stateName) || a.city.localeCompare(b.city)),
+          order: website.serviceAreas.order,
+          areas: orderServiceAreaCities(areaCities, website.serviceAreas.order).map((c) => ({
+            slug: c.slug,
+            href: `/service-areas/${c.slug}`,
+            city: c.city,
+            stateAbbr: c.stateAbbr,
+            stateName: c.stateName,
+            lat: c.lat,
+            lng: c.lng,
+            image: c.heroImageMedia
+              ? { url: mediaUrls.image(c.heroImageMedia.id), alt: c.heroAlt || `${name} — ${c.city}, ${c.stateAbbr}` }
+              : c.heroImageUrl
+                ? { url: c.heroImageUrl, alt: c.heroAlt || `${name} — ${c.city}, ${c.stateAbbr}` }
+                : null,
+          })),
         }
       : null,
     testimonials: website.testimonials.enabled
       ? website.testimonials.items
           .filter((t) => t.visible && t.quote.trim())
-          .map((t) => ({ id: t.id, quote: t.quote.trim(), name: t.name.trim(), title: t.title.trim() }))
+          .map((t) => ({
+            id: t.id,
+            quote: t.quote.trim(),
+            name: t.name.trim(),
+            title: t.title.trim(),
+            dateLabel: website.testimonials.showDates && t.date ? formatTestimonialDate(t.date) : "",
+          }))
       : [],
     googleReviewsUrl: website.testimonials.enabled && website.testimonials.googleReviews?.enabled && website.testimonials.googleReviews.url ? website.testimonials.googleReviews.url : null,
   };

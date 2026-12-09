@@ -22,7 +22,8 @@ import { buildListingView, resolveFlyerPhotoIds, socialFeaturedId, type UrlResol
 import { qrSvgDataUri } from "@/lib/marketing/qr";
 import { padLogo } from "@/lib/marketing/logo-pad";
 import { LOGO_PAD } from "@/components/marketing/social/templates";
-import { DEFAULT_FLYER, FLYER_LAYOUTS } from "@/lib/marketing/model";
+import { DEFAULT_FLYER, FLYER_LAYOUTS, clampText } from "@/lib/marketing/model";
+import { flyerTextBox, flyerTextLength, flyerTextPlan, getFlyerTextFit } from "@/lib/marketing/flyer-fit";
 import { buildSocialItems } from "@/lib/marketing/social-inputs";
 import { renderFlyerPdf, renderItem, renderPng } from "@/lib/marketing/render";
 import { listingHostRewrite } from "@/lib/host-resolution";
@@ -169,6 +170,10 @@ ok("listing-domain suggestion + listing host routing", () => {
   assert.equal(listingHostRewrite("/123-main-st"), "/l/123-main-st");
   assert.equal(listingHostRewrite("/123-main-st/"), "/l/123-main-st");
   assert.equal(listingHostRewrite("/admin"), "/l/admin");
+  assert.equal(listingHostRewrite("/l"), "/l");
+  assert.equal(listingHostRewrite("/l/123-main-st"), "/l/123-main-st");
+  assert.equal(listingHostRewrite("/l/123-main-st/"), "/l/123-main-st");
+  assert.equal(listingHostRewrite("/123-Main-St"), "/l/123-main-st");
   assert.equal(listingHostRewrite("/dashboard/projects/x"), "/l/__not-found");
   assert.equal(listingHostRewrite("/api/admin/settings"), "/l/__not-found");
   assert.equal(listingHostRewrite("/api/public/listing/k/img/a"), null);
@@ -289,6 +294,116 @@ ok("QR code renders as an SVG data URI", () => {
   assert.ok(q?.startsWith("data:image/svg+xml;base64,"));
   assert.equal(qrSvgDataUri(""), null);
 });
+
+// ---------------------------------------------------------------------------
+console.log("Flyer text fit");
+const LONG_DESC =
+  "Welcome to this beautifully updated single-story home on a quiet, tree-lined street. The open floor plan connects a bright living room, a dining area with a built-in buffet, and a chef's kitchen with quartz counters, a large island and stainless appliances. The primary suite has a walk-in closet and a spa-style bath with a soaking tub and a frameless glass shower. Two more bedrooms share a refreshed hall bath. Out back, a covered patio overlooks a private yard with mature oaks, a garden and room to play. Close to parks, trails, schools and shopping, with easy access to downtown. A two-car garage, new roof and fresh paint inside and out make it move-in ready.";
+const SHORT_DESC = "Updated single-story home on a quiet, tree-lined street. Open floor plan, chef's kitchen with a large island, and a spa-style primary bath. Covered patio and a private yard with mature oaks.";
+const HIGHLIGHT_ORDER = ["Zero-entry shower", "Chef's kitchen", "Resort-style pool", "Owned solar", "Mature oaks", "3-car garage", "Wine room", "Home office", "Gated drive"];
+const flyerInputFor = (c: MarketingContent) => {
+  const v = buildListingView({ content: c, media, tours: [], coverId: null, businessName: "Lens & Light Media", urls });
+  return buildSocialItems({ content: c, media, coverId: null, view: v, photoUrl: (id) => (id ? dataUris[imgs.get(id) ?? 0]! : null), websiteUrl: "https://listings.example.com/123-main-st" }).find((i) => i.id === "flyer")!.input;
+};
+const withFlyer = (layout: (typeof FLYER_LAYOUTS)[number]["key"], property: Record<string, unknown>) =>
+  mergeContent(content, { property, social: { flyer: { ...DEFAULT_FLYER, layout } } } as never);
+ok("a long description is flagged on every layout, with the same budget the render uses", () => {
+  assert.ok(LONG_DESC.length > 600);
+  for (const l of FLYER_LAYOUTS) {
+    const input = flyerInputFor(withFlyer(l.key, { description: LONG_DESC }));
+    const fit = getFlyerTextFit(input);
+    assert.equal(fit.layout, l.key);
+    assert.equal(fit.descriptionLength, LONG_DESC.length);
+    assert.equal(fit.descriptionFits, false, `${l.key} should not fit`);
+    assert.equal(fit.usesFlyerDescription, false);
+    assert.ok(fit.descriptionBudget > 80 && fit.descriptionBudget < LONG_DESC.length, `${l.key} budget ${fit.descriptionBudget}`);
+    // Asking about another layout from any input gives the same answer.
+    assert.deepEqual(getFlyerTextFit(flyerInputFor(withFlyer("grid", { description: LONG_DESC })), l.key), fit);
+    // The render trims to exactly that budget, on a word boundary, ending in "…".
+    const plan = flyerTextPlan(input, flyerTextBox(input)!)!;
+    assert.equal(plan.descriptionBudget, fit.descriptionBudget);
+    assert.ok(plan.description.endsWith("…") && plan.description.length <= fit.descriptionBudget);
+    assert.ok(LONG_DESC.startsWith(plan.description.slice(0, -1)));
+    assert.match(LONG_DESC.slice(plan.description.length - 1), /^[\s.,;:]/, "cut lands between words");
+    console.log(`    ${l.key}: ${fit.descriptionLength} / ${fit.descriptionBudget} characters`);
+  }
+});
+ok("a short flyer description is preferred and fits every layout; the website keeps the full one", () => {
+  for (const l of FLYER_LAYOUTS) {
+    const c = withFlyer(l.key, { description: LONG_DESC, flyerDescription: SHORT_DESC });
+    const input = flyerInputFor(c);
+    const fit = getFlyerTextFit(input);
+    assert.equal(fit.descriptionFits, true, `${l.key}: ${fit.descriptionLength} / ${fit.descriptionBudget}`);
+    assert.equal(fit.usesFlyerDescription, true);
+    assert.equal(fit.descriptionLength, SHORT_DESC.length);
+    assert.equal(flyerTextPlan(input, flyerTextBox(input)!)!.description, SHORT_DESC);
+    assert.equal(input.view.property.description, LONG_DESC, "website description untouched");
+    // Blank short description falls back to the full one.
+    const blank = getFlyerTextFit(flyerInputFor(withFlyer(l.key, { description: LONG_DESC, flyerDescription: "   " })));
+    assert.equal(blank.usesFlyerDescription, false);
+    assert.equal(blank.descriptionLength, LONG_DESC.length);
+  }
+  const o = sanitizeOverrides({ property: { flyerDescription: "x".repeat(900) } }, "x/");
+  assert.equal(o.property?.flyerDescription?.length, 600);
+  assert.equal(sanitizeOverrides({ property: { flyerDescription: 5 } }, "x/").property?.flyerDescription, undefined);
+  // Description switched off: nothing to flag.
+  const off = mergeContent(content, { property: { description: LONG_DESC }, social: { flyer: { ...DEFAULT_FLYER, showDescription: false } } } as never);
+  assert.equal(getFlyerTextFit(flyerInputFor(off)).descriptionFits, true);
+});
+ok("highlights keep the editor's order (save, view, flyer); fit counts how many show", () => {
+  assert.deepEqual(sanitizeOverrides({ property: { highlights: HIGHLIGHT_ORDER } }, "x/").property?.highlights, HIGHLIGHT_ORDER);
+  for (const l of FLYER_LAYOUTS) {
+    const input = flyerInputFor(withFlyer(l.key, { description: SHORT_DESC, highlights: HIGHLIGHT_ORDER }));
+    assert.deepEqual(input.view.property.highlights, HIGHLIGHT_ORDER);
+    const fit = getFlyerTextFit(input);
+    const plan = flyerTextPlan(input, flyerTextBox(input)!)!;
+    assert.equal(fit.highlightsTotal, HIGHLIGHT_ORDER.length);
+    assert.equal(fit.highlightsShown, plan.highlights.length);
+    assert.deepEqual(plan.highlights, HIGHLIGHT_ORDER.slice(0, fit.highlightsShown), "first N in the editor's order");
+    console.log(`    ${l.key}: ${fit.highlightsShown} of ${fit.highlightsTotal} highlights`);
+  }
+  // The stacked Large + Grid column only has room for a few.
+  assert.ok(getFlyerTextFit(flyerInputFor(withFlyer("showcase", { description: SHORT_DESC, highlights: HIGHLIGHT_ORDER }))).highlightsShown < HIGHLIGHT_ORDER.length);
+});
+ok("clampText ends at a sentence or word boundary, never mid-word", () => {
+  assert.equal(clampText("  Short   and sweet ", 40), "Short and sweet");
+  assert.equal(clampText("Sunny rooms and a big yard. Close to parks and shops and schools.", 40), "Sunny rooms and a big yard…");
+  assert.equal(clampText("Spacious home with soaring ceilings everywhere", 20), "Spacious home with…");
+  // A sentence end too early in the budget is ignored in favor of more text.
+  assert.equal(clampText("Big. Spacious home with soaring ceilings everywhere", 30), "Big. Spacious home with…");
+  // Exactly at a word end: keep the whole word.
+  assert.equal(clampText("Open plan living room", 10), "Open plan…");
+  // No spaces at all: hard cut is the only option.
+  assert.equal(clampText("abcdefghij", 5), "abcd…");
+  for (let max = 12; max <= 200; max += 7) {
+    const c = clampText(LONG_DESC, max);
+    assert.ok(c.length <= max, `max ${max}`);
+    assert.ok(c.endsWith("…"));
+    const head = c.slice(0, -1);
+    assert.ok(LONG_DESC.startsWith(head));
+    assert.match(LONG_DESC.slice(head.length), /^[\s.,;:]/, `mid-word cut at ${max}: ${c}`);
+  }
+  assert.equal(flyerTextLength("  a \n\n b  "), 3);
+});
+
+// ---------------------------------------------------------------------------
+async function flyerFitRenders() {
+  console.log("Flyer fit renders (long description vs short flyer description)");
+  for (const l of FLYER_LAYOUTS) {
+    for (const [name, property] of [
+      ["long", { description: LONG_DESC, highlights: HIGHLIGHT_ORDER }],
+      ["short", { description: LONG_DESC, flyerDescription: SHORT_DESC, highlights: HIGHLIGHT_ORDER }],
+    ] as const) {
+      const c = withFlyer(l.key, property);
+      const v = buildListingView({ content: c, media, tours: [], coverId: null, businessName: "Lens & Light Media", urls });
+      const flyer = buildSocialItems({ content: c, media, coverId: null, view: v, photoUrl: (id) => (id ? dataUris[imgs.get(id) ?? 0]! : null) }).find((i) => i.id === "flyer")!;
+      const png = await renderPng(flyer);
+      writeFileSync(join(out, `flyer-fit-${l.key}-${name}.png`), await sharp(png).resize(850).png().toBuffer());
+    }
+  }
+  passed++;
+  console.log("  ✓ flyer-fit-*.png written (long = trimmed with …, short = full text)");
+}
 
 // ---------------------------------------------------------------------------
 async function flyerRenders() {
@@ -425,6 +540,7 @@ async function logoRenders() {
 
 renders()
   .then(flyerRenders)
+  .then(flyerFitRenders)
   .then(logoRenders)
   .then(() => {
     console.log(`\nAll ${passed} checks passed. Renders in ${out}`);

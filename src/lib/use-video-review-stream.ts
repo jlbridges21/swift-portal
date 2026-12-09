@@ -5,6 +5,8 @@ import {
   shouldRefreshSignedUrl,
   signedUrlRefreshAtSeconds,
 } from "@/lib/video-review-stream-policy";
+import { parseStreamSources } from "@/lib/video-stream/client";
+import type { StreamSources } from "@/lib/video-stream/playable";
 
 /** Refresh signed URLs this many seconds before the 7200s TTL expires. */
 export const SIGNED_URL_REFRESH_BEFORE_EXPIRY_SECONDS = 600;
@@ -13,6 +15,8 @@ export { signedUrlRefreshAtSeconds, shouldRefreshSignedUrl };
 
 export function useVideoReviewStream(mediaAssetId: string | null, preview = true) {
   const [url, setUrl] = useState<string | null>(null);
+  /** Fast 1080p stream (VIDEO_STREAMING_ENABLED, ready videos). Review keeps the original by default. */
+  const [stream, setStream] = useState<StreamSources | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const issuedAtRef = useRef<number | null>(null);
@@ -40,9 +44,15 @@ export function useVideoReviewStream(mediaAssetId: string | null, preview = true
             : (data.error as string) || "Could not load video preview."
         );
         setUrl(null);
+        setStream(null);
         return null;
       }
       issuedAtRef.current = Date.now();
+      setStream((prev) => {
+        const next = parseStreamSources(data.stream);
+        // Keep the same object while the stream is unchanged so the player doesn't reload.
+        return prev && next && prev.hls.split("?")[0] === next.hls.split("?")[0] ? prev : next;
+      });
       setUrl(data.url as string);
       return data.url as string;
     } catch {
@@ -104,5 +114,5 @@ export function useVideoReviewStream(mediaAssetId: string | null, preview = true
     };
   }, [url, refresh]);
 
-  return { url, loading, error, refresh, registerVideo };
+  return { url, stream, loading, error, refresh, registerVideo };
 }

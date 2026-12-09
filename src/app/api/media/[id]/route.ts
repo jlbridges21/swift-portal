@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { deleteProviderAssets } from "@/lib/video-stream/server";
 import { isRawPhoto, rawPreviewStoragePath } from "@/lib/raw-photo";
 import { versionStoragePathsForDelete } from "@/lib/photo-editor/server";
 import { createTenantServiceClient } from "@/lib/supabase/tenant-service";
@@ -8,6 +9,8 @@ import { logMediaEvent } from "@/lib/media-library";
 import { normalizeMediaTitle } from "@/lib/media-display-name";
 import { getTenantContext, missingTenantResponse } from "@/lib/tenant";
 import { getVideoReviewVersionLink, removeVideoReviewVersionAndAsset } from "@/lib/video-reviews";
+import { isPosterPathColumnMissing } from "@/lib/video-poster";
+import { isValidPosterPathForAsset } from "@/lib/media-upload";
 
 const ALLOWED_PATCH_FIELDS = [
   "title",
@@ -25,6 +28,7 @@ const ALLOWED_PATCH_FIELDS = [
   "duration_seconds",
   "is_favorite",
   "thumbnail_url",
+  "poster_path",
   "project_id",
   "folder_id",
 ] as const;
@@ -113,9 +117,19 @@ export async function PATCH(request: Request) {
     updates.embed_url = embedUrl;
   }
 
-  const { data: existing } = await db.from("media_assets").select("project_id, title").eq("id", id).single();
+  const { data: existing } = await db
+    .from("media_assets")
+    .select("project_id, title, file_path, media_type")
+    .eq("id", id)
+    .single();
   if (!existing) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
+  if ("poster_path" in updates && updates.poster_path !== null) {
+    // Only the poster sibling of this asset's own video file is accepted (no traversal).
+    if (existing.media_type !== "video" || !isValidPosterPathForAsset(updates.poster_path, existing.file_path)) {
+      return NextResponse.json({ error: "Invalid poster path" }, { status: 400 });
+    }
   }
   const { canAccessMediaAsset } = await import("@/lib/staff-access");
   if (!(await canAccessMediaAsset(tenant.businessId, auth.profile, existing.project_id))) {
@@ -127,12 +141,21 @@ export async function PATCH(request: Request) {
     }
   }
 
-  const { data, error } = await db
+  let { data, error } = await db
     .from("media_assets")
     .update(updates)
     .eq("id", id)
     .select()
     .single();
+
+  if (error && "poster_path" in updates && isPosterPathColumnMissing(error)) {
+    // v154 not applied yet: save everything else; the poster file is still in storage.
+    const { poster_path: _skipped, ...rest } = updates;
+    void _skipped;
+    ({ data, error } = Object.keys(rest).length
+      ? await db.from("media_assets").update(rest).eq("id", id).select().single()
+      : await db.from("media_assets").select().eq("id", id).single());
+  }
 
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
@@ -211,11 +234,17 @@ export async function DELETE(
     const versionPaths =
       asset.media_type === "photo" ? await versionStoragePathsForDelete(db, asset.id, asset.file_path) : [];
     // RAW photos also carry a JPEG preview sibling.
+          // Large video poster (v154). select("*") above, so this is undefined before the migration.
+          const posterPath = (asset as { poster_path?: string | null }).poster_path;
+          const videoPoster =
+            asset.media_type === "video" && isValidPosterPathForAsset(posterPath, asset.file_path) ? [posterPath as string] : [];
           const rawPreview = asset.media_type === "photo" && isRawPhoto(asset) ? [rawPreviewStoragePath(asset.file_path)] : [];
-          await db.raw.storage.from(bucket).remove([asset.file_path, ...versionPaths, ...rawPreview]);
+          await db.raw.storage.from(bucket).remove([asset.file_path, ...versionPaths, ...rawPreview, ...videoPoster]);
   }
 
   await db.from("media_assets").delete().eq("id", id);
+  // Streaming copy at the video provider (v157; select("*") above, undefined before the migration).
+  await deleteProviderAssets([asset]);
 
   return NextResponse.json({ success: true });
 }

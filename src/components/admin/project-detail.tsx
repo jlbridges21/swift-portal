@@ -1,5 +1,6 @@
 "use client";
 
+import { fetchVideoPlayback } from "@/lib/video-stream/client";
 import { parseProjectDownloadAccess, type ProjectDownloadAccess } from "@/lib/deliverables";
 import { useState, useEffect, Suspense, useMemo, useCallback, useRef, use, type ReactNode } from "react";
 import { ProjectServicesPicker } from "@/components/admin/project-services-picker";
@@ -19,6 +20,8 @@ import { Modal } from "@/components/ui/modal";
 import { StatusBadge } from "@/components/ui/badge";
 import { AdminPhotoGrid, type PhotoGridController } from "@/components/admin/admin-photo-grid";
 import { VideoGrid, videosToGridEntries } from "@/components/projects/video-grid";
+import { ClientReviewCard, useAdminClientReview } from "@/components/admin/client-review-card";
+import { ReviewBadges } from "@/components/projects/media-viewer/review-badges";
 import { mediaDisplayName } from "@/lib/media-display-name";
 import { RevisionDrawer } from "@/components/admin/revision-drawer";
 import { DOCUMENT_ACCEPT, PROJECT_STATUSES, getStatusLabel, getStatusOrder } from "@/lib/constants";
@@ -642,6 +645,14 @@ export function AdminProjectDetail({
   const videos = media.filter((m) => m.media_type === "video").sort((a, b) => (a.display_order ?? 0) - (b.display_order ?? 0));
   const videoEntries = useMemo(() => videosToGridEntries(videos), [videos]);
   const documents = media.filter((m) => m.media_type === "document").sort((a, b) => (a.display_order ?? 0) - (b.display_order ?? 0));
+  const clientReview = useAdminClientReview({
+    projectId: initialProject.id,
+    status: form.status,
+    assetReviews,
+    media,
+    tours,
+    sections: mediaSections,
+  });
 
   async function saveProject() {
     setSaving(true);
@@ -1433,6 +1444,17 @@ export function AdminProjectDetail({
   // Each block is the same element (same handlers, same state) in both layouts.
   // ---------------------------------------------------------------------------
 
+  const clientReviewCard = clientReview.visible ? (
+    <ClientReviewCard
+      review={clientReview}
+      likedBy={(item) => {
+        if (item.kind !== "photo" && item.kind !== "video") return [];
+        const ids = favoriteClientIdsByPhoto[item.asset.id] ?? [];
+        return ids.map((id) => favoriteClients.find((c) => c.id === id)?.name ?? "Client");
+      }}
+    />
+  ) : null;
+
   const photoGrid = (
           <AdminPhotoGrid
             projectId={initialProject.id}
@@ -1480,6 +1502,7 @@ export function AdminProjectDetail({
             workspace={inAppShell}
             clientFavorites={clientFavorites.available ? favoriteClientIdsByPhoto : undefined}
             favoriteClients={favoriteClients}
+            reviewFor={clientReview.visible ? clientReview.reviewFor : undefined}
             controllerRef={photoGridController}
             onMediaRoot={() => setMediaCategory("all")}
           />
@@ -1503,6 +1526,7 @@ export function AdminProjectDetail({
                   const data = (await res.json()) as { url?: string | null };
                   return data.url ?? null;
                 }}
+                getVideoPlayback={(asset) => fetchVideoPlayback(`/api/media/download/${asset.id}`)}
                 reviewPathPrefix="/admin/projects"
                 isAdmin
                 canShareVideos={photoSharing.link}
@@ -1558,6 +1582,15 @@ export function AdminProjectDetail({
                         onCancelEdit={() => setEditingMedia(null)}
                         projectId={initialProject.id}
                         reviewItem={reviewByAssetId.get(v.id) ?? null}
+                        overlayBadges={
+                          clientReview.visible ? (
+                            <ReviewBadges
+                              status={clientReview.controller.statusOf({ type: "video", id: v.id })}
+                              favorite={Boolean(favoriteClientIdsByPhoto[v.id]?.length)}
+                              comments={clientReview.controller.commentCount({ type: "video", id: v.id })}
+                            />
+                          ) : undefined
+                        }
                         onReviewsChange={() => void refreshVideoReviews()}
                         isPublic={publicVideoIds.includes(v.id)}
                       />
@@ -2384,6 +2417,8 @@ export function AdminProjectDetail({
                 onChange={(e) => handleUpload(e, "document")}
               />
 
+              {clientReviewCard}
+
               <section id="photos" hidden={!showSection("photos")} className="scroll-mt-20">
                 {photoGrid}
                 {photoShare.dialog}
@@ -3037,6 +3072,8 @@ export function AdminProjectDetail({
           </Button>
         </div>
       )}
+
+      {clientReviewCard}
 
       {/* Photos */}
       <Card id="photos" className="scroll-mt-20">

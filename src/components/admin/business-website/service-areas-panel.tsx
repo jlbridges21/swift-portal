@@ -1,7 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { ArrowLeft, ChevronDown, Eye, Image as ImageIcon, MapPin, Pencil, Plus, RotateCcw, Search, Trash2 } from "lucide-react";
+import { useMemo, useState, type ReactNode } from "react";
+import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
+import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import { ArrowDown, ArrowLeft, ArrowUp, ChevronDown, Eye, GripVertical, Image as ImageIcon, MapPin, Pencil, Plus, RotateCcw, Search, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
@@ -10,7 +13,7 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { IMAGE_UPLOAD_HINT } from "@/lib/optimize-upload-image";
-import { LOCAL_LIMITS, cityLabel, type ServiceAreaContentPicks, type WebsiteServiceAreaCity, type WebsiteServiceAreas } from "@/lib/website/local-settings";
+import { LOCAL_LIMITS, cityLabel, orderServiceAreaCities, type ServiceAreaContentPicks, type WebsiteServiceAreaCity, type WebsiteServiceAreas } from "@/lib/website/local-settings";
 import type { CityIndexReason, CitySuggestion } from "@/lib/website/local-pages";
 import type { SiteService } from "@/lib/website/view";
 import { UploadImageButton } from "@/components/admin/business-website/upload-image-button";
@@ -72,9 +75,29 @@ export function ServiceAreasPanel({
   const setCity = (slug: string, patch: Partial<WebsiteServiceAreaCity>) =>
     set({ cities: value.cities.map((c) => (c.slug === slug ? { ...c, ...patch, updatedAt: new Date().toISOString() } : c)) });
 
-  const sorted = useMemo(() => [...value.cities].sort((a, b) => a.stateAbbr.localeCompare(b.stateAbbr) || a.city.localeCompare(b.city)), [value.cities]);
+  const [announcement, setAnnouncement] = useState("");
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }));
+
+  // Same order as the public site: A→Z by state then city, or the business's own order once they reorder.
+  const ordered = useMemo(() => orderServiceAreaCities(value.cities, value.order), [value.cities, value.order]);
   const f = filter.trim().toLowerCase();
-  const visible = f ? sorted.filter((c) => `${c.city} ${c.stateAbbr} ${c.stateName}`.toLowerCase().includes(f)) : sorted;
+  const visible = f ? ordered.filter((c) => `${c.city} ${c.stateAbbr} ${c.stateName}`.toLowerCase().includes(f)) : ordered;
+  const canReorder = !f && ordered.length > 1;
+
+  /** Any move saves the full list as shown (alphabetical included) and switches to the business's own order. */
+  const moveCity = (from: number, to: number) => {
+    if (!canReorder || from === to || from < 0 || to < 0 || from >= ordered.length || to >= ordered.length) return;
+    const cities = arrayMove(ordered, from, to);
+    set({ order: "custom", cities });
+    setAnnouncement(`${cityLabel(ordered[from])} moved to position ${to + 1} of ${cities.length}.`);
+  };
+  const onDragEnd = ({ active, over }: DragEndEvent) => {
+    if (!over || active.id === over.id) return;
+    moveCity(
+      ordered.findIndex((c) => c.slug === active.id),
+      ordered.findIndex((c) => c.slug === over.id)
+    );
+  };
 
   return (
     <div className="space-y-5">
@@ -116,38 +139,70 @@ export function ServiceAreasPanel({
               <Plus className="h-4 w-4" /> Add Service Areas
             </Button>
           </div>
+          {value.cities.length > 1 ? (
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-muted">
+              <span>{f ? "Clear search to reorder." : value.order === "custom" ? "Shown on your website in this order." : "Shown A to Z. Drag a city to set your own order."}</span>
+              {value.order === "custom" ? (
+                <button
+                  type="button"
+                  className="font-medium text-accent hover:underline"
+                  onClick={() => {
+                    set({ order: "alphabetical", cities: orderServiceAreaCities(value.cities, "alphabetical") });
+                    setAnnouncement("Cities sorted A to Z.");
+                  }}
+                >
+                  Sort A→Z
+                </button>
+              ) : null}
+            </div>
+          ) : null}
           {value.cities.length > 8 ? (
             <div className="relative">
               <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden />
               <Input aria-label="Search your city pages" value={filter} placeholder="Search your cities" className="h-9 pl-9" onChange={(e) => setFilter(e.target.value)} />
             </div>
           ) : null}
-          <ul className="max-h-[28rem] divide-y divide-border overflow-y-auto rounded-lg border border-border">
-            {visible.map((c) => {
-              const idx = indexing.get(c.slug);
-              return (
-                <li key={c.slug} className="flex items-center gap-2 px-3 py-2.5">
-                  <Switch checked={c.enabled} onCheckedChange={(enabled) => setCity(c.slug, { enabled })} aria-label={`Show the ${cityLabel(c)} page`} />
-                  <button type="button" className="min-w-0 flex-1 text-left" onClick={() => onEdit(c.slug)}>
-                    <span className={cn("block truncate text-sm font-medium", c.enabled ? "text-heading" : "text-muted")}>{cityLabel(c)}</span>
-                    <span className="block truncate text-[11px] text-muted">
-                      {!c.enabled ? "Off — not on your website" : idx?.reasons.some((r) => r !== "template" && r !== "local-data") ? "On website · includes your local content" : "On website"}
-                    </span>
-                  </button>
-                  <Button type="button" variant="ghost" size="icon" className="h-9 w-9 text-muted" aria-label={`Preview ${cityLabel(c)}`} onClick={() => onPreview({ key: "service-area", slug: c.slug })}>
-                    <Eye className="h-4 w-4" />
-                  </Button>
-                  <Button type="button" variant="ghost" size="icon" className="h-9 w-9 text-muted" aria-label={`Edit ${cityLabel(c)}`} onClick={() => onEdit(c.slug)}>
-                    <Pencil className="h-4 w-4" />
-                  </Button>
-                  <Button type="button" variant="ghost" size="icon" className="h-9 w-9 text-muted hover:text-red-700" aria-label={`Remove ${cityLabel(c)}`} onClick={() => setRemoving(c)}>
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                </li>
-              );
-            })}
-            {!visible.length ? <li className="px-3 py-3 text-sm text-muted">No cities match “{filter}”.</li> : null}
-          </ul>
+          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+            <SortableContext items={visible.map((c) => c.slug)} strategy={verticalListSortingStrategy}>
+              <ul aria-label="City pages" className="max-h-[28rem] divide-y divide-border overflow-y-auto rounded-lg border border-border">
+                {visible.map((c) => {
+                  const idx = indexing.get(c.slug);
+                  const position = ordered.indexOf(c);
+                  return (
+                    <SortableCityRow
+                      key={c.slug}
+                      city={c}
+                      reorder={canReorder}
+                      isFirst={position === 0}
+                      isLast={position === ordered.length - 1}
+                      onMove={(direction) => moveCity(position, position + direction)}
+                    >
+                      <Switch checked={c.enabled} onCheckedChange={(enabled) => setCity(c.slug, { enabled })} aria-label={`Show the ${cityLabel(c)} page`} />
+                      <button type="button" className="min-w-0 flex-1 text-left" onClick={() => onEdit(c.slug)}>
+                        <span className={cn("block truncate text-sm font-medium", c.enabled ? "text-heading" : "text-muted")}>{cityLabel(c)}</span>
+                        <span className="block truncate text-[11px] text-muted">
+                          {!c.enabled ? "Off — not on your website" : idx?.reasons.some((r) => r !== "template" && r !== "local-data") ? "On website · includes your local content" : "On website"}
+                        </span>
+                      </button>
+                      <Button type="button" variant="ghost" size="icon" className="h-11 w-11 shrink-0 text-muted sm:h-9 sm:w-9" aria-label={`Preview ${cityLabel(c)}`} onClick={() => onPreview({ key: "service-area", slug: c.slug })}>
+                        <Eye className="h-4 w-4" />
+                      </Button>
+                      <Button type="button" variant="ghost" size="icon" className="hidden h-9 w-9 shrink-0 text-muted sm:inline-flex" aria-label={`Edit ${cityLabel(c)}`} onClick={() => onEdit(c.slug)}>
+                        <Pencil className="h-4 w-4" />
+                      </Button>
+                      <Button type="button" variant="ghost" size="icon" className="h-11 w-11 shrink-0 text-muted hover:text-red-700 sm:h-9 sm:w-9" aria-label={`Remove ${cityLabel(c)}`} onClick={() => setRemoving(c)}>
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </SortableCityRow>
+                  );
+                })}
+                {!visible.length ? <li className="px-3 py-3 text-sm text-muted">No cities match “{filter}”.</li> : null}
+              </ul>
+            </SortableContext>
+          </DndContext>
+          <p className="sr-only" aria-live="polite">
+            {announcement}
+          </p>
         </div>
       ) : null}
 
@@ -224,6 +279,73 @@ export function ServiceAreasPanel({
         </p>
       </ConfirmDialog>
     </div>
+  );
+}
+
+/**
+ * One city row: a drag handle (pointer or keyboard: space, then arrow keys) on wider screens, and
+ * up/down buttons everywhere (44px on phones) for touch and keyboard users.
+ */
+function SortableCityRow({
+  city,
+  reorder,
+  isFirst,
+  isLast,
+  onMove,
+  children,
+}: {
+  city: WebsiteServiceAreaCity;
+  reorder: boolean;
+  isFirst: boolean;
+  isLast: boolean;
+  onMove: (direction: -1 | 1) => void;
+  children: ReactNode;
+}) {
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id: city.slug, disabled: !reorder });
+  const label = cityLabel(city);
+  return (
+    <li
+      ref={setNodeRef}
+      style={{ transform: CSS.Transform.toString(transform), transition }}
+      className={cn("relative flex items-center gap-1 bg-card py-1.5 pr-2 pl-3 sm:gap-2 sm:py-2.5 sm:pr-3 sm:pl-1", isDragging && "z-10 shadow-lg ring-1 ring-border")}
+    >
+      <button
+        type="button"
+        ref={setActivatorNodeRef}
+        disabled={!reorder}
+        className="hidden h-9 w-7 shrink-0 cursor-grab touch-none items-center justify-center rounded text-muted/60 hover:text-muted active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-30 sm:flex"
+        aria-label={`Reorder ${label}. Press space, then arrow keys to move.`}
+        {...attributes}
+        {...listeners}
+      >
+        <GripVertical className="h-4 w-4" />
+      </button>
+      {children}
+      <div className="flex shrink-0 items-center">
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="h-11 w-11 text-muted sm:h-8 sm:w-8"
+          aria-label={`Move ${label} up`}
+          disabled={!reorder || isFirst}
+          onClick={() => onMove(-1)}
+        >
+          <ArrowUp className="h-4 w-4" />
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="h-11 w-11 text-muted sm:h-8 sm:w-8"
+          aria-label={`Move ${label} down`}
+          disabled={!reorder || isLast}
+          onClick={() => onMove(1)}
+        >
+          <ArrowDown className="h-4 w-4" />
+        </Button>
+      </div>
+    </li>
   );
 }
 

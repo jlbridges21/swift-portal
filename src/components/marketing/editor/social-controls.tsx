@@ -23,6 +23,8 @@ import {
   type FlyerLayout,
   type SocialAssetKey,
 } from "@/lib/marketing/model";
+import { FitWarningDot, fitProblem } from "@/components/marketing/editor/flyer-fit-notice";
+import { flyerTextLength, type FlyerTextFit } from "@/lib/marketing/flyer-fit";
 import { flyerConfig, resolveCarousel, resolveFlyerPhotoIds, resolveHeroId, socialFeaturedId, socialHeadline } from "@/lib/marketing/view-model";
 
 export function ControlGroup({ title, hint, action, children }: { title: string; hint?: ReactNode; action?: ReactNode; children: ReactNode }) {
@@ -310,7 +312,7 @@ function LayoutSketch({ layout }: { layout: FlyerLayout }) {
   );
 }
 
-export function FlyerLayoutPicker({ kit }: { kit: KitApi }) {
+export function FlyerLayoutPicker({ kit, fits }: { kit: KitApi; /** Text fit per layout: adds a warning dot where text doesn't fit. */ fits?: Partial<Record<FlyerLayout, FlyerTextFit>> }) {
   const { set } = useSetters(kit);
   const cfg = flyerConfig(kit.content);
   const ro = !kit.state.permissions.canEdit;
@@ -318,6 +320,7 @@ export function FlyerLayoutPicker({ kit }: { kit: KitApi }) {
     <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Flyer layout">
       {FLYER_LAYOUTS.map((l) => {
         const active = cfg.layout === l.key;
+        const problem = fitProblem(fits?.[l.key]);
         return (
           <button
             key={l.key}
@@ -326,8 +329,9 @@ export function FlyerLayoutPicker({ kit }: { kit: KitApi }) {
             aria-checked={active}
             disabled={ro}
             onClick={() => set("social", { flyer: { ...cfg, layout: l.key } })}
-            className={cn("flex flex-col items-center gap-1.5 rounded-xl border p-2 text-center transition disabled:opacity-60", active ? "border-accent bg-accent/5 ring-2 ring-accent/25" : "border-border hover:border-slate-400")}
+            className={cn("relative flex flex-col items-center gap-1.5 rounded-xl border p-2 text-center transition disabled:opacity-60", active ? "border-accent bg-accent/5 ring-2 ring-accent/25" : "border-border hover:border-slate-400")}
           >
+            {problem ? <FitWarningDot label={problem} className="absolute right-1 top-1" /> : null}
             <LayoutSketch layout={l.key} />
             <span className="flex items-center gap-1 text-[11px] font-semibold leading-tight text-heading">
               {l.label}
@@ -341,7 +345,17 @@ export function FlyerLayoutPicker({ kit }: { kit: KitApi }) {
   );
 }
 
-export function FlyerControls({ kit }: { kit: KitApi }) {
+export function FlyerControls({
+  kit,
+  fits,
+  onEditDescription,
+}: {
+  kit: KitApi;
+  /** Text fit per layout (from the flyer's render input). */
+  fits?: Partial<Record<FlyerLayout, FlyerTextFit>>;
+  /** Opens the short flyer description dialog. */
+  onEditDescription?: () => void;
+}) {
   const { set } = useSetters(kit);
   const ro = !kit.state.permissions.canEdit;
   const c = kit.content;
@@ -365,14 +379,18 @@ export function FlyerControls({ kit }: { kit: KitApi }) {
   const sections: { key: keyof Pick<FlyerConfig, "showAgent" | "showHighlights" | "showDescription" | "showQr">; label: string; hint: string }[] = [
     { key: "showAgent", label: "Agent information", hint: kit.content.branding.unbranded ? "Hidden — the kit is set to unbranded." : "Name, contact details, headshot and brokerage." },
     { key: "showHighlights", label: "Property highlights", hint: c.property.highlights.length ? `${c.property.highlights.length} from Property details.` : "Add highlights in Property details." },
-    { key: "showDescription", label: "Description", hint: c.property.description ? "From Property details, trimmed to fit." : "Add a description in Property details." },
+    {
+      key: "showDescription",
+      label: "Description",
+      hint: c.property.flyerDescription?.trim() ? "Your shorter flyer description." : c.property.description ? "From Property details." : "Add a description in Property details.",
+    },
     { key: "showQr", label: "QR code to the website", hint: published ? "Links to the published property website." : "Appears once the property website is published." },
   ];
 
   return (
     <div className="space-y-6">
       <ControlGroup title="Layout" hint={layout.blurb + "."}>
-        <FlyerLayoutPicker kit={kit} />
+        <FlyerLayoutPicker kit={kit} fits={fits} />
       </ControlGroup>
       <ControlGroup
         title="Cover photo"
@@ -403,6 +421,9 @@ export function FlyerControls({ kit }: { kit: KitApi }) {
       >
         <PhotoPicker kit={kit} selected={chosen} numbered onPick={togglePhoto} />
       </ControlGroup>
+      {cfg.showDescription && (c.property.description.trim() || c.property.flyerDescription?.trim()) ? (
+        <FlyerDescriptionStatus kit={kit} fit={fits?.[cfg.layout]} onEdit={onEditDescription} />
+      ) : null}
       <ControlGroup title="Show on the flyer">
         <div className="divide-y divide-border rounded-lg border border-border">
           {sections.map((sec) => (
@@ -433,5 +454,32 @@ export function FlyerControls({ kit }: { kit: KitApi }) {
         onChange={(on) => set("social", { disabled: on ? disabled.filter((k) => k !== "flyer") : [...disabled, "flyer"] })}
       />
     </div>
+  );
+}
+
+/** Which description the flyer prints, whether it fits the selected layout, and edit / reset. */
+function FlyerDescriptionStatus({ kit, fit, onEdit }: { kit: KitApi; fit: FlyerTextFit | undefined; onEdit?: () => void }) {
+  const { reset } = useSetters(kit);
+  const ro = !kit.state.permissions.canEdit;
+  const p = kit.content.property;
+  const short = p.flyerDescription?.trim() ?? "";
+  const length = flyerTextLength(short || p.description);
+  return (
+    <ControlGroup
+      title="Flyer description"
+      action={short && !ro ? <LinkButton onClick={() => reset("property", "flyerDescription")}><RotateCcw className="h-3 w-3" /> Use the full description</LinkButton> : null}
+    >
+      <div className={cn("rounded-lg border px-3 py-2.5 text-xs", fit && !fit.descriptionFits ? "border-amber-200 bg-amber-50 text-amber-900" : "border-border text-muted")}>
+        <p>
+          {short ? `Using your shorter flyer description (${length} characters).` : `Using the full listing description (${length} characters).`}{" "}
+          {fit ? (fit.descriptionFits ? "It fits this layout." : fit.descriptionBudget > 0 ? `This layout fits ${fit.descriptionBudget}, so it will be cut off.` : "This layout has no room for it.") : null}
+        </p>
+        {!ro && onEdit ? (
+          <button type="button" onClick={onEdit} className="mt-1.5 font-semibold text-accent hover:underline">
+            {short ? "Edit flyer description" : "Write a shorter flyer description"}
+          </button>
+        ) : null}
+      </div>
+    </ControlGroup>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { fetchVideoPlayback } from "@/lib/video-stream/client";
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -16,10 +17,20 @@ import { videosToGridEntries } from "@/components/projects/video-grid";
 import { ClientMessagesChat } from "@/components/projects/client-messages-chat";
 import { DownloadQualityDialog } from "@/components/projects/download-quality-dialog";
 import { HashScrollHandler } from "@/components/ui/hash-scroll-handler";
+import { ReviewMediaViewer } from "@/components/projects/media-viewer/review-media-viewer";
+import { buildReviewItems, viewerItemId, viewerItemRef } from "@/components/projects/media-viewer/media-viewer-items";
+import { useDeliverableReview } from "@/components/projects/media-viewer/use-deliverable-review";
+import { isDeliverableReviewLocked, isReviewStage, type ReviewAssetType } from "@/lib/asset-review-shared";
 import { useVisualViewport } from "@/hooks/use-visual-viewport";
 import { PortalThumbsEndpointContext, PortalTopBar } from "@/components/client-portal/portal-ui";
 import { resolvePortalFinancialState } from "@/components/client-portal/portal-financial-state";
-import { buildPortalPublicLink, parsePortalTab, type PortalCtx, type PortalTab } from "@/components/client-portal/portal-context";
+import {
+  buildPortalPublicLink,
+  parsePortalTab,
+  type PortalCtx,
+  type PortalReview,
+  type PortalTab,
+} from "@/components/client-portal/portal-context";
 import { GalleryTab, PhotosTab } from "@/components/client-portal/portal-gallery";
 import {
   EstimatePayTab, FilesTab, MarketingTab, ModelsTab, ToursTab, VideosTab,
@@ -267,6 +278,16 @@ export function ClientPortalProject(props: ProjectPageClientProps) {
     [downloadsUnlocked, downloadApiBase]
   );
 
+  /** Video player source incl. the optional fast-playback stream (VIDEO_STREAMING_ENABLED). */
+  const getVideoPlayback = useCallback(
+    (asset: MediaAsset) => {
+      const preview = !downloadsUnlocked;
+      const base = downloadApiBase ?? "/api/media/download";
+      return fetchVideoPlayback(`${base}/${asset.id}${preview ? "?preview=1" : ""}`, downloadApiBase ? "omit" : "include");
+    },
+    [downloadsUnlocked, downloadApiBase]
+  );
+
   const handleDownload = useCallback(
     async (asset: MediaAsset) => {
       if (!downloadsUnlocked) {
@@ -324,6 +345,91 @@ export function ClientPortalProject(props: ProjectPageClientProps) {
   }, [videoReviews]);
   const videoEntries = useMemo(() => videosToGridEntries(videos), [videos]);
 
+  // Deliverable review: the client's own approvals + comment threads in the full-screen viewer.
+  const reviewEnabled = isReviewStage(project.status) && canViewFinancials && !isSharedViewer && !publicLink;
+  const reviewItems = useMemo(
+    () =>
+      buildReviewItems({
+        photos,
+        videos,
+        tours,
+        documents,
+        show: { photos: show.photos, videos: show.videos, tours: show.tours, documents: show.documents },
+      }),
+    [photos, videos, tours, documents, show.photos, show.videos, show.tours, show.documents]
+  );
+  const reviewRefs = useMemo(() => reviewItems.map(viewerItemRef), [reviewItems]);
+  const reviewController = useDeliverableReview({
+    projectId: project.id,
+    initialReviews: assetReviews,
+    items: reviewRefs,
+    mode: "client",
+    enabled: reviewEnabled,
+    locked: isDeliverableReviewLocked({
+      status: project.status,
+      deliverablesApprovedAt: project.deliverables_approved_at,
+      payments,
+    }),
+    awaitingPayment: status === "awaiting_payment",
+    readOnlyReason: isPreview ? "Your client approves and comments here. This is turned off in preview." : null,
+  });
+  const [reviewViewer, setReviewViewer] = useState<{ index: number; comments: boolean } | null>(null);
+  const openReviewAt = useCallback(
+    (type: ReviewAssetType, id: string) => {
+      const index = reviewItems.findIndex((it) => it.kind === type && viewerItemId(it) === id);
+      if (index >= 0) setReviewViewer({ index, comments: false });
+    },
+    [reviewItems]
+  );
+  const statusOf = reviewController.statusOf;
+  const openFirstPending = useCallback(() => {
+    if (!reviewItems.length) return;
+    const index = reviewItems.findIndex((it) => statusOf(viewerItemRef(it)) !== "approved");
+    setReviewViewer({ index: Math.max(0, index), comments: false });
+  }, [reviewItems, statusOf]);
+  const review: PortalReview | undefined =
+    reviewEnabled && reviewItems.length > 0
+      ? { controller: reviewController, open: openReviewAt, openFirstPending }
+      : undefined;
+
+  // #deliverable-review (status card, older emails) opens the viewer; ?review=comments (comment
+  // emails) opens it at the first item with comments, once the threads have loaded.
+  const reviewReady = Boolean(review);
+  const openFirstPendingRef = useRef(openFirstPending);
+  useEffect(() => {
+    openFirstPendingRef.current = openFirstPending;
+  }, [openFirstPending]);
+  useEffect(() => {
+    if (!reviewReady) return;
+    const onHash = () => {
+      const hash = window.location.hash.replace("#", "");
+      if (hash !== "deliverable-review" && hash !== "deliverables") return;
+      openFirstPendingRef.current();
+      window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
+    };
+    onHash();
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, [reviewReady]);
+  const [commentsLinkPending, setCommentsLinkPending] = useState(() => searchParams.get("review") === "comments");
+  useEffect(() => {
+    if (!commentsLinkPending || !reviewReady || reviewController.commentsAvailable === null) return;
+    setCommentsLinkPending(false);
+    const params = new URLSearchParams(window.location.search);
+    params.delete("review");
+    const qs = params.toString();
+    window.history.replaceState(null, "", `${window.location.pathname}${qs ? `?${qs}` : ""}${window.location.hash}`);
+    let index = -1;
+    for (let i = reviewItems.length - 1; i >= 0; i--) {
+      if (reviewController.commentCount(viewerItemRef(reviewItems[i])) > 0) {
+        index = i;
+        break;
+      }
+    }
+    if (index >= 0) setReviewViewer({ index, comments: true });
+    else openFirstPendingRef.current();
+  }, [commentsLinkPending, reviewReady, reviewController, reviewItems]);
+
   const canMessage = canViewFinancials && !isSharedViewer && !publicLink;
   const openMessages = canMessage ? () => setMessagesOpen(true) : null;
 
@@ -369,6 +475,7 @@ export function ClientPortalProject(props: ProjectPageClientProps) {
     videoEntries,
     reviewByAssetId,
     getDownloadUrl,
+    getVideoPlayback,
     handleDownload,
     handleView,
     goTo,
@@ -380,6 +487,7 @@ export function ClientPortalProject(props: ProjectPageClientProps) {
     marketingProducts,
     tourEmbedUrls,
     publicLink,
+    review,
   };
 
   // After a payment unlocks downloads, "Download media" opens the gallery, where Download All waits.
@@ -433,6 +541,21 @@ export function ClientPortalProject(props: ProjectPageClientProps) {
             </p>
           ) : null}
         </main>
+
+        {reviewViewer && review ? (
+          <ReviewMediaViewer
+            items={reviewItems}
+            startIndex={reviewViewer.index}
+            onClose={() => setReviewViewer(null)}
+            getDownloadUrl={getDownloadUrl}
+            thumbnailsEndpoint={publicLink?.thumbnailsEndpoint}
+            downloadsAllowed={downloadsUnlocked}
+            downloadApiBase={downloadApiBase}
+            favorites={favorites}
+            review={{ controller: review.controller, startWithComments: reviewViewer.comments }}
+            onOpenDocument={(asset) => void handleView(asset)}
+          />
+        ) : null}
 
         {/* ZIP pickers + progress, shared by every Download All / Download Favorites button. */}
         <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">

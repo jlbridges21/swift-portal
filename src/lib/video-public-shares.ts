@@ -28,6 +28,7 @@ import { resolveProjectDownloadAllowed } from "@/lib/deliverables";
 import { resolveProjectRequireDelivered } from "@/lib/project-download-access";
 import { normalizeStatus } from "@/lib/constants";
 import { mediaDisplayName } from "@/lib/media-display-name";
+import { isPosterPathColumnMissing, notePosterColumnMissing, videoPosterOrThumbPath, withPosterColumn } from "@/lib/video-poster";
 import { logMediaEvent } from "@/lib/media-library";
 import { clientMayAccessMediaSection, mediaSectionsFromProject } from "@/lib/project-media-sections";
 import { resolveProjectAccess } from "@/lib/project-access";
@@ -87,6 +88,8 @@ export type ShareableVideo = {
   media_type: string;
   media_source: string | null;
   thumbnail_url: string | null;
+  /** v154: large poster; absent before the migration, null for older videos. */
+  poster_path?: string | null;
   width: number | null;
   height: number | null;
   duration_seconds: number | null;
@@ -465,12 +468,15 @@ export async function resolvePublicVideo(publicId: string, hostBusinessId: strin
   const share = (data as ShareRow | null) ?? null;
   if (!share || !share.enabled || share.business_id !== hostBusinessId) return null;
 
-  const { data: assetData } = await db
-    .from("media_assets")
-    .select(VIDEO_COLUMNS)
-    .eq("id", share.media_asset_id)
-    .maybeSingle();
-  const video = (assetData as ShareableVideo | null) ?? null;
+  const assetQuery = (columns: string) =>
+    db.from("media_assets").select(columns).eq("id", share.media_asset_id).maybeSingle();
+  let { data: assetData, error: assetError } = await assetQuery(withPosterColumn(VIDEO_COLUMNS));
+  if (assetError && isPosterPathColumnMissing(assetError)) {
+    // v154 not applied yet: the player keeps the small thumbnail as its poster.
+    notePosterColumnMissing();
+    ({ data: assetData, error: assetError } = await assetQuery(VIDEO_COLUMNS));
+  }
+  const video = (assetData as unknown as ShareableVideo | null) ?? null;
   if (!isShareableVideo(video)) return null;
   if ((video.project_id ?? null) !== (share.project_id ?? null)) return null;
 
@@ -548,11 +554,10 @@ export type PublicVideoSource = {
 };
 
 export async function getPublicVideoSource(resolved: ResolvedPublicVideo): Promise<PublicVideoSource | null> {
+  const posterPath = videoPosterOrThumbPath(resolved.video);
   const [src, poster] = await Promise.all([
     signCached(playbackUrlCache, resolved, resolved.video.file_path, PLAYBACK_TTL_SECONDS),
-    resolved.video.thumbnail_url
-      ? signCached(posterUrlCache, resolved, resolved.video.thumbnail_url, POSTER_TTL_SECONDS)
-      : Promise.resolve(null),
+    posterPath ? signCached(posterUrlCache, resolved, posterPath, POSTER_TTL_SECONDS) : Promise.resolve(null),
   ]);
   if (!src) return null;
   return {

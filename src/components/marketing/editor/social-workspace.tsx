@@ -12,6 +12,9 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { SocialCanvas } from "@/components/marketing/editor/previews";
 import { AssetControls, CarouselControls, FlyerControls } from "@/components/marketing/editor/social-controls";
+import { FitWarningDot, FlyerDescriptionDialog, FlyerDownloadConfirm, FlyerFitBanner, fitProblem } from "@/components/marketing/editor/flyer-fit-notice";
+import { openEditorPanel } from "@/components/marketing/editor/panels";
+import { getFlyerTextFit, type FlyerTextFit } from "@/lib/marketing/flyer-fit";
 import type { KitApi } from "@/components/marketing/editor/use-kit";
 import { buildSocialItems, type SocialItem } from "@/lib/marketing/social-inputs";
 import { FLYER_LAYOUTS, type FlyerLayout, type SocialAssetKey } from "@/lib/marketing/model";
@@ -55,7 +58,7 @@ function isOff(item: SocialItem, includeCarousel: boolean): boolean {
 // Thumbnail strip (horizontal scroll, arrows, wheel → sideways)
 // ---------------------------------------------------------------------------
 
-type StripEntry = { id: string; label: string; input: SocialItem["input"]; off?: boolean; needsInfo?: boolean; selected: boolean; onClick: () => void };
+type StripEntry = { id: string; label: string; input: SocialItem["input"]; off?: boolean; needsInfo?: boolean; warn?: string | null; selected: boolean; onClick: () => void };
 
 function ThumbStrip({ entries, ariaLabel }: { entries: StripEntry[]; ariaLabel: string }) {
   const scroller = useRef<HTMLDivElement>(null);
@@ -117,7 +120,7 @@ function ThumbStrip({ entries, ariaLabel }: { entries: StripEntry[]; ariaLabel: 
               onClick={e.onClick}
               className="group shrink-0 snap-start text-left focus-visible:outline-none"
               style={{ width: w }}
-              title={e.label}
+              title={e.warn ? `${e.label}: ${e.warn}` : e.label}
             >
               <div
                 className={cn(
@@ -128,6 +131,7 @@ function ThumbStrip({ entries, ariaLabel }: { entries: StripEntry[]; ariaLabel: 
                 <div className={cn((e.off || e.needsInfo) && "opacity-45")}>
                   <SocialCanvas input={e.input} displayWidth={w} />
                 </div>
+                {e.warn ? <FitWarningDot label={e.warn} className="absolute right-1 top-1" /> : null}
                 {e.needsInfo ? (
                   <span className="absolute inset-x-1 bottom-1 rounded bg-amber-100/95 px-1 py-0.5 text-center text-[9px] font-semibold text-amber-900">Needs info</span>
                 ) : e.off ? (
@@ -312,6 +316,23 @@ export function SocialWorkspace(props: SocialWorkspaceProps) {
     });
   }, [category, content, s.media, s.coverId, props.view, kit.urls, props.locked, props.websiteUrl]);
 
+  // Text fit per flyer layout: the same math the flyer render uses (lib/marketing/flyer-fit).
+  const flyerInput = focusedItem?.group === "flyer" ? focusedItem.input : null;
+  const flyerFits = useMemo(() => {
+    if (!flyerInput) return null;
+    const m: Partial<Record<FlyerLayout, FlyerTextFit>> = {};
+    for (const l of FLYER_LAYOUTS) m[l.key] = getFlyerTextFit(flyerInput, l.key);
+    return m;
+  }, [flyerInput]);
+  const currentFit = flyerFits?.[flyerCfg.layout] ?? null;
+  const [descDialog, setDescDialog] = useState(false);
+  const [confirmDownload, setConfirmDownload] = useState(false);
+  const reorderHighlights = () => {
+    // Property details live in the Kit settings column; below xl that is a slide-over.
+    if (!window.matchMedia("(min-width: 1280px)").matches) props.onOpenSettings();
+    window.setTimeout(() => openEditorPanel("property", "highlights"), 80);
+  };
+
   const setFlyerLayout = (layout: FlyerLayout) => {
     if (s.permissions.canEdit && layout !== flyerCfg.layout) {
       kit.update((o) => ({ ...o, social: { ...(o.social ?? {}), flyer: { ...flyerCfg, layout } } }));
@@ -328,6 +349,7 @@ export function SocialWorkspace(props: SocialWorkspaceProps) {
             label: v.layout.label,
             input: v.item!.input,
             off: isOff(v.item!, content.social.includeCarousel),
+            warn: fitProblem(flyerFits?.[v.layout.key]),
             selected: flyerCfg.layout === v.layout.key,
             onClick: () => setFlyerLayout(v.layout.key),
           }))
@@ -370,7 +392,12 @@ export function SocialWorkspace(props: SocialWorkspaceProps) {
   const actions = item ? (
     <div className="flex items-center gap-2">
       {props.canDownload ? (
-        <Button size="sm" variant="outline" disabled={props.downloading !== null || unavailable} onClick={() => props.onDownload(item)}>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={props.downloading !== null || unavailable}
+          onClick={() => (item.group === "flyer" && currentFit && !currentFit.descriptionFits ? setConfirmDownload(true) : props.onDownload(item))}
+        >
           {props.downloading === item.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
           <span className="hidden sm:inline">{item.group === "flyer" ? "Download PDF" : "Download PNG"}</span>
         </Button>
@@ -386,7 +413,7 @@ export function SocialWorkspace(props: SocialWorkspaceProps) {
   if (item?.group === "carousel") {
     controls = <CarouselControls kit={kit} index={Math.max(0, Number(item.id.split("-")[1]) - 1)} onSelectIndex={(i) => onSelect(`carousel-${i + 1}`)} />;
   } else if (item?.group === "flyer") {
-    controls = <FlyerControls kit={kit} />;
+    controls = <FlyerControls kit={kit} fits={flyerFits ?? undefined} onEditDescription={() => setDescDialog(true)} />;
   } else if (item) {
     controls = <AssetControls kit={kit} assetKey={item.id as SocialAssetKey} />;
   }
@@ -480,6 +507,9 @@ export function SocialWorkspace(props: SocialWorkspaceProps) {
               </Button>
               {actions}
             </div>
+            {item.group === "flyer" && currentFit && !unavailable ? (
+              <FlyerFitBanner fit={currentFit} canEdit={s.permissions.canEdit} onEditDescription={() => setDescDialog(true)} onReorderHighlights={reorderHighlights} />
+            ) : null}
             <div className="relative min-h-0 flex-1">
               {unavailable ? <NeedsInfo item={item} kit={kit} /> : <FittedCanvas input={item.input} padding={item.group === "flyer" ? 24 : 32} />}
             </div>
@@ -488,6 +518,25 @@ export function SocialWorkspace(props: SocialWorkspaceProps) {
       </main>
 
       {expanded && item && !unavailable ? <Fullscreen item={item} onClose={() => setExpanded(false)} onStep={step} position={position} actions={actions} /> : null}
+      <FlyerDescriptionDialog open={descDialog} onClose={() => setDescDialog(false)} kit={kit} input={flyerInput} />
+      <FlyerDownloadConfirm
+        fit={currentFit}
+        open={confirmDownload}
+        onClose={() => setConfirmDownload(false)}
+        onEdit={
+          s.permissions.canEdit
+            ? () => {
+                setConfirmDownload(false);
+                setExpanded(false);
+                setDescDialog(true);
+              }
+            : null
+        }
+        onDownload={() => {
+          setConfirmDownload(false);
+          if (item) props.onDownload(item);
+        }}
+      />
     </div>
   );
 }

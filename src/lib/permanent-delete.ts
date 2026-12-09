@@ -8,6 +8,7 @@
  * Until v120 is applied the RPCs do not exist: callers get DeleteMigrationMissingError and
  * nothing is deleted.
  */
+import { deleteProviderAssets, projectStreamAssetIds } from "@/lib/video-stream/server";
 import type { TenantServiceClient } from "@/lib/supabase/tenant-service";
 import { marketingUploadPrefix } from "@/lib/marketing/model";
 
@@ -200,6 +201,8 @@ export async function permanentlyDeleteProject(
   // Read the client before the row goes away (marketing brand-profile uploads must survive).
   const { data: before } = await db.from("projects").select("client_id").eq("id", projectId).maybeSingle();
   const marketing = await marketingUploadRefs(db, projectId, (before?.client_id as string | null) ?? null);
+  // Video provider copies (v157) must be read before the rows go away.
+  const streamCopies = mode === "delete_media" ? await projectStreamAssetIds(db, projectId) : [];
 
   const { data, error } = await db.raw.rpc("delete_project_v120", {
     p_business_id: db.businessId,
@@ -224,6 +227,7 @@ export async function permanentlyDeleteProject(
   }
   refs.push(...(await proposalPdfRefs(db, projectId)));
   const { removed, failed } = await removeStorage(db, planStorageRemoval(db.businessId, refs, marketing.keep));
+  await deleteProviderAssets(streamCopies);
 
   return {
     mode,

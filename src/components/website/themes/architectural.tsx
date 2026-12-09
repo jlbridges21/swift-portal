@@ -221,7 +221,7 @@ function FeaturedSpreads({ items }: { items: SitePortfolioProject[] }) {
               <Caption p={p} index={i + 1} size="lg" />
               {p.description ? <p className="mt-5 line-clamp-4 text-[16px] leading-relaxed text-[#2A2622]/70">{p.description}</p> : null}
               <span className="mt-7 inline-flex items-center gap-2 border-b border-[#2A2622]/30 pb-1 text-[13px] font-medium tracking-[0.04em] transition group-hover:border-[var(--site-accent)]">
-                View project <ArrowRight className="h-3.5 w-3.5 transition-transform duration-500 group-hover:translate-x-1" />
+                {p.buttonLabel || "View project"} <ArrowRight className="h-3.5 w-3.5 transition-transform duration-500 group-hover:translate-x-1" />
               </span>
             </div>
           </SiteLink>
@@ -302,9 +302,10 @@ export function Testimonials({ view, index }: { view: SiteView; index: number })
   return (
     <section aria-labelledby="arch-testimonials" className="border-t border-[#2A2622]/12">
       <div className={cn(theme.container, "py-24 @3xl:py-32")}>
-        <Marker index={index}>
-          <span id="arch-testimonials">Kind words</span>
-        </Marker>
+        <Marker index={index}>Kind words</Marker>
+        <div id="arch-testimonials">
+          <Headline text="Testimonials" className="mt-8 text-[2.6rem] leading-none @3xl:text-[3.6rem]" />
+        </div>
         <figure key={t.id} className="site-rise mx-auto mt-14 max-w-4xl text-center">
           <blockquote
             className={cn("whitespace-pre-line text-balance italic tracking-[-0.01em]", t.quote.length > 280 ? "text-[1.45rem] leading-[1.4] @3xl:text-[1.8rem]" : "text-[1.9rem] leading-[1.25] @3xl:text-[2.6rem]")}
@@ -312,11 +313,12 @@ export function Testimonials({ view, index }: { view: SiteView; index: number })
           >
             “{t.quote}”
           </blockquote>
-          {t.name || t.title ? (
+          {t.name || t.title || t.dateLabel ? (
             <figcaption className={cn(theme.eyebrow, "mt-10 text-[#2A2622]/60")}>
               {t.name ? <span className="text-[#2A2622]">{t.name}</span> : null}
               {t.name && t.title ? <span> — </span> : null}
               {t.title}
+              {t.dateLabel ? <span className="mt-2 block normal-case tracking-normal text-[#2A2622]/45">{t.dateLabel}</span> : null}
             </figcaption>
           ) : null}
         </figure>

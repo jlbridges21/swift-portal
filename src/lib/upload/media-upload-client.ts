@@ -38,7 +38,11 @@ import { getTusUploadEndpoint, getTusUploadHeaders } from "./tus-config";
 import { validateMediaFileBeforeUpload } from "./validation";
 import { uploadPhotoThumbnail } from "./photo-thumbnail";
 import { storageContentTypeFor } from "@/lib/raw-photo";
-import { buildThumbnailStoragePath, captureVideoPosterAndDuration } from "./video-thumbnail";
+import {
+  buildThumbnailStoragePath,
+  captureVideoPosterAndDuration,
+  uploadVideoPosterBlob,
+} from "./video-thumbnail";
 
 export interface UploadProgressUpdate {
   phase: UploadPhase;
@@ -1059,6 +1063,7 @@ async function attachDeferredThumbnail(args: {
 }): Promise<void> {
   try {
     let thumbPath: string | null = null;
+    let posterPath: string | null = null;
     let durationSeconds: number | null = null;
 
     if (args.mediaType === "photo") {
@@ -1068,9 +1073,11 @@ async function attachDeferredThumbnail(args: {
         filePath: args.filePath,
       });
     } else {
-      const { blob, durationSeconds: capturedDuration } = await captureVideoPosterAndDuration(
-        args.file
-      );
+      const {
+        blob,
+        posterBlob,
+        durationSeconds: capturedDuration,
+      } = await captureVideoPosterAndDuration(args.file);
       durationSeconds = capturedDuration;
       if (blob) {
         const ext: "webp" | "jpg" = blob.type === "image/webp" ? "webp" : "jpg";
@@ -1083,15 +1090,28 @@ async function attachDeferredThumbnail(args: {
         });
         if (!error) thumbPath = builtPath;
       }
+      // Large poster (up to 1920px) for full-width players. Best-effort, like the thumbnail.
+      if (posterBlob) {
+        posterPath = await uploadVideoPosterBlob(args.bucket, args.filePath, posterBlob, {
+          fileName: args.file.name,
+          projectId: args.projectId,
+        });
+      }
     }
 
-    const patchBody: { id: string; thumbnail_url?: string; duration_seconds?: number } = {
+    const patchBody: {
+      id: string;
+      thumbnail_url?: string;
+      poster_path?: string;
+      duration_seconds?: number;
+    } = {
       id: args.assetId,
     };
     if (thumbPath) patchBody.thumbnail_url = thumbPath;
+    if (posterPath) patchBody.poster_path = posterPath;
     if (durationSeconds != null) patchBody.duration_seconds = durationSeconds;
 
-    if (!patchBody.thumbnail_url && patchBody.duration_seconds == null) return;
+    if (!patchBody.thumbnail_url && !patchBody.poster_path && patchBody.duration_seconds == null) return;
 
     await fetch("/api/media/" + args.assetId, {
       method: "PATCH",

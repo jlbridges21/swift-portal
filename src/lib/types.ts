@@ -244,6 +244,8 @@ export interface MediaAsset {
   alt_text?: string | null;
   notes?: string | null;
   thumbnail_url?: string | null;
+  /** v154: large video poster storage key (up to 1920px). Absent before the migration. */
+  poster_path?: string | null;
   downloadable?: boolean;
   visibility?: MediaVisibility;
   youtube_url: string | null;
@@ -540,6 +542,9 @@ export interface ProjectMessage {
   sender_name?: string | null;
   is_unread?: boolean;
   read_receipt?: import("@/lib/messaging-types").MessageReadReceipt | null;
+  reactions?: import("@/lib/messaging-types").MessageReaction[];
+  unsend?: import("@/lib/messaging-types").MessageUnsendInfo | null;
+  unsent?: boolean;
 }
 
 export type ClientMessage = ProjectMessage;

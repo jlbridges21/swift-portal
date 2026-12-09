@@ -10,6 +10,7 @@
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type FC, type ReactNode } from "react";
 import { PoweredByShootPortal } from "@/components/website/powered-by";
+import { SmartVideo } from "@/components/media/smart-video";
 import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight, Clapperboard, Film, Images, LayoutPanelTop, ListChecks, Map as MapIcon, Play, Rotate3d, Sparkles, UserRound, X } from "lucide-react";
 import type { WebsiteSectionKey, WebsiteTemplate } from "@/lib/marketing/model";
@@ -539,11 +540,20 @@ export function Lightbox({
       role="dialog"
       aria-modal="true"
       aria-label={label}
-      onTouchStart={(e) => (touch.current = { x: e.touches[0]!.clientX, y: e.touches[0]!.clientY })}
+      onTouchStart={(e) => {
+        // One finger only: a pinch (two fingers) is zooming, not swiping.
+        touch.current = e.touches.length === 1 ? { x: e.touches[0]!.clientX, y: e.touches[0]!.clientY } : null;
+      }}
+      onTouchMove={(e) => {
+        if (e.touches.length > 1) touch.current = null;
+      }}
+      onTouchCancel={() => (touch.current = null)}
       onTouchEnd={(e) => {
         const t = touch.current;
         touch.current = null;
         if (!t || n < 2) return;
+        // While the page is pinch-zoomed, a one-finger drag pans the photo instead of changing it.
+        if ((window.visualViewport?.scale ?? 1) > 1.05) return;
         const dx = e.changedTouches[0]!.clientX - t.x;
         const dy = e.changedTouches[0]!.clientY - t.y;
         if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) move(dx < 0 ? 1 : -1);
@@ -828,6 +838,19 @@ export function VideoFrame({
         className="absolute inset-0 h-full w-full"
         allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen"
         allowFullScreen
+      />
+    ) : v.src && v.stream ? (
+      // Fast playback: 1080p stream, "Watch in 4K" switch over the player.
+      <SmartVideo
+        src={v.src}
+        stream={v.stream}
+        poster={v.posterUrl}
+        togglePlacement="overlay"
+        autoPlay
+        preload="auto"
+        onLoadedMetadata={(el) => learn(el.videoWidth, el.videoHeight)}
+        className="absolute inset-0 h-full w-full bg-black object-contain"
+        ariaLabel={title}
       />
     ) : v.src ? (
       <video

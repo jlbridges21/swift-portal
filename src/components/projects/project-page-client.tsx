@@ -1,5 +1,6 @@
 "use client";
 
+import { fetchVideoPlayback } from "@/lib/video-stream/client";
 import { isPaymentCovered } from "@/lib/payment-status";
 import { useState, Suspense, useMemo } from "react";
 import Link from "next/link";
@@ -329,6 +330,12 @@ export function ProjectPageClient({
     }
   }
 
+  /** Video player source incl. the optional fast-playback stream (VIDEO_STREAMING_ENABLED). */
+  function getVideoPlayback(asset: MediaAsset) {
+    const preview = !downloadsUnlocked;
+    return fetchVideoPlayback(`/api/media/download/${asset.id}${preview ? "?preview=1" : ""}`);
+  }
+
   async function handleDownload(asset: MediaAsset) {
     if (!downloadsUnlocked) {
       toast.error(downloadLockMessage ?? "Downloads are not available yet");
@@ -550,6 +557,7 @@ export function ProjectPageClient({
                   projectId={project.id}
                   reviewByAssetId={reviewByAssetId}
                   getDownloadUrl={getDownloadUrl}
+                  getVideoPlayback={getVideoPlayback}
                   reviewPathPrefix={reviewPathPrefix}
                   downloadsAllowed={downloadsUnlocked}
                   onDownload={handleDownload}
@@ -754,6 +762,7 @@ export function ProjectPageClient({
                   projectId={project.id}
                   reviewByAssetId={reviewByAssetId}
                   getDownloadUrl={getDownloadUrl}
+                  getVideoPlayback={getVideoPlayback}
                   reviewPathPrefix={reviewPathPrefix}
                   downloadsAllowed={downloadsUnlocked}
                   onDownload={handleDownload}

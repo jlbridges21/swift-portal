@@ -16,6 +16,9 @@ import type { VideoReviewListItem } from "@/lib/video-reviews";
 import { videoDurationBadge } from "@/lib/video-duration";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { SmartVideo } from "@/components/media/smart-video";
+import type { VideoPlayback } from "@/lib/video-stream/client";
+import type { StreamSources } from "@/lib/video-stream/playable";
 
 export type VideoGridEntry = {
   video: MediaAsset;
@@ -26,6 +29,11 @@ export type VideoGridProps = {
   entries: VideoGridEntry[];
   projectId: string;
   getDownloadUrl: (asset: MediaAsset, thumb?: boolean) => Promise<string | null>;
+  /**
+   * Player source with the optional fast-playback stream (VIDEO_STREAMING_ENABLED). Omitted or
+   * null → getDownloadUrl, exactly as before.
+   */
+  getVideoPlayback?: (asset: MediaAsset) => Promise<VideoPlayback | null>;
   reviewByAssetId: Map<string, VideoReviewListItem>;
   /** Base path prefix for review links, e.g. `/dashboard/projects` or `/admin/projects`. */
   reviewPathPrefix: string;
@@ -59,12 +67,17 @@ export type VideoGridProps = {
   /** Videos that are currently public. Share stays available for these even when canShareVideos is false (copy the existing link). */
   publicVideoIds?: string[];
   onPublicVideoChange?: (mediaId: string, isPublic: boolean) => void;
+  /** Open a video somewhere else instead of the built-in player (the client review viewer). */
+  onOpenVideo?: (video: MediaAsset, index: number) => void;
+  /** Small state pills over each card (review: approved / favorite / comments). */
+  renderBadges?: (video: MediaAsset) => ReactNode;
 };
 
 export function VideoGrid({
   entries,
   projectId,
   getDownloadUrl,
+  getVideoPlayback,
   reviewByAssetId,
   reviewPathPrefix,
   downloadsAllowed = true,
@@ -79,6 +92,8 @@ export function VideoGrid({
   canShareVideos = false,
   publicVideoIds,
   onPublicVideoChange,
+  onOpenVideo,
+  renderBadges,
 }: VideoGridProps) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [publicIds, setPublicIds] = useState<Set<string>>(() => new Set(publicVideoIds ?? []));
@@ -109,6 +124,24 @@ export function VideoGrid({
 
   useEffect(() => () => thumbQueue.reset(), [thumbQueue]);
 
+  // Large posters (v154) for the player only; grid cards keep the small thumbnail.
+  const [posterUrls, setPosterUrls] = useState<Record<string, string>>({});
+  const onPosterUrls = useCallback((urls: Record<string, string>) => {
+    setPosterUrls((prev) => ({ ...prev, ...urls }));
+  }, []);
+  const posterQueue = useMemo(
+    () => createThumbRequestQueue(onPosterUrls, { endpoint: thumbnailsEndpoint, variant: "poster" }),
+    [onPosterUrls, thumbnailsEndpoint]
+  );
+  useEffect(() => () => posterQueue.reset(), [posterQueue]);
+  const loadPoster = useCallback(
+    (video: MediaAsset) => {
+      if (video.media_source === "youtube") return;
+      posterQueue.request(video.id);
+    },
+    [posterQueue]
+  );
+
   const loadThumb = useCallback(
     (video: MediaAsset) => {
       if (video.media_source === "youtube") return;
@@ -124,7 +157,7 @@ export function VideoGrid({
   if (!entries.length) return null;
 
   const renderCard = (entry: VideoGridEntry, index: number, className?: string) => {
-    const openPlayer = () => openPlayerAt(index);
+    const openPlayer = () => (onOpenVideo ? onOpenVideo(entry.video, index) : openPlayerAt(index));
     const reviewItem = reviewByAssetId.get(entry.video.id) ?? null;
     const reviewHref = buildReviewHref({
       mediaAssetId: entry.video.id,
@@ -144,11 +177,16 @@ export function VideoGrid({
     }
     return (
       <div key={entry.video.id} className={cn("min-w-0", className)}>
-        <VideoCard
-          video={entry.video}
-          thumbUrl={thumbUrls[entry.video.id]}
-          onClick={openPlayer}
-        />
+        <div className="relative">
+          <VideoCard
+            video={entry.video}
+            thumbUrl={thumbUrls[entry.video.id]}
+            onClick={openPlayer}
+          />
+          {renderBadges ? (
+            <div className="pointer-events-none absolute left-2 top-2 z-10">{renderBadges(entry.video)}</div>
+          ) : null}
+        </div>
         {canAccessVideoReviews || signInHref ? (
           <VideoReviewCardEntry reviewHref={reviewHref} reviewItem={reviewItem} />
         ) : null}
@@ -177,9 +215,12 @@ export function VideoGrid({
           currentIndex={activeIndex}
           projectId={projectId}
           getDownloadUrl={getDownloadUrl}
+          getVideoPlayback={getVideoPlayback}
           reviewByAssetId={reviewByAssetId}
           reviewPathPrefix={reviewPathPrefix}
           thumbUrls={thumbUrls}
+          posterUrls={posterUrls}
+          onLoadPoster={loadPoster}
           downloadsAllowed={downloadsAllowed}
           onDownload={onDownload}
           isAdmin={isAdmin}
@@ -318,9 +359,12 @@ function VideoPlayerLightbox({
   currentIndex,
   projectId,
   getDownloadUrl,
+  getVideoPlayback,
   reviewByAssetId,
   reviewPathPrefix,
   thumbUrls,
+  posterUrls,
+  onLoadPoster,
   downloadsAllowed,
   onDownload,
   isAdmin,
@@ -337,9 +381,13 @@ function VideoPlayerLightbox({
   currentIndex: number;
   projectId: string;
   getDownloadUrl: VideoGridProps["getDownloadUrl"];
+  getVideoPlayback?: VideoGridProps["getVideoPlayback"];
   reviewByAssetId: Map<string, VideoReviewListItem>;
   reviewPathPrefix: string;
   thumbUrls: Record<string, string>;
+  /** Large poster per video id (falls back to the grid thumbnail). */
+  posterUrls: Record<string, string>;
+  onLoadPoster: (video: MediaAsset) => void;
   downloadsAllowed?: boolean;
   onDownload?: (video: MediaAsset) => void;
   isAdmin?: boolean;
@@ -356,6 +404,7 @@ function VideoPlayerLightbox({
   const entry = entries[currentIndex];
   const video = entry.video;
   const [streamUrl, setStreamUrl] = useState<string | null>(null);
+  const [streamSources, setStreamSources] = useState<StreamSources | null>(null);
   const [loadingStream, setLoadingStream] = useState(false);
   const [creatingReview, setCreatingReview] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
@@ -375,21 +424,30 @@ function VideoPlayerLightbox({
   }, [entries, onLoadThumb]);
 
   useEffect(() => {
+    if (entry.kind !== "youtube") onLoadPoster(video);
+  }, [entry.kind, video, onLoadPoster]);
+  const posterUrl = posterUrls[video.id] ?? thumbUrls[video.id] ?? undefined;
+
+  useEffect(() => {
     setStreamUrl(null);
+    setStreamSources(null);
     if (entry.kind === "youtube") return;
 
     let cancelled = false;
     setLoadingStream(true);
-    void getDownloadUrl(video).then((url) => {
+    const original = () => getDownloadUrl(video).then((url) => (url ? { url, stream: null } : null));
+    const load = getVideoPlayback ? getVideoPlayback(video).then((p) => p ?? original()) : original();
+    void load.then((playback) => {
       if (!cancelled) {
-        setStreamUrl(url);
+        setStreamUrl(playback?.url ?? null);
+        setStreamSources(playback?.stream ?? null);
         setLoadingStream(false);
       }
     });
     return () => {
       cancelled = true;
     };
-  }, [entry.kind, video, getDownloadUrl]);
+  }, [entry.kind, video, getDownloadUrl, getVideoPlayback]);
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -482,13 +540,30 @@ function VideoPlayerLightbox({
                 title={mediaDisplayName(video)}
               />
             ) : loadingStream ? (
-              <div className="flex h-full items-center justify-center text-white/70">
-                <Loader2 className="h-8 w-8 animate-spin" />
+              <div
+                className="flex h-full items-center justify-center bg-contain bg-center bg-no-repeat text-white/70"
+                style={posterUrl ? { backgroundImage: `url("${posterUrl}")` } : undefined}
+              >
+                <Loader2 className="h-8 w-8 animate-spin drop-shadow" />
+              </div>
+            ) : streamUrl && streamSources ? (
+              // Fast playback: 1080p stream, "Watch in 4K" switch over the player.
+              <div className="relative h-full w-full">
+                <SmartVideo
+                  key={video.id}
+                  src={streamUrl}
+                  stream={streamSources}
+                  poster={posterUrl}
+                  togglePlacement="overlay"
+                  autoPlay
+                  className="h-full w-full object-contain"
+                />
               </div>
             ) : streamUrl ? (
               <video
                 key={video.id}
                 src={streamUrl}
+                poster={posterUrl}
                 controls
                 autoPlay
                 playsInline

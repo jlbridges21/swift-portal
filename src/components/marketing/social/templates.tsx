@@ -13,6 +13,14 @@
 import type { CSSProperties, ReactNode } from "react";
 import { DEFAULT_FLYER, clampText, type CarouselSlide, type DesignStyle, type FlyerConfig, type SocialAssetKey } from "@/lib/marketing/model";
 import type { ListingView } from "@/lib/marketing/view-model";
+import {
+  flyerTextPlan,
+  galleryGeometry,
+  gridGeometry,
+  showcaseGeometry,
+  showcaseInput,
+  type FlyerTextBox,
+} from "@/lib/marketing/flyer-fit";
 
 export type SocialFormat = "square" | "story" | "carousel" | "flyer";
 
@@ -591,13 +599,6 @@ function flyerKit(input: SocialRenderInput, t: Theme, u: number): FlyerKit {
   };
 }
 
-/** Rough character budget for a text box (≈0.52 em per character). */
-function textBudget(width: number, height: number, fontSize: number, lineHeight = 1.5): number {
-  const perLine = Math.floor(width / (fontSize * 0.52));
-  const lines = Math.floor(height / (fontSize * lineHeight));
-  return Math.max(0, perLine * lines - 6);
-}
-
 function addressSize(text: string, base: number): number {
   const n = text.length;
   return n > 34 ? base * 0.68 : n > 26 ? base * 0.8 : base;
@@ -725,29 +726,16 @@ function FactsList({ input, k, width }: { input: SocialRenderInput; k: FlyerKit;
   );
 }
 
-/** Description + highlights, trimmed to fit `width` × `height`. */
-function FlyerText({ input, k, width, height, stacked }: { input: SocialRenderInput; k: FlyerKit; width: number; height: number; stacked?: boolean }) {
-  const { view, style } = input;
-  const cfg = input.flyer ?? DEFAULT_FLYER;
+/**
+ * Description + highlights, trimmed to fit `box`. The split and budgets come from
+ * lib/marketing/flyer-fit.ts, the same numbers the editor's "too long" warning uses.
+ */
+function FlyerText({ input, k, box }: { input: SocialRenderInput; k: FlyerKit; box: FlyerTextBox }) {
+  const plan = flyerTextPlan(input, box);
+  if (!plan) return null;
+  const { style } = input;
   const { u, t } = k;
-  const fs = 40 * u;
-  const rowH = fs * 1.35 + 20 * u;
-  const desc = cfg.showDescription ? view.property.description.trim() : "";
-  const allHighlights = cfg.showHighlights ? view.property.highlights.map((h) => h.trim()).filter(Boolean) : [];
-  if (!desc && !allHighlights.length) return null;
-  const gap = 80 * u;
-  const both = Boolean(desc && allHighlights.length);
-  const descW = both && !stacked ? (width - gap) * 0.56 : width;
-  const hiW = both && !stacked ? width - gap - descW : width;
-  let descH = height;
-  let hiH = height;
-  if (both && stacked) {
-    hiH = Math.min(height * 0.45, rowH * Math.min(allHighlights.length, 5) + 50 * u);
-    descH = height - hiH - 40 * u;
-  }
-  const maxHi = Math.max(0, Math.floor((hiH - 50 * u) / rowH));
-  const highlights = allHighlights.slice(0, maxHi).map((h) => clampText(h, Math.floor(hiW / (fs * 0.52)) - 4));
-  const descText = desc ? clampText(desc, textBudget(descW, descH, fs)) : "";
+  const { width, height, stacked, fs, gap, descW, descH, hiW, hiH, description: descText, highlights } = plan;
   return (
     <div style={stacked ? col({ width, height, gap: 40 * u }) : flex({ width, height, gap })}>
       {descText ? (
@@ -770,13 +758,6 @@ function FlyerText({ input, k, width, height, stacked }: { input: SocialRenderIn
       ) : null}
     </div>
   );
-}
-
-function flyerFooterHeight(input: SocialRenderInput): number {
-  const cfg = input.flyer ?? DEFAULT_FLYER;
-  const agent = input.view.showAgent && cfg.showAgent;
-  if (agent || input.qr) return 400;
-  return input.view.photographerCredit && input.view.businessName ? 130 : 0;
 }
 
 function FlyerFooter({ input, k, height }: { input: SocialRenderInput; k: FlyerKit; height: number }) {
@@ -847,38 +828,20 @@ function FlyerFooter({ input, k, height }: { input: SocialRenderInput; k: FlyerK
   );
 }
 
-function hasFlyerText(input: SocialRenderInput): boolean {
-  const cfg = input.flyer ?? DEFAULT_FLYER;
-  return Boolean((cfg.showDescription && input.view.property.description.trim()) || (cfg.showHighlights && input.view.property.highlights.some((h) => h.trim())));
-}
-
 /** Classic Grid: cover photo, title, facts, a 3-column photo grid, then details. */
 function FlyerGrid(input: SocialRenderInput, k: FlyerKit) {
-  const { width, height, view } = input;
-  const { u } = k;
-  const pad = 120 * u;
-  const inner = width - pad * 2;
-  const gap = 56 * u;
-  const footH = flyerFooterHeight(input) * u;
-  const photos = input.supporting.slice(0, 6);
-  const text = hasFlyerText(input);
-  const heroH = (!photos.length ? 1400 : text ? 1000 : 1200) * u;
-  const titleH = 236 * u;
-  const factsH = view.facts.length ? 190 * u : 0;
-  const body = height - heroH - footH - 76 * u - 70 * u;
-  const blocks = [titleH, factsH, photos.length ? 1 : 0, text ? 1 : 0].filter(Boolean).length;
-  const free = body - titleH - factsH - gap * (blocks - 1);
-  const rows = Math.ceil(photos.length / 3);
-  const gridH = photos.length ? Math.min(text ? free - 300 * u : free, rows * (text ? 600 : 900) * u) : 0;
-  const textH = free - gridH;
+  const { width, height } = input;
+  const g = gridGeometry(input);
+  const { u, pad, inner, gap, footH, heroH, factsH, gridH } = g;
+  const photos = input.supporting.slice(0, g.photoCount);
   return (
     <div style={col({ width, height, background: k.pageBg })}>
       <FlyerHero input={input} k={k} height={heroH} />
-      <div style={col({ width, height: height - heroH - footH, padding: `${76 * u}px ${pad}px ${70 * u}px`, gap, justifyContent: text ? "flex-start" : "center" })}>
+      <div style={col({ width, height: height - heroH - footH, padding: `${76 * u}px ${pad}px ${70 * u}px`, gap, justifyContent: g.text ? "flex-start" : "center" })}>
         <TitleBlock input={input} k={k} width={inner} />
         {factsH ? <FactsBar input={input} k={k} width={inner} height={factsH} /> : null}
         {photos.length ? <PhotoGrid srcs={photos} width={inner} height={gridH} cols={Math.min(3, photos.length === 4 ? 2 : 3)} gap={28 * u} radius={k.radius} /> : null}
-        {text && textH > 120 * u ? <FlyerText input={input} k={k} width={inner} height={textH} /> : null}
+        {g.textBox ? <FlyerText input={input} k={k} box={g.textBox} /> : null}
       </div>
       <FlyerFooter input={input} k={k} height={footH} />
     </div>
@@ -888,26 +851,12 @@ function FlyerGrid(input: SocialRenderInput, k: FlyerKit) {
 /** Large + Grid: cover photo, details column beside a large photo and a 2 × 2 grid. */
 function FlyerShowcase(input: SocialRenderInput, k: FlyerKit) {
   const { width, height } = input;
-  const { u } = k;
-  const pad = 120 * u;
-  const inner = width - pad * 2;
-  const footH = flyerFooterHeight(input) * u;
-  const photos = input.supporting.slice(0, 5);
+  const sc = showcaseInput(input);
+  const g = showcaseGeometry(sc);
   // Nothing to put in the details column: the classic grid uses the page better.
-  if (!input.view.facts.length && !hasFlyerText(input)) return FlyerGrid({ ...input, supporting: photos }, k);
-  const heroH = 1180 * u;
-  const bodyH = height - heroH - footH - 80 * u - 76 * u;
-  const colGap = 80 * u;
-  const infoW = photos.length ? 960 * u : inner;
-  const photoW = inner - infoW - colGap;
-  const g = 28 * u;
-  const largeH = photos.length > 1 ? Math.round(bodyH * 0.5) : bodyH;
-  const facts = input.view.facts.length;
-  const factsH = facts ? (Math.ceil(Math.min(facts, 6) / 2) * 140 + 34) * u : 0;
-  const v = input.view;
-  const addrLines = clampText(v.property.address || "Your Listing", 48).length > 17 ? 2 : 1;
-  const titleH = (addrLines * 104 + (v.property.locality ? 72 : 0) + (v.priceText ? 112 : 0) + 10) * u;
-  const textH = bodyH - titleH - factsH - 50 * u * (facts ? 2 : 1);
+  if (!g) return FlyerGrid(sc, k);
+  const { u, pad, footH, heroH, bodyH, colGap, infoW, photoW, photoGap, largeH, titleH } = g;
+  const photos = sc.supporting.slice(0, g.photoCount);
   return (
     <div style={col({ width, height, background: k.pageBg })}>
       <FlyerHero input={input} k={k} height={heroH} />
@@ -916,13 +865,13 @@ function FlyerShowcase(input: SocialRenderInput, k: FlyerKit) {
           <div style={col({ height: titleH, justifyContent: "flex-start" })}>
             <TitleBlock input={input} k={k} width={infoW} stacked />
           </div>
-          {facts ? <FactsList input={input} k={k} width={infoW} /> : null}
-          {textH > 160 * u ? <FlyerText input={input} k={k} width={infoW} height={textH} stacked /> : null}
+          {input.view.facts.length ? <FactsList input={input} k={k} width={infoW} /> : null}
+          {g.textBox ? <FlyerText input={input} k={k} box={g.textBox} /> : null}
         </div>
         {photos.length ? (
-          <div style={col({ width: photoW, height: bodyH, gap: g })}>
+          <div style={col({ width: photoW, height: bodyH, gap: photoGap })}>
             <Photo src={photos[0]!} width={photoW} height={largeH} radius={k.radius} />
-            {photos.length > 1 ? <PhotoGrid srcs={photos.slice(1)} width={photoW} height={bodyH - largeH - g} cols={2} gap={g} radius={k.radius} /> : null}
+            {photos.length > 1 ? <PhotoGrid srcs={photos.slice(1)} width={photoW} height={bodyH - largeH - photoGap} cols={2} gap={photoGap} radius={k.radius} /> : null}
           </div>
         ) : null}
       </div>
@@ -934,22 +883,10 @@ function FlyerShowcase(input: SocialRenderInput, k: FlyerKit) {
 /** Gallery: title over the cover photo, facts, then a 4-column photo wall. */
 function FlyerGallery(input: SocialRenderInput, k: FlyerKit) {
   const { width, height, view, style } = input;
-  const { u, t } = k;
-  const pad = 120 * u;
-  const inner = width - pad * 2;
-  const gap = 50 * u;
-  const footH = flyerFooterHeight(input) * u;
-  const photos = input.supporting.slice(0, 8);
-  const text = hasFlyerText(input);
-  const heroH = (text ? 1260 : 1400) * u;
-  const factsH = view.facts.length ? 180 * u : 0;
-  const body = height - heroH - footH - 64 * u - 64 * u;
-  const blocks = [factsH, photos.length ? 1 : 0, text ? 1 : 0].filter(Boolean).length;
-  const free = body - factsH - gap * Math.max(0, blocks - 1);
-  const cols = photos.length <= 4 ? Math.max(1, photos.length) : 4;
-  const rows = Math.ceil(photos.length / cols);
-  const gridH = photos.length ? Math.min(text ? free - 240 * u : free, rows * (text ? 640 : 820) * u) : 0;
-  const textH = free - gridH;
+  const { t } = k;
+  const g = galleryGeometry(input);
+  const { u, pad, inner, gap, footH, heroH, factsH, cols, gridH } = g;
+  const photos = input.supporting.slice(0, g.photoCount);
   const address = clampText(view.property.address || "Your Listing", 40);
   const overlay = (
     <div
@@ -976,10 +913,10 @@ function FlyerGallery(input: SocialRenderInput, k: FlyerKit) {
   return (
     <div style={col({ width, height, background: k.pageBg })}>
       <FlyerHero input={input} k={k} height={heroH} overlay={overlay} />
-      <div style={col({ width, height: height - heroH - footH, padding: `${64 * u}px ${pad}px ${64 * u}px`, gap, justifyContent: text ? "flex-start" : "center" })}>
+      <div style={col({ width, height: height - heroH - footH, padding: `${64 * u}px ${pad}px ${64 * u}px`, gap, justifyContent: g.text ? "flex-start" : "center" })}>
         {factsH ? <FactsBar input={input} k={k} width={inner} height={factsH} /> : null}
         {photos.length ? <PhotoGrid srcs={photos} width={inner} height={gridH} cols={cols} gap={24 * u} radius={k.radius} /> : null}
-        {text && textH > 120 * u ? <FlyerText input={input} k={k} width={inner} height={textH} /> : null}
+        {g.textBox ? <FlyerText input={input} k={k} box={g.textBox} /> : null}
       </div>
       <FlyerFooter input={input} k={k} height={footH} />
     </div>

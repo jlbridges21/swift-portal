@@ -49,6 +49,8 @@ function ThumbnailOverlayAction({
 
 export type AdminVideoGridCardProps = {
   video: MediaAsset;
+  /** Client review pills (approved / favorite / comments), bottom-left of the thumbnail. */
+  overlayBadges?: ReactNode;
   thumbUrl?: string | null;
   onPlay: () => void;
   onEdit: () => void;
@@ -101,6 +103,7 @@ export function AdminVideoGridCard({
   reviewItem,
   onReviewsChange,
   isPublic = false,
+  overlayBadges,
 }: AdminVideoGridCardProps) {
   const title = mediaDisplayName(video);
   const duration = videoDurationBadge(video);
@@ -139,6 +142,8 @@ export function AdminVideoGridCard({
             <Play className="ml-0.5 h-5 w-5 text-white sm:h-6 sm:w-6" fill="currentColor" />
           </span>
         </button>
+
+        {overlayBadges ? <div className="pointer-events-none absolute bottom-1.5 left-1.5 z-20">{overlayBadges}</div> : null}
 
         {duration ? (
           <span className="pointer-events-none absolute bottom-1.5 right-1.5 z-20 rounded px-1.5 py-0.5 text-[11px] font-semibold leading-none text-white bg-black/85">

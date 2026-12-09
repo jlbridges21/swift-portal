@@ -10,8 +10,10 @@ import {
 import {
   legacyLandingCustomized,
   mergePortfolioSettings,
+  formatTestimonialDate,
   mergeWebsiteSettings,
   normalizeRedirectPath,
+  normalizeTestimonialDate,
   resolveWebsiteRedirect,
   uniquePortfolioSlug,
   WEBSITE_TEMPLATE_INFO,
@@ -249,6 +251,36 @@ t("Testimonials: off by default, only real visible reviews, never placeholders",
   assert.equal(buildSiteView({ ...base, website: mergeWebsiteSettings({ testimonials: { enabled: false, items } } as never) }).testimonials.length, 0);
   assert.equal(mergeWebsiteSettings(null).testimonials.enabled, false);
   assert.equal(buildSiteView({ ...base, website: mergeWebsiteSettings({ testimonials: { enabled: true, items: [] } } as never) }).testimonials.length, 0);
+});
+
+t("Testimonial dates: optional, off by default, validated", () => {
+  const base = { business: { name: "X", tagline: "", logoUrl: "", primaryColor: "#111", accentColor: "#4F46E5", email: "", phone: "", websiteUrl: "", addressLine1: "", addressLine2: "", city: "", state: "", postalCode: "", legalName: "", termsUrl: "", privacyUrl: "" }, services: [], portfolio: [], links: { clientLogin: "/login", request: "/request" } };
+  assert.equal(normalizeTestimonialDate("2026-03"), "2026-03");
+  assert.equal(normalizeTestimonialDate("2026-03-14"), "2026-03-14");
+  assert.equal(normalizeTestimonialDate("2026-02-30"), "2026-02", "impossible day keeps month");
+  assert.equal(normalizeTestimonialDate("2026-13"), "");
+  assert.equal(normalizeTestimonialDate("March 2026"), "");
+  assert.equal(formatTestimonialDate("2026-03"), "March 2026");
+  assert.equal(formatTestimonialDate("2026-03-14"), "March 14, 2026");
+  const items = [
+    { id: "t-bbbbbb1", quote: "Dated", name: "A", title: "", visible: true, date: "2026-03" },
+    { id: "t-bbbbbb2", quote: "Undated", name: "B", title: "", visible: true },
+  ];
+  const off = mergeWebsiteSettings({ testimonials: { enabled: true, items } } as never);
+  assert.equal(off.testimonials.showDates, false, "dates off by default");
+  assert.equal(off.testimonials.items[0]!.date, "2026-03", "date kept while hidden");
+  assert.deepEqual(buildSiteView({ ...base, website: off }).testimonials.map((t) => t.dateLabel), ["", ""]);
+  const on = mergeWebsiteSettings({ testimonials: { enabled: true, showDates: true, items } } as never);
+  assert.deepEqual(buildSiteView({ ...base, website: on }).testimonials.map((t) => t.dateLabel), ["March 2026", ""]);
+});
+
+t("Project button label: defaults to View project, renamable, capped", () => {
+  const base = { business: { name: "X", tagline: "", logoUrl: "", primaryColor: "#111", accentColor: "#4F46E5", email: "", phone: "", websiteUrl: "", addressLine1: "", addressLine2: "", city: "", state: "", postalCode: "", legalName: "", termsUrl: "", privacyUrl: "" }, services: [], portfolio: [], links: { clientLogin: "/login", request: "/request" } };
+  assert.equal(buildSiteView({ ...base, website: mergeWebsiteSettings(null) }).projectButtonLabel, "View project");
+  const renamed = mergeWebsiteSettings({ projectButtonLabel: "  View work  " } as never);
+  assert.equal(renamed.projectButtonLabel, "View work");
+  assert.equal(buildSiteView({ ...base, website: renamed }).projectButtonLabel, "View work");
+  assert.ok(mergeWebsiteSettings({ projectButtonLabel: "x".repeat(80) } as never).projectButtonLabel.length <= 32);
 });
 
 t("Powered by ShootPortal: on by default, can be turned off", () => {

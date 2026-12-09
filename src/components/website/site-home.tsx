@@ -295,8 +295,12 @@ export function WorkCard({
               {project.category ? <p className="text-xs font-semibold uppercase tracking-[0.16em] text-white/70">{project.category}</p> : null}
               <h3 className="mt-1.5 truncate text-xl font-semibold tracking-[-0.02em]">{project.title}</h3>
             </div>
-            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/15 backdrop-blur transition group-hover:bg-[var(--site-accent)] group-hover:text-[var(--site-on-accent)]">
-              <ArrowUpRight className="h-4 w-4" />
+            <span
+              title={project.buttonLabel || "View project"}
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/15 backdrop-blur transition group-hover:bg-[var(--site-accent)] group-hover:text-[var(--site-on-accent)]"
+            >
+              <ArrowUpRight className="h-4 w-4" aria-hidden />
+              <span className="sr-only">{project.buttonLabel || "View project"}</span>
             </span>
           </div>
         </div>
@@ -521,22 +525,32 @@ export function BookingCta({ view, theme }: { view: SiteView; theme: SiteTheme }
 // ---------------------------------------------------------------------------
 
 function Attribution({ t, theme }: { t: SiteTestimonial; theme: SiteTheme }) {
-  if (!t.name && !t.title) return null;
+  if (!t.name && !t.title && !t.dateLabel) return null;
   if (theme.id === "luxury") {
     return (
-      <p className={cn(theme.eyebrow, "mt-6 text-[var(--site-accent)]")}>
-        {t.name}
-        {t.name && t.title ? <span className="text-white/40"> · </span> : null}
-        {t.title ? <span className="text-white/55">{t.title}</span> : null}
-      </p>
+      <>
+        {t.name || t.title ? (
+          <p className={cn(theme.eyebrow, "mt-6 text-[var(--site-accent)]")}>
+            {t.name}
+            {t.name && t.title ? <span className="text-white/40"> · </span> : null}
+            {t.title ? <span className="text-white/55">{t.title}</span> : null}
+          </p>
+        ) : null}
+        {t.dateLabel ? <p className={cn("text-xs text-white/45", t.name || t.title ? "mt-1.5" : "mt-6")}>{t.dateLabel}</p> : null}
+      </>
     );
   }
   return (
-    <p className="mt-6 text-sm">
-      {t.name ? <span className="font-semibold">{t.name}</span> : null}
-      {t.name && t.title ? <span className={theme.muted}>, </span> : null}
-      {t.title ? <span className={theme.muted}>{t.title}</span> : null}
-    </p>
+    <>
+      {t.name || t.title ? (
+        <p className="mt-6 text-sm">
+          {t.name ? <span className="font-semibold">{t.name}</span> : null}
+          {t.name && t.title ? <span className={theme.muted}>, </span> : null}
+          {t.title ? <span className={theme.muted}>{t.title}</span> : null}
+        </p>
+      ) : null}
+      {t.dateLabel ? <p className={cn("text-xs", theme.muted, t.name || t.title ? "mt-1" : "mt-6")}>{t.dateLabel}</p> : null}
+    </>
   );
 }
 
@@ -670,9 +684,12 @@ export function TestimonialsSection({ view, theme }: { view: SiteView; theme: Si
       <div className={cn(theme.container, pad)}>
         {items.length === 1 ? (
           <>
-            <p id="site-testimonials" className={cn(theme.eyebrow, "mb-10 text-center", theme.id === "minimal" ? theme.muted : "text-[var(--site-accent)]")}>
-              What our clients say
-            </p>
+            <div className="mb-10 text-center">
+              <p className={cn(theme.eyebrow, theme.id === "minimal" ? theme.muted : "text-[var(--site-accent)]")}>Testimonials</p>
+              <DisplayHeading theme={theme} className={cn("mt-4 leading-tight", theme.id === "luxury" ? "text-[2.6rem] @3xl:text-[3.25rem]" : theme.id === "modern" ? "text-[2.25rem] @3xl:text-[3rem]" : "text-[1.9rem] @3xl:text-[2.4rem]")}>
+                <span id="site-testimonials">What our clients say</span>
+              </DisplayHeading>
+            </div>
             <TestimonialCard t={items[0]!} theme={theme} featured />
           </>
         ) : (
