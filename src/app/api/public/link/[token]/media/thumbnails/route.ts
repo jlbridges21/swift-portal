@@ -3,7 +3,8 @@ import { getPublicHostContext } from "@/lib/host-resolution";
 import { isClientVisibleMedia } from "@/lib/client-media";
 import { PUBLIC_LINK_CACHE_HEADERS, requirePublicLinkContext } from "@/lib/public-link-api";
 import { PUBLIC_LINK_SIGNED_TTL_SECONDS } from "@/lib/project-link-access";
-import { signMediaThumbnailUrl, type ThumbSignAsset } from "@/lib/media-signed-thumbs";
+import { parseThumbVariant, signMediaThumbnailUrl, type ThumbSignAsset } from "@/lib/media-signed-thumbs";
+import { isPosterPathColumnMissing, notePosterColumnMissing, withPosterColumn } from "@/lib/video-poster";
 import type { MediaAsset } from "@/lib/types";
 import { createTenantServiceClient } from "@/lib/supabase/tenant-service";
 
@@ -17,19 +18,28 @@ export async function POST(
   if ("error" in gate && gate.error) return gate.error;
   const { ctx } = gate;
 
-  const body = (await request.json()) as { ids?: string[] };
+  const body = (await request.json()) as { ids?: string[]; variant?: unknown };
+  // `variant: "poster"` (big video players) signs the large poster from v154 when there is one.
+  const variant = parseThumbVariant(body.variant);
   const ids = Array.isArray(body.ids) ? body.ids.slice(0, 48) : [];
   if (!ids.length) {
     return NextResponse.json({ urls: {} }, { headers: PUBLIC_LINK_CACHE_HEADERS });
   }
 
   const db = await createTenantServiceClient(ctx.businessId);
-  const [{ data: assets }, { data: project }] = await Promise.all([
-    db
-      .from("media_assets")
-      .select("id, file_path, thumbnail_url, media_type, media_source, mime_type, file_name, file_size, business_id, project_id, visibility")
-      .eq("project_id", ctx.projectId)
-      .in("id", ids),
+  const columns =
+    "id, file_path, thumbnail_url, media_type, media_source, mime_type, file_name, file_size, business_id, project_id, visibility";
+  const assetQuery = (cols: string) =>
+    db.from("media_assets").select(cols).eq("project_id", ctx.projectId).in("id", ids);
+  const loadAssets = async () => {
+    const first = await assetQuery(variant === "poster" ? withPosterColumn(columns) : columns);
+    if (!first.error || !isPosterPathColumnMissing(first.error)) return first;
+    // v154 not applied yet: posters fall back to the grid thumbnail.
+    notePosterColumnMissing();
+    return assetQuery(columns);
+  };
+  const [{ data: assetRows }, { data: project }] = await Promise.all([
+    loadAssets(),
     db
       .from("projects")
       .select(
@@ -42,6 +52,7 @@ export async function POST(
     "@/lib/project-media-sections"
   );
   const sections = mediaSectionsFromProject(project);
+  const assets = assetRows as unknown as (ThumbSignAsset & { project_id: string | null; visibility?: MediaAsset["visibility"] })[] | null;
 
   const urls: Record<string, string | null> = {};
   for (const id of ids) {
@@ -59,7 +70,8 @@ export async function POST(
       db.raw,
       bucket,
       asset as ThumbSignAsset,
-      PUBLIC_LINK_SIGNED_TTL_SECONDS
+      PUBLIC_LINK_SIGNED_TTL_SECONDS,
+      variant
     );
   }
 

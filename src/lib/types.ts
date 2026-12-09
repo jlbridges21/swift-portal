@@ -244,6 +244,8 @@ export interface MediaAsset {
   alt_text?: string | null;
   notes?: string | null;
   thumbnail_url?: string | null;
+  /** v154: large video poster storage key (up to 1920px). Absent before the migration. */
+  poster_path?: string | null;
   downloadable?: boolean;
   visibility?: MediaVisibility;
   youtube_url: string | null;

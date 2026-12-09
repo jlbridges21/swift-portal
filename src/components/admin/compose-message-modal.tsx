@@ -1,5 +1,6 @@
 "use client";
 
+import { CHAT_SEND_HINT, handleChatComposerKeyDown } from "@/lib/chat-composer-keys";
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -242,7 +243,14 @@ export function ComposeMessageModal({
               onChange={(e) => setBody(e.target.value)}
               placeholder="Write your message…"
               maxLength={5000}
+              enterKeyHint="send"
+              onKeyDown={(e) =>
+                handleChatComposerKeyDown(e, () => {
+                  if (selectedClientId && !sending) void handleSend();
+                })
+              }
             />
+            <p className="hidden text-[11px] text-muted [@media(hover:hover)]:block">{CHAT_SEND_HINT}</p>
           </div>
 
           <div className="flex justify-end gap-2">

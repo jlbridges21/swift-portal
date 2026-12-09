@@ -337,10 +337,14 @@ export function Testimonials({ view }: { view: SiteView }) {
         </>
       ) : null}
       <div className={cn(theme.container, "py-24 @3xl:py-32")}>
-        <div className="flex flex-wrap items-center justify-between gap-6">
-          <Eyebrow>
-            <span id="cine-testimonials">Client words</span>
-          </Eyebrow>
+        {/* Same eyebrow + big title as the Services section, so it reads as Testimonials at a glance. */}
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <div className="min-w-0">
+            <Eyebrow>Client words</Eyebrow>
+            <div id="cine-testimonials">
+              <FittedHeadline text="Testimonials" maxLines={1} widthCqw={70} max={6} min="2rem" className="site-reveal mt-6" />
+            </div>
+          </div>
           {items.length > 1 ? (
             <div className="flex items-center gap-4">
               <span className="text-[12px] font-semibold tracking-[0.2em] text-white/60" aria-live="polite">
@@ -648,15 +652,7 @@ export function CinematicProject({ view, project, preview, device }: { view: Sit
         </div>
       ) : null}
 
-      {/* Media-first: films lead, then stills. */}
-      <ProjectFilms
-        project={project}
-        which="videos"
-        className={cn(theme.container, "mb-16")}
-        frameClassName="rounded-none"
-        heading={(label) => <Eyebrow className="mb-6">{label}</Eyebrow>}
-      />
-
+      {/* Photos first, then films, then tours (same order as every other theme). */}
       {g.visible.length ? (
         <div className="mx-auto max-w-[1480px] space-y-2 px-2 @3xl:space-y-3 @3xl:px-3">
           {rows.map((row, r) => (
@@ -683,6 +679,14 @@ export function CinematicProject({ view, project, preview, device }: { view: Sit
           ) : null}
         </div>
       ) : null}
+
+      <ProjectFilms
+        project={project}
+        which="videos"
+        className={cn(theme.container, "mt-20")}
+        frameClassName="rounded-none"
+        heading={(label) => <Eyebrow className="mb-6">{label}</Eyebrow>}
+      />
 
       <ProjectFilms
         project={project}

@@ -1,5 +1,6 @@
 "use client";
 
+import { CHAT_SEND_HINT, handleChatComposerKeyDown } from "@/lib/chat-composer-keys";
 import { useEffect, useState } from "react";
 import {
   CheckCircle2,
@@ -482,6 +483,12 @@ function CommentThread({
             onFocus={onReplyFocus}
             onBlur={onReplyBlur}
             placeholder="Write a reply…"
+            title={CHAT_SEND_HINT}
+            enterKeyHint="send"
+            onKeyDown={(e) => {
+              const form = e.currentTarget.form;
+              handleChatComposerKeyDown(e, () => form?.requestSubmit());
+            }}
             rows={2}
             className="mb-2 min-h-[72px] resize-y"
             disabled={replying}

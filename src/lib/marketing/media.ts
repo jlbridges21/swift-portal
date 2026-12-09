@@ -12,6 +12,7 @@ import { TRANSFORM_MAX_SOURCE_BYTES } from "@/lib/media-signed-thumbs";
 import type { TenantServiceClient } from "@/lib/supabase/tenant-service";
 import { MARKETING_BUCKET, type EligibleMediaRow } from "@/lib/marketing/server";
 import type { ImageSize } from "@/lib/marketing/view-model";
+import { videoPosterOrThumbPath } from "@/lib/video-poster";
 
 export const SIZE_WIDTH: Record<ImageSize, number> = { thumb: 480, medium: 1600, large: 2400 };
 const SIGN_TTL_SECONDS = 3600;
@@ -31,7 +32,10 @@ async function sign(db: TenantServiceClient, path: string, width: number | null,
 /** Signed, size-capped URL for an eligible photo (or a video's poster). */
 export async function signMediaImage(db: TenantServiceClient, row: EligibleMediaRow, size: ImageSize, exportWidth?: number): Promise<string | null> {
   if (row.media_type === "video") {
-    return row.thumbnail_url ? sign(db, row.thumbnail_url, null) : null;
+    // Grid sizes keep the small thumbnail; bigger surfaces (website players, hero) get the
+    // large poster from v154 when the video has one.
+    const path = size === "thumb" ? row.thumbnail_url : videoPosterOrThumbPath(row);
+    return path ? sign(db, path, null) : null;
   }
   if (!row.file_path) return null;
   // RAW photos render from their stored JPEG preview.

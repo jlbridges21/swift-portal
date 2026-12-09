@@ -670,9 +670,12 @@ export function TestimonialsSection({ view, theme }: { view: SiteView; theme: Si
       <div className={cn(theme.container, pad)}>
         {items.length === 1 ? (
           <>
-            <p id="site-testimonials" className={cn(theme.eyebrow, "mb-10 text-center", theme.id === "minimal" ? theme.muted : "text-[var(--site-accent)]")}>
-              What our clients say
-            </p>
+            <div className="mb-10 text-center">
+              <p className={cn(theme.eyebrow, theme.id === "minimal" ? theme.muted : "text-[var(--site-accent)]")}>Testimonials</p>
+              <DisplayHeading theme={theme} className={cn("mt-4 leading-tight", theme.id === "luxury" ? "text-[2.6rem] @3xl:text-[3.25rem]" : theme.id === "modern" ? "text-[2.25rem] @3xl:text-[3rem]" : "text-[1.9rem] @3xl:text-[2.4rem]")}>
+                <span id="site-testimonials">What our clients say</span>
+              </DisplayHeading>
+            </div>
             <TestimonialCard t={items[0]!} theme={theme} featured />
           </>
         ) : (

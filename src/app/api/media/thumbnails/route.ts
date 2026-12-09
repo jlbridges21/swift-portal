@@ -1,10 +1,17 @@
 import { NextResponse } from "next/server";
+import type { MediaAsset } from "@/lib/types";
 import { createTenantServiceClient } from "@/lib/supabase/tenant-service";
 import { getProfile } from "@/lib/auth";
 import { isClientVisibleMedia } from "@/lib/client-media";
 import { assertMediaAssetProjectAccess } from "@/lib/media-asset-access";
 import { getTenantContext, missingTenantResponse } from "@/lib/tenant";
-import { signMediaThumbnailUrl, type ThumbSignAsset } from "@/lib/media-signed-thumbs";
+import {
+  parseThumbVariant,
+  signMediaThumbnailUrl,
+  THUMB_SIGNED_TTL_SECONDS,
+  type ThumbSignAsset,
+} from "@/lib/media-signed-thumbs";
+import { isPosterPathColumnMissing, notePosterColumnMissing, withPosterColumn } from "@/lib/video-poster";
 import { isOwnerAdmin, staffCan } from "@/lib/staff-access";
 
 const BATCH_MAX = 48;
@@ -37,13 +44,26 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "ids required" }, { status: 400 });
   }
 
+  // `variant: "poster"` (big video players) signs the large poster from v154 when there is one.
+  const variant = parseThumbVariant(body.variant);
+  const columns =
+    "id, file_path, thumbnail_url, media_type, media_source, mime_type, file_name, file_size, business_id, project_id, visibility";
+
   const db = await createTenantServiceClient(tenant.businessId);
-  const { data: rows, error } = await db
-    .from("media_assets")
-    .select(
-      "id, file_path, thumbnail_url, media_type, media_source, mime_type, file_name, file_size, business_id, project_id, visibility"
-    )
-    .in("id", ids);
+  const query = (cols: string) => db.from("media_assets").select(cols).in("id", ids);
+  let { data: rowsData, error } = await query(variant === "poster" ? withPosterColumn(columns) : columns);
+  if (error && isPosterPathColumnMissing(error)) {
+    // v154 not applied yet: posters fall back to the grid thumbnail.
+    notePosterColumnMissing();
+    ({ data: rowsData, error } = await query(columns));
+  }
+  const rows = rowsData as unknown as
+    | (ThumbSignAsset & {
+        business_id: string;
+        project_id: string | null;
+        visibility?: MediaAsset["visibility"];
+      })[]
+    | null;
 
   if (error) {
     return NextResponse.json({ error: "Failed to load media" }, { status: 500 });
@@ -110,7 +130,9 @@ export async function POST(request: Request) {
       urls[id] = await signMediaThumbnailUrl(
         storageClient,
         bucket,
-        asset as ThumbSignAsset
+        asset as ThumbSignAsset,
+        THUMB_SIGNED_TTL_SECONDS,
+        variant
       );
     })
   );

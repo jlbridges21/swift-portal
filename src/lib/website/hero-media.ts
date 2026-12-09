@@ -5,13 +5,20 @@
 import { createTenantServiceClient, type TenantServiceClient } from "@/lib/supabase/tenant-service";
 import { parseImageSize, redirectTo, signMediaImage, signVideo } from "@/lib/marketing/media";
 import type { EligibleMediaRow } from "@/lib/marketing/server";
+import { isPosterPathColumnMissing, notePosterColumnMissing, withPosterColumn } from "@/lib/video-poster";
 
 const COLUMNS =
   "id, media_type, media_source, file_name, file_path, file_size, thumbnail_url, title, alt_text, width, height, youtube_url, embed_url, visibility, mime_type";
 
 export async function loadBusinessMediaRow(db: TenantServiceClient, id: string): Promise<EligibleMediaRow | null> {
-  const { data } = await db.from("media_assets").select(COLUMNS).eq("id", id).maybeSingle();
-  const row = data as EligibleMediaRow | null;
+  const query = (columns: string) => db.from("media_assets").select(columns).eq("id", id).maybeSingle();
+  let { data, error } = await query(withPosterColumn(COLUMNS));
+  if (error && isPosterPathColumnMissing(error)) {
+    // v154 not applied yet: the hero video falls back to its small thumbnail as the poster.
+    notePosterColumnMissing();
+    ({ data, error } = await query(COLUMNS));
+  }
+  const row = data as unknown as EligibleMediaRow | null;
   if (!row || (row.media_type !== "photo" && row.media_type !== "video")) return null;
   return row;
 }

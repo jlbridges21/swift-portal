@@ -49,6 +49,7 @@ export function AddressAutocomplete({
   onPick,
   requirePick = false,
   inputClassName,
+  autoComplete = "off",
   ...inputProps
 }: {
   value: string;
@@ -141,7 +142,7 @@ export function AddressAutocomplete({
           aria-controls={listId}
           aria-autocomplete="list"
           aria-activedescendant={showList && active >= 0 ? `${listId}-${active}` : undefined}
-          autoComplete="off"
+          autoComplete={autoComplete}
           className={cn("pr-9", inputClassName)}
           onChange={(e) => {
             onChange(e.target.value);

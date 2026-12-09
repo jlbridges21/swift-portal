@@ -115,7 +115,8 @@ function toVideo(mode: PortfolioUrlMode, projectId: string, row: EligibleMediaRo
     title: label,
     kind: "file",
     src: videoUrl(mode, projectId, row.id),
-    posterUrl: row.thumbnail_url ? imageUrls(mode, projectId, row.id).mediumUrl : null,
+    // The image route serves the large poster (v154) for non-thumb sizes, else the thumbnail.
+    posterUrl: row.poster_path || row.thumbnail_url ? imageUrls(mode, projectId, row.id).url : null,
   };
 }
 
@@ -150,8 +151,12 @@ export function toSiteProject(resolved: ResolvedPortfolioEntry, mode: PortfolioU
     .filter((v): v is SiteVideo => Boolean(v));
   const coverRow = rows.find((r) => r.id === entry.coverId && r.media_type === "photo") ?? rows.find((r) => r.media_type === "photo") ?? null;
   let cover = coverRow ? toImage(mode, pid, coverRow, entry.title) : null;
-  if (!cover && videos[0]?.posterUrl) {
-    cover = { id: videos[0].id, url: videos[0].posterUrl, mediumUrl: videos[0].posterUrl, thumbUrl: videos[0].posterUrl, width: null, height: null, alt: entry.title };
+  const firstVideo = videos[0];
+  if (!cover && firstVideo?.posterUrl) {
+    const v = { ...firstVideo, posterUrl: firstVideo.posterUrl };
+    // Small cards keep the grid thumbnail; the large poster is for big surfaces.
+    const thumbUrl = v.kind === "file" && rows.find((r) => r.id === v.id)?.thumbnail_url ? imageUrls(mode, pid, v.id).thumbUrl : v.posterUrl;
+    cover = { id: v.id, url: v.posterUrl, mediumUrl: v.posterUrl, thumbUrl, width: null, height: null, alt: entry.title };
   }
   return {
     projectId: pid,

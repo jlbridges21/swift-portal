@@ -169,6 +169,10 @@ ok("listing-domain suggestion + listing host routing", () => {
   assert.equal(listingHostRewrite("/123-main-st"), "/l/123-main-st");
   assert.equal(listingHostRewrite("/123-main-st/"), "/l/123-main-st");
   assert.equal(listingHostRewrite("/admin"), "/l/admin");
+  assert.equal(listingHostRewrite("/l"), "/l");
+  assert.equal(listingHostRewrite("/l/123-main-st"), "/l/123-main-st");
+  assert.equal(listingHostRewrite("/l/123-main-st/"), "/l/123-main-st");
+  assert.equal(listingHostRewrite("/123-Main-St"), "/l/123-main-st");
   assert.equal(listingHostRewrite("/dashboard/projects/x"), "/l/__not-found");
   assert.equal(listingHostRewrite("/api/admin/settings"), "/l/__not-found");
   assert.equal(listingHostRewrite("/api/public/listing/k/img/a"), null);
