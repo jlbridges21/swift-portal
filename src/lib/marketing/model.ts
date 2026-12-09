@@ -85,6 +85,12 @@ export interface PropertyInfo {
    * Drafts are labelled in the editor and must be confirmed (or edited) before publishing.
    */
   descriptionIsDraft: boolean;
+  /**
+   * Optional shorter description for print flyers, where space is tight. Empty or missing =
+   * flyers use `description`. The property website always shows the full `description`.
+   */
+  flyerDescription?: string;
+  /** In display order: the editor's order is the order on the website, flyers and posts. */
   highlights: string[];
   openHouse: OpenHouse | null;
   mlsNumber: string;
@@ -192,6 +198,8 @@ export const FLYER_LAYOUTS: { key: FlyerLayout; label: string; blurb: string; ph
   { key: "gallery", label: "Gallery", blurb: "Photo-forward with 8 photos", photos: 8 },
 ];
 export const MAX_FLYER_PHOTOS = 8;
+/** Longest allowed short flyer description (property.flyerDescription). */
+export const MAX_FLYER_DESCRIPTION = 600;
 
 export interface FlyerConfig {
   layout: FlyerLayout;
@@ -425,6 +433,7 @@ export function sanitizeOverrides(raw: unknown, uploadPrefix: string): Marketing
     assign(o, "propertyType", str(p.propertyType, 60));
     assign(o, "description", str(p.description, 6000));
     if (typeof p.descriptionIsDraft === "boolean") o.descriptionIsDraft = p.descriptionIsDraft;
+    assign(o, "flyerDescription", str(p.flyerDescription, MAX_FLYER_DESCRIPTION));
     if (Array.isArray(p.highlights)) {
       o.highlights = p.highlights
         .map((h) => str(h, 120))
@@ -600,12 +609,32 @@ export function propertyFacts(p: PropertyInfo): { label: string; value: string }
   return facts;
 }
 
+/**
+ * Shortens text to at most `max` characters (whitespace collapsed), ending in "…".
+ * Prefers ending at a sentence boundary when one falls in the last ~40% of the budget,
+ * otherwise ends at a word boundary. Never cuts mid-word unless the text has no spaces at all.
+ */
 export function clampText(text: string, max: number): string {
   const t = text.trim().replace(/\s+/g, " ");
   if (t.length <= max) return t;
-  const cut = t.slice(0, max - 1);
-  const lastSpace = cut.lastIndexOf(" ");
-  return `${(lastSpace > max * 0.6 ? cut.slice(0, lastSpace) : cut).replace(/[,.;:\s]+$/, "")}…`;
+  if (max <= 1) return max === 1 ? "…" : "";
+  const limit = max - 1; // room for the ellipsis
+  // Text that fits before the ellipsis, plus one char to tell whether the cut lands between words.
+  const head = t.slice(0, limit + 1);
+  let cut = "";
+  // Sentence boundary: ". ", "! ", "? " (optionally after a closing quote/bracket).
+  const sentence = /[.!?]["'\u201d\u2019)\]]?(?= )/g;
+  let m: RegExpExecArray | null;
+  let end = -1;
+  while ((m = sentence.exec(head)) && m.index + m[0].length <= limit) end = m.index + m[0].length;
+  if (end >= max * 0.6) cut = t.slice(0, end);
+  if (!cut) {
+    const inWord = head[limit] !== " ";
+    const base = t.slice(0, limit);
+    const space = base.lastIndexOf(" ");
+    cut = !inWord ? base : space > 0 ? base.slice(0, space) : base;
+  }
+  return `${cut.replace(/[\s,.;:\-\u2013\u2014]+$/, "")}…`;
 }
 
 /** Readable text color for a background hex. */

@@ -108,7 +108,7 @@ function AreaEntry({ a, i }: { a: SiteAreaSummary; i: number }) {
 export function ArchitecturalAreas({ view, preview, device }: { view: SiteView; preview: boolean; device: Device }) {
   const areas = view.serviceAreas!;
   const search = useAreaSearch(areas.areas);
-  const groups = groupAreasByState(areas.areas);
+  const groups = groupAreasByState(areas.areas, areas.order);
   const withImages = areas.areas.some((a) => a.image) && areas.areas.length <= 9;
   const compact = areas.areas.length > 9;
   return (

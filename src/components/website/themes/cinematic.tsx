@@ -199,7 +199,7 @@ function FullFeature({ p, index, total }: { p: SitePortfolioProject; index: numb
           <div className="mt-4 flex flex-wrap items-end justify-between gap-6">
             <FittedHeadline as="p" text={p.title} maxLines={2} widthCqw={72} max={6.5} min="1.9rem" className="max-w-[18ch] text-white" />
             <span className="inline-flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.28em] text-white">
-              View project
+              {p.buttonLabel || "View project"}
               <span className="inline-flex h-11 w-11 items-center justify-center border border-white/40 transition duration-300 group-hover:border-[var(--site-accent)] group-hover:bg-[var(--site-accent)] group-hover:text-[var(--site-on-accent)]">
                 <ArrowUpRight className="h-4 w-4" />
               </span>
@@ -238,7 +238,7 @@ function SplitFeature({ p, index, total, reverse }: { p: SitePortfolioProject; i
           </Display>
           {p.description ? <p className="mt-5 line-clamp-3 max-w-md text-[15px] leading-relaxed text-white/60">{p.description}</p> : null}
           <span className="mt-8 inline-flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.28em] text-white">
-            View project
+            {p.buttonLabel || "View project"}
             <ArrowRight className="h-4 w-4 text-[var(--site-accent)] transition duration-300 group-hover:translate-x-1.5" />
           </span>
         </div>
@@ -372,10 +372,11 @@ export function Testimonials({ view }: { view: SiteView }) {
             >
               {t.quote}
             </blockquote>
-            {t.name || t.title ? (
+            {t.name || t.title || t.dateLabel ? (
               <figcaption className={cn(theme.eyebrow, "mt-10 flex flex-wrap gap-x-4 gap-y-1")}>
                 {t.name ? <span className="text-white">{t.name}</span> : null}
                 {t.title ? <span className="text-white/50">{t.title}</span> : null}
+                {t.dateLabel ? <span className="text-white/35">{t.dateLabel}</span> : null}
               </figcaption>
             ) : null}
           </div>

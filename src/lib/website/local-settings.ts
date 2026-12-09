@@ -249,8 +249,15 @@ export type WebsiteServiceAreas = {
   seoDescription: string;
   /** Per-business salt for template variety (set the first time cities are added). */
   seed: string;
+  /**
+   * How cities are listed on the site and in the editor. "alphabetical" (default) sorts by state
+   * then city; "custom" keeps the array order (the business dragged cities into place).
+   */
+  order: ServiceAreaOrder;
   cities: WebsiteServiceAreaCity[];
 };
+
+export type ServiceAreaOrder = "alphabetical" | "custom";
 
 export const DEFAULT_WEBSITE_SERVICE_AREAS: WebsiteServiceAreas = {
   enabled: false,
@@ -261,6 +268,7 @@ export const DEFAULT_WEBSITE_SERVICE_AREAS: WebsiteServiceAreas = {
   seoTitle: "",
   seoDescription: "",
   seed: "",
+  order: "alphabetical",
   cities: [],
 };
 
@@ -370,8 +378,40 @@ export function normalizeServiceAreas(raw: unknown): WebsiteServiceAreas {
     seoTitle: sanitizePlainText(r.seoTitle, LOCAL_LIMITS.seoTitle),
     seoDescription: sanitizePlainText(r.seoDescription, LOCAL_LIMITS.seoDescription),
     seed: typeof r.seed === "string" && /^[A-Za-z0-9_-]{4,32}$/.test(r.seed) ? r.seed : "",
+    order: r.order === "custom" ? "custom" : "alphabetical",
     cities,
   };
+}
+
+/** Alphabetical display order: state, then city (the default list order). */
+export function compareAreasAlphabetically(
+  a: Pick<WebsiteServiceAreaCity, "city" | "stateName">,
+  b: Pick<WebsiteServiceAreaCity, "city" | "stateName">,
+): number {
+  return a.stateName.localeCompare(b.stateName) || a.city.localeCompare(b.city);
+}
+
+/** Cities in display order: the business's own order in custom mode, otherwise A→Z by state then city. */
+export function orderServiceAreaCities<T extends Pick<WebsiteServiceAreaCity, "city" | "stateName">>(cities: T[], order: ServiceAreaOrder): T[] {
+  return order === "custom" ? cities.slice() : cities.slice().sort(compareAreasAlphabetically);
+}
+
+/**
+ * Cities grouped by state for "by state" layouts. Alphabetical: states A→Z. Custom: states in the
+ * order their first city appears, cities inside each state kept in the business's order.
+ */
+export function groupCitiesByState<T extends { stateAbbr: string; stateName: string }>(
+  cities: T[],
+  order: ServiceAreaOrder,
+): { state: string; abbr: string; areas: T[] }[] {
+  const map = new Map<string, { state: string; abbr: string; areas: T[] }>();
+  for (const c of cities) {
+    const g = map.get(c.stateAbbr) ?? { state: c.stateName, abbr: c.stateAbbr, areas: [] };
+    g.areas.push(c);
+    map.set(c.stateAbbr, g);
+  }
+  const groups = [...map.values()];
+  return order === "custom" ? groups : groups.sort((x, y) => x.state.localeCompare(y.state));
 }
 
 /** A URL slug not used by another city page of this business ("gulf-shores-al", then "-2"…). */

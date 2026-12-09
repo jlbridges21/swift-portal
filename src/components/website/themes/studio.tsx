@@ -207,8 +207,12 @@ export function StudioCard({ p, className, eager }: { p: SitePortfolioProject; c
         <h3 className="line-clamp-3 min-w-0 text-balance break-words text-[1.3rem] leading-[1.02] font-extrabold tracking-[-0.04em] transition duration-500 group-hover:-translate-y-1 @3xl:text-[1.9rem]" style={DISPLAY}>
           {p.title}
         </h3>
-        <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white text-[#121212] transition duration-500 group-hover:rotate-45 group-hover:bg-[var(--site-accent)] group-hover:text-[var(--site-on-accent)]">
-          <ArrowUpRight className="h-5 w-5" />
+        <span
+          title={p.buttonLabel || "View project"}
+          className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white text-[#121212] transition duration-500 group-hover:rotate-45 group-hover:bg-[var(--site-accent)] group-hover:text-[var(--site-on-accent)]"
+        >
+          <ArrowUpRight className="h-5 w-5" aria-hidden />
+          <span className="sr-only">{p.buttonLabel || "View project"}</span>
         </span>
       </div>
     </SiteLink>
@@ -349,8 +353,11 @@ function QuoteCard({ t, i }: { t: SiteTestimonial; i: number }) {
           <span className="min-w-0 text-[14px] leading-tight">
             {t.name ? <span className="block font-semibold">{t.name}</span> : null}
             {t.title ? <span className="block text-[#121212]/55">{t.title}</span> : null}
+            {t.dateLabel ? <span className="mt-1 block text-[12px] text-[#121212]/45">{t.dateLabel}</span> : null}
           </span>
         </figcaption>
+      ) : t.dateLabel ? (
+        <figcaption className="text-[12px] text-[#121212]/45">{t.dateLabel}</figcaption>
       ) : null}
     </figure>
   );

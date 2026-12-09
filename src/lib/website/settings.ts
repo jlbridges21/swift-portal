@@ -50,6 +50,7 @@ export const WEBSITE_LIMITS = {
   headline: 90,
   intro: 260,
   ctaLabel: 32,
+  projectButtonLabel: 32,
   ctaHeading: 80,
   ctaText: 220,
   contactIntro: 280,
@@ -117,6 +118,11 @@ export type WebsiteTestimonial = {
   title: string;
   /** false = kept in settings but not shown on the website. */
   visible: boolean;
+  /**
+   * Optional review date: "YYYY-MM" (month and year) or "YYYY-MM-DD" (exact day). Empty = no date.
+   * Shown only when WebsiteTestimonials.showDates is on.
+   */
+  date: string;
 };
 
 /**
@@ -125,7 +131,13 @@ export type WebsiteTestimonial = {
  */
 export type WebsiteGoogleReviewsLink = { enabled: boolean; url: string };
 
-export type WebsiteTestimonials = { enabled: boolean; items: WebsiteTestimonial[]; googleReviews: WebsiteGoogleReviewsLink };
+export type WebsiteTestimonials = {
+  enabled: boolean;
+  items: WebsiteTestimonial[];
+  googleReviews: WebsiteGoogleReviewsLink;
+  /** Show each testimonial's optional date under the name. Off by default. */
+  showDates: boolean;
+};
 
 /** A photo or video chosen from the business's ShootPortal media for the homepage hero. */
 export type WebsiteHeroMedia = {
@@ -161,6 +173,8 @@ export interface WebsiteSettings {
   showServicePricing: boolean;
   /** Primary button label. Empty → "Book a Shoot". */
   ctaLabel: string;
+  /** Label on portfolio project buttons. Empty → "View project". */
+  projectButtonLabel: string;
   ctaHeading: string;
   ctaText: string;
   contactIntro: string;
@@ -205,6 +219,7 @@ export interface PortfolioSettings {
 }
 
 export const DEFAULT_WEBSITE_CTA_LABEL = "Book a Shoot";
+export const DEFAULT_PROJECT_BUTTON_LABEL = "View project";
 
 const EMPTY_SOCIAL: Record<WebsiteSocialKey, string> = {
   instagram: "",
@@ -229,6 +244,7 @@ export const DEFAULT_WEBSITE_SETTINGS: WebsiteSettings = {
   featuredServiceIds: null,
   showServicePricing: true,
   ctaLabel: "",
+  projectButtonLabel: "",
   ctaHeading: "",
   ctaText: "",
   contactIntro: "",
@@ -239,7 +255,7 @@ export const DEFAULT_WEBSITE_SETTINGS: WebsiteSettings = {
   seoDescription: "",
   redirects: [],
   about: { enabled: false, headline: "", intro: "", body: "", imageUrl: "", imageMedia: null },
-  testimonials: { enabled: false, items: [], googleReviews: { enabled: false, url: "" } },
+  testimonials: { enabled: false, items: [], googleReviews: { enabled: false, url: "" }, showDates: false },
   faq: structuredClone(DEFAULT_WEBSITE_FAQ),
   serviceAreas: structuredClone(DEFAULT_WEBSITE_SERVICE_AREAS),
   showPoweredBy: true,
@@ -445,10 +461,44 @@ function normalizeTestimonials(raw: unknown): WebsiteTestimonials {
       name: sanitizePlainText(t.name, WEBSITE_LIMITS.testimonialName),
       title: sanitizePlainText(t.title, WEBSITE_LIMITS.testimonialTitle),
       visible: t.visible !== false,
+      date: normalizeTestimonialDate(t.date),
     });
     if (items.length >= WEBSITE_LIMITS.testimonialsMax) break;
   }
-  return { enabled: r.enabled === true, items, googleReviews: normalizeGoogleReviewsLink(r.googleReviews) };
+  return {
+    enabled: r.enabled === true,
+    items,
+    googleReviews: normalizeGoogleReviewsLink(r.googleReviews),
+    showDates: (r as { showDates?: unknown }).showDates === true,
+  };
+}
+
+/** "YYYY-MM" or "YYYY-MM-DD" with a real month/day; anything else becomes "" (no date). */
+export function normalizeTestimonialDate(raw: unknown): string {
+  if (typeof raw !== "string") return "";
+  const m = raw.trim().match(/^(\d{4})-(\d{2})(?:-(\d{2}))?$/);
+  if (!m) return "";
+  const year = Number(m[1]);
+  const month = Number(m[2]);
+  if (year < 1900 || year > 2100 || month < 1 || month > 12) return "";
+  if (!m[3]) return `${m[1]}-${m[2]}`;
+  const day = Number(m[3]);
+  const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  if (day < 1 || day > daysInMonth) return `${m[1]}-${m[2]}`;
+  return `${m[1]}-${m[2]}-${m[3]}`;
+}
+
+/** "March 2026" or "March 14, 2026" for a normalized testimonial date; "" when there is none. */
+export function formatTestimonialDate(date: string): string {
+  const m = date.match(/^(\d{4})-(\d{2})(?:-(\d{2}))?$/);
+  if (!m) return "";
+  const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, m[3] ? Number(m[3]) : 1));
+  return d.toLocaleDateString("en-US", {
+    month: "long",
+    year: "numeric",
+    ...(m[3] ? { day: "numeric" } : {}),
+    timeZone: "UTC",
+  });
 }
 
 export function mergeWebsiteSettings(
@@ -483,6 +533,7 @@ export function mergeWebsiteSettings(
     featuredServiceIds,
     showServicePricing: base.showServicePricing !== false,
     ctaLabel: sanitizePlainText(base.ctaLabel, WEBSITE_LIMITS.ctaLabel),
+    projectButtonLabel: sanitizePlainText(base.projectButtonLabel, WEBSITE_LIMITS.projectButtonLabel),
     ctaHeading: sanitizePlainText(base.ctaHeading, WEBSITE_LIMITS.ctaHeading),
     ctaText: multiline(base.ctaText, WEBSITE_LIMITS.ctaText),
     contactIntro: multiline(base.contactIntro, WEBSITE_LIMITS.contactIntro),

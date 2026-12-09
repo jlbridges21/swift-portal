@@ -541,13 +541,13 @@ export function MarketingKitEditor({ initialState, backHref, sitesHref = null, i
       <PanelSection title="Design" subtitle="Six designs to choose from" defaultOpen>
         <DesignPicker options={WEBSITE_TEMPLATES} value={kit.content.website.template} disabled={!s.permissions.canEdit} onChange={(t) => kit.update((o) => ({ ...o, website: { ...(o.website ?? {}), template: t } }))} />
       </PanelSection>
-      <PanelSection title="Property details" subtitle="Shared with your social kit">
-        <PropertyPanel kit={kit} />
+      <PanelSection title="Property details" subtitle="Shared with your social kit" panelKey="property">
+        <PropertyPanel kit={kit} sectionsHint />
       </PanelSection>
       <PanelSection title="Photos & media" subtitle="Hero, gallery, floor plans, videos">
         <PhotosPanel kit={kit} />
       </PanelSection>
-      <PanelSection title="Sections" subtitle="Show, hide and reorder">
+      <PanelSection title="Sections" subtitle="Show, hide and reorder" panelKey="sections">
         <SectionsPanel kit={kit} />
       </PanelSection>
       <PanelSection title="Agent & branding" subtitle={`${kit.content.branding.source === "business" ? "Photography business" : kit.content.branding.source === "brokerage" ? "Brokerage" : "Realtor"} branding`}>
@@ -566,7 +566,7 @@ export function MarketingKitEditor({ initialState, backHref, sitesHref = null, i
       <PanelSection title="Graphics in your kit" subtitle="Choose what the Download Kit includes" defaultOpen>
         <SocialAssetsPanel kit={kit} statuses={statuses} selected={selectedAsset} onSelect={(id) => { setSelectedAsset(id); setDrawer(false); }} />
       </PanelSection>
-      <PanelSection title="Property details" subtitle="Shared with your website">
+      <PanelSection title="Property details" subtitle="Shared with your website" panelKey="property">
         <PropertyPanel kit={kit} />
       </PanelSection>
       <PanelSection title="Agent & branding" subtitle="Shared with your website">

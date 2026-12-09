@@ -1,13 +1,27 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import {
+  DndContext,
+  KeyboardSensor,
+  PointerSensor,
+  closestCenter,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from "@dnd-kit/core";
+import { SortableContext, arrayMove, rectSortingStrategy, sortableKeyboardCoordinates, useSortable } from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 import {
   ArrowDown,
   ArrowUp,
   Check,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Eye,
   EyeOff,
+  GripVertical,
   ImageIcon,
   Loader2,
   Plus,
@@ -68,10 +82,55 @@ export function useSetters(kit: KitApi) {
   return { set, reset };
 }
 
-export function PanelSection({ title, subtitle, children, defaultOpen = false, id }: { title: string; subtitle?: string; children: ReactNode; defaultOpen?: boolean; id?: string }) {
+/** Window event that opens (and scrolls to) an editor panel section from anywhere in the editor. */
+const OPEN_PANEL_EVENT = "marketing-kit:open-panel";
+export type EditorPanelKey = "property" | "sections";
+
+/**
+ * Opens the PanelSection with `panelKey` and scrolls it (or the element inside it marked
+ * data-panel-anchor={anchor}) into view. Panels that aren't mounted or visible ignore it.
+ */
+export function openEditorPanel(panel: EditorPanelKey, anchor?: string) {
+  window.dispatchEvent(new CustomEvent(OPEN_PANEL_EVENT, { detail: { panel, anchor } }));
+}
+
+export function PanelSection({
+  title,
+  subtitle,
+  children,
+  defaultOpen = false,
+  id,
+  panelKey,
+}: {
+  title: string;
+  subtitle?: string;
+  children: ReactNode;
+  defaultOpen?: boolean;
+  id?: string;
+  /** Lets openEditorPanel() open this section. */
+  panelKey?: EditorPanelKey;
+}) {
   const [open, setOpen] = useState(defaultOpen);
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!panelKey) return;
+    const onOpen = (e: Event) => {
+      const detail = (e as CustomEvent<{ panel: string; anchor?: string }>).detail;
+      if (detail?.panel !== panelKey) return;
+      setOpen(true);
+      // After the section renders its content: scroll the visible copy into view.
+      window.setTimeout(() => {
+        const root = ref.current;
+        if (!root || !root.getClientRects().length) return;
+        const target = (detail.anchor && root.querySelector<HTMLElement>(`[data-panel-anchor="${detail.anchor}"]`)) || root;
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 60);
+    };
+    window.addEventListener(OPEN_PANEL_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_PANEL_EVENT, onOpen);
+  }, [panelKey]);
   return (
-    <section id={id} className="border-b border-border last:border-b-0">
+    <section ref={ref} id={id} className="scroll-mt-2 border-b border-border last:border-b-0">
       <button type="button" onClick={() => setOpen(!open)} className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left hover:bg-slate-50 surface-dark:hover:bg-subtle" aria-expanded={open}>
         <span className="min-w-0">
           <span className="block text-sm font-semibold text-heading">{title}</span>
@@ -177,18 +236,206 @@ export function DesignPicker<T extends WebsiteTemplate>({
 // Property details (shared by website + social)
 // ---------------------------------------------------------------------------
 
-export function PropertyPanel({ kit }: { kit: KitApi }) {
+/** Same caps as the server sanitizer (model.ts). */
+const MAX_HIGHLIGHTS = 24;
+const MAX_HIGHLIGHT_CHARS = 120;
+
+function SortableHighlight({
+  id,
+  text,
+  index,
+  count,
+  ro,
+  onRemove,
+  onMove,
+  onEdit,
+}: {
+  id: string;
+  text: string;
+  index: number;
+  count: number;
+  ro: boolean;
+  onRemove: () => void;
+  onMove: (to: number) => void;
+  onEdit: (text: string) => void;
+}) {
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id, disabled: ro });
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(text);
+  const cancelled = useRef(false);
+  const startEdit = () => {
+    if (ro) return;
+    cancelled.current = false;
+    setDraft(text);
+    setEditing(true);
+  };
+  const commit = () => {
+    setEditing(false);
+    if (cancelled.current) return;
+    const next = draft.trim().slice(0, MAX_HIGHLIGHT_CHARS);
+    if (next && next !== text) onEdit(next);
+  };
+  const arrow = "hidden shrink-0 items-center justify-center rounded-full text-muted hover:bg-slate-200 hover:text-heading disabled:opacity-30 pointer-coarse:flex pointer-coarse:h-11 pointer-coarse:w-9 surface-dark:hover:bg-card";
+  return (
+    <li
+      ref={setNodeRef}
+      style={{ transform: CSS.Translate.toString(transform), transition }}
+      className={cn(
+        "inline-flex max-w-full items-center gap-0.5 rounded-full bg-slate-100 py-0.5 pl-1 pr-2 text-xs surface-dark:bg-subtle",
+        isDragging && "relative z-10 shadow-md ring-1 ring-border"
+      )}
+    >
+      {!ro ? (
+        <button
+          type="button"
+          ref={setActivatorNodeRef}
+          className="flex h-6 w-5 shrink-0 cursor-grab touch-none items-center justify-center rounded-full text-muted/70 hover:text-heading active:cursor-grabbing pointer-coarse:h-11 pointer-coarse:w-8"
+          aria-label={`Reorder ${text}. Press space, then arrow keys to move.`}
+          {...attributes}
+          {...listeners}
+        >
+          <GripVertical className="h-3.5 w-3.5" />
+        </button>
+      ) : null}
+      {!ro ? (
+        <button type="button" className={arrow} disabled={index === 0} onClick={() => onMove(index - 1)} aria-label={`Move ${text} earlier`}>
+          <ChevronLeft className="h-3.5 w-3.5" />
+        </button>
+      ) : null}
+      {editing ? (
+        <input
+          autoFocus
+          value={draft}
+          maxLength={MAX_HIGHLIGHT_CHARS}
+          onChange={(e) => setDraft(e.target.value)}
+          onBlur={commit}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              e.currentTarget.blur();
+            } else if (e.key === "Escape") {
+              e.preventDefault();
+              e.stopPropagation();
+              cancelled.current = true;
+              e.currentTarget.blur();
+            }
+          }}
+          aria-label={`Edit ${text}`}
+          className="min-w-0 rounded bg-white px-1 py-0.5 text-xs outline-none ring-1 ring-accent surface-dark:bg-card"
+          style={{ width: `${Math.min(40, Math.max(8, draft.length + 2))}ch` }}
+        />
+      ) : (
+        <span className={cn("min-w-0 break-words px-0.5", !ro && "cursor-text select-none")} onDoubleClick={startEdit} title={ro ? undefined : "Double-click to edit"}>
+          {text}
+        </span>
+      )}
+      {!ro ? (
+        <button type="button" className={arrow} disabled={index === count - 1} onClick={() => onMove(index + 1)} aria-label={`Move ${text} later`}>
+          <ChevronRight className="h-3.5 w-3.5" />
+        </button>
+      ) : null}
+      {!ro ? (
+        <button
+          type="button"
+          aria-label={`Remove ${text}`}
+          onClick={onRemove}
+          className="ml-0.5 flex shrink-0 items-center justify-center rounded-full text-muted hover:text-heading pointer-coarse:h-11 pointer-coarse:w-8"
+        >
+          <X className="h-3 w-3" />
+        </button>
+      ) : null}
+    </li>
+  );
+}
+
+/** Highlight chips: drag (or keyboard / arrows on touch) to reorder, double-click to edit. */
+function HighlightsEditor({ kit, sectionsHint }: { kit: KitApi; sectionsHint?: boolean }) {
+  const { set } = useSetters(kit);
+  const highlights = kit.content.property.highlights;
+  const ro = !kit.state.permissions.canEdit;
+  const [highlight, setHighlight] = useState("");
+  const dndId = useId();
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+  );
+  // Positional ids: stable during a drag, and duplicates (same text twice) stay distinct.
+  const ids = highlights.map((_, i) => `hl-${i}`);
+  const write = (next: string[]) => set("property", { highlights: next });
+  const move = (from: number, to: number) => {
+    if (to < 0 || to >= highlights.length || from === to) return;
+    write(arrayMove(highlights, from, to));
+  };
+  const onDragEnd = ({ active, over }: DragEndEvent) => {
+    if (!over || active.id === over.id) return;
+    move(ids.indexOf(String(active.id)), ids.indexOf(String(over.id)));
+  };
+  const addHighlight = () => {
+    const h = highlight.trim().slice(0, MAX_HIGHLIGHT_CHARS);
+    if (!h) return;
+    write([...highlights, h].slice(0, MAX_HIGHLIGHTS));
+    setHighlight("");
+  };
+  return (
+    <div className="space-y-2" data-panel-anchor="highlights">
+      {highlights.length ? (
+        <DndContext id={dndId} sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+          <SortableContext items={ids} strategy={rectSortingStrategy}>
+            <ul className="flex flex-wrap gap-1.5" aria-label="Highlights in display order">
+              {highlights.map((h, i) => (
+                <SortableHighlight
+                  key={ids[i]}
+                  id={ids[i]!}
+                  text={h}
+                  index={i}
+                  count={highlights.length}
+                  ro={ro}
+                  onRemove={() => write(highlights.filter((_, j) => j !== i))}
+                  onMove={(to) => move(i, to)}
+                  onEdit={(t) => write(highlights.map((x, j) => (j === i ? t : x)))}
+                />
+              ))}
+            </ul>
+          </SortableContext>
+        </DndContext>
+      ) : null}
+      {!ro && highlights.length > 1 ? <p className="text-[11px] text-muted">Drag to reorder. Double-click a highlight to edit it. The first ones show on flyers and posts.</p> : null}
+      {!ro && highlights.length < MAX_HIGHLIGHTS ? (
+        <div className="flex gap-2">
+          <Input
+            value={highlight}
+            maxLength={MAX_HIGHLIGHT_CHARS}
+            onChange={(e) => setHighlight(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                addHighlight();
+              }
+            }}
+            placeholder="e.g. Chef's kitchen with quartz counters"
+          />
+          <Button type="button" variant="outline" onClick={addHighlight} aria-label="Add highlight">
+            <Plus className="h-4 w-4" />
+          </Button>
+        </div>
+      ) : null}
+      {sectionsHint ? (
+        <p className="text-[11px] text-muted">
+          Want this section higher on the page?{" "}
+          <button type="button" className="font-medium text-accent hover:underline" onClick={() => openEditorPanel("sections")}>
+            Reorder it in Sections.
+          </button>
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+export function PropertyPanel({ kit, sectionsHint }: { kit: KitApi; /** Website editor: link to the Sections panel. */ sectionsHint?: boolean }) {
   const { set, reset } = useSetters(kit);
   const p = kit.content.property;
   const o = kit.overrides.property ?? {};
   const ro = !kit.state.permissions.canEdit;
-  const [highlight, setHighlight] = useState("");
-  const addHighlight = () => {
-    const h = highlight.trim();
-    if (!h) return;
-    set("property", { highlights: [...p.highlights, h].slice(0, 24) });
-    setHighlight("");
-  };
   return (
     <div className="space-y-4">
       <Field label="Address" edited={"address" in o} onReset={() => reset("property", "address")} hint="Shown on your marketing only — the project's address isn't changed.">
@@ -286,36 +533,7 @@ export function PropertyPanel({ kit }: { kit: KitApi }) {
         ) : null}
       </Field>
       <Field label="Highlights & amenities">
-        <div className="flex flex-wrap gap-1.5">
-          {p.highlights.map((h, i) => (
-            <span key={`${h}-${i}`} className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-xs surface-dark:bg-subtle">
-              {h}
-              {!ro ? (
-                <button type="button" aria-label={`Remove ${h}`} onClick={() => set("property", { highlights: p.highlights.filter((_, j) => j !== i) })}>
-                  <X className="h-3 w-3" />
-                </button>
-              ) : null}
-            </span>
-          ))}
-        </div>
-        {!ro ? (
-          <div className="flex gap-2">
-            <Input
-              value={highlight}
-              onChange={(e) => setHighlight(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  addHighlight();
-                }
-              }}
-              placeholder="e.g. Chef's kitchen with quartz counters"
-            />
-            <Button type="button" variant="outline" onClick={addHighlight} aria-label="Add highlight">
-              <Plus className="h-4 w-4" />
-            </Button>
-          </div>
-        ) : null}
+        <HighlightsEditor kit={kit} sectionsHint={sectionsHint} />
       </Field>
       <OpenHouseFields kit={kit} />
     </div>
