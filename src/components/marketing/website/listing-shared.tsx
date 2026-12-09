@@ -539,11 +539,20 @@ export function Lightbox({
       role="dialog"
       aria-modal="true"
       aria-label={label}
-      onTouchStart={(e) => (touch.current = { x: e.touches[0]!.clientX, y: e.touches[0]!.clientY })}
+      onTouchStart={(e) => {
+        // One finger only: a pinch (two fingers) is zooming, not swiping.
+        touch.current = e.touches.length === 1 ? { x: e.touches[0]!.clientX, y: e.touches[0]!.clientY } : null;
+      }}
+      onTouchMove={(e) => {
+        if (e.touches.length > 1) touch.current = null;
+      }}
+      onTouchCancel={() => (touch.current = null)}
       onTouchEnd={(e) => {
         const t = touch.current;
         touch.current = null;
         if (!t || n < 2) return;
+        // While the page is pinch-zoomed, a one-finger drag pans the photo instead of changing it.
+        if ((window.visualViewport?.scale ?? 1) > 1.05) return;
         const dx = e.changedTouches[0]!.clientX - t.x;
         const dy = e.changedTouches[0]!.clientY - t.y;
         if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) move(dx < 0 ? 1 : -1);

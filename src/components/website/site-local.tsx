@@ -136,7 +136,7 @@ function AreaLink({ a, theme, compact }: { a: SiteAreaSummary; theme: SiteTheme;
 /** Few cities → generous cards; many → a compact, state-grouped directory with search. */
 function AreaDirectory({ view, theme, search }: { view: SiteView; theme: SiteTheme; search: ReturnType<typeof useAreaSearch> }) {
   const areas = view.serviceAreas!.areas;
-  const groups = groupAreasByState(areas);
+  const groups = groupAreasByState(areas, view.serviceAreas!.order);
   const compact = areas.length > 9;
   const multiState = groups.length > 1;
   const lux = theme.id === "luxury";

@@ -91,7 +91,7 @@ function AreaRow({ a, i }: { a: SiteAreaSummary; i: number }) {
 export function CinematicAreas({ view, preview, device }: { view: SiteView; preview: boolean; device: Device }) {
   const areas = view.serviceAreas!;
   const search = useAreaSearch(areas.areas);
-  const groups = groupAreasByState(areas.areas);
+  const groups = groupAreasByState(areas.areas, areas.order);
   const compact = areas.areas.length > 8;
   return (
     <SiteShell view={view} page="service-areas" preview={preview} device={device}>

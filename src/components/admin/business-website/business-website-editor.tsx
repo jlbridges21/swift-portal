@@ -317,7 +317,8 @@ export function BusinessWebsiteEditor({
     },
     [cityBySlug, previewView, website, services, business.tagline, placeFacts]
   );
-  const previewCities = useMemo(() => [...areas.cities].sort((a, b) => a.city.localeCompare(b.city)).map((c) => ({ slug: c.slug, label: cityLabel(c), enabled: c.enabled && areas.enabled })), [areas]);
+  // Preview city picker: the business's own order when they set one, otherwise A→Z by city.
+  const previewCities = useMemo(() => (areas.order === "custom" ? areas.cities.slice() : [...areas.cities].sort((a, b) => a.city.localeCompare(b.city))).map((c) => ({ slug: c.slug, label: cityLabel(c), enabled: c.enabled && areas.enabled })), [areas]);
   const setCity = (next: WebsiteServiceAreaCity) => set({ serviceAreas: { ...areas, cities: areas.cities.map((c) => (c.slug === next.slug ? next : c)) } });
   const editing = editingCity ? cityBySlug(editingCity) : null;
 
@@ -360,6 +361,7 @@ export function BusinessWebsiteEditor({
       city.content = initialCityPicks({ view, website: nextWebsite, city, services });
       added.push(city);
     }
+    // Appended: in custom order new cities land at the end; alphabetical order sorts them for display.
     set({ serviceAreas: { ...areas, enabled: true, seed, cities: [...areas.cities, ...added] } });
     setDiscoveryOpen(false);
     if (added[0]) setPage({ key: "service-area", slug: added[0].slug });
@@ -661,7 +663,23 @@ export function BusinessWebsiteEditor({
         title="Portfolio"
         description={portfolioLoading ? "Projects you’ve delivered." : `${publishedCount} on your website${suggestedCount ? ` · ${suggestedCount} suggested` : ""}`}
         defaultOpen={suggestedCount > 0 && publishedCount === 0}
+        dirty={website.projectButtonLabel !== saved.projectButtonLabel}
       >
+        <div className="mb-4 space-y-2">
+          <Label htmlFor="website-project-button-label">Project button label</Label>
+          <Input
+            id="website-project-button-label"
+            value={website.projectButtonLabel}
+            maxLength={WEBSITE_LIMITS.projectButtonLabel}
+            placeholder="View project"
+            onChange={(e) => set({ projectButtonLabel: e.target.value })}
+            onFocus={() => setPage({ key: "home" })}
+          />
+          <p className="text-xs text-muted">The button on each project card. For example: View work, See examples.</p>
+        </div>
+        <p className="mb-4 rounded-lg bg-subtle px-3 py-2 text-xs text-muted">
+          Tip: give each project a category (like Drone, Twilight or Video) when you edit it. Your portfolio page groups projects by category so visitors can filter to what they need.
+        </p>
         <PortfolioManager state={portfolio} loading={portfolioLoading} onState={setPortfolio} />
       </SettingsCollapsible>
 

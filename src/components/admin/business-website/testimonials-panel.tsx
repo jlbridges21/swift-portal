@@ -8,9 +8,43 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
-import { normalizeGoogleReviewsLink, WEBSITE_LIMITS, type WebsiteTestimonial, type WebsiteTestimonials } from "@/lib/website/settings";
+import {
+  formatTestimonialDate,
+  normalizeGoogleReviewsLink,
+  normalizeTestimonialDate,
+  WEBSITE_LIMITS,
+  type WebsiteTestimonial,
+  type WebsiteTestimonials,
+} from "@/lib/website/settings";
 
-type Draft = { id: string | null; quote: string; name: string; title: string };
+type Draft = {
+  id: string | null;
+  quote: string;
+  name: string;
+  title: string;
+  /** "YYYY-MM" from the month picker, or "". */
+  month: string;
+  /** Optional day of the month, as typed. */
+  day: string;
+};
+
+function draftDate(d: Draft): string {
+  if (!d.month) return "";
+  const day = Number(d.day);
+  return normalizeTestimonialDate(d.day && day >= 1 ? `${d.month}-${String(day).padStart(2, "0")}` : d.month);
+}
+
+function draftFrom(t: WebsiteTestimonial | null): Draft {
+  const date = t?.date ?? "";
+  return {
+    id: t?.id ?? null,
+    quote: t?.quote ?? "",
+    name: t?.name ?? "",
+    title: t?.title ?? "",
+    month: date.slice(0, 7),
+    day: date.length === 10 ? String(Number(date.slice(8, 10))) : "",
+  };
+}
 
 function newId(): string {
   return `t${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
@@ -47,6 +81,7 @@ export function TestimonialsPanel({
       name: draft.name.trim(),
       title: draft.title.trim(),
       visible: draft.id ? items.find((t) => t.id === draft.id)?.visible ?? true : true,
+      date: draftDate(draft),
     };
     const next = draft.id ? items.map((t) => (t.id === draft.id ? row : t)) : [...items, row];
     // Adding the first review turns the section on (still a draft until Save Settings).
@@ -91,7 +126,37 @@ export function TestimonialsPanel({
           <Input id="testimonial-title" maxLength={WEBSITE_LIMITS.testimonialTitle} value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} placeholder="Realtor, Coastal Realty" />
         </div>
       </div>
-      <p className="text-xs text-muted">Only publish reviews — and names — your client has agreed to share publicly.</p>
+      {value.showDates ? (
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="space-y-1.5">
+            <Label htmlFor="testimonial-month">Review date (optional)</Label>
+            <Input
+              id="testimonial-month"
+              type="month"
+              value={draft.month}
+              onChange={(e) => setDraft({ ...draft, month: e.target.value, day: e.target.value ? draft.day : "" })}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="testimonial-day">Day (optional)</Label>
+            <Input
+              id="testimonial-day"
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={31}
+              disabled={!draft.month}
+              value={draft.day}
+              onChange={(e) => setDraft({ ...draft, day: e.target.value.replace(/\D/g, "").slice(0, 2) })}
+              placeholder="e.g. 14"
+            />
+          </div>
+          <p className="text-xs text-muted sm:col-span-2">
+            {draftDate(draft) ? `Shows as "${formatTestimonialDate(draftDate(draft))}".` : "Leave blank to show no date for this review."}
+          </p>
+        </div>
+      ) : null}
+      <p className="text-xs text-muted">Only publish reviews (and names) your client has agreed to share publicly.</p>
       <div className="flex gap-2">
         <Button type="button" size="sm" variant="accent" disabled={!draft.quote.trim()} onClick={save}>
           {draft.id ? "Update review" : "Add review"}
@@ -130,6 +195,7 @@ export function TestimonialsPanel({
                 <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                   <p className="min-w-0 truncate text-xs text-muted">
                     {[t.name, t.title].filter(Boolean).join(", ") || "No name shown"}
+                    {value.showDates && t.date ? ` · ${formatTestimonialDate(t.date)}` : ""}
                     {!t.visible ? " · Hidden" : ""}
                   </p>
                   <div className="flex items-center">
@@ -145,12 +211,12 @@ export function TestimonialsPanel({
                       size="icon"
                       className="h-8 w-8"
                       aria-label={t.visible ? "Hide from website" : "Show on website"}
-                      title={t.visible ? "Shown on your website — click to hide" : "Hidden — click to show"}
+                      title={t.visible ? "Shown on your website. Click to hide" : "Hidden. Click to show"}
                       onClick={() => setItems(items.map((x) => (x.id === t.id ? { ...x, visible: !x.visible } : x)))}
                     >
                       {t.visible ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
                     </Button>
-                    <Button type="button" variant="ghost" size="icon" className="h-8 w-8" aria-label="Edit review" onClick={() => setDraft({ id: t.id, quote: t.quote, name: t.name, title: t.title })}>
+                    <Button type="button" variant="ghost" size="icon" className="h-8 w-8" aria-label="Edit review" onClick={() => setDraft(draftFrom(t))}>
                       <Pencil className="h-4 w-4" />
                     </Button>
                     <Button
@@ -175,7 +241,7 @@ export function TestimonialsPanel({
         <div className="rounded-lg border border-dashed border-border p-5 text-center">
           <Quote className="mx-auto h-5 w-5 text-muted" />
           <p className="mt-2 text-sm font-medium text-heading">No reviews yet</p>
-          <p className="mt-1 text-xs text-muted">Paste a kind word from a client — a text, an email or an online review.</p>
+          <p className="mt-1 text-xs text-muted">Paste a kind word from a client: a text, an email or an online review.</p>
         </div>
       ) : null}
 
@@ -187,11 +253,25 @@ export function TestimonialsPanel({
           variant="outline"
           className="w-full"
           disabled={items.length >= WEBSITE_LIMITS.testimonialsMax}
-          onClick={() => setDraft({ id: null, quote: "", name: "", title: "" })}
+          onClick={() => setDraft(draftFrom(null))}
         >
           <Plus className="h-4 w-4" /> Add Testimonial
         </Button>
       ) : null}
+
+      <label className="flex items-center justify-between gap-3 text-sm">
+        <span>
+          Show review dates
+          <span className="block text-xs text-muted">Adds a date like &quot;March 2026&quot; under the name. Reviews without a date show none.</span>
+        </span>
+        <Switch
+          checked={value.showDates}
+          onCheckedChange={(showDates) => {
+            onChange({ ...value, showDates });
+            onPreview();
+          }}
+        />
+      </label>
 
       <GoogleReviewsLinkSetting value={value} onChange={onChange} onPreview={onPreview} />
 
@@ -234,7 +314,7 @@ function GoogleReviewsLinkSetting({ value, onChange, onPreview }: { value: Websi
     setLoading(false);
     const link = j.profileUrl || j.reviewUrl || "";
     if (!link) {
-      setError("No Google link saved yet — add it in Sites → SEO & Visibility → Business Profile, or paste it here.");
+      setError("No Google link saved yet. Add it in Sites → SEO & Visibility → Business Profile, or paste it here.");
       return;
     }
     setUrl(link);
@@ -248,7 +328,7 @@ function GoogleReviewsLinkSetting({ value, onChange, onPreview }: { value: Websi
           <Star className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" aria-hidden />
           <span>
             Link to your Google reviews
-            <span className="block text-xs text-muted">Adds a “Read our reviews on Google” button to this section — visitors see your genuine, complete reviews on Google.</span>
+            <span className="block text-xs text-muted">Adds a “Read our reviews on Google” button to this section, so visitors see your genuine, complete reviews on Google.</span>
           </span>
         </span>
         <Switch checked={g.enabled} onCheckedChange={(on) => apply(on, url)} disabled={!url.trim() && !g.enabled} />

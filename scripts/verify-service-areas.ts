@@ -10,6 +10,7 @@ import { LIBRARY, BENEFITS, SUPPORT, CONTENT_TEMPLATE_VERSION } from "../src/lib
 import {
   initializeFaq,
   normalizeFaq,
+  groupCitiesByState,
   normalizeServiceAreas,
   publishedFaqItems,
   uniqueAreaSlug,
@@ -323,6 +324,45 @@ check("city page: local work first, labeled honestly, nearby areas, FAQ placemen
   const override = buildServiceAreaPage({ view, website, city: { ...cities[0]!, headline: "Anything", seoTitle: "My Title", seoDescription: "My description." }, services: svc as never });
   assert.equal(override.seo.title, `My Title | ${view.business.name}`, "Advanced SEO title wins");
   assert.equal(override.seo.description, "My description.");
+});
+
+check("city order: A→Z by default, the business's own order once they reorder", () => {
+  const az = (geoId: string, city: string) => baseCity({ geoId, city, stateAbbr: "AZ", stateName: "Arizona", slug: `${city.toLowerCase().replace(/ /g, "-")}-az`, lat: null, lng: null });
+  const nv = baseCity({ geoId: "3240000", city: "Henderson", stateAbbr: "NV", stateName: "Nevada", slug: "henderson-nv", lat: null, lng: null });
+  const chandler = az("0412000", "Chandler");
+  const fountain = az("0425300", "Fountain Hills");
+  const gilbert = az("0427400", "Gilbert");
+  const mesa = az("0446000", "Mesa");
+  const scottsdale = az("0465000", "Scottsdale");
+  // Saved in the order added; Henderson, NV first so state groups show first-appearance order.
+  const stored = [nv, scottsdale, mesa, chandler, gilbert, fountain];
+  const viewFor = (serviceAreas: Record<string, unknown>) =>
+    buildSiteView({ website: mergeWebsiteSettings({ serviceAreas: { enabled: true, seed: "abcd", ...serviceAreas } } as never), business, services: [], portfolio: [], links: { clientLogin: "/login", request: "/request" } });
+
+  // Missing, unknown and invalid values all read as alphabetical, so existing sites don't change.
+  assert.equal(mergeWebsiteSettings(null).serviceAreas.order, "alphabetical");
+  assert.equal(normalizeServiceAreas({ cities: stored }).order, "alphabetical");
+  assert.equal(normalizeServiceAreas({ cities: stored, order: "random" }).order, "alphabetical");
+  const alpha = viewFor({ cities: stored }).serviceAreas!;
+  assert.equal(alpha.order, "alphabetical");
+  assert.deepEqual(alpha.areas.map((a) => a.city), ["Chandler", "Fountain Hills", "Gilbert", "Mesa", "Scottsdale", "Henderson"]);
+  assert.deepEqual(groupCitiesByState(alpha.areas, alpha.order).map((g) => g.abbr), ["AZ", "NV"]);
+
+  // Custom: array order is kept through normalization and the public view (Gilbert, Mesa dragged above Fountain Hills).
+  const mine = [chandler, gilbert, mesa, fountain, scottsdale, nv];
+  const saved = normalizeServiceAreas({ cities: mine, order: "custom" });
+  assert.equal(saved.order, "custom");
+  assert.deepEqual(saved.cities.map((c) => c.city), ["Chandler", "Gilbert", "Mesa", "Fountain Hills", "Scottsdale", "Henderson"]);
+  const custom = viewFor({ cities: mine, order: "custom" }).serviceAreas!;
+  assert.equal(custom.order, "custom");
+  assert.deepEqual(custom.areas.map((a) => a.city), ["Chandler", "Gilbert", "Mesa", "Fountain Hills", "Scottsdale", "Henderson"]);
+
+  // Grouped layouts: states by their first city, the business's order inside each state.
+  const grouped = groupCitiesByState(viewFor({ cities: stored, order: "custom" }).serviceAreas!.areas, "custom");
+  assert.deepEqual(grouped.map((g) => g.abbr), ["NV", "AZ"]);
+  assert.deepEqual(grouped[1]!.areas.map((a) => a.city), ["Scottsdale", "Mesa", "Chandler", "Gilbert", "Fountain Hills"]);
+  const mixed = groupCitiesByState([chandler, nv, gilbert], "custom");
+  assert.deepEqual(mixed.map((g) => [g.abbr, g.areas.map((a) => a.city)]), [["AZ", ["Chandler", "Gilbert"]], ["NV", ["Henderson"]]]);
 });
 
 check("FAQ: starred questions go to the homepage and city pages; none starred → first six", () => {

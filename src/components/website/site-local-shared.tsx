@@ -13,6 +13,7 @@
 import { useId, useMemo, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import type { SiteAreaSummary, SiteFaqItem, SiteView } from "@/lib/website/view";
 import type { SiteServiceAreaPage } from "@/lib/website/local-pages";
+import { groupCitiesByState, type ServiceAreaOrder } from "@/lib/website/local-settings";
 import { cn } from "@/lib/utils";
 import { SiteLink } from "@/components/website/site-ui";
 
@@ -145,14 +146,9 @@ export function useAreaSearch(areas: SiteAreaSummary[]) {
   };
 }
 
-export function groupAreasByState(areas: SiteAreaSummary[]): { state: string; abbr: string; areas: SiteAreaSummary[] }[] {
-  const map = new Map<string, { state: string; abbr: string; areas: SiteAreaSummary[] }>();
-  for (const a of areas) {
-    const g = map.get(a.stateAbbr) ?? { state: a.stateName, abbr: a.stateAbbr, areas: [] };
-    g.areas.push(a);
-    map.set(a.stateAbbr, g);
-  }
-  return [...map.values()].sort((x, y) => x.state.localeCompare(y.state));
+/** State groups for the Service Areas page: A→Z, or by first appearance when the business set its own order. */
+export function groupAreasByState(areas: SiteAreaSummary[], order: ServiceAreaOrder = "alphabetical"): { state: string; abbr: string; areas: SiteAreaSummary[] }[] {
+  return groupCitiesByState(areas, order);
 }
 
 export function AreaSearchInput({
