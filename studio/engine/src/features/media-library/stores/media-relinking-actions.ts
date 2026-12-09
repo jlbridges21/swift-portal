@@ -10,6 +10,7 @@ import { loadMediaLibraryService } from './media-library-service-access'
 import { getMediaRelinkingTimelineActions } from './media-relinking-timeline-actions'
 import { blobUrlManager } from '@/infrastructure/browser/blob-url-manager'
 import { createLogger } from '@/shared/logging/logger'
+import { isMediaRestoring } from '@/shootportal/restoring-media'
 
 const logger = createLogger('MediaRelinkingActions')
 
@@ -146,6 +147,8 @@ export function createRelinkingActions(
 > {
   return {
     markMediaBroken: (id: string, info: BrokenMediaInfo) => {
+      // ShootPortal: media still downloading from ShootPortal is not missing.
+      if (isMediaRestoring(id)) return
       set((state) => {
         // Don't add if already marked
         if (state.brokenMediaIds.includes(id)) {

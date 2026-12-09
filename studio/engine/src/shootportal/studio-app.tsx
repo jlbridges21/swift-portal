@@ -8,6 +8,7 @@
 
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react'
 import { exitToShootPortal, isLeavingStudio } from './exit'
+import { doneRestoring, markRestoring } from './restoring-media'
 import { RouterProvider, createMemoryHistory, createRouter } from '@tanstack/react-router'
 import { toast } from 'sonner'
 import { Loader2 } from 'lucide-react'
@@ -62,34 +63,50 @@ function useEditorRouter(projectId: string) {
 async function restoreInBackground(hydrate: HydrateResult): Promise<void> {
   if (hydrate.missingLocal.length > 0) {
     toast.warning(
-      `${hydrate.missingLocal.length} clip${hydrate.missingLocal.length === 1 ? '' : 's'} came from another computer`,
+      `${hydrate.missingLocal.length} file${hydrate.missingLocal.length === 1 ? '' : 's'} added from a computer ${hydrate.missingLocal.length === 1 ? 'is' : 'are'} not in this browser`,
       {
         description:
-          'Their original files are not on this computer. Use “Relink” on the red clips to point Studio at your copies.',
+          'Files added from your computer stay on that computer and browser; only media from your ShootPortal library downloads automatically. Use “Relink” on the red clips to point Studio at your copies.',
         duration: 12_000,
       },
     )
   }
   if (hydrate.downloads.length === 0) return
-  const toastId = toast.loading(`Downloading ${hydrate.downloads.length} file(s) from ShootPortal…`)
+  const { useMediaLibraryStore } = await import('@/features/media-library/stores/media-library-store')
+  const total = hydrate.downloads.length
+  const label = (done: number) => `Getting your media from ShootPortal (${done} of ${total})…`
+  const toastId = toast.loading(label(0), {
+    description: 'This browser has no copy of this video’s files yet. You can keep working while they download.',
+  })
   let restored = 0
-  for (const { mediaId, entry } of hydrate.downloads) {
-    try {
-      if (await restoreCloudMedia(mediaId, entry)) restored += 1
-    } catch {
-      /* counted below */
+  let finished = 0
+  const queue = [...hydrate.downloads]
+  // Two downloads at a time: faster than one by one without starving playback.
+  const worker = async () => {
+    for (let next = queue.shift(); next; next = queue.shift()) {
+      try {
+        if (await restoreCloudMedia(next.mediaId, next.entry)) {
+          restored += 1
+          useMediaLibraryStore.getState().markMediaHealthy(next.mediaId)
+        }
+      } catch {
+        /* counted below */
+      }
+      doneRestoring(next.mediaId)
+      finished += 1
+      toast.loading(label(finished), { id: toastId })
     }
   }
-  const failed = hydrate.downloads.length - restored
+  await Promise.all([worker(), worker()])
+  const failed = total - restored
   if (failed > 0) {
     toast.error(`${failed} file(s) could not be downloaded`, {
       id: toastId,
       description: 'They may have been deleted from your media library. Reopen to retry.',
     })
   } else {
-    toast.success('All media is ready', { id: toastId })
+    toast.success('All media is ready', { id: toastId, description: undefined })
   }
-  const { useMediaLibraryStore } = await import('@/features/media-library/stores/media-library-store')
   const store = useMediaLibraryStore.getState() as unknown as { loadMediaItems?: () => Promise<void> }
   await store.loadMediaItems?.().catch(() => undefined)
 }
@@ -141,6 +158,8 @@ export function StudioApp() {
         hydrate.isNewProject &&
         (config.project.creationMode === 'quick' || config.project.creationMode === 'template')
       setState(needsWizard ? { kind: 'wizard', hydrate } : { kind: 'ready', hydrate })
+      // Mark before the editor mounts, so its first media check doesn't flag them as missing.
+      markRestoring(hydrate.downloads.map((d) => d.mediaId))
       void restoreInBackground(hydrate)
     })().catch((error: unknown) => {
       setState({

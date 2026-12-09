@@ -54,3 +54,4 @@
 - Repo-wide guards with pre-existing failures on main (`eslint` on `seo-dashboard.tsx`, `verify-staff-scope-endpoints.ts`, 179 tenant-lint findings) are unchanged by Studio; Studio adds none.
 - **Closing a gap** moves only the clips on that track (and clips linked to them). Titles, music and other tracks keep their times, so they can end up out of step with the video after a gap is closed.
 - **Making room for a transition** shortens the timeline by the frames it trims. Titles on other tracks don't move with the clips.
+- **Each web address has its own local copies.** Browsers keep Studio's working files separately per address, and every Vercel preview deploy has a new address. Opening a video on a new address (or a new computer or browser) re-downloads its ShootPortal library media, music and brand images automatically; files added from a computer can't be re-downloaded and must be relinked. On the production domain this only happens on a new computer or browser.
