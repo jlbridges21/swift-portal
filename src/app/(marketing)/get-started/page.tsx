@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ReviewStack } from "@/components/marketing/testimonials";
 import { Check } from "lucide-react";
 import { BrandProvider } from "@/components/brand/brand-provider";
 import { MarketingShell } from "@/components/marketing/marketing-chrome";
@@ -159,6 +160,8 @@ export default async function GetStartedPage({
               {offerParts.length ? `Subscribe & Save: new accounts that subscribe today, or before their free trial ends, get ${offerParts.join(", or ")}. ` : ""}
               Secure checkout through Stripe. Your subscription starts as soon as payment goes through.
             </p>
+
+            <ReviewStack excerpt="pricing" className="mx-auto mt-12 max-w-xl" />
 
             {trialDays > 0 ? (
               <div className="mx-auto mt-12 max-w-xl rounded-2xl border border-dashed border-[#CBD5E1] bg-white/70 px-6 py-5 text-center">

@@ -12,7 +12,7 @@ import {
   ToolCard,
   Yes,
 } from "@/components/blog/article-parts";
-import { BestFitPanel, ProductCallout, TrialCard } from "@/components/blog/conversion-parts";
+import { BestFitPanel, BlogReview, ProductCallout, TrialCard } from "@/components/blog/conversion-parts";
 import { ProductPreview } from "@/components/blog/product-preview";
 import { AllInOnePlatform, AppScreen, TwoSidedScreens } from "@/components/blog/app-screen";
 
@@ -599,6 +599,7 @@ export const article: BlogArticle = {
             title="What one ShootPortal plan replaces"
             intro="Aryeo covers ordering and delivery. ShootPortal also covers the website, town pages, booking with drive time, editing, video review and listing marketing you'd otherwise pay for separately."
           />
+          <BlogReview excerpt="pricing" />
           <TrialCard
             trialDays={ctx.trialDays}
             title="Send your next listing through ShootPortal"

@@ -319,7 +319,8 @@ export default async function PhotographyClientPortalPage() {
         <PageClose
           ctx={ctx}
           ctaPrefix={`seo:${PAGE.key}`}
-          testimonials={["Jason Farrier"]}
+          testimonials={["Brenden B.", "Jason Farrier"]}
+          testimonialExcerpt="delivery"
           faqTitle="Photography client portal questions"
           faq={[
             {

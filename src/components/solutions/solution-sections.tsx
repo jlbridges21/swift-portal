@@ -7,6 +7,7 @@ import { getArticle, toCardData } from "@/lib/blog/registry";
 import { getResource, type ResourceId } from "@/lib/resources/registry";
 import { getTool, type ToolKey } from "@/lib/tools/registry";
 import { Testimonials } from "@/components/marketing/testimonials";
+import type { TestimonialExcerpt } from "@/lib/testimonials";
 import type { BlogSlug } from "@/lib/blog/slugs";
 import type { BlogRenderContext } from "@/lib/blog/types";
 import { getSolutionPage, type SolutionKey } from "@/lib/solutions";
@@ -675,6 +676,7 @@ export function PageClose({
   faq,
   keepReading,
   testimonials,
+  testimonialExcerpt,
   finalTitle,
   finalBody,
   finalSecondary,
@@ -688,6 +690,8 @@ export function PageClose({
   keepReading: KeepReadingLinks;
   /** Customer names from src/lib/testimonials.ts; omit to show all. Pass [] to hide. */
   testimonials?: readonly string[];
+  /** Which sentences of the featured review to show (verbatim excerpts in src/lib/testimonials.ts). */
+  testimonialExcerpt?: TestimonialExcerpt;
   finalTitle: string;
   finalBody: ReactNode;
   finalSecondary?: { href: string; label: string };
@@ -697,7 +701,7 @@ export function PageClose({
   }
   return (
     <>
-      {testimonials && testimonials.length === 0 ? null : <Testimonials only={testimonials} />}
+      {testimonials && testimonials.length === 0 ? null : <Testimonials only={testimonials} excerpt={testimonialExcerpt} />}
       <PriceBand ctx={ctx} ctaId={`${ctaPrefix}:pricing`} />
       <Section eyebrow="FAQ" title={faqTitle}>
         <SolutionFaq items={faq.slice(0, 5)} />

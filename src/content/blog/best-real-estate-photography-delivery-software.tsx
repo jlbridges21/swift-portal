@@ -14,7 +14,7 @@ import {
   Yes,
 } from "@/components/blog/article-parts";
 import { DeliveryPathDiagram } from "@/components/blog/diagrams";
-import { BestFitPanel, ProductCallout, TrialCard, WorkflowCoverageMap } from "@/components/blog/conversion-parts";
+import { BestFitPanel, BlogReview, ProductCallout, TrialCard, WorkflowCoverageMap } from "@/components/blog/conversion-parts";
 import { AllInOnePlatform, AppScreen, TwoSidedScreens } from "@/components/blog/app-screen";
 
 export const article: BlogArticle = {
@@ -786,6 +786,7 @@ export const article: BlogArticle = {
             If Zillow Showcase is a hard requirement in your market, look at Aryeo. For everyone else,{" "}
             <SiteLink href="/how-it-works">see how ShootPortal works</SiteLink> and run your next listing through it.
           </p>
+          <BlogReview excerpt="delivery" />
           <TrialCard
             trialDays={ctx.trialDays}
             title="Deliver your next listing from one link"

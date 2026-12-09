@@ -366,7 +366,7 @@ export default async function DroneBusinessManagementSoftwarePage() {
         <PageClose
           ctx={ctx}
           ctaPrefix={`seo:${PAGE.key}`}
-          testimonials={["Precise Vision Solutions"]}
+          testimonials={["Brenden B.", "Precise Vision Solutions"]}
           faqTitle="Drone business management software questions"
           faq={[
             {

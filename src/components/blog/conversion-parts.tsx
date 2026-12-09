@@ -17,6 +17,8 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { ReviewCard } from "@/components/marketing/testimonials";
+import type { TestimonialExcerpt } from "@/lib/testimonials";
 
 /**
  * Conversion building blocks for blog articles. Every product statement in
@@ -280,6 +282,19 @@ export function MidArticleCta({
         </Link>
         <span className="text-xs text-[#64748B]">No credit card required</span>
       </div>
+    </aside>
+  );
+}
+
+/**
+ * A verified customer review (the featured G2 review), with the sentences that fit the article.
+ * Quotes come verbatim from src/lib/testimonials.ts.
+ */
+export function BlogReview({ excerpt }: { excerpt?: TestimonialExcerpt }) {
+  return (
+    <aside className="mk-reveal !mt-8" aria-label="Customer review">
+      <p className="text-[0.7rem] font-bold uppercase tracking-[0.14em] text-[#4F46E5]">From a ShootPortal customer</p>
+      <ReviewCard excerpt={excerpt} className="mt-2 leading-normal" />
     </aside>
   );
 }
