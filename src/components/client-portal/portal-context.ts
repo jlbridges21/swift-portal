@@ -5,6 +5,8 @@ import type { VideoGridEntry } from "@/components/projects/video-grid";
 import type { MediaAsset, Payment, ProjectQuote, Revision } from "@/lib/types";
 import type { VideoReviewListItem } from "@/lib/video-reviews";
 import type { PortalFinancialState } from "@/components/client-portal/portal-financial-state";
+import type { DeliverableReviewController } from "@/components/projects/media-viewer/use-deliverable-review";
+import type { ReviewAssetType } from "@/lib/asset-review-shared";
 
 export type PortalTab = "gallery" | "photos" | "videos" | "tours" | "models" | "marketing" | "files" | "pay";
 
@@ -86,6 +88,19 @@ export type PortalCtx = Required<
   marketingProducts: ("website" | "social")[];
   /** Anonymous link viewer: token API routes + sign-in link. Null for signed-in viewers. */
   publicLink: PortalPublicLink | null;
+  /**
+   * Deliverable review (project in review or awaiting payment, for the project's own client):
+   * thumbnails open the review viewer and show approved / comment badges. Undefined otherwise.
+   */
+  review?: PortalReview;
+};
+
+export type PortalReview = {
+  controller: DeliverableReviewController;
+  /** Open the review viewer at this item. */
+  open: (type: ReviewAssetType, id: string) => void;
+  /** Open the review viewer at the first item that isn't approved yet. */
+  openFirstPending: () => void;
 };
 
 export type PortalPublicLink = {

@@ -13,7 +13,7 @@ import {
 } from "@/lib/client-favorites";
 
 /**
- * Client photo favorites for one project.
+ * Client photo and video favorites for one project.
  *
  * GET   business (owner/admin/assigned staff): every client's likes, read-only.
  *       assigned client: their own liked photo ids.
@@ -77,15 +77,18 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const db = await createTenantServiceClient(tenant.businessId);
   const [{ data: asset }, { data: project }] = await Promise.all([
     db.from("media_assets").select("id, project_id, media_type, visibility").eq("id", mediaAssetId).maybeSingle(),
-    db.from("projects").select("id, client_section_photos").eq("id", projectId).maybeSingle(),
+    db.from("projects").select("id, client_section_photos, client_section_videos").eq("id", projectId).maybeSingle(),
   ]);
+  // Photos and videos can both be hearted (the table is keyed on the media asset id).
+  const sections = project ? mediaSectionsFromProject(project) : null;
+  const sectionVisible =
+    asset?.media_type === "photo" ? sections?.photos : asset?.media_type === "video" ? sections?.videos : false;
   if (
     !asset ||
     !project ||
     asset.project_id !== projectId ||
-    asset.media_type !== "photo" ||
-    !isClientVisibleMedia(asset as Parameters<typeof isClientVisibleMedia>[0]) ||
-    !mediaSectionsFromProject(project).photos
+    !sectionVisible ||
+    !isClientVisibleMedia(asset as Parameters<typeof isClientVisibleMedia>[0])
   ) {
     return NextResponse.json({ error: "Photo not found" }, { status: 404 });
   }

@@ -143,6 +143,7 @@ const SERVICE_ROLE_ALLOWLIST = new Set([
   "src/lib/notifications.ts",
   "src/app/api/cron/workflow-reminders/route.ts",
   "src/app/api/cron/video-review-notifications/route.ts",
+  "src/lib/asset-review-comments.ts",
   "src/app/api/cron/platform-lifecycle/route.ts",
   "src/app/api/cron/google-calendar/route.ts",
   "src/app/api/cron/partner-payouts/route.ts",
@@ -246,6 +247,9 @@ const FROM_UNSCOPED_ALLOWLIST = new Set([
   // Cron: cross-tenant lookup of which businesses have due batches (business_id only); the flush
   // itself runs per tenant through createTenantServiceClient.
   "src/app/api/cron/video-review-notifications/route.ts",
+  // Cron: cross-tenant read of review comments still waiting for their batched email; each
+  // project's send (claim + notify) runs per tenant through createTenantServiceClient.
+  "src/lib/asset-review-comments.ts",
   // Interface rollout (v121): platform/user-scoped tables + super-admin adoption counts.
   "src/lib/ui-rollout-server.ts",
   // Super-admin analytics: cross-tenant first-project dates (business_id, created_at only).

@@ -1,10 +1,10 @@
 "use client";
 
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
-import { ChevronLeft, ChevronRight, Download, Heart, ZoomIn } from "lucide-react";
+import { Download, ZoomIn } from "lucide-react";
 import type { ClientFavoritesController } from "@/components/projects/use-client-favorites";
-import { Button } from "@/components/ui/button";
-import { SafeAreaCloseButton } from "@/components/ui/safe-area-close-button";
+import { MediaViewer } from "@/components/projects/media-viewer/media-viewer";
+import { FavoriteHeart } from "@/components/projects/media-viewer/favorite-heart";
 import { MediaThumbnailSkeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
 import { RemoteImage } from "@/components/ui/remote-image";
@@ -15,10 +15,9 @@ import { cn } from "@/lib/utils";
 import { ExpandableMediaList } from "@/components/projects/expandable-media-list";
 import { Images } from "lucide-react";
 import { createThumbRequestQueue, getCachedThumbUrl } from "@/lib/media-thumb-client";
-import { downloadMediaAsset } from "@/lib/download";
 import { formatFileSize } from "@/lib/brand";
-import { DownloadQualityDialog } from "@/components/projects/download-quality-dialog";
-import type { DownloadQuality } from "@/lib/download-quality";
+
+export { FavoriteHeart };
 
 /** Consistent responsive grid for photo galleries */
 export const PHOTO_GRID_CLASS =
@@ -52,6 +51,13 @@ interface PhotoGalleryProps {
   gridClassName?: string;
   mosaicCount?: number;
   onMore?: () => void;
+  /**
+   * Open a photo somewhere else instead of the built-in viewer (the client review opens the
+   * review viewer at that photo).
+   */
+  onOpen?: (photo: MediaAsset, index: number) => void;
+  /** Small state pills over each thumbnail (review: approved / comments). */
+  renderBadges?: (photo: MediaAsset) => React.ReactNode;
 }
 
 export function PhotoGallery({
@@ -67,8 +73,11 @@ export function PhotoGallery({
   gridClassName,
   mosaicCount = 7,
   onMore,
+  onOpen,
+  renderBadges,
 }: PhotoGalleryProps) {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const viewerItems = useMemo(() => photos.map((asset) => ({ kind: "photo" as const, asset })), [photos]);
   const [thumbUrls, setThumbUrls] = useState<Record<string, string>>({});
   const [fullUrls, setFullUrls] = useState<Record<string, string>>({});
   const [loadErrors, setLoadErrors] = useState<Record<string, boolean>>({});
@@ -134,50 +143,46 @@ export function PhotoGallery({
     );
   }
 
-  const renderThumbnail = (photo: MediaAsset, index: number, className?: string) =>
-    favorites ? (
-      // The heart sits beside (not inside) the thumbnail button, so liking never opens the viewer.
-      <div key={`gallery-${photo.project_id}-${photo.id}-${index}`} className={cn("relative", className)}>
-        <PhotoThumbnail
-          photo={photo}
-          thumbUrl={thumbUrls[photo.id]}
-          failed={loadErrors[photo.id]}
-          loading={loadingIds.has(photo.id) && !thumbUrls[photo.id]}
-          onLoadThumb={() => loadThumb(photo)}
-          onClick={async () => {
-            const url = await loadFull(photo);
-            if (url) setLightboxIndex(index);
-          }}
-          downloadsAllowed={downloadsAllowed}
-          className="w-full"
-        />
-        <FavoriteHeart
-          liked={favorites.isFavorite(photo.id)}
-          onToggle={() => favorites.toggle(photo.id)}
-          label={mediaDisplayName(photo)}
-          className="absolute right-2 top-2"
-        />
-      </div>
-    ) : (
-    <PhotoThumbnail
-      key={`gallery-${photo.project_id}-${photo.id}-${index}`}
-      photo={photo}
-      thumbUrl={thumbUrls[photo.id]}
-      failed={loadErrors[photo.id]}
-      loading={loadingIds.has(photo.id) && !thumbUrls[photo.id]}
-      onLoadThumb={() => loadThumb(photo)}
-      onClick={async () => {
-        const url = await loadFull(photo);
-        if (url) setLightboxIndex(index);
-      }}
-      downloadsAllowed={downloadsAllowed}
-      className={className}
-    />
-  );
-
   const openAt = async (photo: MediaAsset, index: number) => {
+    if (onOpen) {
+      onOpen(photo, index);
+      return;
+    }
     const url = await loadFull(photo);
     if (url) setLightboxIndex(index);
+  };
+
+  const renderThumbnail = (photo: MediaAsset, index: number, className?: string) => {
+    const badges = renderBadges?.(photo);
+    const thumb = (
+      <PhotoThumbnail
+        key={favorites || badges ? undefined : `gallery-${photo.project_id}-${photo.id}-${index}`}
+        photo={photo}
+        thumbUrl={thumbUrls[photo.id]}
+        failed={loadErrors[photo.id]}
+        loading={loadingIds.has(photo.id) && !thumbUrls[photo.id]}
+        onLoadThumb={() => loadThumb(photo)}
+        onClick={() => void openAt(photo, index)}
+        downloadsAllowed={downloadsAllowed}
+        className={favorites || badges ? "w-full" : className}
+      />
+    );
+    if (!favorites && !badges) return thumb;
+    // The heart sits beside (not inside) the thumbnail button, so liking never opens the viewer.
+    return (
+      <div key={`gallery-${photo.project_id}-${photo.id}-${index}`} className={cn("relative", className)}>
+        {thumb}
+        {favorites ? (
+          <FavoriteHeart
+            liked={favorites.isFavorite(photo.id)}
+            onToggle={() => favorites.toggle(photo.id)}
+            label={mediaDisplayName(photo)}
+            className="absolute right-2 top-2"
+          />
+        ) : null}
+        {badges ? <div className="pointer-events-none absolute bottom-2 left-2 z-10">{badges}</div> : null}
+      </div>
+    );
   };
 
   let body: React.ReactNode;
@@ -270,8 +275,8 @@ export function PhotoGallery({
     <>
       {body}
       {safeLightboxIndex !== null && (
-        <PhotoLightbox
-          photos={photos}
+        <MediaViewer
+          items={viewerItems}
           currentIndex={safeLightboxIndex}
           thumbUrls={thumbUrls}
           fullUrls={fullUrls}
@@ -285,52 +290,6 @@ export function PhotoGallery({
         />
       )}
     </>
-  );
-}
-
-/** Outline heart → filled heart. Saves immediately; a short pop confirms the change. */
-export function FavoriteHeart({
-  liked,
-  onToggle,
-  label,
-  className,
-  size = "sm",
-}: {
-  liked: boolean;
-  onToggle: () => void;
-  label: string;
-  className?: string;
-  size?: "sm" | "lg";
-}) {
-  const [pop, setPop] = useState(0);
-  return (
-    <button
-      type="button"
-      aria-pressed={liked}
-      aria-label={liked ? `Remove ${label} from favorites` : `Add ${label} to favorites`}
-      title={liked ? "Remove from favorites" : "Add to favorites"}
-      onPointerDown={(e) => e.stopPropagation()}
-      onTouchStart={(e) => e.stopPropagation()}
-      onTouchEnd={(e) => e.stopPropagation()}
-      onClick={(e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        setPop((n) => n + 1);
-        onToggle();
-      }}
-      className={cn(
-        "z-10 flex items-center justify-center rounded-full shadow-sm backdrop-blur transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-accent",
-        size === "lg" ? "h-11 w-11" : "h-9 w-9",
-        liked ? "bg-accent text-white hover:bg-accent-hover" : "bg-black/35 text-white hover:bg-black/55",
-        className
-      )}
-    >
-      <Heart
-        key={pop}
-        className={cn(size === "lg" ? "h-5 w-5" : "h-4 w-4", liked && "fill-current", pop > 0 && "sp-heart-pop")}
-        aria-hidden
-      />
-    </button>
   );
 }
 
@@ -410,252 +369,5 @@ function PhotoThumbnail({
         <MediaThumbnailSkeleton className="h-full w-full rounded-xl" />
       ) : null}
     </button>
-  );
-}
-
-function PhotoLightbox({
-  photos,
-  currentIndex,
-  thumbUrls,
-  fullUrls,
-  loadFull,
-  loadThumb,
-  onClose,
-  onNavigate,
-  downloadsAllowed = true,
-  downloadApiBase,
-  favorites,
-}: {
-  favorites?: ClientFavoritesController;
-  photos: MediaAsset[];
-  currentIndex: number;
-  thumbUrls: Record<string, string>;
-  fullUrls: Record<string, string>;
-  loadFull: (a: MediaAsset) => Promise<string | null>;
-  loadThumb: (a: MediaAsset) => void;
-  onClose: () => void;
-  onNavigate: (i: number) => void;
-  downloadsAllowed?: boolean;
-  downloadApiBase?: string;
-}) {
-  const [qualityOpen, setQualityOpen] = useState(false);
-  const photo = photos[currentIndex];
-  const [url, setUrl] = useState<string | undefined>(fullUrls[photo.id]);
-  const [scale, setScale] = useState(1);
-  const [dragY, setDragY] = useState(0);
-  const touchStart = useRef<{ x: number; y: number; t: number } | null>(null);
-  const lastTap = useRef(0);
-
-  const goPrev = useCallback(() => {
-    if (currentIndex > 0) onNavigate(currentIndex - 1);
-  }, [currentIndex, onNavigate]);
-
-  const goNext = useCallback(() => {
-    if (currentIndex < photos.length - 1) onNavigate(currentIndex + 1);
-  }, [currentIndex, photos.length, onNavigate]);
-
-  useEffect(() => {
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, []);
-
-  useEffect(() => {
-    setScale(1);
-    setDragY(0);
-    const p = photos[currentIndex];
-    if (fullUrls[p.id]) {
-      setUrl(fullUrls[p.id]);
-    } else {
-      setUrl(undefined);
-      loadFull(p).then((u) => {
-        if (u) setUrl(u);
-      });
-    }
-  }, [currentIndex, photos, fullUrls, loadFull]);
-
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") onClose();
-      if (e.key === "ArrowLeft") goPrev();
-      if (e.key === "ArrowRight") goNext();
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose, goPrev, goNext]);
-
-  useEffect(() => {
-    photos.forEach((p) => loadThumb(p));
-  }, [photos, loadThumb]);
-
-  function onTouchStart(e: React.TouchEvent) {
-    if (scale > 1) return;
-    const t = e.touches[0];
-    touchStart.current = { x: t.clientX, y: t.clientY, t: Date.now() };
-  }
-
-  function onTouchMove(e: React.TouchEvent) {
-    if (!touchStart.current || scale > 1) return;
-    const t = e.touches[0];
-    const dy = t.clientY - touchStart.current.y;
-    if (dy > 0) setDragY(dy);
-  }
-
-  function onTouchEnd(e: React.TouchEvent) {
-    if (!touchStart.current) return;
-    const t = e.changedTouches[0];
-    const dx = t.clientX - touchStart.current.x;
-    const dy = t.clientY - touchStart.current.y;
-    const dt = Date.now() - touchStart.current.t;
-
-    if (scale === 1 && dy > 80 && Math.abs(dy) > Math.abs(dx)) {
-      onClose();
-      touchStart.current = null;
-      return;
-    }
-
-    if (scale === 1 && dt < 300 && Math.abs(dx) > 50) {
-      if (dx < 0) goNext();
-      else goPrev();
-    }
-
-    const now = Date.now();
-    if (now - lastTap.current < 300) {
-      setScale((s) => (s > 1 ? 1 : 2));
-    }
-    lastTap.current = now;
-
-    setDragY(0);
-    touchStart.current = null;
-  }
-
-  const dismissOpacity = Math.max(0.3, 1 - dragY / 280);
-
-  return (
-    <div
-      className="fixed inset-0 z-[200] flex flex-col bg-black"
-      style={{
-        opacity: dismissOpacity,
-        paddingTop: "env(safe-area-inset-top, 0px)",
-        paddingBottom: "env(safe-area-inset-bottom, 0px)",
-        paddingLeft: "env(safe-area-inset-left, 0px)",
-        paddingRight: "env(safe-area-inset-right, 0px)",
-      }}
-      onTouchStart={onTouchStart}
-      onTouchMove={onTouchMove}
-      onTouchEnd={onTouchEnd}
-    >
-      <SafeAreaCloseButton onClick={onClose} />
-
-      <div
-        className="flex items-center justify-between gap-3 px-4 pb-3"
-        style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 56px)" }}
-      >
-        <span className="min-w-0 truncate text-sm text-white/80 pr-14">
-          {mediaDisplayName(photo)}
-        </span>
-      </div>
-
-      <div className="relative flex flex-1 items-center justify-center overflow-hidden px-2 sm:px-12">
-        {currentIndex > 0 && (
-          <button
-            type="button"
-            onClick={goPrev}
-            className="absolute left-2 top-1/2 z-10 flex min-h-11 min-w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 sm:left-4"
-            aria-label="Previous photo"
-          >
-            <ChevronLeft className="h-7 w-7" />
-          </button>
-        )}
-        {currentIndex < photos.length - 1 && (
-          <button
-            type="button"
-            onClick={goNext}
-            className="absolute right-2 top-1/2 z-10 flex min-h-11 min-w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 sm:right-4"
-            aria-label="Next photo"
-          >
-            <ChevronRight className="h-7 w-7" />
-          </button>
-        )}
-        <div
-          className="relative h-full w-full max-w-6xl transition-transform duration-200"
-          style={{ transform: `translateY(${dragY}px) scale(${scale})` }}
-        >
-          {url ? (
-            <RemoteImage
-              src={url}
-              alt={photo.alt_text || mediaDisplayName(photo)}
-              fill
-              className="object-contain"
-              sizes="100vw"
-              priority
-            />
-          ) : (
-            <div className="flex h-full items-center justify-center">
-              <MediaThumbnailSkeleton className="h-48 w-64 rounded-xl bg-white/10" />
-            </div>
-          )}
-        </div>
-      </div>
-
-      <div className="flex gap-2 overflow-x-auto border-t border-white/10 px-4 py-3">
-        {photos.map((p, i) => (
-          <button
-            key={p.id}
-            type="button"
-            onClick={() => onNavigate(i)}
-            className={cn(
-              "relative h-14 w-20 shrink-0 overflow-hidden rounded-lg ring-2 transition min-h-11",
-              i === currentIndex ? "ring-white" : "ring-transparent opacity-60 hover:opacity-100"
-            )}
-          >
-            {thumbUrls[p.id] ? (
-              <RemoteImage src={thumbUrls[p.id]} alt="" fill className="object-cover" sizes="80px" />
-            ) : (
-              <div className="h-full w-full bg-white/10" />
-            )}
-          </button>
-        ))}
-      </div>
-
-      <div className="flex flex-wrap items-center justify-center gap-4 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-2">
-        <span className="text-sm text-white/70">
-          {currentIndex + 1} / {photos.length}
-        </span>
-        {favorites ? (
-          <span className="flex items-center gap-2 text-sm text-white/80">
-            <FavoriteHeart
-              size="lg"
-              liked={favorites.isFavorite(photo.id)}
-              onToggle={() => favorites.toggle(photo.id)}
-              label={mediaDisplayName(photo)}
-            />
-            {favorites.isFavorite(photo.id) ? "Favorited" : "Favorite"}
-          </span>
-        ) : null}
-        {!downloadsAllowed && <span className="text-xs text-white/50">Preview only</span>}
-        {downloadsAllowed && url && (
-          <Button
-            variant="outline"
-            size="sm"
-            className="min-h-11 border-white/20 bg-white/10 text-white hover:bg-white/20"
-            onClick={() => setQualityOpen(true)}
-          >
-            <Download className="h-4 w-4" /> Download
-          </Button>
-        )}
-      </div>
-
-      <DownloadQualityDialog
-        open={qualityOpen}
-        onClose={() => setQualityOpen(false)}
-        title="Download photo"
-        confirmLabel="Download"
-        onConfirm={(quality: DownloadQuality) => {
-          void downloadMediaAsset(photo, { quality, apiBase: downloadApiBase });
-        }}
-      />
-    </div>
   );
 }
