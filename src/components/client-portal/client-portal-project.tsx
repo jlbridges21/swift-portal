@@ -1,5 +1,6 @@
 "use client";
 
+import { fetchVideoPlayback } from "@/lib/video-stream/client";
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -277,6 +278,16 @@ export function ClientPortalProject(props: ProjectPageClientProps) {
     [downloadsUnlocked, downloadApiBase]
   );
 
+  /** Video player source incl. the optional fast-playback stream (VIDEO_STREAMING_ENABLED). */
+  const getVideoPlayback = useCallback(
+    (asset: MediaAsset) => {
+      const preview = !downloadsUnlocked;
+      const base = downloadApiBase ?? "/api/media/download";
+      return fetchVideoPlayback(`${base}/${asset.id}${preview ? "?preview=1" : ""}`, downloadApiBase ? "omit" : "include");
+    },
+    [downloadsUnlocked, downloadApiBase]
+  );
+
   const handleDownload = useCallback(
     async (asset: MediaAsset) => {
       if (!downloadsUnlocked) {
@@ -464,6 +475,7 @@ export function ClientPortalProject(props: ProjectPageClientProps) {
     videoEntries,
     reviewByAssetId,
     getDownloadUrl,
+    getVideoPlayback,
     handleDownload,
     handleView,
     goTo,

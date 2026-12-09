@@ -19,6 +19,7 @@ import { PUBLIC_LINK_SIGNED_TTL_SECONDS } from "@/lib/project-link-access";
 import { signMediaThumbnailUrl } from "@/lib/media-signed-thumbs";
 import { createTenantServiceClient } from "@/lib/supabase/tenant-service";
 import { serveMediaFileDownload } from "@/lib/serve-media-file-download";
+import { directStreamSources, scheduleVideoStreamIngest } from "@/lib/video-stream/server";
 
 export async function GET(
   request: Request,
@@ -141,8 +142,14 @@ export async function GET(
 
   // Estimated: one full file size per signed original handed out (locked previews excluded).
   if (!options) recordEgress(ctx.businessId, "signed_delivery", asset.file_size ?? 0);
+  // Fast playback (VIDEO_STREAMING_ENABLED only): 1080p stream next to the original once ready.
+  let stream = null;
+  if (asset.media_type === "video") {
+    stream = await directStreamSources(asset, data.signedUrl);
+    if (!stream) scheduleVideoStreamIngest(db, asset, { project });
+  }
   return NextResponse.json(
-    { url: data.signedUrl, preview: forcePreview, downloadsAllowed },
+    { url: data.signedUrl, preview: forcePreview, downloadsAllowed, ...(stream ? { stream } : {}) },
     { headers: PUBLIC_LINK_CACHE_HEADERS }
   );
 }

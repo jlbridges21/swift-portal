@@ -10,6 +10,7 @@
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type FC, type ReactNode } from "react";
 import { PoweredByShootPortal } from "@/components/website/powered-by";
+import { SmartVideo } from "@/components/media/smart-video";
 import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight, Clapperboard, Film, Images, LayoutPanelTop, ListChecks, Map as MapIcon, Play, Rotate3d, Sparkles, UserRound, X } from "lucide-react";
 import type { WebsiteSectionKey, WebsiteTemplate } from "@/lib/marketing/model";
@@ -837,6 +838,19 @@ export function VideoFrame({
         className="absolute inset-0 h-full w-full"
         allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen"
         allowFullScreen
+      />
+    ) : v.src && v.stream ? (
+      // Fast playback: 1080p stream, "Watch in 4K" switch over the player.
+      <SmartVideo
+        src={v.src}
+        stream={v.stream}
+        poster={v.posterUrl}
+        togglePlacement="overlay"
+        autoPlay
+        preload="auto"
+        onLoadedMetadata={(el) => learn(el.videoWidth, el.videoHeight)}
+        className="absolute inset-0 h-full w-full bg-black object-contain"
+        ariaLabel={title}
       />
     ) : v.src ? (
       <video

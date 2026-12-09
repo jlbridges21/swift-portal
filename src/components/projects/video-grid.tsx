@@ -16,6 +16,9 @@ import type { VideoReviewListItem } from "@/lib/video-reviews";
 import { videoDurationBadge } from "@/lib/video-duration";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { SmartVideo } from "@/components/media/smart-video";
+import type { VideoPlayback } from "@/lib/video-stream/client";
+import type { StreamSources } from "@/lib/video-stream/playable";
 
 export type VideoGridEntry = {
   video: MediaAsset;
@@ -26,6 +29,11 @@ export type VideoGridProps = {
   entries: VideoGridEntry[];
   projectId: string;
   getDownloadUrl: (asset: MediaAsset, thumb?: boolean) => Promise<string | null>;
+  /**
+   * Player source with the optional fast-playback stream (VIDEO_STREAMING_ENABLED). Omitted or
+   * null → getDownloadUrl, exactly as before.
+   */
+  getVideoPlayback?: (asset: MediaAsset) => Promise<VideoPlayback | null>;
   reviewByAssetId: Map<string, VideoReviewListItem>;
   /** Base path prefix for review links, e.g. `/dashboard/projects` or `/admin/projects`. */
   reviewPathPrefix: string;
@@ -69,6 +77,7 @@ export function VideoGrid({
   entries,
   projectId,
   getDownloadUrl,
+  getVideoPlayback,
   reviewByAssetId,
   reviewPathPrefix,
   downloadsAllowed = true,
@@ -206,6 +215,7 @@ export function VideoGrid({
           currentIndex={activeIndex}
           projectId={projectId}
           getDownloadUrl={getDownloadUrl}
+          getVideoPlayback={getVideoPlayback}
           reviewByAssetId={reviewByAssetId}
           reviewPathPrefix={reviewPathPrefix}
           thumbUrls={thumbUrls}
@@ -349,6 +359,7 @@ function VideoPlayerLightbox({
   currentIndex,
   projectId,
   getDownloadUrl,
+  getVideoPlayback,
   reviewByAssetId,
   reviewPathPrefix,
   thumbUrls,
@@ -370,6 +381,7 @@ function VideoPlayerLightbox({
   currentIndex: number;
   projectId: string;
   getDownloadUrl: VideoGridProps["getDownloadUrl"];
+  getVideoPlayback?: VideoGridProps["getVideoPlayback"];
   reviewByAssetId: Map<string, VideoReviewListItem>;
   reviewPathPrefix: string;
   thumbUrls: Record<string, string>;
@@ -392,6 +404,7 @@ function VideoPlayerLightbox({
   const entry = entries[currentIndex];
   const video = entry.video;
   const [streamUrl, setStreamUrl] = useState<string | null>(null);
+  const [streamSources, setStreamSources] = useState<StreamSources | null>(null);
   const [loadingStream, setLoadingStream] = useState(false);
   const [creatingReview, setCreatingReview] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
@@ -417,20 +430,24 @@ function VideoPlayerLightbox({
 
   useEffect(() => {
     setStreamUrl(null);
+    setStreamSources(null);
     if (entry.kind === "youtube") return;
 
     let cancelled = false;
     setLoadingStream(true);
-    void getDownloadUrl(video).then((url) => {
+    const original = () => getDownloadUrl(video).then((url) => (url ? { url, stream: null } : null));
+    const load = getVideoPlayback ? getVideoPlayback(video).then((p) => p ?? original()) : original();
+    void load.then((playback) => {
       if (!cancelled) {
-        setStreamUrl(url);
+        setStreamUrl(playback?.url ?? null);
+        setStreamSources(playback?.stream ?? null);
         setLoadingStream(false);
       }
     });
     return () => {
       cancelled = true;
     };
-  }, [entry.kind, video, getDownloadUrl]);
+  }, [entry.kind, video, getDownloadUrl, getVideoPlayback]);
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -528,6 +545,19 @@ function VideoPlayerLightbox({
                 style={posterUrl ? { backgroundImage: `url("${posterUrl}")` } : undefined}
               >
                 <Loader2 className="h-8 w-8 animate-spin drop-shadow" />
+              </div>
+            ) : streamUrl && streamSources ? (
+              // Fast playback: 1080p stream, "Watch in 4K" switch over the player.
+              <div className="relative h-full w-full">
+                <SmartVideo
+                  key={video.id}
+                  src={streamUrl}
+                  stream={streamSources}
+                  poster={posterUrl}
+                  togglePlacement="overlay"
+                  autoPlay
+                  className="h-full w-full object-contain"
+                />
               </div>
             ) : streamUrl ? (
               <video

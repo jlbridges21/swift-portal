@@ -13,6 +13,7 @@ import { createTenantServiceClient, type TenantServiceClient } from "@/lib/supab
 import { getAppSettings } from "@/lib/app-settings";
 import { isClientVisibleTour } from "@/lib/client-media";
 import { normalizeTourUrl } from "@/lib/tour-url";
+import { routeStreamSources } from "@/lib/video-stream/server";
 import { resolveTourEmbedMap } from "@/lib/tour-embed-server";
 import { isUuid, type AssetRef, type MarketingContent, type MediaIndexItem, type TourItem } from "@/lib/marketing/model";
 import {
@@ -177,6 +178,11 @@ export function publicUrlResolver(listing: PublicListing): UrlResolver {
           ? `${base}/img/u?p=${encodeURIComponent(ref.path)}&s=${size}`
           : listing.businessLogoUrl,
     video: (id) => `${base}/video/${id}`,
+    // Fast playback (VIDEO_STREAMING_ENABLED): same route with ?f=hls once the stream is ready.
+    stream: (id) => {
+      const r = rows.get(id);
+      return r && r.media_type === "video" ? routeStreamSources(r, `${base}/video/${id}`) : null;
+    },
     logo: (ref: AssetRef) =>
       ref.kind === "upload"
         ? `${base}/logo?p=${encodeURIComponent(ref.path)}`

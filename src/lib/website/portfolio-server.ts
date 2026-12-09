@@ -30,6 +30,7 @@ import {
 } from "@/lib/website/settings";
 import type { SiteImage, SitePortfolioProject, SiteTour, SiteVideo } from "@/lib/website/view";
 import { stateFromQueryToken } from "@/lib/geo/us-states";
+import { routeStreamSources } from "@/lib/video-stream/server";
 
 /**
  * City + state of a project's property (for matching portfolio work to service area pages).
@@ -110,13 +111,17 @@ function toVideo(mode: PortfolioUrlMode, projectId: string, row: EligibleMediaRo
     return { id: row.id, title: label, kind: "youtube", src: embed, posterUrl: getYouTubeThumbnail(row.youtube_url || row.embed_url || "") };
   }
   if (row.media_source !== "upload" || !row.file_path) return null;
+  const src = videoUrl(mode, projectId, row.id);
+  // Fast playback (VIDEO_STREAMING_ENABLED, public site only): same route with ?f=hls once ready.
+  const stream = mode === "public" ? routeStreamSources(row, src) : null;
   return {
     id: row.id,
     title: label,
     kind: "file",
-    src: videoUrl(mode, projectId, row.id),
+    src,
     // The image route serves the large poster (v154) for non-thumb sizes, else the thumbnail.
     posterUrl: row.poster_path || row.thumbnail_url ? imageUrls(mode, projectId, row.id).url : null,
+    ...(stream ? { stream } : {}),
   };
 }
 

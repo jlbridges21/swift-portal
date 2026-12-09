@@ -12,6 +12,8 @@ import { logUploadStep } from "@/lib/upload/logger";
 import { verifyStorageObject } from "@/lib/upload/storage-verify";
 import { setMediaTags } from "@/lib/media-library";
 import { isTenantPrefixedStoragePath } from "@/lib/media-upload";
+import { isVideoStreamingEnabled } from "@/lib/video-stream/config";
+import { scheduleVideoStreamIngest } from "@/lib/video-stream/server";
 
 export async function POST(request: Request) {
   try {
@@ -302,6 +304,18 @@ export async function POST(request: Request) {
           idempotencyKey: incidentalMediaNotificationKey(validated.projectId),
         });
       }
+    }
+
+    // Fast playback (VIDEO_STREAMING_ENABLED only): a client-visible project video goes to the
+    // video provider after this response. Library uploads and hidden videos are skipped (they are
+    // picked up on first client/public playback if they become visible later).
+    if (validated.projectId && validated.mediaType === "video" && isVideoStreamingEnabled()) {
+      const { data: sections } = await db
+        .from("projects")
+        .select("client_section_videos")
+        .eq("id", validated.projectId)
+        .maybeSingle();
+      scheduleVideoStreamIngest(db, asset, { project: sections ?? null });
     }
   } catch (postErr) {
     logUploadStep("warn", {

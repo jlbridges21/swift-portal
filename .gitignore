@@ -56,3 +56,6 @@ scripts/marketing-demo/*.local.json
 
 # Organized copies of marketing visuals for browsing (not used by the site)
 /mockups/
+
+# Local logs from maintenance scripts (faststart remux, video streaming backfill)
+/scripts/out/

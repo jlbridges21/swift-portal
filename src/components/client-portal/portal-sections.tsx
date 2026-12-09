@@ -81,6 +81,7 @@ export function VideosTab({ ctx }: { ctx: PortalCtx }) {
           projectId={ctx.project.id}
           reviewByAssetId={ctx.reviewByAssetId}
           getDownloadUrl={ctx.getDownloadUrl}
+          getVideoPlayback={ctx.getVideoPlayback}
           reviewPathPrefix="/dashboard/projects"
           downloadsAllowed={ctx.downloadsUnlocked}
           onDownload={(v) => void ctx.handleDownload(v)}

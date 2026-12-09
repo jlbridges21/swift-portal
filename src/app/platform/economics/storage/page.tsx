@@ -11,6 +11,8 @@ import { BarChart } from "@/components/platform/economics/bar-chart";
 import { DataStatus } from "@/components/platform/economics/data-status";
 import { SegmentLinks, SourceTag, StatLine, StorageCell, usd } from "@/components/platform/economics/ui";
 import { dayLabels, monthLabels } from "@/lib/platform-format";
+import { loadStreamingUsage } from "@/lib/video-stream/server";
+import { estimateMuxMonthlyUsd, MUX_PRICES } from "@/lib/video-stream/config";
 
 export const dynamic = "force-dynamic";
 
@@ -46,9 +48,11 @@ export default async function StoragePage({ searchParams }: { searchParams: Prom
     return `/platform/economics/storage${qs ? `?${qs}` : ""}`;
   };
   const ds = await loadEconomicsDataset();
-  const [history, publicVideo] = await Promise.all([
+  const [history, publicVideo, streaming] = await Promise.all([
     loadEconomicsHistory(ds.settings, 12),
     loadPublicVideoTraffic(ds.egressWindow.windowDays, 10),
+    // Fast video playback (VIDEO_STREAMING_ENABLED only; null otherwise).
+    loadStreamingUsage().catch(() => null),
   ]);
   const p = ds.platform;
   const a = ds.settings.assumptions;
@@ -146,6 +150,27 @@ export default async function StoragePage({ searchParams }: { searchParams: Prom
           definition="Today's storage + 12 × the average bytes added per month over the last three complete months, at today's customer count. Linear; not a forecast."
         />
       </div>
+
+      {streaming ? (
+        <Panel
+          title="Video streaming (Mux)"
+          description="Videos with a fast 1080p streaming copy. Downloads and Watch in 4K still use the original in Storage."
+          actions={<SourceTag kind="measured" />}
+        >
+          <StatLine label="Stored minutes" value={Math.round(streaming.storedMinutes).toLocaleString("en-US")} hint={`${streaming.ready} ready videos`} />
+          <StatLine
+            label="Delivered minutes, last 30 days"
+            value={streaming.deliveredMinutes30d != null ? Math.round(streaming.deliveredMinutes30d).toLocaleString("en-US") : "Not available"}
+            hint={`first ${MUX_PRICES.freeDeliveredMinutesPerMonth.toLocaleString("en-US")}/mo free`}
+          />
+          <StatLine label="Waiting or failed" value={`${streaming.pending} processing, ${streaming.errored} failed`} />
+          <StatLine
+            label="Estimated monthly cost"
+            value={usd(estimateMuxMonthlyUsd(streaming.storedMinutes, streaming.deliveredMinutes30d ?? 0))}
+            hint={`before the $${MUX_PRICES.monthlyCredit} monthly credit`}
+          />
+        </Panel>
+      ) : null}
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Panel
