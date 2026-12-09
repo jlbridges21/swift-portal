@@ -100,6 +100,9 @@ const BUSINESS_OWNED_TABLES = new Set([
 
 /** createServiceClient() / SERVICE_ROLE_KEY — each file is justified in SERVICE-ROLE-MIGRATION.md */
 const SERVICE_ROLE_ALLOWLIST = new Set([
+  // Cron backfill of existing videos into streaming (item 16): cross-tenant scan of
+  // published-website + client-visible videos; each send is a conditional update by media id.
+  "src/lib/video-stream/backfill.ts",
   // Marketing analytics (docs/ANALYTICS.md): platform-only analytics_* tables,
   // super-admin reports, signup attribution, billing history. See SERVICE-ROLE-MIGRATION.md.
   "src/lib/analytics/supabase-store.ts",
@@ -244,6 +247,9 @@ const SERVICE_ROLE_ALLOWLIST = new Set([
  * tenant-wrapper files that use db.from (auto-filtered).
  */
 const FROM_UNSCOPED_ALLOWLIST = new Set([
+  // Cron backfill of existing videos into streaming (item 16): cross-tenant scan of
+  // published-website + client-visible videos; each send is a conditional update by media id.
+  "src/lib/video-stream/backfill.ts",
   // Cron: cross-tenant lookup of which businesses have due batches (business_id only); the flush
   // itself runs per tenant through createTenantServiceClient.
   "src/app/api/cron/video-review-notifications/route.ts",
