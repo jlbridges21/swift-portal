@@ -7,6 +7,7 @@ import { ArrowUp, Loader2, MessageSquare } from "lucide-react";
 import { toast } from "sonner";
 import { usePortalBrand } from "@/components/brand/brand-provider";
 import { announceMessagesRead } from "@/lib/use-client-unread-messages";
+import { CHAT_SEND_HINT, handleChatComposerKeyDown } from "@/lib/chat-composer-keys";
 
 interface ClientMessagesChatProps {
   /** Optional project context when composing from a project page */
@@ -81,12 +82,12 @@ export function ClientMessagesChat({
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       credentials: "include",
-      body: JSON.stringify({}),
+      body: JSON.stringify({ client_id: clientId ?? undefined, project_id: projectId ?? undefined }),
     }).then(() => {
       setMessages((prev) => prev.map((m) => ({ ...m, is_unread: false })));
       announceMessagesRead();
     });
-  }, [loading, messages]);
+  }, [loading, messages, clientId, projectId]);
 
   // Scroll the thread itself, never the page: scrollIntoView walks every ancestor, including the
   // window, so the project page landed on Messages (just under Payments) on load.
@@ -159,7 +160,13 @@ export function ClientMessagesChat({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({ body: text, project_id: projectId ?? undefined }),
+        // Studio users (owner/staff in Client Preview or on the project page) must say which
+        // client the message is for; the API rejects studio sends without it.
+        body: JSON.stringify({
+          body: text,
+          project_id: projectId ?? undefined,
+          client_id: clientId ?? undefined,
+        }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -207,7 +214,7 @@ export function ClientMessagesChat({
         </div>
       ) : messages.length === 0 ? (
         <p className="py-12 text-center text-sm text-muted">
-          No messages yet. Say hello — we typically reply within one business day.
+          No messages yet. Say hello! We typically reply within one business day.
         </p>
       ) : (
         messages.map((message) => {
@@ -266,12 +273,8 @@ export function ClientMessagesChat({
         // 16px on phones so iOS doesn't zoom the page when the field is focused.
         className="block min-h-10 min-w-0 flex-1 resize-none overflow-hidden rounded-[20px] border border-border bg-slate-50 surface-dark:bg-subtle px-4 py-[9px] text-base leading-5 text-heading placeholder:text-muted focus-visible:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30 sm:text-[15px]"
         style={{ maxHeight: COMPOSER_MAX_PX }}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-            e.preventDefault();
-            void handleSend();
-          }
-        }}
+        onKeyDown={(e) => handleChatComposerKeyDown(e, () => void handleSend())}
+        title={CHAT_SEND_HINT}
       />
       <button
         type="submit"

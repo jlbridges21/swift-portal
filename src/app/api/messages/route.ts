@@ -18,6 +18,7 @@ import { getBusinessPortalOriginById } from "@/lib/portal-url";
 import type { ClientMessage } from "@/lib/types";
 import { isOwnerAdmin, staffCan, canAccessClient, visibleClientIdsFor } from "@/lib/staff-access";
 import { clientEmailCtaUrl } from "@/lib/portal-activation-server";
+import { CHOOSE_CLIENT_ERROR, clientIdForProject } from "@/lib/message-client-resolve";
 
 /** Admin inbox list, or client gets their own thread via ?mine=1 */
 export async function GET(request: Request) {
@@ -107,8 +108,9 @@ export async function POST(request: Request) {
   let clientId = typeof body.client_id === "string" ? body.client_id : null;
 
   if (isAdmin) {
+    if (!clientId) clientId = await clientIdForProject(businessId, projectId);
     if (!clientId) {
-      return NextResponse.json({ error: "client_id required" }, { status: 400 });
+      return NextResponse.json({ error: CHOOSE_CLIENT_ERROR }, { status: 400 });
     }
     if (!(await canAccessClient(businessId, profile, clientId))) {
       return NextResponse.json({ error: "Not found" }, { status: 404 });
@@ -247,7 +249,14 @@ export async function PATCH(request: Request) {
     const auth = await requireAdminApi({ area: 'messages' });
     if (!auth.ok) return auth.response;
     if (!clientId) {
-      return NextResponse.json({ error: "client_id required" }, { status: 400 });
+      const projectId = typeof body.project_id === "string" ? body.project_id : null;
+      clientId = await clientIdForProject(businessId, projectId);
+    }
+    if (!clientId) {
+      return NextResponse.json({ error: CHOOSE_CLIENT_ERROR }, { status: 400 });
+    }
+    if (!(await canAccessClient(businessId, auth.profile, clientId))) {
+      return NextResponse.json({ error: "Not found" }, { status: 404 });
     }
   }
 

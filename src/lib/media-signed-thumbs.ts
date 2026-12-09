@@ -22,7 +22,14 @@ export type ThumbSignAsset = Pick<
   | "file_name"
   | "file_size"
   | "business_id"
->;
+> & { poster_path?: string | null };
+
+/** "thumb" = grid tile (default). "poster" = big video player: large poster, else the thumbnail. */
+export type ThumbVariant = "thumb" | "poster";
+
+export function parseThumbVariant(raw: unknown): ThumbVariant {
+  return raw === "poster" ? "poster" : "thumb";
+}
 
 /**
  * Resolve a signed URL suitable for a grid/list tile.
@@ -33,10 +40,17 @@ export async function signMediaThumbnailUrl(
   storage: SupabaseClient,
   bucket: string,
   asset: ThumbSignAsset,
-  ttlSeconds: number = THUMB_SIGNED_TTL_SECONDS
+  ttlSeconds: number = THUMB_SIGNED_TTL_SECONDS,
+  variant: ThumbVariant = "thumb"
 ): Promise<string | null> {
   if (asset.media_source === "youtube") return null;
   if (asset.media_type === "document") return null;
+
+  if (variant === "poster" && asset.media_type === "video" && asset.poster_path) {
+    const { data, error } = await storage.storage.from(bucket).createSignedUrl(asset.poster_path, ttlSeconds);
+    if (!error && data?.signedUrl) return data.signedUrl;
+    // Fall through to the grid thumbnail.
+  }
 
   if (asset.thumbnail_url) {
     const { data, error } = await storage.storage

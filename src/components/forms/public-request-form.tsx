@@ -159,8 +159,9 @@ export function RequestFormBody({
                   </section>
                 )}
 
-                <section className="space-y-4">
-                  <h3 className="text-sm font-semibold uppercase tracking-wide text-muted">Project</h3>
+                {/* No "Project" subheading (it read as a separate form); the extra top space and
+                    divider keep the address group visually apart from Contact. */}
+                <section className="space-y-4 border-t border-border/60 pt-6">
                   <AddressFields />
                   {inquiryMode ? (
                     <div className="space-y-2">

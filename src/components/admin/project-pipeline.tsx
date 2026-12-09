@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Card, CardContent } from "@/components/ui/card";
@@ -12,6 +12,15 @@ import type { PipelineProjectRow, PipelineStageParam } from "@/lib/admin-project
 import { GripVertical, ExternalLink, Calendar, CreditCard, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { toast } from "sonner";
 import { ProjectHeroBand, ProjectStorageLabel } from "@/components/admin/project-card-extras";
+import {
+  BOARD_FALLBACK_HEIGHT_CLASS,
+  BOARD_SCROLLBAR_CLASS,
+  BoardScrollArrows,
+  COLUMN_SCROLL_CLASS,
+  scrollStageIntoView,
+  useBoardScroll,
+} from "@/components/admin/projects-workspace/board-scroll";
+import { cn } from "@/lib/utils";
 import type { ProjectStorageMap } from "@/lib/project-storage";
 
 interface ProjectPipelineProps {
@@ -36,7 +45,8 @@ export function ProjectPipeline({
   storageBytes,
 }: ProjectPipelineProps) {
   const router = useRouter();
-  const scrollRef = useRef<HTMLDivElement>(null);
+  // Classic page has py-8 below the board.
+  const { scrollerRef: scrollRef, scrollerProps, frameProps, arrowProps, panning } = useBoardScroll({ bottomGap: 40 });
   const [projects, setProjects] = useState(
     initialProjects.map((p) => ({ ...p, status: normalizeStatus(p.status) }))
   );
@@ -49,12 +59,9 @@ export function ProjectPipeline({
   }, [initialProjects]);
 
   useEffect(() => {
-    if (!scrollToStatus || !scrollRef.current) return;
-    const column = scrollRef.current.querySelector(`[data-stage="${scrollToStatus}"]`);
-    if (column instanceof HTMLElement) {
-      column.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
-    }
-  }, [scrollToStatus, projects.length]);
+    if (!scrollToStatus) return;
+    scrollStageIntoView(scrollRef.current, scrollToStatus);
+  }, [scrollToStatus, projects.length, scrollRef]);
 
   const columns = PROJECT_STATUSES;
 
@@ -136,8 +143,20 @@ export function ProjectPipeline({
         </div>
       ) : null}
 
-      <div ref={scrollRef} className="overflow-x-auto pb-4 -mx-1 px-1 scroll-smooth">
-        <div className="flex gap-3 min-w-max">
+      {/* Fills the rest of the window so the horizontal scrollbar stays on screen; each column
+          scrolls its own cards. Arrows, background drag and drag-near-edge also scroll sideways. */}
+      <div className="relative -mx-1" {...frameProps}>
+      <div
+        ref={scrollRef}
+        {...scrollerProps}
+        className={cn(
+          "overflow-x-auto overflow-y-hidden overscroll-x-contain px-1 pb-2 pt-0.5",
+          BOARD_FALLBACK_HEIGHT_CLASS,
+          BOARD_SCROLLBAR_CLASS,
+          panning ? "cursor-grabbing select-none" : "md:cursor-grab"
+        )}
+      >
+        <div className="flex h-full gap-3 min-w-max">
           {columns.map((col) => {
             const items = projectsInColumn(col.value);
             const isOver = overColumn === col.value;
@@ -147,7 +166,7 @@ export function ProjectPipeline({
               <div
                 key={col.value}
                 data-stage={col.value}
-                className={`flex shrink-0 flex-col rounded-xl border bg-slate-50/80 surface-dark:bg-subtle/80 transition-all ${
+                className={`flex min-h-0 shrink-0 flex-col rounded-xl border bg-slate-50/80 surface-dark:bg-subtle/80 transition-all ${
                   isCollapsed ? "w-[4.5rem]" : "w-64"
                 } ${isOver ? "border-accent bg-accent/5" : "border-border"}`}
                 onDragOver={(e) => handleDragOver(e, col.value)}
@@ -173,7 +192,7 @@ export function ProjectPipeline({
                   </div>
                 ) : (
                   <>
-                    <div className="flex items-center justify-between border-b border-border px-2 py-2.5 gap-1">
+                    <div className="flex shrink-0 items-center justify-between border-b border-border px-2 py-2.5 gap-1">
                       <button
                         type="button"
                         onClick={() => toggleCollapsed(col.value)}
@@ -189,7 +208,7 @@ export function ProjectPipeline({
                         {items.length}
                       </span>
                     </div>
-                  <div className="flex flex-1 flex-col gap-2 p-2 min-h-[100px]">
+                  <div data-column-scroll="" className={cn("flex flex-col gap-2 p-2", COLUMN_SCROLL_CLASS)}>
                     {items.map((project) => (
                       <div
                         key={project.id}
@@ -285,6 +304,8 @@ export function ProjectPipeline({
             );
           })}
         </div>
+      </div>
+      <BoardScrollArrows {...arrowProps} />
       </div>
     </div>
   );

@@ -15,6 +15,7 @@ import { getBusinessPortalOriginById } from "@/lib/portal-url";
 import type { ClientMessage } from "@/lib/types";
 import { isOwnerAdmin, staffCan } from "@/lib/staff-access";
 import { clientEmailCtaUrl } from "@/lib/portal-activation-server";
+import { CHOOSE_CLIENT_ERROR, clientIdForProject } from "@/lib/message-client-resolve";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -84,11 +85,9 @@ export async function POST(request: Request, { params }: RouteParams) {
     typeof body.client_id === "string" ? body.client_id : null;
 
   if (isAdmin) {
+    if (!clientId) clientId = await clientIdForProject(businessId, projectId);
     if (!clientId) {
-      return NextResponse.json(
-        { error: "client_id required — use /admin/messages to message a specific client" },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: CHOOSE_CLIENT_ERROR }, { status: 400 });
     }
   } else if (profile.role === "staff") {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
@@ -202,9 +201,11 @@ export async function PATCH(request: Request, { params }: RouteParams) {
 
   if (isOwnerAdmin(profile) || staffCan(profile, "area.messages")) {
     const body = await request.json().catch(() => ({}));
-    const clientId = typeof body.client_id === "string" ? body.client_id : null;
+    const clientId =
+      (typeof body.client_id === "string" ? body.client_id : null) ??
+      (await clientIdForProject(businessId, projectId));
     if (!clientId) {
-      return NextResponse.json({ error: "client_id required" }, { status: 400 });
+      return NextResponse.json({ error: CHOOSE_CLIENT_ERROR }, { status: 400 });
     }
     const marked = await markClientMessagesRead(businessId, clientId, profile.id);
     return NextResponse.json({ success: true, marked });

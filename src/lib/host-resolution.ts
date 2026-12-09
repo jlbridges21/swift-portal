@@ -111,8 +111,15 @@ function cacheGet(key: string): HostBusinessRow | null | undefined {
   return hit.business;
 }
 
+/**
+ * "Not found" answers for listing / website domains expire sooner, so a domain that was just
+ * connected starts serving within seconds instead of showing a 404 for up to 30s.
+ */
+const HOST_NEGATIVE_CACHE_TTL_MS = 5_000;
+
 function cacheSet(key: string, business: HostBusinessRow | null) {
-  hostLookupCache.set(key, { expiresAt: Date.now() + HOST_CACHE_TTL_MS, business });
+  const shortNegative = business === null && (key.startsWith("listing:") || key.startsWith("website:"));
+  hostLookupCache.set(key, { expiresAt: Date.now() + (shortNegative ? HOST_NEGATIVE_CACHE_TTL_MS : HOST_CACHE_TTL_MS), business });
 }
 
 export function invalidateHostLookupCache() {
@@ -168,9 +175,11 @@ export function listingHostRewrite(pathname: string): string | null {
   if (pathname.startsWith("/api/public/listing/") || pathname.startsWith("/_next/") || /\.[a-z0-9]{2,5}$/i.test(pathname)) {
     return null;
   }
-  if (pathname === "/" || pathname === "") return "/l";
-  const m = pathname.match(/^\/([a-z0-9]+(?:-[a-z0-9]+)*)\/?$/);
-  if (m) return `/l/${m[1]}`;
+  if (pathname === "/" || pathname === "" || /^\/l\/?$/i.test(pathname)) return "/l";
+  // Near-miss links still open the listing: a pasted ShootPortal-style /l/{slug} path, a trailing
+  // slash, or capital letters all resolve to the same property site.
+  const m = pathname.match(/^\/(?:l\/)?([a-z0-9]+(?:-[a-z0-9]+)*)\/?$/i);
+  if (m) return `/l/${m[1]!.toLowerCase()}`;
   return "/l/__not-found";
 }
 
@@ -202,7 +211,7 @@ async function lookupByWebsiteDomain(
       value = { business: row, websiteDomain: row.website_domain, isAlternate: row.website_domain !== host };
     }
   }
-  websiteLookupCache.set(key, { expiresAt: Date.now() + HOST_CACHE_TTL_MS, value });
+  websiteLookupCache.set(key, { expiresAt: Date.now() + (value ? HOST_CACHE_TTL_MS : HOST_NEGATIVE_CACHE_TTL_MS), value });
   return value;
 }
 

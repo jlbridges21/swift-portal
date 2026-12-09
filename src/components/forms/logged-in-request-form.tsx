@@ -67,8 +67,8 @@ export function LoggedInRequestForm({
             <CardTitle>{inquiryMode ? "Send an Inquiry" : "Request a New Project"}</CardTitle>
             <CardDescription>
               {inquiryMode
-                ? "Tell us about your property — your inquiry will appear in your portal immediately."
-                : "Submit a new shoot request — it will appear in your portal immediately."}
+                ? "Tell us about your property. Your inquiry will appear in your portal immediately."
+                : "Submit a new shoot request. It will appear in your portal immediately."}
             </CardDescription>
           </CardHeader>
           <CardContent>

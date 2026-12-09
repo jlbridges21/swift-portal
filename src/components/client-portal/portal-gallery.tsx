@@ -864,12 +864,30 @@ function ContactCard({ ctx }: { ctx: PortalCtx }) {
           </Button>
         ) : null}
         {phone ? (
-          <a
-            href={`tel:${phone.replace(/[^\d+]/g, "")}`}
-            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-medium text-foreground transition-colors hover:bg-accent-subtle"
-          >
-            <Phone className="h-4 w-4" /> Call {phone}
-          </a>
+          <>
+            {/* Phones: a real call link. */}
+            <a
+              href={`tel:${phone.replace(/[^\d+]/g, "")}`}
+              className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-medium text-foreground transition-colors hover:bg-accent-subtle [@media(hover:hover)_and_(pointer:fine)]:hidden"
+            >
+              <Phone className="h-4 w-4" /> Call {phone}
+            </a>
+            {/* Computers: a tel: link opens the OS "This site is trying to open… Pick an app"
+                dialog when no calling app is set up, so copy the number instead. */}
+            <button
+              type="button"
+              onClick={() => {
+                void navigator.clipboard?.writeText(phone).then(
+                  () => toast.success("Phone number copied"),
+                  () => toast.message(phone)
+                );
+              }}
+              className="hidden min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-medium text-foreground transition-colors hover:bg-accent-subtle [@media(hover:hover)_and_(pointer:fine)]:inline-flex"
+              title="Copy phone number"
+            >
+              <Phone className="h-4 w-4" /> {phone}
+            </button>
+          </>
         ) : null}
       </div>
     </PortalCard>

@@ -109,6 +109,24 @@ export function VideoGrid({
 
   useEffect(() => () => thumbQueue.reset(), [thumbQueue]);
 
+  // Large posters (v154) for the player only; grid cards keep the small thumbnail.
+  const [posterUrls, setPosterUrls] = useState<Record<string, string>>({});
+  const onPosterUrls = useCallback((urls: Record<string, string>) => {
+    setPosterUrls((prev) => ({ ...prev, ...urls }));
+  }, []);
+  const posterQueue = useMemo(
+    () => createThumbRequestQueue(onPosterUrls, { endpoint: thumbnailsEndpoint, variant: "poster" }),
+    [onPosterUrls, thumbnailsEndpoint]
+  );
+  useEffect(() => () => posterQueue.reset(), [posterQueue]);
+  const loadPoster = useCallback(
+    (video: MediaAsset) => {
+      if (video.media_source === "youtube") return;
+      posterQueue.request(video.id);
+    },
+    [posterQueue]
+  );
+
   const loadThumb = useCallback(
     (video: MediaAsset) => {
       if (video.media_source === "youtube") return;
@@ -180,6 +198,8 @@ export function VideoGrid({
           reviewByAssetId={reviewByAssetId}
           reviewPathPrefix={reviewPathPrefix}
           thumbUrls={thumbUrls}
+          posterUrls={posterUrls}
+          onLoadPoster={loadPoster}
           downloadsAllowed={downloadsAllowed}
           onDownload={onDownload}
           isAdmin={isAdmin}
@@ -321,6 +341,8 @@ function VideoPlayerLightbox({
   reviewByAssetId,
   reviewPathPrefix,
   thumbUrls,
+  posterUrls,
+  onLoadPoster,
   downloadsAllowed,
   onDownload,
   isAdmin,
@@ -340,6 +362,9 @@ function VideoPlayerLightbox({
   reviewByAssetId: Map<string, VideoReviewListItem>;
   reviewPathPrefix: string;
   thumbUrls: Record<string, string>;
+  /** Large poster per video id (falls back to the grid thumbnail). */
+  posterUrls: Record<string, string>;
+  onLoadPoster: (video: MediaAsset) => void;
   downloadsAllowed?: boolean;
   onDownload?: (video: MediaAsset) => void;
   isAdmin?: boolean;
@@ -373,6 +398,11 @@ function VideoPlayerLightbox({
   useEffect(() => {
     entries.forEach(({ video: v }) => onLoadThumb(v));
   }, [entries, onLoadThumb]);
+
+  useEffect(() => {
+    if (entry.kind !== "youtube") onLoadPoster(video);
+  }, [entry.kind, video, onLoadPoster]);
+  const posterUrl = posterUrls[video.id] ?? thumbUrls[video.id] ?? undefined;
 
   useEffect(() => {
     setStreamUrl(null);
@@ -482,13 +512,17 @@ function VideoPlayerLightbox({
                 title={mediaDisplayName(video)}
               />
             ) : loadingStream ? (
-              <div className="flex h-full items-center justify-center text-white/70">
-                <Loader2 className="h-8 w-8 animate-spin" />
+              <div
+                className="flex h-full items-center justify-center bg-contain bg-center bg-no-repeat text-white/70"
+                style={posterUrl ? { backgroundImage: `url("${posterUrl}")` } : undefined}
+              >
+                <Loader2 className="h-8 w-8 animate-spin drop-shadow" />
               </div>
             ) : streamUrl ? (
               <video
                 key={video.id}
                 src={streamUrl}
+                poster={posterUrl}
                 controls
                 autoPlay
                 playsInline

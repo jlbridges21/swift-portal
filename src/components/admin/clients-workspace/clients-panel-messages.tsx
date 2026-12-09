@@ -1,5 +1,6 @@
 "use client";
 
+import { CHAT_SEND_HINT, handleChatComposerKeyDown } from "@/lib/chat-composer-keys";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
@@ -273,12 +274,8 @@ function ClientPanelMessagesInner({
             placeholder={`Message ${client.name.split(" ")[0]}…`}
             enterKeyHint="send"
             maxLength={5000}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-                e.preventDefault();
-                void send();
-              }
-            }}
+            onKeyDown={(e) => handleChatComposerKeyDown(e, () => void send())}
+            title={CHAT_SEND_HINT}
             style={{ maxHeight: COMPOSER_MAX_PX }}
             className="block min-h-10 min-w-0 flex-1 resize-none overflow-hidden rounded-[20px] border border-border bg-subtle/60 px-4 py-[9px] text-base leading-5 text-heading placeholder:text-muted focus-visible:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/25 sm:text-[15px]"
           />

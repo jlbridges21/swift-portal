@@ -1,5 +1,6 @@
 "use client";
 
+import { CHAT_SEND_HINT, handleChatComposerKeyDown } from "@/lib/chat-composer-keys";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -341,15 +342,12 @@ function AdminMessagesInboxInner() {
                 onChange={(e) => setDraft(e.target.value)}
                 rows={3}
                 placeholder="Write a message to this client…"
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
-                    e.preventDefault();
-                    void handleSend();
-                  }
-                }}
+                enterKeyHint="send"
+                onKeyDown={(e) => handleChatComposerKeyDown(e, () => void handleSend())}
               />
               <div className="mt-2 flex items-center justify-between">
-                <p className="text-[11px] text-muted">⌘/Ctrl + Enter to send</p>
+                <p className="hidden text-[11px] text-muted [@media(hover:hover)]:block">{CHAT_SEND_HINT}</p>
+                <span className="[@media(hover:hover)]:hidden" />
                 <Button
                   variant="accent"
                   size="sm"

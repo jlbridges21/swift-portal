@@ -90,6 +90,28 @@ export function buildThumbnailStoragePath(
   return `${base}-thumb.${ext}`;
 }
 
+/** Large video poster sibling: `{video path without ext}-poster.{webp|jpg}` (v154). */
+export function buildPosterStoragePath(
+  filePath: string,
+  ext: "jpg" | "webp" = "webp"
+): string {
+  const dot = filePath.lastIndexOf(".");
+  const base = dot > 0 ? filePath.slice(0, dot) : filePath;
+  return `${base}-poster.${ext}`;
+}
+
+/**
+ * A poster key is only accepted when it is exactly the sibling derived from the asset's own
+ * file_path, so a client can never point poster_path at another asset, folder or business.
+ */
+export function isValidPosterPathForAsset(posterPath: unknown, assetFilePath: string | null | undefined): boolean {
+  if (typeof posterPath !== "string" || !assetFilePath) return false;
+  return (
+    posterPath === buildPosterStoragePath(assetFilePath, "webp") ||
+    posterPath === buildPosterStoragePath(assetFilePath, "jpg")
+  );
+}
+
 export function getAllowedTypes(mediaType: string): readonly string[] {
   if (mediaType === "photo") return ALLOWED_PHOTO_TYPES;
   if (mediaType === "video") return ALLOWED_VIDEO_TYPES;

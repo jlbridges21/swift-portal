@@ -1,5 +1,6 @@
 "use client";
 
+import { CHAT_SEND_HINT, handleChatComposerKeyDown } from "@/lib/chat-composer-keys";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -799,6 +800,12 @@ export function VideoReviewView({
         onFocus={() => setComposerFocused(true)}
         onBlur={() => setComposerFocused(false)}
         placeholder="Describe what you'd like changed…"
+        title={CHAT_SEND_HINT}
+        enterKeyHint="send"
+        onKeyDown={(e) => {
+          const form = e.currentTarget.form;
+          handleChatComposerKeyDown(e, () => form?.requestSubmit());
+        }}
         rows={2}
         className="min-h-[56px] resize-y text-sm"
         disabled={submitting}

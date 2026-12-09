@@ -37,12 +37,15 @@ export function isVideoUrl(url: string | null | undefined): boolean {
   }
 }
 
-/** Stored grid thumbnails written by buildThumbnailStoragePath: `<name>-thumb.webp|jpg`. */
-const STORED_THUMB_PATH = /-thumb\.(webp|jpe?g)$/i;
+/**
+ * Stored grid thumbnails written by buildThumbnailStoragePath (`<name>-thumb.webp|jpg`) and
+ * large video posters written by buildPosterStoragePath (`<name>-poster.webp|jpg`, v154).
+ */
+const STORED_THUMB_PATH = /-(thumb|poster)\.(webp|jpe?g)$/i;
 
 /**
  * True for Supabase Storage URLs that are already small, web-ready images: stored
- * thumbnails (photo 400px WebP, video poster ≤640px JPEG) and Supabase on-the-fly
+ * thumbnails (photo 400px WebP, video thumb ≤640px, video poster ≤1920px) and Supabase on-the-fly
  * transforms (`/render/image/`). Re-optimizing them through next/image saves almost
  * nothing, and because signed URLs carry a fresh token on every sign, each view is an
  * optimizer cache miss billed as a new transformation. Full-size originals return false

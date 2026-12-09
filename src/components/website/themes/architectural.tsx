@@ -302,9 +302,10 @@ export function Testimonials({ view, index }: { view: SiteView; index: number })
   return (
     <section aria-labelledby="arch-testimonials" className="border-t border-[#2A2622]/12">
       <div className={cn(theme.container, "py-24 @3xl:py-32")}>
-        <Marker index={index}>
-          <span id="arch-testimonials">Kind words</span>
-        </Marker>
+        <Marker index={index}>Kind words</Marker>
+        <div id="arch-testimonials">
+          <Headline text="Testimonials" className="mt-8 text-[2.6rem] leading-none @3xl:text-[3.6rem]" />
+        </div>
         <figure key={t.id} className="site-rise mx-auto mt-14 max-w-4xl text-center">
           <blockquote
             className={cn("whitespace-pre-line text-balance italic tracking-[-0.01em]", t.quote.length > 280 ? "text-[1.45rem] leading-[1.4] @3xl:text-[1.8rem]" : "text-[1.9rem] leading-[1.25] @3xl:text-[2.6rem]")}
