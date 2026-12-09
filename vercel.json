@@ -39,6 +39,10 @@
       "schedule": "* * * * *"
     },
     {
+      "path": "/api/cron/message-emails",
+      "schedule": "* * * * *"
+    },
+    {
       "path": "/api/cron/shoot-reminders",
       "schedule": "*/15 * * * *"
     },

@@ -542,6 +542,9 @@ export interface ProjectMessage {
   sender_name?: string | null;
   is_unread?: boolean;
   read_receipt?: import("@/lib/messaging-types").MessageReadReceipt | null;
+  reactions?: import("@/lib/messaging-types").MessageReaction[];
+  unsend?: import("@/lib/messaging-types").MessageUnsendInfo | null;
+  unsent?: boolean;
 }
 
 export type ClientMessage = ProjectMessage;

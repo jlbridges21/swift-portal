@@ -42,6 +42,7 @@ export const PURGE_DELETE_TABLES: { table: string; why: string }[] = [
   { table: "project_services", why: "Services on projects" },
   { table: "project_message_reads", why: "Project chat" },
   { table: "project_messages", why: "Project chat" },
+  { table: "client_message_reactions", why: "Client chat reactions" },
   { table: "client_message_reads", why: "Client chat" },
   { table: "client_messages", why: "Client chat" },
   { table: "client_notification_claims", why: "Client notification dedupe" },

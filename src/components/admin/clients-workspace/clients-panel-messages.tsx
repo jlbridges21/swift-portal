@@ -5,7 +5,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import Link from "next/link";
 import { toast } from "sonner";
 import { ArrowLeft, ArrowUp, ExternalLink, Loader2, RotateCw, X } from "lucide-react";
-import { TimelineRow } from "@/components/admin/admin-messages-inbox";
+import { TimelineRow, type TimelineMessagePatch } from "@/components/admin/admin-messages-inbox";
 import { SentEmailPreviewProvider } from "@/components/admin/sent-email-preview";
 import type { CrmTimelineItem } from "@/lib/messaging-types";
 import type { ClientWorkspaceRow } from "@/lib/clients-workspace";
@@ -55,9 +55,12 @@ function ClientPanelMessagesInner({
   const nearBottomRef = useRef(true);
   const firstScrollRef = useRef(true);
   const scrollAfterSendRef = useRef(false);
+  /** Bumped by local changes (reaction, unsend) so an older poll response can't undo them. */
+  const changeSeqRef = useRef(0);
 
   const load = useCallback(
     async (opts?: { quiet?: boolean }) => {
+      const seq = changeSeqRef.current;
       try {
         const res = await fetch(`/api/messages?client_id=${encodeURIComponent(client.id)}&timeline=1`, {
           credentials: "include",
@@ -66,6 +69,7 @@ function ClientPanelMessagesInner({
         if (!res.ok) throw new Error();
         const data = (await res.json()) as CrmTimelineItem[];
         const list = Array.isArray(data) ? data : [];
+        if (opts?.quiet && seq !== changeSeqRef.current) return;
         setItems(list);
         setStatus("ready");
         // Opening the thread reads the client's messages (same as the inbox).
@@ -99,6 +103,11 @@ function ClientPanelMessagesInner({
       window.removeEventListener("focus", onFocus);
     };
   }, [load]);
+
+  const patchMessage = useCallback<TimelineMessagePatch>((messageId, patch) => {
+    changeSeqRef.current += 1;
+    setItems((prev) => prev.map((i) => (i.kind === "message" && i.message_id === messageId ? { ...i, ...patch } : i)));
+  }, []);
 
   // Focus the composer when the thread opens (desktop only — avoids popping the phone keyboard).
   useEffect(() => {
@@ -211,6 +220,7 @@ function ClientPanelMessagesInner({
       {/* Thread */}
       <div
         ref={listRef}
+        data-chat-thread
         onScroll={() => {
           const list = listRef.current;
           if (list) nearBottomRef.current = list.scrollHeight - list.scrollTop - list.clientHeight < NEAR_BOTTOM_PX;
@@ -247,7 +257,7 @@ function ClientPanelMessagesInner({
               </p>
             ) : null}
             {items.map((item) => (
-              <TimelineRow key={item.id} item={item} />
+              <TimelineRow key={item.id} item={item} onPatch={patchMessage} />
             ))}
           </>
         )}

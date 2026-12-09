@@ -6,15 +6,11 @@ import {
   getClientMessages,
   markClientMessagesRead,
 } from "@/lib/client-messaging";
-import { notifyAdmins, notifyClient } from "@/lib/notifications";
-import { sendBrandedEmail } from "@/lib/email";
-import { getAppSettings } from "@/lib/app-settings";
 import { getTenantContext, missingTenantResponse } from "@/lib/tenant";
-import { ensureClientPortalLink } from "@/lib/client-portal-link";
-import { getBusinessPortalOriginById } from "@/lib/portal-url";
 import type { ClientMessage } from "@/lib/types";
+import { insertClientMessage, notifyNewClientMessage } from "@/lib/client-message-delivery";
+import { UNSEND_WINDOW_SECONDS } from "@/lib/message-unsend";
 import { isOwnerAdmin, staffCan } from "@/lib/staff-access";
-import { clientEmailCtaUrl } from "@/lib/portal-activation-server";
 import { CHOOSE_CLIENT_ERROR, clientIdForProject } from "@/lib/message-client-resolve";
 
 interface RouteParams {
@@ -110,20 +106,18 @@ export async function POST(request: Request, { params }: RouteParams) {
     return NextResponse.json({ error: "Client not found" }, { status: 404 });
   }
 
-  const { data: message, error } = await db
-    .from("client_messages")
-    .insert({
-      client_id: clientId,
-      project_id: projectId,
-      sender_user_id: profile.id,
-      sender_role: isAdmin ? "admin" : "client",
-      body: text,
-    })
-    .select("id, client_id, project_id, sender_user_id, sender_role, body, created_at")
-    .single();
+  // The email is held for the unsend window (cron sends it); falls back to sending now when the
+  // v156 columns aren't there yet.
+  const { message, held, error } = await insertClientMessage(db, {
+    client_id: clientId!,
+    project_id: projectId,
+    sender_user_id: profile.id,
+    sender_role: isAdmin ? "admin" : "client",
+    body: text,
+  });
 
-  if (error || !message) {
-    console.error("[messages] insert failed", error?.message);
+  if (!message) {
+    console.error("[messages] insert failed", error);
     return NextResponse.json({ error: "Failed to send message" }, { status: 500 });
   }
 
@@ -132,54 +126,20 @@ export async function POST(request: Request, { params }: RouteParams) {
     { onConflict: "message_id,user_id" }
   );
 
-  const preview = text.length > 160 ? `${text.slice(0, 157)}…` : text;
-  const appUrl = await getBusinessPortalOriginById(businessId);
-
-  if (isAdmin) {
-    await ensureClientPortalLink(clientId!, businessId);
-    await notifyClient({
-      businessId,
-      clientId: clientId!,
-      type: "project_message",
-      eventKey: "project_message",
-      title: "You have a new message",
-      body: preview,
-      link: `/dashboard/messages`,
-      projectId,
-      sendEmail: false,
-    });
-    if (client.email) {
-      const appSettings = await getAppSettings(businessId);
-      void sendBrandedEmail({
-        businessId,
-        to: client.email,
-        subject: `You have a new message from ${appSettings.business.businessName}`,
-        title: "You have a new message",
-        body: `${appSettings.business.adminDisplayName || appSettings.business.businessName} sent you a message:\n\n"${text}"`,
-        ctaLabel: "Open Conversation",
-        // One-click link: signs the client in and opens Messages (no login page).
-        ctaUrl: await clientEmailCtaUrl({ businessId, clientId: clientId!, path: "/dashboard/messages", projectId: projectId ?? null }),
-        emailType: "project_message",
-        analytics: { projectId, emailType: "project_message" },
-      });
-    }
-  } else {
-    await notifyAdmins({
-      businessId,
-      type: "project_message",
-      eventKey: "project_message",
-      title: `Message from ${client.name}`,
-      body: preview,
-      link: `/admin/messages?client=${clientId}`,
-      projectId,
-    });
-  }
+  await notifyNewClientMessage({
+    businessId,
+    message,
+    client: { id: client.id, name: client.name, email: client.email },
+    held,
+  });
 
   const result: ClientMessage = {
     ...message,
-    sender_role: message.sender_role as "admin" | "client",
     sender_name: profile.full_name || profile.email,
     is_unread: false,
+    unsend: held ? { status: "available", seconds_left: UNSEND_WINDOW_SECONDS } : undefined,
+    // Held means v156 is applied, so reactions are on.
+    reactions: held ? [] : undefined,
   };
 
   return NextResponse.json(result);

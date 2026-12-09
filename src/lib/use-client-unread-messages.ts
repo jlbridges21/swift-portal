@@ -63,3 +63,39 @@ export function useClientUnreadMessages(enabled = true): number {
 
   return enabled ? count : 0;
 }
+
+/** How often an open chat thread refetches (reactions, read receipts, new messages). */
+export const OPEN_THREAD_POLL_MS = 15_000;
+
+/**
+ * Refetch an open thread every OPEN_THREAD_POLL_MS while the tab is visible, and right away when
+ * it comes back to the foreground. Same visibility rules as the unread badge above; no timers
+ * run while the tab is hidden.
+ */
+export function useOpenThreadPolling(refresh: () => void, enabled = true, intervalMs = OPEN_THREAD_POLL_MS) {
+  useEffect(() => {
+    if (!enabled) return;
+    let timer: number | null = null;
+    const start = () => {
+      if (timer == null) timer = window.setInterval(refresh, intervalMs);
+    };
+    const stop = () => {
+      if (timer != null) window.clearInterval(timer);
+      timer = null;
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") {
+        refresh();
+        start();
+      } else {
+        stop();
+      }
+    };
+    if (document.visibilityState === "visible") start();
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      stop();
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [refresh, enabled, intervalMs]);
+}
