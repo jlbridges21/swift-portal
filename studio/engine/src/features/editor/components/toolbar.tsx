@@ -1,4 +1,5 @@
 import { maybeHostConfig } from '@/shootportal/host'
+import { exitToShootPortal } from '@/shootportal/exit'
 import { StudioToolbarExtras } from '@/shootportal/components/toolbar-extras'
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
@@ -136,6 +137,8 @@ export const Toolbar = memo(function Toolbar({
   const handleBackClick = () => {
     if (useTimelineSettingsStore.getState().isDirty) {
       setShowUnsavedDialog(true)
+    } else if (studio) {
+      exitToShootPortal()
     } else {
       navigate({ to: '/projects' })
     }

@@ -14,6 +14,8 @@ import {
 import { Button } from '@/components/ui/button'
 import { Save, Trash2 } from 'lucide-react'
 import { createLogger } from '@/shared/logging/logger'
+import { maybeHostConfig } from '@/shootportal/host'
+import { exitToShootPortal } from '@/shootportal/exit'
 
 const logger = createLogger('UnsavedChangesDialog')
 
@@ -33,13 +35,15 @@ export function UnsavedChangesDialog({
   const navigate = useNavigate()
   const { t } = useTranslation()
   const [isSaving, setIsSaving] = useState(false)
+  // ShootPortal: go straight back to Studio, never via the engine's projects list.
+  const leave = () => (maybeHostConfig() ? exitToShootPortal() : navigate({ to: '/projects' }))
 
   const handleSaveAndExit = async () => {
     setIsSaving(true)
     try {
       await onSave()
       onOpenChange(false)
-      navigate({ to: '/projects' })
+      leave()
     } catch (error) {
       logger.error('Failed to save project:', error)
       // Keep dialog open on error
@@ -50,7 +54,7 @@ export function UnsavedChangesDialog({
 
   const handleDiscard = () => {
     onOpenChange(false)
-    navigate({ to: '/projects' })
+    leave()
   }
 
   return (

@@ -7,6 +7,7 @@
  */
 
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react'
+import { exitToShootPortal, isLeavingStudio } from './exit'
 import { RouterProvider, createMemoryHistory, createRouter } from '@tanstack/react-router'
 import { toast } from 'sonner'
 import { Loader2 } from 'lucide-react'
@@ -39,9 +40,6 @@ type BootState =
   | { kind: 'ready'; hydrate: HydrateResult }
   | { kind: 'error'; message: string }
 
-function exitToShootPortal(): void {
-  window.location.assign(getHostConfig().exitUrl)
-}
 
 function useEditorRouter(projectId: string) {
   return useMemo(() => {
@@ -49,6 +47,10 @@ function useEditorRouter(projectId: string) {
       routeTree,
       history: createMemoryHistory({ initialEntries: [`/editor/${projectId}`] }),
       defaultErrorComponent: RouteErrorScreen,
+    })
+    // Leave before the engine renders any other screen (e.g. its projects list).
+    router.subscribe('onBeforeNavigate', ({ toLocation }) => {
+      if (!toLocation.pathname.startsWith('/editor')) exitToShootPortal()
     })
     router.subscribe('onResolved', ({ toLocation }) => {
       if (!toLocation.pathname.startsWith('/editor')) exitToShootPortal()
@@ -179,8 +181,22 @@ export function StudioApp() {
     return () => window.removeEventListener('sp:open-wizard', open)
   }, [])
 
+  const [isLeaving, setIsLeaving] = useState(isLeavingStudio)
+  useEffect(() => {
+    const onLeave = () => setIsLeaving(true)
+    window.addEventListener('sp:leaving', onLeave)
+    return () => window.removeEventListener('sp:leaving', onLeave)
+  }, [])
+
   let body: React.ReactNode
-  if (state.kind === 'booting') {
+  if (isLeaving) {
+    body = (
+      <div className="flex h-full min-h-screen items-center justify-center bg-background text-muted-foreground">
+        <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden />
+        <span>Back to Studio…</span>
+      </div>
+    )
+  } else if (state.kind === 'booting') {
     body = (
       <div className="flex h-full min-h-screen items-center justify-center bg-background text-muted-foreground">
         <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden />
