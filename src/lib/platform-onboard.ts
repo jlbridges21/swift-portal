@@ -1170,6 +1170,7 @@ export const BUSINESS_TABLE_DELETE_ORDER = [
   "marketing_brand_profiles",
   "project_message_reads",
   "project_messages",
+  "client_message_reactions",
   "client_message_reads",
   "client_messages",
   "client_notification_claims",

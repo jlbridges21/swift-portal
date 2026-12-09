@@ -2,7 +2,14 @@ import { createTenantServiceClient } from "@/lib/supabase/tenant-service";
 import { filterClientVisibleActivities } from "@/lib/communications";
 import { getClientActivityDisplay } from "@/lib/activity-display";
 import type { ActivityLog, ClientMessage } from "@/lib/types";
-import type { ConversationListItem, CrmTimelineItem } from "@/lib/messaging-types";
+import type { ConversationListItem, CrmTimelineItem, MessageReaction, MessageUnsendInfo } from "@/lib/messaging-types";
+import {
+  aggregateReactions,
+  canUnsend,
+  isMissingSchemaError,
+  recipientReadUserIds,
+  type ReactionRow,
+} from "@/lib/message-unsend";
 
 export type { ConversationListItem, CrmTimelineItem } from "@/lib/messaging-types";
 
@@ -54,16 +61,32 @@ export async function listAdminConversations(
     return [];
   }
 
-  let messagesQuery = db
-    .from("client_messages")
-    .select("id, client_id, body, created_at, sender_role, sender_user_id")
-    .order("created_at", { ascending: false })
-    .limit(500);
-  if (options?.clientIds && options.clientIds !== "all") {
-    messagesQuery = messagesQuery.in("client_id", options.clientIds);
-  }
-
-  const { data: messages } = await messagesQuery;
+  const listQuery = (columns: string) => {
+    let q = db
+      .from("client_messages")
+      .select(columns)
+      .order("created_at", { ascending: false })
+      .limit(500);
+    if (options?.clientIds && options.clientIds !== "all") {
+      q = q.in("client_id", options.clientIds);
+    }
+    return q;
+  };
+  type ListRow = {
+    id: string;
+    client_id: string;
+    body: string;
+    created_at: string;
+    sender_role: string;
+    sender_user_id: string;
+    unsent_at?: string | null;
+  };
+  const LIST_COLUMNS = "id, client_id, body, created_at, sender_role, sender_user_id";
+  let listResult = await listQuery(`${LIST_COLUMNS}, unsent_at`);
+  if (listResult.error && isMissingSchemaError(listResult.error)) listResult = await listQuery(LIST_COLUMNS);
+  // Unsent messages are gone for everyone in the inbox list (the sender sees the placeholder
+  // only inside the thread).
+  const messages = ((listResult.data ?? []) as unknown as ListRow[]).filter((m) => !m.unsent_at);
 
   if (!messages?.length) return [];
 
@@ -142,6 +165,79 @@ export async function getOrCreateConversationStub(
   };
 }
 
+const MESSAGE_COLUMNS = "id, client_id, project_id, sender_user_id, sender_role, body, created_at";
+const MESSAGE_UNSEND_COLUMNS = `${MESSAGE_COLUMNS}, unsent_at, email_scheduled_at, email_sent_at`;
+
+type MessageRow = {
+  id: string;
+  client_id: string;
+  project_id: string | null;
+  sender_user_id: string;
+  sender_role: string;
+  body: string;
+  created_at: string;
+  unsent_at?: string | null;
+  email_scheduled_at?: string | null;
+  email_sent_at?: string | null;
+};
+
+/**
+ * Tapbacks for a thread in one query. Undefined when the v156 table doesn't exist yet, which
+ * the UI reads as "reactions off".
+ */
+async function loadThreadReactions(
+  db: Awaited<ReturnType<typeof createTenantServiceClient>>,
+  messageIds: string[],
+  viewerUserId: string
+): Promise<Map<string, MessageReaction[]> | undefined> {
+  if (!messageIds.length) return new Map();
+  const { data, error } = await db
+    .from("client_message_reactions")
+    .select("message_id, user_id, emoji")
+    .in("message_id", messageIds);
+  if (error) {
+    if (!isMissingSchemaError(error)) console.warn("[client-messages] reactions load failed:", error.message);
+    return undefined;
+  }
+  return aggregateReactions((data ?? []) as ReactionRow[], viewerUserId);
+}
+
+/** Unsend state for the viewer's own messages that haven't been emailed yet (one reads query). */
+async function loadOwnUnsendState(
+  db: Awaited<ReturnType<typeof createTenantServiceClient>>,
+  businessId: string,
+  clientId: string,
+  viewerUserId: string,
+  rows: MessageRow[]
+): Promise<Map<string, MessageUnsendInfo | null>> {
+  const out = new Map<string, MessageUnsendInfo | null>();
+  const own = rows.filter((m) => m.sender_user_id === viewerUserId && !m.unsent_at);
+  const pending = own.filter((m) => !m.email_sent_at);
+  const readersByMessage = new Map<string, string[]>();
+  let clientSide = new Set<string>();
+  if (pending.length) {
+    const { data: reads } = await db
+      .from("client_message_reads")
+      .select("message_id, user_id")
+      .in("message_id", pending.map((m) => m.id))
+      .neq("user_id", viewerUserId);
+    for (const r of (reads ?? []) as { message_id: string; user_id: string }[]) {
+      readersByMessage.set(r.message_id, [...(readersByMessage.get(r.message_id) ?? []), r.user_id]);
+    }
+    if (readersByMessage.size) clientSide = new Set(await clientPortalUserIds(businessId, clientId));
+  }
+  const now = Date.now();
+  for (const m of own) {
+    const readers = readersByMessage.get(m.id) ?? [];
+    const hasRead = readers.length > 0 && recipientReadUserIds(m, readers, clientSide).length > 0;
+    const decision = canUnsend(m, viewerUserId, hasRead, now);
+    if (decision.ok) out.set(m.id, { status: "available", seconds_left: decision.secondsLeft });
+    else if (decision.reason === "read" || decision.reason === "emailed") out.set(m.id, { status: decision.reason });
+    else out.set(m.id, null);
+  }
+  return out;
+}
+
 export async function getClientMessages(
   businessId: string,
   clientId: string,
@@ -150,22 +246,38 @@ export async function getClientMessages(
 ): Promise<ClientMessage[]> {
   const db = await createTenantServiceClient(businessId);
 
-  const { data: messages } = await db
-    .from("client_messages")
-    .select("id, client_id, project_id, sender_user_id, sender_role, body, created_at")
-    .eq("client_id", clientId)
-    .order("created_at", { ascending: true });
+  const threadQuery = (columns: string) =>
+    db
+      .from("client_messages")
+      .select(columns)
+      .eq("client_id", clientId)
+      .order("created_at", { ascending: true });
 
-  const senderIds = Array.from(new Set((messages ?? []).map((m) => m.sender_user_id)));
+  // v156 adds the unsend / email-hold columns; without them the thread loads as before.
+  let unsendEnabled = true;
+  let result = await threadQuery(MESSAGE_UNSEND_COLUMNS);
+  if (result.error && isMissingSchemaError(result.error)) {
+    unsendEnabled = false;
+    result = await threadQuery(MESSAGE_COLUMNS);
+  }
+  // Recipients never see an unsent message; only its sender gets the placeholder.
+  const messages = ((result.data ?? []) as unknown as MessageRow[]).filter(
+    (m) => !m.unsent_at || m.sender_user_id === viewerUserId
+  );
+
+  const senderIds = Array.from(new Set(messages.map((m) => m.sender_user_id)));
   const { data: profiles } = senderIds.length
     ? await db.raw.from("profiles").select("id, full_name, email").in("id", senderIds)
     : { data: [] as { id: string; full_name: string | null; email: string | null }[] };
 
   const nameById = new Map(
-    (profiles ?? []).map((p) => [p.id, p.full_name?.trim() || p.email || "User"])
+    ((profiles ?? []) as { id: string; full_name: string | null; email: string | null }[]).map((p) => [
+      p.id,
+      p.full_name?.trim() || p.email || "User",
+    ])
   );
 
-  const messageIds = (messages ?? []).map((m) => m.id);
+  const messageIds = messages.map((m) => m.id);
   const { data: reads } = messageIds.length
     ? await db
         .from("client_message_reads")
@@ -175,15 +287,39 @@ export async function getClientMessages(
     : { data: [] as { message_id: string }[] };
   const readSet = new Set((reads ?? []).map((r) => r.message_id));
 
-  const mapped = (messages ?? []).map((m) => ({
-    ...m,
-    sender_role: m.sender_role as "admin" | "client",
-    sender_name: nameById.get(m.sender_user_id) ?? "User",
-    is_unread: m.sender_user_id !== viewerUserId && !readSet.has(m.id),
-  }));
+  const liveIds = messages.filter((m) => !m.unsent_at).map((m) => m.id);
+  const [reactions, unsendState] = await Promise.all([
+    loadThreadReactions(db, liveIds, viewerUserId),
+    unsendEnabled
+      ? loadOwnUnsendState(db, businessId, clientId, viewerUserId, messages)
+      : Promise.resolve(null),
+  ]);
+
+  const mapped: ClientMessage[] = messages.map((m) => {
+    const unsent = Boolean(m.unsent_at);
+    const base: ClientMessage = {
+      id: m.id,
+      client_id: m.client_id,
+      project_id: m.project_id,
+      sender_user_id: m.sender_user_id,
+      sender_role: m.sender_role as "admin" | "client",
+      body: unsent ? "" : m.body,
+      created_at: m.created_at,
+      sender_name: nameById.get(m.sender_user_id) ?? "User",
+      is_unread: !unsent && m.sender_user_id !== viewerUserId && !readSet.has(m.id),
+    };
+    if (unsent) base.unsent = true;
+    if (reactions && !unsent) base.reactions = reactions.get(m.id) ?? [];
+    if (unsendState?.has(m.id)) base.unsend = unsendState.get(m.id) ?? null;
+    return base;
+  });
 
   if (options?.includeAdminReadReceipts) {
-    const receipts = await loadAdminReadReceipts(businessId, clientId, messages ?? []);
+    const receipts = await loadAdminReadReceipts(
+      businessId,
+      clientId,
+      messages.filter((m) => !m.unsent_at)
+    );
     return mapped.map((m) => ({
       ...m,
       read_receipt: m.sender_role === "admin" ? receipts.get(m.id) ?? null : null,
@@ -198,7 +334,7 @@ export async function getClientMessages(
  * Threads are per client_id (not per project), so “2 of 3” only applies when a client
  * has multiple portal users — rare, but we still report it accurately.
  */
-async function recipientUserIdsForClient(
+export async function clientPortalUserIds(
   businessId: string,
   clientId: string
 ): Promise<string[]> {
@@ -234,7 +370,7 @@ async function loadAdminReadReceipts(
   const out = new Map<string, import("@/lib/messaging-types").MessageReadReceipt>();
   if (!adminMsgs.length) return out;
 
-  const recipients = await recipientUserIdsForClient(businessId, clientId);
+  const recipients = await clientPortalUserIds(businessId, clientId);
   const messageIds = adminMsgs.map((m) => m.id);
   const db = await createTenantServiceClient(businessId);
 
@@ -359,6 +495,9 @@ export async function buildClientCrmTimeline(
       project_id: m.project_id,
       message_id: m.id,
       read_receipt: m.sender_role === "admin" ? m.read_receipt ?? null : null,
+      reactions: m.reactions,
+      unsend: m.unsend,
+      unsent: m.unsent,
     });
   }
 
@@ -449,15 +588,19 @@ export async function countClientUnreadMessages(
   viewerUserId: string
 ): Promise<number> {
   const db = await createTenantServiceClient(businessId);
-  const { data: messages } = await db
-    .from("client_messages")
-    .select("id, sender_user_id")
-    .eq("client_id", clientId)
-    .neq("sender_role", "client")
-    .order("created_at", { ascending: false })
-    .limit(500);
+  const unreadQuery = (columns: string) =>
+    db
+      .from("client_messages")
+      .select(columns)
+      .eq("client_id", clientId)
+      .neq("sender_role", "client")
+      .order("created_at", { ascending: false })
+      .limit(500);
+  let result = await unreadQuery("id, sender_user_id, unsent_at");
+  if (result.error && isMissingSchemaError(result.error)) result = await unreadQuery("id, sender_user_id");
+  const messages = (result.data ?? []) as unknown as { id: string; sender_user_id: string; unsent_at?: string | null }[];
 
-  const candidates = (messages ?? []).filter((m) => m.sender_user_id !== viewerUserId);
+  const candidates = messages.filter((m) => m.sender_user_id !== viewerUserId && !m.unsent_at);
   if (!candidates.length) return 0;
 
   const { data: reads } = await db

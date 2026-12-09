@@ -23,7 +23,32 @@ export interface MessageReadReceipt {
   last_read_at: string | null;
 }
 
-export interface CrmTimelineItem {
+/** Aggregated tapbacks on one message, in tapback-bar order. */
+export interface MessageReaction {
+  emoji: string;
+  count: number;
+  /** The viewer's own reaction (one per person). */
+  mine: boolean;
+}
+
+/**
+ * Unsend option for the viewer's own message (absent on other people's messages, and whenever the
+ * v156 migration isn't applied). seconds_left is relative to when the response was built.
+ */
+export type MessageUnsendInfo =
+  | { status: "available"; seconds_left: number }
+  | { status: "emailed" | "read" };
+
+/** Fields the chat bubbles share between client and studio views. */
+export interface MessageExtras {
+  /** Undefined when reactions aren't available (table missing); [] when there are none. */
+  reactions?: MessageReaction[];
+  unsend?: MessageUnsendInfo | null;
+  /** Viewer unsent this message: render "You unsent a message" (body is empty). */
+  unsent?: boolean;
+}
+
+export interface CrmTimelineItem extends MessageExtras {
   id: string;
   kind: "message" | "activity";
   created_at: string;

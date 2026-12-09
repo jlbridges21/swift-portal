@@ -6,7 +6,8 @@ import type { ClientMessage } from "@/lib/types";
 import { ArrowUp, Loader2, MessageSquare } from "lucide-react";
 import { toast } from "sonner";
 import { usePortalBrand } from "@/components/brand/brand-provider";
-import { announceMessagesRead } from "@/lib/use-client-unread-messages";
+import { announceMessagesRead, useOpenThreadPolling } from "@/lib/use-client-unread-messages";
+import { MessageBubbleActions, UnsentPlaceholder } from "@/components/messages/message-bubble-actions";
 import { CHAT_SEND_HINT, handleChatComposerKeyDown } from "@/lib/chat-composer-keys";
 
 interface ClientMessagesChatProps {
@@ -48,7 +49,10 @@ export function ClientMessagesChat({
   const [draft, setDraft] = useState("");
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
-  const markedRef = useRef(false);
+  /** A mark-read PATCH is on its way. */
+  const markingRef = useRef(false);
+  /** Bumped by local changes (send, react, unsend) so an older poll response can't undo them. */
+  const changeSeqRef = useRef(0);
   /** User is reading the latest messages (not scrolled up into history). */
   const nearBottomRef = useRef(true);
   /** First paint of a loaded thread jumps straight to the newest message. */
@@ -57,13 +61,15 @@ export function ClientMessagesChat({
   const scrollAfterSendRef = useRef(false);
 
   const load = useCallback(async () => {
+    const seq = changeSeqRef.current;
     try {
       const params = new URLSearchParams();
       if (clientId) params.set("client_id", clientId);
       const qs = params.toString();
-      const res = await fetch(`/api/messages${qs ? `?${qs}` : ""}`, { credentials: "include" });
+      const res = await fetch(`/api/messages${qs ? `?${qs}` : ""}`, { credentials: "include", cache: "no-store" });
       if (!res.ok) return;
       const data = await res.json();
+      if (seq !== changeSeqRef.current) return;
       setMessages(Array.isArray(data) ? data.filter((message) => message && typeof message.body === "string" && message.created_at) : []);
     } finally {
       setLoading(false);
@@ -74,20 +80,36 @@ export function ClientMessagesChat({
     void load();
   }, [load]);
 
+  // While the thread is open and visible, keep reactions, read state and new messages fresh.
+  const poll = useCallback(() => void load(), [load]);
+  useOpenThreadPolling(poll, !loading);
+
+  // Messages that arrive while the thread is open and on screen count as read.
   useEffect(() => {
-    if (loading || markedRef.current) return;
+    if (loading || markingRef.current) return;
     if (!messages.some((m) => m.is_unread)) return;
-    markedRef.current = true;
+    if (document.visibilityState !== "visible") return;
+    markingRef.current = true;
     void fetch("/api/messages", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       credentials: "include",
       body: JSON.stringify({ client_id: clientId ?? undefined, project_id: projectId ?? undefined }),
-    }).then(() => {
-      setMessages((prev) => prev.map((m) => ({ ...m, is_unread: false })));
-      announceMessagesRead();
-    });
+    })
+      .then(() => {
+        setMessages((prev) => prev.map((m) => ({ ...m, is_unread: false })));
+        announceMessagesRead();
+      })
+      .catch(() => null)
+      .finally(() => {
+        markingRef.current = false;
+      });
   }, [loading, messages, clientId, projectId]);
+
+  const patchMessage = useCallback((id: string, patch: Partial<ClientMessage>) => {
+    changeSeqRef.current += 1;
+    setMessages((prev) => prev.map((m) => (m.id === id ? { ...m, ...patch } : m)));
+  }, []);
 
   // Scroll the thread itself, never the page: scrollIntoView walks every ancestor, including the
   // window, so the project page landed on Messages (just under Payments) on load.
@@ -175,6 +197,7 @@ export function ClientMessagesChat({
       }
       setDraft("");
       scrollAfterSendRef.current = true;
+      changeSeqRef.current += 1;
       setMessages((prev) => [...prev, data as ClientMessage]);
       toast.success("Message sent");
     } finally {
@@ -199,6 +222,7 @@ export function ClientMessagesChat({
   const thread = (
     <div
       ref={listRef}
+      data-chat-thread
       onScroll={onListScroll}
       className={cn(
         "space-y-2 overflow-y-auto overscroll-contain bg-[#F2F2F7] surface-dark:bg-subtle px-3 py-4",
@@ -219,11 +243,26 @@ export function ClientMessagesChat({
       ) : (
         messages.map((message) => {
           const mine = message.sender_role === "client";
+          if (message.unsent) {
+            return <UnsentPlaceholder key={message.id} align={mine ? "end" : "start"} />;
+          }
           return (
             <div key={message.id} className={cn("flex", mine ? "justify-end" : "justify-start")}>
+              <MessageBubbleActions
+                messageId={message.id}
+                mine={mine}
+                reactions={message.reactions}
+                unsend={message.unsend}
+                onReactionsChange={(reactions) => patchMessage(message.id, { reactions })}
+                onUnsendChange={(unsend) => patchMessage(message.id, { unsend })}
+                onUnsent={() =>
+                  patchMessage(message.id, { unsent: true, body: "", reactions: undefined, unsend: null })
+                }
+                className="max-w-[80%]"
+              >
               <div
                 className={cn(
-                  "max-w-[80%] rounded-[18px] px-3.5 py-2 text-[15px] leading-snug shadow-sm",
+                  "rounded-[18px] px-3.5 py-2 text-[15px] leading-snug shadow-sm",
                   mine
                     ? "rounded-br-md bg-[#0A84FF] text-white"
                     : "rounded-bl-md bg-white text-slate-900 surface-dark:bg-card surface-dark:text-heading",
@@ -240,6 +279,7 @@ export function ClientMessagesChat({
                   {formatRelativeTime(message.created_at)}
                 </p>
               </div>
+              </MessageBubbleActions>
             </div>
           );
         })
