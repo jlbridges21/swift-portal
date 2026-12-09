@@ -1,5 +1,6 @@
 "use client";
 
+import { fetchVideoPlayback } from "@/lib/video-stream/client";
 import { parseProjectDownloadAccess, type ProjectDownloadAccess } from "@/lib/deliverables";
 import { useState, useEffect, Suspense, useMemo, useCallback, useRef, use, type ReactNode } from "react";
 import { ProjectServicesPicker } from "@/components/admin/project-services-picker";
@@ -1503,6 +1504,7 @@ export function AdminProjectDetail({
                   const data = (await res.json()) as { url?: string | null };
                   return data.url ?? null;
                 }}
+                getVideoPlayback={(asset) => fetchVideoPlayback(`/api/media/download/${asset.id}`)}
                 reviewPathPrefix="/admin/projects"
                 isAdmin
                 canShareVideos={photoSharing.link}

@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Globe, Mail, MapPin, 
 import { projectAreaLink } from "@/components/website/site-local-shared";
 import type { SiteImage, SitePortfolioProject, SiteView } from "@/lib/website/view";
 import { cn } from "@/lib/utils";
+import { SmartVideo } from "@/components/media/smart-video";
 import { DisplayHeading, SITE_THEMES, SiteImg, SiteLink, SocialIcon, useSiteNav, type SiteTheme } from "@/components/website/site-ui";
 import { SiteShell } from "@/components/website/site-shell";
 import { BookingCta, ServicesBlock, WorkCard } from "@/components/website/site-home";
@@ -244,7 +245,21 @@ function ClassicProject({ view, project, preview, device }: { view: SiteView; pr
           <section className="mt-20">
             <h2 className={cn(theme.eyebrow, theme.muted, "mb-6")}>Video</h2>
             <div className="grid gap-6">
-              {project.videos.map((v) => (
+              {project.videos.map((v) =>
+                v.kind === "file" && v.stream && !nav.preview ? (
+                  // Fast playback: 1080p stream with "Watch in 4K" (the original) under the player.
+                  <SmartVideo
+                    key={v.id}
+                    src={v.src}
+                    stream={v.stream}
+                    poster={v.posterUrl}
+                    preload="none"
+                    ariaLabel={v.title}
+                    wrapperClassName="site-reveal"
+                    frameClassName={cn("aspect-video overflow-hidden bg-black", theme.imgRadius)}
+                    className="h-full w-full object-contain"
+                  />
+                ) : (
                 <div key={v.id} className={cn("site-reveal aspect-video overflow-hidden bg-black", theme.imgRadius)}>
                   {nav.preview ? (
                     <div className="relative h-full w-full">
@@ -257,7 +272,8 @@ function ClassicProject({ view, project, preview, device }: { view: SiteView; pr
                     <video src={v.src} poster={v.posterUrl ?? undefined} controls playsInline preload="none" className="h-full w-full object-contain" />
                   )}
                 </div>
-              ))}
+                )
+              )}
             </div>
           </section>
         ) : null}

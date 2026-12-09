@@ -5,6 +5,7 @@
  * previews and the server-side exports. Only the URL resolver differs per context (signed
  * preview URLs, the public image route, or high-resolution export URLs).
  */
+import type { StreamSources } from "@/lib/video-stream/playable";
 import { pickAutoHero } from "@/lib/marketing/defaults";
 import {
   DEFAULT_FLYER,
@@ -36,6 +37,8 @@ export interface UrlResolver {
   video(id: string): string | null;
   /** Poster image for a video. */
   poster(id: string): string | null;
+  /** Fast playback sources once a streaming copy is ready (public sites only; absent = original only). */
+  stream?(id: string): StreamSources | null;
   /**
    * Logo (business / realtor / brokerage) with a transparent background — same treatment as the
    * Business Website header. Optional: exports and tools without it fall back to image().
@@ -54,6 +57,8 @@ export type ViewVideo = {
   /** Stored pixel size when known (used to keep portrait and square videos in proportion). */
   width: number | null;
   height: number | null;
+  /** 1080p HLS + "Watch in 4K" (VIDEO_STREAMING_ENABLED, ready videos only). */
+  stream?: StreamSources | null;
 };
 
 export interface ListingView {
@@ -168,7 +173,18 @@ export function buildListingView(args: {
         return { id: m.id, title: m.name, kind: "youtube", src: null, embedUrl: m.embedUrl, posterUrl: urls.poster(m.id), width: m.width, height: m.height };
       }
       if (m.source === "upload") {
-        return { id: m.id, title: m.name, kind: "upload", src: urls.video(m.id), embedUrl: null, posterUrl: urls.poster(m.id), width: m.width, height: m.height };
+        const stream = urls.stream?.(m.id) ?? null;
+        return {
+          id: m.id,
+          title: m.name,
+          kind: "upload",
+          src: urls.video(m.id),
+          embedUrl: null,
+          posterUrl: urls.poster(m.id),
+          width: m.width,
+          height: m.height,
+          ...(stream ? { stream } : {}),
+        };
       }
       return null;
     })

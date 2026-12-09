@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { VideoPlayback } from "@/lib/video-stream/client";
 import type { ProjectPageClientProps } from "@/components/projects/project-page-client";
 import type { ClientFavoritesController } from "@/components/projects/use-client-favorites";
 import type { VideoGridEntry } from "@/components/projects/video-grid";
@@ -71,6 +72,8 @@ export type PortalCtx = Required<
   videoEntries: VideoGridEntry[];
   reviewByAssetId: Map<string, VideoReviewListItem>;
   getDownloadUrl: (asset: MediaAsset, thumb?: boolean) => Promise<string | null>;
+  /** Video player source with the optional fast-playback stream. */
+  getVideoPlayback?: (asset: MediaAsset) => Promise<VideoPlayback | null>;
   handleDownload: (asset: MediaAsset) => Promise<void>;
   handleView: (asset: MediaAsset) => Promise<void>;
   /** Switch tab (pushes history). `params` sets/clears extra query params (e.g. album). */

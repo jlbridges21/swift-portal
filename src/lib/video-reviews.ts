@@ -567,6 +567,8 @@ export async function removeVideoReviewVersionAndAsset(
         await db.raw.storage.from(bucket).remove([asset.file_path]);
       }
       await db.from("media_assets").delete().eq("id", mediaAssetId);
+      const { deleteProviderAssets } = await import("@/lib/video-stream/server");
+      await deleteProviderAssets([asset]);
     }
   }
 }

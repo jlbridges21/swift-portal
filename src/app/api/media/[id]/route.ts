@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { deleteProviderAssets } from "@/lib/video-stream/server";
 import { isRawPhoto, rawPreviewStoragePath } from "@/lib/raw-photo";
 import { versionStoragePathsForDelete } from "@/lib/photo-editor/server";
 import { createTenantServiceClient } from "@/lib/supabase/tenant-service";
@@ -242,6 +243,8 @@ export async function DELETE(
   }
 
   await db.from("media_assets").delete().eq("id", id);
+  // Streaming copy at the video provider (v157; select("*") above, undefined before the migration).
+  await deleteProviderAssets([asset]);
 
   return NextResponse.json({ success: true });
 }

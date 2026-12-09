@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { deleteProviderAssets } from "@/lib/video-stream/server";
 import { isRawPhoto, rawPreviewStoragePath } from "@/lib/raw-photo";
 import { versionStoragePathsForDelete } from "@/lib/photo-editor/server";
 import { requireAdmin } from "@/lib/auth";
@@ -101,6 +102,7 @@ export async function PATCH(request: Request) {
           description: "Asset deleted",
         });
         await db.from("media_assets").delete().eq("id", id);
+        await deleteProviderAssets([asset]);
       }
       return NextResponse.json({ success: true, deleted: scopedIds.length });
     }

@@ -16,6 +16,8 @@ import { placeFacts } from "@/lib/geo/place-facts";
 import type { WebsiteSettings } from "@/lib/website/settings";
 import type { BusinessServiceRow } from "@/lib/types";
 import { pwaAppleIcon, pwaAppleMetadata, pwaIconVersion } from "@/lib/pwa/metadata";
+import { isVideoStreamingEnabled } from "@/lib/video-stream/config";
+import { loadStreamFields, routeStreamSources } from "@/lib/video-stream/server";
 
 export function siteBusinessFromSettings(settings: AppSettings): SiteBusinessInput {
   const b = settings.business;
@@ -122,6 +124,7 @@ async function loadPublicSiteUncached(): Promise<PublicSite | null> {
       request: "/request",
     },
   });
+  await attachHeroStream(view, businessId, settings.website.heroVideoMedia?.id ?? null);
   const canonicalOrigin = domain.connected && domain.domain ? `https://${domain.domain}` : portalOrigin;
   let canonicalHost = "";
   try {
@@ -140,6 +143,20 @@ async function loadPublicSiteUncached(): Promise<PublicSite | null> {
     onWebsiteDomain,
     serviceInputs,
   };
+}
+
+/** Hero background video: 1080p stream (same route, `&f=hls`) once ready. No-op when streaming is off. */
+async function attachHeroStream(view: SiteView, businessId: string, heroVideoId: string | null): Promise<void> {
+  const media = view.hero.media;
+  if (media.kind !== "file-video" || !heroVideoId || !isVideoStreamingEnabled()) return;
+  try {
+    const db = await createTenantServiceClient(businessId);
+    const row = (await loadStreamFields(db, [heroVideoId])).get(heroVideoId);
+    const stream = row ? routeStreamSources(row, media.src) : null;
+    if (stream) view.hero.media = { ...media, stream };
+  } catch {
+    /* keep the original file */
+  }
 }
 
 /** One load per request (layout, metadata and page share it). */

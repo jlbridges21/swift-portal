@@ -152,6 +152,7 @@ function GalleryHome({ ctx }: { ctx: PortalCtx }) {
                 projectId={project.id}
                 reviewByAssetId={ctx.reviewByAssetId}
                 getDownloadUrl={ctx.getDownloadUrl}
+                getVideoPlayback={ctx.getVideoPlayback}
                 reviewPathPrefix="/dashboard/projects"
                 downloadsAllowed={ctx.downloadsUnlocked}
                 onDownload={(v) => void ctx.handleDownload(v)}

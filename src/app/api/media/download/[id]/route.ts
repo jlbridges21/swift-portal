@@ -22,6 +22,7 @@ import {
 } from "@/lib/media-signed-thumbs";
 import { serveMediaFileDownload } from "@/lib/serve-media-file-download";
 import { isOwnerAdmin, staffCan } from "@/lib/staff-access";
+import { directStreamSources, scheduleVideoStreamIngest } from "@/lib/video-stream/server";
 
 export async function GET(
   request: Request,
@@ -220,9 +221,17 @@ export async function GET(
   // Full-size originals handed to the browser (video playback, full view). Estimated: one
   // file size per issue. Locked previews are transformed (~1200px) and not counted.
   if (!options) recordEgress(tenant.businessId, "signed_delivery", asset.file_size ?? 0);
+  // Fast playback (VIDEO_STREAMING_ENABLED only): 1080p stream next to the original once ready;
+  // client-visible videos that were never sent go to the provider after this response.
+  let stream = null;
+  if (asset.media_type === "video") {
+    stream = await directStreamSources(asset, data.signedUrl);
+    if (!stream) scheduleVideoStreamIngest(db, asset, { project: sectionRow });
+  }
   return NextResponse.json({
     url: data.signedUrl,
     preview: forcePreview,
     downloadsAllowed,
+    ...(stream ? { stream } : {}),
   });
 }

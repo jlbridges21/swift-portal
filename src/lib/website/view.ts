@@ -6,6 +6,7 @@
  * Settings → Business Website both call it, so the preview is exactly what visitors see.
  */
 
+import type { StreamSources } from "@/lib/video-stream/playable";
 import { contrastRatio, sanitizeCssColor } from "@/lib/brand-color";
 import { extractYouTubeId } from "@/lib/youtube";
 import {
@@ -40,6 +41,8 @@ export type SiteVideo = {
   /** file: playback route. youtube: embed URL. */
   src: string;
   posterUrl: string | null;
+  /** Fast playback (1080p HLS via the same route, `?f=hls`) once the streaming copy is ready. */
+  stream?: StreamSources | null;
 };
 
 /** `url` opens the tour; `embedUrl` is set only for hosts known to allow iframes. */
@@ -117,7 +120,7 @@ export type SiteLinks = {
 export type SiteHeroMedia =
   | { kind: "image"; url: string; alt: string }
   | { kind: "video"; youtubeId: string; posterUrl: string }
-  | { kind: "file-video"; src: string; posterUrl: string | null }
+  | { kind: "file-video"; src: string; posterUrl: string | null; stream?: StreamSources | null }
   | { kind: "design" };
 
 /** Where hero media picked from ShootPortal media is served from (public site vs. editor preview). */

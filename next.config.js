@@ -1,5 +1,27 @@
+/**
+ * hls.js powers adaptive video streaming (<SmartVideo>, VIDEO_STREAMING_ENABLED). Until `npm install`
+ * has fetched it, alias it to a null stub so builds still work and players fall back to the original
+ * file (or native HLS on Safari).
+ */
+let hlsInstalled = true;
+try {
+  require.resolve("hls.js");
+} catch {
+  hlsInstalled = false;
+}
+const hlsFallback = hlsInstalled
+  ? {}
+  : {
+      webpack(config) {
+        config.resolve.alias = { ...(config.resolve.alias || {}), "hls.js": false };
+        return config;
+      },
+      turbopack: { resolveAlias: { "hls.js": "./src/lib/video-stream/hls-unavailable.ts" } },
+    };
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  ...hlsFallback,
   // Marketing Kit exports render with the same font files the live preview loads
   // (public/marketing-fonts). Make sure they ship with the export function.
   // Server code reads fonts/icons from public/ via dynamic paths, so the tracer would bundle all of
