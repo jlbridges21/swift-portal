@@ -50,7 +50,10 @@ export function AdminMobilePwaNav() {
   const { userRole, staffAreas, navCreate } = useAdminCapabilities();
   const [sheetOpen, setSheetOpen] = useState(false);
   // Full-screen editors bring their own bottom action bar; the tab bar would cover it.
-  const fullScreen = /^\/admin\/projects\/[^/]+\/marketing(\/|$)/.test(pathname) || pathname.startsWith("/admin/photo-editor/");
+  const fullScreen =
+    /^\/admin\/projects\/[^/]+\/marketing(\/|$)/.test(pathname) ||
+    pathname.startsWith("/admin/photo-editor/") ||
+    pathname.startsWith("/admin/studio/edit/");
   useEffect(() => {
     if (fullScreen) document.body.setAttribute("data-admin-pwa-nav-off", "");
     else document.body.removeAttribute("data-admin-pwa-nav-off");

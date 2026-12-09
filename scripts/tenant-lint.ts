@@ -302,6 +302,14 @@ const FROM_UNSCOPED_ALLOWLIST = new Set([
   "src/lib/video-reviews.ts",
   // Photo Editor: every helper takes a TenantServiceClient (`db`), whose from() is business-scoped.
   "src/lib/photo-editor/server.ts",
+  // Studio: helpers take a TenantServiceClient (`db`) and routes use `ctx.db` from
+  // studioRouteContext (createTenantServiceClient), so every from() is business-scoped.
+  "src/lib/studio/server.ts",
+  "src/lib/studio/property-info.ts",
+  "src/app/api/admin/studio/exports/complete/route.ts",
+  "src/app/api/admin/studio/media/[assetId]/source/route.ts",
+  "src/app/api/admin/studio/projects/route.ts",
+  "src/app/api/admin/studio/shootportal-projects/route.ts",
   "src/lib/platform-audit.ts",
   "src/lib/platform-onboard.ts",
   "src/lib/custom-domain.ts",

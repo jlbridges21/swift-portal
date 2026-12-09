@@ -1,0 +1,35 @@
+/*
+ * ShootPortal skin for the FreeCut editor. FreeCut's tokens are OKLCH custom
+ * properties on :root (FreeCut's @theme inline maps utilities to them).
+ * Studio keeps the dark, neutral editing workspace (best for judging footage)
+ * and swaps FreeCut's orange accent for ShootPortal blue (#3b82f6).
+ * Scoped to html.sp-studio-engine so it only applies while Studio is mounted.
+ */
+html.sp-studio-engine {
+  --primary: oklch(0.623 0.214 259.8);
+  --primary-foreground: oklch(0.99 0 0);
+  --ring: oklch(0.623 0.214 259.8);
+  --sidebar-primary: oklch(0.623 0.214 259.8);
+  --sidebar-primary-foreground: oklch(0.99 0 0);
+  --sidebar-ring: oklch(0.623 0.214 259.8);
+}
+
+html.sp-studio-engine body {
+  overscroll-behavior: none;
+}
+
+/*
+ * The editor mounts as a full-viewport layer. The edit route renders no
+ * ShootPortal chrome, so it only has to cover the page; it must stay BELOW the
+ * engine's own dialogs, menus and tooltips (Radix portals to <body> at z-50).
+ */
+#sp-studio-root {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  /* The editor fills the viewport exactly; setup screens may be taller and scroll. */
+  overflow-y: auto;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: 'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+}

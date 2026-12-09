@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* Studio's video engine (studio/engine) ships its own Tailwind build; keep its sources out of this one. */
+@source not "../../studio";
 
 /*
  * Color tokens are NOT in `@theme inline` so utilities keep `var(--color-*)`

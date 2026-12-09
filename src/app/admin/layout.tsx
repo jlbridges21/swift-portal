@@ -26,6 +26,7 @@ import type { Metadata, Viewport } from "next";
 import { appChromeThemeColor } from "@/lib/pwa/metadata";
 import { getUiExperience } from "@/lib/ui-rollout-server";
 import { teamPayVisibility } from "@/lib/team-pay/server";
+import { studioEnabledFor } from "@/lib/studio/config";
 
 export async function generateMetadata(): Promise<Metadata> {
   const tenant = await getTenantContext();
@@ -78,6 +79,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   // Team pay stays out of sight unless the business turned it on and has a team.
   const showTeamPay = teamPay.manage && (!isStaff || staffCan(profile, "teampay.approve"));
   const showMyPay = teamPay.mine;
+  // Studio (video editor): server-side rollout gate + the Media area (pages/APIs re-check both).
+  const showStudio = studioEnabledFor(tenant.businessId) && (!isStaff || staffCan(profile, "area.media"));
   // Force showPartner false when profile.role === 'staff'.
   const showPartner = isStaff ? false : showPartnerNavItem(caps);
   const navPartnerLabel = isStaff ? "" : partnerNavLabel(caps);
@@ -172,6 +175,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         showTax={showTax}
         showTeamPay={showTeamPay}
         showMyPay={showMyPay}
+        showStudio={showStudio}
       >
         <AdminShell
           showPartner={showPartner}
