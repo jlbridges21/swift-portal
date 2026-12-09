@@ -14,7 +14,7 @@ import {
   Yes,
 } from "@/components/blog/article-parts";
 import { VideoReviewDiagram } from "@/components/blog/diagrams";
-import { BestFitPanel, ProductCallout, TrialCard } from "@/components/blog/conversion-parts";
+import { BestFitPanel, BlogReview, ProductCallout, TrialCard } from "@/components/blog/conversion-parts";
 import { AllInOnePlatform, AppScreen, TwoSidedScreens } from "@/components/blog/app-screen";
 
 export const article: BlogArticle = {
@@ -615,6 +615,7 @@ export const article: BlogArticle = {
             <SiteLink href="/how-it-works">See how delivery and review work</SiteLink>, or keep comparing with our{" "}
             <BlogLink slug="how-to-deliver-real-estate-photos">step-by-step listing delivery guide</BlogLink>.
           </p>
+          <BlogReview excerpt="delivery" />
           <TrialCard
             trialDays={ctx.trialDays}
             title="Run one delivery through it"

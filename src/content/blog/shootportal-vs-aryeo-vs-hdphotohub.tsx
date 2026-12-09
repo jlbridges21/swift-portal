@@ -12,7 +12,7 @@ import {
   Yes,
 } from "@/components/blog/article-parts";
 import { BookingFlowDiagram } from "@/components/blog/diagrams";
-import { BestFitPanel, ProductCallout, TrialCard } from "@/components/blog/conversion-parts";
+import { BestFitPanel, BlogReview, ProductCallout, TrialCard } from "@/components/blog/conversion-parts";
 import { ProductPreview } from "@/components/blog/product-preview";
 import { AllInOnePlatform, AppScreen, TwoSidedScreens } from "@/components/blog/app-screen";
 
@@ -603,6 +603,7 @@ export const article: BlogArticle = {
             title="Everything Aryeo and HDPhotoHub split across tools, in one platform"
             intro="One ShootPortal plan covers your website, town pages, booking with drive time, editing, video review, payments, delivery and listing marketing."
           />
+          <BlogReview excerpt="pricing" />
           <TrialCard
             trialDays={ctx.trialDays}
             title="Put one real listing through ShootPortal"

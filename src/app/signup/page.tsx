@@ -1,3 +1,4 @@
+import { ReviewStack } from "@/components/marketing/testimonials";
 import { PriceLockInNote } from "@/components/marketing/price-lock-in-note";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -104,6 +105,7 @@ export default async function SignupPage({
           offer={offer}
           adminDemo={demo?.ok ? { adminEmail: demo.actorEmail } : null}
           priceNotice={<PriceLockInNote />}
+          socialProof={<ReviewStack />}
         />
         <MarketingScrollReset />
         <MarketingAnalytics eventType="signup_start" />

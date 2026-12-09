@@ -13,7 +13,7 @@ import {
   Yes,
 } from "@/components/blog/article-parts";
 import { ToolCategoryMap, VideoReviewDiagram } from "@/components/blog/diagrams";
-import { BestFitPanel, ProductCallout, TrialCard } from "@/components/blog/conversion-parts";
+import { BestFitPanel, BlogReview, ProductCallout, TrialCard } from "@/components/blog/conversion-parts";
 import { ProductPreview } from "@/components/blog/product-preview";
 import { AllInOnePlatform, AppScreen, TwoSidedScreens } from "@/components/blog/app-screen";
 
@@ -621,6 +621,7 @@ export const article: BlogArticle = {
               title="What one flat ShootPortal plan covers"
               intro="HDPhotoHub charges per delivery for ordering, delivery and marketing. ShootPortal covers those plus your website, town pages, booking with drive time, editing and video review in one plan."
             />
+            <BlogReview excerpt="pricing" />
             <TrialCard
               trialDays={ctx.trialDays}
               title="Run a real month through ShootPortal and compare the bill"

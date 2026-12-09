@@ -170,6 +170,7 @@ export default async function WebsiteBuilderPage() {
         <PageClose
           ctx={ctx}
           ctaPrefix={`seo:${PAGE.key}`}
+          testimonialExcerpt="website"
           faqTitle="Real estate photography website questions"
           faq={[
             {

@@ -41,6 +41,7 @@ export function SignupForm({
   offer = null,
   adminDemo = null,
   priceNotice = null,
+  socialProof = null,
 }: {
   platformRootDomain: string;
   /** Studio plan trial_days for new signups (from plans table). */
@@ -58,6 +59,8 @@ export function SignupForm({
   adminDemo?: { adminEmail: string | null } | null;
   /** Server-rendered "lock in the current price" note (PriceLockInNote); renders nothing outside the campaign. */
   priceNotice?: ReactNode;
+  /** Customer reviews beside the form (below it on phones). */
+  socialProof?: ReactNode;
 }) {
   const [intent, setIntent] = useState<SignupIntent>(() =>
     initialIntent.path === "subscribe" && !initialIntent.interval
@@ -335,7 +338,7 @@ export function SignupForm({
   return (
     <div className="min-h-screen flex flex-col bg-card sm:bg-background">
       <SignupHeader />
-      <main className="flex flex-1 items-start justify-center px-4 pb-16 pt-6 sm:px-6 sm:pt-12">
+      <main className="flex flex-1 flex-col items-center gap-10 px-4 pb-16 pt-6 sm:px-6 sm:pt-12 lg:flex-row lg:items-start lg:justify-center lg:gap-12">
         <div className="w-full max-w-[440px] sm:rounded-2xl sm:border sm:border-border sm:bg-card sm:p-8 sm:shadow-[0_24px_50px_-40px_rgba(79,70,229,0.45)]">
           <h1 className="text-balance text-2xl font-bold tracking-tight text-heading sm:text-[1.65rem] sm:leading-tight">{headline}</h1>
           <p className="mt-2 text-[0.95rem] leading-relaxed text-muted">{subline}</p>
@@ -669,6 +672,7 @@ export function SignupForm({
             Questions? Email <span className="select-all font-medium text-heading">hello@shootportal.app</span>
           </p>
         </div>
+        {socialProof ? <aside className="w-full max-w-[440px] lg:w-[340px] lg:pt-2">{socialProof}</aside> : null}
       </main>
     </div>
   );

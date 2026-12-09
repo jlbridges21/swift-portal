@@ -13,7 +13,7 @@ import {
   Yes,
 } from "@/components/blog/article-parts";
 import { BeforeAfter } from "@/components/blog/business-diagrams";
-import { BestFitPanel, ProductCallout, TrialCard } from "@/components/blog/conversion-parts";
+import { BestFitPanel, BlogReview, ProductCallout, TrialCard } from "@/components/blog/conversion-parts";
 import { AllInOnePlatform, AppScreen, TwoSidedScreens } from "@/components/blog/app-screen";
 
 export const article: BlogArticle = {
@@ -528,6 +528,7 @@ export const article: BlogArticle = {
             <SiteLink href="/how-it-works">how ShootPortal works</SiteLink>, or the{" "}
             <SiteLink href="/photo-video-delivery-software">photo and video delivery</SiteLink> page.
           </p>
+          <BlogReview excerpt="delivery" />
           <TrialCard
             trialDays={ctx.trialDays}
             title="Keep your Drive. Upgrade the handoff."

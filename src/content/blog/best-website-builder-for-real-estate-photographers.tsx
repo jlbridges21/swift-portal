@@ -15,7 +15,7 @@ import {
   Yes,
 } from "@/components/blog/article-parts";
 import { BeforeAfter, ChecklistCard } from "@/components/blog/business-diagrams";
-import { ProductCallout, TrialCard } from "@/components/blog/conversion-parts";
+import { BlogReview, ProductCallout, TrialCard } from "@/components/blog/conversion-parts";
 import { AllInOnePlatform, AppScreen, TwoSidedScreens } from "@/components/blog/app-screen";
 
 export const article: BlogArticle = {
@@ -634,6 +634,7 @@ export const article: BlogArticle = {
             <SiteLink href="/real-estate-photography-website">real estate photography website</SiteLink> page, and the
             town pages on <SiteLink href="/local-seo-for-photographers">local SEO for photographers</SiteLink>.
           </p>
+          <BlogReview excerpt="website" />
           <TrialCard
             trialDays={ctx.trialDays}
             title="See your website live before your next shoot"

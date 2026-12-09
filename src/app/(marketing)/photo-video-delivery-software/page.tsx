@@ -240,7 +240,8 @@ export default async function PhotoVideoDeliverySoftwarePage() {
         <PageClose
           ctx={ctx}
           ctaPrefix={`seo:${PAGE.key}`}
-          testimonials={["Jason Farrier"]}
+          testimonials={["Brenden B.", "Jason Farrier"]}
+          testimonialExcerpt="delivery"
           faqTitle="Photo and video delivery software questions"
           faq={[
             {

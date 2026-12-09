@@ -14,7 +14,7 @@ import {
   Percent,
 } from "lucide-react";
 import { BrandProvider } from "@/components/brand/brand-provider";
-import { Testimonials } from "@/components/marketing/testimonials";
+import { ReviewCard, Testimonials } from "@/components/marketing/testimonials";
 import { MarketingShell } from "@/components/marketing/marketing-chrome";
 import { MarketingHomePricing } from "@/components/marketing/marketing-home-pricing";
 import { PriceLockInNote } from "@/components/marketing/price-lock-in-note";
@@ -230,6 +230,7 @@ export default async function PricingPage() {
                   </li>
                 ))}
               </ul>
+              <ReviewCard excerpt="pricing" className="mt-8 max-w-md" />
             </div>
             <div>
               <MarketingHomePricing

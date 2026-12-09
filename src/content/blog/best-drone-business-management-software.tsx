@@ -15,7 +15,7 @@ import {
   Yes,
 } from "@/components/blog/article-parts";
 import { DeliveryPathDiagram, ToolCategoryMap, WorkflowDiagram } from "@/components/blog/diagrams";
-import { BestFitPanel, ProductCallout, TrialCard, WorkflowCoverageMap } from "@/components/blog/conversion-parts";
+import { BestFitPanel, BlogReview, ProductCallout, TrialCard, WorkflowCoverageMap } from "@/components/blog/conversion-parts";
 import { AllInOnePlatform, AppScreen, PhoneScreen, TwoSidedScreens } from "@/components/blog/app-screen";
 
 export const article: BlogArticle = {
@@ -704,6 +704,7 @@ export const article: BlogArticle = {
             title="Everything the business side of a drone operation runs on"
             intro="One ShootPortal subscription replaces the website builder, review tool, invoicing app, and cloud drive most pilots stitch together. Keep your flight app for the airspace."
           />
+          <BlogReview />
           <TrialCard
             trialDays={ctx.trialDays}
             title="Put your next aerial job through ShootPortal"
