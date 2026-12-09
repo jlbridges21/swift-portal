@@ -12,7 +12,7 @@ import { PhotoGallery } from "@/components/projects/photo-gallery";
 import { VideoGrid } from "@/components/projects/video-grid";
 import { ProjectZipDownload } from "@/components/projects/project-zip-download";
 import { ShootScheduling } from "@/components/projects/shoot-scheduling";
-import { DeliverableReview } from "@/components/projects/deliverable-review";
+import { ReviewBadges } from "@/components/projects/media-viewer/review-badges";
 import { ProjectActivityTimeline } from "@/components/projects/project-activity-timeline";
 import { usePortalBrand } from "@/components/brand/brand-provider";
 import { CoverPlaceholder } from "@/components/projects/cover-placeholder";
@@ -45,6 +45,40 @@ function sortPhotos(list: MediaAsset[]) {
   });
 }
 
+/**
+ * Review stage: thumbnails open the review viewer and carry ✓ / 💬 badges (the heart button on
+ * each photo already shows favorites). Empty outside review, so the gallery is unchanged.
+ */
+export function reviewGalleryProps(ctx: PortalCtx) {
+  const review = ctx.review;
+  if (!review) return {};
+  return {
+    onOpen: (photo: MediaAsset) => review.open("photo", photo.id),
+    renderBadges: (photo: MediaAsset) => (
+      <ReviewBadges
+        status={review.controller.statusOf({ type: "photo", id: photo.id })}
+        comments={review.controller.commentCount({ type: "photo", id: photo.id })}
+      />
+    ),
+  };
+}
+
+/** Same for video cards (they have no heart button, so the ♥ badge shows here). */
+export function reviewVideoProps(ctx: PortalCtx) {
+  const review = ctx.review;
+  if (!review) return {};
+  return {
+    onOpenVideo: (video: MediaAsset) => review.open("video", video.id),
+    renderBadges: (video: MediaAsset) => (
+      <ReviewBadges
+        status={review.controller.statusOf({ type: "video", id: video.id })}
+        favorite={ctx.favorites?.isFavorite(video.id) ?? false}
+        comments={review.controller.commentCount({ type: "video", id: video.id })}
+      />
+    ),
+  };
+}
+
 /** Gallery = the project home page (overview of every media type). */
 export function GalleryTab({ ctx }: { ctx: PortalCtx }) {
   return <GalleryHome ctx={ctx} />;
@@ -69,7 +103,6 @@ function GalleryHome({ ctx }: { ctx: PortalCtx }) {
     !ctx.isSharedViewer &&
     (["quote_sent", "proposal_approved", "scheduled"].includes(status) ||
       ctx.shootProposals.some((p) => p.status === "pending"));
-  const showDeliverableReview = status === "ready_for_review" && ctx.canViewFinancials && !ctx.isSharedViewer;
 
   return (
     <div className="space-y-4 sm:space-y-5">
@@ -78,17 +111,6 @@ function GalleryHome({ ctx }: { ctx: PortalCtx }) {
 
       <div className="grid gap-4 sm:gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0 space-y-4 sm:space-y-5">
-          {showDeliverableReview ? (
-            <DeliverableReview
-              projectId={project.id}
-              photos={ctx.photos}
-              videos={ctx.videos}
-              tours={ctx.tours}
-              documents={ctx.documents}
-              reviews={ctx.assetReviews}
-            />
-          ) : null}
-
           {showScheduling ? (
             <Suspense fallback={null}>
               <SchedulingBlock ctx={ctx} />
@@ -123,6 +145,7 @@ function GalleryHome({ ctx }: { ctx: PortalCtx }) {
                   thumbnailsEndpoint={ctx.publicLink?.thumbnailsEndpoint}
                   favorites={ctx.favorites}
                   onMore={() => ctx.goTo("photos", { album: "all" })}
+                  {...reviewGalleryProps(ctx)}
                 />
               ) : (
                 <EmptyState icon={Images} title="No photos yet" description="Your photos will appear here once your shoot is ready." />
@@ -160,6 +183,7 @@ function GalleryHome({ ctx }: { ctx: PortalCtx }) {
                 publicVideoIds={ctx.videoSharing?.publicVideoIds}
                 signInHref={ctx.publicLink?.signInHref}
                 thumbnailsEndpoint={ctx.publicLink?.thumbnailsEndpoint}
+                {...reviewVideoProps(ctx)}
               />
             </PortalCard>
           ) : null}
@@ -233,6 +257,8 @@ function PortalHero({ ctx }: { ctx: PortalCtx }) {
   const [imgFailed, setImgFailed] = useState(false);
   const imageUrl = hero?.type === "image" ? hero.url : hero?.type === "youtube" ? hero.posterUrl : null;
   const showFavorites = !!ctx.favorites;
+  // Hearts can be on videos too; these buttons are about photos (what Download Favorites zips).
+  const favPhotoCount = ctx.favorites ? ctx.photos.filter((p) => ctx.favorites!.isFavorite(p.id)).length : 0;
   const locked = !ctx.downloadsUnlocked;
   const canDownloadAll = ctx.downloadsUnlocked && ctx.downloadableFileCount > 0;
   // One obvious next step: when a payment is what stands between the client and their files,
@@ -319,16 +345,16 @@ function PortalHero({ ctx }: { ctx: PortalCtx }) {
                   title={ctx.favoriteDownloadCount > 0 ? "Download your favorite photos" : "Heart photos to build your favorites"}
                   className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-white px-4 text-sm font-semibold text-slate-900 shadow-sm transition hover:bg-white/90 disabled:opacity-60"
                 >
-                  <Heart className={cn("h-4 w-4", ctx.favorites!.count > 0 && "fill-current text-accent")} />
-                  {ctx.zipFavorites.active ? "Preparing…" : `Download Favorites (${ctx.favorites!.count})`}
+                  <Heart className={cn("h-4 w-4", favPhotoCount > 0 && "fill-current text-accent")} />
+                  {ctx.zipFavorites.active ? "Preparing…" : `Download Favorites (${favPhotoCount})`}
                 </button>
-              ) : showFavorites && ctx.favorites!.count > 0 ? (
+              ) : showFavorites && favPhotoCount > 0 ? (
                 <button
                   type="button"
                   onClick={() => ctx.goTo("photos", { album: "favorites" })}
                   className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-white px-4 text-sm font-semibold text-slate-900 shadow-sm transition hover:bg-white/90"
                 >
-                  <Heart className="h-4 w-4 fill-current text-accent" /> Favorites ({ctx.favorites!.count})
+                  <Heart className="h-4 w-4 fill-current text-accent" /> Favorites ({favPhotoCount})
                 </button>
               ) : null}
             </div>
@@ -414,11 +440,23 @@ function StatusBanner({ ctx }: { ctx: PortalCtx }) {
   }
 
   if (status === "ready_for_review" && ctx.canViewFinancials && !ctx.isSharedViewer) {
+    const r = ctx.review?.controller;
+    const progress =
+      r && r.total > 0 && r.approvedCount > 0
+        ? ` You've approved ${r.approvedCount} of ${r.total}.`
+        : "";
     return (
-      <BannerShell tone="blue" icon={Eye} title="Your media is ready for review" body="Take a look and approve your deliverables or ask for changes.">
-        <Button variant="accent" className="min-h-11" onClick={() => ctx.goTo("gallery", undefined, "deliverable-review")}>
-          Review Deliverables
-        </Button>
+      <BannerShell
+        tone="blue"
+        icon={Eye}
+        title="Your media is ready for review"
+        body={`Take a look, then approve each item or ask for changes.${progress}`}
+      >
+        {ctx.review ? (
+          <Button variant="accent" className="min-h-11" onClick={ctx.review.openFirstPending}>
+            Review deliverables <ArrowRight className="h-4 w-4" />
+          </Button>
+        ) : null}
       </BannerShell>
     );
   }
@@ -958,7 +996,7 @@ function FullGallery({ ctx, album }: { ctx: PortalCtx; album: string }) {
   const tabs: { key: string; label: string; count: number; active: boolean; icon: typeof Folder }[] = [];
   if (hasFolders) tabs.push({ key: "folders", label: "Folders", count: visibleFolders.length + (unfiled.length ? 1 : 0), active: view === "folders" || view === "folder", icon: Folder });
   tabs.push({ key: "all", label: "All Photos", count: all.length, active: view === "all", icon: Images });
-  if (fav) tabs.push({ key: "favorites", label: "Favorites", count: fav.count, active: view === "favorites", icon: Heart });
+  if (fav) tabs.push({ key: "favorites", label: "Favorites", count: favPhotos.length, active: view === "favorites", icon: Heart });
 
   return (
     <div className="space-y-4">
@@ -1121,6 +1159,7 @@ function FullGallery({ ctx, album }: { ctx: PortalCtx; album: string }) {
             downloadApiBase={ctx.publicLink?.downloadApiBase}
             thumbnailsEndpoint={ctx.publicLink?.thumbnailsEndpoint}
             favorites={ctx.favorites}
+            {...reviewGalleryProps(ctx)}
             gridClassName="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 xl:grid-cols-4"
             emptyState={
               view === "favorites" ? (

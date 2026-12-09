@@ -52,9 +52,11 @@ import {
   ImagePlus,
   Images,
   Link2,
+  MessageSquare,
   MoreHorizontal,
   Move,
   Pencil,
+  RotateCcw,
   RotateCw,
   Share2,
   SlidersHorizontal,
@@ -141,7 +143,11 @@ interface AdminPhotoGridProps {
   clientFavorites?: Record<string, string[]>;
   /** Clients who have liked photos here (for the per-client filter and badge tooltips). */
   favoriteClients?: { id: string; name: string }[];
+  /** Client review state per photo (approved / changes requested / comment count). */
+  reviewFor?: (photoId: string) => PhotoReviewBadge | null;
 }
+
+export type PhotoReviewBadge = { status: "approved" | "rejected" | "pending"; comments: number };
 
 export type PhotoGridController = {
   /** Open the file picker for the folder currently open (General Photos from All photos). */
@@ -337,14 +343,15 @@ function InsertionGap({ onInsert, label }: { onInsert: () => void; label: string
   );
 }
 
-function PhotoBadge({ children, tone }: { children: React.ReactNode; tone: "accent" | "amber" | "neutral" }) {
+function PhotoBadge({ children, tone }: { children: React.ReactNode; tone: "accent" | "amber" | "neutral" | "success" }) {
   return (
     <span
       className={cn(
         "inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-semibold shadow-sm backdrop-blur",
         tone === "accent" && "bg-accent text-accent-foreground",
         tone === "amber" && "bg-amber-400/95 text-amber-950",
-        tone === "neutral" && "bg-black/60 text-white"
+        tone === "neutral" && "bg-black/60 text-white",
+        tone === "success" && "bg-emerald-500 text-white"
       )}
     >
       {children}
@@ -380,9 +387,12 @@ function SortablePhotoCard({
   onPaintSelectEnd,
   layout = "classic",
   likedBy = null,
+  review = null,
 }: {
   /** Names of clients who liked this photo (null/empty = no badge). */
   likedBy?: string[] | null;
+  /** Client review state (null = not in review / nothing to show). */
+  review?: PhotoReviewBadge | null;
   /** classic = original card; tile / row = New interface workspace layouts. */
   layout?: "classic" | PhotoLayout;
   photo: MediaAsset;
@@ -607,9 +617,25 @@ function SortablePhotoCard({
 
       {(() => {
         const liked = Boolean(likedBy?.length);
+        const reviewed = Boolean(review && (review.status !== "pending" || review.comments > 0));
         const badges =
-          isHeroPhoto || hidden || shared || edited || liked ? (
+          isHeroPhoto || hidden || shared || edited || liked || reviewed ? (
             <>
+              {review?.status === "approved" && (
+                <PhotoBadge tone="success">
+                  <Check className="h-2.5 w-2.5" strokeWidth={3} /> Approved
+                </PhotoBadge>
+              )}
+              {review?.status === "rejected" && (
+                <PhotoBadge tone="amber">
+                  <RotateCcw className="h-2.5 w-2.5" /> Changes
+                </PhotoBadge>
+              )}
+              {review && review.comments > 0 && (
+                <PhotoBadge tone="neutral">
+                  <MessageSquare className="h-2.5 w-2.5" /> {review.comments}
+                </PhotoBadge>
+              )}
               {liked && (
                 <span title={`Liked by ${likedBy!.join(", ")}`}>
                   <PhotoBadge tone="accent">
@@ -788,6 +814,7 @@ export function AdminPhotoGrid({
   onMediaRoot,
   clientFavorites,
   favoriteClients = [],
+  reviewFor,
 }: AdminPhotoGridProps) {
   const coarsePointer = useCoarsePointer();
   const [view, setView] = useState<PhotoView>("all");
@@ -2548,6 +2575,7 @@ export function AdminPhotoGrid({
                         onPaintSelectEnd={onPaintSelectEnd}
                         layout={workspace ? layout : "classic"}
                         likedBy={favoritesEnabled ? likedByFor(p.id) : null}
+                        review={reviewFor ? reviewFor(p.id) : null}
                       />
                       {placementMode && (
                         <InsertionGap

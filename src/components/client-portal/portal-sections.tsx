@@ -17,6 +17,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { PortalCard, ThumbTile, useThumbUrls } from "@/components/client-portal/portal-ui";
 import { openCart } from "@/components/client-portal/portal-cart";
 import type { PortalCtx } from "@/components/client-portal/portal-context";
+import { reviewVideoProps } from "@/components/client-portal/portal-gallery";
 import { formatFileSize } from "@/lib/brand";
 import { documentKindLabel, isPdf } from "@/lib/download";
 import { mediaDisplayName } from "@/lib/media-display-name";
@@ -88,6 +89,7 @@ export function VideosTab({ ctx }: { ctx: PortalCtx }) {
           publicVideoIds={ctx.videoSharing?.publicVideoIds}
           signInHref={ctx.publicLink?.signInHref}
           thumbnailsEndpoint={ctx.publicLink?.thumbnailsEndpoint}
+          {...reviewVideoProps(ctx)}
         />
       </div>
     </div>

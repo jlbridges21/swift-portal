@@ -35,6 +35,10 @@
       "schedule": "* * * * *"
     },
     {
+      "path": "/api/cron/asset-review-comment-notifications",
+      "schedule": "* * * * *"
+    },
+    {
       "path": "/api/cron/shoot-reminders",
       "schedule": "*/15 * * * *"
     },

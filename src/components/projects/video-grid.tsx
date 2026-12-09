@@ -59,6 +59,10 @@ export type VideoGridProps = {
   /** Videos that are currently public. Share stays available for these even when canShareVideos is false (copy the existing link). */
   publicVideoIds?: string[];
   onPublicVideoChange?: (mediaId: string, isPublic: boolean) => void;
+  /** Open a video somewhere else instead of the built-in player (the client review viewer). */
+  onOpenVideo?: (video: MediaAsset, index: number) => void;
+  /** Small state pills over each card (review: approved / favorite / comments). */
+  renderBadges?: (video: MediaAsset) => ReactNode;
 };
 
 export function VideoGrid({
@@ -79,6 +83,8 @@ export function VideoGrid({
   canShareVideos = false,
   publicVideoIds,
   onPublicVideoChange,
+  onOpenVideo,
+  renderBadges,
 }: VideoGridProps) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [publicIds, setPublicIds] = useState<Set<string>>(() => new Set(publicVideoIds ?? []));
@@ -142,7 +148,7 @@ export function VideoGrid({
   if (!entries.length) return null;
 
   const renderCard = (entry: VideoGridEntry, index: number, className?: string) => {
-    const openPlayer = () => openPlayerAt(index);
+    const openPlayer = () => (onOpenVideo ? onOpenVideo(entry.video, index) : openPlayerAt(index));
     const reviewItem = reviewByAssetId.get(entry.video.id) ?? null;
     const reviewHref = buildReviewHref({
       mediaAssetId: entry.video.id,
@@ -162,11 +168,16 @@ export function VideoGrid({
     }
     return (
       <div key={entry.video.id} className={cn("min-w-0", className)}>
-        <VideoCard
-          video={entry.video}
-          thumbUrl={thumbUrls[entry.video.id]}
-          onClick={openPlayer}
-        />
+        <div className="relative">
+          <VideoCard
+            video={entry.video}
+            thumbUrl={thumbUrls[entry.video.id]}
+            onClick={openPlayer}
+          />
+          {renderBadges ? (
+            <div className="pointer-events-none absolute left-2 top-2 z-10">{renderBadges(entry.video)}</div>
+          ) : null}
+        </div>
         {canAccessVideoReviews || signInHref ? (
           <VideoReviewCardEntry reviewHref={reviewHref} reviewItem={reviewItem} />
         ) : null}
