@@ -27,6 +27,9 @@ interface SetStatusOptions {
   clientTitle?: string;
   clientBody?: string;
   clientEventKey?: NotificationEventKey;
+  /** clientBody was already built from the email's workflow template: send it as is. */
+  clientBodyFinal?: boolean;
+  clientTemplateVars?: Record<string, string>;
   adminEventKey?: NotificationEventKey;
   /** Admin manual override — bypasses workflow auto-advance guards */
   manualOverride?: boolean;
@@ -172,6 +175,8 @@ export async function setProjectStatus(options: SetStatusOptions) {
       projectId: options.projectId,
       businessId,
       idempotencyKey: notifyKey,
+      bodyFinal: options.clientBodyFinal,
+      templateVars: options.clientTemplateVars,
     });
   } else if (options.notifyClient && !allowNotify) {
     await logWorkflowAudit(

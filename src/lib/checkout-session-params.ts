@@ -1,6 +1,7 @@
 import type Stripe from "stripe";
 import { CARD_FEE_LINE_NAME } from "@/lib/card-fee";
 import type { Payment } from "@/lib/types";
+import { stripeInvoiceLines } from "@/lib/invoice-lines";
 
 /**
  * Stripe Checkout Session parameters for a client payment. Pure, so the exact shape the app
@@ -12,7 +13,7 @@ import type { Payment } from "@/lib/types";
  *   cards only, so the "Card processing fee" label stays true.
  */
 export function buildPaymentCheckoutParams(args: {
-  payment: Pick<Payment, "id" | "amount" | "description" | "project_id">;
+  payment: Pick<Payment, "id" | "amount" | "description" | "project_id" | "line_items" | "discount">;
   method: "card" | "bank";
   feeCents: number;
   metadata: Stripe.MetadataParam;
@@ -35,16 +36,19 @@ export function buildPaymentCheckoutParams(args: {
   const back = checkoutReturnLocation(payment.project_id, args.returnTo);
   const fee = method === "card" ? Math.max(0, Math.round(feeCents)) : 0;
 
-  const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = [
-    {
-      price_data: {
-        currency: "usd",
-        product_data: { name: payment.description.slice(0, 250) },
-        unit_amount: payment.amount,
-      },
-      quantity: 1,
+  // Itemized invoices list each line (prices after discounts); older invoices are one line.
+  const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = stripeInvoiceLines(
+    payment.line_items?.length ? { lineItems: payment.line_items, discount: payment.discount ?? null } : null,
+    payment.amount,
+    payment.description
+  ).map((line) => ({
+    price_data: {
+      currency: "usd",
+      product_data: { name: line.name, ...(line.description ? { description: line.description } : {}) },
+      unit_amount: line.amountCents,
     },
-  ];
+    quantity: 1,
+  }));
   if (fee > 0) {
     lineItems.push({
       price_data: {

@@ -48,6 +48,18 @@ export interface ClientEmailNotificationOptions {
   /** Button label for an active portal client (the activation CTA keeps its own label). */
   ctaLabel?: string;
   attachments?: EmailAttachment[];
+  /**
+   * The business already previewed and confirmed this exact email before acting
+   * (proposal Send Estimate), so it goes out now instead of asking again.
+   */
+  skipHold?: boolean;
+  /**
+   * `message` was already built from this email's workflow template (with every variable,
+   * e.g. the payment amount), so it is used as is instead of rendering the template again.
+   */
+  bodyFinal?: boolean;
+  /** Extra template variables for the custom subject (e.g. payment_amount). */
+  templateVars?: Record<string, string>;
 }
 
 export interface ClientEmailNotificationResult {
@@ -279,6 +291,8 @@ export function assembleClientEmailPresentation(
     ctaLabel?: string;
     resolvedUrl?: string;
     brandNames: { businessName: string; portalName: string };
+    bodyFinal?: boolean;
+    templateVars?: Record<string, string>;
   }
 ): PremiumEmailContent {
   const mapping = resolveClientEmailMapping(options.eventKey);
@@ -290,6 +304,7 @@ export function assembleClientEmailPresentation(
     portal_link: options.resolvedUrl ?? options.url ?? "",
     portal_name: brandNames.portalName,
     business_name: brandNames.businessName,
+    ...options.templateVars,
   };
 
   let subjectOverride = options.subject?.trim() || undefined;
@@ -307,7 +322,7 @@ export function assembleClientEmailPresentation(
 
   let body = options.message;
   let title = options.title;
-  if (mapping.messageKey) {
+  if (mapping.messageKey && !options.bodyFinal) {
     const customBody = appSettings.workflow.messages[mapping.messageKey]?.body?.trim();
     if (customBody) {
       body = renderWorkflowTemplate(customBody, merge, { workflowKey: mapping.messageKey });
@@ -523,6 +538,60 @@ export async function renderAutomatedEmailPreview(
 }
 
 /**
+ * The email sendClientEmailNotification would send for this event, rendered through the
+ * same presentation and HTML builder. The only difference is where the button points: the real
+ * email carries each client's own one-click sign-in link to the project, the preview the
+ * project's portal address (same text, label and look). Does not send, hold or record anything, and issues no links.
+ */
+export async function renderClientEmailPreview(
+  options: Omit<ClientEmailNotificationOptions, "userId" | "email" | "attachments" | "skipHold" | "notificationId">
+): Promise<{ subject: string; html: string }> {
+  const appSettings = await getAppSettings(options.businessId);
+  const portalOrigin = await getBusinessPortalOriginById(options.businessId);
+  // The project's portal address: what the sent email shows as link text (the real button and
+  // links point at each client's one-click sign-in link to that same page).
+  const sampleUrl = options.url
+    ? /^https?:\/\//.test(options.url)
+      ? options.url
+      : await resolvePortalUrl(options.businessId, options.url)
+    : undefined;
+  const presentation = assembleClientEmailPresentation(appSettings, {
+    eventType: options.eventType,
+    eventKey: options.eventKey,
+    title: options.title,
+    message: options.message,
+    url: options.url,
+    projectName: options.projectName,
+    projectStatus: options.projectStatus,
+    subject: options.subject,
+    defaultSubject: options.defaultSubject,
+    ctaLabel: options.ctaLabel,
+    bodyFinal: options.bodyFinal,
+    templateVars: options.templateVars,
+    resolvedUrl: sampleUrl,
+    brandNames: {
+      businessName: appSettings.business.businessName,
+      portalName: appSettings.business.portalName,
+    },
+  });
+  const html = composeBrandedEmailHtml({
+    settings: appSettings,
+    portalUrl: portalOrigin,
+    deliveredWithUrl: await deliveredWithUrlForBusiness(options.businessId, appSettings),
+    title: presentation.title,
+    body: withOneClickPortalLinks(presentation.body, portalOrigin, presentation.ctaUrl),
+    projectName: options.projectName,
+    secondaryInfo: presentation.secondaryInfo
+      ? withOneClickPortalLinks(presentation.secondaryInfo, portalOrigin, presentation.ctaUrl)
+      : presentation.secondaryInfo,
+    ctaLabel: presentation.ctaUrl ? presentation.ctaLabel : undefined,
+    ctaUrl: presentation.ctaUrl,
+    progressStep: presentation.progressStep,
+  });
+  return { subject: presentation.subject, html };
+}
+
+/**
  * Send a branded client email via Resend. Never throws.
  */
 export async function sendClientEmailNotification(
@@ -569,6 +638,8 @@ export async function sendClientEmailNotification(
     subject: options.subject,
     defaultSubject: options.defaultSubject,
     ctaLabel: options.ctaLabel,
+    bodyFinal: options.bodyFinal,
+    templateVars: options.templateVars,
     resolvedUrl: await resolveClientCtaUrl(options),
     brandNames: {
       businessName: appSettings.business.businessName,
@@ -600,7 +671,7 @@ export async function sendClientEmailNotification(
   };
 
   // The business's own action triggered this: hold it so they can preview and confirm.
-  const actor = await holdingActor(options.businessId);
+  const actor = options.skipHold ? null : await holdingActor(options.businessId);
   if (actor) {
     const html = composeBrandedEmailHtml({
       settings: appSettings,

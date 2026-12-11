@@ -79,16 +79,6 @@ export function EstimateEditor({
 }) {
   const [showMobilePreview, setShowMobilePreview] = useState(false);
   const uid = useId();
-  const totals = computeQuoteTotals(form.line_items, form.discount);
-  const totalCents = totals.totalCents;
-
-  function updateLineItem(index: number, patch: Partial<QuoteLineItem>) {
-    setForm((f) => ({
-      ...f,
-      line_items: f.line_items.map((item, i) => (i === index ? { ...item, ...patch } : item)),
-    }));
-  }
-
   function addServiceSection() {
     setForm((f) => {
       const base = f.description.trimEnd();
@@ -141,85 +131,12 @@ export function EstimateEditor({
 
         {extraFields}
 
-        <fieldset className="space-y-2">
-          <legend className="text-sm font-medium text-heading">Line items</legend>
-          <ul className="space-y-2">
-            {form.line_items.map((item, i) => (
-              <li key={`line-${i}`} className="space-y-1.5">
-                <div className="flex items-center gap-2">
-                  <Input
-                    aria-label={`Line item ${i + 1} name`}
-                    placeholder="Item name"
-                    value={item.description}
-                    onChange={(e) => updateLineItem(i, { description: e.target.value })}
-                    className="min-w-0 flex-1"
-                  />
-                  <CurrencyInput
-                    aria-label={`Line item ${i + 1} price`}
-                    valueCents={item.amount_cents}
-                    onChangeCents={(cents) => updateLineItem(i, { amount_cents: Math.round(cents) })}
-                    className="w-28 sm:w-32"
-                  />
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    className="h-10 w-10 shrink-0 px-0"
-                    disabled={form.line_items.length <= 1}
-                    aria-label={`Remove line item ${i + 1}`}
-                    onClick={() => setForm((f) => ({ ...f, line_items: f.line_items.filter((_, j) => j !== i) }))}
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                </div>
-                <LineDiscountControl
-                  index={i}
-                  item={item}
-                  onChange={(discount) => updateLineItem(i, { discount })}
-                />
-              </li>
-            ))}
-          </ul>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={() => setForm((f) => ({ ...f, line_items: [...f.line_items, { description: "", amount_cents: 0 }] }))}
-          >
-            <Plus className="h-4 w-4" /> Add Line Item
-          </Button>
-        </fieldset>
+        <PricingLinesEditor
+          lineItems={form.line_items}
+          discount={form.discount}
+          onChange={(patch) => setForm((f) => ({ ...f, ...patch }))}
+        />
 
-        <EstimateDiscountControls form={form} setForm={setForm} subtotalCents={totals.subtotalCents} />
-
-        <div className="space-y-1.5 border-t border-border pt-3">
-          {totals.quoteDiscount && totals.quoteDiscountLabel ? (
-            <>
-              <div className="flex items-baseline justify-between gap-3 text-sm">
-                <p className="text-muted">Subtotal</p>
-                <p className="tabular-nums text-foreground">{formatCurrency(totals.subtotalCents)}</p>
-              </div>
-              <div className="flex items-center justify-between gap-3 text-sm">
-                <p className="flex items-center gap-2 text-muted">
-                  Discount <DiscountBadge label={totals.quoteDiscountLabel} />
-                </p>
-                <p className="tabular-nums font-medium text-emerald-700 surface-dark:text-emerald-300">
-                  −{formatCurrency(totals.quoteDiscountCents)}
-                </p>
-              </div>
-            </>
-          ) : null}
-          <div className="flex items-baseline justify-between gap-3">
-            <p className="text-sm font-medium text-heading">Total</p>
-            <p className="text-lg font-semibold tabular-nums text-heading" aria-live="polite">
-              {/* With an estimate discount the Subtotal / Discount rows already explain the total. */}
-              <DiscountedPrice
-                originalCents={totals.quoteDiscount ? totalCents : totals.lineOriginalCents}
-                netCents={totalCents}
-              />
-            </p>
-          </div>
-        </div>
         {paymentTerms ? <p className="text-sm leading-relaxed text-slate-600 surface-dark:text-foreground">{paymentTerms}</p> : null}
 
         <DepositControls form={form} setForm={setForm} />
@@ -264,6 +181,117 @@ export function EstimateEditor({
         <EstimatePdfPreview input={previewInput} logoUrl={logoUrl} />
       </div>
     </div>
+  );
+}
+
+/**
+ * Line items, whole-total discount and the total: shared by the estimate editor and the
+ * invoice editor so both price things the same way.
+ */
+export function PricingLinesEditor({
+  lineItems,
+  discount,
+  onChange,
+  discountNoun = "estimate",
+}: {
+  lineItems: QuoteLineItem[];
+  discount: QuoteDiscount | null;
+  onChange: (patch: { line_items?: QuoteLineItem[]; discount?: QuoteDiscount | null }) => void;
+  /** "estimate" or "invoice", for the discount controls' labels. */
+  discountNoun?: string;
+}) {
+  const totals = computeQuoteTotals(lineItems, discount);
+  const totalCents = totals.totalCents;
+  function updateLineItem(index: number, patch: Partial<QuoteLineItem>) {
+    onChange({ line_items: lineItems.map((item, i) => (i === index ? { ...item, ...patch } : item)) });
+  }
+  return (
+    <>
+        <fieldset className="space-y-2">
+          <legend className="text-sm font-medium text-heading">Line items</legend>
+          <ul className="space-y-2">
+            {lineItems.map((item, i) => (
+              <li key={`line-${i}`} className="space-y-1.5">
+                <div className="flex items-center gap-2">
+                  <Input
+                    aria-label={`Line item ${i + 1} name`}
+                    placeholder="Item name"
+                    value={item.description}
+                    onChange={(e) => updateLineItem(i, { description: e.target.value })}
+                    className="min-w-0 flex-1"
+                  />
+                  <CurrencyInput
+                    aria-label={`Line item ${i + 1} price`}
+                    valueCents={item.amount_cents}
+                    onChangeCents={(cents) => updateLineItem(i, { amount_cents: Math.round(cents) })}
+                    className="w-28 sm:w-32"
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="h-10 w-10 shrink-0 px-0"
+                    disabled={lineItems.length <= 1}
+                    aria-label={`Remove line item ${i + 1}`}
+                    onClick={() => onChange({ line_items: lineItems.filter((_, j) => j !== i) })}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </div>
+                <LineDiscountControl
+                  index={i}
+                  item={item}
+                  onChange={(discount) => updateLineItem(i, { discount })}
+                />
+              </li>
+            ))}
+          </ul>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => onChange({ line_items: [...lineItems, { description: "", amount_cents: 0 }] })}
+          >
+            <Plus className="h-4 w-4" /> Add Line Item
+          </Button>
+        </fieldset>
+
+        <EstimateDiscountControls
+          discount={discount}
+          onChange={(next) => onChange({ discount: next })}
+          subtotalCents={totals.subtotalCents}
+          noun={discountNoun}
+        />
+
+        <div className="space-y-1.5 border-t border-border pt-3">
+          {totals.quoteDiscount && totals.quoteDiscountLabel ? (
+            <>
+              <div className="flex items-baseline justify-between gap-3 text-sm">
+                <p className="text-muted">Subtotal</p>
+                <p className="tabular-nums text-foreground">{formatCurrency(totals.subtotalCents)}</p>
+              </div>
+              <div className="flex items-center justify-between gap-3 text-sm">
+                <p className="flex items-center gap-2 text-muted">
+                  Discount <DiscountBadge label={totals.quoteDiscountLabel} />
+                </p>
+                <p className="tabular-nums font-medium text-emerald-700 surface-dark:text-emerald-300">
+                  −{formatCurrency(totals.quoteDiscountCents)}
+                </p>
+              </div>
+            </>
+          ) : null}
+          <div className="flex items-baseline justify-between gap-3">
+            <p className="text-sm font-medium text-heading">Total</p>
+            <p className="text-lg font-semibold tabular-nums text-heading" aria-live="polite">
+              {/* With an estimate discount the Subtotal / Discount rows already explain the total. */}
+              <DiscountedPrice
+                originalCents={totals.quoteDiscount ? totalCents : totals.lineOriginalCents}
+                netCents={totalCents}
+              />
+            </p>
+          </div>
+        </div>
+    </>
   );
 }
 
@@ -497,16 +525,17 @@ function LineDiscountControl({
 
 /** Whole-estimate discount, laid out like "Payment due on approval". */
 function EstimateDiscountControls({
-  form,
-  setForm,
+  discount,
+  onChange,
   subtotalCents,
+  noun = "estimate",
 }: {
-  form: EstimateFormState;
-  setForm: (update: (current: EstimateFormState) => EstimateFormState) => void;
+  discount: QuoteDiscount | null;
+  onChange: (next: QuoteDiscount | null) => void;
   subtotalCents: number;
+  noun?: string;
 }) {
   const name = useId();
-  const discount = form.discount;
   const off = discountOffCents(subtotalCents, discount);
   const preview =
     discount && off > 0 ? (
@@ -515,7 +544,7 @@ function EstimateDiscountControls({
         <DiscountBadge label={discountLabel(discount, subtotalCents, off, { asPercent: true })} />
       </span>
     ) : null;
-  const setDiscount = (next: QuoteDiscount | null) => setForm((f) => ({ ...f, discount: next }));
+  const setDiscount = onChange;
   return (
     <fieldset className="space-y-2">
       <legend className="text-sm font-medium text-heading">Discount</legend>
@@ -542,7 +571,7 @@ function EstimateDiscountControls({
       {discount?.type === "percent" && (
         <div className="flex flex-wrap items-center gap-3 pl-6">
           <PercentInput
-            aria-label="Percent off the estimate"
+            aria-label={`Percent off the ${noun}`}
             value={discount.value}
             onChange={(value) => setDiscount({ type: "percent", value })}
             className="w-28"
@@ -563,7 +592,7 @@ function EstimateDiscountControls({
       {discount?.type === "fixed" && (
         <div className="flex flex-wrap items-center gap-3 pl-6">
           <CurrencyInput
-            aria-label="Amount off the estimate"
+            aria-label={`Amount off the ${noun}`}
             valueCents={discount.value}
             onChangeCents={(cents) => setDiscount({ type: "fixed", value: Math.max(0, Math.round(cents)) })}
             className="w-32"

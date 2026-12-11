@@ -3,7 +3,14 @@ import { getPortalBrandFromSettings } from "@/lib/portal-brand";
 import { estimateInputForQuote, estimateReference } from "@/lib/estimate-pdf";
 import { renderEstimatePdfOnServer } from "@/lib/estimate-pdf-server";
 import { getBusinessPortalOriginById } from "@/lib/portal-url";
-import { notifyProjectClients, type NotifyEmailResult } from "@/lib/notifications";
+import {
+  notifyProjectClients,
+  previewProjectClientEmailRecipients,
+  type NotifyEmailResult,
+  type ProjectClientEmailRecipientPreview,
+} from "@/lib/notifications";
+import { renderClientEmailPreview } from "@/lib/client-email-notifications";
+import { getStatusOrder, normalizeStatus } from "@/lib/constants";
 import { portalLink, resolveProjectMessageTemplate } from "@/lib/workflow";
 import type { AppSettings } from "@/lib/app-settings";
 import type { ProjectQuote } from "@/lib/types";
@@ -293,6 +300,11 @@ export type ProposalDelivery = {
 
 const SKIP_REASONS = new Set(["opted_out", "email_turned_off", "no_email", "business_not_live", "missing_api_key"]);
 
+/** Per-recipient email outcome as the editors report it (proposals and invoices). */
+export function summarizeClientEmails(results: NotifyEmailResult[], recipients: number, duplicate: boolean): ProposalEmailSummary {
+  return summarize(results, recipients, duplicate);
+}
+
 function summarize(results: NotifyEmailResult[], recipients: number, duplicate: boolean): ProposalEmailSummary {
   const summary: ProposalEmailSummary = { recipients, sent: [], failed: [], skipped: [], duplicate };
   for (const result of results) {
@@ -317,6 +329,48 @@ function summarize(results: NotifyEmailResult[], recipients: number, duplicate: 
  * linked portal clients, honoring opt-outs and Automated Emails) with the PDF
  * attached. In-app rows are created on the first send only.
  */
+/** In-app/email title each send path has always used. */
+export const PROPOSAL_EMAIL_TITLES = {
+  /** New proposal sent from the editor, and a preliminary estimate sent as the official proposal. */
+  official: "Your official proposal is ready",
+  /** A saved draft sent. */
+  draft: "Review Proposal",
+} as const;
+export type ProposalSendPath = keyof typeof PROPOSAL_EMAIL_TITLES;
+
+/** Everything about the proposal email except who it goes to: shared by the send and its preview. */
+async function proposalEmailContent(args: {
+  businessId: string;
+  projectId: string;
+  quoteTitle: string;
+  appSettings: AppSettings;
+  projectName: string;
+  fallbackBody?: string;
+}) {
+  const businessName = args.appSettings.business.businessName;
+  const projectLabel = args.projectName || args.quoteTitle;
+  const link = `/dashboard/projects/${args.projectId}#quote`;
+  const body = await resolveProjectMessageTemplate(
+    args.appSettings.workflow,
+    "proposal_ready",
+    args.projectId,
+    {
+      project_name: projectLabel,
+      portal_link: await portalLink(link, args.businessId),
+    },
+    args.fallbackBody ||
+      `${businessName} prepared a proposal for ${projectLabel}. The PDF is attached for your records — review and accept it in your portal.`
+  );
+  return {
+    body,
+    link,
+    type: "quote_sent" as const,
+    eventKey: "official_proposal_sent" as const,
+    emailSubject: `Your Proposal from ${businessName} — ${projectLabel}`,
+    emailCtaLabel: "Review & Accept Proposal",
+  };
+}
+
 export async function emailProposalToClients(args: {
   businessId: string;
   quote: ProjectQuote;
@@ -329,32 +383,29 @@ export async function emailProposalToClients(args: {
   fallbackBody?: string;
   /** Retry: email only, to these users. */
   retryUserIds?: string[];
+  /** The business previewed and confirmed this email before sending: deliver it without asking again. */
+  confirmed?: boolean;
 }): Promise<ProposalEmailSummary> {
-  const businessName = args.appSettings.business.businessName;
-  const projectLabel = args.projectName || args.quote.title;
-  const link = `/dashboard/projects/${args.quote.project_id}#quote`;
-  const body = await resolveProjectMessageTemplate(
-    args.appSettings.workflow,
-    "proposal_ready",
-    args.quote.project_id,
-    {
-      project_name: projectLabel,
-      portal_link: await portalLink(link, args.businessId),
-    },
-    args.fallbackBody ||
-      `${businessName} prepared a proposal for ${projectLabel}. The PDF is attached for your records — review and accept it in your portal.`
-  );
+  const content = await proposalEmailContent({
+    businessId: args.businessId,
+    projectId: args.quote.project_id,
+    quoteTitle: args.quote.title,
+    appSettings: args.appSettings,
+    projectName: args.projectName,
+    fallbackBody: args.fallbackBody,
+  });
   const retry = Boolean(args.retryUserIds);
   const result = await notifyProjectClients({
     businessId: args.businessId,
-    type: "quote_sent",
-    eventKey: "official_proposal_sent",
+    type: content.type,
+    eventKey: content.eventKey,
     title: args.title,
-    body,
-    link,
+    body: content.body,
+    link: content.link,
     projectId: args.quote.project_id,
-    emailSubject: `Your Proposal from ${businessName} — ${projectLabel}`,
-    emailCtaLabel: "Review & Accept Proposal",
+    emailSubject: content.emailSubject,
+    emailCtaLabel: content.emailCtaLabel,
+    skipHold: args.confirmed === true,
     attachments: args.pdfBytes
       ? [
           {
@@ -369,4 +420,75 @@ export async function emailProposalToClients(args: {
       : { idempotencyKey: `proposal-email:${args.quote.id}:${args.quote.sent_at ?? "unsent"}` }),
   });
   return summarize(result.emails, result.recipients, result.skippedReason === "duplicate");
+}
+
+export interface ProposalEmailPreview {
+  subject: string;
+  html: string;
+  /** File name of the attached proposal PDF. */
+  attachment: string;
+  recipients: ProjectClientEmailRecipientPreview[];
+}
+
+/**
+ * The proposal email exactly as Send Estimate will deliver it (same template, subject, body,
+ * branding and button), plus who gets it. Reads only: nothing is sent, held or saved.
+ */
+export async function previewProposalEmail(args: {
+  businessId: string;
+  projectId: string;
+  /** Id the proposal is (or will be) sent with: names the attached PDF. */
+  quoteId: string;
+  /** Proposal title, used only when the project has no name. */
+  quoteTitle: string;
+  path: ProposalSendPath;
+  appSettings: AppSettings;
+}): Promise<ProposalEmailPreview> {
+  const db = await createTenantServiceClient(args.businessId);
+  const { data: project } = await db
+    .from("projects")
+    .select("project_name, status")
+    .eq("id", args.projectId)
+    .maybeSingle();
+  const row = (project ?? {}) as { project_name?: string | null; status?: string | null };
+  const projectName = row.project_name || "";
+  // Sending moves the project forward to "Proposal sent" before the email goes out.
+  const current = normalizeStatus(row.status ?? "new_request");
+  const projectStatus = getStatusOrder(current) >= getStatusOrder("quote_sent") ? current : "quote_sent";
+
+  const content = await proposalEmailContent({
+    businessId: args.businessId,
+    projectId: args.projectId,
+    quoteTitle: args.quoteTitle,
+    appSettings: args.appSettings,
+    projectName,
+  });
+  const [rendered, who] = await Promise.all([
+    renderClientEmailPreview({
+      businessId: args.businessId,
+      clientId: null,
+      title: PROPOSAL_EMAIL_TITLES[args.path],
+      message: content.body,
+      url: content.link,
+      eventType: content.type,
+      eventKey: content.eventKey,
+      projectId: args.projectId,
+      projectName,
+      projectStatus,
+      defaultSubject: content.emailSubject,
+      ctaLabel: content.emailCtaLabel,
+    }),
+    previewProjectClientEmailRecipients({
+      businessId: args.businessId,
+      projectId: args.projectId,
+      type: content.type,
+      eventKey: content.eventKey,
+    }),
+  ]);
+  return {
+    subject: rendered.subject,
+    html: rendered.html,
+    attachment: proposalPdfFilename(args.quoteId),
+    recipients: who.recipients,
+  };
 }

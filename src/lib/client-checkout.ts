@@ -18,6 +18,7 @@ import { paymentMethodLabel } from "@/lib/payment-status";
 import { effectiveRequireDeliveredForDownloads, resolveProjectDownloadAllowed } from "@/lib/deliverables";
 import type { StripeConnectRequestOptions } from "@/lib/stripe";
 import type { Payment } from "@/lib/types";
+import { computeQuoteTotals } from "@/lib/quote-discounts";
 
 /**
  * Client checkout for a project payment row, shared by the signed-in portal
@@ -44,6 +45,16 @@ export class CheckoutStartError extends Error {
 }
 
 /** What the client sees in the embedded checkout. Computed on the server from the payment row. */
+/** The invoice's lines as the pay page lists them (prices after discounts, discount as a negative row). */
+function invoiceBreakdown(items: NonNullable<Payment["line_items"]>, discount: Payment["discount"]): { label: string; cents: number }[] {
+  const totals = computeQuoteTotals(items, discount);
+  const rows = totals.lines
+    .filter((line) => line.description.trim() || line.netCents)
+    .map((line) => ({ label: line.description.trim() || "Item", cents: line.netCents }));
+  if (totals.quoteDiscountCents > 0) rows.push({ label: "Discount", cents: -totals.quoteDiscountCents });
+  return rows;
+}
+
 export type EmbeddedCheckoutSummary = {
   paymentId: string;
   description: string;
@@ -54,6 +65,8 @@ export type EmbeddedCheckoutSummary = {
   totalCents: number;
   method: CheckoutMethod;
   bankAvailable: boolean;
+  /** Itemized invoice: each line after its own discount, then the whole-invoice discount (negative). */
+  breakdown?: { label: string; cents: number }[];
 };
 
 export type EmbeddedCheckoutStart = {
@@ -206,6 +219,7 @@ export async function createClientCheckoutSession(args: {
     totalCents,
     method,
     bankAvailable,
+    ...(payment.line_items?.length ? { breakdown: invoiceBreakdown(payment.line_items, payment.discount ?? null) } : {}),
   };
 
   if (uiMode === "elements") {

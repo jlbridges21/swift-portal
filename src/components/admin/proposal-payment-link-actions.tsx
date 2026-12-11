@@ -2,11 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import type { Payment, ProjectQuote } from "@/lib/types";
+import type { InvoiceDraft, Payment, ProjectQuote } from "@/lib/types";
+import { InvoiceEditor } from "@/components/admin/invoice-editor";
+import { computeQuoteTotals } from "@/lib/quote-discounts";
 import { Button } from "@/components/ui/button";
-import { Modal } from "@/components/ui/modal";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
 import { formatCurrency } from "@/lib/utils";
 import {
   canCreatePaymentFromQuote,
@@ -16,7 +15,7 @@ import {
   paymentLinkTitle,
   quoteOutstandingBalanceCents,
 } from "@/lib/payment-quote";
-import { CreditCard, Copy, ExternalLink } from "lucide-react";
+import { CreditCard, Copy, ExternalLink, Pencil } from "lucide-react";
 import { toast } from "sonner";
 
 interface ProposalPaymentLinkActionsProps {
@@ -42,9 +41,10 @@ export function ProposalPaymentLinkActions({
   onPaymentCreated,
 }: ProposalPaymentLinkActionsProps) {
   const router = useRouter();
-  const [showModal, setShowModal] = useState(false);
-  const [creating, setCreating] = useState(false);
-  const [linkDescription, setLinkDescription] = useState("");
+  const [showEditor, setShowEditor] = useState(false);
+  /** Unsent invoice drafts for this proposal (never visible to the client). */
+  const [drafts, setDrafts] = useState<InvoiceDraft[]>([]);
+  const [editingDraft, setEditingDraft] = useState<InvoiceDraft | null>(null);
   const [localPayment, setLocalPayment] = useState<Payment | null>(() =>
     openPaymentForQuote(payments, quote.id)
   );
@@ -57,10 +57,17 @@ export function ProposalPaymentLinkActions({
   }, [payments, quote.id]);
 
   useEffect(() => {
-    if (showModal) {
-      setLinkDescription(defaultPaymentLinkDescription(serviceType));
-    }
-  }, [showModal, serviceType]);
+    let cancelled = false;
+    fetch(`/api/invoice-drafts?project_id=${encodeURIComponent(projectId)}`, { credentials: "include", cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : { drafts: [] }))
+      .then((data: { drafts?: InvoiceDraft[] }) => {
+        if (!cancelled) setDrafts((data.drafts ?? []).filter((d) => d.quote_id === quote.id));
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [projectId, quote.id]);
 
   const linkedPayment =
     localPayment && isOpenPaymentStatus(localPayment.status)
@@ -81,41 +88,10 @@ export function ProposalPaymentLinkActions({
 
   if (!canCreate && !displayPayment) return null;
 
-  async function createPaymentLink() {
-    if (creating || linkedPayment) return;
-    setCreating(true);
-    try {
-      const res = await fetch("/api/payments", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({
-          project_id: projectId,
-          client_id: clientId,
-          quote_id: quote.id,
-          amount: chargeCents,
-          description: linkTitle,
-          product_description: linkDescription.trim().slice(0, 250),
-        }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (res.ok) {
-        const payment = data as Payment;
-        setLocalPayment(payment);
-        onPaymentCreated?.(payment);
-        setShowModal(false);
-        toast.success("Invoice created. The client can pay it from their project.");
-        router.refresh();
-      } else {
-        toast.error(
-          typeof (data as { error?: string }).error === "string"
-            ? (data as { error: string }).error
-            : "Could not create the invoice. Check Stripe settings."
-        );
-      }
-    } finally {
-      setCreating(false);
-    }
+  function paymentCreated(payment: Payment) {
+    setLocalPayment(payment);
+    onPaymentCreated?.(payment);
+    router.refresh();
   }
 
   function copyLink() {
@@ -140,47 +116,55 @@ export function ProposalPaymentLinkActions({
   }
 
   if (!canCreate) return null;
+  const draft = drafts[0] ?? null;
 
   return (
     <>
-      <Button variant="accent" size="sm" className="min-h-11" onClick={() => setShowModal(true)}>
-        <CreditCard className="h-4 w-4" /> Create Invoice
+      {draft ? (
+        <Button
+          variant="accent"
+          size="sm"
+          className="min-h-11"
+          onClick={() => {
+            setEditingDraft(draft);
+            setShowEditor(true);
+          }}
+        >
+          <Pencil className="h-4 w-4" /> Continue Draft Invoice ({formatCurrency(draftTotal(draft))})
+        </Button>
+      ) : null}
+      <Button
+        variant={draft ? "outline" : "accent"}
+        size="sm"
+        className="min-h-11"
+        onClick={() => {
+          setEditingDraft(null);
+          setShowEditor(true);
+        }}
+      >
+        <CreditCard className="h-4 w-4" /> {draft ? "New Invoice" : "Create Invoice"}
       </Button>
 
-      <Modal open={showModal} onClose={() => !creating && setShowModal(false)} title="Create Invoice">
-        <div className="space-y-4">
-          <div className="rounded-xl bg-slate-50 surface-dark:bg-subtle px-4 py-3 text-sm">
-            <p className="text-xs font-medium uppercase tracking-wide text-muted">Invoice title</p>
-            <p className="mt-1 font-medium text-heading break-words">{linkTitle}</p>
-            <p className="mt-3 text-2xl font-bold text-heading">{formatCurrency(chargeCents)}</p>
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="payment-link-description">Description</Label>
-            <Textarea
-              id="payment-link-description"
-              value={linkDescription}
-              onChange={(e) => setLinkDescription(e.target.value)}
-              rows={3}
-              className="min-h-[5rem] resize-y"
-              placeholder="What the client is paying for…"
-            />
-            <p className="text-xs text-muted">Shown under the amount in Stripe checkout.</p>
-          </div>
-          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-            <Button variant="outline" className="min-h-11" disabled={creating} onClick={() => setShowModal(false)}>
-              Cancel
-            </Button>
-            <Button
-              variant="accent"
-              className="min-h-11"
-              disabled={creating || !linkDescription.trim()}
-              onClick={createPaymentLink}
-            >
-              {creating ? "Creating…" : "Create Invoice"}
-            </Button>
-          </div>
-        </div>
-      </Modal>
+      <InvoiceEditor
+        open={showEditor}
+        onClose={() => setShowEditor(false)}
+        projectId={projectId}
+        clientId={clientId}
+        defaultTitle={linkTitle}
+        defaultCheckoutNote={defaultPaymentLinkDescription(serviceType)}
+        quote={quote}
+        payments={payments}
+        draft={editingDraft}
+        onSent={paymentCreated}
+        onDraftSaved={(saved) =>
+          setDrafts((prev) => [saved, ...prev.filter((d) => d.id !== saved.id)])
+        }
+        onDraftDeleted={(id) => setDrafts((prev) => prev.filter((d) => d.id !== id))}
+      />
     </>
   );
+}
+
+function draftTotal(draft: InvoiceDraft): number {
+  return computeQuoteTotals(draft.line_items ?? [], draft.discount ?? null).totalCents;
 }

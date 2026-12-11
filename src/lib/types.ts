@@ -342,10 +342,31 @@ export interface Payment {
   processing_started_at?: string | null;
   /** Card fee the client paid on top of amount (v106). */
   client_fee_cents?: number | null;
+  /** Itemized invoice (v158): its lines, whole-invoice discount and note to the client. */
+  line_items?: QuoteLineItem[] | null;
+  discount?: QuoteDiscount | null;
+  notes?: string | null;
   paid_at: string | null;
   created_at: string;
   updated_at: string;
   projects?: Pick<Project, "project_name">;
+}
+
+/** An invoice the business saved but hasn't sent (v158). Never visible to clients. */
+export interface InvoiceDraft {
+  id: string;
+  business_id?: string | null;
+  project_id: string;
+  quote_id: string | null;
+  title: string;
+  product_description: string | null;
+  line_items: QuoteLineItem[];
+  discount: QuoteDiscount | null;
+  due_date: string | null;
+  notes: string | null;
+  created_by?: string | null;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface ProjectClient {

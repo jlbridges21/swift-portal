@@ -657,10 +657,24 @@ function OrderSummary({ summary }: { summary: EmbeddedCheckoutStart["summary"] |
   }
   return (
     <dl className="rounded-xl border border-border bg-subtle/40 p-4 text-sm">
-      <div className="flex items-start justify-between gap-4">
-        <dt className="min-w-0 text-heading">{summary.description}</dt>
-        <dd className="shrink-0 tabular-nums text-heading">{formatCurrency(summary.amountCents)}</dd>
-      </div>
+      {summary.breakdown?.length ? (
+        <>
+          <p className="mb-2 font-medium text-heading">{summary.description}</p>
+          {summary.breakdown.map((row, i) => (
+            <div key={i} className="mt-1 flex items-start justify-between gap-4">
+              <dt className={row.cents < 0 ? "min-w-0 text-muted" : "min-w-0 text-heading"}>{row.label}</dt>
+              <dd className={row.cents < 0 ? "shrink-0 tabular-nums text-emerald-700" : "shrink-0 tabular-nums text-heading"}>
+                {row.cents < 0 ? `−${formatCurrency(-row.cents)}` : formatCurrency(row.cents)}
+              </dd>
+            </div>
+          ))}
+        </>
+      ) : (
+        <div className="flex items-start justify-between gap-4">
+          <dt className="min-w-0 text-heading">{summary.description}</dt>
+          <dd className="shrink-0 tabular-nums text-heading">{formatCurrency(summary.amountCents)}</dd>
+        </div>
+      )}
       {summary.feeCents > 0 ? (
         <div className="mt-2 flex items-start justify-between gap-4">
           <dt className="text-muted">{summary.feeLabel ?? "Card processing fee"}</dt>

@@ -14,9 +14,11 @@ import { usePortalBrand } from "@/components/brand/brand-provider";
 import type { Payment, ProjectQuote, QuoteLineItem } from "@/lib/types";
 import {
   getProjectActiveQuote,
+  getAdminWorkingQuote,
   getLatestPreliminaryQuote,
   hasOfficialProposal,
   isArchivedQuote,
+  isSharedOfficialQuote,
   isPreliminaryQuote,
   ARCHIVED_QUOTE_NOTE,
 } from "@/lib/quote-display";
@@ -44,7 +46,8 @@ import {
   estimateIssuedAt,
   type EstimatePdfInput,
 } from "@/lib/estimate-pdf";
-import { ProposalHistoryDialog } from "@/components/projects/proposal-history-dialog";
+import { ProposalHistoryDialog, ProposalHistoryList } from "@/components/projects/proposal-history-dialog";
+import { ProposalSendConfirm, type ProposalSendRequest } from "@/components/projects/proposal-send-confirm";
 import {
   EstimateEditor,
   estimateFormLineItemsPayload,
@@ -213,6 +216,12 @@ export function QuoteSection({
   const [form, setForm] = useState<QuoteFormState>(blankForm);
   /** Id a new proposal will be created with: the preview shows its real reference, and retries reuse it. */
   const [draftId, setDraftId] = useState<string | null>(null);
+  /** Send Estimate waits here on the confirm dialog (exact email preview) before anything is sent. */
+  const [pendingSend, setPendingSend] = useState<(ProposalSendRequest & { run: () => Promise<void> }) | null>(null);
+  const [confirmingSend, setConfirmingSend] = useState(false);
+  const [restoringId, setRestoringId] = useState<string | null>(null);
+  /** History card → View opens the history window straight to that proposal. */
+  const [historyView, setHistoryView] = useState<ProjectQuote | null>(null);
 
   useEffect(() => {
     setQuotes(initialQuotes);
@@ -267,14 +276,25 @@ export function QuoteSection({
       window.removeEventListener("focus", onVisible);
     };
   }, [awaitingClientKey, projectId, router]);
-  const activeDisplay = getProjectActiveQuote(quotes, asAdmin ? "admin" : "client");
+  /** What the client sees (also what the admin card falls back to). */
+  const clientDisplay = getProjectActiveQuote(quotes, "client");
+  // The business sees what it's working on: the most recently edited or restored proposal, draft or sent.
+  const activeDisplay = asAdmin ? getAdminWorkingQuote(quotes) : clientDisplay;
+  /** The client has a different proposal than the one shown to the business (e.g. a newer unsent draft). */
+  const clientSeesOther =
+    asAdmin &&
+    activeDisplay?.kind === "official" &&
+    clientDisplay?.kind === "official" &&
+    clientDisplay.quote.id !== activeDisplay.quote.id
+      ? clientDisplay.quote
+      : null;
   const preliminaryQuote = getLatestPreliminaryQuote(quotes);
 
   const changesRequestedQuote =
-    activeDisplay &&
-    !isPreliminaryQuote(activeDisplay.quote) &&
-    activeDisplay.quote.status === "changes_requested"
-      ? activeDisplay.quote
+    clientDisplay &&
+    !isPreliminaryQuote(clientDisplay.quote) &&
+    clientDisplay.quote.status === "changes_requested"
+      ? clientDisplay.quote
       : null;
 
   const editingQuote = editingId ? quotes.find((q) => q.id === editingId) ?? null : null;
@@ -446,6 +466,38 @@ export function QuoteSection({
     }
   }
 
+  /** The editor and the card open at the top of the section; history actions start lower down. */
+  function scrollToSection() {
+    document.getElementById("quote")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  /** Make a proposal from history the one shown in the card. Nothing reaches the client. */
+  async function restoreQuote(source: ProjectQuote) {
+    if (restoringId) return;
+    setRestoringId(source.id);
+    try {
+      const res = await fetch("/api/quotes", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ id: source.id, action: "restore" }),
+      });
+      const data = (await res.json().catch(() => ({}))) as ProjectQuote & { error?: string };
+      if (!res.ok) {
+        toast.error(data.error || "The proposal couldn't be restored. Try again.");
+        return;
+      }
+      setQuotes((prev) => prev.map((q) => (q.id === data.id ? data : q)));
+      setHistoryView(null);
+      onHistoryOpenChange?.(false);
+      toast.success("Restored. It's shown above. Your client hasn't been sent anything.");
+      scrollToSection();
+      router.refresh();
+    } finally {
+      setRestoringId(null);
+    }
+  }
+
   /** Superseded locally the way the server archives on send. */
   function withSentQuote(prev: ProjectQuote[], sent: ProjectQuote): ProjectQuote[] {
     const archived = prev.map((q) =>
@@ -523,7 +575,8 @@ export function QuoteSection({
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       credentials: "include",
-      body: JSON.stringify({ id: quoteId, action: "send", time_zone: browserTimeZone() }),
+      // Only reached from the confirm dialog, where the business saw this exact email.
+      body: JSON.stringify({ id: quoteId, action: "send", email_confirmed: true, time_zone: browserTimeZone() }),
     });
     const data = (await sendRes.json().catch(() => ({}))) as QuoteResponse & { error?: string };
     if (!sendRes.ok) {
@@ -589,7 +642,7 @@ export function QuoteSection({
       const updated = await updateRes.json();
       setQuotes((prev) => prev.map((q) => (q.id === editingId ? updated : q)));
       setLoading(false);
-      toast.success("Draft saved");
+      toast.success("Draft saved. Your client hasn't been sent anything.");
       setShowForm(false);
       router.refresh();
       return;
@@ -603,6 +656,7 @@ export function QuoteSection({
         project_id: projectId,
         ...payload,
         send,
+        ...(send ? { email_confirmed: true } : {}),
         ...(draftId ? { id: draftId } : {}),
         time_zone: browserTimeZone(),
       }),
@@ -611,13 +665,16 @@ export function QuoteSection({
     const data = (await res.json().catch(() => ({}))) as QuoteResponse & { error?: string };
     if (res.ok) {
       const quote = quoteRow(data);
-      setQuotes((prev) => withSentQuote(prev, quote));
       const wasSent = quote.status === "sent";
+      // A draft replaces nothing: the client keeps the proposal they have until this one is sent.
+      setQuotes((prev) =>
+        wasSent ? withSentQuote(prev, quote) : prev.some((q) => q.id === quote.id) ? prev : [quote, ...prev]
+      );
       if (wasSent) {
         onStatusChange?.("quote_sent");
         reportDelivery(data, "send");
       } else {
-        toast.success("Draft saved");
+        toast.success("Draft saved. Your client hasn't been sent anything.");
       }
       setShowForm(false);
       setDraftId(null);
@@ -655,6 +712,7 @@ export function QuoteSection({
         id: quote.id,
         action: "convert_to_official",
         official_id: nextOfficialSendId(),
+        email_confirmed: true,
         time_zone: browserTimeZone(),
       }),
     });
@@ -680,6 +738,7 @@ export function QuoteSection({
         id: preliminaryQuote.id,
         action: "convert_to_official",
         official_id: nextOfficialSendId(),
+        email_confirmed: true,
         title: form.title || undefined,
         description: form.description || undefined,
         notes: form.notes || undefined,
@@ -817,6 +876,32 @@ export function QuoteSection({
     }
   }
 
+  /** The title a preliminary estimate is sent under (mirrors convert_to_official). */
+  function officialTitleFor(title: string): string {
+    const t = title.replace(/^Preliminary Estimate — /, "Official Proposal — ");
+    return t.startsWith("Official Proposal") ? t : `Official Proposal — ${t}`;
+  }
+
+  /** Open the confirm dialog; `run` sends only after the business clicks Send to client. */
+  function askToSend(quoteId: string | null | undefined, title: string, path: ProposalSendRequest["path"], run: () => Promise<void>) {
+    if (!quoteId) return;
+    const replacesLive = quotes.some(
+      (q) => q.id !== quoteId && isSharedOfficialQuote(q) && !isArchivedQuote(q) && q.status !== "approved"
+    );
+    setPendingSend({ quoteId, title, path, replacesLive, run });
+  }
+
+  async function confirmPendingSend() {
+    if (!pendingSend || confirmingSend) return;
+    setConfirmingSend(true);
+    try {
+      await pendingSend.run();
+    } finally {
+      setConfirmingSend(false);
+      setPendingSend(null);
+    }
+  }
+
   function renderAdminActions(quote: ProjectQuote) {
     const preliminary = isPreliminaryQuote(quote);
 
@@ -827,7 +912,9 @@ export function QuoteSection({
             variant="accent"
             size="sm"
             disabled={converting || loading}
-            onClick={() => sendPreliminaryEstimate(quote)}
+            onClick={() =>
+              askToSend(officialSendId, officialTitleFor(quote.title), "official", () => sendPreliminaryEstimate(quote))
+            }
           >
             <Send className="h-4 w-4" /> {converting ? "Sending…" : "Send Estimate"}
           </Button>
@@ -844,17 +931,22 @@ export function QuoteSection({
           <Button variant="outline" size="sm" onClick={() => openEditForm(quote)}>
             <Pencil className="h-4 w-4" /> Edit Draft
           </Button>
+          <Button variant="outline" size="sm" disabled={loading} onClick={() => duplicateQuote(quote)}>
+            <Copy className="h-4 w-4" /> Duplicate & Revise
+          </Button>
           <DownloadEstimatePdfButton input={estimateFields(quote)} logoUrl={brand.logoUrl} />
           <Button
             variant="accent"
             size="sm"
             disabled={loading}
-            onClick={async () => {
-              setLoading(true);
-              const sent = await sendDraft(quote.id);
-              setLoading(false);
-              if (sent) router.refresh();
-            }}
+            onClick={() =>
+              askToSend(quote.id, quote.title, "draft", async () => {
+                setLoading(true);
+                const sent = await sendDraft(quote.id);
+                setLoading(false);
+                if (sent) router.refresh();
+              })
+            }
           >
             <Send className="h-4 w-4" /> {loading ? "Sending…" : "Send Estimate"}
           </Button>
@@ -1079,7 +1171,11 @@ export function QuoteSection({
           logoUrl={brand.logoUrl}
           actions={
             <>
-              <Button variant="accent" disabled={converting || loading || !form.title} onClick={sendEditedEstimate}>
+              <Button
+                variant="accent"
+                disabled={converting || loading || !form.title}
+                onClick={() => askToSend(officialSendId, officialTitleFor(form.title), "official", sendEditedEstimate)}
+              >
                 <Send className="h-4 w-4" /> {converting ? "Sending…" : "Send Estimate"}
               </Button>
               <Button variant="outline" disabled={loading || converting || !form.title} onClick={savePreliminaryEdits}>
@@ -1104,14 +1200,19 @@ export function QuoteSection({
         logoUrl={brand.logoUrl}
         actions={
           <>
-            <Button variant="accent" disabled={loading || !form.title} onClick={() => submitQuote(true)}>
+            <Button
+              variant="accent"
+              disabled={loading || !form.title}
+              onClick={() =>
+                askToSend(editingId ?? draftId, form.title, editingId ? "draft" : "official", () => submitQuote(true))
+              }
+            >
               <Send className="h-4 w-4" /> {loading ? "Sending…" : "Send Estimate"}
             </Button>
-            {editingId && (
-              <Button variant="outline" disabled={loading || !form.title} onClick={() => submitQuote(false)}>
-                {loading ? "Saving…" : "Save Draft"}
-              </Button>
-            )}
+            {/* Saves privately: the client sees nothing and no email goes out until Send Estimate. */}
+            <Button variant="outline" disabled={loading || !form.title} onClick={() => submitQuote(false)}>
+              {loading ? "Saving…" : "Save as Draft"}
+            </Button>
             <Button variant="outline" onClick={closeForm}>
               Cancel
             </Button>
@@ -1172,6 +1273,19 @@ export function QuoteSection({
 
         {activeDisplay && !showForm && (
           <div className="mx-auto w-full max-w-2xl lg:max-w-xl">
+          {clientSeesOther ? (
+            <p className="mb-3 rounded-lg border border-border bg-slate-50 px-3 py-2 text-sm text-muted surface-dark:bg-subtle">
+              Your client still sees{" "}
+              <span className="font-medium text-heading">
+                {clientSeesOther.title} ({formatCurrency(clientSeesOther.total_cents)},{" "}
+                {clientSeesOther.status === "approved" ? "approved" : clientSeesOther.status.replace("_", " ")})
+              </span>
+              .{" "}
+              {activeDisplay.quote.status === "draft"
+                ? "This draft stays private until you send it."
+                : "Restore it from the history below to work on it."}
+            </p>
+          ) : null}
           <ProposalCard
             quote={activeDisplay.quote}
             kind={activeDisplay.kind}
@@ -1207,20 +1321,78 @@ export function QuoteSection({
 
         {showForm && renderQuoteForm()}
 
+        {asAdmin && !showForm && quotes.length > 1 ? (
+          <Card className="mx-auto w-full max-w-2xl shadow-none ring-1 ring-black/[0.04] lg:max-w-xl">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-base">Estimate & proposal history</CardTitle>
+              <p className="text-sm text-muted">
+                Every version on this project. Restore one to show it above, then send it, revise it or invoice it.
+                Restoring never sends anything to your client.
+              </p>
+            </CardHeader>
+            <CardContent>
+              <ProposalHistoryList
+                quotes={quotes}
+                pdfInputFor={estimateFields}
+                logoUrl={brand.logoUrl}
+                limit={5}
+                actions={{
+                  currentId: activeDisplay?.quote.id ?? null,
+                  busy: loading,
+                  restoringId,
+                  onView: (quote) => setHistoryView(quote),
+                  onDuplicate: (quote) => {
+                    void duplicateQuote(quote);
+                    scrollToSection();
+                  },
+                  onEditDraft: (quote) => {
+                    openEditForm(quote);
+                    scrollToSection();
+                  },
+                  onRestore: (quote) => void restoreQuote(quote),
+                }}
+              />
+            </CardContent>
+          </Card>
+        ) : null}
+
       </div>
 
-      {asAdmin && onHistoryOpenChange ? (
+      {asAdmin ? (
+        <ProposalSendConfirm
+          request={pendingSend}
+          projectId={projectId}
+          sending={confirmingSend}
+          onConfirm={() => void confirmPendingSend()}
+          onClose={() => setPendingSend(null)}
+        />
+      ) : null}
+
+      {asAdmin ? (
         <ProposalHistoryDialog
-          open={historyOpen}
-          onClose={() => onHistoryOpenChange(false)}
+          open={historyOpen || historyView !== null}
+          onClose={() => {
+            setHistoryView(null);
+            onHistoryOpenChange?.(false);
+          }}
+          initialView={historyView}
           quotes={quotes}
           pdfInputFor={estimateFields}
           logoUrl={brand.logoUrl}
-          busy={loading}
-          onDuplicate={(quote) => void duplicateQuote(quote)}
-          onEditDraft={(quote) => {
-            onHistoryOpenChange(false);
-            openEditForm(quote);
+          actions={{
+            currentId: activeDisplay?.quote.id ?? null,
+            busy: loading,
+            restoringId,
+            onDuplicate: (quote) => {
+              setHistoryView(null);
+              void duplicateQuote(quote);
+            },
+            onEditDraft: (quote) => {
+              setHistoryView(null);
+              onHistoryOpenChange?.(false);
+              openEditForm(quote);
+            },
+            onRestore: (quote) => void restoreQuote(quote),
           }}
         />
       ) : null}
