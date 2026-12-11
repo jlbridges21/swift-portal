@@ -18,6 +18,7 @@ import type { PhotoReviewBadge } from "@/components/admin/admin-photo-grid";
 import { isClientVisibleMedia, isClientVisibleTour } from "@/lib/client-media";
 import { isReviewStage } from "@/lib/asset-review-shared";
 import type { AssetReview, MediaAsset, Tour } from "@/lib/types";
+import { fetchVideoPlayback } from "@/lib/video-stream/client";
 
 export type AdminClientReview = {
   controller: DeliverableReviewController;
@@ -69,6 +70,10 @@ export function useAdminClientReview(input: {
     [visible, controller]
   );
   return { controller, items, visible, reviewFor };
+}
+
+function adminVideoPlayback(asset: MediaAsset) {
+  return fetchVideoPlayback(`/api/media/download/${asset.id}`);
 }
 
 async function adminDownloadUrl(asset: MediaAsset, thumb?: boolean): Promise<string | null> {
@@ -167,6 +172,7 @@ export function ClientReviewCard({
           startIndex={openAt.index}
           onClose={() => setOpenAt(null)}
           getDownloadUrl={adminDownloadUrl}
+          getVideoPlayback={adminVideoPlayback}
           downloadsAllowed={false}
           review={{ controller: ctrl, likedBy, startWithComments: openAt.comments }}
         />

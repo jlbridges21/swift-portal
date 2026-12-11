@@ -44,6 +44,9 @@ import { mediaDisplayName } from "@/lib/media-display-name";
 import { downloadMediaAsset } from "@/lib/download";
 import type { DownloadQuality } from "@/lib/download-quality";
 import type { MediaAsset } from "@/lib/types";
+import { QualityToggle, useSmartVideoSource } from "@/components/media/smart-video";
+import type { VideoPlayback } from "@/lib/video-stream/client";
+import type { StreamSources } from "@/lib/video-stream/playable";
 import { cn } from "@/lib/utils";
 
 export type MediaViewerReview = {
@@ -67,6 +70,8 @@ export type MediaViewerProps = {
   loadThumb: (asset: MediaAsset) => void;
   /** Uploaded videos: stream URL. YouTube videos play from their embed URL. */
   getVideoUrl?: (asset: MediaAsset) => Promise<string | null>;
+  /** Uploaded videos: original URL plus the 1080p stream when ready (plays first, "Watch in 4K" switch). */
+  getVideoPlayback?: (asset: MediaAsset) => Promise<VideoPlayback | null>;
   /** Large video posters (v154), falling back to the thumbnail. */
   posterUrls?: Record<string, string>;
   loadPoster?: (asset: MediaAsset) => void;
@@ -117,6 +122,7 @@ export function MediaViewer(props: MediaViewerProps) {
     loadFull,
     loadThumb,
     getVideoUrl,
+    getVideoPlayback,
     posterUrls,
     loadPoster,
     downloadsAllowed = true,
@@ -175,18 +181,30 @@ export function MediaViewer(props: MediaViewerProps) {
 
   // Video stream for the current slide (keyed on the asset, not the callback identity).
   const getVideoUrlRef = useRef(getVideoUrl);
+  const getVideoPlaybackRef = useRef(getVideoPlayback);
   useEffect(() => {
     getVideoUrlRef.current = getVideoUrl;
-  }, [getVideoUrl]);
+    getVideoPlaybackRef.current = getVideoPlayback;
+  }, [getVideoUrl, getVideoPlayback]);
+  const [videoStream, setVideoStream] = useState<StreamSources | null>(null);
   const videoId = video && !isYoutube ? video.id : null;
   useEffect(() => {
     setVideoUrl(null);
-    if (!video || !videoId || !getVideoUrlRef.current) return;
+    setVideoStream(null);
+    const fromUrl = getVideoUrlRef.current;
+    const fromPlayback = getVideoPlaybackRef.current;
+    if (!video || !videoId || (!fromUrl && !fromPlayback)) return;
     let cancelled = false;
     setVideoLoading(true);
-    void getVideoUrlRef.current(video).then((u) => {
+    const original = async (): Promise<VideoPlayback | null> => {
+      const u = fromUrl ? await fromUrl(video) : null;
+      return u ? { url: u, stream: null } : null;
+    };
+    const load = fromPlayback ? fromPlayback(video).then((p) => p ?? original()) : original();
+    void load.then((p) => {
       if (cancelled) return;
-      setVideoUrl(u);
+      setVideoUrl(p?.url ?? null);
+      setVideoStream(p?.stream ?? null);
       setVideoLoading(false);
     });
     return () => {
@@ -218,6 +236,33 @@ export function MediaViewer(props: MediaViewerProps) {
     enabled: Boolean(ctrl),
     readOnlyReason: ctrl?.readOnlyReason ?? null,
   });
+  // 1080p stream by default (fast start); "Watch in 4K" switches to the original at the same spot.
+  const videoElRef = useRef<HTMLVideoElement | null>(null);
+  const attachVideo = vr.attachVideo;
+  const setVideoEl = useCallback(
+    (el: HTMLVideoElement | null) => {
+      videoElRef.current = el;
+      attachVideo(el);
+    },
+    [attachVideo]
+  );
+  const smartVideo = useSmartVideoSource(videoElRef, {
+    stream: videoStream,
+    originalSrc: videoUrl,
+    defaultQuality: "stream",
+  });
+  const qualityToggle =
+    video && !isYoutube && videoUrl && smartVideo.label ? (
+      <div className="flex shrink-0 justify-center px-4 pt-1">
+        <QualityToggle
+          label={smartVideo.label}
+          quality={smartVideo.quality}
+          onChange={smartVideo.switchQuality}
+          tone="dark"
+          compact
+        />
+      </div>
+    ) : null;
   const [panelOpen, setPanelOpen] = useState(Boolean(review?.startWithComments));
   const [confirmAll, setConfirmAll] = useState(false);
   const vv = useVisualViewport(Boolean(review) && panelOpen && !isDesktop);
@@ -371,8 +416,9 @@ export function MediaViewer(props: MediaViewerProps) {
               <>
                 <video
                   key={item.asset.id}
-                  ref={reviewVideo ? vr.attachVideo : undefined}
-                  src={videoUrl}
+                  ref={setVideoEl}
+                  // With a stream, useSmartVideoSource sets the source (HLS or the original).
+                  src={videoStream ? undefined : videoUrl}
                   poster={posterUrl}
                   controls
                   autoPlay
@@ -550,6 +596,8 @@ export function MediaViewer(props: MediaViewerProps) {
           {arrows}
           {stage}
         </div>
+
+        {qualityToggle}
 
         {filmstrip}
 
@@ -898,6 +946,7 @@ export function MediaViewer(props: MediaViewerProps) {
           {stage}
         </div>
 
+        {qualityToggle}
         {reviewVideo ? <VideoCommentTimeline vr={vr} className="mx-auto w-full max-w-6xl px-4 sm:px-14" /> : null}
         {filmstrip}
         {footer}
