@@ -31,6 +31,7 @@ import { withManualTravelLine, type TravelSettings } from "@/lib/travel-fee";
 import {
   FileText, Plus, Trash2, Send, Check, MessageSquare,
   Copy, Pencil, AlertTriangle, CheckCircle2, CreditCard, Loader2,
+  History,
 } from "lucide-react";
 import { toast } from "sonner";
 import { ProposalPaymentLinkActions } from "@/components/admin/proposal-payment-link-actions";
@@ -80,6 +81,11 @@ interface QuoteSectionProps {
   travel?: TravelSettings | null;
   /** Admin-only control rendered beside the section title (e.g. client visibility toggle). */
   titleAccessory?: ReactNode;
+  /**
+   * Workspace layout: the section is drawn as a card with these classes, and its version
+   * history as a second full-width card of the same style below it.
+   */
+  cardClassName?: string;
   /** Admin: Proposal History modal, opened from the workspace's Proposals tile. */
   historyOpen?: boolean;
   onHistoryOpenChange?: (open: boolean) => void;
@@ -166,6 +172,7 @@ export function QuoteSection({
   travel = null,
   titleAccessory,
   historyOpen = false,
+  cardClassName,
   onHistoryOpenChange,
   proposalExpiration,
   payOnApproval = true,
@@ -1228,7 +1235,57 @@ export function QuoteSection({
       ? "Official Proposal"
       : "Preliminary Estimate";
 
-  return (
+  const showHistory = asAdmin && !showForm && quotes.length > 1;
+  const historyList = (
+    <ProposalHistoryList
+      quotes={quotes}
+      pdfInputFor={estimateFields}
+      logoUrl={brand.logoUrl}
+      limit={5}
+      actions={{
+        currentId: activeDisplay?.quote.id ?? null,
+        clientSeesId: clientDisplay?.kind === "official" ? clientDisplay.quote.id : null,
+        busy: loading,
+        restoringId,
+        onView: (quote) => setHistoryView(quote),
+        onDuplicate: (quote) => {
+          void duplicateQuote(quote);
+          scrollToSection();
+        },
+        onEditDraft: (quote) => {
+          openEditForm(quote);
+          scrollToSection();
+        },
+        onRestore: (quote) => void restoreQuote(quote),
+      }}
+    />
+  );
+  const historyHeading = (
+    <div className="mb-4">
+      <h2 className="flex items-center gap-2 text-lg font-semibold tracking-tight text-heading sm:text-xl">
+        <History className="h-5 w-5 text-accent" /> Estimate &amp; proposal history
+      </h2>
+      <p className="mt-1 text-sm text-muted">
+        {quotes.length} versions, newest first. Restore one to show it above, then send it, revise it or invoice it.
+        Restoring never sends anything to your client.
+      </p>
+    </div>
+  );
+  const historyCard = showHistory ? (
+    cardClassName ? (
+      <section aria-label="Estimate and proposal history" className={cardClassName}>
+        {historyHeading}
+        {historyList}
+      </section>
+    ) : (
+      <div className="mx-auto w-full max-w-2xl rounded-2xl p-4 ring-1 ring-black/[0.04] lg:max-w-xl">
+        {historyHeading}
+        {historyList}
+      </div>
+    )
+  ) : null;
+
+  const main = (
     <section id="quote" className="scroll-mt-20">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div className="flex min-w-0 flex-wrap items-center gap-3">
@@ -1321,40 +1378,7 @@ export function QuoteSection({
 
         {showForm && renderQuoteForm()}
 
-        {asAdmin && !showForm && quotes.length > 1 ? (
-          <Card className="mx-auto w-full max-w-2xl shadow-none ring-1 ring-black/[0.04] lg:max-w-xl">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-base">Estimate & proposal history</CardTitle>
-              <p className="text-sm text-muted">
-                Every version on this project. Restore one to show it above, then send it, revise it or invoice it.
-                Restoring never sends anything to your client.
-              </p>
-            </CardHeader>
-            <CardContent>
-              <ProposalHistoryList
-                quotes={quotes}
-                pdfInputFor={estimateFields}
-                logoUrl={brand.logoUrl}
-                limit={5}
-                actions={{
-                  currentId: activeDisplay?.quote.id ?? null,
-                  busy: loading,
-                  restoringId,
-                  onView: (quote) => setHistoryView(quote),
-                  onDuplicate: (quote) => {
-                    void duplicateQuote(quote);
-                    scrollToSection();
-                  },
-                  onEditDraft: (quote) => {
-                    openEditForm(quote);
-                    scrollToSection();
-                  },
-                  onRestore: (quote) => void restoreQuote(quote),
-                }}
-              />
-            </CardContent>
-          </Card>
-        ) : null}
+        {!cardClassName ? historyCard : null}
 
       </div>
 
@@ -1397,5 +1421,14 @@ export function QuoteSection({
         />
       ) : null}
     </section>
+  );
+
+  if (!cardClassName) return main;
+  // Workspace layout: the proposal card and, below it, the history as its own full-width card.
+  return (
+    <>
+      <div className={cardClassName}>{main}</div>
+      {historyCard}
+    </>
   );
 }

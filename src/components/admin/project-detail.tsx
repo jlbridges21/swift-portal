@@ -2683,8 +2683,8 @@ export function AdminProjectDetail({
                     tone={mediaSections.estimates ? "success" : "warning"}
                   />
                 </div>
-                <div className="rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5">
                   <QuoteSection
+                    cardClassName="rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5"
                     projectId={initialProject.id}
                     quotes={quotes}
                     isAdmin
@@ -2704,7 +2704,6 @@ export function AdminProjectDetail({
                     onHistoryOpenChange={setProposalHistoryOpen}
                     proposalExpiration={proposalExpiration}
                   />
-                </div>
               </div>
             ) : null}
 
