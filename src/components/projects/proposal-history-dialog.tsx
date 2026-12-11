@@ -17,6 +17,7 @@ import {
   parseQuoteIncludes,
 } from "@/lib/quote-display";
 import type { ProjectQuote } from "@/lib/types";
+import { computeQuoteTotals } from "@/lib/quote-discounts";
 import { cn, formatCurrency, formatDate } from "@/lib/utils";
 
 type StatusTone = "slate" | "blue" | "emerald" | "amber" | "rose" | "sky" | "zinc";
@@ -63,9 +64,12 @@ function proposalSummary(quote: ProjectQuote): string {
   return items.length ? items.join(" · ") : "No description";
 }
 
-function proposalDateLabel(quote: ProjectQuote): string {
-  if (quote.sent_at) return `Sent ${formatDate(quote.sent_at)}`;
-  return `Created ${formatDate(quote.created_at)}`;
+function proposalDateLabel(quote: ProjectQuote, withTime = false): string {
+  const at = quote.sent_at || quote.created_at;
+  const time = withTime
+    ? ` · ${new Date(at).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}`
+    : "";
+  return `${quote.sent_at ? "Sent" : "Created"} ${formatDate(at)}${time}`;
 }
 
 function newestFirst(quotes: ProjectQuote[]): ProjectQuote[] {
@@ -108,6 +112,8 @@ function useProposalPdf(pdfInputFor: (quote: ProjectQuote) => EstimatePdfInput, 
 export type ProposalHistoryActions = {
   /** Id of the proposal shown in the Estimates & Proposals card. */
   currentId: string | null;
+  /** Id of the proposal the client has in their portal, if any. */
+  clientSeesId?: string | null;
   busy: boolean;
   onView: (quote: ProjectQuote) => void;
   onDuplicate: (quote: ProjectQuote) => void;
@@ -144,50 +150,74 @@ export function ProposalHistoryList({
 
   return (
     <div>
-      <ul className="divide-y divide-border" aria-label="Proposals, newest first">
+      <ul className="space-y-3" aria-label="Proposals, newest first">
         {visible.map((quote) => {
           const current = quote.id === actions.currentId;
+          const clientSees = quote.id === actions.clientSeesId;
           const preliminary = isPreliminaryQuote(quote);
-          const editableDraft = !preliminary && quote.status === "draft" && !isArchivedQuote(quote);
+          const archived = isArchivedQuote(quote);
+          const editableDraft = !preliminary && quote.status === "draft" && !archived;
+          const totals = computeQuoteTotals(quote.line_items ?? [], quote.discount ?? null);
+          const savedCents = totals.lineDiscountCents + totals.quoteDiscountCents;
+          const restoring = actions.restoringId === quote.id;
           return (
-            <li key={quote.id} className="py-4 first:pt-1">
-              <div className="flex items-start gap-3">
+            <li
+              key={quote.id}
+              className={cn(
+                "rounded-xl bg-card px-4 py-3",
+                current ? "ring-2 ring-accent" : "ring-1 ring-border"
+              )}
+            >
+              <div className="flex items-start justify-between gap-4">
                 <button
                   type="button"
                   className="min-w-0 flex-1 rounded-lg text-left outline-none focus-visible:ring-2 focus-visible:ring-accent"
                   onClick={() => actions.onView(quote)}
                 >
                   <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <span className="truncate font-medium text-heading">{quote.title || "Untitled proposal"}</span>
+                    <StatusBadge quote={quote} />
                     {current ? (
                       <span className="rounded-full bg-accent/10 px-2 py-0.5 text-[11px] font-semibold text-accent">
                         Shown above
                       </span>
                     ) : null}
+                    {clientSees ? <span className="text-xs text-muted">Client sees this</span> : null}
                   </span>
-                  <span className="mt-0.5 line-clamp-1 block text-sm text-muted">{proposalSummary(quote)}</span>
-                  <span className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
-                    <StatusBadge quote={quote} />
-                    <span>{proposalDateLabel(quote)}</span>
+                  <span
+                    className={cn(
+                      "mt-1 block truncate text-sm font-medium",
+                      archived ? "text-muted" : "text-heading"
+                    )}
+                  >
+                    {quote.title || "Untitled proposal"}
                   </span>
+                  <span className="block text-xs text-muted">{proposalDateLabel(quote, true)}</span>
                 </button>
-                <span className="shrink-0 pt-0.5 text-sm font-semibold tabular-nums text-heading">
-                  {formatCurrency(quote.total_cents)}
-                </span>
+                <div className="shrink-0 text-right">
+                  <p className={cn("text-lg font-semibold tabular-nums", archived ? "text-muted" : "text-heading")}>
+                    {formatCurrency(quote.total_cents)}
+                  </p>
+                  {savedCents > 0 ? (
+                    <p className="text-xs text-emerald-700 surface-dark:text-emerald-300">
+                      Saves {formatCurrency(savedCents)}
+                    </p>
+                  ) : null}
+                </div>
               </div>
-              <div className="mt-3 flex flex-wrap gap-2">
+              <div className="mt-3 flex flex-wrap gap-2 border-t border-border pt-3">
+                {current && editableDraft ? (
+                  <Button variant="outline" size="sm" onClick={() => actions.onEditDraft(quote)}>
+                    <Pencil className="h-4 w-4" /> Edit Draft
+                  </Button>
+                ) : null}
                 {!preliminary && !current ? (
                   <Button
-                    variant="accent"
+                    variant="outline"
                     size="sm"
                     disabled={actions.busy || Boolean(actions.restoringId)}
                     onClick={() => actions.onRestore(quote)}
                   >
-                    {actions.restoringId === quote.id ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
-                      <RotateCcw className="h-4 w-4" />
-                    )}
+                    {restoring ? <Loader2 className="h-4 w-4 animate-spin" /> : <RotateCcw className="h-4 w-4" />}
                     Restore
                   </Button>
                 ) : null}
@@ -202,14 +232,14 @@ export function ProposalHistoryList({
                 >
                   <Download className="h-4 w-4" /> {downloadingId === quote.id ? "Preparing…" : "Download PDF"}
                 </Button>
-                {editableDraft ? (
+                {editableDraft && !current ? (
                   <Button variant="outline" size="sm" onClick={() => actions.onEditDraft(quote)}>
                     <Pencil className="h-4 w-4" /> Edit Draft
                   </Button>
                 ) : null}
                 {!preliminary ? (
                   <Button variant="outline" size="sm" disabled={actions.busy} onClick={() => actions.onDuplicate(quote)}>
-                    <Copy className="h-4 w-4" /> Duplicate & Revise
+                    <Copy className="h-4 w-4" /> Duplicate &amp; Revise
                   </Button>
                 ) : null}
               </div>
@@ -218,9 +248,11 @@ export function ProposalHistoryList({
         })}
       </ul>
       {limit && rows.length > limit ? (
-        <Button variant="ghost" size="sm" className="mt-1" onClick={() => setExpanded((v) => !v)}>
-          {expanded ? "Show fewer" : `Show all ${rows.length}`}
-        </Button>
+        <div className="mt-3 text-center">
+          <Button variant="outline" size="sm" onClick={() => setExpanded((v) => !v)}>
+            {expanded ? "Show fewer" : `Show all ${rows.length} versions`}
+          </Button>
+        </div>
       ) : null}
     </div>
   );
