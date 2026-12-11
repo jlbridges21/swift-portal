@@ -21,6 +21,7 @@ export type ReviewRef = { type: ReviewAssetType; id: string };
  * (mode "studio": read approvals, read and reply to threads).
  */
 export type DeliverableReviewController = {
+  projectId: string;
   mode: "client" | "studio";
   statusOf: (ref: ReviewRef) => ReviewStatus;
   commentsFor: (ref: ReviewRef) => AssetReviewComment[];
@@ -270,6 +271,7 @@ export function useDeliverableReview(options: {
 
   return useMemo<DeliverableReviewController>(
     () => ({
+      projectId,
       mode,
       statusOf: (ref) => statuses.get(reviewAssetKey(ref.type, ref.id)) ?? "pending",
       commentsFor: (ref) => byKey.get(reviewAssetKey(ref.type, ref.id)) ?? [],
@@ -287,6 +289,6 @@ export function useDeliverableReview(options: {
       addComment,
       refreshComments: () => void refreshComments(),
     }),
-    [mode, statuses, byKey, commentsAvailable, comments.length, counts, items.length, locked, readOnlyReason, busyKey, setStatus, approveMany, addComment, refreshComments]
+    [projectId, mode, statuses, byKey, commentsAvailable, comments.length, counts, items.length, locked, readOnlyReason, busyKey, setStatus, approveMany, addComment, refreshComments]
   );
 }

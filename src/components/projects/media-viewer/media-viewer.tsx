@@ -27,6 +27,12 @@ import { DownloadQualityDialog } from "@/components/projects/download-quality-di
 import { FavoriteHeart } from "@/components/projects/media-viewer/favorite-heart";
 import { ReviewCommentsPanel } from "@/components/projects/media-viewer/review-comments-panel";
 import {
+  VideoCommentsPanel,
+  VideoCommentTimeline,
+  VideoMarkOverlay,
+} from "@/components/projects/media-viewer/video-comments-panel";
+import { useLightboxVideoReview } from "@/components/projects/media-viewer/use-lightbox-video-review";
+import {
   viewerItemId,
   viewerItemNoun,
   viewerItemRef,
@@ -204,6 +210,14 @@ export function MediaViewer(props: MediaViewerProps) {
   // ---------------------------------------------------------------------------
   const ctrl = review?.controller;
   const isDesktop = useIsDesktop();
+  // Uploaded videos in review: comments are pinned to the paused moment (video review threads).
+  const reviewVideo = ctrl && video && !isYoutube ? video : null;
+  const vr = useLightboxVideoReview({
+    projectId: ctrl?.projectId ?? "",
+    asset: reviewVideo,
+    enabled: Boolean(ctrl),
+    readOnlyReason: ctrl?.readOnlyReason ?? null,
+  });
   const [panelOpen, setPanelOpen] = useState(Boolean(review?.startWithComments));
   const [confirmAll, setConfirmAll] = useState(false);
   const vv = useVisualViewport(Boolean(review) && panelOpen && !isDesktop);
@@ -224,6 +238,12 @@ export function MediaViewer(props: MediaViewerProps) {
     void ctrl.setStatus({ type: item.kind, id: itemId }, status === "approved" ? "pending" : "approved");
   }
 
+  function toggleComments() {
+    // Opening comments on a video stops it so the note lands on the frame you're looking at.
+    if (!panelOpen && reviewVideo) vr.pause();
+    setPanelOpen(!panelOpen);
+  }
+
   function toggleFavorite() {
     if (!favorites || !canFavorite) return;
     favorites.toggle(itemId);
@@ -235,6 +255,7 @@ export function MediaViewer(props: MediaViewerProps) {
     keyHandler.current = function onKey(e: KeyboardEvent) {
       if (e.key === "Escape") {
         if (qualityOpen) return;
+        if (reviewVideo && vr.cancelMarking()) return;
         if (review && panelOpen) {
           setPanelOpen(false);
           return;
@@ -256,7 +277,7 @@ export function MediaViewer(props: MediaViewerProps) {
         toggleFavorite();
       } else if (k === "c") {
         e.preventDefault();
-        setPanelOpen((o) => !o);
+        toggleComments();
       }
     };
   });
@@ -326,7 +347,10 @@ export function MediaViewer(props: MediaViewerProps) {
         )
       ) : item.kind === "video" ? (
         <div className="flex h-full w-full items-center justify-center">
-          <div className="aspect-video max-h-full w-full overflow-hidden rounded-lg bg-black">
+          <div
+            ref={reviewVideo ? vr.attachFrame : undefined}
+            className="relative aspect-video max-h-full w-full overflow-hidden rounded-lg bg-black"
+          >
             {isYoutube && item.asset.embed_url ? (
               <iframe
                 key={item.asset.id}
@@ -344,15 +368,20 @@ export function MediaViewer(props: MediaViewerProps) {
                 {videoLoading ? <Loader2 className="h-8 w-8 animate-spin drop-shadow" /> : null}
               </div>
             ) : videoUrl ? (
-              <video
-                key={item.asset.id}
-                src={videoUrl}
-                poster={posterUrl}
-                controls
-                autoPlay
-                playsInline
-                className="h-full w-full object-contain"
-              />
+              <>
+                <video
+                  key={item.asset.id}
+                  ref={reviewVideo ? vr.attachVideo : undefined}
+                  src={videoUrl}
+                  poster={posterUrl}
+                  controls
+                  autoPlay
+                  playsInline
+                  className="h-full w-full object-contain"
+                  {...(reviewVideo ? vr.videoHandlers : {})}
+                />
+                {reviewVideo ? <VideoMarkOverlay vr={vr} /> : null}
+              </>
             ) : (
               <div className="flex h-full items-center justify-center text-sm text-white/60">Could not load video</div>
             )}
@@ -564,7 +593,7 @@ export function MediaViewer(props: MediaViewerProps) {
   const busy = ctrl.busyKey === `${ref.type}:${ref.id}` || ctrl.busyKey === "bulk";
   const liked = favorites ? favorites.isFavorite(itemId) : false;
   const likedBy = review.likedBy?.(item) ?? [];
-  const commentCount = ctrl.commentCount(ref);
+  const commentCount = ctrl.commentCount(ref) + (reviewVideo ? vr.counts.all : 0);
 
   const bigButton =
     // Phones: equal columns, icon over label (fits 375px). Desktop: a row of pills.
@@ -644,7 +673,7 @@ export function MediaViewer(props: MediaViewerProps) {
 
       <button
         type="button"
-        onClick={() => setPanelOpen((o) => !o)}
+        onClick={toggleComments}
         aria-pressed={panelOpen}
         aria-keyshortcuts="C"
         className={cn(bigButton, panelOpen ? "bg-white/25 text-white" : "bg-white/12 text-white hover:bg-white/20")}
@@ -664,7 +693,7 @@ export function MediaViewer(props: MediaViewerProps) {
     isClient && ctrl.locked && status === "approved" ? (
       <p className="text-xs text-white/60">Contact your photographer to reopen.</p>
     ) : isClient && status === "rejected" ? (
-      <p className="text-xs text-amber-300">You asked for changes on this one.</p>
+      <p className="text-xs text-emerald-300">Feedback sent on this one.</p>
     ) : null;
 
   const shortcuts = (
@@ -751,7 +780,52 @@ export function MediaViewer(props: MediaViewerProps) {
     </div>
   );
 
-  const panel = panelOpen ? (
+  const panelClassName = cn(
+    "fixed inset-x-0 bottom-0 z-[260] max-h-[75dvh] rounded-t-2xl border-t border-white/10 shadow-2xl",
+    "lg:static lg:z-auto lg:max-h-none lg:w-[380px] lg:shrink-0 lg:rounded-none lg:border-l lg:border-t-0 lg:shadow-none"
+  );
+  // Phones: when the keyboard is up, fill the visible area so the composer stays above it.
+  const panelStyle: React.CSSProperties | undefined =
+    !isDesktop && vv?.keyboardOpen ? { top: vv.top, height: vv.height, maxHeight: "none", bottom: "auto" } : undefined;
+  const reviewPathPrefix = isClient ? "/dashboard/projects" : "/admin/projects";
+
+  const panel = !panelOpen ? null : reviewVideo ? (
+    <VideoCommentsPanel
+      key={`${ref.type}:${ref.id}`}
+      vr={vr}
+      mode={ctrl.mode}
+      itemLabel={itemLabel}
+      generalComments={ctrl.commentsFor(ref)}
+      status={status}
+      locked={ctrl.locked}
+      canResolve={!isClient}
+      canReopen
+      fullReviewHref={
+        vr.link ? `${reviewPathPrefix}/${ctrl.projectId}/reviews/${vr.link.reviewId}?version=${vr.link.versionId}` : null
+      }
+      onRequestChanges={
+        isClient
+          ? async () => {
+              if (ctrl.readOnlyReason) {
+                toast.message(ctrl.readOnlyReason);
+                return;
+              }
+              let body: string | null = null;
+              if (vr.draft.trim()) {
+                body = await vr.submit();
+                if (!body) return;
+              }
+              const ok = await ctrl.setStatus(ref, "rejected", body ?? undefined);
+              if (ok) toast.success("Feedback sent. Your photographer has been notified.");
+            }
+          : undefined
+      }
+      onClose={() => setPanelOpen(false)}
+      // Phones: step the sheet aside while placing a mark so the whole frame is tappable.
+      className={cn(panelClassName, vr.markingMode && !isDesktop && "hidden")}
+      style={panelStyle}
+    />
+  ) : (
     <ReviewCommentsPanel
       key={`${ref.type}:${ref.id}`}
       mode={ctrl.mode}
@@ -773,19 +847,15 @@ export function MediaViewer(props: MediaViewerProps) {
                 if (!ok) return;
               }
               const ok = await ctrl.setStatus(ref, "rejected", body || undefined);
-              if (ok) toast.success("Thanks! Your photographer will take a look.");
+              if (ok) toast.success("Feedback sent. Your photographer has been notified.");
             }
           : undefined
       }
       onClose={() => setPanelOpen(false)}
-      className={cn(
-        "fixed inset-x-0 bottom-0 z-[260] max-h-[75dvh] rounded-t-2xl border-t border-white/10 shadow-2xl",
-        "lg:static lg:z-auto lg:max-h-none lg:w-[380px] lg:shrink-0 lg:rounded-none lg:border-l lg:border-t-0 lg:shadow-none"
-      )}
-      // Phones: when the keyboard is up, fill the visible area so the composer stays above it.
-      style={!isDesktop && vv?.keyboardOpen ? { top: vv.top, height: vv.height, maxHeight: "none", bottom: "auto" } : undefined}
+      className={panelClassName}
+      style={panelStyle}
     />
-  ) : null;
+  );
 
   return (
     <div
@@ -828,6 +898,7 @@ export function MediaViewer(props: MediaViewerProps) {
           {stage}
         </div>
 
+        {reviewVideo ? <VideoCommentTimeline vr={vr} className="mx-auto w-full max-w-6xl px-4 sm:px-14" /> : null}
         {filmstrip}
         {footer}
 
