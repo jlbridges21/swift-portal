@@ -548,6 +548,7 @@ export function ClientPortalProject(props: ProjectPageClientProps) {
             startIndex={reviewViewer.index}
             onClose={() => setReviewViewer(null)}
             getDownloadUrl={getDownloadUrl}
+            getVideoPlayback={getVideoPlayback}
             thumbnailsEndpoint={publicLink?.thumbnailsEndpoint}
             downloadsAllowed={downloadsUnlocked}
             downloadApiBase={downloadApiBase}

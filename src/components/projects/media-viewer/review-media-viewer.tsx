@@ -7,6 +7,7 @@ import { MediaViewer, type MediaViewerReview } from "@/components/projects/media
 import type { MediaViewerItem } from "@/components/projects/media-viewer/media-viewer-items";
 import { createThumbRequestQueue } from "@/lib/media-thumb-client";
 import type { MediaAsset } from "@/lib/types";
+import type { VideoPlayback } from "@/lib/video-stream/client";
 
 /**
  * MediaViewer with its own URL loading (thumbnails, full photos, video streams and posters), for
@@ -24,6 +25,7 @@ export function ReviewMediaViewer({
   favorites,
   review,
   onOpenDocument,
+  getVideoPlayback,
 }: {
   items: MediaViewerItem[];
   startIndex: number;
@@ -36,6 +38,8 @@ export function ReviewMediaViewer({
   favorites?: ClientFavoritesController;
   review: MediaViewerReview;
   onOpenDocument?: (asset: MediaAsset) => void;
+  /** Original URL + 1080p stream; videos start on the stream with a "Watch in 4K" switch. */
+  getVideoPlayback?: (asset: MediaAsset) => Promise<VideoPlayback | null>;
 }) {
   const [index, setIndex] = useState(() => Math.min(Math.max(0, startIndex), Math.max(0, items.length - 1)));
   const [thumbUrls, setThumbUrls] = useState<Record<string, string>>({});
@@ -92,6 +96,7 @@ export function ReviewMediaViewer({
       loadFull={loadFull}
       loadThumb={loadThumb}
       getVideoUrl={getVideoUrl}
+      getVideoPlayback={getVideoPlayback}
       posterUrls={posterUrls}
       loadPoster={loadPoster}
       downloadsAllowed={downloadsAllowed}
