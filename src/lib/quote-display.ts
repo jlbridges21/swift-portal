@@ -82,6 +82,22 @@ export function getProjectActiveQuote(
   return preliminary ? { quote: preliminary, kind: "preliminary" } : null;
 }
 
+/**
+ * What the business is working on, for the admin Estimates & Proposals card: the most recently
+ * edited (or restored) non-archived official proposal, draft or not; the preliminary estimate only
+ * when there is no official. Only that card uses this. Prices and statuses elsewhere keep using
+ * getProjectActiveQuote, so an unsent draft never changes them.
+ */
+export function getAdminWorkingQuote(
+  quotes: ProjectQuote[]
+): { quote: ProjectQuote; kind: "preliminary" | "official" } | null {
+  const active = getNonArchivedQuotes(quotes);
+  const official = active.find((q) => !isPreliminaryQuote(q));
+  if (official) return { quote: official, kind: "official" };
+  const preliminary = active.find((q) => isPreliminaryQuote(q));
+  return preliminary ? { quote: preliminary, kind: "preliminary" } : null;
+}
+
 export function hasOfficialProposal(quotes: ProjectQuote[]): boolean {
   return getNonArchivedQuotes(quotes).some(
     (q) => !isPreliminaryQuote(q) && q.status !== "draft"

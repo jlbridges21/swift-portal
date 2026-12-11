@@ -9,6 +9,7 @@ import { getAppSettings, addProposalExpiration } from "@/lib/app-settings";
 import { getTenantContext, missingTenantResponse } from "@/lib/tenant";
 import { notifyAdmins } from "@/lib/notifications";
 import { archivePreviousOfficialQuotes } from "@/lib/quote-archive";
+import { isArchivedQuote } from "@/lib/quote-display";
 import { canAccessProjectAsAssignedClientOrAdmin } from "@/lib/project-access";
 import { isOwnerAdmin, staffCan } from "@/lib/staff-access";
 import { ensureApprovalPayment } from "@/lib/approval-payment";
@@ -34,6 +35,7 @@ import {
   emailProposalToClients,
   ensureProposalPdf,
   renderProposalPdf,
+  PROPOSAL_EMAIL_TITLES,
   type ProposalDelivery,
 } from "@/lib/proposal-delivery";
 
@@ -80,6 +82,8 @@ async function deliverProposal(args: {
   projectName: string;
   title: string;
   fallbackBody?: string;
+  /** The business previewed and confirmed the email in the send dialog. */
+  confirmed?: boolean;
 }): Promise<ProposalDelivery> {
   const archive = createTenantServiceClient(args.businessId)
     .then((db) => archiveSentProposalPdf(db, args.quote, args.pdf.bytes))
@@ -97,6 +101,7 @@ async function deliverProposal(args: {
       projectName: args.projectName,
       title: args.title,
       fallbackBody: args.fallbackBody,
+      confirmed: args.confirmed,
     }),
   ]);
   if (!store.stored) {
@@ -344,7 +349,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: error?.message ?? "The proposal couldn't be saved." }, { status: 500 });
   }
 
-  await archivePreviousOfficialQuotes(businessId, project_id, quote.id);
+  // A saved draft is private to the business: the proposal the client has stays live until this one is sent.
+  if (willSend) await archivePreviousOfficialQuotes(businessId, project_id, quote.id);
 
   let delivery: ProposalDelivery | null = null;
   if (willSend && prepared) {
@@ -371,7 +377,8 @@ export async function POST(request: Request) {
       appSettings,
       pdf: prepared.pdf,
       projectName: prepared.projectName,
-      title: "Your official proposal is ready",
+      title: PROPOSAL_EMAIL_TITLES.official,
+      confirmed: body.email_confirmed === true,
     });
   }
 
@@ -492,7 +499,8 @@ export async function PATCH(request: Request) {
       appSettings,
       pdf: prepared.pdf,
       projectName: prepared.projectName,
-      title: "Review Proposal",
+      title: PROPOSAL_EMAIL_TITLES.draft,
+      confirmed: body.email_confirmed === true,
     });
 
     return NextResponse.json({ ...updated, delivery });
@@ -689,7 +697,8 @@ export async function PATCH(request: Request) {
       appSettings,
       pdf: convertPdf.pdf,
       projectName: convertPdf.projectName,
-      title: "Your official proposal is ready",
+      title: PROPOSAL_EMAIL_TITLES.official,
+      confirmed: body.email_confirmed === true,
     });
 
     return NextResponse.json({ ...official, delivery: convertDelivery });
@@ -871,6 +880,34 @@ export async function PATCH(request: Request) {
     if (error?.code === "23514") return NextResponse.json({ error: LATER_TERMS_UNAVAILABLE }, { status: 400 });
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
     return NextResponse.json(updated);
+  }
+
+  if (action === "restore" && (isOwnerAdmin(profile) || staffCan(profile, "money.create_send_estimates"))) {
+    // "Restore" in proposal history: make this the proposal the business is working on (the
+    // admin card shows the most recently edited one). A superseded proposal comes back as an
+    // editable draft. The client's view is untouched: nothing is sent, and the proposal they
+    // have stays live until another one is sent.
+    if (quote.quote_kind === "preliminary") {
+      return NextResponse.json({ error: "Preliminary estimates can't be restored." }, { status: 400 });
+    }
+    const patch: Record<string, unknown> = { updated_at: new Date().toISOString() };
+    if (isArchivedQuote(quote as ProjectQuote)) patch.notes = notesWithoutArchiveMarker(quote.notes) || null;
+    const { data: restored, error } = await db
+      .from("project_quotes")
+      .update(patch)
+      .eq("id", id)
+      .select()
+      .single();
+    if (error || !restored) {
+      return NextResponse.json({ error: error?.message ?? "The proposal couldn't be restored." }, { status: 500 });
+    }
+    await logProjectActivity("quote_restored", `Proposal restored from history: "${quote.title}"`, {
+      businessId,
+      projectId: quote.project_id,
+      userId: profile.id,
+      metadata: { quoteId: id },
+    });
+    return NextResponse.json(restored);
   }
 
   if (action === "duplicate" && (isOwnerAdmin(profile) || staffCan(profile, "money.create_send_estimates"))) {

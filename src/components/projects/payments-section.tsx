@@ -11,6 +11,7 @@ import { Clock, CreditCard, Landmark, Receipt } from "lucide-react";
 import { EmptyState } from "@/components/ui/empty-state";
 import { paymentCheckoutPath, paymentMethodLabel, paymentReceiptHref } from "@/lib/payment-status";
 import { cardFeeCents } from "@/lib/card-fee";
+import { computeQuoteTotals } from "@/lib/quote-discounts";
 import { usePortalBrand } from "@/components/brand/brand-provider";
 import { clientPayChoice, paidCentsForQuote, resolveQuoteDepositTerms } from "@/lib/payment-quote";
 import type { PaymentAutomationSettings } from "@/lib/workflow-settings";
@@ -344,6 +345,7 @@ export function PaymentsSection({
                           Requested {formatDate(p.created_at)}
                           {p.due_date ? ` · Due ${formatDate(p.due_date)}` : ""}
                         </p>
+                        <InvoiceDetails payment={p} />
                       </div>
                     </div>
                     <Badge variant="danger" className="shrink-0">Due</Badge>
@@ -367,6 +369,7 @@ export function PaymentsSection({
                       {p.due_date && (
                         <p className="text-xs text-muted mt-1">Due {formatDate(p.due_date)}</p>
                       )}
+                      <InvoiceDetails payment={p} />
                     </div>
                     {!isPreview && (
                       <PayChoices
@@ -543,5 +546,36 @@ function CheckoutReturnResume({ payments, downloadsLocked }: { payments: Payment
       fallbackReceiptHref={paymentReceiptHref(payment.id)}
       doneLabel="Return to project"
     />
+  );
+}
+
+/** An itemized invoice's lines (after discounts) and the business's note, under its amount. */
+function InvoiceDetails({ payment }: { payment: Payment }) {
+  const items = payment.line_items ?? [];
+  if (!items.length && !payment.notes) return null;
+  const totals = computeQuoteTotals(items, payment.discount ?? null);
+  const rows = totals.lines.filter((line) => line.description.trim() || line.netCents);
+  return (
+    <div className="mt-2 max-w-md space-y-2">
+      {rows.length > 1 || totals.quoteDiscountCents > 0 ? (
+        <dl className="space-y-1 text-sm">
+          {rows.map((line, i) => (
+            <div key={i} className="flex justify-between gap-4">
+              <dt className="min-w-0 text-foreground">{line.description.trim() || "Item"}</dt>
+              <dd className="shrink-0 tabular-nums text-foreground">{formatCurrency(line.netCents)}</dd>
+            </div>
+          ))}
+          {totals.quoteDiscountCents > 0 ? (
+            <div className="flex justify-between gap-4">
+              <dt className="text-muted">Discount</dt>
+              <dd className="shrink-0 tabular-nums text-emerald-700 surface-dark:text-emerald-300">
+                −{formatCurrency(totals.quoteDiscountCents)}
+              </dd>
+            </div>
+          ) : null}
+        </dl>
+      ) : null}
+      {payment.notes ? <p className="whitespace-pre-wrap text-sm text-muted">{payment.notes}</p> : null}
+    </div>
   );
 }

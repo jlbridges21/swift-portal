@@ -2,17 +2,15 @@
 
 import { parseEstimateDescription } from "@/lib/estimate-sections";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, Copy, Download, Eye, Loader2, MoreHorizontal, Pencil } from "lucide-react";
+import { ArrowLeft, Copy, Download, Eye, Loader2, Pencil, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
-import { ActionMenu, type ActionMenuAnchor, type ActionMenuItem } from "@/components/ui/action-menu";
 import { PdfPages } from "@/components/projects/pdf-pages";
 import { downloadEstimatePdf, renderEstimatePdf } from "@/components/projects/estimate-pdf-client";
 import { fetchStoredProposalPdf } from "@/components/projects/estimate-pdf-preview";
 import { estimateReference, type EstimatePdfInput } from "@/lib/estimate-pdf";
 import {
-  getProjectActiveQuote,
   getQuoteIntroText,
   isArchivedQuote,
   isPreliminaryQuote,
@@ -81,53 +79,14 @@ type ViewState = {
   failed: boolean;
 };
 
-export function ProposalHistoryDialog({
-  open,
-  onClose,
-  quotes,
-  pdfInputFor,
-  logoUrl,
-  busy,
-  onDuplicate,
-  onEditDraft,
-}: {
-  open: boolean;
-  onClose: () => void;
-  quotes: ProjectQuote[];
-  pdfInputFor: (quote: ProjectQuote) => EstimatePdfInput;
-  logoUrl: string;
-  busy: boolean;
-  onDuplicate: (quote: ProjectQuote) => void;
-  onEditDraft: (quote: ProjectQuote) => void;
-}) {
-  const rows = useMemo(() => newestFirst(quotes), [quotes]);
-  const currentId = useMemo(() => getProjectActiveQuote(quotes, "admin")?.quote.id ?? null, [quotes]);
-  const [menu, setMenu] = useState<{ anchor: ActionMenuAnchor; quote: ProjectQuote } | null>(null);
-  const [view, setView] = useState<ViewState | null>(null);
+/** Stored copy for anything that was sent; drafts and legacy rows rebuild from their own saved fields. */
+function useProposalPdf(pdfInputFor: (quote: ProjectQuote) => EstimatePdfInput, logoUrl: string) {
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!open) {
-      setView(null);
-      setMenu(null);
-    }
-  }, [open]);
-
-  /** Stored copy for anything that was sent; drafts and legacy rows rebuild from their own saved fields. */
   async function pdfFor(quote: ProjectQuote): Promise<{ bytes: Uint8Array; source: "stored" | "rebuilt" }> {
     const stored = quote.sent_at ? await fetchStoredProposalPdf(quote.id) : null;
     if (stored) return { bytes: stored, source: "stored" };
     return { bytes: await renderEstimatePdf(pdfInputFor(quote), logoUrl), source: "rebuilt" };
-  }
-
-  async function openView(quote: ProjectQuote) {
-    setView({ quote, bytes: null, source: null, failed: false });
-    try {
-      const { bytes, source } = await pdfFor(quote);
-      setView((prev) => (prev?.quote.id === quote.id ? { quote, bytes, source, failed: false } : prev));
-    } catch {
-      setView((prev) => (prev?.quote.id === quote.id ? { ...prev, failed: true } : prev));
-    }
   }
 
   async function download(quote: ProjectQuote) {
@@ -143,35 +102,166 @@ export function ProposalHistoryDialog({
     }
   }
 
-  function menuItems(quote: ProjectQuote): ActionMenuItem[] {
-    const preliminary = isPreliminaryQuote(quote);
-    const editableDraft = !preliminary && quote.status === "draft" && !isArchivedQuote(quote);
-    return [
-      { id: "view", label: "View", icon: Eye, onSelect: () => void openView(quote) },
-      {
-        id: "download",
-        label: downloadingId === quote.id ? "Preparing PDF…" : "Download PDF",
-        icon: Download,
-        disabled: downloadingId !== null,
-        onSelect: () => void download(quote),
-      },
-      ...(editableDraft
-        ? [{ id: "edit", label: "Edit draft", icon: Pencil, onSelect: () => onEditDraft(quote) } as ActionMenuItem]
-        : []),
-      ...(!preliminary
-        ? [
-            {
-              id: "duplicate",
-              label: "Duplicate & Revise",
-              icon: Copy,
-              disabled: busy,
-              description: "Creates a new draft; original stays unchanged.",
-              onSelect: () => onDuplicate(quote),
-            } as ActionMenuItem,
-          ]
-        : []),
-    ];
+  return { pdfFor, download, downloadingId };
+}
+
+export type ProposalHistoryActions = {
+  /** Id of the proposal shown in the Estimates & Proposals card. */
+  currentId: string | null;
+  busy: boolean;
+  onView: (quote: ProjectQuote) => void;
+  onDuplicate: (quote: ProjectQuote) => void;
+  onEditDraft: (quote: ProjectQuote) => void;
+  onRestore: (quote: ProjectQuote) => void;
+  /** Id being restored right now. */
+  restoringId?: string | null;
+};
+
+/**
+ * Every proposal on the project, newest first, with its actions as visible buttons.
+ * Used by the history card under Estimates & Proposals and by the Proposal History window.
+ */
+export function ProposalHistoryList({
+  quotes,
+  pdfInputFor,
+  logoUrl,
+  actions,
+  limit,
+}: {
+  quotes: ProjectQuote[];
+  pdfInputFor: (quote: ProjectQuote) => EstimatePdfInput;
+  logoUrl: string;
+  actions: ProposalHistoryActions;
+  /** Show this many, with a "Show all" button for the rest. */
+  limit?: number;
+}) {
+  const rows = useMemo(() => newestFirst(quotes), [quotes]);
+  const [expanded, setExpanded] = useState(false);
+  const { download, downloadingId } = useProposalPdf(pdfInputFor, logoUrl);
+  const visible = limit && !expanded ? rows.slice(0, limit) : rows;
+
+  if (rows.length === 0) return <p className="text-sm text-muted">No proposals yet.</p>;
+
+  return (
+    <div>
+      <ul className="divide-y divide-border" aria-label="Proposals, newest first">
+        {visible.map((quote) => {
+          const current = quote.id === actions.currentId;
+          const preliminary = isPreliminaryQuote(quote);
+          const editableDraft = !preliminary && quote.status === "draft" && !isArchivedQuote(quote);
+          return (
+            <li key={quote.id} className="py-4 first:pt-1">
+              <div className="flex items-start gap-3">
+                <button
+                  type="button"
+                  className="min-w-0 flex-1 rounded-lg text-left outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  onClick={() => actions.onView(quote)}
+                >
+                  <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <span className="truncate font-medium text-heading">{quote.title || "Untitled proposal"}</span>
+                    {current ? (
+                      <span className="rounded-full bg-accent/10 px-2 py-0.5 text-[11px] font-semibold text-accent">
+                        Shown above
+                      </span>
+                    ) : null}
+                  </span>
+                  <span className="mt-0.5 line-clamp-1 block text-sm text-muted">{proposalSummary(quote)}</span>
+                  <span className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
+                    <StatusBadge quote={quote} />
+                    <span>{proposalDateLabel(quote)}</span>
+                  </span>
+                </button>
+                <span className="shrink-0 pt-0.5 text-sm font-semibold tabular-nums text-heading">
+                  {formatCurrency(quote.total_cents)}
+                </span>
+              </div>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {!preliminary && !current ? (
+                  <Button
+                    variant="accent"
+                    size="sm"
+                    disabled={actions.busy || Boolean(actions.restoringId)}
+                    onClick={() => actions.onRestore(quote)}
+                  >
+                    {actions.restoringId === quote.id ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <RotateCcw className="h-4 w-4" />
+                    )}
+                    Restore
+                  </Button>
+                ) : null}
+                <Button variant="outline" size="sm" onClick={() => actions.onView(quote)}>
+                  <Eye className="h-4 w-4" /> View
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={downloadingId !== null}
+                  onClick={() => void download(quote)}
+                >
+                  <Download className="h-4 w-4" /> {downloadingId === quote.id ? "Preparing…" : "Download PDF"}
+                </Button>
+                {editableDraft ? (
+                  <Button variant="outline" size="sm" onClick={() => actions.onEditDraft(quote)}>
+                    <Pencil className="h-4 w-4" /> Edit Draft
+                  </Button>
+                ) : null}
+                {!preliminary ? (
+                  <Button variant="outline" size="sm" disabled={actions.busy} onClick={() => actions.onDuplicate(quote)}>
+                    <Copy className="h-4 w-4" /> Duplicate & Revise
+                  </Button>
+                ) : null}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      {limit && rows.length > limit ? (
+        <Button variant="ghost" size="sm" className="mt-1" onClick={() => setExpanded((v) => !v)}>
+          {expanded ? "Show fewer" : `Show all ${rows.length}`}
+        </Button>
+      ) : null}
+    </div>
+  );
+}
+
+export function ProposalHistoryDialog({
+  open,
+  onClose,
+  quotes,
+  pdfInputFor,
+  logoUrl,
+  actions,
+  initialView,
+}: {
+  open: boolean;
+  onClose: () => void;
+  quotes: ProjectQuote[];
+  pdfInputFor: (quote: ProjectQuote) => EstimatePdfInput;
+  logoUrl: string;
+  actions: Omit<ProposalHistoryActions, "onView">;
+  /** Open straight to this proposal's PDF (View from the history card). */
+  initialView?: ProjectQuote | null;
+}) {
+  const [view, setView] = useState<ViewState | null>(null);
+  const { pdfFor, download, downloadingId } = useProposalPdf(pdfInputFor, logoUrl);
+
+  async function openView(quote: ProjectQuote) {
+    setView({ quote, bytes: null, source: null, failed: false });
+    try {
+      const { bytes, source } = await pdfFor(quote);
+      setView((prev) => (prev?.quote.id === quote.id ? { quote, bytes, source, failed: false } : prev));
+    } catch {
+      setView((prev) => (prev?.quote.id === quote.id ? { ...prev, failed: true } : prev));
+    }
   }
+
+  useEffect(() => {
+    if (!open) setView(null);
+    else if (initialView) void openView(initialView);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- open/initialView drive it; openView is stable in effect
+  }, [open, initialView]);
 
   const count = quotes.length;
   const title = view
@@ -179,15 +269,7 @@ export function ProposalHistoryDialog({
     : `Proposal History — ${count} ${count === 1 ? "Proposal" : "Proposals"}`;
 
   return (
-    <Modal
-      open={open}
-      // Escape with the row menu open closes only the menu (both listen on document).
-      onClose={() => {
-        if (!menu) onClose();
-      }}
-      title={title}
-      className={view ? "sm:max-w-3xl" : "sm:max-w-2xl"}
-    >
+    <Modal open={open} onClose={onClose} title={title} className={view ? "sm:max-w-3xl" : "sm:max-w-2xl"}>
       {view ? (
         <div className="space-y-4 pb-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -196,6 +278,16 @@ export function ProposalHistoryDialog({
             </Button>
             <div className="flex flex-wrap items-center gap-2">
               <StatusBadge quote={view.quote} />
+              {!isPreliminaryQuote(view.quote) && view.quote.id !== actions.currentId ? (
+                <Button
+                  variant="accent"
+                  size="sm"
+                  disabled={actions.busy || Boolean(actions.restoringId)}
+                  onClick={() => actions.onRestore(view.quote)}
+                >
+                  <RotateCcw className="h-4 w-4" /> Restore
+                </Button>
+              ) : null}
               <Button
                 variant="outline"
                 size="sm"
@@ -223,58 +315,16 @@ export function ProposalHistoryDialog({
             )}
           </div>
         </div>
-      ) : rows.length === 0 ? (
-        <p className="pb-5 text-sm text-muted">No proposals yet.</p>
       ) : (
-        <ul className="-mx-2 divide-y divide-border pb-3" aria-label="Proposals, newest first">
-          {rows.map((quote) => {
-            const current = quote.id === currentId;
-            return (
-              <li key={quote.id} className="flex items-start gap-3 px-2 py-3">
-                <button
-                  type="button"
-                  className="min-w-0 flex-1 rounded-lg text-left outline-none focus-visible:ring-2 focus-visible:ring-accent"
-                  onClick={() => void openView(quote)}
-                >
-                  <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <span className="truncate font-medium text-heading">{quote.title || "Untitled proposal"}</span>
-                    {current ? (
-                      <span className="rounded-full bg-accent/10 px-2 py-0.5 text-[11px] font-semibold text-accent">
-                        Current
-                      </span>
-                    ) : null}
-                  </span>
-                  <span className="mt-0.5 line-clamp-1 block text-sm text-muted">{proposalSummary(quote)}</span>
-                  <span className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
-                    <StatusBadge quote={quote} />
-                    <span>{proposalDateLabel(quote)}</span>
-                    <span className="sm:hidden font-medium text-heading">{formatCurrency(quote.total_cents)}</span>
-                  </span>
-                </button>
-                <span className="hidden shrink-0 pt-0.5 text-sm font-semibold tabular-nums text-heading sm:block">
-                  {formatCurrency(quote.total_cents)}
-                </span>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="min-h-9 min-w-9 shrink-0"
-                  aria-label={`Actions for ${quote.title || "proposal"}`}
-                  aria-haspopup="menu"
-                  onClick={(event) => setMenu({ anchor: { kind: "element", element: event.currentTarget }, quote })}
-                >
-                  <MoreHorizontal className="h-4 w-4" />
-                </Button>
-              </li>
-            );
-          })}
-        </ul>
+        <div className="pb-3">
+          <ProposalHistoryList
+            quotes={quotes}
+            pdfInputFor={pdfInputFor}
+            logoUrl={logoUrl}
+            actions={{ ...actions, onView: (quote) => void openView(quote) }}
+          />
+        </div>
       )}
-      <ActionMenu
-        anchor={menu?.anchor ?? null}
-        onClose={() => setMenu(null)}
-        title={menu?.quote.title || "Proposal"}
-        items={menu ? menuItems(menu.quote) : []}
-      />
     </Modal>
   );
 }

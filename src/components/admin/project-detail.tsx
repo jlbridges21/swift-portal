@@ -29,7 +29,11 @@ import { FILE_SIZE_LIMITS, formatFileSize } from "@/lib/brand";
 import { QuoteSection } from "@/components/projects/quote-section";
 import { BankPaymentsNotice } from "@/components/admin/bank-payments-notice";
 import { AdminPaymentActions } from "@/components/admin/admin-payment-actions";
-import type { Project, Client, MediaAsset, Tour, Project3dModel, Payment, ShootProposal, ActivityLog, Revision, ProjectQuote, AssetReview, MediaFolder } from "@/lib/types";
+import type { Project, Client, MediaAsset, Tour, Project3dModel, Payment, ShootProposal, ActivityLog, Revision, ProjectQuote, AssetReview, MediaFolder, InvoiceDraft } from "@/lib/types";
+import { InvoiceEditor } from "@/components/admin/invoice-editor";
+import { computeQuoteTotals } from "@/lib/quote-discounts";
+import { getProjectActiveQuote } from "@/lib/quote-display";
+import { canCreatePaymentFromQuote, defaultPaymentLinkDescription, paymentLinkTitle } from "@/lib/payment-quote";
 import type { DepositMode } from "@/lib/workflow-settings";
 import { normalizeStatus } from "@/lib/constants";
 import { ShootScheduling } from "@/components/projects/shoot-scheduling";
@@ -94,7 +98,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useHydrated, viewerDateArgs } from "@/lib/use-hydrated";
 import type { ProjectClientFavorites } from "@/lib/client-favorites";
 import { documentKindLabel, downloadMediaFileChecked, isPdf, viewMediaAsset } from "@/lib/download";
-import { formatCurrency } from "@/lib/utils";
+import { formatCurrency, formatDate } from "@/lib/utils";
 import { CreateClientModal } from "@/components/admin/create-client-modal";
 import { useUploadManager } from "@/components/admin/upload-manager";
 import { cn, defaultProjectName } from "@/lib/utils";
@@ -393,7 +397,11 @@ export function AdminProjectDetail({
   const { enqueueUploads } = useUploadManager();
   const [saving, setSaving] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [showPaymentForm, setShowPaymentForm] = useState(false);
+  /** Invoice editor (Payments → Create Invoice / a draft). */
+  const [invoiceEditorOpen, setInvoiceEditorOpen] = useState(false);
+  const [editingInvoiceDraft, setEditingInvoiceDraft] = useState<InvoiceDraft | null>(null);
+  /** Unsent invoice drafts on this project (private to the business). */
+  const [invoiceDrafts, setInvoiceDrafts] = useState<InvoiceDraft[]>([]);
   const [showTourForm, setShowTourForm] = useState(false);
   const [showModelForm, setShowModelForm] = useState(false);
   const [modelFormEmbedUrl, setModelFormEmbedUrl] = useState("");
@@ -415,7 +423,6 @@ export function AdminProjectDetail({
   const [coverImageId, setCoverImageId] = useState(initialProject.cover_image_id);
   const [sendingForReview, setSendingForReview] = useState(false);
   const [markingShootComplete, setMarkingShootComplete] = useState(false);
-  const [creatingPayment, setCreatingPayment] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [showPermanentDelete, setShowPermanentDelete] = useState(false);
   const [showShareModal, setShowShareModal] = useState(false);
@@ -1328,41 +1335,22 @@ export function AdminProjectDetail({
     }
   }
 
-  async function handleCreatePayment(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    if (creatingPayment) return;
-    setCreatingPayment(true);
-    const fd = new FormData(e.currentTarget);
-    try {
-      const res = await fetch("/api/payments", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          project_id: initialProject.id,
-          client_id: initialProject.client_id,
-          amount: Math.round(parseFloat(fd.get("amount") as string) * 100),
-          description: fd.get("description"),
-          due_date: fd.get("due_date") || null,
-        }),
-      });
-      if (res.ok) {
-        const payment = await res.json();
-        setPaymentList((prev) => [payment, ...prev]);
-        setForm((f) => ({ ...f, status: "awaiting_payment" }));
-        setShowPaymentForm(false);
-        toast.success("Invoice created");
-        router.refresh();
-      } else {
-        const data = await res.json().catch(() => ({}));
-        toast.error(
-          typeof (data as { error?: string }).error === "string"
-            ? (data as { error: string }).error
-            : "Could not create the invoice. Check Stripe settings."
-        );
-      }
-    } finally {
-      setCreatingPayment(false);
-    }
+  useEffect(() => {
+    let cancelled = false;
+    fetch(`/api/invoice-drafts?project_id=${encodeURIComponent(initialProject.id)}`, { credentials: "include", cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : { drafts: [] }))
+      .then((data: { drafts?: InvoiceDraft[] }) => {
+        if (!cancelled) setInvoiceDrafts(data.drafts ?? []);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [initialProject.id]);
+
+  function openInvoiceEditor(draft: InvoiceDraft | null) {
+    setEditingInvoiceDraft(draft);
+    setInvoiceEditorOpen(true);
   }
 
   async function deletePayment(paymentId: string) {
@@ -1704,26 +1692,50 @@ export function AdminProjectDetail({
                 </div>
   );
 
-  const paymentForm = (
-              <form
-                onSubmit={handleCreatePayment}
-                className="mb-4 max-w-2xl space-y-3 rounded-lg border border-border p-4"
-              >
-                <Input
-                  name="amount"
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  required
-                  placeholder="Amount (USD)"
-                />
-                <Input name="description" required placeholder="Description" />
-                <Input name="due_date" type="date" />
-                <Button type="submit" variant="accent" size="sm" disabled={creatingPayment}>
-                  {creatingPayment ? "Creating…" : "Create Invoice"}
-                </Button>
-              </form>
+  // The proposal the client has (sent or approved), so a new invoice can start from its line items.
+  const invoiceSourceQuote = (() => {
+    const shown = getProjectActiveQuote(quotes, "client");
+    return shown?.kind === "official" && canCreatePaymentFromQuote(shown.quote) ? shown.quote : null;
+  })();
+  const invoiceClientName = initialProject.clients?.full_name || initialProject.clients?.name || "Client";
+  const invoiceEditor = (
+    <InvoiceEditor
+      open={invoiceEditorOpen}
+      onClose={() => setInvoiceEditorOpen(false)}
+      projectId={initialProject.id}
+      clientId={initialProject.client_id ?? null}
+      defaultTitle={paymentLinkTitle(invoiceClientName, initialProject.property_address || "", initialProject.service_type || "Service")}
+      defaultCheckoutNote={defaultPaymentLinkDescription(initialProject.service_type || undefined)}
+      quote={editingInvoiceDraft ? (quotes.find((q) => q.id === editingInvoiceDraft.quote_id) ?? null) : invoiceSourceQuote}
+      payments={paymentList}
+      draft={editingInvoiceDraft}
+      onSent={(payment) => {
+        setPaymentList((prev) => [payment, ...prev.filter((p) => p.id !== payment.id)]);
+        router.refresh();
+      }}
+      onDraftSaved={(saved) => setInvoiceDrafts((prev) => [saved, ...prev.filter((d) => d.id !== saved.id)])}
+      onDraftDeleted={(id) => setInvoiceDrafts((prev) => prev.filter((d) => d.id !== id))}
+    />
   );
+
+  const invoiceDraftsView = invoiceDrafts.length ? (
+    <div className="mb-4 space-y-2">
+      <p className="text-xs font-semibold uppercase tracking-wide text-muted">Drafts · not sent, your client can&apos;t see these</p>
+      {invoiceDrafts.map((d) => (
+        <div key={d.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-dashed border-border px-3 py-2.5">
+          <div className="min-w-0">
+            <p className="truncate text-sm font-medium text-heading">{d.title || "Untitled invoice"}</p>
+            <p className="text-xs text-muted">
+              {formatCurrency(computeQuoteTotals(d.line_items ?? [], d.discount ?? null).totalCents)} · Saved {formatDate(d.updated_at)}
+            </p>
+          </div>
+          <Button variant="outline" size="sm" onClick={() => openInvoiceEditor(d)}>
+            <Pencil className="h-4 w-4" /> Edit &amp; send
+          </Button>
+        </div>
+      ))}
+    </div>
+  ) : null;
 
   const paymentListView = (
     <>
@@ -1810,6 +1822,7 @@ export function AdminProjectDetail({
 
   const sharedDialogs = (
     <>
+      {invoiceEditor}
       <DeliverToClientDialog
         open={showDeliverDialog}
         onClose={() => setShowDeliverDialog(false)}
@@ -2745,11 +2758,11 @@ export function AdminProjectDetail({
                     <h2 className="flex items-center gap-2 text-base font-semibold text-heading">
                       <CreditCard className="h-5 w-5 text-accent" /> Invoices
                     </h2>
-                    <Button variant="outline" size="sm" className="h-9" onClick={() => setShowPaymentForm(!showPaymentForm)}>
+                    <Button variant="outline" size="sm" className="h-9" onClick={() => openInvoiceEditor(null)}>
                       <Plus className="h-4 w-4" /> Create Invoice
                     </Button>
                   </div>
-                  {showPaymentForm && paymentForm}
+                  {invoiceDraftsView}
                   <BankPaymentsNotice className="mb-4" />
                   {paymentListView}
                 </div>
@@ -3341,15 +3354,13 @@ export function AdminProjectDetail({
             <Button
               variant="outline"
               size="sm"
-              onClick={() => setShowPaymentForm(!showPaymentForm)}
+              onClick={() => openInvoiceEditor(null)}
             >
               Create Invoice
             </Button>
           </CardHeader>
           <CardContent>
-            {showPaymentForm && (
-              paymentForm
-            )}
+            {invoiceDraftsView}
             <BankPaymentsNotice className="mb-4" />
             {paymentListView}
           </CardContent>

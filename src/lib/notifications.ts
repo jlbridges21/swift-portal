@@ -3,6 +3,8 @@ import { createTenantServiceClient } from "@/lib/supabase/tenant-service";
 import { sendBrandedEmail, type EmailAttachment } from "@/lib/email";
 import { sendAdminPushNotification } from "@/lib/onesignal-push";
 import { sendClientEmailNotification } from "@/lib/client-email-notifications";
+import { resolveClientEmailMapping } from "@/lib/client-email-event-map";
+import { isProjectEmailEnabled, loadProjectEmailOverrides } from "@/lib/project-email-settings";
 import { getAppSettings } from "@/lib/app-settings";
 import type { NotificationEventKey } from "@/lib/app-settings";
 import { resolveNotificationEventKey } from "@/lib/notification-settings";
@@ -52,6 +54,11 @@ interface NotifyOptions {
   skipInApp?: boolean;
   /** Limit delivery to these portal users (retry for the recipients that failed). */
   onlyUserIds?: string[];
+  /** Client emails only: the business confirmed this email already, so it isn't held to ask again. */
+  skipHold?: boolean;
+  /** Client emails only: see ClientEmailNotificationOptions.bodyFinal / templateVars. */
+  bodyFinal?: boolean;
+  templateVars?: Record<string, string>;
 }
 
 /** Per-recipient outcome of a client or admin email, so callers can report it honestly. */
@@ -569,6 +576,9 @@ export async function notifyUsers(options: NotifyOptions): Promise<NotifyResult>
         defaultSubject: options.emailSubject,
         ctaLabel: options.emailCtaLabel,
         attachments: options.attachments,
+        skipHold: options.skipHold,
+        bodyFinal: options.bodyFinal,
+        templateVars: options.templateVars,
       });
       emails.push({
         userId: user.id,
@@ -633,6 +643,54 @@ export async function notifyUsers(options: NotifyOptions): Promise<NotifyResult>
     recipients: unique.size,
     emails,
   };
+}
+
+/** Who a project-client email would reach, and why anyone would be skipped. Sends nothing. */
+export interface ProjectClientEmailRecipientPreview {
+  userId: string;
+  email: string;
+  name: string | null;
+  /** True when this client would get the email. */
+  willEmail: boolean;
+  /** Same codes the send reports: no_email, email_turned_off, opted_out, business_not_live. */
+  reason?: string;
+}
+
+/**
+ * The client recipients notifyProjectClients would email for this event, with the same
+ * checks it and sendClientEmailNotification apply, so a preview can say who gets it.
+ */
+export async function previewProjectClientEmailRecipients(options: {
+  businessId: string;
+  projectId: string;
+  type: NotificationType;
+  eventKey: NotificationEventKey;
+}): Promise<{ recipients: ProjectClientEmailRecipientPreview[]; businessLive: boolean }> {
+  const businessLive = await isLiveBusiness(options.businessId);
+  const raw = await getProjectClientRecipients(options.businessId, options.projectId);
+  const unique = new Map<string, NotificationRecipient>();
+  for (const r of raw) if (r.id && !unique.has(r.id)) unique.set(r.id, r);
+
+  const appSettings = await getAppSettings(options.businessId);
+  const eventKey = resolveNotificationEventKey({ ...options, title: "" });
+  const allowEmail = eventKey ? appSettings.notifications[eventKey]?.email !== false : true;
+  const messageKey = resolveClientEmailMapping(options.eventKey).messageKey;
+  const { overrides } = await loadProjectEmailOverrides(options.businessId, options.projectId);
+  // Same switch sendClientEmailNotification checks: per-project override, else the business setting.
+  const templateOn = isProjectEmailEnabled(appSettings.workflow, overrides, messageKey);
+  const critical = options.type === "invoice_available" || options.type === "payment_confirmed";
+
+  const recipients: ProjectClientEmailRecipientPreview[] = [];
+  for (const user of unique.values()) {
+    const base = { userId: user.id, email: user.email, name: user.full_name };
+    let reason: string | undefined;
+    if (!businessLive) reason = "business_not_live";
+    else if (!user.email) reason = "no_email";
+    else if (!allowEmail || !templateOn) reason = "email_turned_off";
+    else if (!critical && user.email_notifications_enabled === false) reason = "opted_out";
+    recipients.push({ ...base, willEmail: !reason, ...(reason ? { reason } : {}) });
+  }
+  return { recipients, businessLive };
 }
 
 export async function notifyAdmins(options: Omit<NotifyOptions, "notifyAdmins" | "notifyClients">) {

@@ -18,7 +18,10 @@ import {
   quoteOutstandingBalanceCents,
 } from "@/lib/payment-quote";
 import { formatCurrency } from "@/lib/utils";
-import type { Payment, ProjectQuote } from "@/lib/types";
+import type { Payment, ProjectQuote, QuoteDiscount, QuoteLineItem } from "@/lib/types";
+import { invoiceBreakdownText, invoiceTotalCents, stripeInvoiceLines, type InvoiceLines } from "@/lib/invoice-lines";
+import { notifyProjectClients } from "@/lib/notifications";
+import type { ProposalEmailSummary } from "@/lib/proposal-delivery";
 
 export class PaymentLinkError extends Error {
   status: number;
@@ -47,12 +50,66 @@ export type CreatePaymentLinkInput = {
   followUpToApproval?: boolean;
   quoteTotalCents?: number;
   isDeposit?: boolean;
+  /** Itemized invoice: the charged amount is these lines' total, and Stripe lists each line. */
+  lineItems?: QuoteLineItem[];
+  discount?: QuoteDiscount | null;
+  /** YYYY-MM-DD; defaults to the business's payment terms. */
+  dueDate?: string | null;
+  /** Note to the client shown with the invoice. */
+  notes?: string | null;
+  /**
+   * The business clicked Send in the invoice editor and confirmed the email preview. The
+   * invoice email goes to the client right away, whatever stage the project is in, and isn't
+   * held to be confirmed again. Without it, the project-stage notification sends it (as before).
+   */
+  explicitSend?: { confirmed: boolean };
 };
 
 export type CreatePaymentLinkResult = {
   payment: Payment;
   created: boolean;
+  /** Who the invoice email reached (explicit sends only). */
+  email?: ProposalEmailSummary | null;
 };
+
+/** The invoice email: same template, title and link the project-stage notification uses. */
+export async function invoiceEmailContent(args: {
+  businessId: string;
+  projectId: string;
+  workflow: Awaited<ReturnType<typeof getAppSettings>>["workflow"];
+  amount: number;
+  title: string;
+  lines: InvoiceLines | null;
+}) {
+  const amountStr = formatCurrency(args.amount);
+  const link = `/dashboard/projects/${args.projectId}#payments`;
+  const message = await resolveProjectMessageTemplate(
+    args.workflow,
+    "payment_request",
+    args.projectId,
+    {
+      payment_amount: amountStr,
+      portal_link: await portalLink(link, args.businessId),
+    },
+    `Complete your ${amountStr} payment to unlock your final downloads.`
+  );
+  return {
+    type: "invoice_available" as const,
+    eventKey: "payment_link_sent" as const,
+    title: "Final Payment",
+    body: `${message}\n\n${invoiceBreakdownText(args.title, args.lines, args.amount)}`,
+    link,
+  };
+}
+
+/** Insert/update that drops the v158 invoice columns when they aren't there yet. */
+function isMissingInvoiceColumn(error: { message?: string; code?: string } | null | undefined): boolean {
+  return Boolean(
+    error &&
+      (error.code === "42703" || error.code === "PGRST204") &&
+      /line_items|discount|notes/.test(error.message ?? "")
+  );
+}
 
 function approvalNotice(input: CreatePaymentLinkInput, payUrl: string): { title: string; body: string } {
   const due = formatCurrency(input.amount);
@@ -74,11 +131,16 @@ function approvalNotice(input: CreatePaymentLinkInput, payUrl: string): { title:
  * Callers enforce their own permission gates. This function only writes
  * rows for the given business.
  */
-export async function createPaymentLink(input: CreatePaymentLinkInput): Promise<CreatePaymentLinkResult> {
+export async function createPaymentLink(inputArg: CreatePaymentLinkInput): Promise<CreatePaymentLinkResult> {
+  let input = inputArg;
   if (input.projectId && !input.clientId) {
     // Orphaned project (its client was deleted) — nobody to bill until a client is added.
     throw new PaymentLinkError("Add a client to this project before creating an invoice.", 400);
   }
+  const lines: InvoiceLines | null = input.lineItems?.length
+    ? { lineItems: input.lineItems, discount: input.discount ?? null }
+    : null;
+  if (lines) input = { ...input, amount: invoiceTotalCents(lines) };
   if (!input.projectId || !input.clientId || !input.amount || !input.description) {
     throw new PaymentLinkError("Missing required fields", 400);
   }
@@ -118,6 +180,12 @@ export async function createPaymentLink(input: CreatePaymentLinkInput): Promise<
       const live = existing.filter((p) => blocksApprovalPayment(p.status));
       if (live.length) return { payment: live[0], created: false };
     } else if (open.length) {
+      if (input.explicitSend) {
+        throw new PaymentLinkError(
+          `This proposal already has an unpaid invoice for ${formatCurrency(open[0].amount)}. Cancel or delete it before sending another.`,
+          409
+        );
+      }
       return { payment: open[0], created: false };
     }
 
@@ -125,7 +193,8 @@ export async function createPaymentLink(input: CreatePaymentLinkInput): Promise<
     if (remaining <= 0) {
       throw new PaymentLinkError("This quote is already paid in full.", 400);
     }
-    if (amount > remaining) {
+    // An itemized invoice is charged exactly as written: the business saw the total.
+    if (amount > remaining && !lines) {
       console.warn("[payment] amount above quote balance, charging the remaining balance", {
         businessId: input.businessId,
         quoteId: input.quoteId,
@@ -134,7 +203,7 @@ export async function createPaymentLink(input: CreatePaymentLinkInput): Promise<
       });
       amount = remaining;
     }
-    if (paidCentsForQuote(existing, input.quoteId) === 0 && amount > quote.total_cents) {
+    if (!lines && paidCentsForQuote(existing, input.quoteId) === 0 && amount > quote.total_cents) {
       amount = quote.total_cents;
     }
   }
@@ -142,24 +211,34 @@ export async function createPaymentLink(input: CreatePaymentLinkInput): Promise<
   const appSettings = await getAppSettings(input.businessId);
   const due = new Date();
   due.setDate(due.getDate() + appSettings.workflow.businessDefaults.defaultPaymentDueDays);
-  const dueDate = due.toISOString().split("T")[0];
+  const dueDate =
+    typeof input.dueDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(input.dueDate)
+      ? input.dueDate
+      : due.toISOString().split("T")[0];
 
   const { stripe, requestOptions, stripeAccountId } = await getStripeForBusiness(input.businessId);
 
-  const { data: paymentRow, error: insertError } = await db
-    .from("payments")
-    .insert({
-      project_id: input.projectId,
-      client_id: input.clientId,
-      quote_id: input.quoteId || null,
-      amount,
-      description: input.description,
-      due_date: dueDate,
-      status: "pending",
-      stripe_account_id: stripeAccountId,
-    })
-    .select()
-    .single();
+  const baseRow = {
+    project_id: input.projectId,
+    client_id: input.clientId,
+    quote_id: input.quoteId || null,
+    amount,
+    description: input.description,
+    due_date: dueDate,
+    status: "pending",
+    stripe_account_id: stripeAccountId,
+  };
+  const invoiceColumns = {
+    ...(lines ? { line_items: lines.lineItems, discount: lines.discount } : {}),
+    ...(input.notes?.trim() ? { notes: input.notes.trim().slice(0, 2000) } : {}),
+  };
+  let inserted = await db.from("payments").insert({ ...baseRow, ...invoiceColumns }).select().single();
+  if (Object.keys(invoiceColumns).length && isMissingInvoiceColumn(inserted.error)) {
+    // Before v158: the invoice still goes out itemized in Stripe; only the stored breakdown is lost.
+    console.warn("[payment] v158 invoice columns missing; saving the invoice without its breakdown");
+    inserted = await db.from("payments").insert(baseRow).select().single();
+  }
+  const { data: paymentRow, error: insertError } = inserted;
 
   if (insertError || !paymentRow) {
     throw new PaymentLinkError(insertError?.message || "Failed to create payment", 500);
@@ -189,19 +268,24 @@ export async function createPaymentLink(input: CreatePaymentLinkInput): Promise<
   // link offers whatever the business enabled in Stripe, bank (ACH) included.
   const feeCents = appSettings.workflow.payments.passCardFeeToClient ? cardFeeCents(amount) : 0;
   const feeMetadata: Record<string, string> = feeCents > 0 ? { [CLIENT_FEE_METADATA_KEY]: String(feeCents) } : {};
+  const invoiceLines = stripeInvoiceLines(lines, amount, input.description);
   const paymentLinkParams: Stripe.PaymentLinkCreateParams = {
     line_items: [
-      {
-        price_data: {
-          currency: "usd",
-          product_data: {
-            name: input.description.slice(0, 250),
-            ...(productDescription ? { description: productDescription } : {}),
+      ...invoiceLines.map((line, i) => {
+        // One line: the business's checkout note goes under it (as before). Itemized: under the first.
+        const description = line.description ?? (i === 0 ? productDescription : undefined);
+        return {
+          price_data: {
+            currency: "usd",
+            product_data: {
+              name: line.name,
+              ...(description ? { description: description.slice(0, 500) } : {}),
+            },
+            unit_amount: line.amountCents,
           },
-          unit_amount: amount,
-        },
-        quantity: 1,
-      },
+          quantity: 1,
+        };
+      }),
       ...(feeCents > 0
         ? [
             {
@@ -268,7 +352,44 @@ export async function createPaymentLink(input: CreatePaymentLinkInput): Promise<
   const payWorkflow = appSettings.workflow.payments;
   const payUrl = brandedPayUrl ?? paymentLink.url;
 
-  if (payWorkflow.autoMoveOnPaymentLink) {
+  let email: ProposalEmailSummary | null = null;
+  if (input.explicitSend) {
+    // Sent from the invoice editor: move the stage quietly, then email the invoice itself.
+    if (payWorkflow.autoMoveOnPaymentLink) {
+      await setProjectStatus({
+        projectId: input.projectId,
+        status: "awaiting_payment",
+        activityType: "invoice_sent",
+        activityDescription: `Invoice sent for ${amountStr}`,
+        skipIfSame: true,
+        notifyClient: false,
+        idempotencyKey: `payment:link:${paymentRow.id}`,
+      });
+    }
+    const content = await invoiceEmailContent({
+      businessId: input.businessId,
+      projectId: input.projectId,
+      workflow: appSettings.workflow,
+      amount,
+      title: input.description,
+      lines,
+    });
+    const result = await notifyProjectClients({
+      businessId: input.businessId,
+      projectId: input.projectId,
+      type: content.type,
+      eventKey: content.eventKey,
+      title: content.title,
+      body: content.body,
+      link: content.link,
+      idempotencyKey: `invoice-email:${paymentRow.id}`,
+      skipHold: input.explicitSend.confirmed,
+      bodyFinal: true,
+      templateVars: { payment_amount: amountStr },
+    });
+    const { summarizeClientEmails } = await import("@/lib/proposal-delivery");
+    email = summarizeClientEmails(result.emails, result.recipients, result.skippedReason === "duplicate");
+  } else if (payWorkflow.autoMoveOnPaymentLink) {
     const clientBody = input.followUpToApproval
       ? approvalNotice({ ...input, amount }, payUrl).body
       : await resolveProjectMessageTemplate(
@@ -298,6 +419,9 @@ export async function createPaymentLink(input: CreatePaymentLinkInput): Promise<
       clientEventKey: input.followUpToApproval ? undefined : "payment_link_sent",
       clientTitle,
       clientBody,
+      // Built from the Payment request template above (with the amount): send it as is.
+      clientBodyFinal: !input.followUpToApproval,
+      clientTemplateVars: { payment_amount: amountStr },
       link: `/dashboard/projects/${input.projectId}#payments`,
       idempotencyKey: `payment:link:${paymentRow.id}`,
     });
@@ -326,7 +450,7 @@ export async function createPaymentLink(input: CreatePaymentLinkInput): Promise<
     });
   }
 
-  return { payment: payment as Payment, created: true };
+  return { payment: payment as Payment, created: true, email };
 }
 
 type TenantDb = Awaited<ReturnType<typeof createTenantServiceClient>>;
