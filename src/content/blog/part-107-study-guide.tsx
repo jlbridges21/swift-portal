@@ -251,7 +251,7 @@ export const article: BlogArticle = {
         <>
           <p>
             This plan assumes about an hour or two a day and no aviation background. It front-loads the areas with the most
-            questions and leaves the last days for full practice tests and weak spots.
+            questions and leaves the last days for <SiteLink href="/tools/part-107-practice-test">full practice tests</SiteLink> and weak spots.
           </p>
           <ComparisonTable
             caption="A 14-day Part 107 study plan"

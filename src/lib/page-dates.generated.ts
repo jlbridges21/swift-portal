@@ -34,7 +34,12 @@ export const PAGE_DATES: Readonly<Record<string, string>> = {
   "/team-scheduling-and-pay": "2026-12-16",
   "/tools": "2026-12-16",
   "/tools/drone-photography-pricing-calculator": "2026-12-16",
+  "/tools/mls-photo-resizer": "2026-12-16",
+  "/tools/part-107-practice-test": "2026-12-16",
   "/tools/photography-quote-builder": "2026-12-16",
+  "/tools/photography-travel-fee-calculator": "2026-12-16",
   "/tools/real-estate-photography-pricing-calculator": "2026-12-16",
+  "/tools/twilight-photo-time-calculator": "2026-12-16",
+  "/tools/video-upload-time-calculator": "2026-12-16",
   "/video-review-approval-software": "2026-12-16"
 };

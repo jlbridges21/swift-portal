@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Calculator, FileText, Receipt } from "lucide-react";
+import { ArrowRight, Calculator, FileText, GraduationCap, ImageDown, Receipt, Route, Sunset, UploadCloud } from "lucide-react";
 import { BrandProvider } from "@/components/brand/brand-provider";
 import { MarketingShell } from "@/components/marketing/marketing-chrome";
 import { platformPortalBrand } from "@/lib/public-host-chrome";
@@ -10,7 +10,7 @@ import { loadBlogRenderContext } from "@/lib/blog/render-context";
 import { jsonLdString } from "@/lib/blog/structured-data";
 import { getCanonicalSiteUrl } from "@/lib/site-metadata";
 import { graph, webPageNode } from "@/lib/marketing-jsonld";
-import { TOOLS, type ToolKey } from "@/lib/tools/registry";
+import { getTool, TOOLS, type ToolKey } from "@/lib/tools/registry";
 import { RESOURCES } from "@/lib/resources/registry";
 import { calculateDrone, formatMoney } from "@/lib/tools/pricing-math";
 import { DRONE_DEFAULTS, droneInputs, REAL_ESTATE_DEFAULTS, realEstatePriceSheet } from "@/lib/tools/defaults";
@@ -25,7 +25,16 @@ export const metadata: Metadata = marketingPageMetadata({
   path: "/tools",
 });
 
-const ICONS: Record<ToolKey, typeof Calculator> = { "drone-pricing": Calculator, "real-estate-pricing": Calculator, "quote-builder": Receipt };
+const ICONS: Record<ToolKey, typeof Calculator> = {
+  "drone-pricing": Calculator,
+  "real-estate-pricing": Calculator,
+  "quote-builder": Receipt,
+  "part-107-test": GraduationCap,
+  "twilight-time": Sunset,
+  "mls-resizer": ImageDown,
+  "travel-fee": Route,
+  "upload-time": UploadCloud,
+};
 
 /** A small static preview of each tool's output, built from the same math the tool uses. */
 function ToolPreview({ k }: { k: ToolKey }) {
@@ -64,6 +73,17 @@ function ToolPreview({ k }: { k: ToolKey }) {
             </p>
           ))}
         </div>
+      </div>
+    );
+  }
+  if (k !== "quote-builder") {
+    const Icon = ICONS[k];
+    return (
+      <div className="flex items-center gap-3 rounded-2xl border border-[#E2E8F0] bg-white p-4 text-sm" aria-hidden>
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EEF2FF] text-[#4F46E5]">
+          <Icon className="h-5 w-5" />
+        </span>
+        <p className="text-[#475569]">{getTool(k).summary}</p>
       </div>
     );
   }

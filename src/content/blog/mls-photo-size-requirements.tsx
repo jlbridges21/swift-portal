@@ -236,6 +236,9 @@ export const article: BlogArticle = {
               },
             ]}
           />
+          <p>
+            Or use our free <SiteLink href="/tools/mls-photo-resizer">MLS photo resizer</SiteLink>, which does it for you in the browser.
+          </p>
           <Callout tone="note" title="Canopy MLS and 4:3 photos">
             <p>
               Canopy recommends at least 2048 x 1536, which is a 4:3 shape. A 3:2 photo at 2048 pixels wide is 1365

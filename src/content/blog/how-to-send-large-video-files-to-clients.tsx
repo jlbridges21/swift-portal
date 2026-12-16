@@ -115,6 +115,9 @@ export const article: BlogArticle = {
             Real files can come in smaller, because the figure is a maximum and some modes record at lower rates. But
             it&apos;s the right number to plan around.
           </p>
+          <p>
+            Plug your own bitrate and upload speed into the <SiteLink href="/tools/video-upload-time-calculator">video upload time calculator</SiteLink>.
+          </p>
           <h3>Example 2: a ProRes master</h3>
           <p>
             Apple&apos;s ProRes white paper lists target data rates by resolution and frame rate. For UHD (3840 × 2160)

@@ -106,6 +106,9 @@ export const article: BlogArticle = {
               The US Naval Observatory&apos;s <Ext href={USNO_ONE_DAY}>Sun and Moon Data for One Day</Ext> lists sunset
               and the end of civil twilight for a place and date.
             </li>
+            <li>
+              Our free <SiteLink href="/tools/twilight-photo-time-calculator">twilight photo time calculator</SiteLink> shows both, plus blue hour and an arrival time.
+            </li>
           </ul>
           <ComparisonTable
             caption="A common twilight shoot plan (practice timing, adjust to your location)"
