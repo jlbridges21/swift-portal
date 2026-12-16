@@ -312,6 +312,9 @@ export const article: BlogArticle = {
             <Ext href="https://www.pic-time.com/pricing">pricing</Ext>) and ShootProof from $9.99 (
             <Ext href="https://www.shootproof.com/pricing/">pricing</Ext>), checked October 15, 2026.
           </p>
+          <p>
+            We compare two of them with Dropbox in <BlogLink slug="dropbox-vs-picdrop-vs-pic-time">Dropbox vs Picdrop vs Pic-Time</BlogLink>. If you&apos;re weighing Google&apos;s photo library instead, see <BlogLink slug="dropbox-vs-google-photos-for-photographers">Dropbox vs Google Photos</BlogLink>.
+          </p>
           <h3>2. Real estate delivery platforms</h3>
           <p>
             Aryeo and HDPhotoHub are built around listings. Aryeo Lite is free with branded delivery pages and Pro runs

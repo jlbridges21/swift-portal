@@ -113,7 +113,7 @@ export const article: BlogArticle = {
           <h3>Scheduling and quotes that know you drive</h3>
           <p>
             A calendar that only checks whether 2pm is free will book you on opposite sides of the county back to back.
-            Look for scheduling that accounts for drive time between shoots and quotes that calculate travel from the
+            Look for <BlogLink slug="scheduling-app-drive-time-real-estate-photographers">scheduling that accounts for drive time between shoots</BlogLink> and quotes that calculate travel from the
             driving distance. Our guide to{" "}
             <BlogLink slug="best-real-estate-photography-booking-software">real estate photography booking software</BlogLink>{" "}
             compares the options.
@@ -399,6 +399,9 @@ export const article: BlogArticle = {
             reminders and moving a paid job to Delivered happen on their own. Our guide to{" "}
             <BlogLink slug="real-estate-photography-automation">real estate photography automation</BlogLink> shows
             how to set them up.
+          </p>
+          <p>
+            See what AI actually does in an <BlogLink slug="ai-crm-for-photographers">AI CRM for photographers</BlogLink>.
           </p>
           <Callout tone="note" title="What ShootPortal's CRM doesn't do">
             <p>

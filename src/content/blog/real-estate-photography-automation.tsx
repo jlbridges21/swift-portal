@@ -163,6 +163,9 @@ export const article: BlogArticle = {
             Only one part of the job is photography. The rest is predictable enough to describe as rules: <em>when this
             happens, do that</em>. Rules are what software is good at.
           </p>
+          <p>
+            These are rules, not AI; for what AI adds, see <BlogLink slug="ai-crm-for-photographers">AI CRM for photographers</BlogLink>.
+          </p>
           <Figure caption="Conceptual diagram: the request-to-delivery loop every listing goes through. Most steps can run on their own once the rules are written down.">
             <WorkflowDiagram />
           </Figure>

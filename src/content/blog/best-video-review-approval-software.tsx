@@ -612,6 +612,9 @@ export const article: BlogArticle = {
       body: () => (
         <>
           <p>
+            Our step-by-step guide on <BlogLink slug="how-to-share-videos-with-clients">how to share videos with clients</BlogLink> covers private links and the final handoff.
+          </p>
+          <p>
             The software only helps if the process around it is clear. This is a simple workflow that works with any
             tool above, and that ShootPortal runs on one project.
           </p>

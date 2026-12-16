@@ -30,6 +30,18 @@ import { article as howToStartRealEstatePhotographyBusiness } from "@/content/bl
 import { article as howToSellPropertyWebsitesToAgents } from "@/content/blog/how-to-sell-property-websites-to-agents";
 import { article as localSeoForRealEstatePhotographers } from "@/content/blog/local-seo-for-real-estate-photographers";
 import { article as bestWebsiteBuilderForRealEstatePhotographers } from "@/content/blog/best-website-builder-for-real-estate-photographers";
+import { article as howToPrepareHomeForRealEstatePhotos } from "@/content/blog/how-to-prepare-home-for-real-estate-photos";
+import { article as realEstateDronePhotographyPricing } from "@/content/blog/real-estate-drone-photography-pricing";
+import { article as howMuchDoesDronePhotographyCost } from "@/content/blog/how-much-does-drone-photography-cost";
+import { article as howToShareVideosWithClients } from "@/content/blog/how-to-share-videos-with-clients";
+import { article as dropboxVsGooglePhotosForPhotographers } from "@/content/blog/dropbox-vs-google-photos-for-photographers";
+import { article as dropboxVsPicdropVsPicTime } from "@/content/blog/dropbox-vs-picdrop-vs-pic-time";
+import { article as matterportVsZillow3dHomeVsIguide } from "@/content/blog/matterport-vs-zillow-3d-home-vs-iguide";
+import { article as aiCrmForPhotographers } from "@/content/blog/ai-crm-for-photographers";
+import { article as photographyEstimateSoftware } from "@/content/blog/photography-estimate-software";
+import { article as photographyAccountingSoftware } from "@/content/blog/photography-accounting-software";
+import { article as schedulingAppDriveTimeRealEstatePhotographers } from "@/content/blog/scheduling-app-drive-time-real-estate-photographers";
+import { article as fastestWayToDeliverRealEstatePhotos } from "@/content/blog/fastest-way-to-deliver-real-estate-photos";
 
 /**
  * To publish an article: add its module under src/content/blog/, add the slug
@@ -64,6 +76,18 @@ const ARTICLES: readonly BlogArticle[] = [
   howToSellPropertyWebsitesToAgents,
   localSeoForRealEstatePhotographers,
   bestWebsiteBuilderForRealEstatePhotographers,
+  howToPrepareHomeForRealEstatePhotos,
+  realEstateDronePhotographyPricing,
+  howMuchDoesDronePhotographyCost,
+  howToShareVideosWithClients,
+  dropboxVsGooglePhotosForPhotographers,
+  dropboxVsPicdropVsPicTime,
+  matterportVsZillow3dHomeVsIguide,
+  aiCrmForPhotographers,
+  photographyEstimateSoftware,
+  photographyAccountingSoftware,
+  schedulingAppDriveTimeRealEstatePhotographers,
+  fastestWayToDeliverRealEstatePhotos,
 ];
 
 function validate(list: readonly BlogArticle[]) {

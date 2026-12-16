@@ -32,6 +32,19 @@ export const BLOG_SLUGS = [
   "how-to-sell-property-websites-to-agents",
   "local-seo-for-real-estate-photographers",
   "best-website-builder-for-real-estate-photographers",
+  // Content plan batch 1 (2026-12-16)
+  "how-to-prepare-home-for-real-estate-photos",
+  "real-estate-drone-photography-pricing",
+  "how-much-does-drone-photography-cost",
+  "how-to-share-videos-with-clients",
+  "dropbox-vs-google-photos-for-photographers",
+  "dropbox-vs-picdrop-vs-pic-time",
+  "matterport-vs-zillow-3d-home-vs-iguide",
+  "ai-crm-for-photographers",
+  "photography-estimate-software",
+  "photography-accounting-software",
+  "scheduling-app-drive-time-real-estate-photographers",
+  "fastest-way-to-deliver-real-estate-photos",
 ] as const;
 
 export type BlogSlug = (typeof BLOG_SLUGS)[number];

@@ -298,7 +298,7 @@ export const article: BlogArticle = {
               crooked exterior versus straight verticals.
             </p>
             <p>
-              <strong>Minute 4:</strong> a five-item prep list sellers can follow the night before (lights on, counters
+              <strong>Minute 4:</strong> a five-item <BlogLink slug="how-to-prepare-home-for-real-estate-photos">prep list</BlogLink> sellers can follow the night before (lights on, counters
               cleared, cars out of the driveway, toilet lids down, blinds even).
             </p>
             <p>

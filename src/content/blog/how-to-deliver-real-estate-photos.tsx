@@ -258,7 +258,8 @@ export const article: BlogArticle = {
             <li>
               <strong>3D and 360 tours:</strong> these live on the tour provider (Matterport, Kuula, CloudPano). Put the
               embed on the same page as the photos. If the MLS needs an unbranded tour link, check what your provider
-              offers.
+              offers, or see{" "}
+              <BlogLink slug="matterport-vs-zillow-3d-home-vs-iguide">Matterport vs Zillow 3D Home vs iGUIDE</BlogLink>.
             </li>
             <li>
               <strong>Floor plans and documents:</strong> PDFs belong with the listing, clearly labeled.
@@ -415,7 +416,8 @@ export const article: BlogArticle = {
           <p>
             Many photographers in many markets deliver next business day, and some offer same-day for a fee. Whatever
             you pick, reliability matters more than raw speed: agents plan listing launches around your delivery, and a
-            consistent next-morning beats sometimes-same-day, sometimes-three-days.
+            consistent next-morning beats sometimes-same-day, sometimes-three-days. See the{" "}
+            <BlogLink slug="fastest-way-to-deliver-real-estate-photos">fastest way to deliver real estate photos</BlogLink>.
           </p>
           <ul>
             <li>

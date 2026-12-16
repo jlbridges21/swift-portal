@@ -124,6 +124,9 @@ export const article: BlogArticle = {
             See published rates and price a job with the free <SiteLink href="/tools/drone-photography-pricing-calculator">drone photography pricing calculator</SiteLink>.
           </p>
           <p>
+            For listing work specifically, see <BlogLink slug="real-estate-drone-photography-pricing">real estate drone photography pricing</BlogLink>.
+          </p>
+          <p>
             &quot;Drone photography&quot; is really several businesses that share a tool. Each has its own buyers,
             deliverables and technical depth. Choosing one or two to focus on makes every later decision easier, from
             which drone to buy to what goes in your portfolio and on your website.

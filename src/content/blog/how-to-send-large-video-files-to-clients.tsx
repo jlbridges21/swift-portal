@@ -360,6 +360,9 @@ export const article: BlogArticle = {
       body: () => (
         <>
           <p>
+            For the full review-to-handoff process, see <BlogLink slug="how-to-share-videos-with-clients">how to share videos with clients</BlogLink>.
+          </p>
+          <p>
             Sending a review cut is a different job from sending the final file. A review cut can be a lighter export
             streamed from a review link, where the client leaves comments pinned to a timestamp; the full-quality file
             only needs to travel once the cut is approved. Our comparison of the{" "}
