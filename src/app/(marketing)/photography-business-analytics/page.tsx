@@ -39,7 +39,7 @@ export default async function PhotographyBusinessAnalyticsPage() {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(solutionJsonLd(PAGE, ctx)) }} />
 
         <SolutionHero
-          eyebrow="Business analytics"
+          eyebrow="Photography business analytics"
           title={
             <>
               Know where your business stands, <GradientText>every morning</GradientText>

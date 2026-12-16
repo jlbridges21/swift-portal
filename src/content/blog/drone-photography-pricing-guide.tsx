@@ -38,7 +38,7 @@ export const article: BlogArticle = {
   publishedAt: "2026-10-15",
   updatedAt: "2026-12-05",
   factsVerifiedAt: "2026-10-15",
-  primaryKeyword: "drone photography pricing",
+  primaryKeyword: "how much to charge for drone photography",
   secondaryKeywords: [
     "drone photography rates",
     "aerial photography prices",
@@ -86,7 +86,7 @@ export const article: BlogArticle = {
   intro: () => (
     <>
       <p>
-        <strong>Drone photography pricing</strong> is confusing because everyone uses a different model. Ask ten pilots
+        <strong>How much to charge for drone photography</strong> is confusing because everyone uses a different pricing model. Ask ten pilots
         what they charge and you&apos;ll get ten answers: some quote by the hour, some by the deliverable, and some have a
         single &quot;drone package&quot; that hasn&apos;t changed since their first aircraft. Clients are just as
         confused, seeing a bargain listing special in one place and a four-figure commercial quote in another.
@@ -205,6 +205,10 @@ export const article: BlogArticle = {
             tends to run lower than &quot;what you should charge&quot; guides. Both can be right: one measures the market
             as it is, the other where a sustainable business needs to be. Roof inspection is the most consistent set,
             with three consumer guides overlapping around $150 to $600.
+          </p>
+          <p>
+            To turn these ranges into a price for one job, use the free{" "}
+            <SiteLink href="/tools/drone-photography-pricing-calculator">drone photography pricing calculator</SiteLink>.
           </p>
         </>
       ),

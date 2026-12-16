@@ -15,7 +15,7 @@ import { getCanonicalSiteUrl } from "@/lib/site-metadata";
 import { graph, webPageNode } from "@/lib/marketing-jsonld";
 import { RESOURCES } from "@/lib/resources/registry";
 import { RESOURCE_FILES } from "@/lib/resources/files";
-import { RESOURCE_CONTENT } from "@/lib/resources/content";
+import { RESOURCE_CONTENT, type ResourceGuideBlock, type ResourceGuideSection } from "@/lib/resources/content";
 import { getSolutionPage } from "@/lib/solutions";
 import { Breadcrumbs, RelatedNext } from "@/components/tools/tool-page-parts";
 import { DownloadButton } from "@/components/resources/download-button";
@@ -70,6 +70,115 @@ const BRIDGE_IMAGE: Record<ResourceId, SolutionImageAsset> = {
   "photography-client-questionnaire": MEDIA.booking.twoViews,
   "photography-project-workflow-checklist": MEDIA.workflow.stages,
 };
+/** Renders `[anchor](/path)` internal links inside guide copy; everything else is plain text. */
+function RichText({ text }: { text: string }) {
+  const parts = text.split(/(\[[^\]]+\]\(\/[^)\s]*\))/g);
+  return (
+    <>
+      {parts.map((part, i) => {
+        const m = /^\[([^\]]+)\]\((\/[^)\s]*)\)$/.exec(part);
+        return m ? (
+          <Link key={i} href={m[2]}>
+            {m[1]}
+          </Link>
+        ) : (
+          part
+        );
+      })}
+    </>
+  );
+}
+
+function GuideBlock({ block }: { block: ResourceGuideBlock }) {
+  switch (block.type) {
+    case "p":
+      return (
+        <p>
+          <RichText text={block.text} />
+        </p>
+      );
+    case "h3":
+      return <h3>{block.text}</h3>;
+    case "list": {
+      const items = block.items.map((it) => (
+        <li key={it}>
+          <RichText text={it} />
+        </li>
+      ));
+      return block.ordered ? <ol start={block.start}>{items}</ol> : <ul>{items}</ul>;
+    }
+    case "table":
+      return (
+        <figure className="my-6 overflow-x-auto rounded-2xl border border-[#E2E8F0] bg-white">
+          <table className="w-full min-w-[36rem] text-sm">
+            <caption className="border-b border-[#E2E8F0] bg-[#F8FAFC] px-5 py-3 text-left font-medium text-[#0F172A]">{block.caption}</caption>
+            <thead>
+              <tr className="text-left text-xs text-[#64748B]">
+                {block.columns.map((col) => (
+                  <th key={col} scope="col" className="px-5 py-2 font-medium">
+                    {col}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#F1F5F9]">
+              {block.rows.map((row) => (
+                <tr key={row.join("|")}>
+                  {row.map((cell, i) =>
+                    i === 0 ? (
+                      <th key={i} scope="row" className="px-5 py-2.5 text-left font-medium text-[#0F172A]">
+                        {cell}
+                      </th>
+                    ) : (
+                      <td key={i} className="px-5 py-2.5 text-[#334155]">
+                        {cell}
+                      </td>
+                    )
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {block.note ? <figcaption className="border-t border-[#E2E8F0] px-5 py-2.5 text-xs text-[#64748B]">{block.note}</figcaption> : null}
+        </figure>
+      );
+  }
+}
+
+/** The long-form guide under the hero: an "On this page" list, then one H2 per section. */
+function ResourceGuide({ sections }: { sections: ResourceGuideSection[] }) {
+  return (
+    <section className="border-b border-[#E2E8F0] bg-white">
+      <div className={`${SECTION_X} py-14 lg:py-20`}>
+        <div className="mx-auto max-w-3xl">
+          <nav aria-label="On this page" className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-5">
+            <p className="text-sm font-semibold text-[#0F172A]">On this page</p>
+            <ol className="mt-2 space-y-1.5 text-sm">
+              {sections.map((sec) => (
+                <li key={sec.id}>
+                  <a href={`#${sec.id}`} className="text-[#4F46E5] underline-offset-2 hover:underline">
+                    {sec.title}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+          {sections.map((sec) => (
+            <div key={sec.id} id={sec.id} className="mt-12 scroll-mt-24">
+              <h2 className="text-2xl font-semibold tracking-tight text-[#0F172A] [text-wrap:balance] sm:text-3xl">{sec.title}</h2>
+              <div className="mt-4 space-y-4 text-[1.0625rem] leading-relaxed text-[#334155] [&_a]:font-medium [&_a]:text-[#4F46E5] [&_a]:underline [&_a]:underline-offset-2 [&_h3]:mt-6 [&_h3]:text-lg [&_h3]:font-semibold [&_h3]:text-[#0F172A] [&_li]:pl-1 [&_ol]:list-decimal [&_ol]:space-y-2 [&_ol]:pl-6 [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5">
+                {sec.blocks.map((block, i) => (
+                  <GuideBlock key={i} block={block} />
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export const dynamicParams = false;
 
 export function generateStaticParams() {
@@ -224,6 +333,8 @@ export default async function ResourcePage({ params }: { params: Promise<{ slug:
             </div>
           </section>
         )}
+
+        {c.guide?.length ? <ResourceGuide sections={c.guide} /> : null}
 
         <Section eyebrow="What's inside" title="Everything the template covers" align="left">
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

@@ -23,7 +23,7 @@ export const article: BlogArticle = {
   title: "Best Photography Client Portals for 2027: What Clients Can Do in Each",
   seoTitle: "Best Photography Client Portals for 2027 (10 Compared)",
   description:
-    "The best photography client portal software for 2027: what clients can approve, pay, review and download in ShootPortal, HoneyBook, Dubsado, Aryeo and more.",
+    "ShootPortal is the best photography client portal for real estate and video: clients approve, pay and download with no login. See 10 portals in one table.",
   excerpt:
     "Your client portal is the part of your business clients actually touch. We compare what clients can do inside ten portals, how they get in (account, link or nothing), and show real ShootPortal screens from request to download.",
   category: "client-management",
@@ -42,6 +42,7 @@ export const article: BlogArticle = {
     "photo delivery portal",
     "online booking for photographers",
     "client portal software",
+    "photography client portal app",
   ],
   readingMinutes: 14,
   cover: {
@@ -80,7 +81,12 @@ export const article: BlogArticle = {
   intro: (ctx) => (
     <>
       <p>
-        The <strong>best photography client portal</strong> is the one your clients actually use without calling you.
+        The <strong>best photography client portal</strong> for real estate, drone and video work is ShootPortal (our
+        product), because clients request, approve, review video, pay and download in one branded portal without
+        creating an account. For contract-first session work, HoneyBook and Dubsado portals are built around contracts,
+        forms and invoices instead.
+      </p>
+      <p>
         Clients never see your editing workstation, your calendar or the spreadsheet where you track who owes what.
         They see emails, links and whatever page those links open. For a lot of photographers, that page is a cloud
         folder, a payment link from a different company and a reply-all thread with feedback buried in it.
@@ -212,6 +218,56 @@ export const article: BlogArticle = {
       ),
     },
     {
+      id: "client-portal-app",
+      title: "Client portal app: what clients use on their phone",
+      tocLabel: "Client portal app",
+      body: () => (
+        <>
+          <p>
+            A <strong>photography client portal app</strong> is the version of your portal that lives on the
+            client&apos;s phone. In ShootPortal it isn&apos;t a separate App Store download. The client taps the link in a
+            project email, the project opens in the browser already signed in, and the portal can then be installed to
+            the phone&apos;s Home Screen under your business name and icon, with push notifications.
+          </p>
+          <h3>What the client does from the phone</h3>
+          <ul>
+            <li>
+              <strong>Gets in with no account.</strong> Clients never create an account or a password. Each email link
+              opens only that client&apos;s project and works for 45 days. Clients who want a password can set one later.
+            </li>
+            <li>
+              <strong>Approves and comments.</strong> They approve the proposal, approve deliverables and leave
+              time-stamped comments on video.
+            </li>
+            <li>
+              <strong>Pays.</strong> Card, wallet or optional ACH through Stripe, straight to your account. Payment links
+              work without a login.
+            </li>
+            <li>
+              <strong>Downloads.</strong> Full-size, MLS-size (2048px) or a ZIP, unlocked after payment if you turn
+              that on.
+            </li>
+            <li>
+              <strong>Messages you.</strong> The thread lives on the project, not in a text chain.
+            </li>
+          </ul>
+          <Callout tone="note" title="Why an installable portal instead of an app store app">
+            <p>
+              Your client never searches an app store for your business or downloads someone else&apos;s branded app.
+              The icon on their Home Screen is your logo and your name. On iPhone, Apple only allows web push
+              notifications from Home Screen apps, so installing it is what turns notifications on there.
+            </p>
+          </Callout>
+          <p>
+            When you compare portals, open each one from a client email on your own phone and check three things: how
+            many taps it takes to get in, whether payment works without a password, and whether the portal can sit on
+            the Home Screen under your name. More on the client side on our{" "}
+            <SiteLink href="/photography-client-portal">client portal for photographers</SiteLink> page.
+          </p>
+        </>
+      ),
+    },
+    {
       id: "portal-starts-at-request",
       title: "Should the portal start at the booking request?",
       tocLabel: "From request to portal",
@@ -241,7 +297,9 @@ export const article: BlogArticle = {
           </ProductCallout>
           <p>
             More on the website side at <SiteLink href="/real-estate-photography-website">real estate photography website</SiteLink>,
-            and on booking at <SiteLink href="/photography-booking-software">photography booking software</SiteLink>.
+            and on booking at <SiteLink href="/photography-booking-software">photography booking software</SiteLink>. For
+            a side-by-side of booking tools, see our guide to{" "}
+            <BlogLink slug="best-real-estate-photography-booking-software">real estate photography booking software</BlogLink>.
           </p>
         </>
       ),
@@ -312,7 +370,8 @@ export const article: BlogArticle = {
           </Figure>
           <p>
             Most portals leave this to a separate tool like Frame.io or Dropbox Replay: a second link, a second login,
-            a second bill, and feedback that lives nowhere near the invoice.
+            a second bill, and feedback that lives nowhere near the invoice. If video is most of your work, compare the{" "}
+            <BlogLink slug="best-video-review-approval-software">best video review software</BlogLink> first.
           </p>
           <Figure caption="Real ShootPortal screens: your video review panel with time-stamped comments and Resolve buttons (left), and the same review on your client's phone, where they mark the exact moment (right).">
             <TwoSidedScreens business="video-review" client="phone-video-review" />
@@ -588,7 +647,8 @@ export const article: BlogArticle = {
             cons={["Pro tiers cap annual listings and team members", "Business website and video review with comments not stated"]}
           >
             <p>
-              For listing-focused options, see our <BlogLink slug="best-aryeo-alternatives">Aryeo alternatives guide</BlogLink>.
+              For listing-focused options, see our <BlogLink slug="best-aryeo-alternatives">Aryeo alternatives guide</BlogLink>{" "}
+              and our comparison of <BlogLink slug="shootportal-vs-aryeo-vs-hdphotohub">Aryeo vs HDPhotoHub</BlogLink>.
             </p>
           </ToolCard>
         </>
@@ -725,12 +785,14 @@ export const article: BlogArticle = {
               "The lowest-friction portal is one with no password that still keeps the client's history together.",
               "Connect the portal to your website and booking form so the first impression and the delivery match.",
               <>
-                If your clients mainly need files, see our{" "}
-                <BlogLink slug="best-real-estate-photography-delivery-software">real estate delivery software guide</BlogLink>.
+                If your clients mainly need files, see our guide to{" "}
+                <BlogLink slug="best-real-estate-photography-delivery-software">real estate photo delivery software</BlogLink>.
               </>,
               <>
-                The portal is only as good as the records behind it. See our{" "}
-                <BlogLink slug="best-photography-crm-software">photography CRM comparison</BlogLink>.
+                The portal is only as good as the records behind it. See our guide to the{" "}
+                <BlogLink slug="best-photography-crm-software">best CRM for real estate photographers</BlogLink>, or the{" "}
+                <SiteLink href="/real-estate-photography-crm">CRM for real estate photographers</SiteLink> built into
+                ShootPortal.
               </>,
             ]}
           />
@@ -779,6 +841,18 @@ export const article: BlogArticle = {
           branded portal, already signed in, where they approve, pay, download and comment on videos. Payment links work
           without a login too. Clients who want a password can set one later. For anyone else, such as a co-listing
           agent, send a view-only link or an email invite with an expiry date.
+        </p>
+      ),
+    },
+    {
+      question: "Is there a photography client portal app clients can use on their phone?",
+      answerText:
+        "Yes. ShootPortal's client portal opens on any phone from the link in a project email, with no account, and installs to the phone's Home Screen under your business name and icon, with push notifications. There is no separate App Store download.",
+      answer: (
+        <p>
+          Yes. ShootPortal&apos;s client portal opens on any phone from the link in a project email, with no account, and
+          installs to the phone&apos;s Home Screen under your business name and icon, with push notifications. There is
+          no separate App Store download.
         </p>
       ),
     },

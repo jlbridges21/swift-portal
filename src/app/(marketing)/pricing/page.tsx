@@ -53,17 +53,21 @@ const PRICING_DESCRIPTION =
 /** Title uses the live monthly price, so it can never disagree with the plan card. */
 export async function generateMetadata(): Promise<Metadata> {
   let price: string | null = null;
+  let trialDays = FALLBACK_TRIAL_DAYS;
   try {
     const plans = await listPublicPlans();
     const studio = plans.find((p) => p.key === "studio") ?? plans.find((p) => p.key !== "founding") ?? plans[0] ?? null;
     price = studio?.price_monthly_cents != null ? formatPlanPrice(studio.price_monthly_cents) : null;
+    if (studio) trialDays = resolvePlanTrialDays(studio, "pricing_page");
   } catch {
     /* fall back to a title without a price */
   }
   return marketingPageMetadata({
     fileOgImage: true,
-    title: price ? `Pricing: ${price}/month, Every Feature, Free Trial` : "Pricing: One Plan, Every Feature, Free Trial",
-    description: PRICING_DESCRIPTION,
+    title: price ? `Pricing: ${price}/mo, Every Feature, ${trialDays}-Day Free Trial` : `Pricing: One Plan, Every Feature, ${trialDays}-Day Free Trial`,
+    description: price
+      ? `ShootPortal is ${price} a month for every feature: website, Instant Booking, client portal, delivery and payments. Try it free for ${trialDays} days, no card.`
+      : PRICING_DESCRIPTION,
     path: "/pricing",
   });
 }

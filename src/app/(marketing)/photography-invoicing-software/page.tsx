@@ -43,7 +43,7 @@ export default async function PhotographyInvoicingSoftwarePage() {
 
         <SolutionHero
           layout="stacked"
-          eyebrow="Estimates · deposits · payments"
+          eyebrow="Photography invoicing software"
           title={
             <>
               Photography invoicing software that <GradientText>lives on the job</GradientText>

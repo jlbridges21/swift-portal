@@ -653,8 +653,8 @@ export const article: BlogArticle = {
             <BlogLink slug="best-website-builder-for-real-estate-photographers">
               best website builder for real estate photographers
             </BlogLink>{" "}
-            guide. Looking at tools that track agents and leads? See our{" "}
-            <BlogLink slug="best-photography-crm-software">photography CRM software comparison</BlogLink>.
+            guide. Looking at tools that track agents and leads? See our guide to the{" "}
+            <BlogLink slug="best-photography-crm-software">best CRM for real estate photographers</BlogLink>.
           </p>
         </>
       ),

@@ -188,6 +188,9 @@ export const article: BlogArticle = {
         const sp = price ? usd(price * 12) : "See pricing";
         return (
           <>
+          <p>
+            For a direct two-way look, see <BlogLink slug="shootportal-vs-aryeo-vs-hdphotohub">Aryeo vs HDPhotoHub</BlogLink>. Leaving HDPhotoHub instead? See the <BlogLink slug="best-hdphotohub-alternatives">HDPhotoHub alternatives</BlogLink>.
+          </p>
             <p>
               Aryeo Lite is free. Pro is $49, $99 or $179 a month by annual listings and seats, and Enterprise is custom.
               Here&apos;s a year of platform fees at three volumes:

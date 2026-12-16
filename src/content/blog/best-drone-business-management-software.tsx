@@ -266,6 +266,9 @@ export const article: BlogArticle = {
       body: () => (
         <>
           <p>
+            Before you compare software, check your numbers: the free <SiteLink href="/tools/drone-photography-pricing-calculator">drone photography pricing calculator</SiteLink> shows published rates and prices a job.
+          </p>
+          <p>
             Generic &quot;small business software&quot; checklists miss the parts of drone work that hurt the most.
             Weigh these when you compare.
           </p>
