@@ -57,7 +57,7 @@ export const CONTENT_GAPS: readonly ContentGap[] = [
     target: "/tools/real-estate-photography-pricing-calculator",
     why: "Travel pricing is a recurring question, and results are mostly forum threads and individual photographers' FAQ pages rather than a dedicated tool.",
     productFit:
-      "ShootPortal already prices travel two ways, distance tiers or a free radius plus per-mile round trip (src/lib/travel-fee.ts), so a calculator step can mirror exactly how the product quotes it.",
+      "ShootPortal already prices travel two ways, distance tiers or a free radius plus per-mile round trip (src/lib/booking/travel-pricing.ts, priced from Google Routes driving miles), so a calculator step can mirror exactly how the product quotes it.",
     evidence: [
       "Web search (2026-10-16) for photographer travel fee per mile: top results are photographyforrealestate.net forum posts, individual photographer pages, and one general calculator site.",
       "Both calculators already include round-trip miles and drive time as a cost inside the job price (src/lib/tools/pricing-math.ts). Neither outputs a separate, client-facing travel fee schedule.",

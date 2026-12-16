@@ -1,5 +1,6 @@
 "use client";
 
+import { isRoutesTravelLine } from "@/lib/booking/travel-pricing";
 import type { ReactNode } from "react";
 import type { ProjectQuote } from "@/lib/types";
 import { preliminaryEstimateDisclaimer } from "@/lib/preliminary-disclaimer";
@@ -184,7 +185,10 @@ export function ProposalCard({ quote, kind, isAdmin, actions, className, deposit
 
       {isAdmin && quote.travel_one_way_miles != null && (
         <p className="mt-3 text-xs text-slate-500 surface-dark:text-muted">
-          Straight-line distance used: {quote.travel_one_way_miles} miles one way. Clients do not see this.
+          {(quote.line_items ?? []).some((item) => isRoutesTravelLine(item.description))
+            ? "Driving distance used"
+            : "Straight-line distance used (older ZIP-based estimate)"}
+          : {quote.travel_one_way_miles} miles one way. Clients do not see this.
         </p>
       )}
 

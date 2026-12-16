@@ -44,10 +44,8 @@ import {
   type MarketingKitSettings,
 } from "@/lib/marketing/offers";
 import {
-  assertTravelSettings,
   defaultTravelSettings,
   mergeTravelSettings,
-  parseTravelSettings,
   TravelSettingsError,
   type TravelSettings,
 } from "@/lib/travel-fee";
@@ -605,10 +603,11 @@ export async function saveAppSettings(
     patch = { ...patch, tax: sanitizeTaxInformation(patch.tax, true) };
   }
 
+  // ZIP-based travel settings are retired: travel is priced only by booking.travel (Google
+  // Routes driving distance). Old clients that still send `travel` are ignored, never stored.
   if (patch.travel) {
-    const parsed = parseTravelSettings(patch.travel);
-    if (!parsed.ok) throw new TravelSettingsError(parsed.error);
-    patch = { ...patch, travel: parsed.settings };
+    const { travel: _retired, ...rest } = patch;
+    patch = rest;
   }
 
   if (patch.booking) {
@@ -629,9 +628,6 @@ export async function saveAppSettings(
     merged.email.domainVerificationStatus = current.email.domainVerificationStatus;
     merged.email.resendDomainId = current.email.resendDomainId;
   }
-
-  // Legacy ZIP travel settings are no longer edited; only validate when this save touches them.
-  if (patch.travel) assertTravelSettings(merged.travel, merged.business.postalCode);
 
   const colorDelta = changedBrandColors(current.business, merged.business);
   assertSafeBrandColors(colorDelta);

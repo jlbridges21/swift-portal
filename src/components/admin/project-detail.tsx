@@ -221,7 +221,6 @@ interface AdminProjectDetailProps {
   depositMode?: DepositMode;
   depositPercent?: number;
   depositAmountCents?: number;
-  travel?: import("@/lib/travel-fee").TravelSettings | null;
   /** Expiration the server sets on send, so the proposal preview prints the same date. */
   proposalExpiration?: { autoSetOnSend: boolean; defaultDays: number };
   marketingKit?: KitSummary | null;
@@ -311,7 +310,6 @@ export function AdminProjectDetail({
   depositMode = "none",
   depositPercent = 50,
   depositAmountCents = 0,
-  travel = null,
   proposalExpiration,
   marketingKit = null,
   canEditMarketing = false,
@@ -2810,7 +2808,6 @@ export function AdminProjectDetail({
                     depositMode={depositMode}
                     depositPercent={depositPercent}
                     depositAmountCents={depositAmountCents}
-                    travel={travel}
                     onPaymentCreated={(payment) => setPaymentList((prev) => [payment, ...prev])}
                     onStatusChange={(status) => setForm((f) => ({ ...f, status: status as Project["status"] }))}
                     historyOpen={proposalHistoryOpen}
@@ -3181,7 +3178,6 @@ export function AdminProjectDetail({
           depositMode={depositMode}
           depositPercent={depositPercent}
           depositAmountCents={depositAmountCents}
-          travel={travel}
           proposalExpiration={proposalExpiration}
           onPaymentCreated={(payment) => setPaymentList((prev) => [payment, ...prev])}
           onStatusChange={(status) =>
