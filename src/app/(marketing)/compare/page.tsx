@@ -11,7 +11,7 @@ import { jsonLdString } from "@/lib/blog/structured-data";
 import { graph, webPageNode } from "@/lib/marketing-jsonld";
 import { getCanonicalSiteUrl } from "@/lib/site-metadata";
 import { FinalCta, PricingStrip, RelatedReading, Section, SolutionFaq } from "@/components/solutions/solution-sections";
-import { COMPARE_INDEX, COMPETITORS, comparePath, fillPrice, formatCheckedDate, priceText } from "@/lib/compare/competitors";
+import { COMPARE_INDEX, COMPETITORS, compareHeading, comparePath, fillPrice, formatCheckedDate, priceText, type Competitor } from "@/lib/compare/competitors";
 import { CompareHero, LimitList } from "./compare-parts";
 
 /** /compare: index of the "ShootPortal vs X" pages. */
@@ -24,10 +24,15 @@ export const metadata: Metadata = marketingPageMetadata({
   path: COMPARE_INDEX.path,
 });
 
-const GROUPS = [
-  { label: "Real estate media platforms", slugs: ["aryeo", "hdphotohub", "tonomo", "spiro"] },
-  { label: "Client management (CRM) tools", slugs: ["honeybook", "dubsado"] },
-] as const;
+const GROUPS: readonly { label: string; slugs: readonly Competitor["slug"][] }[] = [
+  { label: "Real estate media platforms", slugs: ["aryeo", "hdphotohub", "tonomo", "spiro", "fotello"] },
+  {
+    label: "Client management (CRM) tools",
+    slugs: ["honeybook", "dubsado", "studio-ninja", "17hats", "iris-works", "vsco-workspace", "sprout-studio"],
+  },
+  { label: "Client galleries and print sales", slugs: ["pixieset", "shootproof", "pic-time"] },
+  { label: "Video review and editing services", slugs: ["frame-io", "boxbrownie"] },
+];
 
 const FAQ = [
   {
@@ -68,7 +73,7 @@ export default async function CompareIndexPage() {
                   itemListElement: COMPETITORS.map((c, i) => ({
                     "@type": "ListItem",
                     position: i + 1,
-                    name: `ShootPortal vs ${c.name}`,
+                    name: compareHeading(c),
                     url: `${base}${comparePath(c.slug)}`,
                   })),
                 },
@@ -104,7 +109,7 @@ export default async function CompareIndexPage() {
                       className="group flex h-full flex-col rounded-2xl border border-[#E2E8F0] bg-white p-6 transition hover:border-[#C7D2FE] hover:shadow-[0_20px_50px_-40px_rgba(79,70,229,0.6)]"
                     >
                       <span className="text-xs font-semibold uppercase tracking-[0.12em] text-[#64748B]">{c.kind}</span>
-                      <span className="mt-2 text-xl font-semibold text-[#0F172A]">ShootPortal vs {c.name}</span>
+                      <span className="mt-2 text-xl font-semibold text-[#0F172A]">{compareHeading(c)}</span>
                       <span className="mt-2 text-sm leading-relaxed text-[#475569]">{c.summary}</span>
                       <span className="mt-auto flex items-center justify-between pt-4 text-sm">
                         <span className="text-xs text-[#64748B]">Checked {formatCheckedDate(c.checkedAt)}</span>
@@ -146,7 +151,7 @@ export default async function CompareIndexPage() {
         </Section>
 
         <Section eyebrow="Read more" title="Longer comparisons on the blog" tone="cloud">
-          <RelatedReading slugs={["shootportal-vs-aryeo-vs-hdphotohub", "best-real-estate-photography-software", "best-photography-crm-software"]} />
+          <RelatedReading slugs={["shootportal-vs-aryeo-vs-hdphotohub", "best-real-estate-photography-software", "best-photography-crm-software", "pixieset-alternatives", "frame-io-alternatives", "honeybook-alternatives"]} />
         </Section>
 
         <FinalCta

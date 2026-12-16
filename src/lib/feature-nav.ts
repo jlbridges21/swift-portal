@@ -59,7 +59,7 @@ export const COMPARE_MENU: readonly NavLink[] = [
   { href: "/compare/aryeo", title: "vs Aryeo", description: "Listing caps, Showcase, websites." },
   { href: "/compare/hdphotohub", title: "vs HDPhotoHub", description: "Flat price vs per delivery." },
   { href: "/compare/honeybook", title: "vs HoneyBook", description: "CRM vs shoot-to-delivery." },
-  { href: "/compare", title: "All comparisons", description: "Dubsado, Tonomo, Spiro and more." },
+  { href: "/compare", title: "All comparisons", description: "Pixieset, Studio Ninja, Frame.io and more." },
 ];
 
 export const RESOURCE_MENU: readonly NavLink[] = [

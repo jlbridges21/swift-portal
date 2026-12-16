@@ -414,7 +414,8 @@ export const article: BlogArticle = {
             ShootPortal&apos;s side of this, and our roundup of the{" "}
             <BlogLink slug="best-photo-video-delivery-platforms">best photo and video delivery platforms</BlogLink>{" "}
             compares more tools for this kind of work. If you deliver a lot of video, the{" "}
-            <BlogLink slug="frame-io-alternatives">Frame.io alternatives</BlogLink> guide covers client review.
+            <BlogLink slug="frame-io-alternatives">Frame.io alternatives</BlogLink> guide covers client review. For a
+            feature-by-feature table, see <SiteLink href="/compare/pixieset">ShootPortal vs Pixieset</SiteLink>.
           </p>
           <ProductCallout title="Send a gallery that unlocks when the invoice is paid">
             <p>

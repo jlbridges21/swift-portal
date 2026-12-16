@@ -438,7 +438,8 @@ export const article: BlogArticle = {
             The <SiteLink href="/video-review-approval-software">video review and approval software</SiteLink> page
             shows each screen, and our guide to the{" "}
             <BlogLink slug="best-video-review-approval-software">best video review software</BlogLink> compares nine
-            tools on client feedback alone.
+            tools on client feedback alone. For the two side by side, see{" "}
+            <SiteLink href="/compare/frame-io">ShootPortal vs Frame.io</SiteLink>.
           </p>
           <ProductCallout title="Send your next listing film for review with the invoice attached">
             <p>
