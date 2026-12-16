@@ -9,6 +9,7 @@
     "start": "next start",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit",
+    "check:blog": "npx tsx scripts/check-blog-posts.tsx",
     "test:seo-discovery": "npx tsx scripts/verify-seo-discovery.ts",
     "test:studio-sw": "npx tsx scripts/verify-studio-sw.ts",
     "test:storage-key-guard": "npx tsx scripts/verify-storage-key-guard.ts",

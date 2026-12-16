@@ -133,6 +133,7 @@ export function MarketingFooter() {
               { href: "/blog", label: "Blog" },
               { href: "/tools", label: "Free tools" },
               { href: "/resources", label: "Templates" },
+              { href: "/glossary", label: "Glossary" },
             ].map((l) => (
               <li key={l.href}>
                 <FooterLink href={l.href}>{l.label}</FooterLink>

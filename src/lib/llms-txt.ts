@@ -4,7 +4,7 @@ import { SOLUTION_GROUPS, SOLUTION_PAGES } from "@/lib/solutions";
 import { TOOLS } from "@/lib/tools/registry";
 import { RESOURCES } from "@/lib/resources/registry";
 import { COMPETITORS, comparePath } from "@/lib/compare/competitors";
-import { getAllArticles } from "@/lib/blog/registry";
+import { categoryPath, getAllArticles, getPublishedCategories } from "@/lib/blog/registry";
 import { resolveSeoHost } from "@/lib/website/metadata-routes";
 import { NOT_INCLUDED, PRODUCT_FACT_GROUPS, pricingSentence } from "@/lib/product-facts";
 
@@ -65,6 +65,13 @@ export async function buildLlmsTxt(full: boolean): Promise<string> {
 
   out.push("## Free tools", "", ...TOOLS.map((t) => link(t.name, t.path, t.summary)), "");
   out.push("## Templates", "", ...RESOURCES.map((r) => link(r.name, r.path, r.summary)), "");
+  out.push(
+    "## Guides by topic",
+    "",
+    ...getPublishedCategories().map((c) => link(c.hubTitle, categoryPath(c.slug), full ? c.metaDescription : undefined)),
+    link("Glossary", "/glossary", "real estate photography, drone (Part 107, LAANC, Remote ID) and billing terms"),
+    ""
+  );
 
   const articles = getAllArticles();
   out.push(full ? "## Articles" : "## Optional", "");
