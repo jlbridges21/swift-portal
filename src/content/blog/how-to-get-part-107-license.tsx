@@ -131,6 +131,9 @@ export const article: BlogArticle = {
       tocLabel: "The 8 steps",
       body: () => (
         <>
+          <p>
+            Check yourself before test day with our free <SiteLink href="/tools/part-107-practice-test">Part 107 practice test</SiteLink>.
+          </p>
           <Steps
             items={[
               {

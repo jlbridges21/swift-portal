@@ -415,6 +415,9 @@ export const article: BlogArticle = {
             note="Example rates only. Base yours on vehicle cost per mile plus the value of your time on the road."
           />
           <p>
+            Try your own numbers in the free <SiteLink href="/tools/photography-travel-fee-calculator">photography travel fee calculator</SiteLink>.
+          </p>
+          <p>
             For reference, PFRE&apos;s 2021 commercial article used a $1.50-per-mile example. Your own number should
             come from your vehicle cost per mile and what an hour of driving costs you in shoots you can&apos;t take. A
             two-hour round trip on a one-hour shoot is a three-hour job.

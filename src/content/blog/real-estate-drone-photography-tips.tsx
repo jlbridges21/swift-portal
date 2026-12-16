@@ -73,7 +73,7 @@ export const article: BlogArticle = {
         every flight.
       </>,
       <>
-        <strong>Twilight aerials need anti-collision lighting</strong> visible for 3 statute miles under Part 107.
+        <strong>Twilight aerials need anti-collision lighting</strong> visible for 3 statute miles under Part 107. Get the sunset-plus-30-minute window for your shoot with the <SiteLink href="/tools/twilight-photo-time-calculator">twilight photo time calculator</SiteLink>.
       </>,
     ],
   },

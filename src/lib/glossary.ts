@@ -319,7 +319,7 @@ export const GLOSSARY: readonly GlossaryTerm[] = [
     group: "business",
     definition:
       "An extra charge for driving to shoots outside your base area, usually set as distance tiers or a free radius plus a per-mile rate. Publishing the rule upfront avoids surprises on the invoice.",
-    link: { href: "/blog/drone-photography-pricing-guide", label: "How to charge travel by distance" },
+    link: { href: "/tools/photography-travel-fee-calculator", label: "Photography travel fee calculator" },
   },
   {
     slug: "turnaround-time",
