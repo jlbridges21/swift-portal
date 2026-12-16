@@ -115,6 +115,9 @@ export const article: BlogArticle = {
             a carousel. Most agents post listings anyway. A kit saves them from building it themselves in a design app,
             and it puts your photos in front of their whole audience.
           </p>
+          <p>
+            Pair it with <BlogLink slug="real-estate-reels-vertical-video">real estate reels</BlogLink> if you shoot video.
+          </p>
           <h3>A print flyer with a QR code</h3>
           <p>
             A letter-size flyer for the open house or the brokerage counter. The QR code sends anyone holding it to the

@@ -223,7 +223,7 @@ export const article: BlogArticle = {
       body: () => (
         <>
           <p>
-            Three packages is a familiar structure for a reason. The entry package serves agents watching every dollar,
+            Three <BlogLink slug="photography-packages">photography packages</BlogLink> is a familiar structure for a reason. The entry package serves agents watching every dollar,
             the top one anchors the high end, and most clients land in the middle. Build them around what agents order,
             then make every other service an add-on.
           </p>
@@ -331,6 +331,9 @@ export const article: BlogArticle = {
             Agents spend time or money on every listing turning your photos into marketing: a single-property website,
             Just Listed and Open House posts, Stories and a printed flyer. If you deliver those with the photos,
             you&apos;re selling something the agent already needs, built from work you&apos;ve already done.
+          </p>
+          <p>
+            See <BlogLink slug="virtual-staging-for-real-estate-photographers">virtual staging for photographers</BlogLink> for vendor costs and MLS disclosure rules.
           </p>
           <p>
             See the <BlogLink slug="twilight-real-estate-photography">twilight real estate photography</BlogLink> guide for timing and prep.
@@ -488,7 +491,7 @@ export const article: BlogArticle = {
               such as booking and invoicing.
             </li>
             <li>
-              <strong>Multiply by your hourly value:</strong> the income you need plus overhead, divided by billable
+              <strong>Multiply by your hourly value:</strong> the <BlogLink slug="how-much-do-real-estate-photographers-make">income you need</BlogLink> plus overhead, divided by billable
               hours.
             </li>
             <li>
@@ -509,7 +512,7 @@ export const article: BlogArticle = {
           <h3>Editing: in-house or outsourced?</h3>
           <p>
             Editing is often the biggest cost in a listing package. In-house costs your time; outsourcing costs money
-            per image or set but makes turnaround predictable. Get current quotes for your typical shoot and compare
+            per image or set but makes turnaround predictable. Get <BlogLink slug="outsourcing-real-estate-photo-editing">current quotes</BlogLink> for your typical shoot and compare
             them with your in-house time cost. If you edit in-house, ShootPortal&apos;s photo editor opens about 40 RAW
             formats by editing the full-size image stored in the file (the RAW original is kept), merges 2 to 9
             brackets into HDR, copies adjustments across a batch and saves straight to the project, with no export and

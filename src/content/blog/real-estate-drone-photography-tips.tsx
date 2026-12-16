@@ -425,7 +425,7 @@ export const article: BlogArticle = {
           <p>
             Deliver aerials with the ground photos, in the same gallery, in two sizes: full resolution for print and
             MLS-size for upload. Label the lot-line versions and the twilight shots so the agent can find them, and send a
-            short clip of the best aerial for social posts if video was part of the package.
+            <BlogLink slug="real-estate-reels-vertical-video">short clip of the best aerial for social posts</BlogLink> if video was part of the package.
           </p>
           <p>
             If you run your aerial work as a business, the booking, airspace notes, invoice and delivery for each listing

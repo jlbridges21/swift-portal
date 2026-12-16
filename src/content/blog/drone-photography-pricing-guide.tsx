@@ -407,7 +407,7 @@ export const article: BlogArticle = {
               and <Ext href="https://bwifly.com/faqs/drone-insurance/">$500 to $1,500/year</Ext> on different pages.
             </li>
           </ul>
-          <p>Get real quotes for your limits and equipment, then spread the annual premium across your expected jobs.</p>
+          <p>Get real quotes for your limits and equipment (our <BlogLink slug="drone-insurance-for-business">drone business insurance</BlogLink> guide explains coverage), then spread the annual premium across your expected jobs.</p>
           <h3>Editing and admin time</h3>
           <p>
             Editing is the cost pilots most underestimate. Panoramas, sky replacement, color matching and video edits can

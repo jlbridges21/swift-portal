@@ -278,7 +278,7 @@ export const article: BlogArticle = {
           </ul>
           <p>
             The FAA did not require insurance in its <Ext href={PART_107_RULE}>2016 Part 107 final rule</Ext>, saying it
-            lacked the authority, but clients in almost every niche above ask for it, so price it into every plan. The
+            lacked the authority, but clients in almost every niche above <BlogLink slug="drone-insurance-for-business">ask for it</BlogLink>, so price it into every plan. The
             same applies to the FAA&apos;s <Ext href={FAA_PILOT}>recurrent training</Ext> every 24 calendar months.
           </p>
           <p>

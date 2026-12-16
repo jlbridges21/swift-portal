@@ -71,6 +71,19 @@ export const BLOG_SLUGS = [
   "google-drive-alternative-for-photographers",
   "drone-roof-inspection-pricing",
   "drone-business-ideas",
+  // Content plan batch 4
+  "real-estate-video-shot-list",
+  "real-estate-reels-vertical-video",
+  "how-to-edit-real-estate-photos-lightroom",
+  "window-pull-photoshop",
+  "best-real-estate-photo-editing-software",
+  "outsourcing-real-estate-photo-editing",
+  "mls-photo-size-requirements",
+  "virtual-staging-for-real-estate-photographers",
+  "part-107-recurrent-training",
+  "drone-insurance-for-business",
+  "how-much-do-real-estate-photographers-make",
+  "photography-packages",
 ] as const;
 
 export type BlogSlug = (typeof BLOG_SLUGS)[number];

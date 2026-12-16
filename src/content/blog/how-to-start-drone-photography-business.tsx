@@ -201,7 +201,7 @@ export const article: BlogArticle = {
               },
               {
                 title: "Stay current",
-                body: <>Complete the FAA&apos;s online recurrent training on the schedule the FAA sets, and carry your certificate when you fly.</>,
+                body: <>Complete the FAA&apos;s <BlogLink slug="part-107-recurrent-training">online recurrent training</BlogLink> on the schedule the FAA sets, and carry your certificate when you fly.</>,
               },
             ]}
           />
@@ -251,6 +251,9 @@ export const article: BlogArticle = {
             clients ask for proof of liability coverage before you fly their site, and some venues, states or localities
             have their own rules. Common options are on-demand, monthly or annual policies. Get quotes for your
             operation, and ask your bigger prospects what limits they expect before you buy.
+          </p>
+          <p>
+            Our <BlogLink slug="drone-insurance-for-business">drone business insurance</BlogLink> guide explains liability vs hull and certificates of insurance.
           </p>
           <Callout tone="warning" title="Accidents have reporting rules too">
             <p>

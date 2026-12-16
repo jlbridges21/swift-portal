@@ -114,7 +114,7 @@ export const article: BlogArticle = {
             the one sized for the MLS.
           </p>
           <p>
-            Sizes matter because each MLS sets its own rules. Canopy MLS{" "}
+            Sizes matter because each MLS sets its own rules; see <BlogLink slug="mls-photo-size-requirements">MLS photo size requirements</BlogLink> for eight MLSs&apos; limits. Canopy MLS{" "}
             <Ext href={CANOPY_MLS}>recommends 2048 x 1536 pixels</Ext> as a minimum and accepts files up to 6 MB, while
             Flexmls <Ext href={FLEXMLS}>lists a 15 MB or 3000 x 2000 pixel maximum</Ext>. Delivering a ready-made{" "}
             <SiteLink href="/glossary#mls-compliant">MLS-compliant</SiteLink> set saves the agent from resizing photos

@@ -66,6 +66,18 @@ import { article as howManyPhotosForRealEstateListing } from "@/content/blog/how
 import { article as googleDriveAlternativeForPhotographers } from "@/content/blog/google-drive-alternative-for-photographers";
 import { article as droneRoofInspectionPricing } from "@/content/blog/drone-roof-inspection-pricing";
 import { article as droneBusinessIdeas } from "@/content/blog/drone-business-ideas";
+import { article as realEstateVideoShotList } from "@/content/blog/real-estate-video-shot-list";
+import { article as realEstateReelsVerticalVideo } from "@/content/blog/real-estate-reels-vertical-video";
+import { article as howToEditRealEstatePhotosLightroom } from "@/content/blog/how-to-edit-real-estate-photos-lightroom";
+import { article as windowPullPhotoshop } from "@/content/blog/window-pull-photoshop";
+import { article as bestRealEstatePhotoEditingSoftware } from "@/content/blog/best-real-estate-photo-editing-software";
+import { article as outsourcingRealEstatePhotoEditing } from "@/content/blog/outsourcing-real-estate-photo-editing";
+import { article as mlsPhotoSizeRequirements } from "@/content/blog/mls-photo-size-requirements";
+import { article as virtualStagingForRealEstatePhotographers } from "@/content/blog/virtual-staging-for-real-estate-photographers";
+import { article as partX107RecurrentTraining } from "@/content/blog/part-107-recurrent-training";
+import { article as droneInsuranceForBusiness } from "@/content/blog/drone-insurance-for-business";
+import { article as howMuchDoRealEstatePhotographersMake } from "@/content/blog/how-much-do-real-estate-photographers-make";
+import { article as photographyPackages } from "@/content/blog/photography-packages";
 
 /**
  * To publish an article: add its module under src/content/blog/, add the slug
@@ -136,6 +148,18 @@ const ARTICLES: readonly BlogArticle[] = [
   googleDriveAlternativeForPhotographers,
   droneRoofInspectionPricing,
   droneBusinessIdeas,
+  realEstateVideoShotList,
+  realEstateReelsVerticalVideo,
+  howToEditRealEstatePhotosLightroom,
+  windowPullPhotoshop,
+  bestRealEstatePhotoEditingSoftware,
+  outsourcingRealEstatePhotoEditing,
+  mlsPhotoSizeRequirements,
+  virtualStagingForRealEstatePhotographers,
+  partX107RecurrentTraining,
+  droneInsuranceForBusiness,
+  howMuchDoRealEstatePhotographersMake,
+  photographyPackages,
 ];
 
 function validate(list: readonly BlogArticle[]) {

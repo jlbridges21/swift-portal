@@ -204,11 +204,17 @@ export const article: BlogArticle = {
             first), and the merged result is saved as a DNG file you can edit like any RAW photo. Because the output
             stays a raw-style file, you keep wide latitude for highlights and white balance afterward.
           </p>
+          <p>
+            The full edit after the merge is in <BlogLink slug="how-to-edit-real-estate-photos-lightroom">how to edit real estate photos in Lightroom</BlogLink>.
+          </p>
           <h3>Photomatix</h3>
           <p>
             <Ext href={PHOTOMATIX}>Photomatix Pro</Ext> is a dedicated HDR program. Its site lists merge presets
             designed for real estate interiors and batch HDR merging, which helps when you shoot many frames per
             listing. Check its current pricing page before buying; it also sells a Lightroom plugin for batch merges.
+          </p>
+          <p>
+            Compare it with AI and human options in our guide to the <BlogLink slug="best-real-estate-photo-editing-software">best real estate photo editing software</BlogLink>.
           </p>
           <h3>A browser editor, such as the one built into ShootPortal</h3>
           <p>
