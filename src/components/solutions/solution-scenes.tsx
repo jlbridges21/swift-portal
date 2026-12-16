@@ -47,7 +47,7 @@ function FieldRow({ label, value, icon: Icon }: { label: string; value: string; 
   );
 }
 
-/** The public request form: contact, address, one service from your catalog, preferred date, notes. */
+/** The public request form: contact, address, services from your catalog, preferred date, notes. */
 export function RequestFormCard({ className }: { className?: string }) {
   return (
     <Card className={cn("p-5", className)}>

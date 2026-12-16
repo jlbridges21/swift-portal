@@ -326,7 +326,7 @@ export const article: BlogArticle = {
               ],
               [
                 "\"My MLS doesn't allow branded links.\"",
-                "There's an unbranded version with the agent and brokerage details hidden for the MLS, and a branded one for social and email.",
+                "The site has an unbranded mode that hides the agent and brokerage details, so the same link can go on the MLS. Check the local MLS rules before promising it qualifies.",
               ],
               [
                 "\"It's a small listing, I don't need it.\"",
@@ -377,7 +377,8 @@ export const article: BlogArticle = {
               stays useful for the whole listing, and after it closes.
             </li>
             <li>
-              <strong>Share view counts.</strong> Agents like showing sellers how many people opened the listing site.
+              <strong>Share the view count.</strong> Agents like showing sellers roughly how often the listing site was
+              opened.
             </li>
           </ul>
           <Figure caption="Real ShootPortal screens: a Just Listed post from the Social Media Kit, the print flyer with a QR code, and the published property website. Demo business.">
@@ -402,9 +403,10 @@ export const article: BlogArticle = {
             MLS rules before you promise anything.
           </p>
           <p>
-            The practical answer is two versions of the same website: a branded one the agent shares on social media
-            and by email, and an unbranded one with the agent and brokerage details hidden for the MLS. Both should come
-            from the same page, so updating one keeps the other current.
+            The practical answer is an unbranded mode: one setting that hides the agent and brokerage details so the
+            link can go in the listing. In ShootPortal it&apos;s a switch on the same site, so the branded and unbranded
+            versions aren&apos;t live at the same time; agents who also want a branded link for social media and email
+            should check whether their MLS accepts it.
           </p>
           <p>
             The website doesn&apos;t replace MLS photos. Agents still need MLS-size files for the listing itself. Our
@@ -472,7 +474,7 @@ export const article: BlogArticle = {
                 body: <>Selling is off until you turn it on in the Marketing Kit settings.</>,
               },
               {
-                title: "Set each product to Included, Paid or Off",
+                title: "Set each product to Included or Paid, or don't offer it",
                 body: (
                   <>
                     The defaults are $49 for the property website and $29 for the Social Media Kit. Change either price,
@@ -485,15 +487,16 @@ export const article: BlogArticle = {
                 body: <>Include it free on one listing for a favorite agent, or change the price for a single job.</>,
               },
               {
-                title: "The agent sees an offer on delivery",
+                title: "The agent sees the offer in their project",
                 body: <>They preview it with their own photos, then pay by card or add it to the project invoice.</>,
               },
               {
                 title: "You get paid",
                 body: (
                   <>
-                    Payments go to your own Stripe account, and ShootPortal takes 0% of what the agent pays. Nothing goes
-                    live until it&apos;s paid, and a refund takes the site offline.
+                    Payments go to your own Stripe account, and ShootPortal takes 0% of what the agent pays. A paid
+                    add-on unlocks for the agent once it&apos;s paid (you can still publish it yourself as a comp), and a
+                    refund or dispute takes the site offline.
                   </>
                 ),
               },
@@ -505,8 +508,8 @@ export const article: BlogArticle = {
           <ProductCallout title="What the agent gets" href="/#product-demo" linkLabel="Watch the demo">
             <p>
               A property website in one of six designs (Modern, Luxury, Coastal, Architectural, Showcase, Editorial)
-              with nine sections you can show, hide and reorder, status labels from Coming Soon to Sold, view counts, and
-              an unbranded MLS-safe version. It lives at its own address, such as listings.yourbusiness.com/27-harbor-light-lane,
+              with nine sections you can show, hide and reorder, status labels from Coming Soon to Sold, a view count in
+              the editor, and an unbranded switch for MLS use. It lives at its own address, such as listings.yourbusiness.com/27-harbor-light-lane,
               or on your ShootPortal address. The Social Media Kit has five posts (Just Listed, Open House, Highlights,
               Coming Soon, Just Sold), three Stories, a carousel of up to ten slides, and a letter-size print flyer with
               a QR code, downloaded one at a time or as a ZIP. Each agent&apos;s branding is saved and reused.
@@ -611,12 +614,12 @@ export const article: BlogArticle = {
     {
       question: "Can property websites be used on the MLS?",
       answerText:
-        "Many MLSs limit branding on links in the listing, and rules vary. Offer an unbranded version with agent and brokerage details hidden, and check your local MLS rules. ShootPortal has an unbranded, MLS-safe version of every property website.",
+        "Many MLSs limit branding on links in the listing, and rules vary. Offer an unbranded version with agent and brokerage details hidden, and check your local MLS rules. Every ShootPortal property website has an unbranded switch that hides those details for MLS use.",
       answer: (
         <p>
           Many MLSs limit branding on links in the listing, and rules vary. Offer an unbranded version with agent and
-          brokerage details hidden, and check your local MLS rules. ShootPortal has an unbranded, MLS-safe version of
-          every property website.
+          brokerage details hidden, and check your local MLS rules. Every ShootPortal property website has an unbranded
+          switch that hides those details for MLS use.
         </p>
       ),
     },
@@ -634,10 +637,10 @@ export const article: BlogArticle = {
     {
       question: "How do agents pay for a property website in ShootPortal?",
       answerText:
-        "When the offer is on, the agent sees it on their delivered project, previews it with their own photos, and pays by card or adds it to the project invoice. They don't need an account. The money goes to your Stripe account, and ShootPortal takes 0%.",
+        "When the offer is on, the agent sees it in their project, previews it with their own photos, and pays by card or adds it to the project invoice. They don't need an account. The money goes to your Stripe account, and ShootPortal takes 0%.",
       answer: (
         <p>
-          When the offer is on, the agent sees it on their delivered project, previews it with their own photos, and
+          When the offer is on, the agent sees it in their project, previews it with their own photos, and
           pays by card or adds it to the project invoice. They don&apos;t need an account. The money goes to your Stripe
           account, and ShootPortal takes 0%.
         </p>

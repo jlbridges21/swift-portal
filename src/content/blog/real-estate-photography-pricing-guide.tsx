@@ -35,7 +35,7 @@ export const article: BlogArticle = {
   category: "pricing-payments",
   authorId: "jackson-bridges",
   publishedAt: "2026-10-15",
-  updatedAt: "2026-12-05",
+  updatedAt: "2026-12-16",
   factsVerifiedAt: "2026-10-15",
   primaryKeyword: "real estate photography pricing",
   secondaryKeywords: [
@@ -289,8 +289,8 @@ export const article: BlogArticle = {
             <Ext href={PFRE_VIDEO}>2022 video pricing article</Ext> cites $100 to $200 per hour for a videographer and
             $65 to $175 per hour for editing. <BlogLink slug="how-much-to-charge-for-real-estate-video">Price listing video by the finished product</BlogLink> (a short social clip versus a
             full walkthrough) and state how many revision rounds are included. Revisions are where video margin
-            disappears: in ShootPortal, agents leave comments pinned to the exact moment and frame, you reply and resolve
-            each one, and each version is approved on the same project, so a vague text never turns into a free re-edit.
+            disappears: in ShootPortal, agents leave comments at the exact moment (optionally pinned to a spot on the frame),
+            you reply and resolve each one, and new versions and the agent&apos;s approval sit on the same project, so a vague text never turns into a free re-edit.
           </p>
           <h3>360 and 3D tours</h3>
           <p>
@@ -343,8 +343,9 @@ export const article: BlogArticle = {
             <li>
               <strong>Property website:</strong> built from the project&apos;s photos, video and tours, in one of six
               designs (Modern, Luxury, Coastal, Architectural, Showcase or Editorial), with 9 sections you can reorder,
-              status labels from Coming Soon to Sold, view counts and an unbranded, MLS-safe version. It lives at its
-              own address, such as listings.yourbusiness.com/27-harbor-light-lane. Buyers contact the agent through phone
+              status labels from Coming Soon to Sold, a view count in the editor and an unbranded switch for MLS use. It
+              lives at its own link on your portal, or on your own listing domain, such as
+              listings.yourbusiness.com/27-harbor-light-lane. Buyers contact the agent through phone
               and email links.
             </li>
             <li>
@@ -373,7 +374,7 @@ export const article: BlogArticle = {
           </p>
           <ProductCallout title="Set prices once, and the offer appears on every delivery">
             <p>
-              In ShootPortal, set each product to Included, Paid or Off. The defaults are $49 for the property website
+              In ShootPortal, set each product to Included, Paid add-on or not offered. The defaults are $49 for the property website
               and $29 for the Social Media Kit; change them, add a bundle price, or override per project. The agent sees
               the offer on delivery and pays by card or adds it to the invoice, and the money goes to your own Stripe
               account. Selling is off until you turn it on, and a refund takes the site offline. See the{" "}
@@ -381,7 +382,7 @@ export const article: BlogArticle = {
               <BlogLink slug="how-to-sell-property-websites-to-agents">how to sell property websites to agents</BlogLink>.
             </p>
           </ProductCallout>
-          <Figure caption="Real ShootPortal screen: Marketing Kit settings, where you set the property website and Social Media Kit to included, paid or off, at prices you choose.">
+          <Figure caption="Real ShootPortal screen: Marketing Kit settings, where you set the property website and Social Media Kit to included, paid or not offered, at prices you choose.">
             <AppScreen view="marketing-kit-tab" />
           </Figure>
           <InlineCta
@@ -443,8 +444,8 @@ export const article: BlogArticle = {
           </Figure>
           <p>
             In ShootPortal, travel is priced from the real driving distance to the property: per mile with free miles
-            (one way or round trip) or by distance tiers, with an optional maximum. Measure from your business or from
-            the assigned photographer, and require a quote for addresses outside your service area. The fee appears on
+            (one way or round trip) or by distance tiers, with an optional maximum. The fee is measured from your
+            business address, and you can require a quote for addresses outside your service area. The fee appears on
             the agent&apos;s instant estimate, so you never waive one because you didn&apos;t want to look it up. The
             same drive times feed scheduling: if you turn on Instant Booking (it&apos;s optional), open times already
             allow for real drive time between shoots. See{" "}
@@ -516,7 +517,7 @@ export const article: BlogArticle = {
           <p>
             Editing is often the biggest cost in a listing package. In-house costs your time; outsourcing costs money
             per image or set but makes turnaround predictable. Get <BlogLink slug="outsourcing-real-estate-photo-editing">current quotes</BlogLink> for your typical shoot and compare
-            them with your in-house time cost. If you edit in-house, ShootPortal&apos;s photo editor opens about 40 RAW
+            them with your in-house time cost. If you edit in-house, ShootPortal&apos;s photo editor opens 38 RAW
             formats by editing the full-size image stored in the file (the RAW original is kept), merges 2 to 9
             brackets into HDR, copies adjustments across a batch and saves straight to the project, with no export and
             re-upload.
@@ -571,7 +572,7 @@ export const article: BlogArticle = {
               create.
             </p>
             <p>
-              For custom jobs, send an estimate with versions, an expiry date and a PDF. The agent approves online, the
+              For custom jobs, send an estimate with versions, a valid-until date and a PDF. The agent approves online, the
               deposit can be collected on approval, and downloads can stay locked until the balance is paid. Payments go
               to your own Stripe account, and ShootPortal takes 0% of them.
             </p>
@@ -582,8 +583,8 @@ export const article: BlogArticle = {
           <p>
             The same platform runs the rest of the business: a{" "}
             <SiteLink href="/real-estate-photography-website">real estate photography website</SiteLink> in one of six
-            designs with a page for every town you serve, optional Instant Booking, a calendar with drive time synced
-            with Google Calendar and Outlook, the photo editor, video review, branded delivery and the listing marketing
+            designs with a page for every town you serve, optional Instant Booking, a calendar with drive time that sends
+            shoots to Google Calendar or Outlook, the photo editor, video review, branded delivery and the listing marketing
             above. Compare platforms in our guide to{" "}
             <BlogLink slug="best-real-estate-photography-software">real estate photography software</BlogLink>, or see
             how to collect payment in{" "}

@@ -293,7 +293,7 @@ export const article: BlogArticle = {
               ShootPortal builds a <SiteLink href="/property-websites">property website</SiteLink> and a Social Media
               Kit from each delivered listing: 5 posts, 3 Stories, a carousel of up to 10 slides and a print flyer with
               a QR code, downloaded as a ZIP. The kit is still images, not video, so you edit the reel yourself and
-              deliver it in the same project, where it also plays on the property website.
+              deliver it in the same project, where it can also play on the property website.
             </p>
           </ProductCallout>
           <Figure caption="Real ShootPortal screen (demo data): a Just Listed post from the Social Media Kit, made from the listing photos.">
@@ -305,7 +305,7 @@ export const article: BlogArticle = {
             body={
               <>
                 Upload the reel and the listing film to the project, and the agent gets photos, video, a property
-                website and ready-to-post social graphics from the same delivery.
+                website and ready-to-post social graphics (included or sold as add-ons) from the same delivery.
               </>
             }
           />

@@ -172,9 +172,9 @@ export const article: BlogArticle = {
           >
             <p>
               ShootPortal&apos;s Instant Booking sizes each slot from your services&apos; durations plus setup time, adds
-              buffers before and after, checks real driving time to and from neighboring shoots with a safety margin
-              (10 minutes by default), and can cap shoots per day. Reminders go to the client and photographer 2, 12, 24
-              or 48 hours before.
+              buffers before and after, checks real driving time to and from neighboring shoots (typical road times, not live traffic) with a safety
+              margin (10 minutes by default), and can cap shoots per day. A reminder goes to the client and photographer
+              2, 12, 24 or 48 hours before, whichever you choose.
             </p>
           </ProductCallout>
           <p>

@@ -25,7 +25,7 @@ export const article: BlogArticle = {
   category: "real-estate-photography",
   authorId: "jackson-bridges",
   publishedAt: "2026-10-15",
-  updatedAt: "2026-12-05",
+  updatedAt: "2026-12-16",
   primaryKeyword: "how to get real estate photography clients",
   secondaryKeywords: [
     "real estate photography marketing",
@@ -249,8 +249,9 @@ export const article: BlogArticle = {
           </p>
           <p>
             ShootPortal&apos;s SEO &amp; Visibility dashboard has a step-by-step Google Business Profile setup guide and
-            a place to save your review link, and it makes a QR code you can print for leave-behinds. You still manage
-            the profile itself on Google.
+            a place to save your review link, and it makes a QR code you can print for leave-behinds. Once you connect
+            your Google account and verified profile, you can also edit the profile, reply to reviews, publish posts
+            and photos, and see performance without leaving ShootPortal.
           </p>
           <InlineCta
             trialDays={ctx.trialDays}
@@ -438,8 +439,7 @@ export const article: BlogArticle = {
           <p>
             In ShootPortal, every delivered listing can become a property website in one of six designs (Modern, Luxury,
             Coastal, Architectural, Showcase, Editorial), built from the project&apos;s photos, video and tours. It has
-            status labels from Coming Soon to Sold, an unbranded MLS-safe version, and view counts the agent can show
-            their seller. The Social Media Kit adds five posts, three Stories, a carousel of up to ten slides and a print
+            status labels from Coming Soon to Sold, an unbranded switch for MLS use, and a view count in the editor. The Social Media Kit adds five posts, three Stories, a carousel of up to ten slides and a print
             flyer with a QR code. Include them free or sell them; the money goes to your Stripe account. Our guide on{" "}
             <BlogLink slug="how-to-sell-property-websites-to-agents">how to sell property websites to agents</BlogLink>{" "}
             covers pricing and the pitch, and the <SiteLink href="/property-websites">property websites</SiteLink> page
@@ -515,8 +515,8 @@ export const article: BlogArticle = {
               <strong>Booking is the same every time.</strong> The agent requests the next listing from your Book a
               Shoot form, picks a package, and sees the estimate right away, with travel priced by driving distance.
               They pick an open time with Instant Booking if you use it, choose from times you offer, or approve the one
-              you propose. The shoot lands on your calendar, synced with Google Calendar or Outlook, with the drive
-              between shoots shown.
+              you propose. The shoot lands on your calendar and is sent to Google Calendar or Outlook, with the
+              drive between shoots shown.
             </li>
             <li>
               <strong>You remember what they like.</strong> Their client record keeps notes, the full message history

@@ -326,7 +326,7 @@ export const article: BlogArticle = {
           <InlineCta
             trialDays={ctx.trialDays}
             title="Current and ready to fly paid aerial jobs?"
-            body="Give clients an instant drone estimate with travel by driving distance, schedule shoots on a calendar that syncs with Google Calendar and Outlook, and deliver aerials that unlock when the invoice is paid."
+            body="Give clients an instant drone estimate with travel by driving distance, schedule shoots on a calendar that sends them to Google Calendar or Outlook, and deliver aerials that can unlock when the balance is paid."
           />
           <p>
             ShootPortal doesn&apos;t track your FAA currency for you, so keep that reminder in your own calendar. For the

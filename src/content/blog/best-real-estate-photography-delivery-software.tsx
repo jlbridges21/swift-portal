@@ -187,7 +187,7 @@ export const article: BlogArticle = {
           <p>
             Most delivery tools assume the edit happened elsewhere, so a late &quot;the kitchen looks dark&quot; means
             export, re-upload, resend. A built-in editor lets you fix it on the delivered photo. ShootPortal&apos;s
-            editor opens about 40 RAW formats by editing the full-size image the camera stores in the file (the RAW
+            editor opens 38 RAW formats by editing the full-size image the camera stores in the file (the RAW
             original is kept) and merges 2 to 9 bracketed shots into HDR.
           </p>
           <h3>Video, tours and 3D</h3>
@@ -314,8 +314,8 @@ export const article: BlogArticle = {
               "Downloads can stay locked until the agent pays by card, wallet or optional ACH, straight to your Stripe",
               "Property website in six designs plus a Social Media Kit, included free or sold to the agent (defaults $49 and $29)",
               "Delivered projects become portfolio suggestions; one click publishes chosen photos to your website and the matching town page",
-              "Built-in photo editor: about 40 RAW formats (edits the embedded full-size image, original kept) and HDR merge of 2 to 9 brackets",
-              "Time-stamped video comments pinned to the frame, with numbered versions",
+              "Built-in photo editor: 38 RAW formats (edits the embedded full-size image, original kept) and HDR merge of 2 to 9 brackets",
+              "Time-stamped video comments (with an optional point on the frame) and numbered versions",
               "Agents never create an account; the emailed link opens their project already signed in",
             ]}
             cons={[
@@ -326,16 +326,16 @@ export const article: BlogArticle = {
           >
             <p>
               ShootPortal treats delivery as one stage of a project. Photos (in folders), video, tour embeds and
-              documents upload to the same project that already holds the estimate, the shoot time and the messages.
+              documents upload to the same project that already holds the estimate and the shoot time.
               Uploads are resumable, so a dropped connection halfway through a big video file doesn&apos;t restart from
               zero.
             </p>
             <p>
               The agent gets a branded email. The link opens their project in your portal on your domain, already
               signed in, where they approve each item or request a change, leave a note on the video at 0:42, pay, and
-              pull the MLS-size ZIP from their phone. With &quot;Unlock downloads after payment&quot; on, they see the
-              whole set right away and downloads open the moment the payment clears. The project moves to Delivered on
-              its own.
+              pull the MLS-size ZIP from their phone. With &quot;Unlock downloads after delivery&quot; on, they see the
+              whole set right away, and when the balance is paid the project moves to Delivered on its own and the
+              downloads open.
             </p>
             <p>
               Then two things most delivery tools don&apos;t do. The agent sees an offer for a{" "}
@@ -614,8 +614,8 @@ export const article: BlogArticle = {
             The moment an agent has the photos, they need a property website, a Just Listed post and an open house
             flyer. Most piece that together in Canva at night. In ShootPortal, a property website (Modern, Luxury,
             Coastal, Architectural, Showcase or Editorial) and a Social Media Kit are built from the delivered project.
-            You set each one to Included, Paid or Off. The defaults are $49 and $29, with an optional bundle price, and
-            the agent pays by card or adds it to the invoice. The money goes to your Stripe.
+            You offer each one as included or as a paid add-on. The defaults are $49 and $29, with an optional bundle
+            price, and the agent pays by card or adds it to the invoice. The money goes to your Stripe.
           </p>
           <Figure caption="Real ShootPortal screen: Marketing Kit settings, where the property website and Social Media Kit are set to included or paid, at prices you choose.">
             <AppScreen view="marketing-kit-tab" />
@@ -673,8 +673,8 @@ export const article: BlogArticle = {
               <BlogLink slug="best-real-estate-photography-booking-software">real estate photography booking software</BlogLink>.
             </li>
             <li>
-              <strong>Run the job.</strong> The calendar syncs with Google or Outlook and shows drive time between
-              shoots.
+              <strong>Run the job.</strong> Shoots go to your Google or Outlook calendar, and the ShootPortal calendar
+              shows drive time between shoots.
             </li>
             <li>
               <strong>Get paid and deliver.</strong> Downloads open when the balance is paid.
@@ -713,7 +713,7 @@ export const article: BlogArticle = {
             </li>
             <li>
               <strong>Agents learn nothing new.</strong> They click a link in an email, as before. In ShootPortal they
-              never create an account or a password.
+              never need to create an account or a password.
             </li>
             <li>
               <strong>Keep your web address.</strong> Connect your own domain to your ShootPortal website and add up to
@@ -764,7 +764,7 @@ export const article: BlogArticle = {
               },
               {
                 who: "Listing plus drone and video shooters",
-                why: "MLS and full-size photos, video with frame-pinned comments, tours and 3D embeds on one project.",
+                why: "MLS and full-size photos, video with time-stamped comments, tours and 3D embeds on one project.",
               },
             ]}
           />
@@ -847,22 +847,22 @@ export const article: BlogArticle = {
     {
       question: "Can I make agents pay before they download photos?",
       answerText:
-        "Yes. ShootPortal, HDPhotoHub, Tonomo, RTV and Rela (with its Storefront add-on) can hold downloads until payment while agents still preview the media. In ShootPortal, downloads open automatically when the agent pays, and you can switch the lock off per project for agents on account.",
+        "Yes. ShootPortal, HDPhotoHub, Tonomo, RTV and Rela (with its Storefront add-on) can hold downloads until payment while agents still preview the media. In ShootPortal, downloads open automatically when the agent pays the full balance, and you can switch the lock off per project for agents on account.",
       answer: (
         <p>
           Yes. ShootPortal, HDPhotoHub, Tonomo, RTV and Rela (with its Storefront add-on) can hold downloads until
-          payment while agents still preview the media. In ShootPortal, downloads open automatically when the agent pays,
-          and you can switch the lock off per project for agents on account.
+          payment while agents still preview the media. In ShootPortal, downloads open automatically when the agent pays the
+          full balance, and you can switch the lock off per project for agents on account.
         </p>
       ),
     },
     {
       question: "Do agents need an account to download listing photos?",
       answerText:
-        "Not in ShootPortal. Clients never create an account or a password. The link in each project email opens their project in your branded portal, already signed in, where they approve, pay, download and comment on videos. For anyone else, such as an assistant or co-listing agent, send a view-only link or an email invite with an expiry date.",
+        "Not in ShootPortal. Clients never need to create an account or a password. The link in each project email opens their project in your branded portal, already signed in, where they approve, pay, download and comment on videos. For anyone else, such as an assistant or co-listing agent, send a view-only link or an email invite with an expiry date.",
       answer: (
         <p>
-          Not in ShootPortal. Clients never create an account or a password. The link in each project email opens their
+          Not in ShootPortal. Clients never need to create an account or a password. The link in each project email opens their
           project in your branded portal, already signed in, where they approve, pay, download and comment on videos.
           For anyone else, such as an assistant or co-listing agent, send a view-only link or an email invite with an
           expiry date.
@@ -884,23 +884,23 @@ export const article: BlogArticle = {
     {
       question: "Can I sell property websites and social media kits with the photos?",
       answerText:
-        "Yes, in ShootPortal. Each delivered listing can get a property website in six designs and a Social Media Kit (5 posts, 3 Stories, a carousel of up to 10 slides and a print flyer with a QR code). Set each to Included, Paid or Off; the defaults are $49 and $29, and the agent pays by card or on the invoice, straight to your Stripe.",
+        "Yes, in ShootPortal. Each delivered listing can get a property website in six designs and a Social Media Kit (5 posts, 3 Stories, a carousel of up to 10 slides and a print flyer with a QR code). Offer each as included or as a paid add-on; the defaults are $49 and $29, and the agent pays by card or on the invoice, straight to your Stripe.",
       answer: (
         <p>
           Yes, in ShootPortal. Each delivered listing can get a property website in six designs and a Social Media Kit (5
-          posts, 3 Stories, a carousel of up to 10 slides and a print flyer with a QR code). Set each to Included, Paid
-          or Off; the defaults are $49 and $29, and the agent pays by card or on the invoice, straight to your Stripe.
+          posts, 3 Stories, a carousel of up to 10 slides and a print flyer with a QR code). Offer each as included or
+          as a paid add-on; the defaults are $49 and $29, and the agent pays by card or on the invoice, straight to your Stripe.
         </p>
       ),
     },
     {
       question: "Does ShootPortal deliver to Zillow Showcase or the MLS?",
       answerText:
-        "No. ShootPortal doesn't deliver to Zillow Showcase and doesn't syndicate to the MLS or Zillow. Agents download the MLS-size files and upload them, and the property website has an unbranded, MLS-safe version. Aryeo delivers media for Showcase listings.",
+        "No. ShootPortal doesn't deliver to Zillow Showcase and doesn't syndicate to the MLS or Zillow. Agents download the MLS-size files and upload them, and the property website has an unbranded mode for MLS use. Aryeo delivers media for Showcase listings.",
       answer: (
         <p>
           No. ShootPortal doesn&apos;t deliver to Zillow Showcase and doesn&apos;t syndicate to the MLS or Zillow. Agents
-          download the MLS-size files and upload them, and the property website has an unbranded, MLS-safe version.
+          download the MLS-size files and upload them, and the property website has an unbranded mode for MLS use.
           Aryeo delivers media for Showcase listings.
         </p>
       ),

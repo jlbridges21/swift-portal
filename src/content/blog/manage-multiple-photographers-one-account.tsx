@@ -17,6 +17,7 @@ export const article: BlogArticle = {
   category: "answers",
   authorId: "jackson-bridges",
   publishedAt: "2026-12-16",
+  updatedAt: "2026-12-16",
   primaryKeyword: "manage multiple photographers",
   secondaryKeywords: [
     "manage multiple photographers one account",
@@ -146,8 +147,8 @@ export const article: BlogArticle = {
             <p>
               Team pay builds statements from each photographer&apos;s assigned shoots, with pay plans by the hour, shoot,
               service, percent, drive time or mileage, pay periods, pay stub PDFs and CSV exports for QuickBooks and
-              Gusto. Staff see their own pay. It covers photographers on shoots, not editors, and it doesn&apos;t send the
-              money: you pay through payroll or your bank.
+              Gusto. Staff see their own pay. It calculates pay for photographers on shoots; editors can be added only as
+              manual adjustments. It doesn&apos;t send the money: you pay through payroll or your bank.
             </p>
           </ProductCallout>
           <p>
@@ -194,11 +195,12 @@ export const article: BlogArticle = {
     {
       question: "How do I pay editors if Team pay covers only photographers?",
       answerText:
-        "Track editing work outside Team pay, for example a per-listing rate in a spreadsheet or your payroll app. ShootPortal's Team pay builds statements from assigned shoots, so it doesn't calculate editors' pay.",
+        "ShootPortal's Team pay builds statements from assigned shoots, so it doesn't calculate editors' pay for you. Track editing work yourself, for example a per-listing rate in a spreadsheet, then add the amount to the editor's statement as a manual adjustment or pay it through your payroll app.",
       answer: (
         <p>
-          Track editing work outside Team pay, for example a per-listing rate in a spreadsheet or your payroll app.
-          ShootPortal&apos;s Team pay builds statements from assigned shoots, so it doesn&apos;t calculate editors&apos; pay.
+          ShootPortal&apos;s Team pay builds statements from assigned shoots, so it doesn&apos;t calculate editors&apos;
+          pay for you. Track editing work yourself, for example a per-listing rate in a spreadsheet, then add the amount
+          to the editor&apos;s statement as a manual adjustment or pay it through your payroll app.
         </p>
       ),
     },

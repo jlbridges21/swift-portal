@@ -388,7 +388,7 @@ export const article: BlogArticle = {
             <p>
               Keep Dropbox or Google as your archive. In ShootPortal, clients open a branded portal with no account,
               download full-size, MLS-size (2048px) or a ZIP, approve each deliverable, and leave time-stamped notes on
-              video. Downloads can unlock only after the invoice is paid. There&apos;s no print store, so portrait and
+              video. Downloads can stay locked until the balance is paid. There&apos;s no print store, so portrait and
               wedding photographers will want a gallery platform instead.
             </p>
           </ProductCallout>

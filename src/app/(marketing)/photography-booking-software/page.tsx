@@ -49,8 +49,8 @@ export default async function PhotographyBookingSoftwarePage() {
           }
           subtitle={
             <>
-              Clients pick a service, see the price, and book a real open time that fits your hours, your calendar, and the drive from your
-              last shoot. Every booking becomes a project that carries through to payment and delivery.
+              Clients pick a service and send a request, see the price, then book a real open time that fits your hours, your calendar, and
+              the drive from your last shoot. Every booking becomes a project that carries through to payment and delivery.
             </>
           }
           ctaId={cta("hero")}
@@ -94,7 +94,7 @@ export default async function PhotographyBookingSoftwarePage() {
           id="instant-booking"
           eyebrow="Instant Booking"
           title="Clients book an open time that really works"
-          intro="Times come from your working hours, the shoot length, buffers, and the drive from your last job. Busy times on your Google or Outlook calendar are blocked, and two clients can never book the same slot."
+          intro="Times come from your working hours, the shoot length, buffers, and the drive from your last job. Busy times on your Google calendars (and the owner&apos;s Outlook calendar) are blocked, and two clients can never book the same slot."
           tone="cloud"
         >
           <DeviceDuo desktop={MEDIA.growth.bookingTimes} phone={MEDIA.growth.bookingTimesPhone} url="yourbusiness.com/request/schedule" className="mk-reveal mx-auto mb-4 max-w-4xl" />
@@ -134,7 +134,7 @@ export default async function PhotographyBookingSoftwarePage() {
               body={
                 <p>
                   A preliminary estimate is created and sent as soon as the request comes in, with an optional travel fee based on driving
-                  distance. Then send the official proposal with versions, an expiry date, and a PDF, and take a deposit when it&apos;s approved.
+                  distance. Then send the official proposal with versions, a PDF, and a valid-until date, and take a deposit when it&apos;s approved.
                 </p>
               }
               visual={
@@ -144,7 +144,7 @@ export default async function PhotographyBookingSoftwarePage() {
                   lines={[
                     { label: "Signature: photos + aerials", amount: 325 },
                     { label: "Twilight exterior", amount: 75 },
-                    { label: "Travel fee", detail: "26–50 miles from your base", amount: 40 },
+                    { label: "Travel fee", detail: "34 driving miles", amount: 40 },
                   ]}
                 />
               }
@@ -194,8 +194,8 @@ export default async function PhotographyBookingSoftwarePage() {
               q: "What does the request form ask for?",
               a: (
                 <p>
-                  Name, email, phone, company, the property or location address, one service from your catalog, an optional preferred date, and
-                  notes. There is no password or account to create; new clients can set a portal password afterward if they want one. You can
+                  Name, email, phone, company, the property or location address, one or more services from your catalog, an optional preferred
+                  date, and notes. There is no password or account to create; new clients can set a portal password afterward if they want one. You can
                   switch it to an inquiry form with no service picker if you quote everything by hand.
                 </p>
               ),
@@ -224,7 +224,7 @@ export default async function PhotographyBookingSoftwarePage() {
               a: (
                 <p>
                   You can require a deposit, as a percentage or a fixed amount, when the client approves the proposal. Clients pay by card through
-                  Stripe Checkout into your own Stripe account.
+                  Stripe Checkout into your own Stripe account. Booking a time never requires a payment on its own.
                 </p>
               ),
             },

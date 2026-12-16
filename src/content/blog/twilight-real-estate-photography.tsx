@@ -279,7 +279,7 @@ export const article: BlogArticle = {
             body={
               <>
                 Book the twilight add-on, deliver the finished set in a branded portal, and unlock downloads when the
-                invoice is paid.
+                balance is paid.
               </>
             }
           />
@@ -350,7 +350,7 @@ export const article: BlogArticle = {
   related: ["real-estate-drone-photography-tips", "hdr-real-estate-photography", "real-estate-photography-pricing-guide"],
   cta: {
     title: "Sell twilight as an add-on and deliver it with the listing.",
-    body: "Let agents add twilight on the booking request, deliver the finished frames in a branded gallery with full-size and MLS-size downloads, and unlock them when the invoice is paid.",
+    body: "Let agents add twilight on the booking request, deliver the finished frames in a branded gallery with full-size and MLS-size downloads, and unlock them when the balance is paid.",
     secondaryHref: "/how-it-works",
     secondaryLabel: "See how it works",
   },

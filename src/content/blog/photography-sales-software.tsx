@@ -36,6 +36,7 @@ export const article: BlogArticle = {
   category: "software-comparisons",
   authorId: "jackson-bridges",
   publishedAt: "2026-12-16",
+  updatedAt: "2026-12-16",
   factsVerifiedAt: "2026-12-16",
   primaryKeyword: "photography sales software",
   secondaryKeywords: [
@@ -222,7 +223,7 @@ export const article: BlogArticle = {
             bestFor="Real estate photographers, drone pilots and videographers who sell per-shoot packages to repeat clients."
             pros={[
               "Request form shows a preliminary estimate from your prices, with travel fees by driving distance",
-              "Proposals with versions, an expiry date, a PDF and online approval; discounts per line or overall",
+              "Proposals with versions, a valid-until date, a PDF and online approval; discounts per line or overall",
               "Sell property websites and a Social Media Kit at delivery (defaults $49 and $29), paid by card or added to the invoice",
               "Deposits, no-login payment links and reminders; 0% of payments taken",
             ]}
@@ -233,7 +234,7 @@ export const article: BlogArticle = {
           >
             <p>
               The sale starts on your website: the agent picks services from your catalog on the request form, sees an
-              estimate including travel, and can book a time. After the shoot, the delivery offers the property website
+              estimate including travel, and can then book a time. After the shoot, the delivery offers the property website
               and Social Media Kit as paid extras, and the money goes to your Stripe account.
             </p>
           </ToolCard>
@@ -407,8 +408,9 @@ export const article: BlogArticle = {
           </p>
           <ProductCallout title="Sell a property website with every listing you deliver">
             <p>
-              In ShootPortal, set the property website and Social Media Kit to Included, Paid or Off, with an optional
-              bundle price. Agents see the offer on delivery and pay by card or add it to the invoice. The kit includes 5
+              In ShootPortal, offer the property website and Social Media Kit as included or paid add-ons, with an
+              optional bundle price. Once you show the Marketing Kit to clients, agents see the offer in their portal and
+              pay by card or add it to the invoice. The kit includes 5
               posts, 3 Stories, a carousel of up to 10 slides and a print flyer with a QR code.
               {ctx.trialDays > 0 ? <> Try it on one listing during the {ctx.trialDays}-day trial.</> : null}
             </p>

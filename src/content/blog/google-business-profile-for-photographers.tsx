@@ -305,13 +305,14 @@ export const article: BlogArticle = {
             and you can grow the review side faster by pairing the profile with outreach and social posts, as in{" "}
             <BlogLink slug="instagram-for-real-estate-photographers">Instagram for real estate photographers</BlogLink>.
           </p>
-          <ProductCallout title="A setup guide, a review link and a printable QR code">
+          <ProductCallout title="A setup guide, a review QR code, and profile management once you connect">
             <p>
               ShootPortal&apos;s SEO &amp; Visibility dashboard includes a step-by-step Google Business Profile setup guide
               that suggests categories, drafts a business description you can edit, suggests service areas and keeps a
               checklist. Save your review link and ShootPortal makes a QR code you can download as a PNG or SVG, plus a
-              review request message you can copy. You still create, verify and manage the profile on Google: managing
-              it inside ShootPortal is in beta and not generally available.
+              review request message you can copy. You still create and verify the profile on Google. Once it&apos;s
+              verified, connect your Google account to edit the profile, reply to reviews, publish posts and photos, and
+              see performance from inside ShootPortal.
             </p>
           </ProductCallout>
           <p>
@@ -383,12 +384,13 @@ export const article: BlogArticle = {
     {
       question: "Does ShootPortal manage my Google Business Profile?",
       answerText:
-        "Not for most accounts. ShootPortal gives you a setup guide, a place to save your review link, a downloadable QR code and a review request message. Managing the profile inside ShootPortal is in beta and not generally available, so you create and manage it on Google.",
+        "It can, once the profile exists and is verified on Google. Connect your Google account in ShootPortal's SEO & Visibility dashboard to edit your profile details, reply to reviews, publish posts and photos, and see performance. ShootPortal also gives you a setup guide, a place to save your review link, a downloadable QR code and a review request message. You still create and verify the profile on Google.",
       answer: (
         <p>
-          Not for most accounts. ShootPortal gives you a setup guide, a place to save your review link, a downloadable QR
-          code and a review request message. Managing the profile inside ShootPortal is in beta and not generally
-          available, so you create and manage it on Google.
+          It can, once the profile exists and is verified on Google. Connect your Google account in ShootPortal&apos;s
+          SEO &amp; Visibility dashboard to edit your profile details, reply to reviews, publish posts and photos, and
+          see performance. ShootPortal also gives you a setup guide, a place to save your review link, a downloadable QR
+          code and a review request message. You still create and verify the profile on Google.
         </p>
       ),
     },

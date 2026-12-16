@@ -86,7 +86,7 @@ export default async function TeamSchedulingAndPayPage() {
                 "Choose how much drive distance, workload, and service fit count",
                 "Each photographer can connect their own Google Calendar",
                 "A color per photographer on the shoot calendar",
-                "Permission presets, or more than two dozen permissions set by hand, at no extra cost per person",
+                "Four permission presets, or any of 31 permissions set by hand, at no extra cost per person",
               ]}
               visual={<AppWindow image={MEDIA.team.availability} url="yourbusiness.shootportal.app/admin/settings" />}
               caption={CAPTURE_NOTE}
@@ -146,7 +146,8 @@ export default async function TeamSchedulingAndPayPage() {
             />
           </div>
           <p className="mx-auto mt-16 max-w-3xl text-center text-sm leading-relaxed text-[#64748B]">
-            ShootPortal works out pay; it doesn&apos;t run payroll, send payments, or file taxes, and Team pay covers photographers, not editors.
+            ShootPortal works out pay; it doesn&apos;t run payroll, send payments, or file taxes. Team pay is built around shoots, so editors can
+            only be paid through manual adjustments.
             See{" "}
             <Link href="/features#not-included" className={A}>
               what&apos;s not included

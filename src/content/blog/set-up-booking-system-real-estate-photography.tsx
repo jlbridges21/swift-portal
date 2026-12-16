@@ -175,8 +175,8 @@ export const article: BlogArticle = {
             linkLabel={ctx.trialDays > 0 ? `Try it free for ${ctx.trialDays} days` : "Try ShootPortal"}
           >
             <p>
-              Clients get a confirmation email, reminders go out 2, 12, 24 or 48 hours before the shoot, and shoots sync
-              with Google Calendar and Outlook. Deposits, as a percent or fixed amount, are collected when the client
+              Clients get a confirmation email, a reminder goes out 2, 12, 24 or 48 hours before the shoot (you choose),
+              and confirmed shoots are sent to Google Calendar or Outlook. Deposits, as a percent or fixed amount, are collected when the client
               approves your proposal.
             </p>
           </ProductCallout>
@@ -226,11 +226,11 @@ export const article: BlogArticle = {
     {
       question: "Can I use the booking system without a website?",
       answerText:
-        "Yes. Share the booking link directly by email or text. ShootPortal also builds a business website with a Book a Shoot page and can give each client a personal booking link.",
+        "Yes. Share the booking link directly by email or text. ShootPortal also builds a business website with a Book a Shoot page, and after a request it emails the client a personal link to schedule.",
       answer: (
         <p>
           Yes. Share the booking link directly by email or text. ShootPortal also builds a business website with a Book
-          a Shoot page and can give each client a personal booking link.
+          a Shoot page, and after a request it emails the client a personal link to schedule.
         </p>
       ),
     },

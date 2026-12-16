@@ -155,7 +155,7 @@ export const article: BlogArticle = {
           >
             <p>
               ShootPortal (our product) delivers through your branded client portal with full-size (original),
-              MLS-size (2048px) and ZIP downloads, optionally unlocked after payment. The agent never creates an account
+              MLS-size (2048px) and ZIP downloads, optionally unlocked once the balance is paid. The agent never creates an account
               or password: the link in the project email opens their project already signed in. For a co-listing agent,
               send a view-only link or an email invite with an expiry date. Matterport, Kuula and CloudPano tours and
               video sit on the same page.

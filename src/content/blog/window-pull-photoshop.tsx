@@ -236,7 +236,7 @@ export const article: BlogArticle = {
               A window pull is a layers job, so do it in Photoshop. ShootPortal&apos;s{" "}
               <SiteLink href="/real-estate-photo-editor">real estate photo editor</SiteLink> doesn&apos;t composite
               layers. Where it saves time is the rest of the set: merge 2 to 9 HDR brackets with auto-align and
-              deghosting, copy one edit across the folder, and save it back to the listing&apos;s project for delivery.
+              deghosting, copy one edit across the set (up to 200 photos per session), and save it back to the listing&apos;s project for delivery.
             </p>
           </ProductCallout>
           <TrialCard
@@ -245,7 +245,7 @@ export const article: BlogArticle = {
             body={
               <>
                 Upload the edited photos to the listing&apos;s project and the agent downloads both sizes from one
-                branded link, unlocked when the invoice is paid if you choose.
+                branded link, unlocked when the balance is paid if you choose.
               </>
             }
           />
@@ -317,7 +317,7 @@ export const article: BlogArticle = {
   related: ["flambient-photography", "how-to-edit-real-estate-photos-lightroom", "hdr-real-estate-photography"],
   cta: {
     title: "Spend your editing time on the hero rooms, not on delivery.",
-    body: "Upload the finished set to the listing's project and the agent gets a branded gallery with full-size and MLS-size downloads that can unlock when the invoice is paid.",
+    body: "Upload the finished set to the listing's project and the agent gets a branded gallery with full-size and MLS-size downloads that can unlock when the balance is paid.",
     secondaryHref: "/how-it-works",
     secondaryLabel: "See how it works",
   },

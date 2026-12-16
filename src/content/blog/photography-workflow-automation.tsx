@@ -95,7 +95,7 @@ export const article: BlogArticle = {
         The simplest way to automate it is to stop splitting it across apps. ShootPortal runs every one of those stages
         on a single project under your brand: a website and town pages that bring the job in, a request form with an
         instant estimate, booking that checks your real drive time, a one-click proposal approval, a built-in photo editor, frame-accurate video review that replaces Dropbox Replay
-        or Frame.io, online payment, and downloads that unlock when the client pays. Your client gets one link and never
+        or Frame.io, online payment, and downloads that can unlock once the balance is paid. Your client gets one link and never
         installs anything.
       </p>
       <p>
@@ -166,14 +166,14 @@ export const article: BlogArticle = {
             </li>
             <li>
               A page for each town you serve, picked by ZIP code and radius or by name (up to 1,000), each mentioning
-              only services you sell, with local work, reviews, an FAQ and Book a Shoot.
+              only services you sell, with local work, your testimonials, an FAQ and Book a Shoot.
             </li>
             <li>
               Delivered projects suggested for your portfolio, so new work reaches the website and the matching town page
-              in one click (addresses and client names never shown).
+              once you pick the photos and publish (addresses and client names never shown).
             </li>
             <li>
-              A sitemap, structured data and search engines notified when pages change, plus Google Search Console data
+              A sitemap, structured data and IndexNow search engines notified within about 10 minutes of a change, plus Google Search Console data
               in an SEO &amp; Visibility dashboard once you connect it.
             </li>
           </ul>
@@ -264,13 +264,13 @@ export const article: BlogArticle = {
             surprising amount of lost work is simply quotes nobody followed up on. For drone-specific quoting and
             pricing, see our <BlogLink slug="drone-photography-pricing-guide">drone photography pricing guide</BlogLink>.
           </p>
-          <Figure caption="Real ShootPortal screens: the official proposal on your side, and the client's portal with line items, deposit terms, and an Approve Proposal button. Approval creates the deposit payment automatically.">
+          <Figure caption="Real ShootPortal screens: the official proposal on your side, and the client's portal with line items, deposit terms, and an Approve Proposal button. Approval creates the deposit request automatically.">
             <TwoSidedScreens business="proposals" client="portal-proposal" />
           </Figure>
           <InlineCta
             trialDays={ctx.trialDays}
             title="Turn approvals into deposits without a single follow-up email"
-            body="In ShootPortal, the client approves your proposal online, the deposit request is created on the spot, and reminders go out if they stall. Try it on your next quote."
+            body="In ShootPortal, the client approves your proposal online, the deposit request is created on the spot, and a reminder can go out if they stall. Try it on your next quote."
           />
           <FreeResourceCallout tool="quote-builder" note="Build a clean quote with optional add-ons and a deposit, and download it as a PDF." />
         </>
@@ -353,7 +353,7 @@ export const article: BlogArticle = {
             <AppScreen view="photo-editor" />
           </Figure>
           <p>
-            ShootPortal&apos;s editor works on JPEGs and opens about 40 RAW formats (including CR3, NEF, ARW and DJI DNG)
+            ShootPortal&apos;s editor works on JPEGs and opens 38 RAW formats (including CR3, NEF, ARW and DJI DNG)
             by editing the full-size image the camera stores inside the file, keeping the RAW original. It merges 2 to 9
             bracketed exposures into HDR with auto-align and deghosting, shows before and after, and copies adjustments
             across a batch of up to 200 photos. Clients only ever see the saved result.
@@ -405,7 +405,7 @@ export const article: BlogArticle = {
             requested, payment received, and delivered. Everything else should be a real conversation, ideally kept on
             the project so you and the client can scroll back through decisions.
           </p>
-          <Figure caption="Real ShootPortal screen: a project message thread between a business and its client in ShootPortal (sample client data).">
+          <Figure caption="Real ShootPortal screen: the message thread between a business and its client in ShootPortal (sample client data).">
             <ProductPreview view="messages" />
           </Figure>
         </>
@@ -534,22 +534,22 @@ export const article: BlogArticle = {
             rows={[
               ["0. Getting found", "Website live after setup; a page per town; sitemap and search engine notifications", "SEO & Visibility dashboard with pages, index status and Search Console data", "Picking towns; choosing portfolio photos"],
               ["1. Lead intake", "Client and project created from Book a Shoot; acknowledgment email", "Contact details, address, chosen services, preferred date, notes", "Moving DMs and phone inquiries to the form link"],
-              ["2. Inquiry reply", "Nothing", "Two-way messages on the project", "Answering questions; confirming scope"],
-              ["3. Estimate", "Preliminary estimate from your service catalog, with a driving-distance travel fee", "Official estimate with versions, expiry, and PDF", "Reviewing and sending the official estimate"],
-              ["3a. Estimate reminder", "Reminder emails for proposals", "Nothing extra", "Deciding when to call instead"],
+              ["2. Inquiry reply", "Nothing", "Two-way messages with the client, tagged to the project", "Answering questions; confirming scope"],
+              ["3. Estimate", "Preliminary estimate from your service catalog, with a driving-distance travel fee", "Official estimate with versions, a valid-until date, and PDF", "Reviewing and sending the official estimate"],
+              ["3a. Estimate reminder", "One follow-up reminder for an unapproved proposal", "Nothing extra", "Deciding when to call instead"],
               ["4. Deposit", "Deposit request on approval (percentage or fixed), if configured", "Payment status on the project", "Choosing your deposit policy"],
               ["5. Scheduling", "Instant Booking (if on) checks hours, service lengths, buffers, existing shoots, Google or Outlook busy times and drive time, with 10-minute holds; shoots written to your calendar; shoot reminders", "Calendar with drive time between shoots and your Google events", "Choosing off, optional or required; offering times; overriding a conflict (with a logged reason)"],
               ["6. Preparation", "Nothing", "Address and request notes on the project", "Shot list, gear, weather, airspace, LAANC"],
               ["7. Session", "Nothing", "Nothing", "Shooting; updating the project when you're done"],
-              ["8. Review", "Review reminder emails; batched notifications for video comments", "Per-item approve or reject with feedback; time-stamped video comments; numbered versions", "Uploading media; your own final check"],
-              ["8a. Editing", "Nothing", "Built-in photo editor with RAW files and HDR merge; Save to Project updates the gallery; originals kept", "Your creative edits"],
+              ["8. Review", "A review reminder email; batched notifications for video comments", "Per-item approve or reject with feedback; time-stamped video comments; numbered versions", "Uploading media; your own final check"],
+              ["8a. Editing", "Nothing", "Built-in photo editor (RAW files via their embedded full-size JPEG) and HDR merge; Save to Project updates the gallery; originals kept", "Your creative edits"],
               ["9. Revisions", "Live comment updates; batched notifications", "Revision requests and comment threads, resolved or reopened; V1, V2 versions", "Editing and uploading the new version"],
-              ["10. Payment", "Email receipts; payment reminder emails; project moves when paid, if enabled", "Card, Apple Pay, Google Pay, or ACH payments straight to your own Stripe account; balances on the client record", "Requesting the balance from the project; marking offline payments paid"],
-              ["11. Delivery", "Unlock downloads after payment and move to Delivered, if enabled", "Full-size, MLS-size (2048px) and ZIP downloads, video, Matterport, Kuula and CloudPano tours, 3D embeds, share links", "Choosing which media the client sees"],
+              ["10. Payment", "Email receipts; a payment reminder email; project moves when paid, if enabled", "Card, Apple Pay, Google Pay, or ACH (if your Stripe account has it) payments straight to your own Stripe account; balances on the client record", "Requesting the balance from the project; marking offline payments paid"],
+              ["11. Delivery", "Move to Delivered when the balance is paid, which unlocks downloads, if enabled", "Full-size, MLS-size (2048px) and ZIP downloads, video, Matterport, Kuula and CloudPano tours, 3D embeds, share links", "Choosing which media the client sees"],
               ["11a. Listing marketing", "Property website and Social Media Kit built from the delivered photos", "Agent branding saved; offer included or paid", "Turning selling on; choosing prices"],
               ["12. Follow-up", "Nothing", "Client history and revenue on the record", "Check-ins, review requests and re-booking"],
             ]}
-            note="Based on ShootPortal's features as of December 5, 2026. “If enabled” and “if configured” items are settings you choose. Some pipeline stage changes also happen automatically as clients approve, pay, or respond."
+            note="Based on ShootPortal's features as of December 16, 2026. “If enabled” and “if configured” items are settings you choose. Some pipeline stage changes also happen automatically as clients approve, pay, or respond."
           />
           <p>
             Read the table column by column and the pattern is clear. The automated column handles the predictable
@@ -673,12 +673,13 @@ export const article: BlogArticle = {
     {
       question: "What's a good Dropbox Replay or Frame.io alternative for client video feedback?",
       answerText:
-        "If your goal is client feedback rather than editor plugins, ShootPortal's video review handles it on the same project as the invoice and delivery: comments pinned to a timestamp and a point on the frame, threaded replies, resolve and reopen, numbered versions, and approve or request changes. It's included in the plan with no per-user add-on.",
+        "If your goal is client feedback rather than editor plugins, ShootPortal's video review handles it on the same project as the invoice and delivery: comments pinned to a timestamp and, optionally, a point on the frame, threaded replies, resolve and reopen, numbered versions, and approve or request changes on each deliverable. It's included in the plan with no per-user add-on.",
       answer: (
         <p>
           If your goal is client feedback rather than editor plugins, ShootPortal&apos;s video review handles it on the
-          same project as the invoice and delivery: comments pinned to a timestamp and a point on the frame, threaded
-          replies, resolve and reopen, numbered versions, and approve or request changes. It&apos;s included in the plan
+          same project as the invoice and delivery: comments pinned to a timestamp and, optionally, a point on the frame,
+          threaded replies, resolve and reopen, numbered versions, and approve or request changes on each deliverable.
+          It&apos;s included in the plan
           with no per-user add-on.
         </p>
       ),

@@ -104,8 +104,8 @@ export default async function PhotoVideoDeliverySoftwarePage() {
           }
           subtitle={
             <>
-              Give every client one branded place to review, approve, pay for, and download their photos and video. No expired links, no
-              &quot;which folder was it?&quot;
+              Give every client one branded place to review, approve, pay for, and download their photos and video. No transfer links that
+              expire, no &quot;which folder was it?&quot;
             </>
           }
           ctaId={cta("hero")}
@@ -141,7 +141,7 @@ export default async function PhotoVideoDeliverySoftwarePage() {
           title="Organize, share, and deliver from one library"
           intro="A 30-second tour of real ShootPortal screens: every file across projects, filters by client and service, the unlock-after-payment setting, share links, and the client's download view."
           video={MEDIA.delivery.demo}
-          points={["Find any file by client, service, or property", "Share with one link and control who has access", "Optional: downloads unlock after payment"]}
+          points={["Find any file by client, service, or property", "Share with one link and control who has access", "Optional: downloads unlock once the balance is paid"]}
           ctaId={cta("demo")}
           trialDays={ctx.trialDays}
           ctaLabel="Make your next delivery in ShootPortal"
@@ -160,7 +160,7 @@ export default async function PhotoVideoDeliverySoftwarePage() {
                 </p>
               }
               bullets={[
-                "Full-size (original) or MLS-size (2048px), one file or the whole set as a ZIP",
+                "Full-size (original) or MLS-size (2048px), one file or the whole set as a ZIP (files over 400 MB download on their own)",
                 "Resumable uploads, so a dropped connection on a large video doesn't mean starting over",
                 "You decide which media sections the client sees",
               ]}
@@ -183,7 +183,7 @@ export default async function PhotoVideoDeliverySoftwarePage() {
             />
             <FeatureSpotlight
               eyebrow="Video review"
-              title="Video notes that point to the exact frame"
+              title="Video notes tied to the exact moment"
               body={
                 <p>
                   Clients comment on the moment: each note is tied to a timestamp and can be pinned to a spot on the frame. Reply in threads,
@@ -207,9 +207,9 @@ export default async function PhotoVideoDeliverySoftwarePage() {
               title="Let them see it now. Let them download it once it's paid."
               body={
                 <p>
-                  Turn on &quot;unlock downloads after payment&quot; and clients can view and review everything right away, while downloads open
-                  after the final payment through Stripe Checkout, straight to your own Stripe account. The project can move to Delivered
-                  automatically.
+                  Turn on &quot;Unlock downloads after delivery&quot; and clients can view and review everything right away, while downloads open
+                  when the project is delivered. The final payment through Stripe Checkout, straight to your own Stripe account, can move the
+                  project to Delivered automatically.
                 </p>
               }
               bullets={[
@@ -248,8 +248,8 @@ export default async function PhotoVideoDeliverySoftwarePage() {
               q: "Can I deliver large video files?",
               a: (
                 <p>
-                  Yes. Uploads are resumable, so an interrupted upload picks up where it left off. The video file you upload is what the client
-                  gets. You can also embed a YouTube link.
+                  Yes. Each video can be up to 5 GB (MP4, MOV or M4V), and uploads are resumable, so an interrupted upload picks up where it
+                  left off. The video file you upload is what the client downloads. You can also embed a YouTube link.
                 </p>
               ),
             },
@@ -261,8 +261,9 @@ export default async function PhotoVideoDeliverySoftwarePage() {
               q: "Can I stop downloads until the client pays?",
               a: (
                 <p>
-                  Yes. Turn on &quot;unlock downloads after payment.&quot; Clients can view everything immediately; downloads open once the final
-                  payment is made through your Stripe account.
+                  Yes. Turn on &quot;Unlock downloads after delivery.&quot; Clients can view everything immediately; downloads open when the
+                  project is delivered, which happens automatically when the final payment clears through your Stripe account (with payment
+                  automation on). A deposit alone doesn&apos;t unlock them.
                 </p>
               ),
             },

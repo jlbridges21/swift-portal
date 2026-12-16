@@ -81,7 +81,7 @@ export const article: BlogArticle = {
       <>
         <strong>Paying clients, finished work:</strong> a client gallery or portal. Pic-Time and Pixieset sell prints
         and downloads; ShootPortal (our product) keeps files on the client&apos;s project and can unlock downloads
-        when the invoice is paid.
+        when the balance is paid.
       </>,
     ],
   },
@@ -170,7 +170,7 @@ export const article: BlogArticle = {
               ["Filemail", "5 GB Free; 250 GB Pro", "Permanent on Pro", <Yes key="f1">Logo, colors, subdomain on Pro</Yes>, <No key="f2" />, "Free; check paid prices"],
               ["Pic-Time", "Plan storage: 20 GB to unlimited photos", "Gallery stays while you keep it", <Yes key="p1">From Beginner</Yes>, <Yes key="p2">Sells prints and downloads</Yes>, "Free; Beginner $8/mo"],
               ["Pixieset Client Gallery", "Plan storage: 3 GB to unlimited", "Not listed on pricing page", <Yes key="x1" />, <Yes key="x2">Store sales</Yes>, "Free; Basic $10/mo"],
-              ["ShootPortal", "Built for finished photos and edited video", "Files stay on the client's project", <Yes key="sp1">Your logo, colors and domain</Yes>, <Yes key="sp2">Downloads unlock on payment</Yes>, ctx.studioMonthly ? `${ctx.studioMonthly}/mo, every feature` : "One flat plan"],
+              ["ShootPortal", "Per file: photos 100 MB, RAW 500 MB, video 5 GB", "Files stay on the client's project", <Yes key="sp1">Your logo, colors and domain</Yes>, <Yes key="sp2">Downloads unlock when the balance is paid</Yes>, ctx.studioMonthly ? `${ctx.studioMonthly}/mo, every feature` : "One flat plan"],
             ]}
             note={
               <>
@@ -399,7 +399,7 @@ export const article: BlogArticle = {
             name="ShootPortal"
             url="/"
             isShootPortal
-            tagline="Delivery on the client's project, with downloads that can unlock when the invoice is paid"
+            tagline="Delivery on the client's project, with downloads that can unlock when the balance is paid"
             pricing={
               ctx.studioMonthly ? (
                 <>
@@ -415,12 +415,12 @@ export const article: BlogArticle = {
             bestFor="Real estate photographers, drone pilots and videographers delivering finished work to repeat clients."
             pros={[
               "Full-size, MLS-size (2048px) and ZIP downloads from one branded portal",
-              "Optional: downloads unlock automatically after payment",
+              "Optional: downloads unlock automatically once the balance is paid",
               "Clients never create an account; share links for a photo or folder can carry an expiry date",
               "Video review with time-stamped comments on the same project",
             ]}
             cons={[
-              "Not built for moving 50 GB+ raw camera masters; use MASV for that",
+              "Videos up to 5 GB per file, and ZIPs skip files over 400 MB; use MASV for 50 GB+ raw camera masters",
               "No print sales or online store",
             ]}
           >
@@ -461,7 +461,7 @@ export const article: BlogArticle = {
           <ProductCallout title="Send your next listing gallery with downloads that unlock when the agent pays">
             <p>
               Upload once to the project. The agent previews everything from the email link without an account, pays
-              by card, and full-size, MLS-size and ZIP downloads open on their own. ShootPortal takes 0% of the payment.
+              the balance by card, and full-size, MLS-size and ZIP downloads open on their own. ShootPortal takes 0% of the payment.
               {ctx.trialDays > 0 ? <> Try it on one shoot during the {ctx.trialDays}-day trial.</> : null}
             </p>
           </ProductCallout>
@@ -615,12 +615,12 @@ export const article: BlogArticle = {
     {
       question: "Can clients pay before downloading with a transfer service?",
       answerText:
-        "Not with the transfer services we compared. WeTransfer, MASV, Dropbox Transfer, Smash and Filemail don't list payment before download. Gallery tools such as Pic-Time and Pixieset sell prints and downloads through a store, and ShootPortal can keep full-size, MLS-size and ZIP downloads locked until the client's invoice is paid.",
+        "Not with the transfer services we compared. WeTransfer, MASV, Dropbox Transfer, Smash and Filemail don't list payment before download. Gallery tools such as Pic-Time and Pixieset sell prints and downloads through a store, and ShootPortal can keep full-size, MLS-size and ZIP downloads locked until the client's balance is paid.",
       answer: (
         <p>
           Not with the transfer services we compared. WeTransfer, MASV, Dropbox Transfer, Smash and Filemail don&apos;t
           list payment before download. Gallery tools such as Pic-Time and Pixieset sell prints and downloads through a
-          store, and ShootPortal can keep full-size, MLS-size and ZIP downloads locked until the client&apos;s invoice
+          store, and ShootPortal can keep full-size, MLS-size and ZIP downloads locked until the client&apos;s balance
           is paid.
         </p>
       ),
@@ -641,7 +641,7 @@ export const article: BlogArticle = {
   related: ["how-to-send-large-video-files-to-clients", "dropbox-vs-picdrop-vs-pic-time", "google-drive-alternative-for-photographers"],
   cta: {
     title: "Deliver like a business, not a transfer link",
-    body: "Branded delivery on the client's project with full-size, MLS-size and ZIP downloads, previews first, and downloads that unlock when the invoice is paid. Clients never need an account. 0% of your payments.",
+    body: "Branded delivery on the client's project with full-size, MLS-size and ZIP downloads, previews first, and downloads that unlock when the balance is paid. Clients never need an account. 0% of your payments.",
     secondaryHref: "/how-it-works",
     secondaryLabel: "See how it works",
   },

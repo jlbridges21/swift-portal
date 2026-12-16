@@ -194,7 +194,8 @@ export const article: BlogArticle = {
             </li>
             <li>
               <strong>Real drive time</strong> from the previous shoot&apos;s address to this property, and from this
-              property to your next shoot, using driving routes rather than a straight line, plus a small safety margin.
+              property to your next shoot, using driving routes rather than a straight line (typical drive times, not live
+              traffic), plus a small safety margin.
               You also choose whether the first drive of the day from your base can start before your working hours,
               and whether the last shoot must finish by closing time or just start before it.
             </li>
@@ -285,13 +286,14 @@ export const article: BlogArticle = {
           />
           <p>
             Offered times don&apos;t lock your calendar. If someone else books one of them first, the agent is told to
-            pick another and you are notified. Each client can also get a personal booking link, and you can let clients
-            reschedule or cancel on their own within the notice limits you set (or not at all).
+            pick another and you are notified. Clients also get a booking link by email, so they can pick a time without signing in, and you can let
+            clients reschedule or cancel on their own within the notice limits you set (or not at all).
           </p>
           <ProductCallout title="Both models, on the same engine" href="/#product-demo" linkLabel="Watch the booking demo">
             <p>
               Instant Booking and offered times run through the same availability checks, so whichever you choose, a
-              confirmed shoot can never collide with another shoot, a calendar busy time or an impossible drive. The
+              confirmed shoot can&apos;t collide with another shoot, a calendar busy time or an impossible drive unless
+              you override a rule yourself. The
               confirmed shoot is written to your Google or Outlook calendar, with the address as the location if you
               like.
             </p>
@@ -481,7 +483,7 @@ export const article: BlogArticle = {
               "Business website in six designs plus a page for each town you serve, all with Book a Shoot",
               "Instant estimate on submit, with travel fees by driving distance (per mile with free miles, or tiers, with a maximum fee)",
               "Instant Booking (off, optional or required) checks working hours, service lengths, buffers, existing shoots, Google and Outlook busy times and real drive time, with 10-minute holds",
-              "Or offer up to 3 checked times, or propose one time the agent approves or counters; personal booking link per client",
+              "Or offer up to 3 checked times, or propose one time the agent approves or counters; an emailed booking link lets clients pick a time without signing in",
               "Owner override with a logged reason; client reschedule and cancel within your notice limits (optional)",
               "Teams: each photographer has their own hours, and bookings go to the best fit by drive, workload and services",
               "Deposits on approval into your own Stripe, then editing, payment, delivery and property websites on the same project",
@@ -649,7 +651,7 @@ export const article: BlogArticle = {
                 title: "The agent clicks Book a Shoot",
                 body: (
                   <>
-                    On your business website, a city page or a personal booking link you sent them. The branded form asks
+                    On your business website or a city page. The branded form asks
                     for the address (with lookup), services from your catalog, a preferred date and notes such as lockbox
                     or occupancy. No account and no app.
                   </>
@@ -673,7 +675,7 @@ export const article: BlogArticle = {
                 body: (
                   <>
                     The shoot is written to the Google or Outlook calendar you choose, shows on ShootPortal&apos;s calendar
-                    with drive time between shoots, and reminders go out 2, 12, 24 or 48 hours before.
+                    with drive time between shoots, and a reminder goes out 2, 12, 24 or 48 hours before (your choice).
                   </>
                 ),
               },
@@ -681,7 +683,7 @@ export const article: BlogArticle = {
                 title: "The job keeps going",
                 body: (
                   <>
-                    Send the official proposal (versions, expiry, PDF), take a deposit on approval, then edit, deliver and
+                    Send the official proposal (versions and a PDF), take a deposit on approval, then edit, deliver and
                     get paid on the same project.
                   </>
                 ),
@@ -694,8 +696,9 @@ export const article: BlogArticle = {
           <h3>What a weather reschedule looks like</h3>
           <p>
             An agent books photos plus aerials for Thursday at 10 a.m. On Wednesday night the forecast shows sustained
-            wind. Instead of a text thread, you offer two Friday morning times from the project. The agent picks one,
-            the calendar updates, and the estimate, deposit, access notes and messages stay on the same record.
+            wind. Instead of a text thread, you propose a Friday morning time from the project. The agent approves it or
+            asks for a different one, the calendar updates, and the estimate, deposit and access notes stay on the same
+            record.
           </p>
           <Figure caption="Real ShootPortal screen, the calendar: shoots in a month view (sample client data).">
             <ProductPreview view="calendar" />
@@ -727,12 +730,12 @@ export const article: BlogArticle = {
             </li>
             <li>
               <strong>A page for each town you serve.</strong> Pick towns by ZIP and radius (10 to 100 miles) or by name,
-              up to 1,000. Each page mentions only services you sell, shows local portfolio work and reviews, and has
-              Book a Shoot. A service area map with highway numbers shows where you work.
+              up to 1,000. Each page mentions only services you sell, shows local portfolio work and your testimonials,
+              and has Book a Shoot. A service area map with highway numbers shows where you work.
             </li>
             <li>
               <strong>Technical SEO and a dashboard.</strong> A sitemap, structured data for your business, services and
-              FAQ, and search engines told when pages change. Connect Google Search Console to see clicks, impressions and
+              FAQ, and Bing and other IndexNow engines notified within about 10 minutes of a change. Connect Google Search Console to see clicks, impressions and
               top searches.
             </li>
           </ul>
@@ -912,12 +915,12 @@ export const article: BlogArticle = {
     {
       question: "Does ShootPortal sync with Google Calendar and Outlook?",
       answerText:
-        "Yes. Confirmed shoots are written to the Google calendar you choose, busy times on the calendars you pick block booking, and your Google events show on the ShootPortal calendar. Outlook and Microsoft 365 connect on the owner account, write events and block busy times. Editing an event in Google or Outlook doesn't move the shoot; reschedule in ShootPortal.",
+        "Yes. Confirmed shoots are written to the Google calendar you choose, busy times on the calendars you pick block booking, and your Google events show on the ShootPortal calendar. Outlook and Microsoft 365 connect on the owner account, write events and block the owner's busy times. Editing an event in Google or Outlook doesn't move the shoot; reschedule in ShootPortal.",
       answer: (
         <p>
           Yes. Confirmed shoots are written to the Google calendar you choose, busy times on the calendars you pick block
           booking, and your Google events show on the ShootPortal calendar. Outlook and Microsoft 365 connect on the owner
-          account, write events and block busy times. Editing an event in Google or Outlook doesn&apos;t move the shoot;
+          account, write events and block the owner&apos;s busy times. Editing an event in Google or Outlook doesn&apos;t move the shoot;
           reschedule in ShootPortal.
         </p>
       ),
@@ -925,10 +928,10 @@ export const article: BlogArticle = {
     {
       question: "Do agents need an account to book?",
       answerText:
-        "No. Clients never create an account or a password. They book from your website or a link, and the link in each project email opens their project in your branded portal, already signed in. Payment links work without a login too.",
+        "No. Clients never need to create an account or a password. They book from your website or a link, and the link in each project email opens their project in your branded portal, already signed in. Payment links work without a login too.",
       answer: (
         <p>
-          No. Clients never create an account or a password. They book from your website or a link, and the link in
+          No. Clients never need to create an account or a password. They book from your website or a link, and the link in
           each project email opens their project in your branded portal, already signed in. Payment links work without a
           login too.
         </p>

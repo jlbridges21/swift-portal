@@ -62,7 +62,7 @@ export const article: BlogArticle = {
       </>,
       <>
         <strong>ShootPortal (our product)</strong> fits real estate and commercial delivery: MLS and full-size downloads,
-        approvals, and downloads that unlock when the invoice is paid. No print sales.
+        approvals, and downloads that unlock once the balance is paid. No print sales.
       </>,
     ],
   },
@@ -118,9 +118,9 @@ export const article: BlogArticle = {
               ["Built for", "File storage", "Proofing and delivery", "Galleries and print sales", "Real estate and commercial delivery"],
               ["Free plan", "2 GB", "3 galleries, 1 GB", "10 GB, then 3 GB after 3 months", "Free trial, no free plan"],
               ["Favorites / proofing", <No key="d1" />, <Yes key="p1">Color markers, likes, voting</Yes>, <Yes key="t1">Selections and album proofing (Professional+)</Yes>, <Yes key="s1">Hearts, approve or flag each deliverable</Yes>],
-              ["Password on galleries", "Essentials, Standard and up", <Yes key="p2" />, "Private galleries, access by user type", "Per-client link, no account"],
+              ["Password on galleries", "Essentials, Standard and up", <Yes key="p2" />, "Private galleries, access by user type", "No passwords; per-client sign-in link"],
               ["Print store", <No key="d2" />, <No key="p3">Not listed</No>, <Yes key="t2">30+ labs</Yes>, <No key="s2" />],
-              ["Paid downloads", <No key="d3" />, <No key="p4">Not listed</No>, <Yes key="t3">Per image, package or full gallery</Yes>, <Yes key="s3">Unlock when the invoice is paid</Yes>],
+              ["Paid downloads", <No key="d3" />, <No key="p4">Not listed</No>, <Yes key="t3">Per image, package or full gallery</Yes>, <Yes key="s3">Unlock once the balance is paid</Yes>],
               ["Video review", "Replay add-on", "Video playback; conversion hours by plan", "Video storage by plan", <Yes key="s4">Time-stamped comments, versions</Yes>],
             ]}
             note="Sources linked in each section. Picdrop's pages don't list a print store or paid downloads; we mark features only where the vendor documents them. Checked December 16, 2026."
@@ -231,7 +231,7 @@ export const article: BlogArticle = {
           <p>
             Real estate and commercial clients rarely pick favorites from 200 frames; they check the set and ask for
             fixes. In ShootPortal, clients can heart favorite photos, and they approve or reject each photo or
-            deliverable with written feedback. Video gets time-stamped comments pinned to the frame. There is no drawing
+            deliverable with written feedback. Video gets time-stamped comments that can mark a point on the frame. There is no drawing
             on photos.
           </p>
         </>
@@ -257,7 +257,7 @@ export const article: BlogArticle = {
               and private or public galleries on every plan.
             </li>
             <li>
-              <strong>ShootPortal:</strong> full-size, MLS-size (2048px) or a ZIP of everything, from a branded portal
+              <strong>ShootPortal:</strong> full-size, MLS-size (2048px) or a ZIP of the set (files over 400 MB download individually), from a branded portal
               the client opens without an account. Share links for a photo or folder can carry an expiry date.
             </li>
           </ul>
@@ -322,7 +322,7 @@ export const article: BlogArticle = {
             </li>
             <li>
               <strong>ShootPortal</strong> puts your logo and colors on the portal, invoices and emails, with your own
-              domain and email sent from your address.
+              domain and, optionally, email sent from your own domain.
             </li>
           </ul>
           <p>
@@ -363,7 +363,7 @@ export const article: BlogArticle = {
             whole job for real estate, drone and video businesses, from the booking request and estimate to scheduling,
             delivery and payment, and delivery is one part of that.
           </p>
-          <ProductCallout title="Send your next listing gallery with downloads that unlock when the invoice is paid">
+          <ProductCallout title="Send your next listing gallery with downloads that unlock once the balance is paid">
             <p>
               Upload the finals to the project, and the client opens a branded portal with no account. They approve or
               flag each deliverable, comment on video at the exact second, pay by card or wallet through your Stripe
@@ -528,11 +528,11 @@ export const article: BlogArticle = {
     {
       question: "Can I sell prints with ShootPortal?",
       answerText:
-        "No. ShootPortal has no print store. It is built for delivering listing and commercial media: clients approve, pay and download full-size, MLS-size or ZIP files, and downloads can unlock when the invoice is paid. Pic-Time is the better choice for print sales.",
+        "No. ShootPortal has no print store. It is built for delivering listing and commercial media: clients approve, pay and download full-size, MLS-size or ZIP files, and downloads can unlock once the balance is paid. Pic-Time is the better choice for print sales.",
       answer: (
         <p>
           No. ShootPortal has no print store. It is built for delivering listing and commercial media: clients approve,
-          pay and download full-size, MLS-size or ZIP files, and downloads can unlock when the invoice is paid. Pic-Time
+          pay and download full-size, MLS-size or ZIP files, and downloads can unlock once the balance is paid. Pic-Time
           is the better choice for print sales.
         </p>
       ),

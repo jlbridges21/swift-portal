@@ -183,8 +183,9 @@ export default async function RealEstatePhotographyWorkflowSoftwarePage() {
               title="The automatic emails sound like your business"
               body={
                 <p>
-                  Ten client email templates are editable, and each one can be switched off. Want to check before anything goes out? Hold
-                  any automatic email for review, then send or discard it.
+                  Ten client email templates are editable, and each one can be switched off. When something you do in the portal, like moving
+                  a stage, triggers a client email, you see the exact email first and choose to send it or not. Emails triggered by the client,
+                  a payment, or a scheduled reminder go out on their own.
                 </p>
               }
               bullets={["Every message and event stays on the project timeline"]}
@@ -271,20 +272,20 @@ export default async function RealEstatePhotographyWorkflowSoftwarePage() {
             },
             {
               q: "Can I check an email before it goes out?",
-              a: <p>Yes. Hold any automatic email for review, then send it or discard it. You can also edit the wording of the client email templates.</p>,
+              a: <p>Yes, for emails your own actions trigger: when you change a stage, propose a shoot time, or create an invoice, ShootPortal shows the exact email and asks whether to send it. Emails triggered by the client, a payment, or a scheduled reminder send right away. You can also edit the wording of the client email templates.</p>,
             },
             {
               q: "How do reminders work?",
               a: (
                 <p>
                   If a proposal, a shoot time, or a review waits for the agent, one reminder goes out after 3 days by default, and after 7
-                  days for an unpaid balance. Choose 24 hours, 3 days, 7 days, or off for each. Shoot reminders go out before the shoot.
+                  days for a project waiting on its final payment. Choose 24 hours, 3 days, 7 days, or off for each. Shoot reminders go out before the shoot.
                 </p>
               ),
             },
             {
               q: "Does it integrate with Zapier or other apps?",
-              a: <p>There is no Zapier integration. ShootPortal connects to Stripe for payments and to Google Calendar and Outlook for scheduling, and the goal is to need fewer connections.</p>,
+              a: <p>There is no Zapier integration. ShootPortal connects to Stripe for payments and to Google Calendar and Outlook for scheduling, and it can post new requests to a GoHighLevel webhook. The goal is to need fewer connections.</p>,
             },
           ]}
           keepReading={{

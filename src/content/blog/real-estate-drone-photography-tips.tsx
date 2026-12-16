@@ -434,11 +434,11 @@ export const article: BlogArticle = {
           </p>
           <TrialCard
             trialDays={ctx.trialDays}
-            title="Send your next aerial set with a gallery that unlocks when the agent pays"
+            title="Send your next aerial set with a gallery that unlocks when the agent pays in full"
             body={
               <>
                 Merge the brackets in the browser, deliver full-size and MLS-size downloads in a branded portal, and unlock
-                them when the invoice is paid.
+                them when the balance is paid.
               </>
             }
           />
@@ -511,7 +511,7 @@ export const article: BlogArticle = {
   related: ["best-drone-for-real-estate-photography", "laanc-explained", "real-estate-drone-photography-pricing"],
   cta: {
     title: "From the flight to the paid download, in one place.",
-    body: "Book the shoot with an instant estimate, merge your aerial brackets in the browser, and deliver a branded gallery that unlocks when the invoice is paid. ShootPortal takes 0% of your payments.",
+    body: "Book the shoot with an instant estimate, merge your aerial brackets in the browser, and deliver a branded gallery that unlocks when the balance is paid. ShootPortal takes 0% of your payments.",
     secondaryHref: "/how-it-works",
     secondaryLabel: "See how it works",
   },

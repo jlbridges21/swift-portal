@@ -18,6 +18,7 @@ export const article: BlogArticle = {
   category: "pricing-payments",
   authorId: "jackson-bridges",
   publishedAt: "2026-12-16",
+  updatedAt: "2026-12-16",
   primaryKeyword: "late payment email template photographer",
   secondaryKeywords: [
     "overdue invoice email photographer",
@@ -228,10 +229,11 @@ export const article: BlogArticle = {
             linkLabel={ctx.trialDays > 0 ? `Try it free for ${ctx.trialDays} days` : "Try ShootPortal"}
           >
             <p>
-              In ShootPortal, full-size, MLS-size and ZIP downloads can unlock after payment. Clients pay from a link
-              that needs no login, by card, wallet or optional ACH through Stripe to your own account, and an automatic
-              payment reminder goes out after 24 hours, 3 days or 7 days (you choose, or turn it off). You can hold any
-              automatic email for review before it sends.
+              In ShootPortal, full-size, MLS-size and ZIP downloads can stay locked until the project is delivered,
+              which paying the full balance does automatically. Clients pay from a link that needs no login, by card,
+              wallet or optional ACH through Stripe to your own account. If a project waits in the awaiting-payment
+              stage, one automatic payment reminder goes out after 24 hours, 3 days or 7 days (you choose, or turn it
+              off). Emails triggered by your own actions show you a preview to confirm before they go to the client.
             </p>
           </ProductCallout>
           <p>
@@ -302,12 +304,13 @@ export const article: BlogArticle = {
     {
       question: "Does ShootPortal send payment reminders automatically?",
       answerText:
-        "Yes. When a balance is unpaid, ShootPortal sends a payment reminder after 24 hours, 3 days or 7 days, whichever you choose, or you can turn it off. The client pays from a link without logging in, and downloads can unlock once the invoice is paid.",
+        "Yes, one per project. When a project has been waiting for its final payment for 24 hours, 3 days or 7 days, whichever you choose, ShootPortal sends the client a payment reminder, or you can turn it off. It doesn't repeat and doesn't cover deposits, so send the firmer emails yourself. The client pays from a link without logging in, and downloads can unlock once the full balance is paid.",
       answer: (
         <p>
-          Yes. When a balance is unpaid, ShootPortal sends a payment reminder after 24 hours, 3 days or 7 days, whichever
-          you choose, or you can turn it off. The client pays from a link without logging in, and downloads can unlock
-          once the invoice is paid.
+          Yes, one per project. When a project has been waiting for its final payment for 24 hours, 3 days or 7 days,
+          whichever you choose, ShootPortal sends the client a payment reminder, or you can turn it off. It doesn&apos;t
+          repeat and doesn&apos;t cover deposits, so send the firmer emails yourself. The client pays from a link without
+          logging in, and downloads can unlock once the full balance is paid.
         </p>
       ),
     },

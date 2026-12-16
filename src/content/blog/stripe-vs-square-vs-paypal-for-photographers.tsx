@@ -405,13 +405,13 @@ export const article: BlogArticle = {
             money land in, and does the software take a cut?
           </p>
           <p>
-            In ShootPortal, clients pay by card, wallet or optional ACH through Stripe, straight to your own Stripe
+            In ShootPortal, clients pay by card, wallet or ACH (when your Stripe account has it) through Stripe, straight to your own Stripe
             account. ShootPortal takes 0% of what clients pay; Stripe&apos;s standard fees apply. On top of the
             processor, it handles the photography-specific parts:
           </p>
           <ul>
-            <li>Deposits as a percent or a fixed amount, charged when the client approves the quote</li>
-            <li>Payment links that need no client login, PDF receipts and automatic reminders after 24 hours, 3 days or 7 days</li>
+            <li>Deposits as a percent or a fixed amount, requested automatically when the client approves the quote</li>
+            <li>Payment links that need no client login, PDF receipts and an automatic reminder after 24 hours, 3 days or 7 days when a project is awaiting final payment</li>
             <li>Full-size downloads that can unlock only after the balance is paid</li>
             <li>An option to pass the card fee to the client, capped at 3%, the card networks&apos; US surcharge cap (bank payments never carry it)</li>
             <li>Importing past payments from a Stripe export or a spreadsheet CSV from Square or PayPal, so your revenue history stays complete if you switch</li>

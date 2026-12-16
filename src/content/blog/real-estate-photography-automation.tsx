@@ -308,16 +308,18 @@ export const article: BlogArticle = {
             <li>
               <strong>A page for each town you serve.</strong> Pick towns by ZIP code and radius or by name, up to 1,000.
               ShootPortal publishes a page for each, written from a template library (no AI), mentioning only services
-              you sell, with local work, reviews, an FAQ and a map of your area with highway numbers.
+              you sell, with local work, your testimonials and an FAQ, plus a service-area map with highway numbers on
+              your Service Areas page.
             </li>
             <li>
-              <strong>A portfolio that fills itself.</strong> Delivered projects show up as suggestions. One click
-              publishes the photos you pick to your portfolio and the matching town page. Addresses and client names are
+              <strong>A portfolio that fills itself.</strong> Delivered projects show up as suggestions. Publishing
+              the photos you pick adds them to your portfolio and the matching town page. Addresses and client names are
               never shown.
             </li>
             <li>
               <strong>Search engines told when pages change.</strong> Every site has a sitemap and structured data; Bing
-              and others are notified the moment a page changes, and Google picks changes up from the sitemap.
+              and other IndexNow engines are notified within about 10 minutes of a change, and Google gets the sitemap
+              resubmitted once you connect Search Console.
             </li>
           </ul>
           <p>
@@ -343,11 +345,11 @@ export const article: BlogArticle = {
           <ol>
             <li>
               <strong>The agent requests a shoot</strong> from your website, a town page or a link you sent, with the
-              address, services and access notes. The project is created and acknowledged immediately.
+              address, services and notes such as access details. The project is created and acknowledged immediately.
             </li>
             <li>
               <strong>The estimate is calculated</strong> from your prices plus the travel fee by driving distance, and
-              the agent sees it right away. You adjust and send the official proposal when the job is unusual.
+              the agent sees it right away. You review it and send the official proposal for approval.
             </li>
             <li>
               <strong>The shoot gets booked.</strong> If you allow it, the agent picks an open time that already fits
@@ -363,16 +365,16 @@ export const article: BlogArticle = {
               approval or payment.
             </li>
             <li>
-              <strong>You shoot and edit.</strong> The creative work is yours. A built-in editor that opens RAW files and
-              merges brackets into HDR, saving back to the project, removes one export-and-upload round trip.
+              <strong>You shoot and edit.</strong> The creative work is yours. A built-in editor that opens RAW files (through the
+              full-size JPEG the camera stores inside) and merges brackets into HDR, saving back to the project, removes one export-and-upload round trip.
             </li>
             <li>
               <strong>You upload the media.</strong> The agent is notified, previews everything and requests changes on
-              specific items. On the listing video, they comment right on the frame.
+              specific items. On the listing video, they comment at a timestamp, optionally pinned to a spot on the frame.
             </li>
             <li>
-              <strong>The agent pays online,</strong> a receipt goes out, downloads unlock and the project moves to
-              Delivered.
+              <strong>The agent pays the balance online,</strong> a receipt goes out, and the project moves to Delivered,
+              which unlocks downloads (if you turn those automations on).
             </li>
             <li>
               <strong>The listing gets marketed.</strong> A property website and Social Media Kit built from the photos
@@ -394,14 +396,14 @@ export const article: BlogArticle = {
           <ProductCallout title="Self-booking is optional">
             <p>
               Instant Booking can be off, optional or required. Plenty of photographers keep control of their day and
-              offer times for aerials and twilights. Either way, every time is checked against the same rules, so a shoot
-              can never land somewhere you can&apos;t reach.
+              offer times for aerials and twilights. Either way, every time is checked against the same rules, so a client
+              can&apos;t pick or be offered a time that leaves no room for the drive.
             </p>
           </ProductCallout>
           <InlineCta
             trialDays={ctx.trialDays}
             title="Stop sending &quot;just checking in on that invoice&quot;"
-            body="ShootPortal sends your branded reminders, collects the deposit on approval, and unlocks downloads the moment the agent pays. Set the rules once and run your next listing through it."
+            body="ShootPortal sends your branded reminders, collects the deposit on approval, and unlocks downloads when the agent pays the balance. Set the rules once and run your next listing through it."
           />
           <Figure caption="Illustrative comparison of a busy listing week handled manually versus with an automated workflow. Not measured data.">
             <BeforeAfter
@@ -421,7 +423,7 @@ export const article: BlogArticle = {
                 "Estimate and mileage travel fee are calculated for you",
                 "Open times already allow for the drive between shoots",
                 "Access notes live on the project; shoots go to your calendar",
-                "Deposit and balance requests go out; receipts are automatic",
+                "Deposit requests go out on approval; receipts are automatic",
                 "Downloads unlock when the balance is paid",
                 "Delivered shoots are suggested for your portfolio",
               ]}
@@ -449,10 +451,10 @@ export const article: BlogArticle = {
                 <li>Instant estimate from the agent&apos;s services, plus a travel fee by driving distance</li>
                 <li>Instant Booking (if on): open times checked against hours, buffers, existing shoots, calendar busy times and drive time, with 10-minute holds</li>
                 <li>Confirmed shoots written to your Google or Outlook calendar</li>
-                <li>Branded emails at every step, each editable, with an optional hold for review before sending</li>
+                <li>Branded emails at every step, each editable; emails your own changes trigger are shown to you to confirm before they send</li>
                 <li>Deposit request on approval (percent or fixed), if configured</li>
-                <li>Reminders after 24 hours, 3 days or 7 days; shoot reminders 2 to 48 hours before</li>
-                <li>Receipts, download unlock and move to Delivered when paid, if enabled</li>
+                <li>One follow-up reminder per stalled stage after 24 hours, 3 days or 7 days; shoot reminders 2 to 48 hours before</li>
+                <li>Receipts, move to Delivered and download unlock when the balance is paid, if enabled</li>
                 <li>Town pages, sitemap and search engine notifications when your site changes</li>
               </ul>
             </div>
@@ -462,7 +464,7 @@ export const article: BlogArticle = {
               <ul className="mk-plain-list mt-3 space-y-2 text-sm leading-snug text-[#334155]">
                 <li>The agent&apos;s client record, notes and property history</li>
                 <li>The listing project and its stage in the 8-stage pipeline</li>
-                <li>Messages with the agent, on the project</li>
+                <li>Messages with the agent, tagged to the project</li>
                 <li>Photos, video, tours and edits from the built-in editor</li>
                 <li>Video review comments, replies and versions</li>
                 <li>The estimate, its versions and PDF</li>
@@ -494,7 +496,7 @@ export const article: BlogArticle = {
           <Figure caption="Real ShootPortal screen: Automated Emails. Every client email carries your logo and has an editable subject and body.">
             <AppScreen view="automated-emails" />
           </Figure>
-          <Figure caption="Real ShootPortal screens: the project's Payments tab (billed, paid, outstanding), and the agent's portal on a phone with Pay Now. Downloads unlock on their own once paid.">
+          <Figure caption="Real ShootPortal screens: the project's Payments tab (billed, paid, outstanding), and the agent's portal on a phone with Pay Now. Downloads unlock on their own once the balance is paid.">
             <TwoSidedScreens business="payments" client="phone-portal-pay" />
           </Figure>
           <p>
@@ -587,7 +589,8 @@ export const article: BlogArticle = {
             </li>
             <li>
               <strong>A human checkpoint before money and media.</strong> Review custom proposals and check the upload
-              before the agent is notified. ShootPortal can hold any automatic email for your review.
+              before the agent is notified. ShootPortal shows you the emails your own changes trigger so you can confirm
+              them before they send.
             </li>
             <li>
               <strong>Fewer, better messages.</strong> Keep the ones that ask the agent to act or tell them something
@@ -660,7 +663,7 @@ export const article: BlogArticle = {
                   "Full-size, MLS-size and ZIP downloads are available from the same link",
                   "Downloads unlock when the balance is paid, if that is your rule",
                   "A paid job moves to Delivered without you touching it",
-                  "Any automatic email you want to check first is held for review",
+                  "Emails triggered by your own changes are shown to you before they send",
                 ],
               },
             ]}
@@ -781,12 +784,12 @@ export const article: BlogArticle = {
     {
       question: "Can photo downloads unlock automatically when the agent pays?",
       answerText:
-        "Yes. In ShootPortal you can keep downloads locked until the project is paid, as a default or per project. When the agent pays online, the downloads unlock, the receipt goes out and the project can move to Delivered automatically.",
+        "Yes. In ShootPortal you can keep downloads locked until the project reaches Delivered, as a default or per project. When the agent pays the full balance online, the receipt goes out and the project can move to Delivered automatically, which unlocks the downloads. A deposit alone doesn't unlock them.",
       answer: (
         <p>
-          Yes. In ShootPortal you can keep downloads locked until the project is paid, as a default or per project. When
-          the agent pays online, the downloads unlock, the receipt goes out and the project can move to Delivered
-          automatically.
+          Yes. In ShootPortal you can keep downloads locked until the project reaches Delivered, as a default or per
+          project. When the agent pays the full balance online, the receipt goes out and the project can move to
+          Delivered automatically, which unlocks the downloads. A deposit alone doesn&apos;t unlock them.
         </p>
       ),
     },
@@ -804,10 +807,10 @@ export const article: BlogArticle = {
     {
       question: "Do agents need an account to use my booking and delivery portal?",
       answerText:
-        "No. Clients never create an account or a password. The link in each project email opens their project in your branded portal, already signed in, where they approve, pay, download and comment on videos. Payment links work without a login too.",
+        "No. Clients never have to sign up or set a password. The link in each project email opens their project in your branded portal, already signed in, where they approve, pay, download and comment on videos. Payment links work without a login too.",
       answer: (
         <p>
-          No. Clients never create an account or a password. The link in each project email opens their project in your
+          No. Clients never have to sign up or set a password. The link in each project email opens their project in your
           branded portal, already signed in, where they approve, pay, download and comment on videos. Payment links work
           without a login too.
         </p>

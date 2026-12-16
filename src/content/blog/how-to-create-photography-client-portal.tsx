@@ -276,7 +276,8 @@ export const article: BlogArticle = {
             <p>
               In ShootPortal, a deposit (a percent or a fixed amount) is requested when the client approves the
               proposal. Clients pay by card, wallet or optional ACH straight to your own Stripe account, and ShootPortal
-              takes 0%. Downloads can stay locked until the balance is paid, then unlock and send the receipt
+              takes 0%. Downloads can stay locked until the project is delivered. When a payment clears the balance,
+              the project can move to Delivered on its own, which unlocks downloads, and the receipt goes out
               automatically.
             </p>
           </ProductCallout>
@@ -430,15 +431,15 @@ export const article: BlogArticle = {
               },
               {
                 title: "Connect your Stripe account",
-                body: "Client payments go straight to your own Stripe account. Choose a deposit on approval and whether downloads unlock only after final payment.",
+                body: "Client payments go straight to your own Stripe account. Choose a deposit on approval and whether downloads stay locked until the project is delivered.",
               },
               {
                 title: "Publish your website and town pages",
                 body: (
                   <>
                     Setup builds your business website in one of six designs (Modern, Luxury, Cinematic, Studio,
-                    Architectural or Minimal), live right away with Home, Portfolio, Services, About, FAQ, Service Areas,
-                    Contact and Book a Shoot. Pick your towns by ZIP code and radius or by name, and a page is published for
+                    Architectural or Minimal), live right away with Home, Portfolio, Services, Contact and Book a Shoot,
+                    plus About, FAQ and Service Areas pages you can switch on. Pick your towns by ZIP code and radius or by name, and a page is published for
                     each. A request from any page creates the client and a project and shows an instant estimate, with no
                     account needed.
                   </>
@@ -462,7 +463,8 @@ export const article: BlogArticle = {
             <li>
               <strong>On its own:</strong> a client record and project from each request, an instant estimate from your
               catalog, branded emails at each step, reminders after 24 hours, 3 days or 7 days, deposit requests on
-              approval, receipts, and moving a paid job to Delivered. You can hold any automatic email for review.
+              approval, receipts, and moving a paid job to Delivered. Automatic emails set off by your own actions show a
+              preview first, so you can send or skip them.
             </li>
             <li>
               <strong>In one place:</strong> the proposal, shoot time, messages, media, video review and payment status
@@ -527,7 +529,7 @@ export const article: BlogArticle = {
             </li>
             <li>
               <strong>Review and comment.</strong> Photos come in folders, with favorites. Video plays in the portal, with
-              comments pinned to the frame and numbered versions as you revise.
+              time-stamped comments (optionally pinned to a spot on the frame) and numbered versions as you revise.
             </li>
             <li>
               <strong>Pay and download.</strong> Card, Apple Pay, Google Pay or optional ACH. Then full-size or MLS-size
@@ -540,8 +542,8 @@ export const article: BlogArticle = {
           <p>
             For real estate clients there&apos;s one more step. With the Marketing Kit on, the agent sees an offer for a
             property website and a Social Media Kit built from their photos, included free or sold at your price. Clients
-            can also install the portal to their Home Screen under your business name and get push notifications. On
-            iPhone and iPad, Home Screen web apps have{" "}
+            can also install the portal to their Home Screen under your business name, and they get updates by email and
+            in the portal. Push notifications go to you and your admins: on iPhone and iPad, Home Screen web apps have{" "}
             <Ext href="https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/">
               supported web push notifications since iOS 16.4
             </Ext>
@@ -609,9 +611,9 @@ export const article: BlogArticle = {
               ["Proposal", "Line items, total, deposit terms and expiry date", "Clicks Approve Proposal, or requests changes"],
               ["Deposit", "Amount due on approval", "Pays by card or wallet"],
               ["Shoot and editing", "Plain-language status", "Nothing; no need to ask for updates"],
-              ["Review", "Photos in folders and the video draft (V1, V2)", "Approves items and comments on the video frame"],
+              ["Review", "Photos in folders and the video draft (V1, V2)", "Approves items and leaves time-stamped video comments"],
               ["Final payment", "Remaining balance", "Pays online; downloads unlock if you use that option"],
-              ["Delivery", "All final media", "Downloads files or a ZIP; sends a view-only link to their team"],
+              ["Delivery", "All final media", "Downloads files or a ZIP; you can invite their team with a view-only link"],
             ]}
             note="Illustrative journey based on ShootPortal. The exact steps depend on how you configure it."
           />
@@ -733,11 +735,12 @@ export const article: BlogArticle = {
     {
       question: "Do clients need to download an app to use the portal?",
       answerText:
-        "Not with ShootPortal. The portal runs in any phone or desktop browser. Clients who want to can install it to their Home Screen under your business name and icon, with push notifications, but nothing has to be installed.",
+        "Not with ShootPortal. The portal runs in any phone or desktop browser. Clients who want to can install it to their Home Screen under your business name and icon, but nothing has to be installed. Clients get updates by email and in the portal; push notifications go to you and your admins.",
       answer: (
         <p>
           Not with ShootPortal. The portal runs in any phone or desktop browser. Clients who want to can install it to
-          their Home Screen under your business name and icon, with push notifications, but nothing has to be installed.
+          their Home Screen under your business name and icon, but nothing has to be installed. Clients get updates by
+          email and in the portal; push notifications go to you and your admins.
         </p>
       ),
     },

@@ -39,6 +39,7 @@ export const article: BlogArticle = {
   category: "software-comparisons",
   authorId: "jackson-bridges",
   publishedAt: "2026-12-16",
+  updatedAt: "2026-12-16",
   factsVerifiedAt: "2026-12-16",
   primaryKeyword: "photography estimate software",
   secondaryKeywords: [
@@ -227,7 +228,7 @@ export const article: BlogArticle = {
             ShootPortal is our product and our pick for real estate, drone and video businesses. Clients fill in a
             request with address lookup and your service catalog, and see a preliminary estimate right away, including
             a travel fee by driving distance (per mile after free miles, or by distance tiers, with a maximum above
-            which you quote by hand). You then send the official estimate or proposal, with versions, an expiry date, a
+            which you quote by hand). You then send the official estimate or proposal, with versions, a valid-until date, a
             PDF, and discounts per line item or on the whole estimate. The client approves or requests changes online,
             without creating an account.
           </p>
@@ -416,7 +417,8 @@ export const article: BlogArticle = {
           </p>
           <p>
             In ShootPortal, approval sends the payment link automatically, the project tracks every payment against the
-            proposal, and downloads can stay locked until the balance is paid. Our{" "}
+            proposal, and downloads can stay locked until the project is delivered, which paying the full balance does
+            automatically. Our{" "}
             <SiteLink href="/photography-invoicing-software">photography invoicing software</SiteLink> page shows that
             flow, and our roundup of the best{" "}
             <BlogLink slug="best-photography-invoicing-software">invoicing app for photographers</BlogLink> compares
@@ -514,12 +516,13 @@ export const article: BlogArticle = {
     {
       question: "Should a photography estimate have an expiry date?",
       answerText:
-        "Yes. An expiry date stops a client from approving an old price after your rates or availability have changed. Pick a window that matches how often your prices and calendar change. ShootPortal lets you set an expiry on estimates and proposals, and the free quote builder adds a valid-for date.",
+        "Yes. A stated expiry date tells the client how long the price holds, so an old quote doesn't bind you after your rates or availability change. Pick a window that matches how often your prices and calendar change. ShootPortal shows a valid-until date on proposals, but it doesn't block approval after that date, so send a new version if your prices have changed. The free quote builder adds a valid-for date.",
       answer: (
         <p>
-          Yes. An expiry date stops a client from approving an old price after your rates or availability have changed.
-          Pick a window that matches how often your prices and calendar change. ShootPortal lets you set an expiry on
-          estimates and proposals, and the free quote builder adds a valid-for date.
+          Yes. A stated expiry date tells the client how long the price holds, so an old quote doesn&apos;t bind you
+          after your rates or availability change. Pick a window that matches how often your prices and calendar
+          change. ShootPortal shows a valid-until date on proposals, but it doesn&apos;t block approval after that date,
+          so send a new version if your prices have changed. The free quote builder adds a valid-for date.
         </p>
       ),
     },

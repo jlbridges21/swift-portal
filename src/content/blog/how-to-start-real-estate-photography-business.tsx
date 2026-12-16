@@ -26,7 +26,7 @@ export const article: BlogArticle = {
   category: "real-estate-photography",
   authorId: "jackson-bridges",
   publishedAt: "2026-10-15",
-  updatedAt: "2026-12-05",
+  updatedAt: "2026-12-16",
   primaryKeyword: "how to start a real estate photography business",
   secondaryKeywords: [
     "real estate photography business",
@@ -303,7 +303,7 @@ export const article: BlogArticle = {
           />
           <ProductCallout title="Edit and merge brackets where the listing already lives">
             <p>
-              ShootPortal&apos;s built-in photo editor opens about 40 RAW formats (CR2, CR3, NEF, ARW, RAF, DNG and
+              ShootPortal&apos;s built-in photo editor opens 38 RAW formats (CR2, CR3, NEF, ARW, RAF, DNG and
               more) by editing the full-size image the camera stores in the file, and keeps the RAW original. It merges
               2 to 9 bracketed shots into HDR with auto-align and deghosting, copies adjustments across a batch, and
               saves straight back to the project, so the agent&apos;s gallery updates without an export and re-upload.
@@ -433,7 +433,8 @@ export const article: BlogArticle = {
           <p>
             In ShootPortal, setup builds this site from your services and branding in one of six designs (Modern,
             Luxury, Cinematic, Studio, Architectural or Minimal), and it is live at your ShootPortal address right away.
-            Pages include Home, Portfolio, Services, About, FAQ, Service Areas, Contact and Book a Shoot. Connect your
+            Pages include Home, Portfolio, Services, Contact and Book a Shoot, plus About, FAQ and Service Areas pages
+            you can switch on. Connect your
             own domain when you&apos;re ready, and if you are moving from an old site you can add up to 30 redirects so
             old links still land. The{" "}
             <SiteLink href="/real-estate-photography-website">real estate photography website</SiteLink> page shows all
@@ -451,31 +452,33 @@ export const article: BlogArticle = {
           <p>
             In ShootPortal you pick towns by ZIP code and a radius of 10 to 100 miles, or add them by name, from U.S.
             Census data, up to 1,000 cities. Each page&apos;s copy comes from a written template library (no AI) and
-            mentions only the services you actually sell, plus local portfolio work, reviews, your FAQ and Book a Shoot.
+            mentions only the services you actually sell, plus local portfolio work, your testimonials, your FAQ and Book
+            a Shoot.
             The Service Areas page shows a map of your region with interstates and highway numbers labeled, so an agent
             can see at a glance that you cover their side of the county.
           </p>
           <h3>Let delivered work fill your portfolio</h3>
           <p>
             A new business should add fresh work every week. ShootPortal suggests delivered projects for the
-            portfolio, and one click publishes the photos you choose to your portfolio and the matching city page.
+            portfolio; pick the photos and publish them to your portfolio and the matching city page.
             Property addresses and client names are never shown.
           </p>
           <h3>Technical SEO and the SEO dashboard</h3>
           <p>
             No website can promise rankings, but you can remove the technical reasons a site gets ignored. ShootPortal
             sites include a sitemap, social share images, and structured data describing your business, services and
-            FAQs. When a page changes, Bing and other IndexNow engines are notified right away, and Google picks up the
-            change from your sitemap.
+            FAQs. When a page changes, Bing and other IndexNow engines are notified in a batch about every 10 minutes, and
+            once Search Console is connected, your sitemap is resubmitted to Google.
           </p>
           <Figure caption="Real ShootPortal screen: the SEO & Visibility overview with a setup checklist, recommended actions and website health.">
             <AppScreen view="seo-overview" />
           </Figure>
           <p>
-            The SEO &amp; Visibility dashboard lists every published page with its index status, lets you resubmit your
-            sitemap, and once you connect Google Search Console shows clicks, impressions, positions and the searches
-            that find you. It also includes a Google Business Profile setup guide and a review link with a QR code to
-            hand agents after a great delivery. For the full local playbook, read our guide to{" "}
+            Once you connect Google Search Console, the SEO &amp; Visibility dashboard lists each published page with its
+            index status, lets you resubmit your sitemap, and shows clicks, impressions, positions and the searches that
+            find you. It also includes a Google Business Profile setup guide and a review link with a QR code to hand
+            agents after a great delivery, and once your verified profile is connected you can edit it, reply to reviews
+            and publish posts from the same place. For the full local playbook, read our guide to{" "}
             <BlogLink slug="local-seo-for-real-estate-photographers">local SEO for real estate photographers</BlogLink>{" "}
             or see how{" "}
             <SiteLink href="/local-seo-for-photographers">local SEO for photographers</SiteLink> works in ShootPortal.
@@ -502,14 +505,14 @@ export const article: BlogArticle = {
           <h3>1. A request form with an instant estimate</h3>
           <p>
             Collect everything with the request: address, home size, occupied or vacant, access, package and preferred
-            dates. In ShootPortal, Book a Shoot opens your branded request form with address lookup and your service
-            catalog. When the agent submits, they see a preliminary estimate from your prices, and the client record and
+            dates. In ShootPortal, Book a Shoot opens your branded request form with address lookup, your service
+            catalog, a preferred date and a notes box for details like size and access. When the agent submits, they see a preliminary estimate from your prices, and the client record and
             project are created for you. Clients never create an account or a password.
           </p>
           <h3>2. Travel fees by driving distance</h3>
           <p>
             Set a travel rule now so you never waive a fee because you didn&apos;t want to look it up. ShootPortal
-            prices travel from the real driving distance to the property, not a ZIP code: per mile after a number of free
+            prices travel from the real driving distance between your business address and the property, not a ZIP code: per mile after a number of free
             miles, or by distance tiers (for example, free up to 25 miles, then a flat fee per band). You can set a
             maximum, and addresses outside your service area can require a custom quote instead.
           </p>
@@ -518,7 +521,7 @@ export const article: BlogArticle = {
             Many photographers want to control their own schedule, and that is a perfectly good way to run the
             business. ShootPortal lets you choose. With Instant Booking set to optional or required, the agent picks an
             open time that already accounts for your working hours, service lengths, buffers, existing shoots, Google
-            or Outlook busy times and real drive time between shoots. The time is held for 10 minutes while they
+            or Outlook busy times and estimated drive time between shoots. The time is held for 10 minutes while they
             finish. Prefer control? Turn it off and offer up to three checked times, or propose one time the agent
             accepts or asks to change.
           </p>
@@ -526,7 +529,7 @@ export const article: BlogArticle = {
             <TwoSidedScreens business="project-scheduled" client="phone-booking-times" />
           </Figure>
           <p>
-            Confirmed shoots go on a calendar with drive time between shoots, synced with Google Calendar and
+            Confirmed shoots go on a calendar with drive time between shoots, and are sent to Google Calendar or
             Outlook. See how it fits together on the{" "}
             <SiteLink href="/photography-booking-software">photography booking software</SiteLink> page, or compare tools
             in our roundup of{" "}
@@ -634,7 +637,7 @@ export const article: BlogArticle = {
             <li>
               <strong>Property website:</strong> every delivered listing can become a single-property site in one of
               six designs (Modern, Luxury, Coastal, Architectural, Showcase or Editorial), with status labels from
-              Coming Soon to Sold and an unbranded, MLS-safe version.
+              Coming Soon to Sold and an unbranded switch for MLS use.
             </li>
             <li>
               <strong>Social Media Kit:</strong> 5 posts, 3 Stories, a carousel of up to 10 slides and a print flyer
@@ -643,9 +646,10 @@ export const article: BlogArticle = {
           </ul>
           <ProductCallout title="Include them free or sell them as add-ons">
             <p>
-              Set each product to Included, Paid or Off. The defaults are $49 for the property website and $29 for the
-              Social Media Kit, and you can set a bundle price or change prices per project. The agent sees an offer
-              on delivery and pays by card or adds it to the invoice, and the money goes to you. Learn more on the{" "}
+              Include each product, sell it as a paid add-on or don&apos;t offer it. The defaults are $49 for the
+              property website and $29 for the Social Media Kit, and you can set a bundle price or change prices per
+              project. Once you show the kit to clients, the agent sees the offer in their project and pays by card or
+              adds it to the invoice, and the money goes to you. Learn more on the{" "}
               <SiteLink href="/property-websites">property websites</SiteLink> page, or read{" "}
               <BlogLink slug="how-to-sell-property-websites-to-agents">how to sell property websites to agents</BlogLink>.
             </p>
@@ -694,7 +698,8 @@ export const article: BlogArticle = {
             A second photographer only works if your style is written down: a shot list per package, settings,
             composition rules and an editing guide. Give each person access only to what they need. In ShootPortal,
             staff accounts are not limited, with more than two dozen permissions and presets, assignments per project,
-            per-photographer availability so booking offers the best combined times, and team pay plans by the hour,
+            per-photographer availability so booking gives each open time to the best-placed photographer, and team pay
+            plans by the hour,
             shoot, service, percent, drive time or mileage.
           </p>
           <h3>Automate the routine hand-offs</h3>
@@ -768,7 +773,7 @@ export const article: BlogArticle = {
           </p>
           <p>
             ShootPortal was built around the workflow in this guide. Every listing is one project, and the request,
-            estimate, shoot time, messages, edits, files, payment and listing marketing all live on it. Your website and
+            estimate, shoot time, project-tagged messages, edits, files, payment and listing marketing all live on it. Your website and
             city pages feed that same project list, so a search turns into a booked job without retyping anything.
           </p>
           <AllInOnePlatform intro="Everything a new real estate photography business runs on, from the website and city pages that get you found to the listing marketing that brings agents back, on one subscription." />

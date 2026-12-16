@@ -119,7 +119,7 @@ export const GLOSSARY: readonly GlossaryTerm[] = [
     group: "editing",
     definition:
       "An unprocessed image file straight from the camera sensor, such as CR3, NEF or ARW. RAW files hold more highlight and shadow detail than JPEGs and allow more editing latitude, at the cost of larger files.",
-    link: { href: "/real-estate-photo-editor", label: "Edit RAW files and merge HDR brackets" },
+    link: { href: "/real-estate-photo-editor", label: "Edit RAW previews and merge HDR brackets" },
   },
   {
     slug: "window-pull",
@@ -171,7 +171,7 @@ export const GLOSSARY: readonly GlossaryTerm[] = [
     group: "listing-media",
     definition:
       "Branded versions of a property website or video show the agent's name, photo and contact details. Unbranded versions remove them so they can be posted on an MLS that prohibits agent branding.",
-    link: { href: "/property-websites", label: "Property websites with an unbranded version" },
+    link: { href: "/property-websites", label: "Property websites with an unbranded mode" },
   },
   {
     slug: "property-website",

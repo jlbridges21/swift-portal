@@ -55,7 +55,8 @@ export const article: BlogArticle = {
     points: [
       <>
         <strong>Real estate, drone, or brand videographer delivering to clients?</strong> ShootPortal (our product).
-        Clients comment on the frame, approve each version, pay, and download on one project in your branded portal,
+        Clients leave time-stamped comments, approve the final cut, pay, and download on one project in your branded
+        portal,
         with no account to create. Video review is included in the plan, with no per-user add-on.
       </>,
       <>
@@ -63,8 +64,8 @@ export const article: BlogArticle = {
         subscription and the separate invoice and transfer link that go with it.
       </>,
       <>
-        <strong>Want clients to stop sending notes by text?</strong> Time-stamped comments pinned to a spot on the
-        frame, threaded replies, resolve and reopen, and numbered versions work from a phone, with no app to install.
+        <strong>Want clients to stop sending notes by text?</strong> Time-stamped comments, optionally pinned to a
+        spot on the frame, threaded replies, resolve and reopen, and numbered versions work from a phone, with no app to install.
       </>,
       <>
         <strong>Comparing the dedicated review suites?</strong> Frame.io, Dropbox Replay, Vimeo, Wipster, Krock.io,
@@ -145,10 +146,10 @@ export const article: BlogArticle = {
               ]}
             />
           </Figure>
-          <ProductCallout title="Every note on the frame, every round on the project">
+          <ProductCallout title="Every note on the timeline, every round on the project">
             <p>
-              Clients open the video from a one-click link in their email, pause, click the spot that needs work, and
-              type. Each comment carries its timestamp and version, sits in one list you can reply to and resolve, and
+              Clients open the video from a one-click link in their email, pause, click the spot that needs work if
+              they want, and type. Each comment carries its timestamp and version, sits in one list you can reply to and resolve, and
               stays on the project next to the proposal and invoice. Notifications are batched, so ten comments
               don&apos;t mean ten emails.
             </p>
@@ -290,12 +291,12 @@ export const article: BlogArticle = {
             }
             bestFor="Real estate, drone, and brand videographers who deliver to clients directly and want feedback, approval, payment, and final files in one branded place."
             pros={[
-              "Time-stamped comments pinned to a spot on the frame (\"Add mark\")",
+              "Time-stamped comments, with an optional pin on the frame (\"Add mark\")",
               "Threaded replies, and comments you resolve or reopen",
               "Numbered versions (V1, V2 · Latest) on the same deliverable, with earlier notes kept",
               "Clients approve each deliverable or request changes with written feedback",
               "Live updates and batched email notifications instead of one email per note",
-              "The same project holds the proposal, messages, Stripe payment, and final downloads, which can stay locked until the balance is paid",
+              "The same project holds the proposal, Stripe payment, and final downloads, which can stay locked until the balance is paid",
               "Included in the plan, with staff accounts that are not limited, not billed per reviewer or per member",
             ]}
             cons={[
@@ -312,7 +313,7 @@ export const article: BlogArticle = {
             </p>
             <p>
               What sets it apart is everything around the review. The same project holds the proposal the client
-              approved, the messages, the payment request, and the final files, alongside the listing photos, drone
+              approved, the payment request, and the final files, alongside the listing photos, drone
               stills, and Matterport, Kuula or CloudPano tours. Clients can watch and comment while downloads stay locked until the final
               payment, then download the master in one click. No review link from one tool, invoice from another, and
               transfer link from a third.
@@ -332,7 +333,7 @@ export const article: BlogArticle = {
           <InlineCta
             trialDays={ctx.trialDays}
             title="Replace your review add-on, invoice app, and transfer link"
-            body="Run your next listing video through one project: the client comments on the frame, approves V2, pays, and downloads, all under your brand."
+            body="Run your next listing video through one project: the client leaves time-stamped comments, approves the final cut, pays, and downloads, all under your brand."
           />
 
           <ToolCard
@@ -582,7 +583,7 @@ export const article: BlogArticle = {
             highlightColumn={3}
             rows={[
               ["How it's billed", "$10/user/mo add-on (annual), on top of a Dropbox Plus or higher plan", "$15/member/mo", ctx.studioMonthly ? `Included in the ${ctx.studioMonthly}/mo plan, no per-user add-on` : "Included in the plan, no per-user add-on"],
-              ["Time-stamped client comments", <Yes key="r1" />, <Yes key="r2" />, <Yes key="r3">Pinned to a spot on the frame</Yes>],
+              ["Time-stamped client comments", <Yes key="r1" />, <Yes key="r2" />, <Yes key="r3">Optional pin on the frame</Yes>],
               ["Versions", <Yes key="r5">Compare</Yes>, <Yes key="r6">Stacks + compare</Yes>, <Yes key="r7">Numbered, earlier notes kept</Yes>],
               ["Client approval", <Yes key="r8" />, "Not stated on pricing page", <Yes key="r9">Approve or request changes</Yes>],
               ["Proposal and invoice on the same project", <No key="r10" />, <No key="r11" />, <Yes key="r12" />],
@@ -597,7 +598,7 @@ export const article: BlogArticle = {
             the film, leave notes, approve, pay, and download. There&apos;s no Dropbox or Frame.io account to think
             about and no app to install.
           </p>
-          <Figure caption="Real ShootPortal screen: the branded Video Review email clients receive, one of the automated emails you can edit, so feedback requests go out without you writing them.">
+          <Figure caption="Real ShootPortal screen: the Automated Emails settings, where you edit the branded emails clients receive at each project step. Video review comment notifications go out on their own, batched.">
             <AppScreen view="automated-emails" />
           </Figure>
         </>
@@ -663,8 +664,8 @@ export const article: BlogArticle = {
             video.
           </p>
           <p>
-            Putting review inside the client project closes those gaps. The feedback thread sits next to the messages
-            and the proposal, so scope questions are easy to settle. Approval leads straight to the payment request. And
+            Putting review inside the client project closes those gaps. The feedback thread sits next to the approved
+            proposal, so scope questions are easy to settle. Approval leads straight to the payment request. And
             delivery can wait on payment without you policing it by hand.
           </p>
           <ComparisonTable
@@ -673,7 +674,7 @@ export const article: BlogArticle = {
             highlightColumn={2}
             rows={[
               ["Scope", "Estimate lives in email or another app", "Approved proposal (versioned, with PDF) on the project"],
-              ["Feedback", "Comments in the review tool", "Time-stamped comments pinned to the frame, threaded, resolve or reopen"],
+              ["Feedback", "Comments in the review tool", "Time-stamped comments with an optional pin on the frame, threaded, resolve or reopen"],
               ["Versions", "Version stack in the review tool", "Numbered versions on the same deliverable"],
               ["Approval", "Status in the review tool; you remember to invoice", "Client approves or requests changes on the deliverable"],
               ["Payment", "Invoice from a separate tool", "Payment request from the project via Stripe, to your own account"],
@@ -709,7 +710,7 @@ export const article: BlogArticle = {
               {
                 who: "Drone operators",
                 pick: "ShootPortal",
-                why: "Aerial video, stills, and 3D or mapping links on one project, with feedback pinned to the frame.",
+                why: "Aerial video, stills, and 3D or mapping links on one project, with time-stamped feedback.",
               },
               {
                 who: "Replacing Dropbox Replay or Frame.io",
@@ -724,7 +725,7 @@ export const article: BlogArticle = {
               {
                 who: "Co-listing agents and brand managers",
                 pick: "ShootPortal",
-                why: "Invite extra reviewers by email with an expiry date, and they can leave comments on the frame too.",
+                why: "Invite extra reviewers by email with an expiry date, and they can leave time-stamped comments too.",
               },
             ]}
           />
@@ -747,7 +748,7 @@ export const article: BlogArticle = {
           <p>
             The best video review software for videographers who deliver to clients is the one that also gets the job
             approved, paid, and delivered. For real estate, drone, and brand videographers, that&apos;s ShootPortal:
-            comments pinned to the frame, numbered versions, and approvals on the same project as the proposal, the
+            time-stamped comments, numbered versions, and approvals on the same project as the proposal, the
             Stripe payment, and the final download, under your own brand.
           </p>
           <p>
@@ -800,11 +801,11 @@ export const article: BlogArticle = {
     {
       question: "What is the best Dropbox Replay alternative for real estate videographers?",
       answerText:
-        "ShootPortal. It keeps what clients use Replay for, time-stamped comments pinned to the frame, numbered versions, and approvals, and adds the proposal, Stripe payment, and branded delivery on the same project. It's included in the plan rather than billed as a per-user add-on on top of a Dropbox subscription.",
+        "ShootPortal. It keeps what clients use Replay for, time-stamped comments (with an optional pin on the frame), numbered versions, and approvals, and adds the proposal, Stripe payment, and branded delivery on the same project. It's included in the plan rather than billed as a per-user add-on on top of a Dropbox subscription.",
       answer: (
         <p>
-          ShootPortal. It keeps what clients use Replay for, time-stamped comments pinned to the frame, numbered
-          versions, and approvals, and adds the proposal, Stripe payment, and branded delivery on the same project.
+          ShootPortal. It keeps what clients use Replay for, time-stamped comments (with an optional pin on the
+          frame), numbered versions, and approvals, and adds the proposal, Stripe payment, and branded delivery on the same project.
           It&apos;s included in the plan rather than billed as a per-user add-on on top of a Dropbox subscription.
         </p>
       ),
@@ -812,12 +813,12 @@ export const article: BlogArticle = {
     {
       question: "Do clients need an account to leave video feedback?",
       answerText:
-        "Frame.io, Vimeo, Dropbox Replay, Wipster, and Ziflow let reviewers comment from a link, and Filestage asks only for an email. MediaSilo requires a free reviewer account to comment or approve. ShootPortal clients never create an account or a password: the link in each project email opens their project in your branded portal, already signed in, where they comment, approve, pay, and download. Others, like a co-listing agent, can comment from an email invite with an expiry date.",
+        "Frame.io, Vimeo, Dropbox Replay, Wipster, and Ziflow let reviewers comment from a link, and Filestage asks only for an email. MediaSilo requires a free reviewer account to comment or approve. ShootPortal clients never need to create an account or a password: the link in each project email opens their project in your branded portal, already signed in, where they comment, approve, pay, and download. Others, like a co-listing agent, can comment from an email invite with an expiry date.",
       answer: (
         <p>
           Frame.io, Vimeo, Dropbox Replay, Wipster, and Ziflow let reviewers comment from a link, and Filestage asks only
           for an email. MediaSilo requires a free reviewer account to comment or approve. ShootPortal clients never
-          create an account or a password: the link in each project email opens their project in your branded portal,
+          need to create an account or a password: the link in each project email opens their project in your branded portal,
           already signed in, where they comment, approve, pay, and download. Others, like a co-listing agent, can comment
           from an email invite with an expiry date.
         </p>
@@ -838,12 +839,12 @@ export const article: BlogArticle = {
     {
       question: "Does ShootPortal integrate with Premiere Pro or DaVinci Resolve?",
       answerText:
-        "ShootPortal isn't an editor plugin. You export from Premiere Pro, DaVinci Resolve, Final Cut Pro, or any other editor and upload the cut to the client's project, where the client leaves time-stamped comments pinned to the frame, you reply and resolve them, and new cuts become numbered versions. It's built for the client-facing round of review, approval, payment, and delivery.",
+        "ShootPortal isn't an editor plugin. You export from Premiere Pro, DaVinci Resolve, Final Cut Pro, or any other editor and upload the cut to the client's project, where the client leaves time-stamped comments, optionally pinned to a spot on the frame, you reply and resolve them, and new cuts become numbered versions. It's built for the client-facing round of review, approval, payment, and delivery.",
       answer: (
         <p>
           ShootPortal isn&apos;t an editor plugin. You export from Premiere Pro, DaVinci Resolve, Final Cut Pro, or any
-          other editor and upload the cut to the client&apos;s project, where the client leaves time-stamped comments
-          pinned to the frame, you reply and resolve them, and new cuts become numbered versions. It&apos;s built for
+          other editor and upload the cut to the client&apos;s project, where the client leaves time-stamped comments,
+          optionally pinned to a spot on the frame, you reply and resolve them, and new cuts become numbered versions. It&apos;s built for
           the client-facing round of review, approval, payment, and delivery.
         </p>
       ),
@@ -875,7 +876,7 @@ export const article: BlogArticle = {
   related: ["best-photo-video-delivery-platforms", "how-to-send-large-video-files-to-clients", "photography-workflow-automation"],
   cta: {
     title: "Drop the review add-on. Get approved, paid, and delivered on one project.",
-    body: "Clients comment on the frame, approve each version, pay, and download in a portal branded to your business, with video review included in one plan.",
+    body: "Clients leave time-stamped comments, approve the final cut, pay, and download in a portal branded to your business, with video review included in one plan.",
     secondaryHref: "/how-it-works",
     secondaryLabel: "See how it works",
   },

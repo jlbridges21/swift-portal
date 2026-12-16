@@ -168,7 +168,7 @@ export default async function HowItWorksPage() {
               className="mt-10"
               steps={[
                 { title: "Searched on Google", body: "“Real estate photographer in Orange Beach.” Your city page is built for that search." },
-                { title: "Lands on your site", body: "Your website and city pages show your services, local work, and reviews." },
+                { title: "Lands on your site", body: "Your website and city pages show your services, local work, and testimonials." },
                 { title: "Books a time", body: "An instant estimate, then an open time that fits your route and calendar." },
                 { title: "Project created", body: "The client, address, services, and shoot time are on one project, ready to run." },
               ]}
@@ -217,7 +217,7 @@ export default async function HowItWorksPage() {
               className="mt-10"
               steps={[
                 { title: "Delivered", body: "The client pays and downloads. Files unlock automatically if you want them to." },
-                { title: "Suggested for your portfolio", body: "The project waits under Portfolio → Suggested. One click adds it, with the photos you choose." },
+                { title: "Suggested for your portfolio", body: "The project waits under Portfolio → Suggested. You add it with the photos you choose." },
                 { title: "On your website", body: "It shows in your portfolio and on the matching city page. Addresses and clients stay private." },
                 { title: "Offer a property website", body: "The agent sees the listing site and social kit, built from your photos, and unlocks them." },
               ]}
@@ -312,7 +312,7 @@ export default async function HowItWorksPage() {
               </p>
               <ul className="mt-6 space-y-3">
                 {[
-                  "A request creates the project, the client account, and a confirmation email",
+                  "A request creates the project, the client record, and a confirmation email",
                   "A preliminary estimate can go out the moment the request arrives",
                   "Approving a proposal can create the payment link",
                   "Payment sends a receipt and can open the downloads",
@@ -387,8 +387,8 @@ export default async function HowItWorksPage() {
                 q: "When do downloads unlock?",
                 a: (
                   <p>
-                    You decide. Files can be ready to download as soon as you deliver, or locked until the client pays. When the payment comes
-                    in, the downloads unlock and the client gets a receipt.
+                    You decide. Files can be ready to download right away, or locked until the project is delivered. When a payment clears the
+                    full balance, the project can move to Delivered on its own, the downloads unlock, and the client gets a receipt.
                   </p>
                 ),
               },
@@ -396,7 +396,7 @@ export default async function HowItWorksPage() {
                 q: "How do I deliver video for review?",
                 a: (
                   <p>
-                    Upload the video to the project. The client leaves time-stamped comments pinned to the frame, you reply and resolve them,
+                    Upload the video to the project. The client leaves time-stamped comments, optionally pinned to a spot on the frame, you reply and resolve them,
                     then upload the next numbered version. The client approves each deliverable when it&apos;s right.{" "}
                     <Link href="/video-review-approval-software">How video review works</Link>.
                   </p>

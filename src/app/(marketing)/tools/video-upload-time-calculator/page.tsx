@@ -213,8 +213,8 @@ export default async function VideoUploadTimeCalculatorPage() {
           </p>
           <p>
             ShootPortal&apos;s <Link href="/photo-video-delivery-software">photo and video delivery software</Link> delivers through a branded client portal
-            with full-size, MLS-size and ZIP downloads, optionally unlocked after payment. Clients can leave time-stamped comments pinned to the frame on
-            videos, and you can share public video pages or an embeddable player.
+            with full-size, MLS-size and ZIP downloads that can stay locked until the balance is paid. Clients can leave time-stamped comments on videos,
+            with an optional point on the frame, and you can share public video pages or an embeddable player.
           </p>
         </Guide>
 
@@ -229,7 +229,7 @@ export default async function VideoUploadTimeCalculatorPage() {
             ctaId="toolpage:upload-time:final"
             ctx={ctx}
             title="Upload once. Deliver it properly."
-            body="ShootPortal gives every client a branded portal for photos and video, with time-stamped video comments, downloads you can unlock after payment, and invoices in the same place."
+            body="ShootPortal gives every client a branded portal for photos and video, with time-stamped video comments, downloads that can stay locked until the balance is paid, and invoices in the same place."
             secondary={{ href: "/photo-video-delivery-software", label: "Delivery software" }}
           />
         </div>

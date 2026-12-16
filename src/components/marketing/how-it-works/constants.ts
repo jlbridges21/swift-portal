@@ -27,7 +27,7 @@ export const HOW_IT_WORKS_STAGES = [
     key: "schedule",
     title: "Schedule",
     lead: "Put the shoot on the calendar.",
-    body: "The client books an open time or picks from times you offer. The shoot syncs to your Google or Outlook calendar and stays on the project.",
+    body: "The client books an open time or picks from times you offer. The shoot is added to your Google or Outlook calendar and stays on the project.",
     panelTitle: "Scheduled",
     panelHint: "Instant Booking: the client picks an open time",
   },
@@ -51,7 +51,7 @@ export const HOW_IT_WORKS_STAGES = [
     key: "pay",
     title: "Pay",
     lead: "Send the invoice and collect payment.",
-    body: "Clients pay by card, wallet or bank from the portal, straight to your Stripe. Files can stay locked until they pay.",
+    body: "Clients pay by card, wallet or bank from the portal, straight to your Stripe. Files can stay locked until the job is delivered.",
     panelTitle: "Paid",
     panelHint: "85 Dune Crest Way · Pay Now, $225",
   },
@@ -100,11 +100,11 @@ export const AFTER_ITEMS = [
 export const OUTCOME_CARDS = [
   {
     before: "Lockbox codes and access notes lost in a text thread",
-    after: "Notes from the request and every message, saved on the project",
+    after: "Notes from the request on the project, and every message in one thread per client",
   },
   {
     before: "Chasing clients for payment after delivery",
-    after: "Downloads can unlock when the client pays, and receipts go out automatically",
+    after: "Downloads can stay locked until full payment delivers the job, and receipts go out automatically",
   },
   {
     before: "\u201cWhich folder was that listing in?\u201d",

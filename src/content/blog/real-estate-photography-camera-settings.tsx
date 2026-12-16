@@ -373,7 +373,7 @@ export const article: BlogArticle = {
   related: ["hdr-real-estate-photography", "flambient-photography", "best-camera-for-real-estate-photography"],
   cta: {
     title: "Merge tonight's brackets and send the gallery before morning.",
-    body: "Open RAW files in the browser, merge 2 to 9 brackets into HDR, and deliver full-size and MLS-size photos in a branded portal. ShootPortal takes 0% of your payments.",
+    body: "Open RAW files in the browser through the full-size JPEG inside each one, merge 2 to 9 brackets into HDR, and deliver full-size and MLS-size photos in a branded portal. ShootPortal takes 0% of your payments.",
     secondaryHref: "/how-it-works",
     secondaryLabel: "See how it works",
   },

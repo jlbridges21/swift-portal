@@ -47,12 +47,12 @@ export default async function VideoReviewApprovalSoftwarePage() {
           eyebrow="Video review and approval software"
           title={
             <>
-              Video review software where feedback <GradientText>lands on the exact frame</GradientText>
+              Video review software where feedback <GradientText>lands on the exact moment</GradientText>
             </>
           }
           subtitle={
             <>
-              Clients pause your video and leave a note on the exact second and spot in the frame. You reply, resolve what&apos;s done, post
+              Clients pause your video and leave a note on the exact second, pinned to a spot in the frame if they want. You reply, resolve what&apos;s done, post
               the next version, and deliver the approved video from the same project.
             </>
           }
@@ -107,7 +107,7 @@ export default async function VideoReviewApprovalSoftwarePage() {
               bullets={[
                 "Threaded replies on each comment",
                 "Your client, your team, and people you invite by email can comment, with no account to create",
-                "New comments and replies notify the other side by email, push, and in-app, grouped instead of one per comment",
+                "New comments and replies notify the other side by email and in-app (plus push for owners and admins), grouped instead of one per comment",
               ]}
               visual={<ShowcaseImage image={MEDIA.videoReview.features} />}
               caption={REAL_CAPTURE_NOTE}
@@ -188,7 +188,7 @@ export default async function VideoReviewApprovalSoftwarePage() {
               q: "Do clients need an account to leave feedback?",
               a: (
                 <p>
-                  No. Clients never create an account or a password. The link in each project email opens the project already signed in, so the
+                  No. Clients don&apos;t need to create an account or a password. The link in each project email opens the project already signed in, so the
                   client can comment right away. People you invite by email can comment the same way. A view-only link lets anyone watch the
                   video, but not comment.
                 </p>
@@ -205,7 +205,7 @@ export default async function VideoReviewApprovalSoftwarePage() {
             },
             {
               q: "What video formats and sizes are supported?",
-              a: <p>MP4, MOV, and M4V files up to 5 GB each, uploaded with resumable uploads. Playback uses the browser&apos;s built-in video player.</p>,
+              a: <p>MP4, MOV, and M4V files up to 5 GB each, uploaded with resumable uploads. The review page plays your original file, with a 1080p stream one tap away, and the project viewer offers Watch in 4K when the source is larger than 1080p.</p>,
             },
             {
               q: "Can I draw on the frame?",

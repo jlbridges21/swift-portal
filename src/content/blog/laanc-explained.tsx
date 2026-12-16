@@ -306,7 +306,7 @@ export const article: BlogArticle = {
           </p>
           <ProductCallout title="Quote the airport-area shoot before you file" href="/how-it-works">
             <p>
-              In ShootPortal, send an estimate with a separate line for airspace planning, set an expiry date, and let the
+              In ShootPortal, send an estimate with a separate line for airspace planning, show a valid-until date, and let the
               agent approve it online. If the plan changes after a denied request, send a new version instead of starting
               over.
             </p>
@@ -392,7 +392,7 @@ export const article: BlogArticle = {
   related: ["drone-airspace-classes", "real-estate-drone-photography-pricing", "part-107-study-guide"],
   cta: {
     title: "Spend your time on the airspace, not the admin.",
-    body: "Clients request the shoot and see an instant estimate, you book it around real drive time, and the aerials go out in a branded gallery that unlocks downloads when the invoice is paid.",
+    body: "Clients request the shoot and see an instant estimate, you book it around real drive time, and the aerials go out in a branded gallery that can unlock downloads when the balance is paid.",
     secondaryHref: "/how-it-works",
     secondaryLabel: "See how it works",
   },

@@ -277,7 +277,7 @@ export const article: BlogArticle = {
           </p>
           <TrialCard
             trialDays={ctx.trialDays}
-            title="Hold the date only when the deposit is paid"
+            title="Take the deposit as soon as the quote is approved"
             body={
               <>
                 Send a proposal with your deposit terms, take the deposit on approval, and keep the signed policy in the
@@ -352,7 +352,7 @@ export const article: BlogArticle = {
     "late-payment-email-templates-photographers",
   ],
   cta: {
-    title: "Hold the date only when the deposit is paid",
+    title: "Take the deposit as soon as the quote is approved",
     body: "Send a proposal with your deposit terms, take the deposit when the client approves, and keep the signed policy in the project's Files.",
     secondaryHref: "/how-it-works",
     secondaryLabel: "See how it works",

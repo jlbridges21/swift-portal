@@ -359,7 +359,7 @@ export const article: BlogArticle = {
             or the provider&apos;s embed code to the project, and Matterport, Kuula and CloudPano tours, plus 3D model
             embeds, appear in the branded client portal next to the photos and video. Every delivered listing can also
             become a property website in one of six designs, built from the project&apos;s photos, video and tours, with
-            an unbranded, MLS-safe version.
+            an unbranded switch that hides the agent details and logo for MLS use.
           </p>
           <Figure caption="Real ShootPortal screen from the Coastal Light Media demo account: a single-property website in the Showcase design with the hero photo, price, address and agent contact.">
             <AppScreen view="property-website" />
@@ -367,7 +367,7 @@ export const article: BlogArticle = {
           <ProductCallout title="Put the tour, photos and video on one property website" href="/signup" linkLabel={ctx.trialDays > 0 ? `Try it free for ${ctx.trialDays} days` : "Try ShootPortal"}>
             <p>
               Deliver the listing through your branded portal, then publish a property website from the same project,
-              with the tour embedded and a separate unbranded version for the MLS.
+              with the tour embedded. Switch the site to unbranded when it needs to go on the MLS.
             </p>
           </ProductCallout>
           <p>

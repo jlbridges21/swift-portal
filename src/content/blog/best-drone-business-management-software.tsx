@@ -61,8 +61,8 @@ export const article: BlogArticle = {
         project, under your brand, at one flat price.
       </>,
       <>
-        <strong>It replaces Dropbox Replay or Frame.io.</strong> Clients pin comments to the exact second and spot on
-        the frame, you post numbered versions, and the approval sits next to the invoice.
+        <strong>It replaces Dropbox Replay or Frame.io.</strong> Clients leave comments at the exact second, optionally
+        pinned to a spot on the frame, you post numbered versions, and the approval sits next to the invoice.
       </>,
       <>
         <strong>Keep your flight app alongside it.</strong> Aloft, AirData, and DroneLogbook handle airspace, logs,
@@ -290,9 +290,10 @@ export const article: BlogArticle = {
           <h3>Rescheduling without a phone tag marathon</h3>
           <p>
             Weather means you&apos;ll move shoots. The useful question isn&apos;t &quot;does it have a calendar?&quot;
-            but &quot;how many messages does a reschedule take?&quot; A flow where you offer a few new times and the
-            client picks one in one place saves real time over texting. Many pilots never let clients self-book at
-            all, and that&apos;s fine: offering up to 3 checked times keeps the weather call with you.
+            but &quot;how many messages does a reschedule take?&quot; A flow where you propose the new time and the
+            client confirms it in one place saves real time over texting. Many pilots never let clients self-book at
+            all, and that&apos;s fine: offering up to 3 checked times for the first booking keeps the weather call with
+            you.
           </p>
           <h3>Deposits and payment tied to delivery</h3>
           <p>
@@ -318,8 +319,8 @@ export const article: BlogArticle = {
           </p>
           <ProductCallout title="Video review on the same project as the invoice">
             <p>
-              Clients pin comments to the exact second and spot on the frame, you reply in threads and mark notes
-              resolved, and each cut is a numbered version. Approvals, payment, and the final download all happen on
+              Clients leave comments at the exact second, optionally pinned to a spot on the frame, you reply in threads
+              and mark notes resolved, and each cut is a numbered version. Approvals, payment, and the final download all happen on
               the same project, with no extra seat to pay for.
             </p>
           </ProductCallout>
@@ -374,7 +375,7 @@ export const article: BlogArticle = {
                 <Yes key="a">Six designs; up to 1,000 town pages</Yes>,
                 <Yes key="b">Photos, video, 3D/map embeds</Yes>,
                 <Yes key="b1">By driving distance</Yes>,
-                <Yes key="b2">Pinned to the frame</Yes>,
+                <Yes key="b2">Time-stamped, optional point on the frame</Yes>,
                 <Yes key="b3">Optional</Yes>,
                 <No key="c" />,
               ],
@@ -434,12 +435,12 @@ export const article: BlogArticle = {
             bestFor="Our pick for solo pilots and small teams doing aerial photo, video, mapping, and real estate work who want their website, quoting, rescheduling, video review, payment, and delivery in one place."
             pros={[
               "Business website in six designs with portfolio, services and Book a Shoot on your own domain, plus a page for each town you serve; every request creates the client, the project and an instant estimate",
-              "Versioned proposals with expiry dates and PDFs, plus travel fees by driving distance (per mile with free miles, or tiers, with a maximum fee); far addresses can require a quote",
-              "Optional Instant Booking: clients pick an open time checked against your hours, service lengths, buffers, existing shoots, Google and Outlook busy times and real drive time; or offer up to 3 checked times for weather moves",
-              "Video review that replaces Dropbox Replay or Frame.io: comments pinned to the second and the spot on the frame, threaded replies, resolve and reopen, numbered versions",
+              "Versioned proposals with PDFs, plus travel fees by driving distance (per mile with free miles, or tiers, with a maximum fee); far addresses can require a quote",
+              "Optional Instant Booking: clients pick an open time checked against your hours, service lengths, buffers, existing shoots, Google and Outlook busy times and real drive time; or offer up to 3 checked times, and propose a new time the client confirms when weather moves a shoot",
+              "Video review that replaces Dropbox Replay or Frame.io: comments pinned to the second, with an optional point on the frame, threaded replies, resolve and reopen, numbered versions",
               "Deliver photos, video, Kuula tours, and 3D or map embeds from DroneDeploy, PIX4Dcloud, Agisoft Cloud, Matterport, Polycam, ArcGIS, Cesium and others",
               "Deposits on approval and optional download unlock after final payment, paid into your own Stripe account",
-              "Built-in photo editor that opens drone RAW (DJI DNG) and merges 2 to 9 brackets into HDR",
+              "Built-in photo editor that opens drone RAW (DJI DNG) by editing the preview image stored in the file, and merges 2 to 9 brackets into HDR",
               "Property website (six designs) and Social Media Kit for real estate aerial jobs, included free or sold to the agent as add-ons",
             ]}
             cons={[
@@ -459,22 +460,22 @@ export const article: BlogArticle = {
             <p>
               Here&apos;s how a typical commercial job moves. The client approves the proposal in one click, and a
               deposit request can go out automatically. The client picks an open shoot time with Instant Booking (if you
-              turn it on), or you offer up to three checked times. When the wind forecast kills the day, you offer new times and the client picks one,
-              with the exchange kept on the project instead of in a text thread. After the flight, you upload the edit, the stills, and the DroneDeploy or Pix4D link, and
+              turn it on), or you offer up to three checked times. When the wind forecast kills the day, you propose a new time and the client confirms
+              it or asks for a different one, with the exchange kept on the project instead of in a text thread. After the flight, you upload the edit, the stills, and the DroneDeploy or Pix4D link, and
               touch up any stills in the built-in photo editor without leaving the project.
             </p>
             <p>
               The client approves each deliverable or sends written feedback, and pins video comments to the exact
-              second and spot on the frame. You reply, resolve, and upload version 2; they see it as V2 · Latest and
+              second, optionally marking a spot on the frame. You reply, resolve, and upload version 2; they see it as V2 · Latest and
               approve. They pay the balance by card, Apple Pay or Google Pay straight to your Stripe account (ShootPortal
-              takes 0%), and the full-size files, a ZIP or MLS-size copies unlock automatically.
+              takes 0%), and with download unlocking turned on, the full-size files, a ZIP or MLS-size copies unlock automatically.
             </p>
             <Figure caption="Left: a flyover film on version 2 with the client's time-stamped comments, your replies, and Resolve buttons. Right: what the client sees on their phone, no app to install and no Dropbox Replay or Frame.io seat to pay for.">
               <TwoSidedScreens business="video-review" client="phone-video-review" />
             </Figure>
             <p>
-              The point is that the estimate, shoot time, messages, files, feedback, and payment status sit on the same
-              project. When a client asks &quot;where are we?&quot;, you open one page instead of searching email, a
+              The point is that the estimate, shoot time, files, feedback, and payment status sit on the same project,
+              and your message thread with the client can be tagged to it. When a client asks &quot;where are we?&quot;, you open one page instead of searching email, a
               calendar, a drive folder, a review tool, and Stripe.
             </p>
           </ToolCard>
@@ -640,7 +641,7 @@ export const article: BlogArticle = {
           <InlineCta
             trialDays={ctx.trialDays}
             title="Cancel the review tool, the website builder, and the cloud drive"
-            body="ShootPortal runs your website, proposals with travel fees, weather reschedules, frame-pinned video review, payments, and delivery in one branded portal. Keep your flight app; replace the rest."
+            body="ShootPortal runs your website, proposals with travel fees, weather reschedules, time-stamped video review, payments, and delivery in one branded portal. Keep your flight app; replace the rest."
           />
         </>
       ),
@@ -666,7 +667,7 @@ export const article: BlogArticle = {
               },
               {
                 who: "Pilots who deliver video",
-                why: "Clients leave time-stamped comments pinned to the frame, you upload numbered versions, and each round stays attached to the job, so you can cancel the separate review tool.",
+                why: "Clients leave time-stamped comments, optionally pinned to a spot on the frame, you upload numbered versions, and each round stays attached to the job, so you can cancel the separate review tool.",
               },
               {
                 who: "Mapping and inspection operators",
@@ -700,7 +701,7 @@ export const article: BlogArticle = {
           <p>
             What&apos;s automated versus what you still do: preliminary estimates and travel fees are calculated for
             you, branded emails go out at each stage, projects can advance on their own when a payment lands, and
-            reminders go out for proposals, scheduling, review, and payment. You still decide when to fly, upload the
+            follow-up reminders can go out for proposals, scheduling, review, and payment. You still decide when to fly, upload the
             files, and choose whether downloads unlock only after payment.
           </p>
           <AllInOnePlatform
@@ -711,7 +712,7 @@ export const article: BlogArticle = {
           <TrialCard
             trialDays={ctx.trialDays}
             title="Put your next aerial job through ShootPortal"
-            body="Add your services and travel-fee rule, connect your own Stripe account, publish your website, then send one real proposal, book the shoot time, and deliver the edit and map embed with frame-pinned review, all through your branded portal."
+            body="Add your services and travel-fee rule, connect your own Stripe account, publish your website, then send one real proposal, book the shoot time, and deliver the edit and map embed with time-stamped review, all through your branded portal."
           />
           <p>
             See how the client side of drone work runs in ShootPortal on our{" "}
@@ -740,7 +741,7 @@ export const article: BlogArticle = {
             <li>
               <strong>A page for each town you serve.</strong> Pick towns by ZIP and radius (10 to 100 miles) or by name,
               from U.S. Census data, up to 1,000. Each page is written from a template library (no AI), mentions only the
-              services you sell, and shows local portfolio work, reviews, an FAQ and Book a Shoot.
+              services you sell, and shows local portfolio work, your testimonials, an FAQ and Book a Shoot.
             </li>
             <li>
               <strong>A map of where you fly.</strong> The service area map labels interstates and highway numbers, which
@@ -753,7 +754,8 @@ export const article: BlogArticle = {
             </li>
             <li>
               <strong>Technical SEO you don&apos;t have to think about.</strong> A sitemap, business, service and FAQ
-              structured data, and search engines notified when pages change. The SEO &amp; Visibility dashboard shows
+              structured data, and Bing and other IndexNow engines notified within about 10 minutes of a change
+              (Google gets your updated sitemap once Search Console is connected). The SEO &amp; Visibility dashboard shows
               every published page with its index status and, once you connect Google Search Console, clicks,
               impressions and top searches.
             </li>
@@ -811,7 +813,7 @@ export const article: BlogArticle = {
               {
                 who: "Custom aerial video, photo, and mapping jobs",
                 pick: "ShootPortal",
-                why: "Travel-fee estimates, frame-accurate video review, payments, and map or 3D embeds in one client portal.",
+                why: "Travel-fee estimates, time-stamped video review, payments, and map or 3D embeds in one client portal.",
               },
               {
                 who: "Mostly real estate aerials",
@@ -821,7 +823,7 @@ export const article: BlogArticle = {
               {
                 who: "Paying for Dropbox Replay or Frame.io",
                 pick: "ShootPortal video review",
-                why: "Frame-pinned comments and numbered versions, included in the plan with no per-user add-on.",
+                why: "Time-stamped comments and numbered versions, included in the plan with no per-user add-on.",
               },
               {
                 who: "Flight logs, LAANC, and maintenance",
@@ -857,7 +859,7 @@ export const article: BlogArticle = {
             </li>
             <li>
               <strong>Brand and event video:</strong> a flight app for compliance, and ShootPortal for the proposal,
-              frame-pinned review rounds on numbered versions, payment, and delivery, with a public watch page or
+              time-stamped review rounds on numbered versions, payment, and delivery, with a public watch page or
               embeddable player when the client wants to share the final cut.
             </li>
           </ul>
@@ -951,11 +953,11 @@ export const article: BlogArticle = {
     {
       question: "What can drone pilots use instead of Dropbox Replay or Frame.io for client feedback?",
       answerText:
-        "ShootPortal includes video review in its plan: clients leave comments pinned to a timestamp and a point on the frame, you reply in threads, resolve or reopen notes, and upload numbered versions, and the client approves or requests changes on the same project as the invoice and delivery, with no per-user add-on.",
+        "ShootPortal includes video review in its plan: clients leave comments pinned to a timestamp, with an optional point on the frame, you reply in threads, resolve or reopen notes, and upload numbered versions, and the client approves or requests changes on the same project as the invoice and delivery, with no per-user add-on.",
       answer: (
         <p>
-          ShootPortal includes video review in its plan: clients leave comments pinned to a timestamp and a point on the
-          frame, you reply in threads, resolve or reopen notes, and upload numbered versions, and the client approves or
+          ShootPortal includes video review in its plan: clients leave comments pinned to a timestamp, with an optional point
+          on the frame, you reply in threads, resolve or reopen notes, and upload numbered versions, and the client approves or
           requests changes on the same project as the invoice and delivery, with no per-user add-on.
         </p>
       ),
@@ -1015,7 +1017,7 @@ export const article: BlogArticle = {
   related: ["how-to-start-drone-photography-business", "drone-photography-pricing-guide", "photography-workflow-automation"],
   cta: {
     title: "Run the whole business behind the footage.",
-    body: "Keep your flight app for the airspace. Use ShootPortal for everything client-facing: your website and town pages, quotes with mileage travel fees, drive-time scheduling, weather reschedules, frame-pinned video review, deposits and delivery of photos, video and map embeds.",
+    body: "Keep your flight app for the airspace. Use ShootPortal for everything client-facing: your website and town pages, quotes with mileage travel fees, drive-time scheduling, weather reschedules, time-stamped video review, deposits and delivery of photos, video and map embeds.",
     secondaryHref: "/how-it-works",
     secondaryLabel: "See how it works",
   },

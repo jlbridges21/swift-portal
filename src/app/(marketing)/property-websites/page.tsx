@@ -124,7 +124,7 @@ export default async function PropertyWebsitesPage() {
                 </p>
                 <ul className="mt-5 space-y-2 text-sm text-slate-300">
                   <li>• Change the offer per project, or include it for your best agents</li>
-                  <li>• Nothing unlocks until it&apos;s paid; a refund takes the site offline</li>
+                  <li>• The agent&apos;s purchase unlocks when it&apos;s paid; a refund or dispute takes it offline</li>
                   <li>• One sale at the default price covers a month of ShootPortal</li>
                 </ul>
               </div>
@@ -143,14 +143,14 @@ export default async function PropertyWebsitesPage() {
               body={
                 <p>
                   A full-width hero with the price and address, a section bar that jumps to photos, features, and contact, and a gallery that
-                  adapts to the photos you delivered. Video, floor plans, a 3D or 360° tour, and an open house banner show when you add them.
+                  adapts to the photos you delivered. Video, floor plans, a 3D or 360° tour link, and an open house banner show when you add them.
                 </p>
               }
               bullets={[
                 "Nine sections you can show, hide, and reorder",
-                "The agent's brand, yours, or an unbranded version for MLS rules",
+                "The agent's brand or yours, plus an unbranded switch for MLS rules",
                 "Status labels from Coming Soon to Sold",
-                "View counts on every published site",
+                "A view count for each published site in the editor",
               ]}
               visual={<LoopVideo video={MEDIA.growth.propertyScroll} />}
               caption={CAPTURE_NOTE}

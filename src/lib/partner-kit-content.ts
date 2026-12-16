@@ -118,11 +118,11 @@ export function kitProofPoints(ctx: PartnerKitContext): string[] {
     "0% of client payments. Clients pay by card straight to your own Stripe account.",
     "A business website in one of six designs, live the day you sign up.",
     "A page for every town you serve, up to 1,000 cities, written from a template library (no AI).",
-    "Branded delivery with full-size, MLS-size and ZIP downloads, optionally unlocked after payment.",
+    "Branded delivery with full-size, MLS-size and ZIP downloads, optionally locked until the balance is paid.",
     "Clients never make an account. The link in each email opens their project, already signed in.",
     "Property websites for every listing in six designs, which you can include or sell to the agent.",
     "Online booking is optional: let clients pick a time, offer a few times yourself, or keep booking by hand.",
-    "Team ready: add photographers and editors with their own permissions and pay plans.",
+    "Team ready: add photographers and editors with their own permissions, and pay plans for your photographers' shoots.",
     `One plan, every feature${ctx.monthlyPrice ? `, ${ctx.monthlyPrice} a month` : ""}, ${trial(ctx)}. Cancel anytime.`,
   ];
 }
@@ -185,7 +185,7 @@ export function kitPosts(ctx: PartnerKitContext): KitPost[] {
       text: join(
         "Something that helped my business this year that nobody talks about: a page on my website for every town I shoot in.",
         "Agents search \"real estate photographer [town]\". If your site only has one generic page, you're hoping Google figures it out. Now each town I serve has its own page with my services, an FAQ and photos from shoots in that area.",
-        "I didn't write them by hand. ShootPortal built them from my service list, and when I deliver a shoot I can add the photos to the matching town page in one click (it never shows the address or the client's name).",
+        "I didn't write them by hand. ShootPortal built them from my service list, and when I deliver a shoot I can publish a few of the photos to my portfolio, and they show up on the matching town page (it never shows the address or the client's name).",
         "Nobody can promise rankings, but [town] agents now land on a page that's actually about [town]. If you want to see how mine looks, I'm happy to share."
       ),
       comment: `Here's what I use: {link}`,
@@ -276,7 +276,7 @@ export function kitPosts(ctx: PartnerKitContext): KitPost[] {
       features: ["Video review", "Approvals"],
       text: join(
         "Video people, you know the email: \"at around 0:42 can you change the music, and at 1:10 something looked off.\"",
-        "My clients now leave comments pinned to the exact frame, I reply and resolve them, and they approve each version. Revision rounds got a lot shorter.",
+        "My clients now leave comments at the exact second (they can even click the spot they mean), I reply and resolve them, and I post the next version on the same video until they approve it. Revision rounds got a lot shorter.",
         "That's in ShootPortal, the same app I use for delivery and payments. Happy to answer questions."
       ),
       comment: `Here it is: {link}`,
@@ -304,7 +304,7 @@ export function kitPosts(ctx: PartnerKitContext): KitPost[] {
       features: ["Photo editor", "RAW", "HDR"],
       text: join(
         "Not a Lightroom replacement, but a nice time saver: when I need a quick fix between shoots I edit right in the browser where the project lives.",
-        "It opens my RAW files, merges bracketed shots into HDR (with auto-align), lets me copy settings across a batch and saves back to the project. The original is always kept.",
+        "It opens my RAW files (it edits the camera's built-in preview, not a full RAW conversion), merges bracketed shots into HDR (with auto-align), lets me copy settings across a batch and saves back to the project. The original is always kept.",
         "That's part of ShootPortal, which I use for delivery and payments anyway."
       ),
       comment: `Link: {link}`,
@@ -391,7 +391,7 @@ export function kitPosts(ctx: PartnerKitContext): KitPost[] {
       title: "Reply to \"How do I get more local agents?\"",
       when: "Marketing and growth threads.",
       features: ["Town pages", "Portfolio"],
-      text: `Besides showing up at brokerage meetings: have a page for every town you serve, with work from that area on it. ShootPortal builds those (up to 1,000 towns) and lets you add delivered shoots to them in one click. No ranking promises, but it gives Google something real to find. {link}`,
+      text: `Besides showing up at brokerage meetings: have a page for every town you serve, with work from that area on it. ShootPortal builds those (up to 1,000 towns), and delivered shoots you publish to your portfolio show up on the matching town page. No ranking promises, but it gives Google something real to find. {link}`,
     },
 
     /* ============ Email ============ */
@@ -608,7 +608,7 @@ export const KIT_GRAPHICS: KitGraphic[] = [
     id: "video",
     name: "Video review",
     layout: "bottom",
-    text: (ctx) => ({ eyebrow: "For video shooters", headline: "Comments pinned to the exact frame.", body: "Clients approve each version. No more \"at about 0:42\" emails.", cta: cta(ctx) }),
+    text: (ctx) => ({ eyebrow: "For video shooters", headline: "Comments on the exact second.", body: "Reply, resolve and post the next version. No more \"at about 0:42\" emails.", cta: cta(ctx) }),
   },
   {
     id: "recommend",
@@ -675,7 +675,7 @@ export const KIT_SCREENS: { id: string; title: string; note: string }[] = [
   { id: "dashboard", title: "Dashboard", note: "Revenue, pipeline and what's next." },
   { id: "media-library", title: "Media library", note: "Every photo and video, searchable." },
   { id: "project", title: "Project", note: "One shoot, start to delivered." },
-  { id: "video-review", title: "Video review", note: "Comments pinned to the frame." },
+  { id: "video-review", title: "Video review", note: "Time-stamped comments on each version." },
   { id: "client-portal", title: "Client portal", note: "What the agent sees on delivery." },
   { id: "website", title: "Business website", note: "One of six designs." },
   { id: "town-page", title: "Town page", note: "A page for every town you serve." },

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import {
   BadgeDollarSign,
+  CalendarCheck,
   CircleDollarSign,
   ClipboardList,
   FileSpreadsheet,
@@ -9,10 +10,8 @@ import {
   LogIn,
   MapPin,
   MessageSquare,
-  NotebookPen,
   Smartphone,
   StickyNote,
-  UserPlus,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { BrandProvider } from "@/components/brand/brand-provider";
@@ -81,13 +80,12 @@ function HeroRecordCard() {
   );
 }
 
-/** Notes, messages, and activity for one agent, newest first (fictional). */
+/** Messages and activity for one agent, newest first (fictional). */
 const TIMELINE: { icon: LucideIcon; kind: string; when: string; text: string; tone: string }[] = [
   { icon: CircleDollarSign, kind: "Payment", when: "Oct 2", text: "Balance paid for 6 Seagrove Walk", tone: "bg-emerald-400/15 text-emerald-300" },
+  { icon: CalendarCheck, kind: "Activity", when: "Sep 30", text: "Shoot confirmed for 6 Seagrove Walk", tone: "bg-amber-400/15 text-amber-300" },
   { icon: MessageSquare, kind: "Message", when: "Sep 29", text: "\"Can we add aerials? The lot backs onto the water.\"", tone: "bg-sky-400/15 text-sky-300" },
   { icon: ClipboardList, kind: "Activity", when: "Sep 28", text: "Estimate approved: listing photos + walkthrough video", tone: "bg-indigo-400/15 text-indigo-300" },
-  { icon: NotebookPen, kind: "Note", when: "Sep 12", text: "Team switching brokerages in January. Update company then.", tone: "bg-amber-400/15 text-amber-300" },
-  { icon: UserPlus, kind: "Referral", when: "Mar 3", text: "Referral source: Maya Ortiz", tone: "bg-fuchsia-400/15 text-fuchsia-300" },
 ];
 
 /** Property history by address for one agent (fictional, illustrative amounts). */
@@ -217,8 +215,9 @@ export default async function RealEstatePhotographyCrmPage() {
                 record next to everything else.
               </p>
               <p>
-                The timeline merges those notes with project messages and activity such as approved estimates and payments, so you can read an
-                agent&apos;s whole history in order before you call them. A referral source field tells you who sent each agent your way.
+                The timeline merges the agent&apos;s messages with project activity such as approved estimates and payments, so you can read an
+                agent&apos;s whole history in order before you call them. Notes sit on the same record, and a referral source field tells you who
+                sent each agent your way.
               </p>
             </div>
             <figure>
@@ -272,12 +271,12 @@ export default async function RealEstatePhotographyCrmPage() {
               title="When 27 Harbor Light Lane comes back, you're ready"
               body={
                 <p>
-                  Listings come back: price drops, relists, a new agent on the same house. Property history shows what you&apos;ve shot at each
+                  Listings come back: price drops, relists, a second round of photos. Property history shows what you&apos;ve shot at each
                   address for a client, with revenue per address, so quoting the relist starts from last season&apos;s project instead of an
                   inbox search.
                 </p>
               }
-              bullets={["The services, price, media, and messages from each visit", "See which agents send you the most repeat listings"]}
+              bullets={["Project count, last shoot date, and revenue for each address", "Sort clients by most projects to see who sends you the most listings"]}
               visual={<PropertyHistoryCard />}
               caption="Illustration of property history with fictional amounts."
             />
@@ -287,8 +286,7 @@ export default async function RealEstatePhotographyCrmPage() {
               body={
                 <p>
                   Every project sits on a board by stage, from New Request to Delivered, and agents see friendlier labels in their portal.
-                  Inquiries land in their own leads view, flagged until you read them, so your client list stays reserved for people you work
-                  with.
+                  Each new request also lands in a leads view, flagged until you read it, so no inquiry gets missed.
                 </p>
               }
               bullets={[

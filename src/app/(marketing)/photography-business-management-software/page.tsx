@@ -108,7 +108,7 @@ export default async function PhotographyBusinessManagementSoftwarePage() {
               body={
                 <p>
                   Build the proposal from your service catalog, with discounts per line or on the total. Send a new version when the scope
-                  changes, with an expiry date and a PDF. The client approves online, and a deposit, as a percent or a fixed amount, is
+                  changes, with a valid-until date and a PDF. The client approves online, and a deposit, as a percent or a fixed amount, is
                   ready to pay into your own Stripe account.
                 </p>
               }
@@ -120,7 +120,7 @@ export default async function PhotographyBusinessManagementSoftwarePage() {
               <FeatureSpotlight
                 reverse
                 eyebrow="Video review"
-                title="Feedback on the exact frame, version by version"
+                title="Feedback on the exact second, version by version"
                 body={
                   <p>
                     Clients pause the film and leave a comment pinned to that second. You reply, resolve it, and upload the next version on
@@ -145,8 +145,8 @@ export default async function PhotographyBusinessManagementSoftwarePage() {
               body={
                 <p>
                   Upload MP4, MOV, or M4V files up to 5 GB each, with uploads that resume if the connection drops. The client opens a
-                  portal with your logo and colors and downloads one file or everything as a ZIP. Downloads can wait until the final
-                  payment clears.
+                  portal with your logo and colors and downloads one file or everything as a ZIP (files over 400 MB download one at a time). Downloads can wait until
+                  the final payment clears.
                 </p>
               }
               bullets={[
@@ -182,7 +182,7 @@ export default async function PhotographyBusinessManagementSoftwarePage() {
             />
           </div>
           <p className="mx-auto mt-16 max-w-3xl text-center text-sm leading-relaxed text-[#64748B]">
-            Wedding and portrait studios that rely on contracts, questionnaires, and print sales may be better served by a studio CRM. See{" "}
+            Wedding and portrait studios that rely on contract templates, questionnaires, and print sales may be better served by a studio CRM. See{" "}
             <Link href="/features#not-included" className={A}>
               what&apos;s not included
             </Link>

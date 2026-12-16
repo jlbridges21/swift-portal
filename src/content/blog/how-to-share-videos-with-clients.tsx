@@ -183,7 +183,7 @@ export const article: BlogArticle = {
               ["Dropbox + Replay", "Links; password and expiry on higher plans", <Yes key="d1">Replay</Yes>, <Yes key="d2">Version comparison</Yes>, <Yes key="d3">Essentials, Standard and up</Yes>, "Replay add-on $10/user/mo billed annually"],
               ["Frame.io", "Share links; passphrase and expiry on Pro", <Yes key="f1">Frame-accurate</Yes>, <Yes key="f2">Version stacks</Yes>, <Yes key="f3">Pro and up</Yes>, "Free tier; Pro $15/member/mo"],
               ["WeTransfer", "Anyone with the link", <No key="w1" />, <No key="w2" />, "Download only; free links expire in 3 days", "Free up to 3 GB; see pricing page"],
-              ["Client portal (ShootPortal, our product)", "Per-client project link, no account", <Yes key="s1">Pinned to a spot on the frame</Yes>, <Yes key="s2">Numbered versions</Yes>, <Yes key="s3">Unlock after payment</Yes>, ctx.studioMonthly ? `${ctx.studioMonthly}/mo, all features` : "One plan, all features"],
+              ["Client portal (ShootPortal, our product)", "Per-client project link, no account", <Yes key="s1">Time-stamped, optional point on the frame</Yes>, <Yes key="s2">Numbered versions</Yes>, <Yes key="s3">Locked until delivered; a full payment can deliver</Yes>, ctx.studioMonthly ? `${ctx.studioMonthly}/mo, all features` : "One plan, all features"],
             ]}
             note="Sources linked in the sections below. Google One price is the Google AI Plus 2 TB plan. Dropbox lists link passwords, expiration and download blocking for Essentials, Standard, Advanced and higher plans, not Plus. Vimeo's and WeTransfer's paid prices didn't load when we checked, so confirm them on their pages."
           />
@@ -311,8 +311,9 @@ export const article: BlogArticle = {
           </ul>
           <ProductCallout title="Get a video approved and paid on the same page">
             <p>
-              In ShootPortal, clients pause the film and leave a note pinned to the second and the spot on the frame. You
-              reply and resolve, upload the next numbered version, and the client approves each deliverable. When
+              In ShootPortal, clients pause the film and leave a note pinned to the second, optionally marking a spot on
+              the frame. You reply and resolve, upload the next numbered version, and the client approves each
+              deliverable. When
               everything is approved, the project moves to Awaiting Payment, and downloads can stay locked until the
               client pays. Clients never create an account.
             </p>
@@ -464,7 +465,7 @@ export const article: BlogArticle = {
   related: ["best-video-review-approval-software", "how-to-send-large-video-files-to-clients", "best-photo-video-delivery-platforms"],
   cta: {
     title: "Share your next video for review and get it approved and paid on one link",
-    body: "Clients leave time-stamped notes on the frame, approve each version, pay, and download the final, with no account to create.",
+    body: "Clients leave time-stamped notes on each version, approve the final cut, pay, and download it, with no account to create.",
     secondaryHref: "/how-it-works",
     secondaryLabel: "See how video review works",
   },

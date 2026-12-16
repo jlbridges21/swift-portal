@@ -282,7 +282,7 @@ export default async function PhotographyClientPortalPage() {
                 <p>
                   Photos, video, 360 tours, 3D, and documents arrive in the same portal the client has used since the estimate. Clients approve
                   each item or send written feedback, then download full-size (original) or MLS-size (2048px) versions, one at a time or as a
-                  ZIP. Video clients leave time-stamped comments pinned to the frame.
+                  ZIP. Video clients leave time-stamped comments, optionally pinned to a spot in the frame.
                 </p>
               }
               bullets={[
@@ -300,7 +300,7 @@ export default async function PhotographyClientPortalPage() {
           </div>
           <p className="mx-auto mt-16 max-w-2xl text-center text-base leading-relaxed text-[#334155]">
             Built for real estate, drone and video work, and it fits any photographer or videographer who quotes, schedules and delivers
-            jobs. On a phone, the portal installs to the Home Screen under your business name and icon, with push notifications. Comparing
+            jobs. On a phone, the portal installs to the Home Screen under your business name and icon. Comparing
             options first? Our guide to{" "}
             <Link href="/blog/best-photography-client-portals" className={LINK}>
               photography client portals
@@ -358,7 +358,7 @@ export default async function PhotographyClientPortalPage() {
               q: "Can clients choose their own shoot time?",
               a: (
                 <p>
-                  Yes, if you turn on Instant Booking. Clients pick from real open times, checked against your working hours, service lengths,
+                  Yes, if you turn on Instant Booking. After they send their request, clients pick from real open times, checked against your working hours, service lengths,
                   buffers, existing shoots, Google or Outlook busy times, and drive time. With it off, you offer up to three checked times and the
                   client picks one in the portal.
                 </p>
@@ -368,8 +368,8 @@ export default async function PhotographyClientPortalPage() {
               q: "Is there a client portal app for photographers?",
               a: (
                 <p>
-                  Yes. ShootPortal&apos;s client portal installs to your client&apos;s phone Home Screen under your business name and icon, with
-                  push notifications, so there&apos;s no App Store download. Clients open it from the link in any project email, with no account
+                  Yes. ShootPortal&apos;s client portal installs to your client&apos;s phone Home Screen under your business name and icon, so
+                  there&apos;s no App Store download. Clients get email and in-app notifications; push notifications go to you and your admins. Clients open it from the link in any project email, with no account
                   or password. You run the business from the same web app in any browser on a phone, tablet or computer.
                 </p>
               ),

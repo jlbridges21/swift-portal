@@ -67,7 +67,7 @@ export default async function RealEstatePhotoEditorPage() {
           <div className="space-y-20 lg:space-y-28">
             <FeatureSpotlight
               eyebrow="RAW files"
-              title="Open RAW from about 40 camera formats"
+              title={`Open RAW from ${RAW_FORMATS.length} camera file types`}
               body={
                 <>
                   <p>
@@ -190,7 +190,7 @@ export default async function RealEstatePhotoEditorPage() {
               q: "Can it edit RAW files from my camera or drone?",
               a: (
                 <p>
-                  It opens about 40 RAW formats, including CR2, CR3, NEF, ARW, RAF, and DNG from DJI drones and iPhone ProRAW. It edits the
+                  It opens {RAW_FORMATS.length} RAW file types, including CR2, CR3, NEF, ARW, RAF, and DNG from DJI drones and iPhone ProRAW. It edits the
                   full-size JPEG the camera saves inside the RAW file, not the raw sensor data, and keeps the RAW original untouched. HEIC
                   isn&apos;t supported.
                 </p>

@@ -62,7 +62,7 @@ const CARDS = [
   },
   {
     title: "Run every shoot",
-    body: "A calendar that syncs with Google and Outlook, a clear stage for every job, and client emails that send on their own.",
+    body: "A calendar that adds your shoots to Google or Outlook and blocks your busy times, a clear stage for every job, and client emails that send on their own.",
     src: "/solutions/screens/projects.webp",
     width: 1920,
     height: 1200,
@@ -70,7 +70,7 @@ const CARDS = [
   },
   {
     title: "Deliver and get paid",
-    body: "Clients download from a portal with your logo and pay by card straight to your Stripe account. Downloads can unlock after payment.",
+    body: "Clients download from a portal with your logo and pay by card straight to your Stripe account. Downloads can stay locked until the balance is paid.",
     src: "/solutions/client-portal/client-portal-desktop.webp",
     width: 2400,
     height: 1500,

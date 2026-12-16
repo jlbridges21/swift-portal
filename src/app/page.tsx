@@ -62,9 +62,10 @@ export async function generateMetadata(): Promise<Metadata> {
     return metadata;
   }
   // Platform homepage only (tenants return above). SITE.description stays the tenant fallback.
+  const price = await loadPriceFacts();
   return marketingPageMetadata({
     title: SITE.title,
-    description: marketingDescriptionFor((await loadPriceFacts()).monthly),
+    description: marketingDescriptionFor(price.monthly, price.trialDays),
     path: "/",
   });
 }

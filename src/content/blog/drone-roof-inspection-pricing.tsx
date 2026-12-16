@@ -336,7 +336,7 @@ export const article: BlogArticle = {
           <InlineCta
             trialDays={ctx.trialDays}
             title="Quote your next roof job with travel and a deposit built in"
-            body="ShootPortal turns your roof menu into a service catalog, adds travel by driving distance to the client's instant estimate, sends estimates with versions and an expiry date, and keeps downloads locked until the invoice is paid."
+            body="ShootPortal turns your roof menu into a service catalog, adds travel by driving distance to the client's instant estimate, sends estimates with versions and a valid-until date, and keeps downloads locked until the balance is paid."
           />
           <p>
             If you run inspections alongside real estate and video work, see how{" "}
@@ -472,7 +472,7 @@ export const article: BlogArticle = {
   related: ["drone-photography-pricing-guide", "drone-business-ideas", "how-to-get-part-107-license"],
   cta: {
     title: "Quote roof jobs the same way every time, and get paid before the report goes out.",
-    body: "Turn your roof menu into instant estimates with driving-distance travel fees, take a deposit on approval, and deliver the photos with downloads that unlock when the invoice is paid. ShootPortal takes 0% of your payments.",
+    body: "Turn your roof menu into instant estimates with driving-distance travel fees, take a deposit on approval, and deliver the photos with downloads that unlock once the balance is paid. ShootPortal takes 0% of your payments.",
     secondaryHref: "/how-it-works",
     secondaryLabel: "See how it works",
   },

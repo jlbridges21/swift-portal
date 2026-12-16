@@ -15,7 +15,7 @@ export const FEATURE_MENU: readonly FeatureMenuColumn[] = [
     links: [
       { href: "/real-estate-photography-website", title: "Website", description: "Six designs, live after setup." },
       { href: "/local-seo-for-photographers", title: "City pages & SEO", description: "A page and map for every town you serve." },
-      { href: "/photography-booking-software", title: "Instant Booking", description: "Clients book real open times, synced with Google or Outlook." },
+      { href: "/photography-booking-software", title: "Instant Booking", description: "Clients pick open times that respect your Google or Outlook calendar." },
     ],
   },
   {
@@ -24,7 +24,7 @@ export const FEATURE_MENU: readonly FeatureMenuColumn[] = [
     links: [
       { href: "/real-estate-photography-crm", title: "Clients (CRM)", description: "Every agent and job in one place." },
       { href: "/real-estate-photo-editor", title: "Photo editor", description: "Opens RAW files, merges HDR brackets." },
-      { href: "/video-review-approval-software", title: "Video review", description: "Comments pinned to the frame." },
+      { href: "/video-review-approval-software", title: "Video review", description: "Time-stamped comments on every version." },
       { href: "/real-estate-photography-workflow-software", title: "Automations", description: "What runs on its own while you shoot." },
     ],
   },
@@ -34,7 +34,7 @@ export const FEATURE_MENU: readonly FeatureMenuColumn[] = [
     links: [
       { href: "/photography-invoicing-software", title: "Payments", description: "Estimates, deposits, and payments to your Stripe." },
       { href: "/photography-client-portal", title: "Client portal", description: "Your brand: approvals, payments, downloads." },
-      { href: "/photo-video-delivery-software", title: "Delivery", description: "MLS and full-size downloads that unlock when paid." },
+      { href: "/photo-video-delivery-software", title: "Delivery", description: "MLS and full-size downloads, locked until delivery if you choose." },
     ],
   },
   {

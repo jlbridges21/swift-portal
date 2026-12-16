@@ -250,16 +250,16 @@ export const article: BlogArticle = {
               "Client emails, deposits, payment links on approval, receipts and reminders built in; switch each on or off",
               "Branded client portal with photo, video and tour delivery, and downloads that can wait for payment",
               "Estimates clients approve online, and e-signing for PDFs you upload",
-              "Staff accounts are not limited, with about two dozen permissions",
+              "Staff accounts are not limited, with 31 permissions you switch on per person",
             ]}
             cons={["No questionnaires or contract templates", "No custom workflow builder or Zapier", "One business per account"]}
           >
             <p>
               Setup builds your website, service menu and Book a Shoot form, so there&apos;s no workflow to design. A
-              job moves through eight stages from New Request to Delivered, and the emails go out at each step. Hold any
-              automatic email for review if you want to check it first.
+              job moves through eight stages from New Request to Delivered, and the emails go out at each step. When your own
+              action triggers a client email, you see a preview and choose whether to send it.
             </p>
-            <Figure caption="ShootPortal's automated client emails: each one is a setting you turn on, off, or hold for review.">
+            <Figure caption="ShootPortal's automated client emails: each one is an editable template you turn on or off.">
               <AppScreen view="automated-emails" />
             </Figure>
           </ToolCard>
@@ -377,7 +377,7 @@ export const article: BlogArticle = {
             rows={[
               ["Lead form on your website", "Book a Shoot form with an instant estimate", "Yes"],
               ["Questionnaire", "None; send a document or use another tool", "No"],
-              ["Proposal", "Estimate with versions and an expiry date, approved online", "Yes"],
+              ["Proposal", "Estimate with versions and a valid-until date, approved online", "Yes"],
               ["Contract with e-signature", "Upload your PDF; client signs from a login-free link", "Partly (no templates)"],
               ["Deposit invoice", "Deposit as a percent or fixed amount, sent on approval", "Yes"],
               ["Session reminder", "Shoot reminders 2, 12, 24 or 48 hours before", "Yes"],

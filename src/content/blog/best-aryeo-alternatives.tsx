@@ -322,7 +322,7 @@ export const article: BlogArticle = {
               "SEO & Visibility dashboard with index status and Google Search Console clicks, impressions and top searches",
               "Optional Instant Booking that allows for real drive time, buffers and Google or Outlook busy times, or offer up to 3 times",
               "Instant estimate with travel fees by driving distance, and estimates clients approve online",
-              "Property websites (six designs) and Social Media Kit, included or sold to the agent, plus frame-pinned video review",
+              "Property websites (six designs) and Social Media Kit, included or sold to the agent, plus video review with time-stamped comments",
             ]}
             cons={["No Zillow Showcase delivery or MLS syndication", "No contract templates (it e-signs your own PDFs), and no promo codes at checkout"]}
           >
@@ -495,7 +495,7 @@ export const article: BlogArticle = {
             <li>
               <strong>A page for every town you serve.</strong> Pick towns by ZIP code and a 10 to 100 mile radius, or by
               name, from U.S. Census data. Each page&apos;s copy comes from a written template library (no AI), names
-              only the services you sell, and shows local portfolio work, reviews, an FAQ and Book a Shoot.
+              only the services you sell, and shows local portfolio work, your testimonials, an FAQ and Book a Shoot.
             </li>
             <li>
               <strong>A map with your highways.</strong> The Service Areas page draws your towns with interstate and
@@ -503,7 +503,7 @@ export const article: BlogArticle = {
             </li>
             <li>
               <strong>Technical SEO and data.</strong> A sitemap, structured data for your business, services and FAQs,
-              instant notice to Bing and other engines when pages change, and an SEO &amp; Visibility dashboard with
+              notice to Bing and other IndexNow engines within about 10 minutes of a change, and an SEO &amp; Visibility dashboard with
               index status and Google Search Console data once you connect it.
             </li>
           </ul>
@@ -547,17 +547,17 @@ export const article: BlogArticle = {
           <h3>Listing marketing you can charge for</h3>
           <p>
             <SiteLink href="/property-websites">Property websites</SiteLink> in six designs (Modern, Luxury, Coastal,
-            Architectural, Showcase, Editorial), with an unbranded MLS-safe version, and a Social Media Kit for every
-            delivered listing. Set each to Included, Paid or Off (defaults are $49 and $29), and the agent buys it on
-            delivery by card or on the invoice. The money goes to you.
+            Architectural, Showcase, Editorial), with an unbranded switch for MLS use, and a Social Media Kit for every
+            delivered listing. Offer each as included or as a paid add-on (defaults are $49 and $29), and the agent buys
+            it on delivery by card or on the invoice. The money goes to you.
           </p>
           <Figure caption="Marketing Kit settings: offer agents a property website and Social Media Kit as included extras or paid add-ons, at prices you set.">
             <AppScreen view="marketing-kit-tab" />
           </Figure>
           <h3>Video revisions and editing</h3>
           <p>
-            Clients leave time-stamped comments pinned to the frame, you reply and resolve them, and each cut is a
-            numbered version they approve. The browser photo editor opens about 40 RAW formats (by editing the
+            Clients leave time-stamped comments, optionally pinned to one spot on the frame, you reply and resolve them,
+            and each cut is a numbered version. Clients approve or reject each deliverable in their portal. The browser photo editor opens 38 RAW formats (by editing the
             full-size image stored in the file, with the RAW original kept) and merges 2 to 9 brackets into HDR.
           </p>
           <h3>What your agents get</h3>
@@ -658,8 +658,8 @@ export const article: BlogArticle = {
           />
           <ProductCallout title="Setup is an afternoon, not a season">
             <p>
-              The guided setup builds your website from your services and branding, connects Stripe, and gets your town
-              pages live. Any step can be skipped and finished later.
+              The guided setup builds your website from your services and branding and connects Stripe. Town pages take a
+              ZIP code and radius in the website editor. Any setup step can be skipped and finished later.
             </p>
           </ProductCallout>
           <Figure caption="Left: the website editor with six designs. Right: the published business website with Book a Shoot.">
@@ -710,7 +710,7 @@ export const article: BlogArticle = {
               {
                 who: "Video revisions live in email",
                 pick: "ShootPortal video review",
-                why: "Frame-pinned comments and numbered versions on the same project as payment.",
+                why: "Time-stamped comments and numbered versions on the same project as payment.",
               },
             ]}
           />
@@ -796,12 +796,12 @@ export const article: BlogArticle = {
     {
       question: "Is there an Aryeo alternative with a website and city pages?",
       answerText:
-        "Yes. ShootPortal builds a business website in six designs and a service area page for each town you serve, up to 1,000, picked by ZIP code and radius from U.S. Census data. Each page mentions only the services you sell and includes local portfolio work, reviews, an FAQ and Book a Shoot. An SEO & Visibility dashboard shows index status and Google Search Console data.",
+        "Yes. ShootPortal builds a business website in six designs and a service area page for each town you serve, up to 1,000, picked by ZIP code and radius from U.S. Census data. Each page mentions only the services you sell and includes local portfolio work, your testimonials, an FAQ and Book a Shoot. An SEO & Visibility dashboard shows index status and Google Search Console data.",
       answer: (
         <p>
           Yes. ShootPortal builds a business website in six designs and a service area page for each town you serve, up
           to 1,000, picked by ZIP code and radius from U.S. Census data. Each page mentions only the services you sell
-          and includes local portfolio work, reviews, an FAQ and Book a Shoot. An SEO &amp; Visibility dashboard shows
+          and includes local portfolio work, your testimonials, an FAQ and Book a Shoot. An SEO &amp; Visibility dashboard shows
           index status and Google Search Console data.
         </p>
       ),

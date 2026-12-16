@@ -280,7 +280,7 @@ export const article: BlogArticle = {
             body={
               <>
                 Quote the higher package, book the shoot, and deliver the blended set with full-size and MLS-size
-                downloads that can unlock when the invoice is paid.
+                downloads that can unlock once the balance is paid.
               </>
             }
           />
@@ -352,7 +352,7 @@ export const article: BlogArticle = {
   related: ["hdr-real-estate-photography", "real-estate-photography-camera-settings", "how-to-photograph-small-rooms"],
   cta: {
     title: "Shoot flambient, deliver like a premium studio.",
-    body: "Quote packages with an instant estimate, book the shoot, and deliver the finished set in a branded gallery with full-size and MLS-size downloads that unlock when the invoice is paid.",
+    body: "Quote packages with an instant estimate, book the shoot, and deliver the finished set in a branded gallery with full-size and MLS-size downloads that unlock once the balance is paid.",
     secondaryHref: "/how-it-works",
     secondaryLabel: "See how it works",
   },

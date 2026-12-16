@@ -28,7 +28,7 @@ export const article: BlogArticle = {
   category: "media-delivery",
   authorId: "jackson-bridges",
   publishedAt: "2026-10-15",
-  updatedAt: "2026-12-05",
+  updatedAt: "2026-12-16",
   primaryKeyword: "how to deliver real estate photos to clients",
   secondaryKeywords: [
     "deliver real estate photos to realtors",
@@ -353,15 +353,15 @@ export const article: BlogArticle = {
           </ul>
           <p>
             In ShootPortal, agents approve or request changes on each deliverable with a written note. Video gets
-            comments pinned to a timestamp and a spot on the frame, with numbered versions, so you never guess which part
-            of the film they mean.
+            comments pinned to a timestamp, optionally marked at a spot on the frame, with numbered versions, so you
+            never guess which part of the film they mean.
           </p>
           <Figure caption="Real ShootPortal screen: the built-in photo editor on an interior listing photo. Saving updates the agent's gallery and downloads.">
             <AppScreen view="photo-editor" />
           </Figure>
           <p>
             The built-in editor means a &quot;kitchen looks dark&quot; note doesn&apos;t require a trip back to your
-            desktop editor. Adjust it in the browser and save it back to the project. It opens about 40 RAW formats by
+            desktop editor. Adjust it in the browser and save it back to the project. It opens 38 RAW formats by
             editing the full-size image stored in the file (the RAW original is kept), merges 2 to 9 brackets into HDR,
             and keeps the original plus your five most recent edits.
           </p>
@@ -397,7 +397,8 @@ export const article: BlogArticle = {
           </Figure>
           <p>
             Pay-before-download works best when it&apos;s automatic, so nobody has an awkward conversation. ShootPortal
-            has an optional &quot;Unlock downloads after payment&quot; setting. Agents pay from a link with no login by
+            has an optional &quot;Unlock downloads after delivery&quot; setting, and a Stripe payment that clears the
+            balance can move the project to Delivered on its own. Agents pay from a link with no login by
             card, Apple Pay, Google Pay or optional ACH, straight to your Stripe, and ShootPortal takes 0%. Policy
             wording is in{" "}
             <BlogLink slug="get-paid-before-delivering-real-estate-photos">how to get paid before delivering real estate photos</BlogLink>.
@@ -480,8 +481,8 @@ export const article: BlogArticle = {
           </Figure>
           <p>
             In ShootPortal this email is one of the automatic, branded templates. It goes out when you deliver, carries
-            your logo, and its link opens the project already signed in. You can edit the wording or hold any automatic
-            email for review before it sends.
+            your logo, and its link opens the project already signed in. You can edit the wording or turn it off, and
+            when your own action sends it, you see a preview and choose whether it goes out.
           </p>
           <Figure caption="Real ShootPortal screen: the automated client emails, with the branded message sent at each project step.">
             <AppScreen view="automated-emails" />
@@ -524,16 +525,17 @@ export const article: BlogArticle = {
           <ul>
             <li>
               <strong>A property website</strong> in one of six designs (Modern, Luxury, Coastal, Architectural,
-              Showcase, Editorial) with the photos, video and tour, status labels from Coming Soon to Sold, view counts,
-              and an unbranded MLS-safe version.
+              Showcase, Editorial) with the photos, video and tour, status labels from Coming Soon to Sold, a view count in
+              the editor, and an unbranded switch for MLS use.
             </li>
             <li>
               <strong>A Social Media Kit:</strong> 5 posts, 3 Stories, a carousel of up to 10 slides and a print flyer
               with a QR code, downloaded as a ZIP.
             </li>
             <li>
-              <strong>Include it or sell it.</strong> Set each to Included, Paid or Off (defaults $49 and $29). The agent
-              sees the offer on delivery and pays by card or on the invoice, to your Stripe.
+              <strong>Include it or sell it.</strong> Include each one, sell it as a paid add-on (defaults $49 and $29) or
+              don&apos;t offer it. Once you show the kit to clients, the agent sees the offer in their portal and pays by
+              card or on the invoice, to your Stripe.
             </li>
           </ul>
           <Figure caption="Real ShootPortal screens: the Social Media Kit made from the delivered listing, and the property website buyers see on a phone.">
@@ -584,7 +586,7 @@ export const article: BlogArticle = {
             <li>
               <strong>The time gets set your way.</strong> Confirm it yourself, offer up to three checked times, or let
               the agent pick an open slot with Instant Booking. That last option is optional; it accounts for your hours,
-              buffers, existing shoots, Google or Outlook busy times and real drive time between shoots.
+              buffers, existing shoots, Google or Outlook busy times and estimated drive time between shoots.
             </li>
             <li>
               <strong>Everything for the listing goes in one project.</strong> Photos in folders, the video, the tour
@@ -594,10 +596,11 @@ export const article: BlogArticle = {
               <strong>The agent picks the size.</strong> Full-size or MLS (2048px), single or ZIP, from one upload.
             </li>
             <li>
-              <strong>Feedback stays on the item.</strong> Approvals, change requests and frame-pinned video comments.
+              <strong>Feedback stays on the item.</strong> Approvals, change requests and time-stamped video comments.
             </li>
             <li>
-              <strong>Payment can gate downloads.</strong> Preview now, download after the balance is paid.
+              <strong>Payment can gate downloads.</strong> Preview now, download once the project is delivered, which a
+              payment that clears the balance can trigger on its own.
             </li>
             <li>
               <strong>You sell the marketing and grow your site.</strong> Property website and Social Media Kit offered on
@@ -693,12 +696,12 @@ export const article: BlogArticle = {
     {
       question: "What is the best way to deliver real estate photos to clients?",
       answerText:
-        "Deliver everything for a listing (MLS-size and full-size photos, video, tours and floor plans) from one link per property in a branded delivery page or client portal. ShootPortal does this with both sizes from one upload, frame-pinned video comments, downloads that can wait for payment, and no account for the agent. Shared Google Drive or Dropbox folders work at low volume but don't tie delivery to payment or carry your brand.",
+        "Deliver everything for a listing (MLS-size and full-size photos, video, tours and floor plans) from one link per property in a branded delivery page or client portal. ShootPortal does this with both sizes from one upload, time-stamped video comments, downloads that can wait for payment, and no account for the agent. Shared Google Drive or Dropbox folders work at low volume but don't tie delivery to payment or carry your brand.",
       answer: (
         <p>
           Deliver everything for a listing (MLS-size and full-size photos, video, tours and floor plans) from one link
           per property in a branded delivery page or client portal. ShootPortal does this with both sizes from one upload,
-          frame-pinned video comments, downloads that can wait for payment, and no account for the agent. Shared Google
+          time-stamped video comments, downloads that can wait for payment, and no account for the agent. Shared Google
           Drive or Dropbox folders work at low volume but don&apos;t tie delivery to payment or carry your brand.
         </p>
       ),
@@ -766,11 +769,11 @@ export const article: BlogArticle = {
     {
       question: "Can I deliver a property website with the listing photos?",
       answerText:
-        "Yes. ShootPortal builds a property website from the delivered photos in six designs (Modern, Luxury, Coastal, Architectural, Showcase, Editorial), with an unbranded MLS-safe version, plus a Social Media Kit of 5 posts, 3 Stories, a carousel and a print flyer with a QR code. Include them or sell them to the agent; the defaults are $49 and $29.",
+        "Yes. ShootPortal builds a property website from the delivered photos in six designs (Modern, Luxury, Coastal, Architectural, Showcase, Editorial), with an unbranded switch for MLS use, plus a Social Media Kit of 5 posts, 3 Stories, a carousel and a print flyer with a QR code. Include them or sell them to the agent; the defaults are $49 and $29.",
       answer: (
         <p>
           Yes. ShootPortal builds a property website from the delivered photos in six designs (Modern, Luxury, Coastal,
-          Architectural, Showcase, Editorial), with an unbranded MLS-safe version, plus a Social Media Kit of 5 posts, 3
+          Architectural, Showcase, Editorial), with an unbranded switch for MLS use, plus a Social Media Kit of 5 posts, 3
           Stories, a carousel and a print flyer with a QR code. Include them or sell them to the agent; the defaults are
           $49 and $29.
         </p>
@@ -780,7 +783,7 @@ export const article: BlogArticle = {
   related: ["best-real-estate-photography-delivery-software", "google-drive-vs-dropbox-photo-delivery", "get-paid-before-delivering-real-estate-photos"],
   cta: {
     title: "Give every listing one link the agent can't lose",
-    body: "One branded project per property: full-size and MLS downloads, video review, tours, downloads that open on payment, a property website you can sell, and your best frames on your own town pages.",
+    body: "One branded project per property: full-size and MLS downloads, video review, tours, downloads that can wait for payment, a property website you can sell, and your best frames on your own town pages.",
     secondaryHref: "/how-it-works",
     secondaryLabel: "See how delivery works",
   },

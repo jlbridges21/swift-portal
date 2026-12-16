@@ -158,7 +158,8 @@ export default async function PhotographyBusinessAnalyticsPage() {
             />
           </div>
           <p className="mx-auto mt-16 max-w-3xl text-center text-sm leading-relaxed text-[#64748B]">
-            It shows revenue, not costs: there&apos;s no expense or profit tracking, report builder, or dashboard export. See{" "}
+            It shows revenue, not costs: there&apos;s no expense or profit tracking, report builder, or dashboard export, and refunds you issue in
+            Stripe aren&apos;t subtracted from revenue. See{" "}
             <Link href="/features#not-included" className={A}>
               what&apos;s not included
             </Link>

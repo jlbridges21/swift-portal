@@ -58,7 +58,7 @@ export const MEDIA = {
     mediaDelivery: img("real-estate-software", "real-estate-media-delivery", "ShootPortal media library on laptop and phone with aerial listing photos organized by project"),
     twoSided: img("real-estate-software", "real-estate-two-sided-experience", "Photographer view of an estimate with line items next to the agent's view of the official proposal with Approve and Request changes"),
     workflowLoop: vid("real-estate-software", "real-estate-workflow-animation", "Animation of the ShootPortal workflow: request, estimate, schedule, shoot, review, pay, deliver, with real screens at each step", { webm: true }),
-    demo: vid("real-estate-software", "real-estate-product-video", "Narrated real estate walkthrough: an agent books a listing package and gets an instant estimate, you send the proposal and the agent approves it, you schedule the shoot, edit the listing photos in ShootPortal, the agent pays by card, and downloads unlock in full size or MLS sizes", {
+    demo: vid("real-estate-software", "real-estate-product-video", "Narrated real estate walkthrough: an agent requests a listing package and gets an instant estimate, you send the proposal and the agent approves it, you schedule the shoot, edit the listing photos in ShootPortal, the agent pays by card, and downloads unlock in full size or MLS sizes", {
       title: "A listing from request to MLS download", duration: "0:57", hasAudio: true,
       chapters: [
         { t: 0, label: "Overview" }, { t: 9.4, label: "Request" }, { t: 16.13, label: "Proposal" }, { t: 21.4, label: "Schedule" },
@@ -157,7 +157,7 @@ export const MEDIA = {
     socialKit: img("growth", "social-kit", "Social Media Kit for a listing: Just Listed post with the price and property facts, plus Stories, a carousel, and a print flyer", APP),
     kitPricing: img("growth", "kit-pricing", "Marketing Kit settings (property website and Social Media Kit): offer it to clients, the property website as a $49 paid add-on, Social Media Kit at $29, an optional $78 bundle price, and what clients can do", APP),
     clientOffer: img("growth", "client-marketing-offer", "The agent's Marketing Kit tab (property website and Social Media Kit) on a delivered listing: the property website already unlocked by the photographer, and the Social Media Kit with its post previews for $29 with Preview & Unlock", APP),
-    messages: img("shared", "messages-thread", "A client conversation on the project: messages with Sarah Mitchell alongside the project's events (proposal sent and approved, payment received, shoot confirmed)", APP),
+    messages: img("shared", "messages-thread", "The Messages page: one conversation with Sarah Mitchell, each message tagged to a project, alongside her projects' events (proposal sent and approved, payment received, shoot confirmed)", APP),
     bookingTimes: img("growth", "booking-times", "Instant Booking: the client picks an open time after requesting a shoot, with the instant estimate shown above the calendar", APP),
     bookingTimesPhone: img("growth", "booking-times-phone", "Instant Booking on a phone: available times for the chosen day", PHONE),
     bookingEstimatePhone: img("growth", "booking-estimate-phone", "Right after requesting: the instant estimate, then Book a time now or Request without scheduling", PHONE),

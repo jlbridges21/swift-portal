@@ -295,8 +295,9 @@ export const article: BlogArticle = {
           >
             <p>
               With ShootPortal&apos;s <SiteLink href="/video-review-approval-software">video review and approval</SiteLink>,
-              the agent leaves time-stamped comments pinned to the frame, you reply and resolve them, and each
-              deliverable is approved version by version, so you can see exactly which round you&apos;re on.
+              the agent leaves time-stamped comments, optionally pinned to a spot on the frame, you reply and resolve
+              them, and each new cut is uploaded as a numbered version, so you can see exactly which round you&apos;re
+              on. The agent then approves the finished deliverable in the portal.
             </p>
           </ProductCallout>
           <Figure caption="Real ShootPortal screen from the Coastal Light Media demo account: a listing film on version 2 with time-stamped client comments and Resolve buttons.">
@@ -340,7 +341,7 @@ export const article: BlogArticle = {
             body={
               <>
                 Send a quote with your video line items, collect time-stamped revision notes in one place, and deliver
-                the final film from a branded link that can unlock downloads after payment.
+                the final film from a branded portal that can unlock downloads once the balance is paid.
               </>
             }
           />
@@ -408,7 +409,7 @@ export const article: BlogArticle = {
   related: ["real-estate-video-shot-list", "real-estate-reels-vertical-video", "drone-photography-pricing-guide"],
   cta: {
     title: "Quote the video, collect notes by timestamp, deliver when paid",
-    body: "Send a quote with video line items, get time-stamped feedback and version approval in one link, and unlock downloads after the balance is paid.",
+    body: "Send a quote with video line items, get time-stamped feedback on each version and the client's approval in one portal, and unlock downloads when the project is delivered.",
     secondaryHref: "/how-it-works",
     secondaryLabel: "See how it works",
   },

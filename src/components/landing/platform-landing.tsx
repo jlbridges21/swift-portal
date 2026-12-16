@@ -74,7 +74,7 @@ const OUTCOMES: Outcome[] = [
     key: "paid",
     eyebrow: "GET PAID FIRST",
     title: "Get paid before they download.",
-    body: "Take a deposit when the client approves the proposal. Downloads unlock when the balance is paid, and the money goes straight to your own Stripe account.",
+    body: "Take a deposit when the client approves the proposal. Downloads can stay locked until the balance is paid, and the money goes straight to your own Stripe account.",
     bullets: ["Card, wallet, or bank payments in a checkout with your brand", "Receipts and payment emails go out on their own", "ShootPortal takes 0% of your client payments"],
     links: [
       { href: "/photography-invoicing-software", label: "Payments" },

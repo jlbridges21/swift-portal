@@ -133,6 +133,7 @@ export function siteDefinitionWithPrice(monthly: string | null | undefined): str
 }
 
 /** Short marketing description (≤155 characters) for the platform homepage, with the live monthly price. */
-export function marketingDescriptionFor(monthly: string | null | undefined): string {
-  return `Website, local SEO, online booking, client portal, delivery and payments in one ${monthly ? `${monthly}/month ` : ""}plan. Sell property websites to agents. Free 14-day trial.`;
+export function marketingDescriptionFor(monthly: string | null | undefined, trialDays = 14): string {
+  const trial = trialDays > 0 ? ` Free ${trialDays}-day trial.` : "";
+  return `Website, local SEO, online booking, client portal, delivery and payments in one ${monthly ? `${monthly}/month ` : ""}plan. Sell property websites to agents.${trial}`;
 }

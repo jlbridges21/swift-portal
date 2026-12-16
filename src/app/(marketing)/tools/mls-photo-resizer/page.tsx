@@ -222,7 +222,7 @@ export default async function MlsPhotoResizerPage() {
               <h2 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">Skip the second export</h2>
               <p className="mt-3 leading-relaxed text-slate-300">
                 In ShootPortal you upload the edited set once. The agent downloads full-size or MLS-size photos (2048 pixels on the long edge) from your
-                branded portal, one at a time or as a ZIP, and downloads can unlock when the invoice is paid. Photos over 25 MB download at original size
+                branded portal, one at a time or as a ZIP, and downloads can unlock when the final balance is paid. Photos over 25 MB download at original size
                 instead, and the ZIP notes which ones. See{" "}
                 <Link href="/photo-video-delivery-software" className="font-medium text-white underline underline-offset-2">
                   photo and video delivery software
@@ -248,7 +248,7 @@ export default async function MlsPhotoResizerPage() {
             ctaId="toolpage:mls-resizer:final"
             ctx={ctx}
             title="Deliver MLS-size and full-size photos from one link."
-            body="ShootPortal delivers every listing in your branded portal with full-size and MLS-size downloads, ZIP downloads, and optional unlock after payment."
+            body="ShootPortal delivers every listing in your branded portal with full-size and MLS-size downloads, ZIP downloads, and downloads that can stay locked until the balance is paid."
             secondary={{ href: "/photo-video-delivery-software", label: "Photo delivery software" }}
           />
         </div>

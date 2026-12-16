@@ -373,8 +373,10 @@ export const article: BlogArticle = {
             <p>
               In ShootPortal&apos;s SEO &amp; Visibility dashboard you save your Google review link once, and ShootPortal
               draws a QR code for it that you can download as a PNG or SVG for cards and flyers, plus a review request
-              message you can copy into a text or email. Your ShootPortal website can show up to 24 testimonials, so the
-              reviews agents leave can sit next to your portfolio. You still manage the Google profile itself on Google.
+              message you can copy into a text or email. Your ShootPortal website can show up to 24 testimonials that you
+              type in, so the reviews agents leave (quoted with their permission) can sit next to your portfolio. Once
+              you connect your Google account and verified profile, you can also reply to Google reviews from the same
+              dashboard.
             </p>
           </ProductCallout>
           <TrialCard

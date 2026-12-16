@@ -26,7 +26,7 @@ export const article: BlogArticle = {
   category: "pricing-payments",
   authorId: "jackson-bridges",
   publishedAt: "2026-10-15",
-  updatedAt: "2026-12-05",
+  updatedAt: "2026-12-16",
   factsVerifiedAt: "2026-12-03",
   primaryKeyword: "photography payment before delivery",
   secondaryKeywords: [
@@ -539,11 +539,11 @@ export const article: BlogArticle = {
               },
               {
                 title: "The agent approves the proposal and pays the deposit",
-                body: "Send the official proposal (versions, an expiry date and a PDF). When the agent clicks Approve Proposal, the deposit payment is created on the spot: a percentage, a fixed amount, or the full total if you let them pay in full.",
+                body: "Send the official proposal (versions, a valid-until date and a PDF). When the agent clicks Approve Proposal, the deposit payment is created on the spot: a percentage, a fixed amount, or the full total if you let them pay in full.",
               },
               {
                 title: "Payment goes straight to your Stripe",
-                body: "Card, Apple Pay, Google Pay or optional ACH bank transfer, paid to your own Stripe account with an emailed PDF receipt. You can pass the card fee to the client, up to 3%.",
+                body: "Card, Apple Pay, Google Pay or optional ACH bank transfer, paid to your own Stripe account with an emailed receipt. You can pass the card fee to the client, up to 3%.",
               },
               {
                 title: "You shoot, edit and upload to the same project",
@@ -551,7 +551,7 @@ export const article: BlogArticle = {
               },
               {
                 title: "The balance request goes out with a Pay Now button",
-                body: "Reminders follow after 24 hours, 3 days or 7 days if it's still open. You can hold any automatic email for review before it sends.",
+                body: "If it's still unpaid, one reminder follows after 24 hours, 3 days or 7 days, whichever you choose. When your own action triggers a client email, you preview it and choose whether to send it.",
               },
               {
                 title: "Downloads unlock and the job closes itself",
@@ -566,14 +566,14 @@ export const article: BlogArticle = {
               ["Price", "Instant estimate with travel fee by driving distance", "Your prices, travel model, cap and service area"],
               ["Deposit", "Payment created when the proposal is approved", "Percent, fixed amount or none; whether clients may pay in full"],
               ["Collecting payment", "No-login pay link, card, wallet or ACH, payout to your Stripe, receipt", "Whether to offer ACH and pass the card fee through"],
-              ["Follow-up", "Payment reminders after 24 hours, 3 days or 7 days", "A personal call on anything long overdue"],
+              ["Follow-up", "One payment reminder after 24 hours, 3 days or 7 days", "A personal call on anything long overdue"],
               ["Off-platform payments", "Recorded on the project and client record", "Marking a check or cash payment as paid"],
               ["Download access", "Downloads unlock after the final payment", "Lock as a business default or per project"],
               ["Project status", "Moves to Delivered once paid", "Nothing"],
             ]}
             note="Based on ShootPortal's payment and workflow settings. ShootPortal takes 0% of payments; Stripe's standard processing fees apply."
           />
-          <Figure caption="Real ShootPortal screen: payment settings for cards and bank transfers (ACH), the optional card fee, and unlocking downloads after payment.">
+          <Figure caption="Real ShootPortal screen: payment settings for cards and bank transfers (ACH), the optional card fee, and unlocking downloads once the project is delivered.">
             <AppScreen view="payment-settings" />
           </Figure>
           <h3>What the lock does, and doesn&apos;t do</h3>
@@ -604,11 +604,11 @@ export const article: BlogArticle = {
             In ShootPortal, every delivered listing can become a <strong>property website</strong> in one of six designs
             (Modern, Luxury, Coastal, Architectural, Showcase and Editorial), built from the project&apos;s photos, video
             and tours, plus a <strong>Social Media Kit</strong>: 5 posts, 3 Stories, a carousel of up to 10 slides and a
-            print flyer with a QR code. You set each one to Included, Paid or Off. The defaults are $49 for the website and
+            print flyer with a QR code. You set each one as included, paid or not offered. The defaults are $49 for the website and
             $29 for the kit, and you can change them or set a bundle price.
           </p>
           <ul>
-            <li>The agent sees the offer on delivery and pays by card, or adds it to the invoice.</li>
+            <li>Once you show the kit to clients, the agent sees the offer in their portal and pays by card, or adds it to the invoice.</li>
             <li>The money goes to your Stripe, like every other payment. ShootPortal takes 0%.</li>
             <li>Selling is off until you turn it on, and a refund takes the site offline.</li>
           </ul>
@@ -633,8 +633,8 @@ export const article: BlogArticle = {
             Payment problems often start well before the invoice: a request by text with no price, a shoot scheduled by
             phone, files sent from a separate app. ShootPortal runs the whole job in one place. You get found through your
             business website (six designs, on your own domain) and a page for each town you serve. Clients request a shoot
-            and see the price, including travel. You schedule with real drive time between shoots on a calendar synced with
-            Google Calendar and Outlook, deliver in a branded portal, get paid before the download, and sell the add-ons.
+            and see the price, including travel. You schedule with real drive time between shoots on a calendar that sends
+            shoots to Google Calendar or Outlook, deliver in a branded portal, get paid before the download, and sell the add-ons.
           </p>
           <AllInOnePlatform intro="One subscription runs your website, city pages, booking, proposals, scheduling, editing, video review, delivery, payments and listing marketing, with no per-project fees and no cut of your payments." />
           <p>
@@ -757,24 +757,24 @@ export const article: BlogArticle = {
     {
       question: "Can ShootPortal lock downloads until a client pays?",
       answerText:
-        "Yes. With downloads set to unlock after payment, clients can view and review their media while full-size, MLS-size and ZIP downloads stay locked until the final payment. You can set it as a business default or per project, and downloads unlock automatically when the payment clears.",
+        "Yes. With downloads set to unlock after payment, clients can view and review their media while full-size, MLS-size and ZIP downloads stay locked until the final payment. You can set it as a business default or per project, and downloads unlock automatically when the final payment clears.",
       answer: (
         <p>
           Yes. With downloads set to unlock after payment, clients can view and review their media while full-size,
           MLS-size and ZIP downloads stay locked until the final payment. You can set it as a business default or per
-          project, and downloads unlock automatically when the payment clears.
+          project, and downloads unlock automatically when the final payment clears.
         </p>
       ),
     },
     {
       question: "Do agents need an account to pay a real estate photography invoice?",
       answerText:
-        "Not in ShootPortal. Clients never create an account or a password. The link in each project email opens their project already signed in, and payment links work without a login. Agents pay by card, Apple Pay, Google Pay, or ACH bank transfer if you turn it on, and a receipt is emailed automatically. ShootPortal takes 0% of the payment.",
+        "Not in ShootPortal. Clients never create an account or a password. The link in each project email opens their project already signed in, and payment links work without a login. Agents pay by card, Apple Pay, Google Pay, or ACH bank transfer if your Stripe account supports it and you turn it on, and a receipt is emailed automatically. ShootPortal takes 0% of the payment.",
       answer: (
         <p>
           Not in ShootPortal. Clients never create an account or a password. The link in each project email opens their
           project already signed in, and payment links work without a login. Agents pay by card, Apple Pay, Google Pay, or
-          ACH bank transfer if you turn it on, and a receipt is emailed automatically. ShootPortal takes 0% of the
+          ACH bank transfer if your Stripe account supports it and you turn it on, and a receipt is emailed automatically. ShootPortal takes 0% of the
           payment.
         </p>
       ),
@@ -782,11 +782,11 @@ export const article: BlogArticle = {
     {
       question: "Can I sell property websites on the same invoice?",
       answerText:
-        "Yes. In ShootPortal you can set the property website and Social Media Kit to Included, Paid or Off (defaults $49 and $29, which you can change). The agent sees the offer on delivery and pays by card or adds it to the invoice, and the money goes to your Stripe account.",
+        "Yes. In ShootPortal you can set the property website and Social Media Kit as included, paid or not offered (defaults $49 and $29, which you can change). Once you show the kit to clients, the agent sees the offer in their portal and pays by card or adds it to the invoice, and the money goes to your Stripe account.",
       answer: (
         <p>
-          Yes. In ShootPortal you can set the property website and Social Media Kit to Included, Paid or Off (defaults $49
-          and $29, which you can change). The agent sees the offer on delivery and pays by card or adds it to the invoice,
+          Yes. In ShootPortal you can set the property website and Social Media Kit as included, paid or not offered (defaults $49
+          and $29, which you can change). Once you show the kit to clients, the agent sees the offer in their portal and pays by card or adds it to the invoice,
           and the money goes to your Stripe account.
         </p>
       ),
