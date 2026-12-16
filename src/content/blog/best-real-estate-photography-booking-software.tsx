@@ -359,6 +359,9 @@ export const article: BlogArticle = {
       tocLabel: "What to look for",
       body: () => (
         <>
+          <p>
+            Starting from scratch? Here is how to <BlogLink slug="set-up-booking-system-real-estate-photography">set up a booking system for real estate photography</BlogLink>.
+          </p>
           <p>Use this checklist when you trial any tool. Run one fake booking through each and tick what actually works.</p>
           <ChecklistCard
             groups={[
