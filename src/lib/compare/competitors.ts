@@ -71,7 +71,7 @@ const SP = {
   propertySites: "Yes: six designs; include them or sell them to agents",
   team: "Staff accounts are not limited; about 25 permissions",
   assign: "Automatic to the best-fit photographer (drive, workload, services), or by hand",
-  contracts: "No contracts or e-signatures",
+  contracts: "E-signs your own PDF contracts; no contract templates",
   showcase: "No",
 } as const;
 
@@ -131,7 +131,7 @@ export const COMPETITORS: readonly Competitor[] = [
     ],
     limits: [
       "No Zillow Showcase delivery and no syndication to the MLS or Zillow.",
-      "No contracts or e-signatures.",
+      "No contract templates (it e-signs PDFs you upload).",
       "No promo codes at checkout.",
       "Payments run through Stripe only.",
     ],
@@ -212,7 +212,7 @@ export const COMPETITORS: readonly Competitor[] = [
     limits: [
       "Payments run through Stripe only. No Square, tips or promo codes.",
       "No video reels in the social kit.",
-      "No contracts or e-signatures.",
+      "No contract templates (it e-signs PDFs you upload).",
       "No Zillow Showcase delivery and no syndication to the MLS or Zillow.",
     ],
     switchingNote:
@@ -275,7 +275,7 @@ export const COMPETITORS: readonly Competitor[] = [
       { feature: "Accounting", shootportal: "Past payment CSV import; Team pay CSV for QuickBooks and Gusto", them: "QuickBooks Online from Essentials" },
     ],
     theyWin: [
-      { title: "Contracts and e-signatures", body: "HoneyBook includes contracts on every plan. ShootPortal has none, so you'd need a separate tool if you require signed contracts." },
+      { title: "Contract templates", body: "HoneyBook includes contract templates on every plan. ShootPortal e-signs a PDF you upload, but you write the contract yourself, so HoneyBook is easier if you build contracts often." },
       { title: "Built for sessions and events", body: "Proposals, contracts, lead forms and SMS reminders suit wedding, portrait and event work." },
       { title: "Accounting sync", body: "QuickBooks Online integration from Essentials. ShootPortal doesn't sync invoices to accounting software." },
       { title: "Several businesses", body: "Premium supports multiple companies on one account." },
@@ -287,17 +287,17 @@ export const COMPETITORS: readonly Competitor[] = [
       { title: "One price for the whole team", body: "{price}, and staff accounts are not limited." },
     ],
     limits: [
-      "No contracts or e-signatures.",
+      "No contract templates (it e-signs PDFs you upload).",
       "No client questionnaires.",
       "No print sales or online store.",
       "Not full accounting. Keep QuickBooks or Xero for your books.",
     ],
     switchingNote:
-      "If you rely on HoneyBook contracts, keep a contract tool for that one step. Everything from request to delivery can move to ShootPortal.",
+      "Export your HoneyBook contracts as PDFs. In ShootPortal you upload one to the project and the client e-signs it from a link; everything from request to delivery moves over too.",
     faqs: [
       {
         q: "Does ShootPortal have contracts like HoneyBook?",
-        a: "No. ShootPortal has estimates that clients approve online, but no contracts or e-signatures. If you need signed contracts, keep a separate tool for them.",
+        a: "Partly. ShootPortal e-signs PDFs: upload your contract to the project, place the fields, and the client signs from a login-free link, with a signature certificate saved to Files. It has no contract templates or builder, which HoneyBook does.",
       },
       {
         q: "Is HoneyBook good for real estate photography?",
@@ -355,7 +355,7 @@ export const COMPETITORS: readonly Competitor[] = [
       { feature: "Integrations", shootportal: "Google Calendar, Outlook, Stripe", them: "Zapier and bookkeeping integration on Premier" },
     ],
     theyWin: [
-      { title: "Contracts and questionnaires", body: "Dubsado has contracts with e-signatures and questionnaires. ShootPortal has neither." },
+      { title: "Contracts and questionnaires", body: "Dubsado has contract templates with e-signatures and questionnaires. ShootPortal e-signs PDFs you upload, but has no contract templates or questionnaires." },
       { title: "Deep customization", body: "You can design your own forms and workflows step by step. ShootPortal's automations are on/off settings, not a workflow builder." },
       { title: "Multiple brands", body: "Dubsado sells extra brands for $10 a month each. ShootPortal is one business per account." },
       { title: "Zapier", body: "Premier includes a Zapier integration. ShootPortal has no Zapier integration." },
@@ -367,17 +367,17 @@ export const COMPETITORS: readonly Competitor[] = [
       { title: "Your website and local pages", body: "A business website plus a page for each town you serve." },
     ],
     limits: [
-      "No contracts or e-signatures.",
+      "No contract templates (it e-signs PDFs you upload).",
       "No client questionnaires.",
       "No custom workflow builder or Zapier integration.",
       "One business per account.",
     ],
     switchingNote:
-      "Write down which Dubsado workflow steps you use. Most map to ShootPortal's automation settings; contracts and questionnaires need another tool.",
+      "Write down which Dubsado workflow steps you use. Most map to ShootPortal's automation settings. Contracts move over as PDFs you send for e-signature; questionnaires need another tool.",
     faqs: [
       {
         q: "Does ShootPortal have contracts and questionnaires like Dubsado?",
-        a: "No. ShootPortal has online estimate approval and a Book a Shoot request form, but no contracts, e-signatures or questionnaires.",
+        a: "Partly. ShootPortal has online estimate approval, a Book a Shoot request form and e-signing for PDFs you upload, but no contract templates or questionnaires.",
       },
       {
         q: "Can Dubsado deliver photos?",
@@ -523,7 +523,7 @@ export const COMPETITORS: readonly Competitor[] = [
     ],
     limits: [
       "No pay at close.",
-      "No contracts or e-signatures.",
+      "No contract templates (it e-signs PDFs you upload).",
       "No Zillow Showcase delivery and no syndication to the MLS or Zillow.",
     ],
     switchingNote:

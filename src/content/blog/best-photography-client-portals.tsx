@@ -29,7 +29,7 @@ export const article: BlogArticle = {
   category: "client-management",
   authorId: "jackson-bridges",
   publishedAt: "2026-10-15",
-  updatedAt: "2026-12-05",
+  updatedAt: "2026-12-16",
   factsVerifiedAt: "2026-10-15",
   primaryKeyword: "best photography client portal",
   secondaryKeywords: [
@@ -413,7 +413,7 @@ export const article: BlogArticle = {
               "Installs to the client's Home Screen under your business name, with push notifications",
             ]}
             cons={[
-              "No contracts, e-signatures or client questionnaires in the portal",
+              "No contract templates or client questionnaires (clients can e-sign a PDF you send)",
               "Client updates go out as branded emails and push notifications, not text messages",
             ]}
           >

@@ -36,7 +36,7 @@ export const article: BlogArticle = {
   category: "software-comparisons",
   authorId: "jackson-bridges",
   publishedAt: "2026-10-15",
-  updatedAt: "2026-12-05",
+  updatedAt: "2026-12-16",
   factsVerifiedAt: "2026-10-15",
   primaryKeyword: "Aryeo alternatives",
   secondaryKeywords: [
@@ -321,7 +321,7 @@ export const article: BlogArticle = {
               "Instant estimate with travel fees by driving distance, and estimates clients approve online",
               "Property websites (six designs) and Social Media Kit, included or sold to the agent, plus frame-pinned video review",
             ]}
-            cons={["No Zillow Showcase delivery or MLS syndication", "No contracts or e-signatures, and no promo codes at checkout"]}
+            cons={["No Zillow Showcase delivery or MLS syndication", "No contract templates (it e-signs your own PDFs), and no promo codes at checkout"]}
           >
             <p>
               Where Aryeo is built around an agent storefront, ShootPortal is built around the whole business. A new

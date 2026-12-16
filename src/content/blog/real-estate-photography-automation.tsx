@@ -27,7 +27,7 @@ export const article: BlogArticle = {
   category: "business-automation",
   authorId: "jackson-bridges",
   publishedAt: "2026-10-15",
-  updatedAt: "2026-12-05",
+  updatedAt: "2026-12-16",
   factsVerifiedAt: "2026-12-03",
   primaryKeyword: "real estate photography automation",
   secondaryKeywords: [
@@ -546,7 +546,7 @@ export const article: BlogArticle = {
               ["Real estate media platform", "Agent ordering, listing delivery, MLS sizes, pay to download", "Per-listing fees or listing caps; website and town pages not stated", "Listing-only businesses"],
               ["Photography CRM + delivery tool", "Contracts, forms, email automation", "Two systems to keep in sync; no native listing delivery", "Mixed portfolios where contracts matter most"],
               ["Separate apps + Zapier", "Maximum flexibility", "Fragile, hard to debug, more subscriptions", "Tinkerers with unusual needs"],
-              ["All-in-one (ShootPortal)", "Website and town pages, drive-time booking, mileage travel fees, emails, reminders, editor, video review, payments, pay-to-unlock delivery, property websites; one flat plan, 0% of payments", "No contracts or e-signatures; Stripe only", "Listing, drone and video businesses, solo or with a team"],
+              ["All-in-one (ShootPortal)", "Website and town pages, drive-time booking, mileage travel fees, emails, reminders, editor, video review, payments, pay-to-unlock delivery, property websites; one flat plan, 0% of payments", "No contract templates (e-signs your own PDFs); Stripe only", "Listing, drone and video businesses, solo or with a team"],
             ]}
             note="Editorial summary. Third-party features from each vendor's official pages, checked December 3, 2026."
           />

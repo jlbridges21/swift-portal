@@ -30,7 +30,7 @@ export const article: BlogArticle = {
   category: "pricing-payments",
   authorId: "jackson-bridges",
   publishedAt: "2026-10-15",
-  updatedAt: "2026-12-05",
+  updatedAt: "2026-12-16",
   factsVerifiedAt: "2026-10-15",
   primaryKeyword: "best photography invoicing software",
   secondaryKeywords: [
@@ -517,7 +517,7 @@ export const article: BlogArticle = {
             cons={[
               "Not full accounting and no invoice sync to QuickBooks or Xero; keep your bookkeeping tool for the books",
               "Payments run through Stripe only (no Square or PayPal)",
-              "No contracts or e-signatures",
+              "No contract templates (e-signs your own PDFs)",
             ]}
           >
             <p>

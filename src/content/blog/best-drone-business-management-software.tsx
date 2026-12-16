@@ -29,7 +29,7 @@ export const article: BlogArticle = {
   category: "drone-business",
   authorId: "jackson-bridges",
   publishedAt: "2026-10-15",
-  updatedAt: "2026-12-05",
+  updatedAt: "2026-12-16",
   factsVerifiedAt: "2026-12-03",
   primaryKeyword: "best drone business management software",
   secondaryKeywords: [
@@ -441,7 +441,7 @@ export const article: BlogArticle = {
             ]}
             cons={[
               "Built for the client side of the business; keep your flight-ops app (Aloft, AirData, or similar) alongside it for logs and airspace",
-              "No contracts or e-signatures, so commercial clients who need a signed agreement need a separate tool",
+              "No contract templates: for a signed agreement, upload your own PDF and the client e-signs it from a link",
               "Payments run through Stripe only",
             ]}
           >

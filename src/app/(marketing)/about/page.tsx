@@ -42,7 +42,7 @@ const PRINCIPLES = [
   },
   {
     title: "Honest about the limits",
-    body: "No contracts or e-signatures, no print sales, no MLS syndication. The features page lists what ShootPortal doesn't do, so you can decide before you switch.",
+    body: "No contract templates (you can e-sign your own PDFs), no print sales, no MLS syndication. The features page lists what ShootPortal doesn't do, so you can decide before you switch.",
   },
 ];
 

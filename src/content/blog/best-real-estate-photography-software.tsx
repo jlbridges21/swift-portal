@@ -38,7 +38,7 @@ export const article: BlogArticle = {
   category: "software-comparisons",
   authorId: "jackson-bridges",
   publishedAt: "2026-10-15",
-  updatedAt: "2026-12-05",
+  updatedAt: "2026-12-16",
   factsVerifiedAt: "2026-10-15",
   primaryKeyword: "best real estate photography software",
   secondaryKeywords: [
@@ -387,7 +387,7 @@ export const article: BlogArticle = {
               "Property website (six designs) and Social Media Kit per listing, included free or sold to the agent, paid to your own Stripe",
             ]}
             cons={[
-              "No contracts or e-signatures, no print sales, and no Zillow Showcase delivery or MLS syndication",
+              "No contract templates (it e-signs your own PDFs), no print sales, and no Zillow Showcase delivery or MLS syndication",
               "Payments run through Stripe only, with no promo codes at checkout",
             ]}
           >

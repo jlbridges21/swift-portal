@@ -10,7 +10,7 @@ import { loadBlogRenderContext } from "@/lib/blog/render-context";
 import { jsonLdString } from "@/lib/blog/structured-data";
 import { graph, softwareNode, webPageNode } from "@/lib/marketing-jsonld";
 import { SITE } from "@/lib/site-metadata";
-import { CLIENT_ACCESS_ANSWER, NOT_INCLUDED, PRODUCT_FACT_GROUPS, type ProductFactGroup } from "@/lib/product-facts";
+import { CLIENT_ACCESS_ANSWER, ESIGN_SENTENCE, NOT_INCLUDED, PRODUCT_FACT_GROUPS, type ProductFactGroup } from "@/lib/product-facts";
 import { FinalCta, GradientText, PricingStrip, Section, SolutionFaq, SolutionHero } from "@/components/solutions/solution-sections";
 import { AppWindow } from "@/components/marketing/growth/growth-parts";
 import { Testimonials } from "@/components/marketing/testimonials";
@@ -49,7 +49,7 @@ const FAQ = [
   },
   {
     q: "Does ShootPortal have contracts or e-signatures?",
-    a: "Not today. Clients approve estimates online, but there are no contracts, e-signatures or questionnaires. The full list of what is not included is on this page.",
+    a: `${ESIGN_SENTENCE} Clients also approve estimates online. Questionnaires aren't included; the full list of what is not included is on this page.`,
   },
   {
     q: "Can I use it on my phone?",
