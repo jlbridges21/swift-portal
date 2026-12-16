@@ -36,7 +36,7 @@ export const article: BlogArticle = {
   category: "software-comparisons",
   authorId: "jackson-bridges",
   publishedAt: "2026-10-15",
-  updatedAt: "2026-12-05",
+  updatedAt: "2026-12-16",
   factsVerifiedAt: "2026-12-03",
   primaryKeyword: "Aryeo vs HDPhotoHub",
   secondaryKeywords: [
@@ -525,7 +525,7 @@ export const article: BlogArticle = {
               review, payments to your own Stripe, and property websites you can sell, at one flat price.
             </li>
             <li>
-              <strong>Trade-offs:</strong> no Zillow Showcase delivery or MLS syndication, no contracts or e-signatures,
+              <strong>Trade-offs:</strong> no Zillow Showcase delivery or MLS syndication, no contract templates (it e-signs your own PDFs),
               Stripe only (no Square, tips or promo codes), and no video reels in the social kit.
             </li>
           </ul>

@@ -299,7 +299,7 @@ export default async function PhotographyClientPortalPage() {
             />
           </div>
           <p className="mx-auto mt-16 max-w-2xl text-center text-sm leading-relaxed text-[#64748B]">
-            The portal doesn&apos;t do print sales, contracts and e-signatures, questionnaires, or SMS.{" "}
+            The portal doesn&apos;t do print sales, contract templates, questionnaires, or SMS. Clients can e-sign a PDF contract you send from the project.{" "}
             <Link href="/features#not-included" className={LINK}>
               See what&apos;s not included
             </Link>

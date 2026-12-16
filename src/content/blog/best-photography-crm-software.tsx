@@ -31,7 +31,7 @@ export const article: BlogArticle = {
   category: "client-management",
   authorId: "jackson-bridges",
   publishedAt: "2026-10-15",
-  updatedAt: "2026-12-05",
+  updatedAt: "2026-12-16",
   factsVerifiedAt: "2026-10-15",
   primaryKeyword: "best photography CRM software",
   secondaryKeywords: [
@@ -70,8 +70,8 @@ export const article: BlogArticle = {
         project email opens their project, already signed in.
       </>,
       <>
-        <strong>Best for contracts-first session work:</strong> HoneyBook and Dubsado include contracts with
-        e-signatures, which ShootPortal does not.
+        <strong>Best for contracts-first session work:</strong> HoneyBook and Dubsado include contract templates
+        with e-signatures. ShootPortal e-signs PDFs you upload, but has no contract templates.
       </>,
       <>
         <strong>Also compared:</strong> Studio Ninja, Sprout Studio, Pixieset Studio Manager, VSCO Workspace, 17hats,
@@ -252,7 +252,7 @@ export const article: BlogArticle = {
           </p>
           <h3>Payments, deposits and contracts</h3>
           <p>
-            Online card payments, deposits and payment links are table stakes. Contracts with e-signature are essential
+            Online card payments, deposits and payment links are table stakes. Signed contracts are essential
             for weddings and events and less central for listing or commercial work, where an approved estimate often
             serves as the agreement.
           </p>
@@ -302,7 +302,7 @@ export const article: BlogArticle = {
                   title: "All-in-one media business platforms",
                   examples: "e.g. ShootPortal",
                   covers: ["Website, town pages & Book a Shoot", "Client records & property history", "Drive-time scheduling & video review", "Payment, delivery & listing marketing"],
-                  gaps: ["Contracts & e-signatures", "Bookkeeping (keep QuickBooks or Xero)"],
+                  gaps: ["Contract templates (e-signs your own PDFs)", "Bookkeeping (keep QuickBooks or Xero)"],
                   accent: true,
                 },
               ]}
@@ -373,7 +373,7 @@ export const article: BlogArticle = {
               "Native delivery",
             ]}
             rows={[
-              ["ShootPortal", ctx.studioMonthly ? `${ctx.studioMonthly}/mo, every feature` : "One flat plan, every feature", "Free trial, no card", <Yes key="w1">Six designs, up to 1,000 town pages</Yes>, <No key="c1">Estimates approved online</No>, <Yes key="a3">Projects + revenue per address</Yes>, <Yes key="b">Photos, video review, tours, 3D</Yes>],
+              ["ShootPortal", ctx.studioMonthly ? `${ctx.studioMonthly}/mo, every feature` : "One flat plan, every feature", "Free trial, no card", <Yes key="w1">Six designs, up to 1,000 town pages</Yes>, <Yes key="c1">E-sign your own PDFs; no templates</Yes>, <Yes key="a3">Projects + revenue per address</Yes>, <Yes key="b">Photos, video review, tours, 3D</Yes>],
               ["HoneyBook", "Starter $29/mo billed annually", "30 days, no card", "Not stated; lead forms by plan", <Yes key="c" />, "Not stated", <No key="d">Pic-Time integration</No>],
               ["Dubsado", "Starter $335/yr", "21 days of Premier, no card", "Not stated; lead forms by plan", <Yes key="e" />, "Not stated", <No key="f">Not stated</No>],
               ["Studio Ninja", "$16/mo", "7-day trial", "Not stated", <Yes key="g" />, "Not stated", <No key="h">Via Pic-Time / ShootProof</No>],
@@ -438,7 +438,7 @@ export const article: BlogArticle = {
               "Video review with frame-pinned comments, Stripe payments to your own account (0% taken), and a Marketing Kit you can sell to agents",
             ]}
             cons={[
-              "No contracts, e-signatures or client questionnaires",
+              "No contract templates (you e-sign your own PDF) and no client questionnaires",
               "Eight fixed pipeline stages (no custom stages) and no marketing email campaigns or SMS",
             ]}
           >
@@ -711,9 +711,10 @@ export const article: BlogArticle = {
           </Figure>
           <Callout tone="note" title="What ShootPortal's CRM doesn't do">
             <p>
-              No contracts or e-signatures, no client questionnaires, no custom pipeline stages, and no marketing
-              email campaigns or SMS. If signed contracts are part of every job, pair ShootPortal with a contract tool
-              for that one step. Everything else, from the first request to the last download, runs in one place.
+              No contract templates or contract builder, no client questionnaires, no custom pipeline stages, and no
+              marketing email campaigns or SMS. You can e-sign your own contract: upload the PDF to the project, place
+              the fields, and the client signs from a login-free link. Everything else, from the first request to the
+              last download, runs in one place.
             </p>
           </Callout>
           <AllInOnePlatform intro="The CRM is one part. The same subscription covers the website and town pages that bring the client in, and every step until the listing is marketed." />
@@ -790,8 +791,8 @@ export const article: BlogArticle = {
               },
               {
                 who: "Contracts on every job",
-                pick: "ShootPortal + a contract tool",
-                why: "Run booking, delivery and payment in ShootPortal and keep a dedicated e-signature tool for the contract step.",
+                pick: "ShootPortal with your own PDF contract",
+                why: "Upload your contract PDF to the project and send it for e-signature from a login-free link. If you want a contract builder with templates, HoneyBook or Dubsado does that better.",
               },
             ]}
           />
@@ -930,12 +931,13 @@ export const article: BlogArticle = {
     {
       question: "Does ShootPortal have contracts like HoneyBook or Dubsado?",
       answerText:
-        "No. ShootPortal has estimates and proposals that clients approve online, but no contracts, e-signatures or questionnaires. HoneyBook includes contracts on every plan and Dubsado includes contracts with e-signatures. If you need signed contracts, keep a separate tool for that step.",
+        "Partly. ShootPortal can e-sign PDFs: upload your own contract to a project's Files, place the fields, and the client signs from a login-free link, with a signature certificate saved to Files. It has no contract templates or builder and no questionnaires. HoneyBook and Dubsado include contract templates, so they're better if you want to build contracts inside the app.",
       answer: (
         <p>
-          No. ShootPortal has estimates and proposals that clients approve online, but no contracts, e-signatures or
-          questionnaires. HoneyBook includes contracts on every plan and Dubsado includes contracts with e-signatures.
-          If you need signed contracts, keep a separate tool for that step.
+          Partly. ShootPortal can e-sign PDFs: upload your own contract to a project&apos;s Files, place the fields,
+          and the client signs from a login-free link, with a signature certificate saved to Files. It has no contract
+          templates or builder and no questionnaires. HoneyBook and Dubsado include contract templates, so they&apos;re
+          better if you want to build contracts inside the app.
         </p>
       ),
     },

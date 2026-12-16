@@ -126,6 +126,17 @@ export const PRODUCT_FACT_GROUPS: readonly ProductFactGroup[] = [
         href: "/photography-invoicing-software",
       },
       {
+        id: "esign",
+        name: "PDF e-signatures",
+        summary:
+          "Upload your own contract or agreement as a PDF to a project's Files, place signature, initials, date, name, text and checkbox fields, and email the client a login-free link to sign it.",
+        details: [
+          "You can sign your own fields before sending. The client signs from the link without an account.",
+          "The signed PDF is saved back to the project's Files with a signature certificate: who signed, when, from which IP address, and the original file's fingerprint.",
+          "There are no contract templates or contract builder: you bring the PDF.",
+        ],
+      },
+      {
         id: "calendar",
         name: "Calendar",
         summary:
@@ -350,9 +361,16 @@ export const PRODUCT_FACT_GROUPS: readonly ProductFactGroup[] = [
 export const CLIENT_ACCESS_ANSWER =
   "No. Clients never create an account or a password. The link in each project email opens their project in your branded portal, already signed in, where they approve, pay, download and comment on videos. Payment links work without a login too. Clients who want a password can set one later. For anyone else, such as a co-listing agent, send a view-only link or an email invite with an expiry date.";
 
+/**
+ * The one e-sign sentence for marketing copy. Source: src/lib/esign/* (#121): one PDF from a project's
+ * Files, owner and client fields, login-free client link, signed copy + certificate saved to Files.
+ */
+export const ESIGN_SENTENCE =
+  "You can e-sign PDFs: upload your own contract to a project's Files, place the fields, and the client signs from a login-free link. There are no contract templates, so you bring the PDF.";
+
 /** What ShootPortal does not do. Stated plainly on /features, /pricing and in llms.txt. */
 export const NOT_INCLUDED: readonly string[] = [
-  "Contracts and e-signatures",
+  "Contract templates or a contract builder (you can e-sign your own PDF contracts)",
   "Client questionnaires",
   "Print sales and online stores",
   "Zillow Showcase delivery",

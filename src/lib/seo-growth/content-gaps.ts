@@ -162,7 +162,7 @@ export const CONTENT_GAPS: readonly ContentGap[] = [
 export const NOT_PURSUED: readonly { topic: string; reason: string }[] = [
   {
     topic: "Photography contract templates",
-    reason: "ShootPortal has no contracts or e-signature (docs/SEO-KEYWORD-MAP.md). A template would attract visitors the product can't serve.",
+    reason: "Superseded 2026-12-16: PDF e-sign shipped (#121), so a contract template now connects to the product. Planned as blog post photography-contract-template.",
   },
   {
     topic: "City or state pages (\"real estate photography software in Texas\")",

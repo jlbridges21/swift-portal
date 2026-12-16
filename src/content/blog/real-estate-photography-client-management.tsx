@@ -27,7 +27,7 @@ export const article: BlogArticle = {
   category: "client-management",
   authorId: "jackson-bridges",
   publishedAt: "2026-10-15",
-  updatedAt: "2026-12-05",
+  updatedAt: "2026-12-16",
   primaryKeyword: "real estate photography client management",
   secondaryKeywords: [
     "manage real estate photography clients",
@@ -608,8 +608,8 @@ export const article: BlogArticle = {
             <li>Staff accounts with permissions</li>
           </ul>
           <p>
-            ShootPortal checks every box on that list. It doesn&apos;t do contracts or e-signatures, so if you require
-            signed contracts, keep a tool for that step. See how the pieces fit on{" "}
+            ShootPortal checks every box on that list. If you require signed contracts, upload your own contract PDF
+            to the project and the client e-signs it from a login-free link; there are no contract templates. See how the pieces fit on{" "}
             <SiteLink href="/how-it-works">how ShootPortal works</SiteLink>.
           </p>
           <KeyTakeaways

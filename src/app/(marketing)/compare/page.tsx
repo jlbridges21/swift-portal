@@ -40,7 +40,7 @@ const FAQ = [
   },
   {
     q: "What does ShootPortal not do?",
-    a: "It has no contracts or e-signatures, no client questionnaires, no print sales, no Zillow Showcase delivery and no syndication to the MLS or Zillow. It isn't full accounting software, so keep QuickBooks or Xero for your books.",
+    a: "It has no contract templates (you can e-sign your own PDF contracts), no client questionnaires, no print sales, no Zillow Showcase delivery and no syndication to the MLS or Zillow. It isn't full accounting software, so keep QuickBooks or Xero for your books.",
   },
   {
     q: "Can I keep my domain and payment history if I switch?",
@@ -127,7 +127,7 @@ export default async function CompareIndexPage() {
         >
           <LimitList
             items={[
-              "Contracts and e-signatures",
+              "Contract templates (e-sign your own PDFs instead)",
               "Client questionnaires",
               "Print sales and online stores",
               "Zillow Showcase delivery",
