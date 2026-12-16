@@ -337,7 +337,7 @@ export const article: BlogArticle = {
               personal accounts from the first job.
             </li>
             <li>
-              <strong>Bookkeeping.</strong> Record equipment, insurance, software, mileage and income as they happen.
+              <strong>Bookkeeping.</strong> Record <BlogLink slug="photography-business-tax-deductions">equipment, insurance, software, mileage</BlogLink> and income as they happen.
             </li>
             <li>
               <strong>Local licenses and sales tax.</strong> Some cities and counties require a business license, and

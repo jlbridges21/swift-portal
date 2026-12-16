@@ -185,10 +185,10 @@ export const article: BlogArticle = {
           </p>
           <h3>Everything else</h3>
           <ul>
-            <li>Software subscriptions, insurance, Part 107 and training costs, and editing outsourcing</li>
+            <li>Software subscriptions (see <BlogLink slug="photography-business-tax-deductions">photography business tax deductions</BlogLink>), insurance, Part 107 and training costs, and editing outsourcing</li>
             <li>Payment processing fees, recorded separately from the gross payment</li>
             <li>Refunds and chargebacks</li>
-            <li>A separate business bank account, so the books aren&apos;t a sorting exercise</li>
+            <li>A separate business bank account (see <BlogLink slug="llc-for-photographers">LLC for photographers</BlogLink>), so the books aren&apos;t a sorting exercise</li>
           </ul>
         </>
       ),

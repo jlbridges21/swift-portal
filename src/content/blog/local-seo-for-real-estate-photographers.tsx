@@ -282,6 +282,9 @@ export const article: BlogArticle = {
             Add a few photos from recent shoots, post an update when you add a service, and answer every review. It
             takes ten minutes a month.
           </p>
+          <p>
+            Our <BlogLink slug="google-business-profile-for-photographers">Google Business Profile for photographers</BlogLink> guide covers verification, posts and photo specs.
+          </p>
           <ProductCallout title="A setup guide and a review QR code in your SEO dashboard">
             <p>
               ShootPortal&apos;s SEO &amp; Visibility dashboard includes a step-by-step Google Business Profile setup

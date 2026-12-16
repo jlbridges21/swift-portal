@@ -84,7 +84,7 @@ export const article: BlogArticle = {
             ]}
           />
           <p>
-            Write down how you pay each person before the first shoot. Whether a shooter is a contractor or an employee
+            Write down how you pay each person before the first shoot; see <BlogLink slug="how-much-to-pay-second-shooter">how much to pay a second shooter</BlogLink>. Whether a shooter is a contractor or an employee
             depends on the whole relationship: the IRS looks at{" "}
             <Ext href={IRS_CONTRACTOR}>behavioral control, financial control and the type of relationship</Ext>. If they
             are contractors, collect a <SiteLink href="/glossary#w-9">W-9</SiteLink> before you pay them; the IRS says{" "}

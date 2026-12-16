@@ -114,7 +114,7 @@ export const article: BlogArticle = {
             Aryeo Pro is $49 a month for 100 listings a year and one team member, $99 for 250 listings and three
             members, and $179 for 500 listings and five members (
             <Ext href="https://www.aryeo.com/pricing">Aryeo pricing</Ext>). That&apos;s a reasonable structure, but a
-            good spring pushes you up a tier, and so does hiring a second shooter.
+            good spring pushes you up a tier, and so does <BlogLink slug="how-much-to-pay-second-shooter">hiring a second shooter</BlogLink>.
           </p>
           <h3>2. Zillow owns it</h3>
           <p>

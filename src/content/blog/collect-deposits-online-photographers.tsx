@@ -126,7 +126,7 @@ export const article: BlogArticle = {
           <p>
             Put the terms on the quote or agreement the client accepts, not just on your website. State the amount,
             whether it&apos;s applied to the final bill, when the balance is due, and what happens if the client cancels or
-            reschedules, with a notice period.
+            reschedules, with a notice period. See the sample <BlogLink slug="photography-deposit-and-cancellation-policy">photography deposit policy</BlogLink>.
           </p>
           <Callout tone="warning" title="Not legal advice">
             Whether a &quot;non-refundable&quot; deposit holds up depends on your state&apos;s law and how the terms were
