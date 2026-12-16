@@ -287,7 +287,7 @@ export const article: BlogArticle = {
           <p>
             Video takes far more time than stills, mostly in editing. PFRE&apos;s{" "}
             <Ext href={PFRE_VIDEO}>2022 video pricing article</Ext> cites $100 to $200 per hour for a videographer and
-            $65 to $175 per hour for editing. Price listing video by the finished product (a short social clip versus a
+            $65 to $175 per hour for editing. <BlogLink slug="how-much-to-charge-for-real-estate-video">Price listing video by the finished product</BlogLink> (a short social clip versus a
             full walkthrough) and state how many revision rounds are included. Revisions are where video margin
             disappears: in ShootPortal, agents leave comments pinned to the exact moment and frame, you reply and resolve
             each one, and each version is approved on the same project, so a vague text never turns into a free re-edit.

@@ -144,7 +144,7 @@ export const article: BlogArticle = {
             the photo gallery with MLS-size downloads, and video review with time-stamped comments. For contracts, you
             upload your own agreement as a PDF to the project&apos;s Files, place signature, initials, date, name, text
             and checkbox fields, and email the client a login-free link to sign. The signed PDF is saved back to Files
-            with a signature certificate. There are no contract templates or contract builder, so you bring the PDF.
+            with a signature certificate. There are no contract templates or contract builder, so you bring the PDF. Start from our <BlogLink slug="photography-contract-template">photography contract template</BlogLink>.
           </p>
           <Figure caption="Real ShootPortal screen from the Coastal Light Media demo account: the client sees a proposal with line items, deposit terms and an Approve Proposal button.">
             <AppScreen view="portal-proposal" />

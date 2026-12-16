@@ -378,7 +378,7 @@ export const article: BlogArticle = {
           <FreeResourceCallout tool="real-estate-pricing" />
           <h3>Handle the business basics</h3>
           <p>
-            Before the first paid job, decide on a business structure, open a separate bank account, get liability
+            Before the first paid job, decide on a <BlogLink slug="llc-for-photographers">business structure</BlogLink>, open a separate bank account, get liability
             insurance (many brokerages and sellers expect it), and write simple terms: what&apos;s included, revision
             limits, rescheduling, cancellation, payment timing and image usage. Rules and taxes vary by state, so treat
             this as a list of questions for an accountant, not legal advice.

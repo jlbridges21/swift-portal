@@ -84,6 +84,19 @@ export const BLOG_SLUGS = [
   "drone-insurance-for-business",
   "how-much-do-real-estate-photographers-make",
   "photography-packages",
+  // Content plan batch 5
+  "how-much-to-charge-for-real-estate-video",
+  "how-much-to-pay-second-shooter",
+  "photography-contract-template",
+  "photography-deposit-and-cancellation-policy",
+  "late-payment-email-templates-photographers",
+  "photography-business-tax-deductions",
+  "llc-for-photographers",
+  "photography-business-insurance",
+  "stripe-vs-square-vs-paypal-for-photographers",
+  "cold-email-templates-real-estate-agents",
+  "instagram-for-real-estate-photographers",
+  "google-business-profile-for-photographers",
 ] as const;
 
 export type BlogSlug = (typeof BLOG_SLUGS)[number];

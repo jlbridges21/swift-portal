@@ -78,6 +78,18 @@ import { article as partX107RecurrentTraining } from "@/content/blog/part-107-re
 import { article as droneInsuranceForBusiness } from "@/content/blog/drone-insurance-for-business";
 import { article as howMuchDoRealEstatePhotographersMake } from "@/content/blog/how-much-do-real-estate-photographers-make";
 import { article as photographyPackages } from "@/content/blog/photography-packages";
+import { article as howMuchToChargeForRealEstateVideo } from "@/content/blog/how-much-to-charge-for-real-estate-video";
+import { article as howMuchToPaySecondShooter } from "@/content/blog/how-much-to-pay-second-shooter";
+import { article as photographyContractTemplate } from "@/content/blog/photography-contract-template";
+import { article as photographyDepositAndCancellationPolicy } from "@/content/blog/photography-deposit-and-cancellation-policy";
+import { article as latePaymentEmailTemplatesPhotographers } from "@/content/blog/late-payment-email-templates-photographers";
+import { article as photographyBusinessTaxDeductions } from "@/content/blog/photography-business-tax-deductions";
+import { article as llcForPhotographers } from "@/content/blog/llc-for-photographers";
+import { article as photographyBusinessInsurance } from "@/content/blog/photography-business-insurance";
+import { article as stripeVsSquareVsPaypalForPhotographers } from "@/content/blog/stripe-vs-square-vs-paypal-for-photographers";
+import { article as coldEmailTemplatesRealEstateAgents } from "@/content/blog/cold-email-templates-real-estate-agents";
+import { article as instagramForRealEstatePhotographers } from "@/content/blog/instagram-for-real-estate-photographers";
+import { article as googleBusinessProfileForPhotographers } from "@/content/blog/google-business-profile-for-photographers";
 
 /**
  * To publish an article: add its module under src/content/blog/, add the slug
@@ -160,6 +172,18 @@ const ARTICLES: readonly BlogArticle[] = [
   droneInsuranceForBusiness,
   howMuchDoRealEstatePhotographersMake,
   photographyPackages,
+  howMuchToChargeForRealEstateVideo,
+  howMuchToPaySecondShooter,
+  photographyContractTemplate,
+  photographyDepositAndCancellationPolicy,
+  latePaymentEmailTemplatesPhotographers,
+  photographyBusinessTaxDeductions,
+  llcForPhotographers,
+  photographyBusinessInsurance,
+  stripeVsSquareVsPaypalForPhotographers,
+  coldEmailTemplatesRealEstateAgents,
+  instagramForRealEstatePhotographers,
+  googleBusinessProfileForPhotographers,
 ];
 
 function validate(list: readonly BlogArticle[]) {

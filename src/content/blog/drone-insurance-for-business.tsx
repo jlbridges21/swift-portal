@@ -96,7 +96,7 @@ export const article: BlogArticle = {
           </p>
           <p>
             In practice, the requirement comes from elsewhere: client contracts, property managers, venues and
-            sometimes state or local rules. A homeowner&apos;s or general business policy may exclude aircraft, so
+            sometimes state or local rules. A homeowner&apos;s or <BlogLink slug="photography-business-insurance">general business policy</BlogLink> may exclude aircraft, so
             don&apos;t assume you&apos;re covered. If you&apos;re still getting licensed, the{" "}
             <SiteLink href="/glossary#part-107">Part 107</SiteLink> glossary entry and our guide on{" "}
             <BlogLink slug="how-to-start-drone-photography-business">how to start a drone photography business</BlogLink>{" "}

@@ -344,6 +344,9 @@ export const article: BlogArticle = {
             to say yes. Avoid big promises like &quot;sell your listings faster&quot;; you can&apos;t guarantee that, and
             agents know it.
           </p>
+          <p>
+            For six ready-to-adapt pitches and a follow-up schedule, see our <BlogLink slug="cold-email-templates-real-estate-agents">email templates for real estate agents</BlogLink>.
+          </p>
           <Figure caption="Example outreach email. Adapt the details to the agent and your own offer.">
             <DocumentCard eyebrow="Example outreach email" title="Subject: Photos for your listings in Gulf Breeze">
               <p>Hi Jordan,</p>
@@ -407,6 +410,9 @@ export const article: BlogArticle = {
             clips, and practical tips like how to stage a kitchen counter for photos. Tag agents and brokerages when
             they&apos;re happy for you to, which puts your work in front of their audience too. Consistency matters more
             than volume.
+          </p>
+          <p>
+            See <BlogLink slug="instagram-for-real-estate-photographers">Instagram for real estate photographers</BlogLink> for a profile checklist and DM scripts.
           </p>
           <p>
             Better still, put your photos in the agent&apos;s own feed. When you hand the agent ready-made Just Listed,

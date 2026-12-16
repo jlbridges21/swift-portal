@@ -610,6 +610,9 @@ export const article: BlogArticle = {
             Square suits photographers who also sell in person, and its paid plans match Stripe&apos;s card rate. PayPal
             costs the most at checkout but is the one some clients insist on.
           </p>
+          <p>
+            See our full <BlogLink slug="stripe-vs-square-vs-paypal-for-photographers">Stripe vs Square for photographers</BlogLink> comparison.
+          </p>
         </>
       ),
     },

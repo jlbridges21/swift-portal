@@ -106,7 +106,7 @@ export const article: BlogArticle = {
       tocLabel: "Why payments run late",
       body: () => (
         <>
-          <p>Late payment is rarely bad intent. It comes from a few structural problems you can fix:</p>
+          <p><BlogLink slug="late-payment-email-templates-photographers">Late payment</BlogLink> is rarely bad intent. It comes from a few structural problems you can fix:</p>
           <ul>
             <li>
               <strong>Delivery comes first, invoice second.</strong> Once the agent has the files, the urgency is gone.
