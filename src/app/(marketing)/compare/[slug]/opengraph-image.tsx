@@ -1,4 +1,4 @@
-import { COMPETITORS, getCompetitor } from "@/lib/compare/competitors";
+import { COMPETITORS, compareHeading, getCompetitor } from "@/lib/compare/competitors";
 import { MARKETING_OG_CONTENT_TYPE, MARKETING_OG_SIZE, renderMarketingOg } from "@/lib/marketing-og";
 
 export const alt = "ShootPortal comparison";
@@ -14,7 +14,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   const c = getCompetitor((await params).slug);
   return renderMarketingOg({
     eyebrow: "Comparison",
-    headline: c ? `ShootPortal vs ${c.name}` : "Compare ShootPortal",
+    headline: c ? compareHeading(c) : "Compare ShootPortal",
     footer: "Features and pricing, side by side",
   });
 }

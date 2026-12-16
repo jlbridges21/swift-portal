@@ -3,7 +3,7 @@ import { getCanonicalSiteUrl, SITE, siteDefinitionWithPrice } from "@/lib/site-m
 import { SOLUTION_GROUPS, SOLUTION_PAGES } from "@/lib/solutions";
 import { TOOLS } from "@/lib/tools/registry";
 import { RESOURCES } from "@/lib/resources/registry";
-import { COMPETITORS, comparePath } from "@/lib/compare/competitors";
+import { COMPETITORS, compareHeading, comparePath } from "@/lib/compare/competitors";
 import { categoryPath, getAllArticles, getPublishedCategories } from "@/lib/blog/registry";
 import { resolveSeoHost } from "@/lib/website/metadata-routes";
 import { NOT_INCLUDED, PRODUCT_FACT_GROUPS, pricingSentence } from "@/lib/product-facts";
@@ -59,7 +59,7 @@ export async function buildLlmsTxt(full: boolean): Promise<string> {
     "## Comparisons",
     "",
     link("All comparisons", "/compare", "ShootPortal vs other tools, with dated prices and where each one wins"),
-    ...COMPETITORS.map((c) => link(`ShootPortal vs ${c.name}`, comparePath(c.slug), `${c.description} Facts checked ${c.checkedAt}.`)),
+    ...COMPETITORS.map((c) => link(compareHeading(c), comparePath(c.slug), `${c.description} Facts checked ${c.checkedAt}.`)),
     "",
   );
 

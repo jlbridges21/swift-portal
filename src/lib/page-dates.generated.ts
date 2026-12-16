@@ -41,5 +41,5 @@ export const PAGE_DATES: Readonly<Record<string, string>> = {
   "/tools/real-estate-photography-pricing-calculator": "2026-12-16",
   "/tools/twilight-photo-time-calculator": "2026-12-16",
   "/tools/video-upload-time-calculator": "2026-12-16",
-  "/video-review-approval-software": "2026-12-16"
+  "/video-review-approval-software": "2026-12-16",
 };

@@ -417,7 +417,8 @@ export const article: BlogArticle = {
           <p>
             For a side-by-side, see <SiteLink href="/compare/dubsado">ShootPortal vs Dubsado</SiteLink>. For a wider list,
             our guide to the <BlogLink slug="best-photography-crm-software">best CRM for real estate photographers</BlogLink>{" "}
-            compares ten tools for listing work.
+            compares ten tools for listing work. We also compare ShootPortal with{" "}
+            <SiteLink href="/compare/17hats">17hats</SiteLink> and <SiteLink href="/compare/iris-works">Iris Works</SiteLink>.
           </p>
         </>
       ),

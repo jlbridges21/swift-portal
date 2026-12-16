@@ -471,7 +471,9 @@ export const article: BlogArticle = {
           <p>
             For the side-by-side, see <SiteLink href="/compare/honeybook">ShootPortal vs HoneyBook</SiteLink>, and for ten
             CRMs ranked for listing work, our guide to the{" "}
-            <BlogLink slug="best-photography-crm-software">best CRM for real estate photographers</BlogLink>.
+            <BlogLink slug="best-photography-crm-software">best CRM for real estate photographers</BlogLink>. We also
+            compare ShootPortal with <SiteLink href="/compare/studio-ninja">Studio Ninja</SiteLink>,{" "}
+            <SiteLink href="/compare/sprout-studio">Sprout Studio</SiteLink> and <SiteLink href="/compare/17hats">17hats</SiteLink>.
           </p>
         </>
       ),

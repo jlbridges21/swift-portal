@@ -53,7 +53,18 @@ export function CompareHero({
 }
 
 /** "Choose X if… / Choose ShootPortal if…" side by side. */
-export function ChooseCards({ name, them, us }: { name: string; them: readonly string[]; us: readonly string[] }) {
+export function ChooseCards({
+  name,
+  them,
+  us,
+  verb = "Choose",
+}: {
+  name: string;
+  them: readonly string[];
+  us: readonly string[];
+  /** "Use" on pages for tools that work alongside ShootPortal. */
+  verb?: "Choose" | "Use";
+}) {
   const card = (title: string, items: readonly string[], highlight: boolean) => (
     <div className={`rounded-2xl border p-6 text-left ${highlight ? "border-[#C7D2FE] bg-[#EEF2FF]/60" : "border-[#E2E8F0] bg-white"}`}>
       <h2 className="text-lg font-semibold text-[#0F172A]">{title}</h2>
@@ -69,20 +80,23 @@ export function ChooseCards({ name, them, us }: { name: string; them: readonly s
   );
   return (
     <div className="grid gap-5 md:grid-cols-2">
-      {card(`Choose ${name} if…`, them, false)}
-      {card("Choose ShootPortal if…", us, true)}
+      {card(`${verb} ${name} if…`, them, false)}
+      {card(`${verb} ShootPortal if…`, us, true)}
     </div>
   );
 }
 
 export function CompareTable({
   name,
+  heading = `ShootPortal vs ${name}`,
   rows,
   price,
   checkedLabel,
   sources,
 }: {
   name: string;
+  /** "ShootPortal vs X" or "ShootPortal and X", for labels. */
+  heading?: string;
   rows: readonly CompareRow[];
   /** Live ShootPortal price phrase for "{price}". */
   price: string;
@@ -94,7 +108,7 @@ export function CompareTable({
   return (
     <figure className="mx-auto max-w-5xl">
       {/* Phones: one card per row, so nothing scrolls sideways. */}
-      <ul className="grid gap-3 sm:hidden" aria-label={`ShootPortal vs ${name}, feature by feature`}>
+      <ul className="grid gap-3 sm:hidden" aria-label={`${heading}, feature by feature`}>
         {rows.map((r) => (
           <li key={r.feature} className="rounded-2xl border border-[#E2E8F0] bg-white p-4 text-sm">
             <p className="font-semibold text-[#0F172A]">{r.feature}</p>
@@ -111,9 +125,9 @@ export function CompareTable({
           </li>
         ))}
       </ul>
-      <div className="hidden overflow-x-auto rounded-2xl border border-[#E2E8F0] bg-white sm:block" tabIndex={0} role="region" aria-label={`ShootPortal vs ${name} comparison table`}>
+      <div className="hidden overflow-x-auto rounded-2xl border border-[#E2E8F0] bg-white sm:block" tabIndex={0} role="region" aria-label={`${heading} comparison table`}>
         <table className="w-full min-w-[640px] border-collapse text-left text-sm">
-          <caption className="sr-only">{`ShootPortal vs ${name}. ${caption}.`}</caption>
+          <caption className="sr-only">{`${heading}. ${caption}.`}</caption>
           <thead>
             <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC]">
               <th scope="col" className="w-[24%] px-4 py-3 font-semibold text-[#0F172A]">Feature</th>
