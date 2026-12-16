@@ -206,7 +206,7 @@ export const article: BlogArticle = {
           <p>
             A drone shot at dusk shows the lit house in its setting. Under{" "}
             <Ext href={ECFR_107_29}>14 CFR 107.29</Ext>, flying during civil twilight requires anti-collision lighting
-            visible for at least 3 statute miles; flying after civil twilight ends counts as night operation with its
+            visible for at least 3 statute miles; for drone rules, civil twilight outside Alaska is defined as up to 30 minutes after official sunset (14 CFR 107.29(c)), and flying after that counts as night operation with its
             own requirements. Check the current rule text before you fly, and see{" "}
             <BlogLink slug="real-estate-drone-photography-tips">real estate drone photography tips</BlogLink> for
             twilight flight planning.
@@ -334,11 +334,11 @@ export const article: BlogArticle = {
     {
       question: "Do you need a waiver to fly a drone at twilight?",
       answerText:
-        "Not for civil twilight. Under 14 CFR 107.29 you may fly during civil twilight if the drone has anti-collision lighting visible for at least 3 statute miles. Flying after civil twilight ends is night operation, which has additional requirements. Check the current FAA rules before you fly.",
+        "Not for civil twilight. Under 14 CFR 107.29 you may fly during civil twilight if the drone has anti-collision lighting visible for at least 3 statute miles. For drone rules, civil twilight outside Alaska means up to 30 minutes after official sunset (14 CFR 107.29(c)); flying after that is night operation, which has additional requirements. Check the current FAA rules before you fly.",
       answer: (
         <p>
           Not for civil twilight. Under 14 CFR 107.29 you may fly during civil twilight if the drone has anti-collision
-          lighting visible for at least 3 statute miles. Flying after civil twilight ends is night operation, which has
+          lighting visible for at least 3 statute miles. For drone rules, civil twilight outside Alaska means up to 30 minutes after official sunset (14 CFR 107.29(c)); flying after that is night operation, which has
           additional requirements. Check the current FAA rules before you fly.
         </p>
       ),
