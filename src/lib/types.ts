@@ -19,7 +19,8 @@ export type NotificationType =
   | "project_assigned"
   | "shoot_reminder"
   | "team_pay_statement"
-  | "team_pay_time_request";
+  | "team_pay_time_request"
+  | "document_signed";
 
 export type ProjectStatus =
   | "new_request"

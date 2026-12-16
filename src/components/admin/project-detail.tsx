@@ -70,6 +70,9 @@ import {
   Copy,
   Activity as ActivityIcon,
   Send,
+  Signature,
+  BellRing,
+  Ban,
 } from "lucide-react";
 import { useInAdminAppShell } from "@/components/admin/app-shell/admin-app-shell-context";
 import { ActionMenu, type ActionMenuAnchor, type ActionMenuItem } from "@/components/ui/action-menu";
@@ -105,6 +108,8 @@ import { cn, defaultProjectName } from "@/lib/utils";
 import { isClientVisibleMedia } from "@/lib/client-media";
 import { ALLOWED_VIDEO_MIME_TYPES } from "@/lib/upload/constants";
 import { toast } from "sonner";
+import { SignEditor } from "@/components/esign/sign-editor";
+import type { SignRequestSummary } from "@/lib/esign/shared";
 import { DeleteProjectModal } from "@/components/admin/permanent-delete-modals";
 import { ProjectEmailSettingsCard } from "@/components/admin/project-workspace/project-email-settings-card";
 import { useVideoReviewDeleteHandler } from "@/components/admin/video-review-admin-actions";
@@ -347,6 +352,43 @@ export function AdminProjectDetail({
     } finally {
       setDownloadingDocId(null);
     }
+  }
+  // E-sign: the latest signing request per PDF, and the PDF open in the editor.
+  const [signRequests, setSignRequests] = useState<SignRequestSummary[]>([]);
+  const [signingAsset, setSigningAsset] = useState<MediaAsset | null>(null);
+  const refreshSignRequests = useCallback(async () => {
+    const res = await fetch(`/api/signatures?project_id=${initialProject.id}`, { credentials: "include" }).catch(() => null);
+    if (!res?.ok) return;
+    const json = (await res.json().catch(() => null)) as { requests?: SignRequestSummary[] } | null;
+    if (json?.requests) setSignRequests(json.requests);
+  }, [initialProject.id]);
+  useEffect(() => {
+    void refreshSignRequests();
+  }, [refreshSignRequests]);
+  const signRequestByAsset = useMemo(() => {
+    const map = new Map<string, SignRequestSummary>();
+    // Newest first from the API: keep the first per PDF.
+    for (const r of signRequests) if (!map.has(r.media_asset_id)) map.set(r.media_asset_id, r);
+    return map;
+  }, [signRequests]);
+  const signedCopyIds = useMemo(
+    () => new Set(signRequests.map((r) => r.signed_media_asset_id).filter(Boolean) as string[]),
+    [signRequests]
+  );
+  async function signRequestAction(id: string, action: "resend" | "void") {
+    const res = await fetch(`/api/signatures/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ action }),
+    }).catch(() => null);
+    const json = (await res?.json().catch(() => null)) as { error?: string } | null;
+    if (!res?.ok) {
+      toast.error(json?.error || "Something went wrong. Please try again.");
+      return;
+    }
+    toast.success(action === "resend" ? "Reminder sent." : "Signature request cancelled.");
+    void refreshSignRequests();
   }
   const [clientFavorites, setClientFavorites] = useState<ProjectClientFavorites>(
     () => initialClientFavorites ?? { available: false, rows: [] }
@@ -1963,6 +2005,15 @@ export function AdminProjectDetail({
         </p>
       </Modal>
 
+      {signingAsset ? (
+        <SignEditor
+          asset={signingAsset}
+          onClose={() => setSigningAsset(null)}
+          onChanged={() => void refreshSignRequests()}
+          onSignedAsset={(asset) => setMedia((prev) => dedupeMedia([...prev, asset]))}
+        />
+      ) : null}
+
       <Modal
         open={!!modelPendingDelete}
         onClose={() => !deletingModel && setModelPendingDelete(null)}
@@ -2607,7 +2658,51 @@ export function AdminProjectDetail({
                                 .join(" · ")}
                               {!isClientVisibleMedia(d) ? " · Hidden from client" : ""}
                             </p>
+                            {(() => {
+                              const req = signRequestByAsset.get(d.id);
+                              if (signedCopyIds.has(d.id)) {
+                                return (
+                                  <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700">
+                                    <Check className="h-3 w-3" /> Signed copy
+                                  </span>
+                                );
+                              }
+                              if (!req || req.status === "voided") return null;
+                              if (req.status === "completed") {
+                                return (
+                                  <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700">
+                                    <Check className="h-3 w-3" /> Signed{req.client_name ? ` by ${req.client_name}` : ""}
+                                  </span>
+                                );
+                              }
+                              if (req.status === "sent") {
+                                return (
+                                  <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800">
+                                    <Signature className="h-3 w-3" /> Waiting for {req.client_name || "client"}
+                                    {req.client_viewed_at ? " · opened" : ""}
+                                  </span>
+                                );
+                              }
+                              return (
+                                <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
+                                  <Signature className="h-3 w-3" /> Signature draft
+                                </span>
+                              );
+                            })()}
                           </div>
+                          {isPdf(d) && !signedCopyIds.has(d.id) ? (
+                            <IconAction
+                              label={
+                                signRequestByAsset.get(d.id)?.status === "sent"
+                                  ? `${name}: out for signature`
+                                  : `Request signature on ${name}`
+                              }
+                              onClick={() => setSigningAsset(d)}
+                              className={signRequestByAsset.get(d.id)?.status === "sent" ? "text-amber-600" : undefined}
+                            >
+                              <Signature className="h-4 w-4" />
+                            </IconAction>
+                          ) : null}
                           {isPdf(d) ? (
                             <IconAction label={`Preview ${name}`} onClick={() => viewMediaAsset(d)}>
                               <Eye className="h-4 w-4" />
@@ -2638,6 +2733,24 @@ export function AdminProjectDetail({
                                 disabled: i === documents.length - 1,
                                 onSelect: () => void moveItem("media", d.id, "down", documents),
                               },
+                              ...(() => {
+                                const req = signRequestByAsset.get(d.id);
+                                if (!isPdf(d) || signedCopyIds.has(d.id)) return [];
+                                if (req?.status === "sent") {
+                                  return [
+                                    {
+                                      label: "Copy signing link",
+                                      icon: Link2,
+                                      onSelect: () => {
+                                        if (req.signUrl) void navigator.clipboard.writeText(req.signUrl).then(() => toast.success("Signing link copied"));
+                                      },
+                                    },
+                                    { label: "Send reminder", icon: BellRing, onSelect: () => void signRequestAction(req.id, "resend") },
+                                    { label: "Cancel signature request", icon: Ban, onSelect: () => void signRequestAction(req.id, "void") },
+                                  ];
+                                }
+                                return [{ label: "Request signature", icon: Signature, onSelect: () => setSigningAsset(d) }];
+                              })(),
                               { label: "Delete", icon: Trash, destructive: true, onSelect: () => void deleteMedia(d.id) },
                             ]}
                           />

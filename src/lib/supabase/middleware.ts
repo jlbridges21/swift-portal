@@ -311,6 +311,9 @@ export async function updateSession(request: NextRequest) {
     // Signed pay links (/pay/{token}) are authorized by the token, like share links.
     path.startsWith("/pay/") ||
     path.startsWith("/api/public/pay/") ||
+    // Signed signing links (/sign/{token}), same model.
+    path.startsWith("/sign/") ||
+    path.startsWith("/api/public/sign/") ||
     isPublicListingPath;
 
   const protectedPaths = [

@@ -13,7 +13,7 @@ let pdfjsPromise: Promise<PdfJs> | null = null;
  * (Map.getOrInsertComputed, Math.sumPrecise…), so every Safari preview failed to draw. The legacy
  * build carries polyfills and renders the same pages.
  */
-function loadPdfJs(): Promise<PdfJs> {
+export function loadPdfJs(): Promise<PdfJs> {
   if (!pdfjsPromise) {
     pdfjsPromise = (import("pdfjs-dist/legacy/build/pdf.mjs") as Promise<PdfJs>)
       .then((pdfjs) => {
