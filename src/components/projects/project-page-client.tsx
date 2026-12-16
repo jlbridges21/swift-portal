@@ -1,5 +1,6 @@
 "use client";
 
+import { PortalSignCard } from "@/components/esign/portal-sign-card";
 import { fetchVideoPlayback } from "@/lib/video-stream/client";
 import { isPaymentCovered } from "@/lib/payment-status";
 import { useState, Suspense, useMemo } from "react";
@@ -437,6 +438,10 @@ export function ProjectPageClient({
 
       <main className="mobile-container py-12 pb-16 space-y-16">
         {canViewProjectProgress && <NextStepBanner step={clientStep} />}
+
+        {canViewFinancials && !isSharedViewer && (isClientView || isPreview) && (
+          <PortalSignCard projectId={project.id} preview={!!isPreview} />
+        )}
 
         {canViewProjectProgress && (
         <Card className="border-0 shadow-lg shadow-slate-200/50 rounded-2xl overflow-hidden">

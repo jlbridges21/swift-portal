@@ -1,5 +1,6 @@
 "use client";
 
+import { PortalSignCard } from "@/components/esign/portal-sign-card";
 import { fetchVideoPlayback } from "@/lib/video-stream/client";
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from "react";
 import Link from "next/link";
@@ -526,6 +527,9 @@ export function ClientPortalProject(props: ProjectPageClientProps) {
         </PortalTopBar>
 
         <main className="mx-auto w-full max-w-7xl px-4 pb-16 pt-4 sm:px-6 sm:pt-6 lg:px-8">
+          {canViewFinancials && !isSharedViewer && !publicLink ? (
+            <PortalSignCard projectId={project.id} preview={isPreview} className="mb-5" />
+          ) : null}
           {tab === "gallery" && <GalleryTab ctx={ctx} />}
           {tab === "photos" && <PhotosTab ctx={ctx} />}
           {tab === "videos" && <VideosTab ctx={ctx} />}

@@ -9,7 +9,7 @@ export type SitemapCheck =
   | { ok: true; url: string; urlCount: number }
   | { ok: false; url: string; problem: "unreachable" | "bad_status" | "not_xml" | "empty" | "wrong_host" | "private_paths"; detail: string };
 
-const PRIVATE_PREFIXES = ["/admin", "/dashboard", "/api/", "/login", "/auth/", "/b/", "/photo/", "/folder/", "/view/", "/v/", "/embed/", "/staff", "/billing", "/onboarding", "/site/"];
+const PRIVATE_PREFIXES = ["/admin", "/dashboard", "/api/", "/login", "/auth/", "/b/", "/photo/", "/folder/", "/view/", "/v/", "/embed/", "/sign/", "/staff", "/billing", "/onboarding", "/site/"];
 
 export function sitemapUrlFor(origin: string): string {
   return `${origin.replace(/\/+$/, "")}/sitemap.xml`;

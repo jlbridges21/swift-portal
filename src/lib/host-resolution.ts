@@ -258,6 +258,7 @@ const PORTAL_PATH_PREFIXES = [
   "/embed",
   "/view",
   "/w9",
+  "/sign",
   "/l",
   "/b",
   "/request/thank-you",

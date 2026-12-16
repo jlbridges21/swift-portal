@@ -19,7 +19,7 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
   // One rule group for every crawler: search crawlers (Googlebot, Bingbot, OAI-SearchBot,
   // PerplexityBot…) read "*". No crawler-specific groups are added, so the platform's existing
   // stance on AI-training crawlers is unchanged.
-  const websiteDisallow = ["/admin", "/dashboard", "/api/", "/login", "/auth/", "/b/", "/photo/", "/folder/", "/view/", "/v/", "/embed/", "/shared/", "/pay/", "/w9", "/staff", "/billing", "/onboarding", "/request/thank-you", "/site/"];
+  const websiteDisallow = ["/admin", "/dashboard", "/api/", "/login", "/auth/", "/b/", "/photo/", "/folder/", "/view/", "/v/", "/embed/", "/shared/", "/pay/", "/sign/", "/w9", "/staff", "/billing", "/onboarding", "/request/thank-you", "/site/"];
   if (seo.kind === "website") {
     return {
       rules: { userAgent: "*", allow: ["/", "/api/public/portfolio/"], disallow: websiteDisallow },

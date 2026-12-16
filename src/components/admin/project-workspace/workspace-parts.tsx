@@ -10,6 +10,7 @@
 import { useEffect, useMemo, useState, type ComponentType, type ReactNode } from "react";
 import Link from "next/link";
 import { Select } from "@/components/ui/select";
+import { ActionMenu, type ActionMenuAnchor } from "@/components/ui/action-menu";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { parseProjectDownloadAccess, type ProjectDownloadAccess } from "@/lib/deliverables";
 import {
@@ -1025,58 +1026,45 @@ type OverflowItem = {
   destructive?: boolean;
 };
 
-/** Small inline overflow menu (native popover-free: a details/summary dropdown keeps it light). */
+/**
+ * Small row overflow menu. Rendered through ActionMenu (portaled, positioned against the
+ * viewport, a bottom sheet on phones), so a list with overflow-hidden can't clip it.
+ */
 export function RowOverflow({ label, items }: { label: string; items: OverflowItem[] }) {
-  const [open, setOpen] = useState(false);
-  useEffect(() => {
-    if (!open) return;
-    const close = () => setOpen(false);
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    window.addEventListener("click", close);
-    window.addEventListener("keydown", onKey);
-    return () => {
-      window.removeEventListener("click", close);
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
+  const [anchor, setAnchor] = useState<ActionMenuAnchor | null>(null);
   return (
-    <div className="relative">
-      <IconAction
-        label={label}
-        onClick={() => {
-          // Let the window listener from a previous open close first.
-          window.setTimeout(() => setOpen((v) => !v), 0);
+    <>
+      <button
+        type="button"
+        title={label}
+        aria-label={label}
+        aria-haspopup="menu"
+        aria-expanded={anchor ? true : undefined}
+        onClick={(e) => {
+          const element = e.currentTarget;
+          setAnchor((prev) => (prev ? null : { kind: "element", element }));
         }}
+        className={cn(
+          "flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted hover:bg-accent-subtle hover:text-heading focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+          anchor && "bg-accent-subtle text-heading"
+        )}
       >
         <MoreHorizontal className="h-4 w-4" />
-      </IconAction>
-      {open ? (
-        <div
-          role="menu"
-          className="absolute bottom-full right-0 z-30 mb-1 w-44 overflow-hidden rounded-lg border border-border bg-card py-1 shadow-lg"
-        >
-          {items.map(({ label: itemLabel, icon: Icon, onSelect, disabled, destructive }) => (
-            <button
-              key={itemLabel}
-              type="button"
-              role="menuitem"
-              disabled={disabled}
-              onClick={() => {
-                setOpen(false);
-                onSelect();
-              }}
-              className={cn(
-                "flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-accent-subtle disabled:cursor-not-allowed disabled:opacity-40",
-                destructive ? "text-red-600" : "text-foreground"
-              )}
-            >
-              {Icon ? <Icon className="h-4 w-4" /> : null}
-              {itemLabel}
-            </button>
-          ))}
-        </div>
-      ) : null}
-    </div>
+      </button>
+      <ActionMenu
+        anchor={anchor}
+        onClose={() => setAnchor(null)}
+        title={label}
+        items={items.map(({ label: itemLabel, icon, onSelect, disabled, destructive }) => ({
+          id: itemLabel,
+          label: itemLabel,
+          icon,
+          disabled,
+          destructive,
+          onSelect,
+        }))}
+      />
+    </>
   );
 }
 
