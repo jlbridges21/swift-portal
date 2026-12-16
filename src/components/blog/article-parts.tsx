@@ -39,7 +39,17 @@ export function SiteLink({
     | "/photography-business-management-software"
     | "/real-estate-photography-website"
     | "/local-seo-for-photographers"
-    | "/property-websites";
+    | "/property-websites"
+    | "/team-scheduling-and-pay"
+    | "/photography-business-analytics"
+    | "/real-estate-photo-editor"
+    | "/features"
+    | "/compare"
+    | `/compare/${string}`
+    | `/tools/${string}`
+    | `/resources/${string}`
+    | "/glossary"
+    | `/glossary#${string}`;
   children: ReactNode;
 }) {
   return <Link href={href}>{children}</Link>;

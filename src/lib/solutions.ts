@@ -178,10 +178,10 @@ export const SOLUTION_PAGES: readonly SolutionPage[] = [
     path: "/photography-client-portal",
     navTitle: "Client portal",
     navDescription: "One branded link for every client and job.",
-    seoTitle: "Photography Client Portal for Your Brand",
+    seoTitle: "Client Portal for Photographers: Branded, No Login",
     description:
       "A photography client portal with your logo and domain where clients approve estimates, confirm shoot times, review media, pay, and download. Start free.",
-    primaryKeyword: "photography client portal",
+    primaryKeyword: "client portal for photographers",
     secondaryKeywords: [
       "client portal for photographers",
       "branded photography client portal",
@@ -201,10 +201,10 @@ export const SOLUTION_PAGES: readonly SolutionPage[] = [
     path: "/real-estate-photography-crm",
     navTitle: "Client management",
     navDescription: "Agents, properties, and history in one record.",
-    seoTitle: "Real Estate Photography CRM for Agent Clients",
+    seoTitle: "CRM for Real Estate Photographers & Drone Businesses",
     description:
       "A real estate photography CRM that keeps every agent, property, project, message and balance on one record. Built for repeat listing work. Try it free.",
-    primaryKeyword: "real estate photography CRM",
+    primaryKeyword: "CRM for real estate photographers",
     secondaryKeywords: [
       "CRM for real estate photographers",
       "real estate photography client management",
@@ -295,10 +295,10 @@ export const SOLUTION_PAGES: readonly SolutionPage[] = [
     path: "/video-review-approval-software",
     navTitle: "Video review & approval",
     navDescription: "Time-stamped client feedback and versions.",
-    seoTitle: "Video Review & Approval Software",
+    seoTitle: "Video Review and Approval Software for Clients",
     description:
       "Video review software where clients leave time-stamped comments pinned to the frame, you post new versions, and approved videos are delivered. Free trial.",
-    primaryKeyword: "video review software",
+    primaryKeyword: "video review and approval software",
     secondaryKeywords: [
       "video approval software",
       "client video review platform",
@@ -342,10 +342,10 @@ export const SOLUTION_PAGES: readonly SolutionPage[] = [
     path: "/photography-business-management-software",
     navTitle: "Photography businesses",
     navDescription: "For video, commercial, and brand client work.",
-    seoTitle: "Photography Business Management Software",
+    seoTitle: "All-in-One Photography Business Software",
     description:
       "Photography business management software for videographers and commercial shooters: proposals, deposits, video review and large file delivery.",
-    primaryKeyword: "photography business management software",
+    primaryKeyword: "all-in-one photography business software",
     secondaryKeywords: [
       "all-in-one photography business software",
       "photography studio management software",

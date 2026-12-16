@@ -99,6 +99,9 @@ export const article: BlogArticle = {
       tocLabel: "The 8 steps",
       body: () => (
         <>
+          <p>
+            Work from a <SiteLink href="/resources/real-estate-photography-shot-list">real estate photography shot list</SiteLink> so no room gets missed before you deliver.
+          </p>
           <p>Here is the whole process at a glance. Each step gets its own section below.</p>
           <Steps
             items={[
@@ -121,6 +124,9 @@ export const article: BlogArticle = {
       tocLabel: "Delivery methods",
       body: () => (
         <>
+          <p>
+            For listing work specifically, compare <BlogLink slug="best-real-estate-photography-delivery-software">real estate photo delivery software</BlogLink> side by side.
+          </p>
           <p>Almost every photographer moves through the same five methods. Here is where each one breaks.</p>
           <h3>1. Email attachments</h3>
           <p>
@@ -134,7 +140,7 @@ export const article: BlogArticle = {
             Where most of us start: cheap, familiar, and agents know how to open a link. The problems come with volume.
             Every folder looks the same, nothing carries your brand, payment happens elsewhere, and you have to remember
             who has access to what. The trade-offs are broken down in{" "}
-            <BlogLink slug="google-drive-vs-dropbox-photo-delivery">Google Drive vs Dropbox for photo delivery</BlogLink>.
+            <BlogLink slug="google-drive-vs-dropbox-photo-delivery">Google Drive vs Dropbox for photographers</BlogLink>.
           </p>
           <h3>3. File transfer services</h3>
           <p>

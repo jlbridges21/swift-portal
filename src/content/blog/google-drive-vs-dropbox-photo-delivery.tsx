@@ -18,21 +18,22 @@ import { AllInOnePlatform, AppScreen, TwoSidedScreens } from "@/components/blog/
 
 export const article: BlogArticle = {
   slug: "google-drive-vs-dropbox-photo-delivery",
-  title: "Google Drive vs Dropbox for Photo Delivery, and the Google Drive Alternative Built for Photographers",
-  seoTitle: "Google Drive Alternative for Photographers (vs Dropbox)",
+  title: "Google Drive vs Dropbox for Photographers: Sharing Limits and a Better Way to Deliver",
+  seoTitle: "Google Drive vs Dropbox for Photographers (2027)",
   description:
-    "Looking for a Google Drive alternative for photographers? Compare Drive, Dropbox and delivery software on branding, payments and the client experience.",
+    "Google Drive and Dropbox both list 2 TB for $9.99 a month, but their sharing limits differ. See the side-by-side table and when delivery software fits better.",
   excerpt:
     "Drive and Dropbox are cheap, reliable storage. They were never built for handing finished work to a paying client. How they compare on price and sharing, where they fall short, and how to move delivery out of a shared folder in an afternoon.",
   category: "software-comparisons",
   authorId: "jackson-bridges",
   publishedAt: "2026-10-15",
-  updatedAt: "2026-12-05",
+  updatedAt: "2026-12-16",
   factsVerifiedAt: "2026-10-15",
   disclosure: true,
-  primaryKeyword: "Google Drive alternative for photographers",
+  primaryKeyword: "Google Drive vs Dropbox for photographers",
   secondaryKeywords: [
-    "Google Drive vs Dropbox for photographers",
+    "is Dropbox good for photographers",
+    "Google Drive alternative for photographers",
     "Dropbox alternative for photographers",
     "best way to deliver photos to clients",
     "photo delivery software",
@@ -52,13 +53,17 @@ export const article: BlogArticle = {
     heading: "The short answer",
     points: [
       <>
-        <strong>The best Google Drive alternative for photographers is dedicated delivery software</strong>, not another
-        cloud drive. Keep Drive or Dropbox as your archive and move the client handoff.
-      </>,
-      <>
         <strong>Drive vs Dropbox:</strong> both list 2 TB for $9.99 a month on personal plans. Dropbox gates link
         expiry, passwords and branding behind higher plans; Drive blocks downloads on personal accounts but limits
         access expiry to work or school accounts.
+      </>,
+      <>
+        <strong>Is Dropbox good for photographers?</strong> Yes for storage and syncing working files; not on its own
+        for client delivery.
+      </>,
+      <>
+        <strong>The best Google Drive alternative for photographers is dedicated delivery software</strong>, not another
+        cloud drive. Keep Drive or Dropbox as your archive and move the client handoff.
       </>,
       <>
         <strong>Neither one ties delivery to payment</strong>, collects approvals, or shows your brand by default.
@@ -73,15 +78,18 @@ export const article: BlogArticle = {
   intro: () => (
     <>
       <p>
-        If you&apos;re searching for a <strong>Google Drive alternative for photographers</strong>, you probably
-        don&apos;t need to replace Drive. You need to stop asking it to be your client experience. Drive and Dropbox are
-        excellent storage. They were never designed for the moment a paying client receives finished work.
+        For photographers, <strong>Google Drive vs Dropbox</strong> is close to a tie: both list 2 TB for $9.99 a month on
+        personal plans, so the real differences are sharing controls. Drive lets personal accounts block downloads, while
+        Dropbox puts passwords, link expiry and branding on its higher plans, and neither ties delivery to payment or
+        collects client approvals.
       </p>
       <p>
-        I know because I delivered that way for a long time. I&apos;m Jackson, a real estate and drone photographer on the
-        Gulf Coast, and I built ShootPortal after getting tired of delivering through Google Drive: the same
-        &quot;here&apos;s the link, let me know once you&apos;ve paid&quot; email forty times a month, agents who
-        couldn&apos;t find last month&apos;s folder, and &quot;request access&quot; screens as a first impression.
+        That makes both excellent archives and weak delivery tools. I&apos;m Jackson, a real estate and drone photographer
+        on the Gulf Coast of Alabama, and one reason I started ShootPortal was that delivering through Google Drive looked
+        unprofessional: &quot;request access&quot; screens as a first impression, and a separate &quot;let me know once
+        you&apos;ve paid&quot; email for every job. If you&apos;re really looking for a{" "}
+        <strong>Google Drive alternative for photographers</strong>, you probably don&apos;t need to replace Drive. You
+        need to stop asking it to be your client experience.
       </p>
       <p>
         This comparison covers <strong>Google Drive</strong>, <strong>Dropbox</strong> and{" "}
@@ -196,10 +204,19 @@ export const article: BlogArticle = {
     },
     {
       id: "dropbox",
-      title: "Dropbox for photographers: pros and cons",
-      tocLabel: "Dropbox",
+      title: "Is Dropbox good for photographers?",
+      tocLabel: "Is Dropbox good?",
       body: () => (
         <>
+          <p>
+            <strong>
+              Yes for storage, desktop sync and sending big files to an editor, but not on its own as a client delivery
+              tool.
+            </strong>{" "}
+            Dropbox Plus gives one person 2 TB for $9.99 a month billed yearly, and Transfer on Plus sends up to 50 GB. But link
+            expiry and branded sharing aren&apos;t on Plus, and nothing in Dropbox ties a download to a payment or records a
+            client&apos;s approval.
+          </p>
           <p>
             Dropbox&apos;s plans page shows yearly billing by default (
             <Ext href="https://www.dropbox.com/plans">Dropbox plans</Ext>): Plus at $9.99 a month for one person with 2
@@ -302,9 +319,10 @@ export const article: BlogArticle = {
             <Ext href="https://www.aryeo.com/pricing">Aryeo pricing</Ext>). HDPhotoHub has no subscription: $5 per Basic
             Delivery or $10 per Full Delivery with a marketing kit (
             <Ext href="https://hdphotohub.com/learn-paygpricing">HDPhotoHub pricing</Ext>), both checked December 3,
-            2026. Listing photographers should read the{" "}
-            <BlogLink slug="best-real-estate-photography-delivery-software">real estate photography delivery software</BlogLink>{" "}
-            comparison.
+            2026. Listing photographers should read our comparison of{" "}
+            <BlogLink slug="best-real-estate-photography-delivery-software">real estate photo delivery software</BlogLink>,
+            and if you&apos;re leaving HDPhotoHub, the roundup of{" "}
+            <BlogLink slug="best-hdphotohub-alternatives">HDPhotoHub alternatives</BlogLink>.
           </p>
           <h3>3. All-in-one client portals</h3>
           <p>
@@ -330,7 +348,8 @@ export const article: BlogArticle = {
           </Figure>
           <p>
             For a wider roundup across galleries, review tools and portals, see the{" "}
-            <BlogLink slug="best-photo-video-delivery-platforms">best photo and video delivery platforms</BlogLink>.
+            <BlogLink slug="best-photo-video-delivery-platforms">best photo and video delivery platforms</BlogLink> or our
+            comparison of <BlogLink slug="best-photography-client-portals">photography client portals</BlogLink>.
           </p>
         </>
       ),
@@ -392,13 +411,15 @@ export const article: BlogArticle = {
           <h3>No accounts, no &quot;request access&quot;</h3>
           <p>
             In ShootPortal, clients never create an account or a password. The link in each project email opens their
-            project in your branded portal, already signed in. For anyone else, such as a co-listing agent, send a
+            project in your branded <SiteLink href="/photography-client-portal">client portal for photographers</SiteLink>,
+            already signed in. For anyone else, such as a co-listing agent, send a
             view-only link or an email invite with an expiry date.
           </p>
           <h3>Video feedback without a Replay add-on</h3>
           <p>
-            Drive and Dropbox hold the file, but feedback on a cut happens in email unless you add Replay. File size
-            math is in{" "}
+            Drive and Dropbox hold the file, but feedback on a cut happens in email unless you add Replay. Our guide to the{" "}
+            <BlogLink slug="best-video-review-approval-software">best video review software</BlogLink> compares Replay with
+            the alternatives, and file size math is in{" "}
             <BlogLink slug="how-to-send-large-video-files-to-clients">how to send large video files to clients</BlogLink>.
           </p>
           <Figure caption="Real ShootPortal screen: video review with time-stamped client comments pinned to the frame, replies and Resolve buttons on version 2.">
@@ -479,7 +500,8 @@ export const article: BlogArticle = {
           <h3>Is it worth paying for when Drive is $9.99?</h3>
           <p>
             Comparing a storage plan with delivery software isn&apos;t apples to apples, because you keep the storage
-            plan either way. The fair comparison is against the stack around the folder: an invoicing app, a website
+            plan either way. The fair comparison is against the stack around the folder: an{" "}
+            <BlogLink slug="best-photography-invoicing-software">invoicing app for photographers</BlogLink>, a website
             builder, a scheduling tool, a Replay add-on, and your hours spent resending links and chasing payments.{" "}
             {ctx.studioMonthly ? (
               <>ShootPortal covers all of that for {ctx.studioMonthly}/month, with no per-listing fees and 0% of client payments.</>
@@ -555,6 +577,19 @@ export const article: BlogArticle = {
           and videographers, ShootPortal: branded delivery with full-size and MLS downloads, frame-pinned video review,
           downloads that can wait for payment and no client accounts, plus your website and town pages fed by delivered
           work. Portrait and wedding photographers who sell prints often use Pixieset, Pic-Time or ShootProof.
+        </p>
+      ),
+    },
+    {
+      question: "Is Dropbox good for photographers?",
+      answerText:
+        "Yes for storage, desktop sync and sending large files to an editor, but not on its own as a client delivery tool. Dropbox Plus lists 2 TB for $9.99 a month billed yearly and Transfer on Plus sends up to 50 GB, but link expiry and branded sharing aren't on Plus, and nothing ties a download to a payment or records a client's approval.",
+      answer: (
+        <p>
+          Yes for storage, desktop sync and sending large files to an editor, but not on its own as a client delivery
+          tool. Dropbox Plus lists 2 TB for $9.99 a month billed yearly and Transfer on Plus sends up to 50 GB, but link expiry and
+          branded sharing aren&apos;t on Plus, and nothing ties a download to a payment or records a client&apos;s
+          approval.
         </p>
       ),
     },

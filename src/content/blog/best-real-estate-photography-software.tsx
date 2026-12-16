@@ -850,8 +850,8 @@ export const article: BlogArticle = {
           <p>
             Clients leave time-stamped comments pinned to the spot on the frame, you reply and resolve them, and each
             cut is a numbered version they approve. It replaces a separate Dropbox Replay or Frame.io subscription for
-            client feedback. See the{" "}
-            <BlogLink slug="best-video-review-approval-software">video review software comparison</BlogLink>.
+            client feedback. See our guide to the{" "}
+            <BlogLink slug="best-video-review-approval-software">best video review software</BlogLink>.
           </p>
           <Figure caption="ShootPortal's features at each stage of a job, from the first request to the listing's marketing.">
             <WorkflowCoverageMap />
@@ -1018,8 +1018,8 @@ export const article: BlogArticle = {
             ]}
           />
           <p>
-            If client records are a priority, read our{" "}
-            <BlogLink slug="best-photography-crm-software">photography CRM comparison</BlogLink> alongside this one.
+            If client records are a priority, read our guide to the{" "}
+            <BlogLink slug="best-photography-crm-software">best CRM for real estate photographers</BlogLink> alongside this one.
           </p>
         </>
       ),

@@ -1,4 +1,5 @@
 import { FreeResourceCallout } from "@/components/blog/free-resource-callout";
+import Link from "next/link";
 import type { BlogArticle } from "@/lib/blog/types";
 import {
   BlogLink,
@@ -12,16 +13,16 @@ import {
   Steps,
 } from "@/components/blog/article-parts";
 import { WorkflowDiagram } from "@/components/blog/diagrams";
-import { BeforeAfter } from "@/components/blog/business-diagrams";
+import { BeforeAfter, ChecklistCard } from "@/components/blog/business-diagrams";
 import { ProductCallout, TrialCard } from "@/components/blog/conversion-parts";
 import { AllInOnePlatform, AppScreen, PhoneScreen, TwoSidedScreens } from "@/components/blog/app-screen";
 
 export const article: BlogArticle = {
   slug: "real-estate-photography-automation",
   title: "Real Estate Photography Automation: How to Automate Booking, Payments, Delivery and Getting Found",
-  seoTitle: "Real Estate Photography Automation: Step-by-Step Guide",
+  seoTitle: "Real Estate Photography Automation: Guide + Checklist",
   description:
-    "Real estate photography automation, step by step: get found, booked and paid with less typing using city pages, drive-time booking, reminders and delivery.",
+    "Real estate photography automation lets software quote travel fees, book around drive time, send reminders, collect and deliver. Get the 20-item checklist.",
   excerpt:
     "Agents order the same packages week after week. Here's how to turn that repetition into one branded system that gets you found, quotes, schedules around your drive, reminds, collects and delivers, while you keep the parts that need a human.",
   category: "business-automation",
@@ -32,6 +33,7 @@ export const article: BlogArticle = {
   primaryKeyword: "real estate photography automation",
   secondaryKeywords: [
     "automate real estate photography business",
+    "real estate photography automation checklist",
     "real estate photography workflow",
     "online booking for photographers",
     "travel fee calculator by mileage",
@@ -78,10 +80,16 @@ export const article: BlogArticle = {
   intro: () => (
     <>
       <p>
-        <strong>Real estate photography automation</strong> pays off faster than in almost any other photography niche,
-        because the same agents book you again and again, order from a short list of packages, and want the media back
-        before the listing goes live. The creative work changes with every house. The paperwork around it barely changes
-        at all.
+        <strong>Real estate photography automation</strong> means letting software handle the steps of every listing
+        job that have one right answer: the request acknowledgment, the estimate with a travel fee, open booking times,
+        reminders, payment requests, receipts and download access. It pays off faster than in almost any other
+        photography niche, because the same agents book you again and again, order from a short list of packages, and
+        want the media back before the listing goes live.
+      </p>
+      <p>
+        The creative work changes with every house. The paperwork around it barely changes at all. There&apos;s a
+        20-item <a href="#automation-checklist">real estate photography automation checklist</a> near the end of this
+        guide you can print or copy.
       </p>
       <p>
         I shoot listings and aerials on the Gulf Coast. Before I automated, I typed the same confirmation email dozens of
@@ -372,6 +380,10 @@ export const article: BlogArticle = {
             For a recurring agent, steps 1 to 4 become nearly frictionless: their details are on file, they know your
             packages, and the estimate matches last time. For the booking step in depth, read{" "}
             <BlogLink slug="best-real-estate-photography-booking-software">real estate photography booking software</BlogLink>.
+            For the delivery and payment steps, compare{" "}
+            <BlogLink slug="best-real-estate-photography-delivery-software">real estate photo delivery software</BlogLink>,{" "}
+            <BlogLink slug="best-photography-client-portals">photography client portals</BlogLink> and the{" "}
+            <BlogLink slug="best-photography-invoicing-software">invoicing app for photographers</BlogLink> options.
           </p>
           <Figure caption="Real ShootPortal client screen on a phone: Instant Booking shows only open times for the chosen day, already allowing for drive time.">
             <PhoneScreen view="phone-booking-times" />
@@ -523,15 +535,17 @@ export const article: BlogArticle = {
             scheduling that weighs drive time and pay to download. Pricing models vary a lot: per delivery, per listing,
             or tiers with listing caps. Our{" "}
             <BlogLink slug="best-real-estate-photography-software">real estate photography software comparison</BlogLink>{" "}
-            lays them out.
+            lays them out, and two head-to-heads go deeper: <BlogLink slug="shootportal-vs-aryeo-vs-hdphotohub">Aryeo vs HDPhotoHub</BlogLink>{" "}
+            and our list of <BlogLink slug="best-hdphotohub-alternatives">HDPhotoHub alternatives</BlogLink>.
           </p>
           <h3>General photography CRMs</h3>
           <p>
             HoneyBook and Dubsado are strong at forms, contracts and invoices. Check the tier: HoneyBook&apos;s{" "}
             <Ext href="https://www.honeybook.com/pricing">pricing page</Ext> puts automations on Essentials and up, and
             Dubsado&apos;s <Ext href="https://www.dubsado.com/pricing">pricing page</Ext> puts workflows on Premier.
-            Neither delivers listing media itself, so you&apos;d pair them with a delivery tool. See the{" "}
-            <BlogLink slug="best-photography-crm-software">photography CRM comparison</BlogLink>.
+            Neither delivers listing media itself, so you&apos;d pair them with a delivery tool. See our guide to the{" "}
+            <BlogLink slug="best-photography-crm-software">best CRM for real estate photographers</BlogLink>, or what a{" "}
+            <SiteLink href="/real-estate-photography-crm">CRM for real estate photographers</SiteLink> tracks per agent.
           </p>
           <h3>Zapier (or Make) connecting separate apps</h3>
           <p>
@@ -591,6 +605,71 @@ export const article: BlogArticle = {
               shows itself.
             </p>
           </Callout>
+        </>
+      ),
+    },
+    {
+      id: "automation-checklist",
+      title: "Real estate photography automation checklist",
+      tocLabel: "Automation checklist",
+      body: () => (
+        <>
+          <p>
+            Twenty checks, in the order most listing photographers set them up. Print this section (or copy it into your
+            notes) and tick each one off as it works on a real job, in whatever software you use.
+          </p>
+          <ChecklistCard
+            groups={[
+              {
+                title: "Rules written down",
+                items: [
+                  "A short package menu with fixed prices and add-ons",
+                  "A travel-fee rule by driving distance: free miles plus a per-mile rate, or distance tiers, with a cap",
+                  "Booking rules: working hours, buffers, minimum notice and how far ahead agents can book",
+                  "A payment rule: deposit (percent or fixed) and whether downloads wait for the balance",
+                  "Message templates for confirmation, reminders, delivery and payment, in your own voice",
+                ],
+              },
+              {
+                title: "Requests and booking",
+                items: [
+                  "Every inquiry goes through one request form on your website (reply to texts with the link)",
+                  "The agent sees an estimate with the travel fee before they finish",
+                  "Open times are checked against existing shoots, calendar busy times and drive time",
+                  "Confirmed shoots are written to your Google or Outlook calendar",
+                  "Shoot reminders go out automatically before the appointment",
+                ],
+              },
+              {
+                title: "Money",
+                items: [
+                  "A deposit request goes out when the agent approves the proposal",
+                  "Payment links open without a login",
+                  "Receipts send on their own",
+                  "Unpaid balances get a reminder after a set number of days",
+                  "Payments land in your own account and you can see who has paid in one place",
+                ],
+              },
+              {
+                title: "Delivery and follow-up",
+                items: [
+                  "One upload notifies the agent; no separate download email to write",
+                  "Full-size, MLS-size and ZIP downloads are available from the same link",
+                  "Downloads unlock when the balance is paid, if that is your rule",
+                  "A paid job moves to Delivered without you touching it",
+                  "Any automatic email you want to check first is held for review",
+                ],
+              },
+            ]}
+          />
+          <p>
+            Pair it with the{" "}
+            <Link href="/resources/real-estate-photography-shot-list">real estate photography shot list</Link> for the
+            shoot itself and the{" "}
+            <Link href="/resources/real-estate-photography-pricing-template">real estate photography pricing template</Link>{" "}
+            for the package menu. In ShootPortal, every item on this list is a setting rather than a separate app: see{" "}
+            <SiteLink href="/real-estate-photography-workflow-software">real estate photography workflow software</SiteLink>.
+          </p>
         </>
       ),
     },

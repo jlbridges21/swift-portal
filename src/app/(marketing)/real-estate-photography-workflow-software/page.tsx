@@ -105,7 +105,7 @@ export default async function RealEstatePhotographyWorkflowSoftwarePage() {
 
         <SolutionHero
           layout="stacked"
-          eyebrow="Workflow automation"
+          eyebrow="Real estate photography workflow software"
           title={
             <>
               Real estate photography workflow software that <GradientText>runs while you shoot</GradientText>

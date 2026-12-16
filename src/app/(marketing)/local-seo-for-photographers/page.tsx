@@ -40,7 +40,7 @@ export default async function LocalSeoPage() {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(solutionJsonLd(PAGE, ctx)) }} />
 
         <SolutionHero
-          eyebrow="Local SEO and service areas"
+          eyebrow="Local SEO for photographers"
           title={
             <>
               Show up when agents search for a photographer <GradientText>in their town</GradientText>

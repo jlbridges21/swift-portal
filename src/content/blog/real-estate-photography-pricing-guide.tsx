@@ -523,7 +523,9 @@ export const article: BlogArticle = {
           <p>
             A clear service menu does half your selling. Agents should see what each package includes, what it starts
             at and which add-ons exist without emailing you. For custom work, send a formal estimate that lists each
-            item, the travel fee and how long the price is valid.
+            item, the travel fee and how long the price is valid. To start from a finished layout, use the free{" "}
+            <SiteLink href="/resources/real-estate-photography-pricing-template">real estate photography pricing template</SiteLink>, which
+            includes three example price sheets.
           </p>
           <Figure caption="A sample listing estimate with a square-footage package, add-ons and a travel fee by driving distance. Illustrative numbers, not market rates.">
             <SampleEstimate
