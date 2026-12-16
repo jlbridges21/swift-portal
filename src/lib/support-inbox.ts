@@ -332,8 +332,10 @@ export async function replyToSupportMessage(m: SupportMessage, reply: string) {
     to: m.sender_email,
     subject: `Re: your ${SUPPORT_KIND_COPY[m.kind].label.toLowerCase()}`,
     title: firstName ? `Hi ${firstName},` : "Hi there,",
+    quote: { label: "You wrote:", text: quoted },
+    bodyLabel: "ShootPortal reply:",
     body: reply,
-    secondaryInfo: `You wrote:\n${quoted}\n\nJust reply to this email to keep the conversation going.`,
+    secondaryInfo: "Just reply to this email to keep the conversation going.",
     replyTo: supportInboxAddress(),
   });
   if (!res.sent) throw new Error(res.error ?? "The email didn't send.");

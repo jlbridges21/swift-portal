@@ -8,7 +8,7 @@
 
 import { Resend } from "resend";
 import { LOGO_URL } from "@/lib/brand";
-import { renderPlatformNoticeHtml, renderPlatformNoticeText } from "@/lib/lifecycle/render";
+import { renderPlatformNoticeHtml, renderPlatformNoticeText, type PlatformNoticeQuote } from "@/lib/lifecycle/render";
 import { SITE, getSiteUrl } from "@/lib/site-metadata";
 import {
   formatFromHeader,
@@ -125,6 +125,10 @@ export type SendPlatformEmailOptions = {
   ctaLabel?: string;
   ctaUrl?: string;
   secondaryInfo?: string;
+  /** Quoted message shown first, in small print (e.g. what the user wrote). */
+  quote?: PlatformNoticeQuote;
+  /** Small label right above the body, e.g. "ShootPortal reply:". */
+  bodyLabel?: string;
   /** Prefixed in subject when true (test-send from /platform). */
   isTest?: boolean;
   /**
@@ -150,6 +154,8 @@ export function buildPlatformEmailHtml(options: Omit<SendPlatformEmailOptions, "
     title: options.isTest ? `[TEST] ${options.title}` : options.title,
     body,
     secondaryInfo: options.secondaryInfo,
+    quote: options.quote,
+    bodyLabel: options.bodyLabel,
     ctaLabel: options.ctaLabel,
     ctaUrl: options.ctaUrl,
   });
@@ -161,6 +167,8 @@ export function buildPlatformEmailText(options: Omit<SendPlatformEmailOptions, "
     title: options.isTest ? `[TEST] ${options.title}` : options.title,
     body: options.isTest ? `[TEST MESSAGE: not a real lifecycle send]\n\n${options.body}` : options.body,
     secondaryInfo: options.secondaryInfo,
+    quote: options.quote,
+    bodyLabel: options.bodyLabel,
     ctaLabel: options.ctaLabel,
     ctaUrl: options.ctaUrl,
   });
