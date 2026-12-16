@@ -269,7 +269,7 @@ export const article: BlogArticle = {
             the client record shows property history (each address with its projects and revenue), along with
             timestamped notes, the message timeline, lifetime revenue, outstanding balance, last payment and last
             portal login. When the same address comes back, last time&apos;s property website is there to update rather
-            than rebuild. Our <BlogLink slug="best-photography-crm-software">photography CRM comparison</BlogLink>{" "}
+            than rebuild. Our guide to the <BlogLink slug="best-photography-crm-software">best CRM for real estate photographers</BlogLink>{" "}
             covers how other tools handle client records.
           </p>
         </>

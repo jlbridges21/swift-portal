@@ -155,8 +155,9 @@ export default async function RealEstatePhotographyCrmPage() {
           }
           subtitle={
             <>
-              A CRM for photographers and media teams who serve agents, not a CRM for agents. Every agent gets one record with their
-              properties, projects, notes, messages, and balance, connected to the work you actually deliver.
+              A CRM for real estate photographers is software that keeps each agent you work for in one record: their properties, projects,
+              notes, messages, and balance. ShootPortal&apos;s CRM is built for the photographers, drone pilots, and media teams that agents
+              hire, not for agents, and every record connects to the booking, delivery, and payment on each job.
             </>
           }
           ctaId={cta("hero")}
@@ -303,6 +304,10 @@ export default async function RealEstatePhotographyCrmPage() {
             <Link href="/features#not-included" className={LINK}>
               See what&apos;s not included
             </Link>
+            , or compare ShootPortal with HoneyBook, Dubsado, and seven other CRMs in our guide to the{" "}
+            <Link href="/blog/best-photography-crm-software" className={LINK}>
+              best CRM for real estate photographers
+            </Link>
             .
           </p>
         </Section>
@@ -359,8 +364,18 @@ export default async function RealEstatePhotographyCrmPage() {
               ),
             },
             {
-              q: "Can my team use it?",
-              a: <p>Yes. Add staff accounts, set granular permissions for each person, and assign them to specific projects.</p>,
+              q: "Does it work as a CRM for drone businesses?",
+              a: (
+                <p>
+                  Yes. Drone and aerial operators get the same client record, plus quotes with travel fees by driving distance, a calendar that
+                  shows the drive between jobs, and photos, video, tours, and 3D embeds delivered on the same project. To price aerial work, try
+                  the{" "}
+                  <Link href="/tools/drone-photography-pricing-calculator" className={LINK}>
+                    drone photography pricing calculator
+                  </Link>
+                  .
+                </p>
+              ),
             },
           ]}
           keepReading={{

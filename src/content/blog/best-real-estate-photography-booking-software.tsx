@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { BlogArticle } from "@/lib/blog/types";
 import {
   BlogLink,
@@ -22,20 +23,22 @@ import { AllInOnePlatform, AppScreen, PhoneScreen, TwoSidedScreens } from "@/com
 
 export const article: BlogArticle = {
   slug: "best-real-estate-photography-booking-software",
-  title: "Best Real Estate Photography Booking Software in 2027: Instant Booking, Drive Time and Travel Fees",
-  seoTitle: "Best Real Estate Photography Booking Software (2027)",
+  title: "Real Estate Photography Booking Software (2027): 9 Tools Compared on Instant Booking and Drive Time",
+  seoTitle: "Real Estate Photography Booking Software (2027): 9 Compared",
   description:
-    "Compare the best real estate photography booking software: instant booking that checks real drive time, travel fees by mileage, deposits and calendar sync.",
+    "ShootPortal's Instant Booking shows agents only times that fit your hours, existing shoots and real drive time between listings. Compare 9 booking tools.",
   excerpt:
     "How instant booking actually works for listing shooters (hours, buffers, existing shoots, calendar busy times and real drive time), how to charge travel by mileage, and how ShootPortal, Aryeo, HDPhotoHub, Spiro, Tonomo and generic schedulers compare.",
   category: "business-automation",
   authorId: "jackson-bridges",
   publishedAt: "2026-10-15",
-  updatedAt: "2026-12-05",
+  updatedAt: "2026-12-16",
   factsVerifiedAt: "2026-12-03",
-  primaryKeyword: "best real estate photography booking software",
+  primaryKeyword: "real estate photography booking software",
   secondaryKeywords: [
+    "real estate photography booking software",
     "real estate photography scheduling software",
+    "scheduling app for real estate photographers",
     "online booking for photographers",
     "instant booking for real estate photographers",
     "drive time between shoots",
@@ -78,11 +81,18 @@ export const article: BlogArticle = {
   intro: (ctx) => (
     <>
       <p>
+        <strong>Real estate photography booking software</strong> lets agents book a listing shoot online, and the best
+        tools only offer times you can actually reach. ShootPortal&apos;s Instant Booking, our pick, shows agents open
+        times that already account for your working hours, service lengths, buffers, existing shoots, Google or Outlook
+        busy times and the real drive time between shoots, then adds a travel fee by driving distance to the instant
+        estimate.
+      </p>
+      <p>
         I shoot listings and aerials on the Gulf Coast, and for years the hardest part of the job wasn&apos;t the
         shooting. It was the six messages it took to confirm one appointment: which package, is the drone going up,
         where&apos;s the lockbox, can we do Thursday, can we do it earlier because I have another shoot 40 minutes
-        away. The <strong>best real estate photography booking software</strong> makes that whole conversation
-        unnecessary, without letting an agent drop a shoot into a slot you can&apos;t physically reach.
+        away. Good booking software makes that whole conversation unnecessary, without letting an agent drop a shoot
+        into a slot you can&apos;t physically reach.
       </p>
       <p>
         That last part is where most tools fall short. A generic scheduler knows your free hours. It doesn&apos;t know
@@ -331,7 +341,11 @@ export const article: BlogArticle = {
             In ShootPortal, the travel fee is calculated from driving distance and added to the instant estimate the
             agent sees right after requesting, either per mile with free miles or by distance tiers, with a maximum fee
             (trips over it are quoted by hand). Addresses outside your area can require a quote. For package pricing itself, see the{" "}
-            <BlogLink slug="real-estate-photography-pricing-guide">real estate photography pricing guide</BlogLink>.
+            <BlogLink slug="real-estate-photography-pricing-guide">real estate photography pricing guide</BlogLink>, or
+            start from our free{" "}
+            <Link href="/resources/real-estate-photography-pricing-template">real estate photography pricing template</Link>.
+            Pricing aerial add-ons? Try the{" "}
+            <Link href="/tools/drone-photography-pricing-calculator">drone photography pricing calculator</Link>.
           </p>
           <Figure caption="Real ShootPortal client screen on a phone: the instant estimate, including the travel fee, then Book a time now or Request without scheduling.">
             <PhoneScreen view="phone-booking-estimate" />
@@ -764,7 +778,10 @@ export const article: BlogArticle = {
           <p>
             Booking is usually the first thing people automate. Our guide to{" "}
             <BlogLink slug="real-estate-photography-automation">real estate photography automation</BlogLink> covers
-            payments and delivery too, and our{" "}
+            payments and delivery too. What the agent sees after booking is compared in our guides to{" "}
+            <BlogLink slug="best-photography-client-portals">photography client portals</BlogLink> and{" "}
+            <BlogLink slug="best-real-estate-photography-delivery-software">real estate photo delivery software</BlogLink>,
+            and our{" "}
             <SiteLink href="/photography-booking-software">photography booking software</SiteLink> page has a 33-second
             demo of a client booking.
           </p>
@@ -810,7 +827,8 @@ export const article: BlogArticle = {
               "Generic schedulers are cheap but don't understand addresses, add-ons or travel.",
               <>
                 Head to head on the listing platforms:{" "}
-                <BlogLink slug="shootportal-vs-aryeo-vs-hdphotohub">ShootPortal vs. Aryeo vs. HDPhotoHub</BlogLink>.
+                <BlogLink slug="shootportal-vs-aryeo-vs-hdphotohub">Aryeo vs HDPhotoHub</BlogLink> (and ShootPortal), plus
+                our list of <BlogLink slug="best-hdphotohub-alternatives">HDPhotoHub alternatives</BlogLink>.
               </>,
             ]}
           />
@@ -818,7 +836,7 @@ export const article: BlogArticle = {
             The best real estate photography booking software doesn&apos;t stop at the calendar. ShootPortal starts with
             your website, gives agents a price right away, only offers times you can actually make, and then runs the same
             job through editing, payment, delivery and listing marketing. If client records are next on your list, see
-            the <BlogLink slug="best-photography-crm-software">photography CRM comparison</BlogLink>.
+            our guide to the <BlogLink slug="best-photography-crm-software">best CRM for real estate photographers</BlogLink>.
           </p>
         </>
       ),

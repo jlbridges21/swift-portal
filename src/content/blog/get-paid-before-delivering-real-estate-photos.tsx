@@ -498,9 +498,9 @@ export const article: BlogArticle = {
             files, and Aryeo&apos;s <Ext href="https://www.aryeo.com/products/orders">order forms</Ext> take payment upfront,
             as a deposit or on delivery. General client tools such as HoneyBook and Dubsado handle invoices and payment
             schedules well but don&apos;t deliver photo galleries themselves, so the link between &quot;paid&quot; and
-            &quot;downloaded&quot; becomes manual. Our{" "}
-            <BlogLink slug="best-photography-invoicing-software">photography invoicing software comparison</BlogLink> and{" "}
-            <BlogLink slug="best-real-estate-photography-delivery-software">real estate delivery software guide</BlogLink>{" "}
+            &quot;downloaded&quot; becomes manual. Our comparisons of the best{" "}
+            <BlogLink slug="best-photography-invoicing-software">invoicing app for photographers</BlogLink> and of{" "}
+            <BlogLink slug="best-real-estate-photography-delivery-software">real estate photo delivery software</BlogLink>{" "}
             cover the options in detail.
           </p>
           <h3>Why the manual version leaks money</h3>
