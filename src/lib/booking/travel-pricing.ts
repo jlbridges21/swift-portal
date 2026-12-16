@@ -1,7 +1,7 @@
 /**
  * Travel fee pricing from Google Routes driving distance. Pure: no network, no database.
- * Replaces the ZIP-centroid model (travel-fee.ts / zip-distance.ts are no longer used for
- * new estimates; historical quotes keep the travel lines they were saved with).
+ * The only travel pricing in the app. It replaced the ZIP-centroid model; travel-fee.ts now
+ * holds only legacy settings parsing (for the one-time carry-over) and old-line recognition.
  *
  * Miles in are ONE-WAY driving miles from the pricing origin to the property.
  */

@@ -27,7 +27,6 @@ import { quoteCollectsPaymentOnApproval, quotePaymentTermsText } from "@/lib/pay
 import type { ApprovalPaymentResult } from "@/lib/approval-payment";
 import { formatCurrency } from "@/lib/utils";
 import type { DepositMode } from "@/lib/workflow-settings";
-import { withManualTravelLine, type TravelSettings } from "@/lib/travel-fee";
 import {
   FileText, Plus, Trash2, Send, Check, MessageSquare,
   Copy, Pencil, AlertTriangle, CheckCircle2, CreditCard, Loader2,
@@ -77,8 +76,6 @@ interface QuoteSectionProps {
   depositMode?: DepositMode;
   depositPercent?: number;
   depositAmountCents?: number;
-  /** Manual travel fees. Omitted on the client page. */
-  travel?: TravelSettings | null;
   /** Admin-only control rendered beside the section title (e.g. client visibility toggle). */
   titleAccessory?: ReactNode;
   /**
@@ -169,7 +166,6 @@ export function QuoteSection({
   depositMode = "none",
   depositPercent = 50,
   depositAmountCents = 0,
-  travel = null,
   titleAccessory,
   historyOpen = false,
   cardClassName,
@@ -199,8 +195,6 @@ export function QuoteSection({
    * succeeds, so a double click or retry finds the proposal already sent.
    */
   const [officialSendId, setOfficialSendId] = useState<string>(() => newQuoteId());
-  const [oneWayMiles, setOneWayMiles] = useState("");
-  const manualTravel = Boolean(travel?.enabled && travel.distanceMode === "manual");
   const [changeFeedback, setChangeFeedback] = useState("");
   const businessDeposit = {
     deposit_mode: depositMode,
@@ -415,20 +409,9 @@ export function QuoteSection({
     return businessDeposit;
   }
 
-  function applyManualMiles(milesText: string, items: QuoteLineItem[]) {
-    if (!travel || !manualTravel) return items;
-    const miles = milesText.trim() === "" ? null : Number(milesText);
-    return withManualTravelLine(
-      items,
-      miles != null && Number.isFinite(miles) ? miles : null,
-      travel
-    ).lineItems;
-  }
-
   function openCreateForm() {
     setEditingId(null);
     setDraftId(newQuoteId());
-    setOneWayMiles("");
     setForm(blankForm());
     setShowForm(true);
   }
@@ -436,8 +419,6 @@ export function QuoteSection({
   function openEditForm(quote: ProjectQuote) {
     setEditingId(quote.id);
     setDraftId(null);
-    const miles = quote.travel_one_way_miles == null ? "" : String(quote.travel_one_way_miles);
-    setOneWayMiles(miles);
     setForm({
       title: quote.title,
       description: quote.description || "",
@@ -610,14 +591,6 @@ export function QuoteSection({
       deposit_mode: form.deposit_mode,
       deposit_percent: form.deposit_percent,
       deposit_amount_cents: form.deposit_amount_cents,
-      ...(manualTravel && !editingPreliminary
-        ? {
-            travel_one_way_miles:
-              oneWayMiles.trim() === "" || !Number.isFinite(Number(oneWayMiles))
-                ? null
-                : Number(oneWayMiles),
-          }
-        : {}),
     };
 
     if (editingId) {
@@ -756,14 +729,6 @@ export function QuoteSection({
         deposit_percent: form.deposit_percent,
         deposit_amount_cents: form.deposit_amount_cents,
         time_zone: browserTimeZone(),
-        ...(manualTravel
-          ? {
-              travel_one_way_miles:
-                oneWayMiles.trim() === "" || !Number.isFinite(Number(oneWayMiles))
-                  ? null
-                  : Number(oneWayMiles),
-            }
-          : {}),
       }),
     });
     setConverting(false);
@@ -1140,29 +1105,6 @@ export function QuoteSection({
     setForm(blankForm());
   }
 
-  function renderTravelField() {
-    if (!manualTravel || editingPreliminary) return null;
-    return (
-      <div className="space-y-2">
-        <Label htmlFor="travel-one-way-miles">One-way miles</Label>
-        <Input
-          id="travel-one-way-miles"
-          type="number"
-          min={0}
-          value={oneWayMiles}
-          onChange={(e) => {
-            const value = e.target.value;
-            setOneWayMiles(value);
-            setForm((f) => ({ ...f, line_items: applyManualMiles(value, f.line_items) }));
-          }}
-        />
-        <p className="text-xs text-muted">
-          Straight-line miles from your business ZIP to the property. A per-mile fee uses the round trip. Clients never see this number.
-        </p>
-      </div>
-    );
-  }
-
   /** One editor for both: preliminary estimates and official proposals differ only in their actions. */
   function renderQuoteForm() {
     if (editingPreliminary) {
@@ -1201,7 +1143,6 @@ export function QuoteSection({
         heading={editingId ? "Edit draft proposal" : "New proposal"}
         form={form}
         setForm={setForm}
-        extraFields={renderTravelField()}
         paymentTerms={formTerms}
         previewInput={previewInput}
         logoUrl={brand.logoUrl}

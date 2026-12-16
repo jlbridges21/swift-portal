@@ -1,4 +1,8 @@
-/** Supabase Storage global limit is configurable; 5GB is the platform max per object on Pro. */
+/**
+ * Per-file video limit. The live `project-media` bucket file_size_limit is 5 GB (5368709120) to match;
+ * Supabase Pro allows up to 5 GB per object through the standard upload API. Labels read this via
+ * FILE_SIZE_LIMITS in src/lib/brand.ts.
+ */
 export const MAX_VIDEO_FILE_SIZE_BYTES = 5 * 1024 * 1024 * 1024; // 5GB
 export const MAX_PHOTO_FILE_SIZE_BYTES = 100 * 1024 * 1024; // 100MB
 /** RAW files run larger (medium format / 100MP+ uncompressed can pass 200MB). */

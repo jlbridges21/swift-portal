@@ -19,7 +19,6 @@ import {
   quoteCollectsPaymentOnApproval,
 } from "@/lib/payment-quote";
 import type { PaymentAutomationSettings } from "@/lib/workflow-settings";
-import { withManualTravelLine } from "@/lib/travel-fee";
 import type { AppSettings } from "@/lib/app-settings";
 import type { ProjectQuote } from "@/lib/types";
 import { notesWithoutArchiveMarker, safeTimeZone } from "@/lib/estimate-pdf";
@@ -115,27 +114,6 @@ async function deliverProposal(args: {
     pdf: { attached: true, stored: store.stored, error: store.error },
     email,
   };
-}
-
-function manualTravelLineItems<T extends { description: string; amount_cents: number }>(
-  lineItems: T[],
-  body: { travel_one_way_miles?: unknown },
-  settings: AppSettings
-): { lineItems: T[]; oneWayMiles: number | null | undefined } {
-  if (!Object.prototype.hasOwnProperty.call(body, "travel_one_way_miles")) {
-    return { lineItems, oneWayMiles: undefined };
-  }
-  if (!settings.travel.enabled || settings.travel.distanceMode !== "manual") {
-    return { lineItems, oneWayMiles: undefined };
-  }
-  const raw = body.travel_one_way_miles;
-  const miles = raw == null || raw === "" ? null : Number(raw);
-  const applied = withManualTravelLine(
-    lineItems,
-    miles != null && Number.isFinite(miles) && miles >= 0 ? miles : null,
-    settings.travel
-  );
-  return { lineItems: applied.lineItems, oneWayMiles: applied.oneWayMiles };
 }
 
 /** Whole-estimate discount from the request, or `fallback` when the body doesn't mention one. */
@@ -267,8 +245,7 @@ export async function POST(request: Request) {
 
   const db = await createTenantServiceClient(businessId);
   const appSettings = await getAppSettings(businessId);
-  const manualTravel = manualTravelLineItems(sanitizeQuoteLineItems(line_items), body, appSettings);
-  const pricedLineItems = manualTravel.lineItems;
+  const pricedLineItems = sanitizeQuoteLineItems(line_items);
   const discount = discountFromBody(body);
   const total_cents = discountedTotalCents(pricedLineItems, discount);
   // Clicking Send is the business's review: an explicit send always sends.
@@ -304,7 +281,6 @@ export async function POST(request: Request) {
     total_cents,
     // Only written when set, so a quote without one saves the same before and after v142.
     ...(discount ? { discount } : {}),
-    ...(manualTravel.oneWayMiles !== undefined ? { travel_one_way_miles: manualTravel.oneWayMiles } : {}),
     notes: notes || null,
     expires_at: expires_at || expiresAt,
     status,
@@ -579,8 +555,7 @@ export async function PATCH(request: Request) {
 
     const { title, description, line_items, notes, expires_at } = body;
     const sourceLineItems = sanitizeQuoteLineItems(line_items?.length ? line_items : quote.line_items);
-    const manualTravel = manualTravelLineItems(sourceLineItems, body, appSettings);
-    const finalLineItems = manualTravel.lineItems;
+    const finalLineItems = sourceLineItems;
     const finalTitle = title || quote.title.replace(/^Preliminary Estimate — /, "Official Proposal — ");
     const discount = discountFromBody(body, quote.discount);
     const total_cents = discountedTotalCents(finalLineItems, discount);
@@ -602,10 +577,7 @@ export async function PATCH(request: Request) {
       quote_kind: "official" as const,
       sent_at: convertedAt,
       created_by: profile.id,
-      travel_one_way_miles:
-        manualTravel.oneWayMiles !== undefined
-          ? manualTravel.oneWayMiles
-          : (quote.travel_one_way_miles ?? null),
+      travel_one_way_miles: quote.travel_one_way_miles ?? null,
       ...depositColumnsForQuote(
         parseExplicitDepositTerms(body)
           ? body
@@ -853,8 +825,7 @@ export async function PATCH(request: Request) {
     }
 
     const appSettings = await getAppSettings(businessId);
-    const manualTravel = manualTravelLineItems(sanitizeQuoteLineItems(line_items), body, appSettings);
-    const pricedLineItems = manualTravel.lineItems;
+    const pricedLineItems = sanitizeQuoteLineItems(line_items);
     const discount = discountFromBody(body, quote.discount);
     const total_cents = discountedTotalCents(pricedLineItems, discount);
     const explicitTerms = parseExplicitDepositTerms(body);
@@ -868,7 +839,6 @@ export async function PATCH(request: Request) {
         // Always written on an edit, so removing the discount clears it.
         discount,
         notes: notes || null,
-        ...(manualTravel.oneWayMiles !== undefined ? { travel_one_way_miles: manualTravel.oneWayMiles } : {}),
         expires_at: expires_at || null,
         ...(explicitTerms ? depositTermColumns(explicitTerms) : {}),
       },

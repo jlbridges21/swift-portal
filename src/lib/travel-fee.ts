@@ -1,17 +1,17 @@
 /**
- * Travel-fee pricing. No network and no database.
+ * LEGACY ZIP-centroid travel settings. Nothing here prices travel any more: every estimate
+ * is priced by src/lib/booking/travel-pricing.ts (`priceTravel`) from Google Routes driving
+ * miles, using booking.travel settings.
  *
- * Miles in are always ONE-WAY straight-line miles. Round trip is applied in
- * exactly one place: `roundTripMiles = oneWayMiles * 2` inside
- * `computeTravelFee`. Callers must not double before calling.
- *
- * Tiers are chosen from the one-way distance (how far the property is).
- * A job 40 miles away lands in the default 25–50 tier and adds $40.
- * The per-mile model charges the round-trip miles beyond the free radius,
- * so a 32 mile one-way job bills 64 miles before the free radius is removed.
+ * What remains, and why:
+ * - The stored `travel` settings shape + `mergeTravelSettings`, so app-settings.ts can carry
+ *   a business's old tiers/per-mile rates into booking.travel once (mergeBookingWithLegacyTravel).
+ * - `isTravelLineDescription`, so historical quotes with a "Travel — outside N mile service area"
+ *   line are still recognized as travel (booking details, team pay).
+ * - `TravelSettingsError`, the error type settings saves use for invalid travel input.
+ * Do not add new pricing here.
  */
 
-import { formatCurrency } from "@/lib/utils";
 
 export type TravelDistanceMode = "auto" | "manual";
 export type TravelPricingModel = "tiers" | "radius_per_mile";
@@ -205,170 +205,6 @@ export function mergeTravelSettings(stored: unknown): TravelSettings {
   return parsed.settings;
 }
 
-export function assertTravelSettings(settings: TravelSettings, postalCode: string): void {
-  const error = travelSettingsError(settings, postalCode);
-  if (error) throw new TravelSettingsError(error);
-}
-
-export function travelServiceAreaMiles(settings: TravelSettings): number {
-  if (settings.pricingModel === "radius_per_mile") return settings.freeRadiusMiles;
-  let area = 0;
-  for (const tier of settings.tiers) {
-    if (tier.feeCents !== 0 || tier.toMiles == null) break;
-    area = tier.toMiles;
-  }
-  return area;
-}
-
-function formatAreaMiles(miles: number): string {
-  if (!Number.isFinite(miles)) return "0";
-  if (Number.isInteger(miles)) return String(miles);
-  return String(Math.round(miles * 10) / 10);
-}
-
-export function travelLineDescription(serviceAreaMiles: number): string {
-  return `${TRAVEL_LINE_PREFIX}${formatAreaMiles(serviceAreaMiles)} mile service area`;
-}
-
 export function isTravelLineDescription(description: string): boolean {
   return description.trim().startsWith(TRAVEL_LINE_PREFIX);
-}
-
-export type TravelFeeResult = {
-  /** Straight-line one-way miles that were priced. */
-  oneWayMiles: number;
-  /**
-   * oneWayMiles * 2. This is the only round-trip doubling.
-   * A 32 mile one-way lookup bills 64 miles here.
-   */
-  roundTripMiles: number;
-  /** Fee that would be charged before the cap. */
-  computedFeeCents: number;
-  /** Fee to put on the estimate. Zero when the job is inside the service area or over the cap. */
-  feeCents: number;
-  /** Client-facing line name. Names the service area, never the job mileage. Empty when no fee is added. */
-  label: string;
-  serviceAreaMiles: number;
-  outcome: "fee" | "within_service_area" | "over_cap" | "invalid_distance";
-};
-
-function tierFeeCents(oneWayMiles: number, tiers: TravelTier[]): number {
-  for (const tier of tiers) {
-    const upper = tier.toMiles == null ? Number.POSITIVE_INFINITY : tier.toMiles;
-    if (oneWayMiles >= tier.fromMiles && oneWayMiles < upper) return tier.feeCents;
-  }
-  const last = tiers[tiers.length - 1];
-  return last?.feeCents ?? 0;
-}
-
-/**
- * Price a travel fee from one-way miles.
- * Do not pass miles that have already been doubled.
- */
-export function computeTravelFee(input: {
-  oneWayMiles: number;
-  settings: TravelSettings;
-}): TravelFeeResult {
-  const oneWayMiles = input.oneWayMiles;
-  const settings = input.settings;
-  const serviceAreaMiles = travelServiceAreaMiles(settings);
-  const invalid =
-    !Number.isFinite(oneWayMiles) || oneWayMiles < 0
-      ? {
-          oneWayMiles: 0,
-          roundTripMiles: 0,
-          computedFeeCents: 0,
-          feeCents: 0,
-          label: "",
-          serviceAreaMiles,
-          outcome: "invalid_distance" as const,
-        }
-      : null;
-  if (invalid) return invalid;
-
-  const roundTripMiles = oneWayMiles * 2;
-  let computedFeeCents = 0;
-  if (settings.pricingModel === "radius_per_mile") {
-    const freeRoundTripMiles = settings.freeRadiusMiles * 2;
-    const billableMiles = Math.max(0, roundTripMiles - freeRoundTripMiles);
-    computedFeeCents = Math.round(billableMiles * settings.perMileCents);
-  } else {
-    computedFeeCents = tierFeeCents(oneWayMiles, settings.tiers);
-  }
-
-  if (computedFeeCents <= 0) {
-    return {
-      oneWayMiles,
-      roundTripMiles,
-      computedFeeCents: 0,
-      feeCents: 0,
-      label: "",
-      serviceAreaMiles,
-      outcome: "within_service_area",
-    };
-  }
-
-  if (computedFeeCents > settings.maxFeeCents) {
-    return {
-      oneWayMiles,
-      roundTripMiles,
-      computedFeeCents,
-      feeCents: 0,
-      label: "",
-      serviceAreaMiles,
-      outcome: "over_cap",
-    };
-  }
-
-  return {
-    oneWayMiles,
-    roundTripMiles,
-    computedFeeCents,
-    feeCents: computedFeeCents,
-    label: travelLineDescription(serviceAreaMiles),
-    serviceAreaMiles,
-    outcome: "fee",
-  };
-}
-
-export function travelFeeExample(settings: TravelSettings, oneWayMiles = 40): string {
-  const result = computeTravelFee({ oneWayMiles, settings });
-  const distance = formatAreaMiles(oneWayMiles);
-  if (result.outcome === "fee") {
-    return `A job ${distance} miles away would add ${formatCurrency(result.feeCents)}.`;
-  }
-  if (result.outcome === "over_cap") {
-    return `A job ${distance} miles away is over the maximum travel fee, so nothing would be added.`;
-  }
-  return `A job ${distance} miles away would not add a travel fee.`;
-}
-
-export function stripTravelLineItems<T extends { description: string; amount_cents: number }>(items: T[]): T[] {
-  return items.filter((item) => !isTravelLineDescription(item.description));
-}
-
-/** Replace any existing travel line using the same pricing module. Miles are one-way. */
-export function withManualTravelLine<T extends { description: string; amount_cents: number }>(
-  items: T[],
-  oneWayMiles: number | null,
-  settings: TravelSettings
-): { lineItems: T[]; oneWayMiles: number | null } {
-  const kept = stripTravelLineItems(items);
-  if (oneWayMiles == null || !Number.isFinite(oneWayMiles) || oneWayMiles < 0) {
-    return { lineItems: kept, oneWayMiles: null };
-  }
-  const priced = computeTravelFee({ oneWayMiles, settings });
-  if (priced.outcome !== "fee") {
-    return { lineItems: kept, oneWayMiles };
-  }
-  // A discount the business put on the travel line stays on the recomputed line.
-  const previous = items.find((item) => isTravelLineDescription(item.description)) as
-    | (T & { discount?: unknown })
-    | undefined;
-  const line = {
-    description: priced.label,
-    amount_cents: priced.feeCents,
-    ...(previous?.discount ? { discount: previous.discount } : {}),
-  } as unknown as T;
-  return { lineItems: [...kept, line], oneWayMiles };
 }

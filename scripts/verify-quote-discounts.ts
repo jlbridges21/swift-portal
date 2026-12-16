@@ -11,7 +11,6 @@ import {
   isMissingQuoteDiscountColumn,
 } from "../src/lib/quote-discounts";
 import { resolveDepositCharge } from "../src/lib/payment-quote";
-import { defaultTravelSettings, withManualTravelLine } from "../src/lib/travel-fee";
 import { estimateInputFromFields } from "../src/lib/estimate-pdf";
 
 let failures = 0;
@@ -141,16 +140,6 @@ check(
     depositFallback: { depositMode: "none", depositPercent: 50, depositAmountCents: 0 },
   });
   check("pdf input total", input.totalCents, 15000);
-}
-
-// A discount on the travel line survives recomputing the travel fee.
-{
-  const settings = { ...defaultTravelSettings(), enabled: true, distanceMode: "manual" as const };
-  const first = withManualTravelLine([{ description: "Shoot", amount_cents: 10000 }], 40, settings).lineItems;
-  check("travel line added", first.length, 2);
-  const discounted = first.map((l, i) => (i === 1 ? { ...l, discount: { type: "percent" as const, value: 50 } } : l));
-  const again = withManualTravelLine(discounted, 60, settings).lineItems as { discount?: unknown }[];
-  check("travel discount kept", again[1]?.discount, { type: "percent", value: 50 });
 }
 
 check(
