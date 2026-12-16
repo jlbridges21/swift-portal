@@ -211,7 +211,7 @@ export const article: BlogArticle = {
           <p>
             The same Thumbtack page shows one pro charging $130 for 13 photos, $165 for 25 and $195 for 40. Photo-count
             pricing is transparent but invites arguments over which rooms make the cut. It works best combined with
-            square footage, where each tier includes a set number of photos.
+            square footage, where each tier includes <BlogLink slug="how-many-photos-for-real-estate-listing">a set number of photos</BlogLink>.
           </p>
         </>
       ),
@@ -331,6 +331,9 @@ export const article: BlogArticle = {
             Agents spend time or money on every listing turning your photos into marketing: a single-property website,
             Just Listed and Open House posts, Stories and a printed flyer. If you deliver those with the photos,
             you&apos;re selling something the agent already needs, built from work you&apos;ve already done.
+          </p>
+          <p>
+            See the <BlogLink slug="twilight-real-estate-photography">twilight real estate photography</BlogLink> guide for timing and prep.
           </p>
           <h3>What you can sell</h3>
           <ul>

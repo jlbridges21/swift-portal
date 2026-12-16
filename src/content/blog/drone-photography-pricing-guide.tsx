@@ -321,6 +321,9 @@ export const article: BlogArticle = {
             (Jul. 8, 2026) reports $120 to $600 typical. The client is paying for the report and its findings, not the
             flight, so scope the report format before you quote.
           </p>
+          <p>
+            Report tiers and an example menu are in <BlogLink slug="drone-roof-inspection-pricing">drone roof inspection pricing</BlogLink>.
+          </p>
           <h3>Events</h3>
           <p>
             Events are time-boxed and crowd rules matter, so half-day or day pricing usually fits. Drone U suggests $150

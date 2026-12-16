@@ -227,6 +227,9 @@ export const article: BlogArticle = {
             The free <SiteLink href="/resources/real-estate-photography-shot-list">real estate photography shot list</SiteLink>{" "}
             follows the same room order, so your prep list and your shot list line up.
           </p>
+          <p>
+            Small bathrooms are tricky to shoot; here is <BlogLink slug="how-to-photograph-small-rooms">how to photograph small rooms</BlogLink>.
+          </p>
         </>
       ),
     },

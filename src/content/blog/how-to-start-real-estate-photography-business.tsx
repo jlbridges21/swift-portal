@@ -215,6 +215,9 @@ export const article: BlogArticle = {
       body: () => (
         <>
           <p>
+            Choosing gear? See the <BlogLink slug="best-camera-for-real-estate-photography">best camera for real estate photography</BlogLink> and the <BlogLink slug="best-lens-for-real-estate-photography">best lens for real estate photography</BlogLink>.
+          </p>
+          <p>
             You don&apos;t need the most expensive kit. You need gear that handles wide interiors, bright windows and a
             long day of setups without slowing you down.
           </p>
@@ -248,6 +251,9 @@ export const article: BlogArticle = {
       body: () => (
         <>
           <p>
+            New to shooting interiors? Start with <BlogLink slug="how-to-photograph-real-estate">how to photograph real estate</BlogLink>.
+          </p>
+          <p>
             Work from a <SiteLink href="/resources/real-estate-photography-shot-list">real estate photography shot list</SiteLink> so no room gets missed.
           </p>
           <h3>Core shooting techniques</h3>
@@ -271,14 +277,14 @@ export const article: BlogArticle = {
           </ul>
           <h3>Bracketing and HDR vs. flash</h3>
           <p>
-            Bracketing captures several exposures and blends them (HDR or exposure fusion). It is fast on site and easy
+            Bracketing captures several exposures and blends them (<BlogLink slug="hdr-real-estate-photography">HDR</BlogLink> or exposure fusion). It is fast on site and easy
             to learn, though colors can drift and need careful editing. Flash adds light to the room so window and
             interior read more evenly, which usually gives cleaner color but takes more time and skill. Many
-            photographers use a hybrid: brackets for the base, plus a flash frame for color.
+            photographers use a hybrid: brackets for the base, plus a <BlogLink slug="flambient-photography">flash frame for color</BlogLink>.
           </p>
           <h3>Twilight</h3>
           <p>
-            Twilight exteriors, shot just after sunset with interior lights on, are a popular premium add-on. Real
+            <BlogLink slug="twilight-real-estate-photography">Twilight exteriors</BlogLink>, shot just after sunset with interior lights on, are a popular premium add-on. Real
             twilight means scheduling around sunset; virtual twilight edits a daytime photo. Offer whichever you can
             deliver consistently.
           </p>
