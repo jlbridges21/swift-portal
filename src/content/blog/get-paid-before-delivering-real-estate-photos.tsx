@@ -376,7 +376,7 @@ export const article: BlogArticle = {
           </p>
           <ul>
             <li>
-              <strong>Watermarked or low-resolution proofs.</strong> You send a proof set, then the full files after
+              <strong><BlogLink slug="how-to-watermark-photos-for-clients">Watermarked</BlogLink> or low-resolution proofs.</strong> You send a proof set, then the full files after
               payment. Works with any tool, but it means two uploads, and watermarks annoy agents who want to show the
               seller.
             </li>

@@ -90,6 +90,18 @@ import { article as stripeVsSquareVsPaypalForPhotographers } from "@/content/blo
 import { article as coldEmailTemplatesRealEstateAgents } from "@/content/blog/cold-email-templates-real-estate-agents";
 import { article as instagramForRealEstatePhotographers } from "@/content/blog/instagram-for-real-estate-photographers";
 import { article as googleBusinessProfileForPhotographers } from "@/content/blog/google-business-profile-for-photographers";
+import { article as howToGetReviewsFromRealEstateAgents } from "@/content/blog/how-to-get-reviews-from-real-estate-agents";
+import { article as photographyBusinessNameIdeas } from "@/content/blog/photography-business-name-ideas";
+import { article as howToUpsellRealEstateAgents } from "@/content/blog/how-to-upsell-real-estate-agents";
+import { article as realEstatePhotographyPortfolio } from "@/content/blog/real-estate-photography-portfolio";
+import { article as howToPitchRealEstateBrokerages } from "@/content/blog/how-to-pitch-real-estate-brokerages";
+import { article as wetransferAlternativesForPhotographers } from "@/content/blog/wetransfer-alternatives-for-photographers";
+import { article as howToWatermarkPhotosForClients } from "@/content/blog/how-to-watermark-photos-for-clients";
+import { article as photographySalesSoftware } from "@/content/blog/photography-sales-software";
+import { article as frameIoAlternatives } from "@/content/blog/frame-io-alternatives";
+import { article as honeybookAlternatives } from "@/content/blog/honeybook-alternatives";
+import { article as dubsadoAlternatives } from "@/content/blog/dubsado-alternatives";
+import { article as pixiesetAlternatives } from "@/content/blog/pixieset-alternatives";
 
 /**
  * To publish an article: add its module under src/content/blog/, add the slug
@@ -184,6 +196,18 @@ const ARTICLES: readonly BlogArticle[] = [
   coldEmailTemplatesRealEstateAgents,
   instagramForRealEstatePhotographers,
   googleBusinessProfileForPhotographers,
+  howToGetReviewsFromRealEstateAgents,
+  photographyBusinessNameIdeas,
+  howToUpsellRealEstateAgents,
+  realEstatePhotographyPortfolio,
+  howToPitchRealEstateBrokerages,
+  wetransferAlternativesForPhotographers,
+  howToWatermarkPhotosForClients,
+  photographySalesSoftware,
+  frameIoAlternatives,
+  honeybookAlternatives,
+  dubsadoAlternatives,
+  pixiesetAlternatives,
 ];
 
 function validate(list: readonly BlogArticle[]) {

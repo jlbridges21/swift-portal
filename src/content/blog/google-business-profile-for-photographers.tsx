@@ -218,6 +218,9 @@ export const article: BlogArticle = {
             choose Read reviews, then Get more reviews, and copy the link or save the QR code. Google says QR codes can
             only be generated in a computer browser.
           </p>
+          <p>
+            See <BlogLink slug="how-to-get-reviews-from-real-estate-agents">how to get reviews from real estate agents</BlogLink> for scripts.
+          </p>
           <Steps
             items={[
               {

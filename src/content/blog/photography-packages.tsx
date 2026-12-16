@@ -76,7 +76,7 @@ export const article: BlogArticle = {
       <p>
         The photography packages that work best for real estate are three tiers (good, better, best), each priced by
         home size, with everything else sold as add-ons. Agents pick a tier in seconds, the middle tier carries your
-        most popular services, and add-ons such as drone, twilight and a property website raise the order without
+        most popular services, and add-ons such as drone, twilight and a property website (<BlogLink slug="how-to-upsell-real-estate-agents">real estate photography upsells</BlogLink>) raise the order without
         complicating the menu.
       </p>
       <p>
