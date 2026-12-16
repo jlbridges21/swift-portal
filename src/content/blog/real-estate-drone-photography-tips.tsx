@@ -135,7 +135,7 @@ export const article: BlogArticle = {
             </li>
             <li>
               <strong>Match the sun.</strong> Shoot the front when it&apos;s lit. For a north-facing front, plan for
-              overcast light or a twilight shot.
+              overcast light or <BlogLink slug="twilight-real-estate-photography">a twilight shot</BlogLink>.
             </li>
           </ul>
           <FreeResourceCallout
@@ -156,6 +156,9 @@ export const article: BlogArticle = {
       tocLabel: "Camera settings",
       body: () => (
         <>
+          <p>
+            For ground interiors, see <BlogLink slug="real-estate-photography-camera-settings">real estate photography camera settings</BlogLink>.
+          </p>
           <ul>
             <li>
               <strong>Shoot DNG (RAW) plus JPEG</strong> so you can recover highlights and adjust white balance later.

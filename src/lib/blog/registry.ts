@@ -54,6 +54,18 @@ import { article as scheduleBackToBackRealEstateShoots } from "@/content/blog/sc
 import { article as clientPortalWithContractsAndInvoices } from "@/content/blog/client-portal-with-contracts-and-invoices";
 import { article as setUpBookingSystemRealEstatePhotography } from "@/content/blog/set-up-booking-system-real-estate-photography";
 import { article as collectDepositsOnlinePhotographers } from "@/content/blog/collect-deposits-online-photographers";
+import { article as howToPhotographRealEstate } from "@/content/blog/how-to-photograph-real-estate";
+import { article as bestCameraForRealEstatePhotography } from "@/content/blog/best-camera-for-real-estate-photography";
+import { article as bestLensForRealEstatePhotography } from "@/content/blog/best-lens-for-real-estate-photography";
+import { article as realEstatePhotographyCameraSettings } from "@/content/blog/real-estate-photography-camera-settings";
+import { article as hdrRealEstatePhotography } from "@/content/blog/hdr-real-estate-photography";
+import { article as flambientPhotography } from "@/content/blog/flambient-photography";
+import { article as twilightRealEstatePhotography } from "@/content/blog/twilight-real-estate-photography";
+import { article as howToPhotographSmallRooms } from "@/content/blog/how-to-photograph-small-rooms";
+import { article as howManyPhotosForRealEstateListing } from "@/content/blog/how-many-photos-for-real-estate-listing";
+import { article as googleDriveAlternativeForPhotographers } from "@/content/blog/google-drive-alternative-for-photographers";
+import { article as droneRoofInspectionPricing } from "@/content/blog/drone-roof-inspection-pricing";
+import { article as droneBusinessIdeas } from "@/content/blog/drone-business-ideas";
 
 /**
  * To publish an article: add its module under src/content/blog/, add the slug
@@ -112,6 +124,18 @@ const ARTICLES: readonly BlogArticle[] = [
   clientPortalWithContractsAndInvoices,
   setUpBookingSystemRealEstatePhotography,
   collectDepositsOnlinePhotographers,
+  howToPhotographRealEstate,
+  bestCameraForRealEstatePhotography,
+  bestLensForRealEstatePhotography,
+  realEstatePhotographyCameraSettings,
+  hdrRealEstatePhotography,
+  flambientPhotography,
+  twilightRealEstatePhotography,
+  howToPhotographSmallRooms,
+  howManyPhotosForRealEstateListing,
+  googleDriveAlternativeForPhotographers,
+  droneRoofInspectionPricing,
+  droneBusinessIdeas,
 ];
 
 function validate(list: readonly BlogArticle[]) {

@@ -142,6 +142,9 @@ export const article: BlogArticle = {
             who has access to what. The trade-offs are broken down in{" "}
             <BlogLink slug="google-drive-vs-dropbox-photo-delivery">Google Drive vs Dropbox for photographers</BlogLink>.
           </p>
+          <p>
+            Ready to move off Drive? Here is a <BlogLink slug="google-drive-alternative-for-photographers">Google Drive alternative for photographers</BlogLink>.
+          </p>
           <h3>3. File transfer services</h3>
           <p>
             WeTransfer and Dropbox Transfer suit one-time handoffs, such as raw video to an editor. For agents the

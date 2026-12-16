@@ -204,7 +204,7 @@ export const article: BlogArticle = {
         <p>
           They work, but the agent sees a generic folder, has to pick the right size themselves and pays you separately.
           A branded delivery page with MLS-size downloads and payment on the same page is faster for both of you.
-        </p>
+         See this <BlogLink slug="google-drive-alternative-for-photographers">Google Drive alternative for photographers</BlogLink>.</p>
       ),
     },
   ],

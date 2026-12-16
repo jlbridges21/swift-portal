@@ -152,6 +152,9 @@ export const article: BlogArticle = {
             <BlogLink slug="how-to-start-real-estate-photography-business">starting a real estate photography business</BlogLink>{" "}
             covers that side.
           </p>
+          <p>
+            Compare 12 options in <BlogLink slug="drone-business-ideas">drone business ideas</BlogLink>.
+          </p>
         </>
       ),
     },
