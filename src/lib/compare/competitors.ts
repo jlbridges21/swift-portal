@@ -88,11 +88,11 @@ const SP = {
   booking: "Book a Shoot form with an instant estimate; Instant Booking of open times or up to 3 offered times",
   travel: "By driving distance: per mile with free miles, or tiers",
   payments: "Stripe, paid to your own account; ShootPortal takes 0%",
-  delivery: "Branded portal; full-size, MLS (2048px) and ZIP downloads; optional unlock after payment",
-  videoReview: "Yes: time-stamped comments on the frame, numbered versions, approval",
-  editor: "Yes: RAW files, HDR merge, batch adjustments",
+  delivery: "Branded portal; full-size, MLS (2048px) and ZIP downloads; downloads can stay locked until delivery or full payment",
+  videoReview: "Yes: time-stamped comments with an optional point on the frame, numbered versions, client approval",
+  editor: "Yes: edits RAW previews, HDR merge of 2 to 9 shots, copy and paste adjustments across a batch",
   propertySites: "Yes: six designs; include them or sell them to agents",
-  team: "Staff accounts are not limited; about 25 permissions",
+  team: "Staff accounts are not limited; 31 permissions",
   assign: "Automatic to the best-fit photographer (drive, workload, services), or by hand",
   contracts: "E-signs your own PDF contracts; no contract templates",
   showcase: "No",
@@ -122,7 +122,7 @@ export const COMPETITORS: readonly Competitor[] = [
     chooseUs: [
       "You want your own business website, city pages and booking in the same tool.",
       "You deliver more than your Aryeo tier allows, or you want a larger team without changing tiers.",
-      "You shoot video and want clients to comment on the frame instead of by text.",
+      "You shoot video and want clients to leave time-stamped comments instead of notes by email.",
       "You want to sell property websites and social kits to agents at your own price.",
     ],
     rows: [
@@ -149,7 +149,7 @@ export const COMPETITORS: readonly Competitor[] = [
     weWin: [
       { title: "No listing caps", body: "One flat plan for any number of listings and staff. Aryeo Pro tiers cap annual listings and team members." },
       { title: "Your website and local pages", body: "ShootPortal builds your business website and a page for each town you serve, with Book a Shoot on every page." },
-      { title: "Video review", body: "Clients leave time-stamped comments pinned to the frame, and you post numbered versions until they approve." },
+      { title: "Video review", body: "Clients leave time-stamped comments, optionally pinned to a spot on the frame, and you post numbered versions until they approve." },
       { title: "Marketing you can sell", body: "Each listing gets a property website and social kit. Include them, or sell them to the agent and get paid to your own Stripe." },
     ],
     limits: [
@@ -167,11 +167,11 @@ export const COMPETITORS: readonly Competitor[] = [
       },
       {
         q: "Does ShootPortal deliver to Zillow Showcase?",
-        a: "No. Aryeo delivers media for Zillow Showcase listings and ShootPortal does not. ShootPortal delivers full-size and MLS-size files and builds its own property websites, with an unbranded version for the MLS.",
+        a: "No. Aryeo delivers media for Zillow Showcase listings and ShootPortal does not. ShootPortal delivers full-size and MLS-size files and builds its own property websites, with an unbranded mode for the MLS.",
       },
       {
         q: "Can agents order and pay in ShootPortal like they do in Aryeo?",
-        a: "Yes. Agents use the Book a Shoot form on your website, see an instant estimate, and can pick an open time with Instant Booking. They pay by card from a link with no login, and downloads can unlock after payment.",
+        a: "Yes. Agents use the Book a Shoot form on your website, see an instant estimate, and can pick an open time with Instant Booking. They pay by card from a link with no login, and downloads can unlock when the balance is paid.",
       },
       {
         q: "Can I keep my old website address when I switch?",
@@ -230,7 +230,7 @@ export const COMPETITORS: readonly Competitor[] = [
       { title: "A price that stays flat", body: "{price} for any number of deliveries. At $10 per Full Delivery, the cost keeps growing with every listing you deliver." },
       { title: "Marketing that pays you", body: "Set each property website and social kit to Included or Paid. Agents buy it at your price, paid to your Stripe." },
       { title: "Your website and local pages", body: "A business website plus a page for each town you serve, built during setup." },
-      { title: "Video review and editing", body: "Frame-pinned comments and numbered versions for video, and a browser photo editor with RAW files and HDR merge." },
+      { title: "Video review and editing", body: "Time-stamped comments and numbered versions for video, and a browser photo editor with RAW previews and HDR merge." },
     ],
     limits: [
       "Payments run through Stripe only. No Square, tips or promo codes.",
@@ -255,7 +255,7 @@ export const COMPETITORS: readonly Competitor[] = [
       },
       {
         q: "Do I pay more for team members?",
-        a: "No. HDPhotoHub doesn't charge for them either. ShootPortal staff accounts are not limited, with about 25 permissions and presets.",
+        a: "No. HDPhotoHub doesn't charge for them either. ShootPortal staff accounts are not limited, with 31 permissions and 4 presets.",
       },
     ],
     blog: ["shootportal-vs-aryeo-vs-hdphotohub", "best-hdphotohub-alternatives", "best-real-estate-photography-delivery-software"],
@@ -304,7 +304,7 @@ export const COMPETITORS: readonly Competitor[] = [
       { title: "Several businesses", body: "Premium supports multiple companies on one account." },
     ],
     weWin: [
-      { title: "Delivery is built in", body: "Upload photos, video, tours and 3D embeds to the project. Clients download full-size or MLS files, and downloads can unlock after payment." },
+      { title: "Delivery is built in", body: "Upload photos, video, tours and 3D embeds to the project. Clients download full-size or MLS files, and downloads can unlock when the balance is paid." },
       { title: "Made for listings and aerial jobs", body: "Travel fees by driving distance, Instant Booking with drive time between shoots, and MLS-size downloads." },
       { title: "Your website and local pages", body: "A business website and a page for each town you serve, with Book a Shoot on every page." },
       { title: "One price for the whole team", body: "{price}, and staff accounts are not limited." },
@@ -384,7 +384,7 @@ export const COMPETITORS: readonly Competitor[] = [
       { title: "Zapier", body: "Premier includes a Zapier integration. ShootPortal has no Zapier integration." },
     ],
     weWin: [
-      { title: "Delivery and payment together", body: "Photos, video, tours and 3D embeds live on the project, and downloads can unlock when the client pays." },
+      { title: "Delivery and payment together", body: "Photos, video, tours and 3D embeds live on the project, and downloads can unlock when the client pays in full." },
       { title: "Made for shoot work", body: "Instant estimates, travel fees by driving distance, drive time between shoots, and MLS-size downloads." },
       { title: "Ready on day one", body: "Setup builds your website, services and booking form. You don't have to design a workflow before your first job." },
       { title: "Your website and local pages", body: "A business website plus a page for each town you serve." },
@@ -459,13 +459,13 @@ export const COMPETITORS: readonly Competitor[] = [
       { title: "Two-way Google Calendar sync", body: "Tonomo lists two-way Google Calendar sync. ShootPortal writes shoots to Google and shows your Google events, but editing an event in Google doesn't move the shoot." },
       { title: "Accounting sync", body: "Tonomo syncs invoices to QuickBooks and Xero. ShootPortal doesn't sync invoices to accounting software." },
       { title: "Square support", body: "Tonomo takes Stripe and Square. ShootPortal takes Stripe only." },
-      { title: "Hands-on setup", body: "Both Tonomo plans include personalized setup and support. ShootPortal is self-serve, with 22 Academy video lessons." },
+      { title: "Hands-on setup", body: "Both Tonomo plans include personalized setup and support. ShootPortal is self-serve, with 21 Academy video lessons." },
     ],
     weWin: [
       { title: "Lower price, no caps", body: "{price}, with no listing limit and staff accounts that are not limited." },
       { title: "Try it first", body: "Start a free trial without a credit card or a sales call." },
       { title: "Your website and local pages", body: "A business website plus a page for each town you serve, built during setup." },
-      { title: "Video review and editing", body: "Frame-pinned comments and numbered versions for video, and a browser photo editor with RAW files and HDR merge." },
+      { title: "Video review and editing", body: "Time-stamped comments and numbered versions for video, and a browser photo editor with RAW previews and HDR merge." },
     ],
     limits: [
       "Payments run through Stripe only.",
@@ -485,7 +485,7 @@ export const COMPETITORS: readonly Competitor[] = [
       },
       {
         q: "Do both have listing websites?",
-        a: "Yes. Tonomo includes branded and unbranded listing websites. ShootPortal builds a property website in one of six designs for each delivered listing, with an unbranded version, and you can sell it to the agent.",
+        a: "Yes. Tonomo includes branded and unbranded listing websites. ShootPortal builds a property website in one of six designs for each delivered listing, with an unbranded mode, and you can sell it to the agent.",
       },
       {
         q: "Can I try either one before paying?",
@@ -517,7 +517,7 @@ export const COMPETITORS: readonly Competitor[] = [
     chooseUs: [
       "You deliver steady volume and want a price that doesn't grow with each listing.",
       "You want your business website and city pages in the same tool.",
-      "You shoot video and want clients to comment on the frame.",
+      "You shoot video and want clients to leave time-stamped comments on it.",
       "You want to sell property websites and social kits to agents at your own price.",
     ],
     rows: [
@@ -541,7 +541,7 @@ export const COMPETITORS: readonly Competitor[] = [
     weWin: [
       { title: "A price that stays flat", body: "{price} for any number of listings, so the cost per job falls as you grow." },
       { title: "Your website and local pages", body: "A business website plus a page for each town you serve, with Book a Shoot on every page." },
-      { title: "Video review and editing", body: "Frame-pinned comments and numbered versions for video, and a browser photo editor with RAW files and HDR merge." },
+      { title: "Video review and editing", body: "Time-stamped comments and numbered versions for video, and a browser photo editor with RAW previews and HDR merge." },
       { title: "Marketing that pays you", body: "Set each property website and social kit to Included or Paid, and agents buy it at your price." },
     ],
     limits: [
@@ -562,7 +562,7 @@ export const COMPETITORS: readonly Competitor[] = [
       },
       {
         q: "Does ShootPortal offer pay at close?",
-        a: "No. Clients pay by card, Apple Pay, Google Pay or optional ACH through your own Stripe account, from a link with no login.",
+        a: "No. Clients pay by card (with Apple Pay and Google Pay where supported) or, if your Stripe account has it, ACH bank payment, through your own Stripe account from a link with no login.",
       },
       {
         q: "Do both build property websites?",
@@ -595,7 +595,7 @@ export const COMPETITORS: readonly Competitor[] = [
     chooseUs: [
       "Your clients are agents and businesses who need MLS-size files, not prints.",
       "You want booking with an instant estimate and travel fees by driving distance.",
-      "You shoot video and want clients to comment on the frame.",
+      "You shoot video and want clients to leave time-stamped comments on it.",
       "You want to sell property websites and social kits to agents.",
     ],
     rows: [
@@ -620,8 +620,8 @@ export const COMPETITORS: readonly Competitor[] = [
     ],
     weWin: [
       { title: "Made for listing work", body: "MLS-size (2048px) downloads next to full size, travel fees by driving distance, and drive time between shoots." },
-      { title: "Paid before download", body: "Downloads can stay locked until the client pays through your own Stripe account. ShootPortal takes 0% of the payment." },
-      { title: "Video review", body: "Clients leave time-stamped comments pinned to the frame, and you post numbered versions until they approve." },
+      { title: "Paid before download", body: "Downloads can stay locked until the client pays the balance through your own Stripe account. ShootPortal takes 0% of the payment." },
+      { title: "Video review", body: "Clients leave time-stamped comments, optionally pinned to a spot on the frame, and you post numbered versions until they approve." },
       { title: "Marketing you can sell", body: "Each listing gets a property website and social kit. Include them, or sell them to the agent at your price." },
     ],
     limits: [
@@ -672,13 +672,13 @@ export const COMPETITORS: readonly Competitor[] = [
     chooseUs: [
       "Your clients are agents and businesses who need MLS-size files, not prints.",
       "You want booking with an instant estimate built in, not as an add-on.",
-      "You shoot video and want clients to comment on the frame.",
+      "You shoot video and want clients to leave time-stamped comments on it.",
       "You want your business website and city pages in the same tool.",
     ],
     rows: [
       { feature: "Price", shootportal: SP.price, them: "Free (100 photos). Starter $9.99, Standard $19.99, Professional $31.99, Premium $60 a month; $8.33 to $50 billed annually." },
       { feature: "Commission on sales", shootportal: "ShootPortal takes 0% of client payments", them: "0% on every plan" },
-      { feature: "Print and download sales", shootportal: "No print sales; downloads can unlock after payment", them: "Gallery store for prints and digital downloads" },
+      { feature: "Print and download sales", shootportal: "No print sales; downloads can unlock when the balance is paid", them: "Gallery store for prints and digital downloads" },
       { feature: "Contracts and invoices", shootportal: SP.contracts, them: "Contracts and invoices on paid plans" },
       { feature: "Booking", shootportal: SP.booking, them: "Online booking, a $6.99 a month add-on" },
       { feature: "Travel fees", shootportal: SP.travel, them: "Not stated" },
@@ -695,7 +695,7 @@ export const COMPETITORS: readonly Competitor[] = [
     weWin: [
       { title: "Booking built in", body: "Book a Shoot with an instant estimate, travel fees and Instant Booking come with the plan. ShootProof sells online booking as an add-on." },
       { title: "Made for listing work", body: "MLS-size (2048px) downloads next to full size, and drive time between shoots on the calendar." },
-      { title: "Video review", body: "Clients leave time-stamped comments pinned to the frame, and you post numbered versions until they approve." },
+      { title: "Video review", body: "Clients leave time-stamped comments, optionally pinned to a spot on the frame, and you post numbered versions until they approve." },
       { title: "Your website and local pages", body: "A business website plus a page for each town you serve, with Book a Shoot on every page." },
     ],
     limits: [
@@ -746,7 +746,7 @@ export const COMPETITORS: readonly Competitor[] = [
     chooseUs: [
       "Your clients are agents and businesses who need MLS-size files, not prints.",
       "You want booking, proposals and payment on the same project as delivery.",
-      "You shoot video and want clients to comment on the frame.",
+      "You shoot video and want clients to leave time-stamped comments on it.",
       "You want your business website and city pages in the same tool.",
     ],
     rows: [
@@ -771,7 +771,7 @@ export const COMPETITORS: readonly Competitor[] = [
     weWin: [
       { title: "The whole job in one place", body: "Request, estimate, booking, payment and delivery live on one project. Pic-Time connects to a separate CRM for that." },
       { title: "Made for listing work", body: "MLS-size (2048px) downloads next to full size, travel fees by driving distance, and drive time between shoots." },
-      { title: "Video review", body: "Clients leave time-stamped comments pinned to the frame, and you post numbered versions until they approve." },
+      { title: "Video review", body: "Clients leave time-stamped comments, optionally pinned to a spot on the frame, and you post numbered versions until they approve." },
       { title: "Marketing you can sell", body: "Each listing gets a property website and social kit. Include them, or sell them to the agent at your price." },
     ],
     limits: [
@@ -797,7 +797,7 @@ export const COMPETITORS: readonly Competitor[] = [
       },
       {
         q: "Which is better for video?",
-        a: "Pic-Time stores 1GB to 60GB of video by plan in gallery form. ShootPortal adds review: clients comment on the exact frame, and you post numbered versions until they approve.",
+        a: "Pic-Time stores 1GB to 60GB of video by plan in gallery form. ShootPortal adds review: clients comment at the exact moment in the video, and you post numbered versions until they approve.",
       },
     ],
     blog: ["pixieset-alternatives", "dropbox-vs-picdrop-vs-pic-time", "photography-sales-software"],
@@ -847,10 +847,10 @@ export const COMPETITORS: readonly Competitor[] = [
       { title: "Contract and questionnaire templates", body: "Studio Ninja includes sample contract and questionnaire templates. ShootPortal e-signs PDFs you upload, but has no contract templates or questionnaires." },
       { title: "Accounting integrations", body: "Studio Ninja connects to Xero and QuickBooks. ShootPortal doesn't sync invoices to accounting software." },
       { title: "A lower starting price", body: "Starter is $16 a month, though it caps you at 5 active jobs and has no workflow automation." },
-      { title: "Help moving over", body: "Studio Ninja lists free data migration and free one-on-one training. ShootPortal is self-serve, with 22 Academy video lessons." },
+      { title: "Help moving over", body: "Studio Ninja lists free data migration and free one-on-one training. ShootPortal is self-serve, with 21 Academy video lessons." },
     ],
     weWin: [
-      { title: "Delivery is built in", body: "Upload photos, video, tours and 3D embeds to the project. Clients download full-size or MLS files, and downloads can unlock after payment." },
+      { title: "Delivery is built in", body: "Upload photos, video, tours and 3D embeds to the project. Clients download full-size or MLS files, and downloads can unlock when the balance is paid." },
       { title: "Made for shoot work", body: "Instant estimates, travel fees by driving distance, drive time between shoots, and automatic assignment to the best-fit photographer." },
       { title: "Your website and local pages", body: "A business website and a page for each town you serve, with Book a Shoot on every page." },
       { title: "One price for the whole team", body: "{price}, with no job limit and staff accounts that are not limited." },
@@ -903,7 +903,7 @@ export const COMPETITORS: readonly Competitor[] = [
     chooseUs: [
       "Your clients are agents and businesses who need MLS-size files, not prints.",
       "You want booking with an instant estimate and travel fees by driving distance.",
-      "You shoot video and want clients to comment on the frame.",
+      "You shoot video and want clients to leave time-stamped comments on it.",
       "You want your business website and city pages in the same tool.",
     ],
     rows: [
@@ -929,7 +929,7 @@ export const COMPETITORS: readonly Competitor[] = [
     weWin: [
       { title: "Made for listing work", body: "MLS-size (2048px) downloads next to full size, travel fees by driving distance, and drive time between shoots." },
       { title: "No job caps", body: "{price}, with no limit on active jobs and staff accounts that are not limited." },
-      { title: "Video review", body: "Clients leave time-stamped comments pinned to the frame, and you post numbered versions until they approve." },
+      { title: "Video review", body: "Clients leave time-stamped comments, optionally pinned to a spot on the frame, and you post numbered versions until they approve." },
       { title: "Your website and local pages", body: "A business website plus a page for each town you serve, with Book a Shoot on every page." },
     ],
     limits: [
@@ -943,7 +943,7 @@ export const COMPETITORS: readonly Competitor[] = [
     faqs: [
       {
         q: "Does ShootPortal have galleries like Sprout Studio?",
-        a: "It delivers photos, video, tours and 3D embeds in a branded portal with full-size, MLS and ZIP downloads, and downloads can unlock after payment. It has no print store or album proofing, which Sprout Studio does.",
+        a: "It delivers photos, video, tours and 3D embeds in a branded portal with full-size, MLS and ZIP downloads, and downloads can unlock when the balance is paid. It has no print store or album proofing, which Sprout Studio does.",
       },
       {
         q: "How do the prices compare?",
@@ -1004,7 +1004,7 @@ export const COMPETITORS: readonly Competitor[] = [
       { title: "Zapier", body: "17hats connects to other apps through Zapier. ShootPortal has no Zapier integration." },
     ],
     weWin: [
-      { title: "Delivery is built in", body: "Upload photos, video, tours and 3D embeds to the project. Clients download full-size or MLS files, and downloads can unlock after payment." },
+      { title: "Delivery is built in", body: "Upload photos, video, tours and 3D embeds to the project. Clients download full-size or MLS files, and downloads can unlock when the balance is paid." },
       { title: "Made for shoot work", body: "Instant estimates, travel fees by driving distance, drive time between shoots, and MLS-size downloads." },
       { title: "Your website and local pages", body: "A business website and a page for each town you serve, with Book a Shoot on every page." },
       { title: "Marketing you can sell", body: "Each listing gets a property website and social kit. Include them, or sell them to the agent at your price." },
@@ -1059,7 +1059,7 @@ export const COMPETITORS: readonly Competitor[] = [
       "You want QuickBooks integration or email marketing in the same tool.",
     ],
     chooseUs: [
-      "You deliver video as well as photos, with client review on the frame.",
+      "You deliver video as well as photos, with time-stamped client review.",
       "You shoot listings or aerial jobs and need travel fees and MLS-size downloads.",
       "You want a business website and city pages in the same tool.",
       "You want a team on one plan, with assignment and team pay.",
@@ -1084,7 +1084,7 @@ export const COMPETITORS: readonly Competitor[] = [
       { title: "QuickBooks and email marketing", body: "Iris Works links to QuickBooks, and its Pro and Pro Plus plans include email marketing. ShootPortal doesn't sync invoices to accounting software." },
     ],
     weWin: [
-      { title: "Video delivery and review", body: "Deliver video next to photos, and clients leave time-stamped comments pinned to the frame. Iris Works lists video delivery as coming." },
+      { title: "Video delivery and review", body: "Deliver video next to photos, and clients leave time-stamped comments, optionally pinned to a spot on the frame. Iris Works lists video delivery as coming." },
       { title: "Made for listing work", body: "MLS-size (2048px) downloads, travel fees by driving distance, and drive time between shoots." },
       { title: "Your website and local pages", body: "A business website plus a page for each town you serve, with Book a Shoot on every page." },
       { title: "Room for a team", body: "Staff accounts are not limited, with automatic assignment and team pay statements." },
@@ -1139,7 +1139,7 @@ export const COMPETITORS: readonly Competitor[] = [
     ],
     chooseUs: [
       "You shoot listings or aerial jobs and need travel fees and MLS-size downloads.",
-      "You shoot video and want clients to comment on the frame.",
+      "You shoot video and want clients to leave time-stamped comments on it.",
       "You want your business website and city pages in the same tool.",
       "You want a free trial before you pay.",
     ],
@@ -1166,7 +1166,7 @@ export const COMPETITORS: readonly Competitor[] = [
     ],
     weWin: [
       { title: "Made for listing work", body: "Instant estimates, travel fees by driving distance, drive time between shoots, and MLS-size downloads." },
-      { title: "Video review", body: "Clients leave time-stamped comments pinned to the frame, and you post numbered versions until they approve." },
+      { title: "Video review", body: "Clients leave time-stamped comments, optionally pinned to a spot on the frame, and you post numbered versions until they approve." },
       { title: "Your website and local pages", body: "A business website plus a page for each town you serve, with Book a Shoot on every page." },
       { title: "Try it first", body: "Start a free trial without a credit card. VSCO One has a 30-day refund window instead of a free trial." },
     ],
@@ -1222,7 +1222,7 @@ export const COMPETITORS: readonly Competitor[] = [
     chooseUs: [
       "You sell shoots to clients and want review on the same project as the booking and invoice.",
       "You want clients to review without creating an account.",
-      "You want downloads to unlock when the client pays.",
+      "You want downloads to unlock when the client pays in full.",
       "You want one flat price instead of paying per member.",
     ],
     rows: [
@@ -1246,8 +1246,8 @@ export const COMPETITORS: readonly Competitor[] = [
     ],
     weWin: [
       { title: "Review where the invoice is", body: "Comments, versions, approval, payment and downloads sit on the same project as the booking and proposal." },
-      { title: "No client accounts", body: "Clients open their project from the emailed link, already signed in, and comment on the frame." },
-      { title: "Paid before download", body: "Downloads can stay locked until the client pays through your own Stripe account." },
+      { title: "No client accounts", body: "Clients open their project from the emailed link, already signed in, and leave time-stamped comments." },
+      { title: "Paid before download", body: "Downloads can stay locked until the client pays the balance through your own Stripe account." },
       { title: "One price for the team", body: "{price}, and staff accounts are not limited. Frame.io charges per member." },
     ],
     limits: [
@@ -1261,11 +1261,11 @@ export const COMPETITORS: readonly Competitor[] = [
     faqs: [
       {
         q: "Can ShootPortal replace Frame.io?",
-        a: "For client review, often yes: clients comment on the frame, you post numbered versions, and they approve on the same project as the invoice. For a post team that reviews inside Premiere Pro or Final Cut Pro, keep Frame.io.",
+        a: "For client review, often yes: clients leave time-stamped comments, you post numbered versions, and they approve on the same project as the invoice. For a post team that reviews inside Premiere Pro or Final Cut Pro, keep Frame.io.",
       },
       {
         q: "Do clients need an account to review videos?",
-        a: "No. Clients never create an account or a password. The link in each project email opens their project in your branded portal, already signed in, where they approve, pay, download and comment on videos.",
+        a: "No. Clients don't need an account or a password. The link in each project email opens their project in your branded portal, already signed in, where they approve, pay, download and comment on videos.",
       },
       {
         q: "How do the prices compare?",
@@ -1303,12 +1303,12 @@ export const COMPETITORS: readonly Competitor[] = [
     chooseUs: [
       "You edit yourself or work with your own editor, and don't want an editing plan.",
       "You want a page for each town you serve, built for you.",
-      "You shoot video and want clients to comment on the frame.",
+      "You shoot video and want clients to leave time-stamped comments on it.",
       "You run a team and want assignment by drive time and team pay statements.",
     ],
     rows: [
       { feature: "Price", shootportal: SP.price, them: "Platform free. AI editing free up to 30 photos a listing with Fotello branding; Essential $16 and Ultimate $18 per listing, billed monthly based on 75 listings." },
-      { feature: "Photo editing", shootportal: "You edit in the browser: RAW files, HDR merge, batch adjustments", them: "AI edits, with unlimited human revisions on paid plans; pay as you go $0.50 a photo" },
+      { feature: "Photo editing", shootportal: "You edit in the browser: RAW previews, HDR merge, copy and paste adjustments", them: "AI edits, with unlimited human revisions on paid plans; pay as you go $0.50 a photo" },
       { feature: "Virtual staging and twilight", shootportal: "No", them: "Yes; 2 of each per listing on Ultimate, otherwise $1 per creation" },
       { feature: "AI listing video", shootportal: "No", them: "Yes; $28 for 3 videos up to 60 seconds" },
       { feature: "Ordering", shootportal: SP.booking, them: "Online order form with packages, add-ons and square-footage pricing" },
@@ -1329,8 +1329,8 @@ export const COMPETITORS: readonly Competitor[] = [
     weWin: [
       { title: "No editing plan to buy", body: "{price} for any number of listings, whoever edits the photos. Fotello's paid plans are priced per listing." },
       { title: "Your website and local pages", body: "A business website plus up to 1,000 service area pages, one for each town you serve, with Book a Shoot on every page." },
-      { title: "Video review", body: "Clients leave time-stamped comments pinned to the frame, and you post numbered versions until they approve." },
-      { title: "Built for a team", body: "Instant Booking with real drive time, automatic assignment to the best-fit photographer, and team pay statements." },
+      { title: "Video review", body: "Clients leave time-stamped comments, optionally pinned to a spot on the frame, and you post numbered versions until they approve." },
+      { title: "Built for a team", body: "Instant Booking with driving-route travel times, automatic assignment to the best-fit photographer, and team pay statements." },
     ],
     limits: [
       "No AI or done-for-you editing service.",
@@ -1347,7 +1347,7 @@ export const COMPETITORS: readonly Competitor[] = [
       },
       {
         q: "Does ShootPortal edit photos?",
-        a: "Yes, but you do the editing. The browser editor opens RAW files, merges bracketed shots into HDR and copies adjustments across a batch. It has no AI editing service, virtual staging or twilight.",
+        a: "Yes, but you do the editing. The browser editor opens RAW files (it edits the camera's embedded full-size preview), merges 2 to 9 bracketed shots into HDR and copies adjustments across a batch. It has no AI editing service, virtual staging or twilight.",
       },
       {
         q: "Can I use Fotello for editing and ShootPortal for the business?",
@@ -1384,14 +1384,14 @@ export const COMPETITORS: readonly Competitor[] = [
     chooseUs: [
       "You need the business side: website, booking, estimates, delivery and payment.",
       "You want clients to pay before they download.",
-      "You'd rather edit some jobs yourself, with RAW files and HDR merge in the browser.",
+      "You'd rather edit some jobs yourself, with RAW previews and HDR merge in the browser.",
       "You want to sell property websites and social kits to agents.",
     ],
     rows: [
       { feature: "What it is", shootportal: "Business software: website, booking, delivery and payment", them: "An editing service: you upload photos, their editors send them back" },
       { feature: "Price", shootportal: SP.price, them: "Per image, no subscription. Image enhancement US$1.60, day to dusk US$4, virtual staging US$24 on the pricing page we checked." },
       { feature: "Getting started", shootportal: SP.trial, them: "Free account with 3 image enhancements and 1 day to dusk, no credit card" },
-      { feature: "Photo editing", shootportal: "You edit in the browser: RAW files, HDR merge, batch adjustments", them: "Human editors; standard edits in 24 hours, virtual staging in 48" },
+      { feature: "Photo editing", shootportal: "You edit in the browser: RAW previews, HDR merge, copy and paste adjustments", them: "Human editors; standard edits in 24 hours, virtual staging in 48" },
       { feature: "Virtual staging and day to dusk", shootportal: "No", them: "Yes" },
       { feature: "Floor plans and renders", shootportal: "No", them: "Floor plan redraws from US$24; renders from US$280" },
       { feature: "Booking and estimates", shootportal: SP.booking, them: "No" },
@@ -1407,7 +1407,7 @@ export const COMPETITORS: readonly Competitor[] = [
     ],
     weWin: [
       { title: "The business around the edit", body: "Booking with an instant estimate, a proposal the client approves, the shoot on your calendar, then payment and delivery on one project." },
-      { title: "Paid before download", body: "Downloads can stay locked until the client pays through your own Stripe account. ShootPortal takes 0% of the payment." },
+      { title: "Paid before download", body: "Downloads can stay locked until the client pays the balance through your own Stripe account. ShootPortal takes 0% of the payment." },
       { title: "Your website and local pages", body: "A business website plus a page for each town you serve, with Book a Shoot on every page." },
       { title: "Marketing you can sell", body: "Each listing gets a property website and social kit. Include them, or sell them to the agent at your price." },
     ],
@@ -1426,11 +1426,11 @@ export const COMPETITORS: readonly Competitor[] = [
       },
       {
         q: "Can I deliver BoxBrownie edits through ShootPortal?",
-        a: "Yes. Download the edited files from BoxBrownie and upload them to the project. The client gets full-size, MLS-size and ZIP downloads, and downloads can unlock after payment.",
+        a: "Yes. Download the edited files from BoxBrownie and upload them to the project. The client gets full-size, MLS-size and ZIP downloads, and downloads can unlock when the balance is paid.",
       },
       {
         q: "Does ShootPortal do virtual staging or day to dusk?",
-        a: "No. ShootPortal's editor opens RAW files, merges HDR brackets and applies batch adjustments, but it has no virtual staging or day to dusk. Use a service like BoxBrownie for those.",
+        a: "No. ShootPortal's editor opens RAW previews, merges HDR brackets and copies adjustments across a batch, but it has no virtual staging or day to dusk. Use a service like BoxBrownie for those.",
       },
       {
         q: "Can I charge agents for staging I outsource?",

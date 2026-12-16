@@ -416,7 +416,7 @@ export const article: BlogArticle = {
           <InlineCta
             trialDays={ctx.trialDays}
             title="Quote drone add-ons in seconds, with travel built in"
-            body="ShootPortal turns your menu into a request form with an instant estimate, including travel by driving distance, then takes the deposit when the agent approves."
+            body="ShootPortal turns your menu into a request form with an instant estimate, including travel by driving distance, then takes the deposit when the agent approves your proposal."
           />
           <p>
             See what else it handles for pilots on the{" "}
@@ -514,7 +514,7 @@ export const article: BlogArticle = {
   related: ["drone-photography-pricing-guide", "how-much-does-drone-photography-cost", "real-estate-photography-pricing-guide"],
   cta: {
     title: "Turn your drone menu into instant quotes agents can approve.",
-    body: "Add your aerial add-ons once, set travel by driving distance, and let agents see the estimate, approve and pay the deposit without a call. ShootPortal takes 0% of your payments.",
+    body: "Add your aerial add-ons once, set travel by driving distance, and let agents see an instant estimate, then approve your proposal and pay the deposit without a call. ShootPortal takes 0% of your payments.",
     secondaryHref: "/pricing",
     secondaryLabel: "See pricing",
   },

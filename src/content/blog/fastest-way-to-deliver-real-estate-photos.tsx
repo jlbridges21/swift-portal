@@ -148,7 +148,7 @@ export const article: BlogArticle = {
           <ProductCallout title="Send your next listing gallery with a pay-to-download link" href="/signup" linkLabel={ctx.trialDays > 0 ? `Try it free for ${ctx.trialDays} days` : "Try ShootPortal"}>
             <p>
               ShootPortal delivers through a branded client portal with full-size, MLS-size (2048px) and ZIP downloads,
-              optionally unlocked after payment. The client gets a &quot;Your media is ready&quot; email whose button
+              optionally unlocked once the balance is paid. The client gets a &quot;deliverables are ready&quot; email whose button
               signs them in with no account or password, and Matterport, Kuula or CloudPano tours sit on the same
               page.
             </p>

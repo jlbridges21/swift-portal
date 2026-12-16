@@ -37,6 +37,7 @@ export const article: BlogArticle = {
   category: "software-comparisons",
   authorId: "jackson-bridges",
   publishedAt: "2026-12-16",
+  updatedAt: "2026-12-16",
   factsVerifiedAt: "2026-12-16",
   primaryKeyword: "ai crm for photographers",
   secondaryKeywords: [
@@ -345,8 +346,9 @@ export const article: BlogArticle = {
           <p>
             No. ShootPortal has no AI features in its CRM, emails or pricing. Its automations are rules you turn on:
             client emails at each project step, payment links when a proposal is approved, deposits as a percent or a
-            fixed amount, receipts, reminders after 24 hours, 3 days or 7 days, and moving a paid job to Delivered. You
-            can hold any automatic email for review before it sends. Even the town pages on your website are written
+            fixed amount, receipts, reminders after 24 hours, 3 days or 7 days, and moving a paid job to Delivered. When
+            your own action in the portal triggers a client email, you see a preview and choose whether to send it.
+            Even the town pages on your website are written
             from a template library, not by AI.
           </p>
           <Figure caption="Real ShootPortal screen: Workflow Automation settings for payments, proposals, scheduling, deliverables and reminders (demo business).">
@@ -463,12 +465,12 @@ export const article: BlogArticle = {
     {
       question: "Does ShootPortal have AI features?",
       answerText:
-        "No. ShootPortal's automations are rule-based: client emails, payment links on approval, deposits, receipts, reminders and moving a paid job to Delivered happen on their own, and you can hold any automatic email for review. It doesn't draft replies or summarize threads.",
+        "No. ShootPortal's automations are rule-based: client emails, payment links on approval, deposits, receipts, reminders and moving a paid job to Delivered happen on their own, and when your own action triggers a client email you preview it before it sends. It doesn't draft replies or summarize threads.",
       answer: (
         <p>
           No. ShootPortal&apos;s automations are rule-based: client emails, payment links on approval, deposits,
-          receipts, reminders and moving a paid job to Delivered happen on their own, and you can hold any automatic
-          email for review. It doesn&apos;t draft replies or summarize threads.
+          receipts, reminders and moving a paid job to Delivered happen on their own, and when your own action
+          triggers a client email you preview it before it sends. It doesn&apos;t draft replies or summarize threads.
         </p>
       ),
     },

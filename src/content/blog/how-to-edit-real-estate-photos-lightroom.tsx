@@ -275,8 +275,8 @@ export const article: BlogArticle = {
             <p>
               For quick listings, ShootPortal&apos;s{" "}
               <SiteLink href="/real-estate-photo-editor">real estate photo editor</SiteLink> runs in the browser: merge
-              2 to 9 brackets into HDR with auto-align and deghosting, copy one photo&apos;s adjustments to the whole
-              folder, and save back to the project, where clients download full-size and MLS-size (2048px) files. It
+              2 to 9 brackets into HDR with auto-align and deghosting, copy one photo&apos;s adjustments to the rest of the
+              set (up to 200 photos per session), and save back to the project, where clients download full-size and MLS-size (2048px) files. It
               opens RAW files from the JPEG stored inside them rather than the raw sensor data, so keep Lightroom for
               heavy RAW recovery.
             </p>

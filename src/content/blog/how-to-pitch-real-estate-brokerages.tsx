@@ -321,8 +321,8 @@ export const article: BlogArticle = {
             <p>
               ShootPortal&apos;s client records keep each agent&apos;s company, projects, balances and notes, and you can
               filter your client list by company to see an entire office at a glance. Payment links need no login, so an
-              office manager can pay an invoice from the link you send. You can generate a W-9 and send it through an
-              encrypted link when an office asks for one. ShootPortal invoices per project; it doesn&apos;t combine
+              office manager can pay an invoice from the link you send. When an office asks for your W-9, you can generate
+              your own and send it through an encrypted, single-download link that expires after 7 days. ShootPortal invoices per project; it doesn&apos;t combine
               several agents&apos; jobs into one monthly brokerage statement. See the{" "}
               <SiteLink href="/real-estate-photography-crm">CRM for real estate photographers</SiteLink>.
             </p>
@@ -332,8 +332,8 @@ export const article: BlogArticle = {
             title="Win the office, then book every agent in it"
             body={
               <>
-                Give each agent a booking page with an instant estimate, track them by brokerage, and send W-9s and
-                login-free payment links when the office pays.
+                Send every agent to your booking page with an instant estimate, track them by brokerage, and send your W-9
+                and login-free payment links when the office pays.
               </>
             }
           />
@@ -403,7 +403,7 @@ export const article: BlogArticle = {
   related: ["how-to-get-real-estate-photography-clients", "cold-email-templates-real-estate-agents", "how-to-upsell-real-estate-agents"],
   cta: {
     title: "Turn one brokerage into a dozen repeat agents",
-    body: "A booking page with an instant estimate for every agent, a CRM that tracks them by office, login-free payment links and a W-9 you can send securely.",
+    body: "One booking page with an instant estimate for every agent, a CRM that tracks them by office, login-free payment links and a W-9 you can send securely.",
     secondaryHref: "/how-it-works",
     secondaryLabel: "See how it works",
   },

@@ -17,6 +17,7 @@ export const article: BlogArticle = {
   category: "answers",
   authorId: "jackson-bridges",
   publishedAt: "2026-12-16",
+  updatedAt: "2026-12-16",
   primaryKeyword: "app for booking and photo delivery",
   secondaryKeywords: [
     "one app for booking and delivery",
@@ -133,9 +134,9 @@ export const article: BlogArticle = {
         <>
           <p>
             In ShootPortal, the agent fills in a request form with address lookup and your service catalog and sees a
-            preliminary estimate, including travel fees by driving distance. With Instant Booking on, they pick an open
-            time that already accounts for your hours, buffers, existing shoots and drive time. The shoot lands on your
-            calendar, synced with Google Calendar or Outlook, and the same project later holds the photos, video,
+            preliminary estimate, including travel fees by driving distance. With Instant Booking on, they then pick an
+            open time that already accounts for your hours, buffers, existing shoots and drive time. The shoot lands on
+            your calendar and is sent to Google Calendar or Outlook, and the same project later holds the photos, video,
             tours and invoice.
           </p>
           <Figure caption="Real ShootPortal screen from the Coastal Light Media demo account: the client portal shows the media is ready, with a Pay Now button.">
@@ -148,7 +149,7 @@ export const article: BlogArticle = {
           >
             <p>
               Delivery goes through your branded client portal with full-size, MLS-size (2048px) and ZIP downloads,
-              optionally unlocked after payment. Clients pay by card through Stripe straight to your account,
+              optionally locked until the project is delivered, which a full payment can do for you. Clients pay by card through Stripe straight to your account,
               ShootPortal takes 0% of what they pay, and clients never create an account.
             </p>
           </ProductCallout>

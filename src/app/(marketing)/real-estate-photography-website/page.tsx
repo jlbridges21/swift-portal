@@ -76,7 +76,7 @@ export default async function WebsiteBuilderPage() {
           title="See your website come together"
           intro="Under a minute of real screens: pick a design, see the live site on desktop and phone, add delivered work to your portfolio, and create a page for every town you serve."
           video={MEDIA.growth.websiteVideo}
-          points={["Six designs, switch any time", "Portfolio from delivered work in one click", "City pages and SEO tools built in"]}
+          points={["Six designs, switch any time", "Add delivered work to your portfolio", "City pages and SEO tools built in"]}
           ctaId={cta("demo")}
           trialDays={ctx.trialDays}
           ctaLabel="Build your website free"
@@ -148,8 +148,8 @@ export default async function WebsiteBuilderPage() {
               body={
                 <p>
                   The Services page comes from the same catalog that prices your estimates, so it&apos;s never out of date. Book a Shoot opens your
-                  request form: the client picks services, sees an instant estimate with travel fees, and, with Instant Booking on, picks an open
-                  time.
+                  request form: the client picks services and sends the request, gets an instant estimate with any travel fee, and, with Instant
+                  Booking on, then picks an open time.
                 </p>
               }
               visual={<DeviceDuo desktop={MEDIA.growth.siteServices} phone={MEDIA.growth.bookingTimesPhone} url="yourbusiness.com/services" />}
@@ -194,7 +194,8 @@ export default async function WebsiteBuilderPage() {
               a: (
                 <p>
                   No one can promise rankings. ShootPortal gives you the parts search engines look for: fast pages, a page per city you serve, structured
-                  data, and a sitemap, and it notifies search engines when pages change. Connect Google Search Console to see what&apos;s getting found.{" "}
+                  data, and a sitemap. Bing and other IndexNow engines are notified when pages change, and Google gets your sitemap
+                  resubmitted once Search Console is connected. Connect Google Search Console to see what&apos;s getting found.{" "}
                   <Link href="/local-seo-for-photographers">More on local SEO</Link>
                 </p>
               ),

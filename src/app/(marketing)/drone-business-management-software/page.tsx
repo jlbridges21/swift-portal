@@ -44,7 +44,7 @@ const PAINS: { icon: LucideIcon; pain: string; detail: string; fix: string }[] =
     icon: CloudRain,
     pain: "Weather moves the date",
     detail: "Wind or rain grounds the flight and the rescheduling starts over by text.",
-    fix: "Offer new times on the same project; the client picks one or suggests another.",
+    fix: "Propose a new time on the same project; the client confirms it or suggests another.",
   },
   {
     icon: Wallet,
@@ -64,7 +64,7 @@ const PLAYBOOKS: { icon: LucideIcon; label: string; title: string; steps: string
     title: "A monthly progress series for one site",
     steps: [
       "Each monthly flight is its own project under the same contractor and site address",
-      "The site's property history shows every visit and what it earned",
+      "The site's property history shows how many visits and what they earned",
       "Deliver stills by folder and embed the DroneDeploy or Pix4D output you processed",
       "Request payment per visit and see any outstanding balance on the client record",
     ],
@@ -121,7 +121,7 @@ function RescheduleCard() {
 /** Deposit on approval, previews after the flight, downloads after the balance. */
 function PaymentSteps() {
   const steps = [
-    { icon: Check, step: "On approval", title: "Deposit secures the date", tone: "border-[#E2E8F0] bg-white" },
+    { icon: Check, step: "On approval", title: "Deposit on the estimate", tone: "border-[#E2E8F0] bg-white" },
     { icon: Lock, step: "After the flight", title: "Previews, not downloads", tone: "border-amber-200 bg-amber-50/40" },
     { icon: CreditCard, step: "Final payment", title: "Paid, then delivered", tone: "border-emerald-200 bg-emerald-50/40" },
   ];
@@ -228,8 +228,8 @@ export default async function DroneBusinessManagementSoftwarePage() {
               body={
                 <p>
                   Publish your aerial packages once, then build each estimate from them. When a request comes in, ShootPortal can build a
-                  preliminary estimate from the service the client picked and add a travel fee from the real driving distance between your base
-                  and the job: mileage tiers, or free miles plus a per-mile rate with a cap.
+                  preliminary estimate from the service the client picked and add a travel fee from the real driving distance between your
+                  business address and the job: mileage tiers, or free miles plus a per-mile rate with a cap.
                 </p>
               }
               bullets={[
@@ -252,7 +252,7 @@ export default async function DroneBusinessManagementSoftwarePage() {
                     { label: "Site progress visit", detail: "Fixed-angle stills, 12 positions", amount: 295 },
                     { label: "Site flyover video", detail: "60 seconds, edited", amount: 250 },
                     { label: "Map embed", detail: "Your processed orthomosaic, embedded for the client", amount: 75 },
-                    { label: "Travel fee", detail: "38 driving miles from your base", amount: 45 },
+                    { label: "Travel fee", detail: "38 driving miles", amount: 45 },
                   ]}
                 />
               }
@@ -265,7 +265,8 @@ export default async function DroneBusinessManagementSoftwarePage() {
               body={
                 <p>
                   Let clients book real open times, or offer up to three times that suit the forecast and the light, each checked against your
-                  calendar and drive time. If the forecast changes, offer new times on the same project, so the history stays with the job.
+                  calendar and drive time. If the forecast changes after the shoot is confirmed, propose a new time on the same project, so the
+                  history stays with the job.
                 </p>
               }
               bullets={["Shoots are written to your Google or Outlook calendar", "Assign a second pilot or editor to the job"]}
@@ -274,12 +275,12 @@ export default async function DroneBusinessManagementSoftwarePage() {
             />
             <FeatureSpotlight
               eyebrow="Payments"
-              title="Deposit to book. Balance to download."
+              title="Deposit on approval. Balance to download."
               body={
                 <p>
-                  Take a deposit when the client approves the estimate. Upload the finals, and with &quot;unlock downloads after payment&quot; on,
-                  the client can view everything but can&apos;t download until they pay the balance by card through Stripe Checkout, straight to
-                  your own Stripe account.
+                  Take a deposit when the client approves the estimate. Upload the finals, and with &quot;Unlock downloads after delivery&quot; on,
+                  the client can view everything but can&apos;t download until the project is delivered. Paying the balance by card through
+                  Stripe Checkout, straight to your own Stripe account, moves it to Delivered automatically.
                 </p>
               }
               bullets={["Receipts go out automatically", "Mark a check as paid by hand", "Stripe's standard processing fees apply"]}
@@ -401,7 +402,7 @@ export default async function DroneBusinessManagementSoftwarePage() {
               q: "How do travel fees work?",
               a: (
                 <p>
-                  ShootPortal measures the driving distance from your base to the job and applies your tiers or per-mile rate, with an optional
+                  ShootPortal measures the driving distance from your business address to the job and applies your tiers or per-mile rate, with an optional
                   cap. Jobs outside your area can be set to need a quote.
                 </p>
               ),
@@ -410,8 +411,9 @@ export default async function DroneBusinessManagementSoftwarePage() {
               q: "What happens when weather cancels a flight?",
               a: (
                 <p>
-                  Offer new times on the same project, each checked against your calendar and drive time. The client picks one or suggests
-                  another, and the confirmed time is written to your Google or Outlook calendar.
+                  Propose a new time on the same project. The client confirms it or suggests another, and the confirmed time is written
+                  to your Google or Outlook calendar. Before a shoot is confirmed, you can offer up to three times checked against your
+                  calendar and drive time.
                 </p>
               ),
             },

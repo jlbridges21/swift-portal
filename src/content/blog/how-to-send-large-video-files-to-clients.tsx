@@ -276,7 +276,7 @@ export const article: BlogArticle = {
                 MLS, and a vertical cut for social. If anything needs changing, pause the video, click the spot and leave a
                 note, and I&apos;ll post a new version.
               </p>
-              <p>Once you approve it and the balance is paid, the full-quality downloads unlock on the same page.</p>
+              <p>Once the balance is paid, the full-quality downloads unlock on the same page.</p>
               <p>[Your name]</p>
             </DocumentCard>
           </Figure>
@@ -345,7 +345,7 @@ export const article: BlogArticle = {
               ["WeTransfer Free", "3 GB, 10 transfers per 30 days", "3 days", <No key="e" />, "Small, quick sends"],
               ["MASV", "Pay per GB ($0.25/GB PAYG)", "Free storage 5 days", <No key="f" />, "Very large masters to post houses"],
               ["Review platforms (Frame.io, Vimeo, Dropbox Replay)", "Large; see each vendor", "Configurable on paid plans", <Yes key="g" />, "Editor and team feedback"],
-              ["ShootPortal client project", "Per-file limit not published; resumable uploads", "Stays on the client's project; share links and invites can expire", <Yes key="h">Pinned to the frame, numbered versions</Yes>, "Client review, approval, payment, and final delivery"],
+              ["ShootPortal client project", "5 GB per video file (MP4, MOV, M4V); resumable uploads", "Stays on the client's project; share links and invites can expire", <Yes key="h">Time-stamped, optional point on the frame, numbered versions</Yes>, "Client review, approval, payment, and final delivery"],
             ]}
             note="Limits from each provider's help or pricing pages, checked 2026-10-15. Plans and limits change; confirm before relying on a number."
           />
@@ -417,8 +417,9 @@ export const article: BlogArticle = {
           <ProductCallout title="Watch now, download when paid">
             <p>
               In ShootPortal, the approved video stays on the client&apos;s project. Turn on the download lock and the
-              client can watch it right away while the file unlocks automatically when they pay. For a third party, send a
-              view-only link or an email invite with an expiry date.
+              client can watch it right away while the file unlocks when the project is delivered, which a payment that
+              clears the balance can trigger automatically. For a third party, send a view-only link or an email invite
+              with an expiry date.
             </p>
           </ProductCallout>
         </>
@@ -439,16 +440,17 @@ export const article: BlogArticle = {
             <li>
               <strong>Upload to the project.</strong> Uploads are resumable (ShootPortal uses the open tus protocol), so a
               dropped connection partway through a multi-gigabyte file picks up where it left off instead of starting
-              over.
+              over. Each video can be up to 5 GB, in MP4, MOV or M4V.
             </li>
             <li>
               <strong>The client watches in their portal.</strong> The link in the project email opens it already signed
               in, with no account or password to create.
             </li>
             <li>
-              <strong>Payment unlocks the download.</strong> With &quot;unlock downloads after payment&quot; turned on, the
-              client pays by card, Apple Pay, Google Pay or optional bank payment to your own Stripe account, and can then
-              download the file singly or as a ZIP. ShootPortal takes no cut.
+              <strong>Payment unlocks the download.</strong> With &quot;Unlock downloads after delivery&quot; turned on
+              and payment automation on, the client pays by card, Apple Pay, Google Pay or optional bank payment to your
+              own Stripe account, the paid project moves to Delivered, and they can then download the file. (Project
+              ZIPs skip any single file over 400 MB, so large videos download on their own.) ShootPortal takes no cut.
             </li>
             <li>
               <strong>The file stays put.</strong> It doesn&apos;t expire after 3 or 7 days, so the client can come back
@@ -467,7 +469,7 @@ export const article: BlogArticle = {
           <InlineCta
             trialDays={ctx.trialDays}
             title="Stop sending links that expire"
-            body="Upload your next cut to a ShootPortal project. Resumable uploads, one branded link for the client, and a download that unlocks when they pay."
+            body="Upload your next cut to a ShootPortal project. Resumable uploads, one branded link for the client, and a download that can unlock when they pay."
           />
         </>
       ),
@@ -639,12 +641,13 @@ export const article: BlogArticle = {
     {
       question: "How do I stop clients downloading video before they pay?",
       answerText:
-        "Let clients watch the approved video but keep downloads locked until the final payment clears. Some review platforms let you disable downloads on a share link manually; client portals such as ShootPortal offer an optional setting that unlocks downloads automatically after payment.",
+        "Let clients watch the approved video but keep downloads locked until the final payment clears. Some review platforms let you disable downloads on a share link manually; client portals such as ShootPortal offer an optional setting that keeps downloads locked until the project is delivered, and a payment that clears the balance can move it there automatically.",
       answer: (
         <p>
           Let clients watch the approved video but keep downloads locked until the final payment clears. Some review
           platforms let you disable downloads on a share link manually; client portals such as ShootPortal offer an
-          optional setting that unlocks downloads automatically after payment.
+          optional setting that keeps downloads locked until the project is delivered, and a payment that clears the
+          balance can move it there automatically.
         </p>
       ),
     },
@@ -656,7 +659,7 @@ export const article: BlogArticle = {
   ],
   cta: {
     title: "Send big video files with a link that doesn't expire.",
-    body: "Resumable uploads to the client's project, one branded link with no account to create, and payment to your own Stripe, with downloads that unlock when the client pays.",
+    body: "Resumable uploads to the client's project, one branded link with no account to create, and payment to your own Stripe, with downloads that can unlock when the client pays.",
     secondaryHref: "/how-it-works",
     secondaryLabel: "See how delivery works",
   },

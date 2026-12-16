@@ -53,7 +53,7 @@ const FAQ = [
   },
   {
     q: "Can I use it on my phone?",
-    a: "Yes. ShootPortal runs in the browser on any device, and your client portal installs to a phone's Home Screen under your business name and icon, with push notifications.",
+    a: "Yes. ShootPortal runs in the browser on any device, and your client portal installs to a phone's Home Screen under your business name and icon. Owners and admins can turn on push notifications; clients get email and in-app notifications.",
   },
 ];
 

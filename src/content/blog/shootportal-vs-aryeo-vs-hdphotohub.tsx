@@ -120,8 +120,8 @@ export const article: BlogArticle = {
           <p>
             Agents find you on your website or your page for their town and request a shoot. They see an instant
             estimate with a travel fee by driving distance, and, if you allow it, pick an open time that already accounts
-            for the drive between shoots. After the shoot you polish finals in the built-in editor, collect video
-            feedback on the frame, get paid into your own Stripe and deliver. Then ShootPortal builds a property website
+            for the drive between shoots. After the shoot you polish finals in the built-in editor, collect time-stamped video
+            feedback, get paid into your own Stripe and deliver. Then ShootPortal builds a property website
             and social kit for the listing, which you include or sell.
           </p>
         </>
@@ -282,17 +282,17 @@ export const article: BlogArticle = {
                 "Scheduling weighs drive time, duration and traffic; client self-booking not stated",
               ],
               ["Travel fees by driving distance", <Yes key="t">Per mile with free miles, or tiers; maximum fee</Yes>, "Not stated", "Not stated"],
-              ["Calendar sync", "Google Calendar and Outlook / Microsoft 365", "Not stated", "Not stated"],
-              ["Estimates clients approve online", <Yes key="e">With versions, expiry and PDF</Yes>, "Not stated", "Not stated"],
+              ["Calendar sync", "Shoots sent to Google Calendar or Outlook / Microsoft 365; their busy times block booking", "Not stated", "Not stated"],
+              ["Estimates clients approve online", <Yes key="e">With versions, a valid-until date and PDF</Yes>, "Not stated", "Not stated"],
               ["Payments", "Stripe to your own account: card, wallet, optional ACH", "Upfront, deposit or invoice on delivery; promo codes; automatic sales tax", "Stripe or Square; deposits, sales tax, tips, promo codes"],
               ["Pay to download", <Yes key="p">Optional</Yes>, "Not stated", <Yes key="p2">Pay to Download</Yes>],
               ["Delivery", "Branded portal; full-size, MLS (2048px) and ZIP downloads", "Branded delivery pages, content dashboard, agent login portal", "White-label, login-free page; MLS resizing"],
               ["Client account needed", <No key="ca">Never; links open the project signed in</No>, "Agent login portal", "Login-free delivery page"],
               ["3D tours", "Matterport, Kuula, CloudPano, 3D model embeds", "Not stated", "Matterport, iGUIDE, Zillow 3D or any embed link"],
-              ["Video review with comments", <Yes key="v">Frame-pinned comments, numbered versions</Yes>, "Not stated", "Not stated"],
-              ["Built-in photo editor", <Yes key="ed">About 40 RAW formats, HDR merge</Yes>, "Not stated", "Not stated"],
+              ["Video review with comments", <Yes key="v">Time-stamped comments with an optional frame point, numbered versions</Yes>, "Not stated", "Not stated"],
+              ["Built-in photo editor", <Yes key="ed">38 RAW formats, HDR merge</Yes>, "Not stated", "Not stated"],
               ["Property websites and marketing", <Yes key="m">Six designs plus Social Media Kit</Yes>, "Marketing center on Pro", "Full Delivery: property sites, flyers, social graphics, reels, traffic report"],
-              ["Sell marketing to agents", <Yes key="m2">Included, Paid or Off; money goes to you</Yes>, "Not stated", "Not stated"],
+              ["Sell marketing to agents", <Yes key="m2">Included, paid or not offered; money goes to you</Yes>, "Not stated", "Not stated"],
               ["Zillow Showcase delivery", <No key="z1" />, <Yes key="z2" />, "Not stated"],
               ["Team members", "Not limited; more than two dozen permissions", "1, 3 or 5 by Pro tier", "Unlimited, no extra cost"],
               ["Mobile app", "Installable web app under your business name", "Aryeo Go app on Pro; branded app add-on $179/mo", "White-label app (fee not stated)"],
@@ -335,13 +335,13 @@ export const article: BlogArticle = {
             <li>
               <strong>A page for each town.</strong> Pick towns by ZIP code and a 10 to 100 mile radius, or by name, from
               U.S. Census data, up to 1,000. Copy comes from a written template library (no AI) and names only the
-              services you sell, with local portfolio work, reviews, an FAQ and Book a Shoot. A map shows your area with
-              highway numbers.
+              services you sell, with local portfolio work, your testimonials, an FAQ and Book a Shoot. Your Service Areas
+              page can show a map of your area with highway numbers.
             </li>
             <li>
               <strong>Technical SEO and the dashboard.</strong> Sitemap, social share images and structured data for your
-              business, services and FAQs. Bing and other engines are notified when a page changes, and Google picks it
-              up from the sitemap. The SEO &amp; Visibility dashboard lists every page with its index status and shows
+              business, services and FAQs. Bing and other IndexNow engines are notified within about 10 minutes of a change,
+              and Google gets the sitemap resubmitted once Search Console is connected. The SEO &amp; Visibility dashboard lists every page with its index status and shows
               Google Search Console clicks, impressions, positions and top searches once connected.
             </li>
           </ul>
@@ -375,7 +375,7 @@ export const article: BlogArticle = {
           <p>
             The agent clicks Book a Shoot on your website or town page, picks services and enters the address, with no
             account. They see a preliminary estimate right away, including a travel fee by driving distance from your
-            base (per mile after free miles, or distance tiers, with a maximum fee (trips over it are quoted by hand); far-out addresses can require a
+            business address (per mile after free miles, or distance tiers, with a maximum fee (trips over it are quoted by hand); far-out addresses can require a
             quote). The request creates the client and the project.
           </p>
           <p>Then you choose how the time gets set:</p>
@@ -429,7 +429,7 @@ export const article: BlogArticle = {
             <li>
               <strong>ShootPortal</strong> keeps every agent and client with their projects, balances and activity in one
               record, and moves every job through eight stages from New Request to Delivered, with stage names clients
-              understand. Messages live on the project.
+              understand. Messages sit in one thread per client, each message optionally tagged to a project.
             </li>
           </ul>
           <p>
@@ -442,9 +442,9 @@ export const article: BlogArticle = {
           </Figure>
           <ProductCallout title="The follow-ups run themselves">
             <p>
-              Client emails, payment links on approval, deposits, receipts and reminders after 24 hours, 3 days or 7
-              days happen on their own, and a paid job moves to Delivered. Hold any automatic email for review if you
-              want to check it first.
+              Client emails, payment links on approval, deposits, receipts and a follow-up reminder after 24 hours, 3
+              days or 7 days happen on their own, and a fully paid job moves to Delivered. Emails your own changes
+              trigger are shown to you to confirm before they send.
             </p>
           </ProductCallout>
           <p>
@@ -481,9 +481,9 @@ export const article: BlogArticle = {
           </p>
           <h3>Video review</h3>
           <p>
-            This is ShootPortal&apos;s clearest functional advantage. Clients leave time-stamped comments pinned to the
-            frame, you reply and resolve them, and each deliverable is approved version by version, on the same project
-            as the invoice. Neither Aryeo nor HDPhotoHub states video review with comments on its official pages.
+            This is ShootPortal&apos;s clearest functional advantage. Clients leave time-stamped comments, optionally pinned
+            to a spot on the frame, you reply, resolve them and post numbered versions, and the client approves or
+            requests changes on each deliverable, on the same project as the invoice. Neither Aryeo nor HDPhotoHub states video review with comments on its official pages.
           </p>
           <Figure caption="Left: a listing film on version 2 with the agent's time-stamped comments and your replies. Right: the agent's phone, pinning a note to the exact moment.">
             <TwoSidedScreens business="video-review" client="phone-video-review" />
@@ -491,7 +491,7 @@ export const article: BlogArticle = {
           <Callout tone="tip" title="Even quick listing reels benefit">
             <p>
               A one-pass listing reel still gets a &quot;can we swap the opening shot?&quot; now and then. When that
-              comment lands on the frame instead of in a text thread, the fix takes minutes. See our{" "}
+              comment lands at the exact moment in the video instead of in a text thread, the fix takes minutes. See our{" "}
               roundup of the <BlogLink slug="best-video-review-approval-software">best video review software</BlogLink>.
             </p>
           </Callout>
@@ -501,7 +501,7 @@ export const article: BlogArticle = {
             body={
               <>
                 Request a shoot from your own website on your phone, check the travel fee and the open times, upload a
-                listing video, leave a frame-pinned comment as your client would, post version 2 and request the
+                listing video, leave a time-stamped comment as your client would, post version 2 and request the
                 balance.
               </>
             }
@@ -523,12 +523,12 @@ export const article: BlogArticle = {
             report for $10 per delivery, a cost you carry on every listing. Aryeo Pro lists a marketing center.
             ShootPortal builds a <SiteLink href="/property-websites">property website</SiteLink> for each delivered
             listing in six designs (Modern, Luxury, Coastal, Architectural, Showcase, Editorial), with an unbranded
-            MLS-safe version and view counts, plus a Social Media Kit: 5 posts, 3 Stories, a carousel of up to 10 slides
+            switch for MLS use and a view count in the editor, plus a Social Media Kit: 5 posts, 3 Stories, a carousel of up to 10 slides
             and a print flyer with a QR code.
           </p>
           <p>
-            The difference is who pays. In ShootPortal you set each product to Included, Paid or Off (defaults $49 and
-            $29, your price), the agent buys it on delivery by card or on the invoice, and the money goes to you. One
+            The difference is who pays. In ShootPortal you set each product to Included, Paid add-on or not offered
+            (defaults $49 and $29, your price), the agent buys it on delivery by card or on the invoice, and the money goes to you. One
             honest gap: ShootPortal&apos;s kit has no video reels.
           </p>
           <Figure caption="A ShootPortal property website for one listing, built from the delivered photos.">
@@ -549,7 +549,7 @@ export const article: BlogArticle = {
           <p>
             Aryeo offers branded delivery pages, the Aryeo Go app on Pro and a branded app add-on at $179 a month.
             HDPhotoHub offers a white-label delivery page and a white-label app. ShootPortal puts your logo and colors on
-            the website, portal, property sites, invoices and emails, with your own domains and email from your address,
+            the website, portal, property sites, invoices and emails, with your own domains and email sent under your business name (or from your own domain once verified),
             and your client portal installs to a phone&apos;s Home Screen under your business name.
           </p>
         </>
@@ -659,7 +659,7 @@ export const article: BlogArticle = {
               },
               {
                 who: "Running real video revision rounds",
-                why: "Time-stamped comments pinned to the frame and numbered versions, on the same project as payment.",
+                why: "Time-stamped comments (optionally pinned to the frame) and numbered versions, on the same project as payment.",
               },
             ]}
           />
@@ -756,11 +756,11 @@ export const article: BlogArticle = {
     {
       question: "Does ShootPortal support Zillow Showcase?",
       answerText:
-        "No. Aryeo delivers media for Zillow Showcase listings and ShootPortal does not. ShootPortal delivers full-size and MLS-size files and builds its own property websites, with an unbranded MLS-safe version.",
+        "No. Aryeo delivers media for Zillow Showcase listings and ShootPortal does not. ShootPortal delivers full-size and MLS-size files and builds its own property websites, with an unbranded mode for MLS use.",
       answer: (
         <p>
           No. Aryeo delivers media for Zillow Showcase listings and ShootPortal does not. ShootPortal delivers full-size
-          and MLS-size files and builds its own property websites, with an unbranded MLS-safe version.
+          and MLS-size files and builds its own property websites, with an unbranded mode for MLS use.
         </p>
       ),
     },

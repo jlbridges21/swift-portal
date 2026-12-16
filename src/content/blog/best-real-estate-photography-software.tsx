@@ -148,7 +148,7 @@ export const article: BlogArticle = {
           <ProductCallout title="One project holds the whole listing, from first request to the Just Listed post">
             <p>
               The agent&apos;s request creates the client record and the project. The estimate, shoot time, drive time,
-              messages, edited photos, video comments, payment, downloads and the listing&apos;s property website all
+              edited photos, video comments, payment, downloads and the listing&apos;s property website all
               live on that one project, so &quot;where are we on Maple Street?&quot; is a single page.
             </p>
           </ProductCallout>
@@ -319,7 +319,7 @@ export const article: BlogArticle = {
               "Built-in photo editing",
             ]}
             rows={[
-              ["ShootPortal", "Flat monthly plan, no listing caps, 0% of client payments", "Free trial, no card", <Yes key="a">Optional</Yes>, <Yes key="a2">Frame-pinned comments, numbered versions</Yes>, <Yes key="b">Six designs, plus social kit; include or sell</Yes>, <Yes key="b2">RAW files, HDR merge</Yes>],
+              ["ShootPortal", "Flat monthly plan, no listing caps, 0% of client payments", "Free trial, no card", <Yes key="a">Optional</Yes>, <Yes key="a2">Time-stamped comments, numbered versions</Yes>, <Yes key="b">Six designs, plus social kit; include or sell</Yes>, <Yes key="b2">RAW files, HDR merge</Yes>],
               ["Aryeo", "Free Lite; Pro $49, $99 or $179/mo with annual listing caps", "Free Lite plan; Pro via demo", "Not stated", "Not stated", "Marketing center on Pro", "Not stated"],
               ["HDPhotoHub", "$5 or $10 per delivery, no subscription", "Free account", <Yes key="c">Pay to Download</Yes>, "Not stated", <Yes key="d">Full Delivery</Yes>, "Not stated"],
               ["Spiro", "$5 per listing, no subscription", "Free to start; terms not stated", "Not stated", "Not stated", <Yes key="e" />, "Not stated"],
@@ -383,7 +383,7 @@ export const article: BlogArticle = {
               "SEO & Visibility dashboard: setup checklist, every published page with its index status, and Google Search Console clicks, impressions and top searches once connected",
               "Optional Instant Booking that only offers times you can make: working hours, service lengths, buffers, existing shoots, Google and Outlook busy times and real drive time",
               "Instant estimate on the request form, with travel fees by driving distance (per mile with free miles, or tiers, with a maximum fee, above which you quote by hand)",
-              "Built-in photo editor that opens about 40 RAW formats and merges 2 to 9 brackets into HDR, plus frame-pinned video review with numbered versions",
+              "Built-in photo editor that opens 38 RAW formats and merges 2 to 9 brackets into HDR, plus time-stamped video review with numbered versions",
               "Property website (six designs) and Social Media Kit per listing, included free or sold to the agent, paid to your own Stripe",
             ]}
             cons={[
@@ -395,7 +395,7 @@ export const article: BlogArticle = {
               Here&apos;s how a typical listing with an aerial add-on runs. An agent two towns over searches for a real
               estate photographer and lands on your page for her town. It shows your services, recent local work, your
               FAQ and a Book a Shoot button. She picks services, enters the address (no account needed) and sees a
-              preliminary estimate right away, including a travel fee from the driving distance to your base.
+              preliminary estimate right away, including a travel fee from the driving distance from your business address.
             </p>
             <p>
               If you&apos;ve turned on Instant Booking, she picks an open time that already accounts for your other
@@ -651,7 +651,7 @@ export const article: BlogArticle = {
               <strong>A page for each town you serve.</strong> Enter your ZIP code and a radius (10 to 100 miles), or
               add towns by name. ShootPortal lists the towns from U.S. Census data and publishes a page for each one,
               up to 1,000. Each page&apos;s copy comes from a written template library (no AI), mentions only the
-              services you sell, and pulls in local portfolio work, reviews, an FAQ and Book a Shoot.
+              services you sell, and pulls in local portfolio work, your testimonials, an FAQ and Book a Shoot.
             </li>
             <li>
               <strong>A map of your area.</strong> The Service Areas page shows your towns with interstates and highway
@@ -664,14 +664,16 @@ export const article: BlogArticle = {
             </li>
             <li>
               <strong>Technical SEO you don&apos;t have to think about.</strong> A sitemap, share images for social
-              posts, and LocalBusiness, service and FAQ structured data. Bing and other engines are notified the moment
-              a page changes; Google picks up changes from your sitemap.
+              posts, and LocalBusiness, service and FAQ structured data. Bing and other IndexNow engines are notified
+              within about 10 minutes of a change, and Google gets your updated sitemap once Search Console is
+              connected.
             </li>
             <li>
               <strong>An SEO &amp; Visibility dashboard.</strong> A setup checklist, website health and every published
               page with its index status, plus Google Search Console clicks, impressions, positions and top searches
               once you connect it. It also includes a Google Business Profile setup guide and a review link with a QR
-              code.
+              code, and once you connect your Google account and verified profile you can edit the profile, reply to
+              reviews and publish posts and photos from the same dashboard.
             </li>
           </ul>
           <Figure caption="Left: adding service areas by ZIP code and radius, with every nearby town found and selected. Right: one of the town pages it publishes, as an agent sees it on her phone.">
@@ -722,7 +724,8 @@ export const article: BlogArticle = {
               scheduling.
             </li>
             <li>
-              <strong>Required.</strong> Every request comes with a booked time.
+              <strong>Required.</strong> Right after requesting, the client picks an open time; if nothing is open, the
+              request still comes through for you to schedule.
             </li>
           </ul>
           <p>
@@ -732,7 +735,8 @@ export const article: BlogArticle = {
           </p>
           <h3>Travel fees by driving distance, not ZIP code</h3>
           <p>
-            ShootPortal calculates travel fees from the driving distance between your base and the property. You choose
+            ShootPortal calculates travel fees from the driving distance between your business address and the
+            property. You choose
             the rule: a per-mile rate after a number of free miles, or distance tiers, with a maximum fee (trips over it are quoted by hand). Addresses
             outside your area can require a quote instead of an automatic price.
           </p>
@@ -822,12 +826,12 @@ export const article: BlogArticle = {
           <p>
             For every delivered listing, ShootPortal can build a{" "}
             <SiteLink href="/property-websites">property website</SiteLink> from the photos, video and tours in one of
-            six designs (Modern, Luxury, Coastal, Architectural, Showcase and Editorial), with an unbranded MLS-safe
-            version and view counts. The Social Media Kit adds 5 posts, 3 Stories, a carousel of up to 10 slides and a
+            six designs (Modern, Luxury, Coastal, Architectural, Showcase and Editorial), with an unbranded switch for
+            MLS use and a view count in the editor. The Social Media Kit adds 5 posts, 3 Stories, a carousel of up to 10 slides and a
             print flyer with a QR code, downloaded as a ZIP.
           </p>
           <p>
-            Set each product to Included, Paid or Off. The agent sees the offer on delivery and pays by card or adds it
+            Offer each product as included or as a paid add-on. The agent sees the offer on delivery and pays by card or adds it
             to the invoice, and the money goes to you. Their branding is saved for the next listing. Our guide on{" "}
             <BlogLink slug="how-to-sell-property-websites-to-agents">how to sell property websites to agents</BlogLink>{" "}
             covers pricing and pitch.
@@ -837,8 +841,8 @@ export const article: BlogArticle = {
           </Figure>
           <h3>A photo editor that saves straight to the gallery</h3>
           <p>
-            The browser editor handles last-mile fixes without a round trip. It opens about 40 RAW formats (CR2, CR3,
-            NEF, ARW, RAF and DNG, including DJI and Apple ProRAW) by editing the full-size image the camera stores in
+            The browser editor handles last-mile fixes without a round trip. It opens 38 RAW formats (CR2, CR3,
+            NEF, ARW, RAF and DNG, including DJI drone files) by editing the full-size image the camera stores in
             the file, and keeps the RAW original. It merges 2 to 9 bracketed shots into HDR with auto-align and
             deghosting, and copies adjustments across a batch. Save, and the gallery and downloads update. It isn&apos;t
             a full RAW developer, so keep Lightroom for heavy work.
@@ -846,10 +850,10 @@ export const article: BlogArticle = {
           <Figure caption="The built-in photo editor: adjust a finished interior, then save it back to the client's gallery.">
             <AppScreen view="photo-editor" />
           </Figure>
-          <h3>Video review on the frame</h3>
+          <h3>Time-stamped video review</h3>
           <p>
-            Clients leave time-stamped comments pinned to the spot on the frame, you reply and resolve them, and each
-            cut is a numbered version they approve. It replaces a separate Dropbox Replay or Frame.io subscription for
+            Clients leave time-stamped comments, optionally pinned to a spot on the frame, you reply and resolve them,
+            and each cut is a numbered version. Clients approve each deliverable in their portal. It replaces a separate Dropbox Replay or Frame.io subscription for
             client feedback. See our guide to the{" "}
             <BlogLink slug="best-video-review-approval-software">best video review software</BlogLink>.
           </p>
@@ -891,7 +895,7 @@ export const article: BlogArticle = {
               },
               {
                 who: "Video-heavy media businesses",
-                why: "Frame-pinned comments on numbered versions, on the same project as the invoice.",
+                why: "Time-stamped comments on numbered versions, on the same project as the invoice.",
               },
               {
                 who: "Photographers who want to sell listing marketing",
@@ -905,7 +909,7 @@ export const article: BlogArticle = {
           />
           <h3>What about switching and client friction?</h3>
           <p>
-            Agents never create an account or a password. The link in each project email opens their project in your
+            Agents never need to create an account or a password. The link in each project email opens their project in your
             branded portal, already signed in, where they approve, pay, download and comment on video. Switching is
             mostly setup: import clients from a CSV, start your services from a template, connect Stripe, pick your
             towns, and point your domain at the new site with redirects from old pages.
@@ -1013,7 +1017,7 @@ export const article: BlogArticle = {
               },
               {
                 title: "Run the job and get paid",
-                items: ["Estimates clients approve online", "Video comments on the frame", "Downloads after payment", "No client accounts needed", "0% platform cut of payments", "Listing marketing you can sell"],
+                items: ["Estimates clients approve online", "Time-stamped video comments", "Downloads after payment", "No client accounts needed", "0% platform cut of payments", "Listing marketing you can sell"],
               },
             ]}
           />
@@ -1123,10 +1127,10 @@ export const article: BlogArticle = {
     {
       question: "Do agents need an account to get their photos?",
       answerText:
-        "Not in ShootPortal. Clients never create an account or a password. The link in each project email opens their project in your branded portal, already signed in, where they approve, pay, download and comment on videos. Payment links work without a login too.",
+        "Not in ShootPortal. Clients never need to create an account or a password. The link in each project email opens their project in your branded portal, already signed in, where they approve, pay, download and comment on videos. Payment links work without a login too.",
       answer: (
         <p>
-          Not in ShootPortal. Clients never create an account or a password. The link in each project email opens their
+          Not in ShootPortal. Clients never need to create an account or a password. The link in each project email opens their
           project in your branded portal, already signed in, where they approve, pay, download and comment on videos.
           Payment links work without a login too.
         </p>
@@ -1135,11 +1139,11 @@ export const article: BlogArticle = {
     {
       question: "Does ShootPortal build property websites and marketing materials?",
       answerText:
-        "Yes. ShootPortal builds a property website for each delivered listing in six designs (Modern, Luxury, Coastal, Architectural, Showcase and Editorial), with an unbranded MLS-safe version, plus a Social Media Kit with 5 posts, 3 Stories, a carousel of up to 10 slides and a print flyer with a QR code. Include them free or sell them to the agent; the money goes to you.",
+        "Yes. ShootPortal builds a property website for each delivered listing in six designs (Modern, Luxury, Coastal, Architectural, Showcase and Editorial), with an unbranded switch for MLS use, plus a Social Media Kit with 5 posts, 3 Stories, a carousel of up to 10 slides and a print flyer with a QR code. Include them free or sell them to the agent; the money goes to you.",
       answer: (
         <p>
           Yes. ShootPortal builds a property website for each delivered listing in six designs (Modern, Luxury, Coastal,
-          Architectural, Showcase and Editorial), with an unbranded MLS-safe version, plus a Social Media Kit with 5
+          Architectural, Showcase and Editorial), with an unbranded switch for MLS use, plus a Social Media Kit with 5
           posts, 3 Stories, a carousel of up to 10 slides and a print flyer with a QR code. Include them free or sell
           them to the agent; the money goes to you.
         </p>

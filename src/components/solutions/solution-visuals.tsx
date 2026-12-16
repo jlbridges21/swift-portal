@@ -226,7 +226,7 @@ export function GalleryCard({ className, locked = false }: { className?: string;
         </div>
         <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-semibold", locked ? "bg-amber-50 text-amber-700" : "bg-emerald-50 text-emerald-700")}>
           {locked ? <Lock className="h-3 w-3" /> : <Check className="h-3 w-3" />}
-          {locked ? "Downloads unlock after payment" : "Ready to download"}
+          {locked ? "Downloads unlock once paid in full" : "Ready to download"}
         </span>
       </div>
       <div className="mt-3 grid grid-cols-3 gap-1.5">

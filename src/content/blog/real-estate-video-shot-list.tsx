@@ -312,12 +312,13 @@ export const article: BlogArticle = {
             <BlogLink slug="how-to-share-videos-with-clients">how to share videos with clients</BlogLink> compares the
             options.
           </p>
-          <ProductCallout title="Get revision notes pinned to the exact frame, then approve each version">
+          <ProductCallout title="Get revision notes at the exact moment, then the agent's sign-off">
             <p>
               In ShootPortal&apos;s{" "}
               <SiteLink href="/video-review-approval-software">video review and approval</SiteLink>, the agent opens
-              the film from their project link with no account, leaves time-stamped comments pinned to the frame, and
-              approves the version. You reply, resolve each note and upload version 2 to the same deliverable.
+              the film from their project link with no account and leaves time-stamped comments, optionally pinned to a
+              spot on the frame. You reply, resolve each note and upload version 2 to the same review, and the agent
+              approves the delivered video or requests changes from their project.
             </p>
           </ProductCallout>
           <Figure caption="Real ShootPortal screen (demo data): a listing film on version 2 with time-stamped client comments, replies and Resolve buttons.">
@@ -328,8 +329,8 @@ export const article: BlogArticle = {
             title="Send your next listing film for time-stamped review"
             body={
               <>
-                Upload the cut to the listing&apos;s project, collect frame-pinned notes from the agent, approve each
-                version, and deliver the final files from the same place.
+                Upload the cut to the listing&apos;s project, collect time-stamped notes from the agent, upload each new
+                version, get their approval, and deliver the final files from the same place.
               </>
             }
           />
@@ -400,7 +401,7 @@ export const article: BlogArticle = {
   related: ["real-estate-reels-vertical-video", "how-to-share-videos-with-clients", "real-estate-drone-photography-tips"],
   cta: {
     title: "Shoot the list, then get the film approved without the text-message chaos.",
-    body: "Upload each cut to the listing's project, collect time-stamped notes pinned to the frame, approve version by version, and deliver branded and unbranded files from one place.",
+    body: "Upload each cut to the listing's project, collect time-stamped notes, upload each new version, get the agent's approval, and deliver branded and unbranded files from one place.",
     secondaryHref: "/how-it-works",
     secondaryLabel: "See how it works",
   },

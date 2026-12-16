@@ -292,7 +292,7 @@ export const article: BlogArticle = {
             <p>
               ShootPortal gives drone businesses a website with a page for each town you serve, a request form with an
               instant estimate and travel by driving distance, estimates clients approve online, scheduling with drive
-              time, payments straight to your Stripe account and delivery with downloads that unlock after payment. See{" "}
+              time, payments straight to your Stripe account and delivery with downloads that unlock once the balance is paid. See{" "}
               <SiteLink href="/drone-business-management-software">drone business management software</SiteLink>.
             </p>
           </ProductCallout>
@@ -373,7 +373,7 @@ export const article: BlogArticle = {
   related: ["how-to-start-drone-photography-business", "drone-roof-inspection-pricing", "real-estate-drone-photography-pricing"],
   cta: {
     title: "Pick your niche, then run every job from quote to paid delivery in one place.",
-    body: "Publish a website with your services and town pages, quote with travel by driving distance, schedule with drive time, take payments to your own Stripe account and deliver with downloads that unlock when the invoice is paid.",
+    body: "Publish a website with your services and town pages, quote with travel by driving distance, schedule with drive time, take payments to your own Stripe account and deliver with downloads that unlock once the balance is paid.",
     secondaryHref: "/how-it-works",
     secondaryLabel: "See how it works",
   },

@@ -66,8 +66,9 @@ export const article: BlogArticle = {
         but start around $199 a month.
       </>,
       <>
-        <strong>Small video businesses delivering to clients</strong> fit ShootPortal (our product): frame-pinned
-        comments, numbered versions and approval sit on the same project as the invoice and the download.
+        <strong>Small video businesses delivering to clients</strong> fit ShootPortal (our product): time-stamped
+        comments that can mark a spot on the frame, numbered versions and client approval sit on the same project as
+        the invoice and the download.
       </>,
     ],
   },
@@ -203,7 +204,7 @@ export const article: BlogArticle = {
             columns={["Tool", "Lowest paid price", "Free option", "Versions", "Approvals", "Best for"]}
             rows={[
               ["Frame.io (baseline)", "$15/member/mo", "Yes, 2 members, 2GB", "Yes", "Not detailed on pricing page", "Post-production teams"],
-              ["ShootPortal", "One flat plan", "Free trial", "Numbered versions", "Client approves each version", "Video businesses delivering to clients"],
+              ["ShootPortal", "One flat plan", "Free trial", "Numbered versions", "Client approves the deliverable on the project", "Video businesses delivering to clients"],
               ["Dropbox Replay", "$10/user/mo add-on (annual)", "Limited on Basic", "Version comparison", "Mentioned, not detailed", "Teams already on Dropbox"],
               ["Vimeo review", "Check pricing page", "Check pricing page", "Not stated", "Not stated", "Videos already hosted on Vimeo"],
               ["Wipster", "$9.95/mo (annual)", "Free trial", "Version comparison", "Not stated", "Light, low-cost review"],
@@ -250,8 +251,8 @@ export const article: BlogArticle = {
             }
             bestFor="Real estate videographers, drone pilots and small video businesses whose reviewers are clients."
             pros={[
-              "Time-stamped comments pinned to a spot on the frame; you reply and resolve them",
-              "Numbered versions, and the client approves version by version",
+              "Time-stamped comments, optionally pinned to a spot on the frame; you reply and resolve them",
+              "Numbered versions, and the client approves the finished cut on the project",
               "Clients open the review from the project email with no account or password",
               "Payment, full-size downloads and public video pages live on the same project",
             ]}
@@ -395,7 +396,7 @@ export const article: BlogArticle = {
           <InlineCta
             trialDays={ctx.trialDays}
             title="Get your next edit approved and paid on one page"
-            body="Upload the cut, let the client pin notes to the frame, post version 2, and unlock the download when they pay. No account for the client to create."
+            body="Upload the cut, let the client leave time-stamped notes, post version 2, and unlock the download once they pay the balance. No account for the client to create."
           />
         </>
       ),
@@ -413,8 +414,8 @@ export const article: BlogArticle = {
           </p>
           <ul>
             <li>
-              <strong>Comments pinned to the frame.</strong> The client pauses, taps a spot on the frame and writes the
-              note. It saves the time and the position, and shows as a marker on the timeline.
+              <strong>Comments pinned to the moment.</strong> The client pauses, can tap a spot on the frame, and writes
+              the note. It saves the time and any marked spot, and shows as a marker on the timeline.
             </li>
             <li>
               <strong>Replies and resolve.</strong> You answer in a thread and mark each note resolved, so nothing gets
@@ -422,14 +423,14 @@ export const article: BlogArticle = {
             </li>
             <li>
               <strong>Numbered versions.</strong> Each new cut is the next version of the same review, and the client
-              approves version by version.
+              approves the finished cut on the project.
             </li>
             <li>
               <strong>No client account.</strong> The link in each project email opens the project already signed in.
               You can also invite a co-listing agent by email to comment, or send a view-only link.
             </li>
             <li>
-              <strong>Then payment and delivery.</strong> Downloads can stay locked until the client pays, and finished
+              <strong>Then payment and delivery.</strong> Downloads can stay locked until the balance is paid, and finished
               films can go on a public video page or an embeddable player.
             </li>
           </ul>
@@ -536,7 +537,7 @@ export const article: BlogArticle = {
             title="Run your next client edit through ShootPortal"
             body={
               <>
-                Upload the cut, collect frame-pinned notes, post version 2, and let the client approve, pay and
+                Upload the cut, collect time-stamped notes, post version 2, and let the client approve, pay and
                 download from the same link.
               </>
             }
@@ -609,7 +610,7 @@ export const article: BlogArticle = {
   related: ["best-video-review-approval-software", "how-to-share-videos-with-clients", "how-to-send-large-video-files-to-clients"],
   cta: {
     title: "Get the edit approved, paid and delivered from one link",
-    body: "Frame-pinned client comments, numbered versions and approval, on the same project as the invoice and the full-size download.",
+    body: "Time-stamped client comments, numbered versions and approval, on the same project as the invoice and the full-size download.",
     secondaryHref: "/how-it-works",
     secondaryLabel: "See how it works",
   },

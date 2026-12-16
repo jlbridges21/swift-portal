@@ -25,7 +25,7 @@ export const article: BlogArticle = {
   category: "real-estate-photography",
   authorId: "jackson-bridges",
   publishedAt: "2026-12-03",
-  updatedAt: "2026-12-05",
+  updatedAt: "2026-12-16",
   primaryKeyword: "local seo for real estate photographers",
   secondaryKeywords: [
     "local seo for photographers",
@@ -285,12 +285,13 @@ export const article: BlogArticle = {
           <p>
             Our <BlogLink slug="google-business-profile-for-photographers">Google Business Profile for photographers</BlogLink> guide covers verification, posts and photo specs.
           </p>
-          <ProductCallout title="A setup guide and a review QR code in your SEO dashboard">
+          <ProductCallout title="Manage your profile and reviews from your SEO dashboard">
             <p>
               ShootPortal&apos;s SEO &amp; Visibility dashboard includes a step-by-step Google Business Profile setup
               guide. Save your review link there and ShootPortal makes a QR code you can download and print for leave-behinds
-              and open house tables. You still manage the profile itself on Google; ShootPortal doesn&apos;t edit it for
-              you.
+              and open house tables. Once you connect your Google account and your profile is verified, you can also edit
+              your profile details, reply to reviews, add posts and photos, and see how the profile performs without
+              leaving ShootPortal.
             </p>
           </ProductCallout>
         </>
@@ -441,7 +442,7 @@ export const article: BlogArticle = {
             <li>
               <strong>Written from a template library, not AI.</strong> Each page&apos;s copy comes from a library of
               sections written for media businesses and mentions only services you sell, with your local portfolio work,
-              reviews, an FAQ and a Book a Shoot button. Edit any headline, intro or photo, and add your own local
+              your testimonials, an FAQ and a Book a Shoot button. Edit any headline, intro or photo, and add your own local
               paragraph.
             </li>
             <li>
@@ -451,7 +452,7 @@ export const article: BlogArticle = {
             </li>
             <li>
               <strong>A map of your area.</strong> The Service Areas page shows every town you serve with interstates
-              and highway numbers labeled, drawn on the server from Census geography, so there are no map fees.
+              and highway numbers labeled, drawn from Census geography, so there are no map fees.
             </li>
           </ul>
           <Figure caption="Real ShootPortal screens: adding every town within 25 miles of a ZIP code (left), and the published Orange Beach page on an agent's phone (right). Demo business with sample data.">
@@ -595,8 +596,9 @@ export const article: BlogArticle = {
             <p>
               Every ShootPortal website gets a sitemap, canonical URLs, share images, and structured data that describes
               your business, services, FAQs and breadcrumbs. When a page changes, Bing and other IndexNow engines are
-              notified right away, and Google picks up the change from your sitemap. There are no plugins to install or
-              settings to remember.
+              notified within about 10 minutes. Google picks up the change from your sitemap, and if Search Console is
+              connected, ShootPortal resubmits the sitemap for you. There are no plugins to install or settings to
+              remember.
             </p>
           </ProductCallout>
         </>
@@ -669,7 +671,7 @@ export const article: BlogArticle = {
             <p>
               In ShootPortal, every town page has a Book a Shoot button that opens your request form. The agent picks
               services, enters the address, and sees an instant estimate that includes the travel fee by driving
-              distance. Instant Booking is optional: turn it on and the agent picks an open time that already accounts
+              distance. Instant Booking is optional: turn it on and, after sending the request, the agent picks an open time that already accounts
               for your working hours, buffers, existing shoots, Google or Outlook busy times and the real drive between
               shoots. Leave it off and offer up to three times, or propose one time for the agent to accept. More on
               this in our{" "}
@@ -793,7 +795,7 @@ export const article: BlogArticle = {
               ["Local work on pages", "Delivered projects suggested; one click publishes to the portfolio and city page", "Choose the photos"],
               ["Technical SEO", "Sitemap, canonical URLs, share images, structured data, IndexNow notifications", "Nothing"],
               ["Search Console", "Clicks, impressions, positions, top searches and index status in one dashboard", "Connect it once"],
-              ["Google Business Profile", "Setup guide, review link and printable QR code", "Create and manage the profile on Google"],
+              ["Google Business Profile", "Setup guide, review link and printable QR code; once connected, edit the profile, reply to reviews, add posts and photos, and see performance", "Create and verify the profile on Google, then connect it"],
               ["Reviews", "QR code and saved link to share", "Ask every happy client"],
               ["Booking from the page", "Book a Shoot with instant estimate and driving-distance travel fees; Instant Booking if you want it", "Set your prices and scheduling rules"],
             ]}
@@ -931,11 +933,11 @@ export const article: BlogArticle = {
     {
       question: "Does ShootPortal use AI to write city pages?",
       answerText:
-        "No. City pages are assembled from a library of copy written for media businesses and mention only the services you sell, plus your local portfolio work, reviews, an FAQ and a Book a Shoot button. You can edit any headline, intro or photo.",
+        "No. City pages are assembled from a library of copy written for media businesses and mention only the services you sell, plus your local portfolio work, your testimonials, an FAQ and a Book a Shoot button. You can edit any headline, intro or photo.",
       answer: (
         <p>
           No. City pages are assembled from a library of copy written for media businesses and mention only the
-          services you sell, plus your local portfolio work, reviews, an FAQ and a Book a Shoot button. You can edit any
+          services you sell, plus your local portfolio work, your testimonials, an FAQ and a Book a Shoot button. You can edit any
           headline, intro or photo.
         </p>
       ),
@@ -943,11 +945,13 @@ export const article: BlogArticle = {
     {
       question: "Does ShootPortal manage my Google Business Profile?",
       answerText:
-        "No. ShootPortal gives you a step-by-step setup guide, a place to save your review link and a printable QR code. You create and manage the profile itself on Google.",
+        "Yes, once you connect it. You create and verify the profile on Google, then connect your Google account in ShootPortal's SEO & Visibility dashboard. From there you can edit your profile details, reply to reviews, add posts and photos, and see performance. Before you connect, ShootPortal gives you a step-by-step setup guide, a place to save your review link and a printable QR code.",
       answer: (
         <p>
-          No. ShootPortal gives you a step-by-step setup guide, a place to save your review link and a printable QR
-          code. You create and manage the profile itself on Google.
+          Yes, once you connect it. You create and verify the profile on Google, then connect your Google account in
+          ShootPortal&apos;s SEO &amp; Visibility dashboard. From there you can edit your profile details, reply to
+          reviews, add posts and photos, and see performance. Before you connect, ShootPortal gives you a step-by-step
+          setup guide, a place to save your review link and a printable QR code.
         </p>
       ),
     },

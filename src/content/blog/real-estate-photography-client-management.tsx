@@ -174,7 +174,7 @@ export const article: BlogArticle = {
               ShootPortal builds your business website during setup in one of six designs, live at your ShootPortal
               address right away, with your own domain when you&apos;re ready. Pick the towns you serve by ZIP code and
               radius or by name, and it publishes a page for each one (up to 1,000) with your local portfolio work,
-              reviews, an FAQ and Book a Shoot. Every request lands as a client and a project, with an instant estimate
+              your testimonials, an FAQ and Book a Shoot. Every request lands as a client and a project, with an instant estimate
               that includes travel by driving distance.
             </p>
           </ProductCallout>
@@ -271,8 +271,7 @@ export const article: BlogArticle = {
             Name every project with the full address and keep it attached to the client who ordered it. In ShootPortal,
             the client record shows property history (each address with its projects and revenue), along with
             timestamped notes, the message timeline, lifetime revenue, outstanding balance, last payment and last
-            portal login. When the same address comes back, last time&apos;s property website is there to update rather
-            than rebuild. Our guide to the <BlogLink slug="best-photography-crm-software">best CRM for real estate photographers</BlogLink>{" "}
+            portal login. Our guide to the <BlogLink slug="best-photography-crm-software">best CRM for real estate photographers</BlogLink>{" "}
             covers how other tools handle client records.
           </p>
         </>
@@ -316,9 +315,9 @@ export const article: BlogArticle = {
           </Figure>
           <p>
             Many of these transitions can happen on their own. In ShootPortal, an approved proposal can send the deposit
-            request, a payment can unlock downloads, send the receipt and move a paid job to Delivered, and reminders go
-            out after 24 hours, 3 days or 7 days when a proposal, shoot time, review or payment is waiting. You can hold
-            any automatic email for review before it sends. Agents see friendlier stage names in their portal. Our guide
+            request, a payment that clears the balance can send the receipt and move the job to Delivered (which unlocks
+            downloads), and one reminder goes out after 24 hours, 3 days or 7 days when a proposal, scheduling, review or
+            final payment is waiting. Emails your own changes trigger are shown to you to confirm before they send. Agents see friendlier stage names in their portal. Our guide
             to <BlogLink slug="real-estate-photography-automation">real estate photography automation</BlogLink> covers
             which steps are worth automating.
           </p>
@@ -363,18 +362,18 @@ export const article: BlogArticle = {
               outside your area can require a quote, so a far-off request doesn&apos;t book itself at your local price.
             </p>
           </Callout>
-          <h3>One thread per job</h3>
+          <h3>Keep job conversations tied to the job</h3>
           <p>
             The rule that saves the most time: <strong>job-specific conversations belong on the job</strong>. When an
-            agent texts &quot;can you remove the car from the driveway shot?&quot;, reply in the project&apos;s message
-            thread so the request, your reply and the fixed file are all in one place. A month later, when someone asks
+            agent texts &quot;can you remove the car from the driveway shot?&quot;, reply in your message thread with
+            the agent, tagged to that project, so the request and your reply sit with the job. A month later, when someone asks
             what was agreed, you&apos;ll have the answer.
           </p>
           <h3>Automatic emails for the repeat messages</h3>
           <p>
             You send the same handful of messages every week: estimate ready, shoot confirmed, photos ready, payment
-            reminder. ShootPortal sends branded emails for each of these from your address, and every email carries a
-            link that opens the agent&apos;s project already signed in.
+            reminder. ShootPortal sends branded emails for each of these under your business name (or from your own domain once
+            you verify it), and every email carries a link that opens the agent&apos;s project already signed in.
           </p>
         </>
       ),
@@ -407,10 +406,10 @@ export const article: BlogArticle = {
           </ul>
           <p>
             In ShootPortal, agents open their project from the email link with no account or password, then approve or
-            flag deliverables. Listing videos get time-stamped comments pinned to the frame and numbered versions, so
+            flag deliverables. Listing videos get time-stamped comments (optionally pinned to a spot on the frame) and numbered versions, so
             you don&apos;t need a separate review tool. Small photo fixes happen in the built-in photo editor, which
-            saves back to the project. Downloads come in full size, MLS size (2048px) or as a ZIP, and can unlock after
-            payment. For the delivery side, see{" "}
+            saves back to the project. Downloads come in full size, MLS size (2048px) or as a ZIP, and can unlock once
+            the balance is paid. For the delivery side, see{" "}
             <BlogLink slug="how-to-deliver-real-estate-photos">how to deliver real estate photos to clients</BlogLink>.
           </p>
         </>
@@ -439,7 +438,7 @@ export const article: BlogArticle = {
             <li>
               <strong>A property website for each listing</strong> in one of six designs (Modern, Luxury, Coastal,
               Architectural, Showcase or Editorial), built from the project&apos;s photos, video and tours, with status
-              labels from Coming Soon to Sold and an unbranded, MLS-safe version.
+              labels from Coming Soon to Sold and an unbranded switch for MLS use.
             </li>
             <li>
               <strong>A Social Media Kit:</strong> 5 posts, 3 Stories, a carousel of up to 10 slides and a print flyer
@@ -451,7 +450,7 @@ export const article: BlogArticle = {
             </li>
           </ul>
           <p>
-            Set each product to Included, Paid or Off. Include them as a reason to book you, or sell them as add-ons
+            Set each product to Included, Paid add-on or not offered. Include them as a reason to book you, or sell them as add-ons
             (defaults are $49 for the website and $29 for the kit, with an optional bundle price and overrides per
             project). The agent pays by card or adds them to the invoice, and the money goes to your Stripe. See{" "}
             <SiteLink href="/property-websites">property websites</SiteLink> for examples, and{" "}
@@ -558,8 +557,8 @@ export const article: BlogArticle = {
               ["Agent details and preferences", "Client record with notes and referral source", "Read before every job instead of scrolling texts"],
               ["Every listing they've sent", "Projects linked to the client, moving through eight stages", "One board shows where every listing stands"],
               ["Property history", "Each address with its projects and revenue", "Relists start with context and an accurate quote"],
-              ["Schedule", "Calendar with drive time, synced with Google and Outlook", "No back-to-back shoots you can't physically reach"],
-              ["Conversations", "Messages on each project, with email notifications", "The request, reply and fixed file sit together"],
+              ["Schedule", "Calendar with drive time; shoots sent to Google or Outlook, and their busy times block booking", "No back-to-back shoots you can't physically reach"],
+              ["Conversations", "One message thread per agent, each message optionally tagged to a project, with email notifications", "The request and your reply stay with the agent and the job"],
               ["Deliverables and revisions", "Agent's portal, opened from the email link with no account", "No separate review tool or password resets"],
               ["Money", "Deposits and payments to your own Stripe; lifetime revenue and balance", "Agents pay faster; you see who owes what"],
               ["Listing marketing", "Property website and Social Media Kit, included or paid", "Agents stay loyal and you earn more per listing"],
@@ -607,7 +606,7 @@ export const article: BlogArticle = {
             <li>A pipeline view of every active job</li>
             <li>Scheduling that accounts for drive time and your existing calendar</li>
             <li>Travel fees calculated from driving distance</li>
-            <li>Messaging attached to each project</li>
+            <li>Messaging tied to the client and the job</li>
             <li>Delivery, video review and payment on the same project, with no client logins</li>
             <li>Listing marketing you can include or sell</li>
             <li>Staff accounts with permissions</li>
@@ -659,10 +658,10 @@ export const article: BlogArticle = {
     {
       question: "Do agents need an account to approve, pay and download?",
       answerText:
-        "Not in ShootPortal. Clients never create an account or a password. The link in each project email opens their project in your branded portal, already signed in, where they approve, pay, download and comment on videos. Payment links work without a login too. Clients who want a password can set one later. For anyone else, such as a co-listing agent, send a view-only link or an email invite with an expiry date.",
+        "Not in ShootPortal. Clients never have to sign up or set a password. The link in each project email opens their project in your branded portal, already signed in, where they approve, pay, download and comment on videos. Payment links work without a login too. Clients who want a password can set one later. For anyone else, such as a co-listing agent, send a view-only link or an email invite with an expiry date.",
       answer: (
         <p>
-          Not in ShootPortal. Clients never create an account or a password. The link in each project email opens their
+          Not in ShootPortal. Clients never have to sign up or set a password. The link in each project email opens their
           project in your branded portal, already signed in, where they approve, pay, download and comment on videos.
           Payment links work without a login too. Clients who want a password can set one later. For anyone else, such
           as a co-listing agent, send a view-only link or an email invite with an expiry date.

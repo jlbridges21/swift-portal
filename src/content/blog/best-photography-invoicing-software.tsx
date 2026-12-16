@@ -323,7 +323,7 @@ export const article: BlogArticle = {
               "Payment is created when the client approves your proposal, with a deposit as a percentage, a fixed amount, or pay in full",
               "Pay links open without a login; card, Apple Pay, Google Pay, or optional ACH",
               "0% platform fee and optional card-fee pass-through (up to 3%)",
-              "Downloads unlock automatically on payment",
+              "Downloads can unlock automatically once the balance is paid",
             ]}
             cons={[
               "Not full accounting and no invoice sync to QuickBooks or Xero; keep your bookkeeping tool for the books",
@@ -560,7 +560,7 @@ export const article: BlogArticle = {
             columns={["Tool", "Estimates", "Deposits / schedules", "Client portal", "Payments processed by", "Accounting", "Tied to delivery"]}
             highlightColumn={undefined}
             rows={[
-              ["ShootPortal", <Yes key="a1">Proposals with versions</Yes>, <Yes key="a2">% or fixed, on approval</Yes>, <Yes key="a3">Branded, no login to pay</Yes>, "Your own Stripe account (Stripe Connect), 0% platform fee", "Receipts + client revenue records", <Yes key="a5">Downloads unlock on payment</Yes>],
+              ["ShootPortal", <Yes key="a1">Proposals with versions</Yes>, <Yes key="a2">% or fixed, on approval</Yes>, <Yes key="a3">Branded, no login to pay</Yes>, "Your own Stripe account (Stripe Connect), 0% platform fee", "Receipts + client revenue records", <Yes key="a5">Optional: downloads unlock when paid in full</Yes>],
               ["QuickBooks Online", "Confirm per plan", "Confirm per plan", "Not confirmed", "QuickBooks Payments", <Yes key="b1">Full</Yes>, <No key="b2" />],
               ["FreshBooks", <Yes key="c1" />, <Yes key="c2" />, <Yes key="c3" />, "FreshBooks Payments or Stripe", <Yes key="c4" />, <No key="c5" />],
               ["Wave", <Yes key="d1" />, "Not confirmed", "Not confirmed", "Wave (approval required)", <Yes key="d2">Basic</Yes>, <No key="d3" />],
@@ -796,10 +796,10 @@ export const article: BlogArticle = {
     {
       question: "Can clients pay a photography invoice without creating an account?",
       answerText:
-        "In ShootPortal, yes. Clients never create an account or a password. Payment links open checkout without a login, and the link in each project email opens the client's project already signed in. Clients pay by card, Apple Pay, Google Pay, or ACH bank transfer if you've enabled it, and a receipt is emailed automatically.",
+        "In ShootPortal, yes. Clients never need to create an account or a password. Payment links open checkout without a login, and the link in each project email opens the client's project already signed in. Clients pay by card, Apple Pay, Google Pay, or ACH bank transfer if you've enabled it, and a receipt is emailed automatically.",
       answer: (
         <p>
-          In ShootPortal, yes. Clients never create an account or a password. Payment links open checkout without a
+          In ShootPortal, yes. Clients never need to create an account or a password. Payment links open checkout without a
           login, and the link in each project email opens the client&apos;s project already signed in. Clients pay by
           card, Apple Pay, Google Pay, or ACH bank transfer if you&apos;ve enabled it, and a receipt is emailed
           automatically.

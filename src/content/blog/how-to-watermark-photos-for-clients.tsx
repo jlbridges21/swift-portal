@@ -321,14 +321,15 @@ export const article: BlogArticle = {
           />
           <ProductCallout title="Send your next gallery with downloads that unlock when the agent pays">
             <p>
-              In ShootPortal (our product), turn on downloads after payment and upload the finished set once. The agent
-              previews everything from the project link without an account, pays by card, and full-size, MLS-size
-              (2048px) and ZIP downloads unlock automatically. ShootPortal doesn&apos;t add watermarks to delivered
+              In ShootPortal (our product), turn on &quot;Unlock downloads after delivery&quot; and upload the finished
+              set once. The agent previews everything from the project link without an account and pays by card; with
+              payment automation on, a payment that clears the balance moves the project to Delivered, and full-size,
+              MLS-size (2048px) and ZIP downloads unlock automatically. ShootPortal doesn&apos;t add watermarks to delivered
               photos, so the files stay clean for the MLS.
               {ctx.trialDays > 0 ? <> Try it on one shoot during the {ctx.trialDays}-day free trial.</> : null}
             </p>
           </ProductCallout>
-          <Figure caption="Real ShootPortal screens: the setting that unlocks downloads after payment (left), and the client's view with media ready and a Pay Now button (right).">
+          <Figure caption="Real ShootPortal screens: the payment settings, including Unlock downloads after delivery (left), and the client's view with media ready and a Pay Now button (right).">
             <TwoSidedScreens business="payment-settings" client="phone-portal-pay" clientLabel="What the client sees" />
           </Figure>
           <p>
@@ -340,8 +341,8 @@ export const article: BlogArticle = {
             title="Skip the watermark: deliver clean files that unlock on payment"
             body={
               <>
-                Upload one listing, turn on downloads after payment, and send the agent the project link. They preview
-                tonight and download the moment they pay.
+                Upload one listing, turn on the download lock, and send the agent the project link. They preview
+                tonight, and downloads open once the balance is paid and the project is delivered.
               </>
             }
           />
@@ -402,12 +403,12 @@ export const article: BlogArticle = {
     {
       question: "Does ShootPortal watermark photos automatically?",
       answerText:
-        "No. ShootPortal doesn't add watermarks to delivered photos. Instead, you can set downloads to unlock after payment: clients preview the full set in your branded portal, and full-size, MLS-size and ZIP downloads open when the invoice is paid. If you want watermarked proofs, add the mark in Lightroom or Photoshop before uploading.",
+        "No. ShootPortal doesn't add watermarks to delivered photos. Instead, you can keep downloads locked until the project is delivered: clients preview the full set in your branded portal, and full-size, MLS-size and ZIP downloads open once it's delivered, which a payment that clears the balance can do automatically. If you want watermarked proofs, add the mark in Lightroom or Photoshop before uploading.",
       answer: (
         <p>
-          No. ShootPortal doesn&apos;t add watermarks to delivered photos. Instead, you can set downloads to unlock
-          after payment: clients preview the full set in your branded portal, and full-size, MLS-size and ZIP downloads
-          open when the invoice is paid. If you want watermarked proofs, add the mark in Lightroom or Photoshop before
+          No. ShootPortal doesn&apos;t add watermarks to delivered photos. Instead, you can keep downloads locked until
+          the project is delivered: clients preview the full set in your branded portal, and full-size, MLS-size and
+          ZIP downloads open once it&apos;s delivered, which a payment that clears the balance can do automatically. If you want watermarked proofs, add the mark in Lightroom or Photoshop before
           uploading.
         </p>
       ),
@@ -416,7 +417,7 @@ export const article: BlogArticle = {
   related: ["get-paid-before-delivering-real-estate-photos", "mls-photo-size-requirements", "how-to-deliver-real-estate-photos"],
   cta: {
     title: "Send a gallery that unlocks when they pay",
-    body: "Clean, MLS-ready files, previews in a branded portal, and full-size, MLS-size and ZIP downloads that open the moment the invoice is paid. No watermarks, no second upload. 0% of your payments.",
+    body: "Clean, MLS-ready files, previews in a branded portal, and full-size, MLS-size and ZIP downloads that can open as soon as the balance is paid. No watermarks, no second upload. 0% of your payments.",
     secondaryHref: "/how-it-works",
     secondaryLabel: "See how it works",
   },

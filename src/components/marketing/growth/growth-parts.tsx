@@ -114,7 +114,7 @@ export function WinRunEarn({ className }: { className?: string }) {
       icon: Wallet,
       label: "Get paid",
       title: "Get paid, then sell the next thing",
-      items: ["Deposits and payments to your Stripe", "Downloads unlock when paid", "Property website for every listing", "Social Media Kit and print flyer", "Sell them as add-ons; keep 100%"],
+      items: ["Deposits and payments to your Stripe", "Downloads that unlock when paid", "Property website for every listing", "Social Media Kit and print flyer", "Sell them as add-ons; keep 100%"],
       href: "/property-websites",
       link: "Property websites",
     },

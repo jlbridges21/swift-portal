@@ -378,10 +378,10 @@ export const article: BlogArticle = {
               ["Web and print sizes", <No key="h">Export each yourself</No>, <No key="i">Export each yourself</No>, <Yes key="j">Common</Yes>, <Yes key="j2">Full-size or MLS (2048px), single or ZIP</Yes>],
               ["Approvals", <No key="k" />, <No key="l" />, <Yes key="m">Favorites or approvals</Yes>, <Yes key="m2">Favorites, plus approve or request changes</Yes>],
               ["Payment tied to downloads", <No key="n" />, <No key="o" />, "Many platforms", <Yes key="o2">Optional, per project</Yes>],
-              ["Video review", "Files only", "Replay add-on", "Varies", <Yes key="q3">Frame-pinned comments and versions, included</Yes>],
+              ["Video review", "Files only", "Replay add-on", "Varies", <Yes key="q3">Time-stamped comments and versions, included</Yes>],
               ["Client account needed", "Google account helps", "No", "Varies", <No key="r2">Never; the emailed link signs them in</No>],
               ["Photo editing", <No key="p3" />, <No key="p4" />, "Rare", <Yes key="p5">RAW (embedded image) and HDR merge</Yes>],
-              ["Feeds your own website", <No key="u1" />, <No key="u2" />, "Rare", <Yes key="u3">Portfolio and town pages in one click</Yes>],
+              ["Feeds your own website", <No key="u1" />, <No key="u2" />, "Rare", <Yes key="u3">Portfolio and town pages from delivered work you publish</Yes>],
               ["Print store", <No key="p" />, <No key="q" />, "Gallery platforms", <No key="q2">No; paid project delivery instead</No>],
             ]}
             note="Category-level comparison from Google and Dropbox documentation and vendor pages, checked October 15, 2026. Features vary by product and plan."
@@ -425,14 +425,14 @@ export const article: BlogArticle = {
             the alternatives, and file size math is in{" "}
             <BlogLink slug="how-to-send-large-video-files-to-clients">how to send large video files to clients</BlogLink>.
           </p>
-          <Figure caption="Real ShootPortal screen: video review with time-stamped client comments pinned to the frame, replies and Resolve buttons on version 2.">
+          <Figure caption="Real ShootPortal screen: video review with time-stamped client comments, replies and Resolve buttons on version 2.">
             <AppScreen view="video-review" />
           </Figure>
           <ProductCallout title="Fix a photo without the export round-trip">
             <p>
               A late &quot;can you brighten the kitchen?&quot; in a Drive workflow means edit, export, re-upload,
               re-share. ShootPortal&apos;s built-in editor changes the delivered photo in the browser and saves it back to
-              the project. It opens about 40 RAW formats by editing the full-size image stored in the file (the RAW
+              the project. It opens 38 RAW formats by editing the full-size JPEG stored in the file (the RAW
               original is kept) and merges 2 to 9 brackets into HDR.
             </p>
           </ProductCallout>
@@ -459,7 +459,7 @@ export const article: BlogArticle = {
             </li>
             <li>
               <strong>A page for every town you serve.</strong> Pick towns by ZIP and radius or by name, and ShootPortal
-              publishes a page for each, with only the services you sell, your local work, reviews and Book a Shoot.
+              publishes a page for each, with only the services you sell, your local work, your testimonials and Book a Shoot.
             </li>
             <li>
               <strong>A real website, not a link in your bio.</strong> Your{" "}
@@ -515,7 +515,7 @@ export const article: BlogArticle = {
           <InlineCta
             trialDays={ctx.trialDays}
             title="Keep Drive for backups. Give clients something better than a folder."
-            body="Send your next job through a ShootPortal project: your logo, full-size and MLS downloads, video feedback on the frame, and downloads that open when the client pays."
+            body="Send your next job through a ShootPortal project: your logo, full-size and MLS downloads, time-stamped video feedback, and downloads that open once the client pays the balance."
           />
         </>
       ),
@@ -536,7 +536,7 @@ export const article: BlogArticle = {
               { who: "You deliver every week", why: "Clients find every past job behind one link instead of digging through their inbox." },
               { who: "You've delivered before getting paid", why: "Clients see the work while downloads wait for the final payment. No folder permissions to flip back." },
               { who: "Your clients need two sizes", why: "Full-size and MLS sizes come from one upload." },
-              { who: "Your website is out of date", why: "Delivered work publishes to your portfolio and town pages in one click." },
+              { who: "Your website is out of date", why: "Delivered work you choose to publish appears in your portfolio and on town pages." },
             ]}
           />
           <PickGrid
@@ -573,11 +573,11 @@ export const article: BlogArticle = {
     {
       question: "What is the best Google Drive alternative for photographers?",
       answerText:
-        "Dedicated delivery software, used alongside Drive as your archive. For real estate photographers, drone pilots and videographers, ShootPortal: branded delivery with full-size and MLS downloads, frame-pinned video review, downloads that can wait for payment and no client accounts, plus your website and town pages fed by delivered work. Portrait and wedding photographers who sell prints often use Pixieset, Pic-Time or ShootProof.",
+        "Dedicated delivery software, used alongside Drive as your archive. For real estate photographers, drone pilots and videographers, ShootPortal: branded delivery with full-size and MLS downloads, time-stamped video review, downloads that can wait for payment and no client accounts, plus your website and town pages fed by delivered work. Portrait and wedding photographers who sell prints often use Pixieset, Pic-Time or ShootProof.",
       answer: (
         <p>
           Dedicated delivery software, used alongside Drive as your archive. For real estate photographers, drone pilots
-          and videographers, ShootPortal: branded delivery with full-size and MLS downloads, frame-pinned video review,
+          and videographers, ShootPortal: branded delivery with full-size and MLS downloads, time-stamped video review,
           downloads that can wait for payment and no client accounts, plus your website and town pages fed by delivered
           work. Portrait and wedding photographers who sell prints often use Pixieset, Pic-Time or ShootProof.
         </p>
@@ -658,11 +658,11 @@ export const article: BlogArticle = {
     {
       question: "Do I need Dropbox Replay to get video feedback from clients?",
       answerText:
-        "Not if you deliver through ShootPortal. Clients pin comments to a timestamp and a spot on the frame, you reply and resolve them, and new cuts become numbered versions, on the same project as the invoice and downloads. It's included in the plan rather than a per-user add-on.",
+        "Not if you deliver through ShootPortal. Clients pin comments to a timestamp and, optionally, a spot on the frame, you reply and resolve them, and new cuts become numbered versions, on the same project as the invoice and downloads. It's included in the plan rather than a per-user add-on.",
       answer: (
         <p>
-          Not if you deliver through ShootPortal. Clients pin comments to a timestamp and a spot on the frame, you reply
-          and resolve them, and new cuts become numbered versions, on the same project as the invoice and downloads.
+          Not if you deliver through ShootPortal. Clients pin comments to a timestamp and, optionally, a spot on the frame,
+          you reply and resolve them, and new cuts become numbered versions, on the same project as the invoice and downloads.
           It&apos;s included in the plan rather than a per-user add-on.
         </p>
       ),

@@ -380,7 +380,7 @@ export const article: BlogArticle = {
             }
             bestFor="Photographers who edit their own listings and want to skip the export and re-upload before delivery."
             pros={[
-              "Opens about 40 RAW formats, including drone DNGs; the RAW original is kept",
+              "Opens 38 RAW formats, including drone DNGs; the RAW original is kept",
               "Merges 2 to 9 brackets with auto-align and deghosting, on your computer",
               "Copy one photo's adjustments to a whole folder of up to 200 photos",
               "Saving updates the photo the client previews, pays for and downloads",
@@ -576,10 +576,10 @@ export const article: BlogArticle = {
     {
       question: "Can ShootPortal's editor replace Lightroom?",
       answerText:
-        "Not for everyone. It opens about 40 RAW formats by editing the full-size JPEG stored inside each file, merges 2 to 9 brackets, batch-applies adjustments and saves straight to the project you deliver from. It has no layers, no AI sky replacement, virtual staging or object removal, and no HEIC support, so keep Lightroom or a service for those jobs.",
+        "Not for everyone. It opens 38 RAW formats by editing the full-size JPEG stored inside each file, merges 2 to 9 brackets, batch-applies adjustments and saves straight to the project you deliver from. It has no layers, no AI sky replacement, virtual staging or object removal, and no HEIC support, so keep Lightroom or a service for those jobs.",
       answer: (
         <p>
-          Not for everyone. It opens about 40 RAW formats by editing the full-size JPEG stored inside each file, merges
+          Not for everyone. It opens 38 RAW formats by editing the full-size JPEG stored inside each file, merges
           2 to 9 brackets, batch-applies adjustments and saves straight to the project you deliver from. It has no
           layers, no AI sky replacement, virtual staging or object removal, and no HEIC support, so keep Lightroom or a
           service for those jobs.

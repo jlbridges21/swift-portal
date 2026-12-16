@@ -377,7 +377,8 @@ export const article: BlogArticle = {
             <p>
               In ShootPortal, the shoot-confirmed email is one of the client emails you can edit, so you can paste this
               prep list into it once and every agent gets it when a shoot is confirmed. A shoot reminder goes to the
-              client and the assigned photographer before the shoot, and messages stay on the project. See how it works
+              client and the assigned photographer before the shoot, and messages to the agent can be tagged to the
+              project. See how it works
               for <SiteLink href="/real-estate-photography-software">real estate photography software</SiteLink>.
             </p>
           </ProductCallout>
@@ -491,7 +492,7 @@ export const article: BlogArticle = {
   ],
   cta: {
     title: "Send the prep list with every shoot, automatically.",
-    body: "Put your prep checklist in the shoot-confirmed email once, keep messages on the project, and deliver MLS-ready photos from the same place. ShootPortal takes 0% of your payments.",
+    body: "Put your prep checklist in the shoot-confirmed email once, keep messages tagged to the project, and deliver MLS-ready photos from the same place. ShootPortal takes 0% of your payments.",
     secondaryHref: "/how-it-works",
     secondaryLabel: "See how it works",
   },

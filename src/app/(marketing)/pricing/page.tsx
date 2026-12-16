@@ -92,7 +92,7 @@ const INCLUDED: { group: string; items: { label: string; href: string }[] }[] = 
       { label: "Service area pages and map for every city you serve", href: "/features#service-areas" },
       { label: "Sitemaps, structured data, and automatic search-engine notification", href: "/features#technical-seo" },
       { label: "SEO & Visibility dashboard with Google Search Console", href: "/features#seo-dashboard" },
-      { label: "Portfolio from delivered projects in one click", href: "/features#portfolio" },
+      { label: "Portfolio from your delivered projects", href: "/features#portfolio" },
       { label: "Instant Booking with drive time and calendar busy times", href: "/features#instant-booking" },
       { label: "Instant estimates with travel fees by driving distance", href: "/features#request-form" },
     ],
@@ -100,7 +100,7 @@ const INCLUDED: { group: string; items: { label: string; href: string }[] }[] = 
   {
     group: "Run the job",
     items: [
-      { label: "Official proposals with versions, expiry, and PDF", href: "/features#proposals" },
+      { label: "Official proposals with versions, a valid-until date, and PDF", href: "/features#proposals" },
       { label: "Google and Outlook calendars, reminders, team availability", href: "/features#calendar" },
       { label: "Project pipeline, client records, and messaging", href: "/features#pipeline" },
       { label: "Photo editor that opens RAW files and merges HDR brackets", href: "/features#photo-editor" },
@@ -111,7 +111,7 @@ const INCLUDED: { group: string; items: { label: string; href: string }[] }[] = 
     group: "Get paid",
     items: [
       { label: "Deposits, invoices, and payments to your own Stripe", href: "/features#payments" },
-      { label: "Downloads that unlock when the client pays", href: "/features#delivery" },
+      { label: "Downloads that stay locked until delivery, if you choose", href: "/features#delivery" },
       { label: "Property website for every listing, in six designs", href: "/features#property-websites" },
       { label: "Social Media Kit: posts, Stories, carousel, print flyer", href: "/features#social-kit" },
       { label: "Sell them as add-ons and keep 100%", href: "/features#add-ons" },
@@ -287,7 +287,7 @@ export default async function PricingPage() {
                 <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#A5B4FC]">Earn more</p>
                 <h2 className="mt-3 text-3xl font-semibold tracking-tight text-white sm:text-4xl">The plan that pays for itself on one listing</h2>
                 <p className="mt-4 text-base leading-relaxed text-slate-300">
-                  Every delivered listing gets a property website and a social media kit, built from your photos. Offer them to the agent as
+                  Every listing you shoot can get a property website and a social media kit, built from your photos. Offer them to the agent as
                   paid add-ons (the defaults are $49 and $29, and you set the price), or include them to win the account. One property website
                   sale covers a month of ShootPortal.
                 </p>
@@ -373,7 +373,7 @@ export default async function PricingPage() {
               {
                 icon: FileSpreadsheet,
                 title: "Import past payments",
-                body: "Upload a Stripe payments export or any spreadsheet with dates and amounts (Square, PayPal, QuickBooks). Past revenue shows in your Command Center charts.",
+                body: "Upload a Stripe payments export or any spreadsheet with dates and amounts (for example from Square, PayPal or QuickBooks). Past revenue shows in your Command Center charts.",
               },
               {
                 icon: Globe,
@@ -456,7 +456,7 @@ export default async function PricingPage() {
                 a: (
                   <p>
                     Only Stripe&apos;s standard processing fees, paid from your own Stripe account. ShootPortal adds nothing. If you want, you can pass a
-                    card fee of up to 3% on to the client, and you can turn on ACH bank payments.
+                    card fee of up to 3% on to the client (never on ACH), and clients can pay by ACH bank transfer if your Stripe account supports it.
                   </p>
                 ),
               },

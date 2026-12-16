@@ -382,7 +382,7 @@ export const article: BlogArticle = {
   ],
   cta: {
     title: "Turn more of each job into take-home pay",
-    body: "Quote every shoot from your price list with travel included, collect deposits online, deliver photos that unlock when the invoice is paid, and see revenue by month and service.",
+    body: "Quote every shoot from your price list with travel included, collect deposits online, deliver photos that unlock once the balance is paid, and see revenue by month and service.",
     secondaryHref: "/pricing",
     secondaryLabel: "See pricing",
   },

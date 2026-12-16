@@ -297,8 +297,8 @@ export const article: BlogArticle = {
               and see one combined preliminary estimate from your prices, including the travel fee by driving distance.
             </p>
             <p>
-              The property website and Social Media Kit can be set to Included, Paid or Off, with an optional bundle
-              price, so you can include them in your top tier and sell them on the others. See{" "}
+              The property website and Social Media Kit can be offered as included or paid add-ons, set per project,
+              with an optional bundle price, so you can include them in your top tier and sell them on the others. See{" "}
               <SiteLink href="/photography-booking-software">photography booking software</SiteLink>.
             </p>
           </ProductCallout>
@@ -416,7 +416,7 @@ export const article: BlogArticle = {
   ],
   cta: {
     title: "Turn your package menu into an order form",
-    body: "List each package and add-on once, and agents see an instant estimate with travel by driving distance, book a time and pay the deposit online.",
+    body: "List each package and add-on once, and agents see an instant estimate with travel by driving distance, pick a time if you allow it, and pay the deposit online when they approve the quote.",
     secondaryHref: "/how-it-works",
     secondaryLabel: "See how it works",
   },

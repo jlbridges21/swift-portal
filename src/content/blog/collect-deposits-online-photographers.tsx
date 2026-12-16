@@ -19,6 +19,7 @@ export const article: BlogArticle = {
   category: "answers",
   authorId: "jackson-bridges",
   publishedAt: "2026-12-16",
+  updatedAt: "2026-12-16",
   factsVerifiedAt: "2026-12-16",
   primaryKeyword: "collect deposits online",
   secondaryKeywords: [
@@ -157,8 +158,8 @@ export const article: BlogArticle = {
           >
             <p>
               Clients pay by card, wallet or optional ACH through Stripe, straight to your account, and ShootPortal takes
-              0% of what they pay. Payment links need no login, payment reminders go out after 24 hours, 3 days or 7 days, and
-              you can pass the card fee to the client, up to 3%.
+              0% of what they pay. Payment links need no login, a reminder about the final balance can go out after 24 hours, 3 days or 7
+              days, and you can pass the card fee to the client, up to 3% (card payments only).
             </p>
           </ProductCallout>
           <p>

@@ -230,12 +230,12 @@ export const article: BlogArticle = {
             A <strong>photography client portal app</strong> is the version of your portal that lives on the
             client&apos;s phone. In ShootPortal it isn&apos;t a separate App Store download. The client taps the link in a
             project email, the project opens in the browser already signed in, and the portal can then be installed to
-            the phone&apos;s Home Screen under your business name and icon, with push notifications.
+            the phone&apos;s Home Screen under your business name and icon.
           </p>
           <h3>What the client does from the phone</h3>
           <ul>
             <li>
-              <strong>Gets in with no account.</strong> Clients never create an account or a password. Each email link
+              <strong>Gets in with no account.</strong> Clients never need to create an account or a password. Each email link
               opens only that client&apos;s project and works for 45 days. Clients who want a password can set one later.
             </li>
             <li>
@@ -251,14 +251,14 @@ export const article: BlogArticle = {
               that on.
             </li>
             <li>
-              <strong>Messages you.</strong> The thread lives on the project, not in a text chain.
+              <strong>Messages you.</strong> Their thread with you stays in the portal, not in a text chain.
             </li>
           </ul>
           <Callout tone="note" title="Why an installable portal instead of an app store app">
             <p>
               Your client never searches an app store for your business or downloads someone else&apos;s branded app.
-              The icon on their Home Screen is your logo and your name. On iPhone, Apple only allows web push
-              notifications from Home Screen apps, so installing it is what turns notifications on there.
+              The icon on their Home Screen is your logo and your name. Updates reach clients by email and inside the
+              portal; push notifications are reserved for you and your admins.
             </p>
           </Callout>
           <p>
@@ -334,10 +334,11 @@ export const article: BlogArticle = {
           </p>
           <p>
             ShootPortal has one plan, so there&apos;s no upgrade to unlock branding. Your logo and colors run through the
-            portal, invoices and emails, on your own domains, with email sent from your address. Your business website
+            portal, invoices and emails, on your own domains, with email sent under your business name (or from your own domain once you verify
+            it). Your business website
             and property websites carry the same branding, and the optional &quot;Powered by ShootPortal&quot; credit is
             a switch you can turn off. The portal also installs to a phone&apos;s Home Screen under your business name
-            and icon, with push notifications.
+            and icon.
           </p>
           <Figure caption="Real ShootPortal screen: Branding and Colors settings. Upload your logo and pick your colors once, and the portal, emails and websites all match.">
             <AppScreen view="branding" />
@@ -411,7 +412,7 @@ export const article: BlogArticle = {
               "Your branding",
             ]}
             rows={[
-              ["ShootPortal", ctx.studioMonthly ? `${ctx.studioMonthly}/mo, every feature` : "One flat plan, every feature", "No account: signed-in email links; pay links need no login", <Yes key="a" />, <Yes key="b">Photos, video, tours, 3D</Yes>, <Yes key="b2">Per item + frame-pinned video</Yes>, <Yes key="wl">Logo, colors, own domains; credit optional</Yes>],
+              ["ShootPortal", ctx.studioMonthly ? `${ctx.studioMonthly}/mo, every feature` : "One flat plan, every feature", "No account: signed-in email links; pay links need no login", <Yes key="a" />, <Yes key="b">Photos, video, tours, 3D</Yes>, <Yes key="b2">Per item + time-stamped video</Yes>, <Yes key="wl">Logo, colors, own domains; credit optional</Yes>],
               ["HoneyBook", "Starter $29/mo billed annually", "Not required by default", <Yes key="d" />, <No key="e">Files; Pic-Time for galleries</No>, <No key="e2" />, <No key="f">Badge removed on Essentials+</No>],
               ["Dubsado", "Starter $335/yr", "Login (off by default)", <Yes key="g" />, <No key="h">Not stated</No>, <No key="h2" />, "Not verified"],
               ["Studio Ninja", "$16/mo", "Not verified", <Yes key="i" />, <No key="j" />, <No key="j2">In a separate gallery tool</No>, "Not verified"],
@@ -470,13 +471,13 @@ export const article: BlogArticle = {
               "Request from your website or town page, see an instant estimate, and pick an open time if you allow it",
               "Approve the proposal online (deposit on approval) and approve or suggest another shoot time",
               "Photos, video, Matterport and other tours, and 3D model embeds in one place, with favorites",
-              "Frame-pinned video comments with numbered versions, so no separate review tool",
+              "Time-stamped video comments with numbered versions, so no separate review tool",
               "Pay by card, wallet or optional ACH to your own Stripe (0% taken); full-size, MLS-size and ZIP downloads, optionally unlocked after payment",
-              "Installs to the client's Home Screen under your business name, with push notifications",
+              "Installs to the client's Home Screen under your business name and icon",
             ]}
             cons={[
               "No contract templates or client questionnaires (clients can e-sign a PDF you send)",
-              "Client updates go out as branded emails and push notifications, not text messages",
+              "Client updates go out as branded emails and in-portal notifications, not text messages or push",
             ]}
           >
             <p>
@@ -683,7 +684,7 @@ export const article: BlogArticle = {
             </li>
             <li>
               <strong>Review the work.</strong> Photos in folders alongside video, tours and 3D embeds. They approve
-              deliverables and leave comments pinned to the video frame.
+              deliverables and leave time-stamped comments on video.
             </li>
             <li>
               <strong>Pay and download.</strong> Card, Apple Pay, Google Pay or optional ACH straight to your Stripe, then
@@ -713,7 +714,7 @@ export const article: BlogArticle = {
               },
               {
                 who: "Videographers",
-                why: "Frame-pinned, time-stamped comments, threaded replies and numbered versions replace a separate review tool.",
+                why: "Time-stamped comments with an optional point on the frame, threaded replies and numbered versions replace a separate review tool.",
               },
               {
                 who: "Drone and 3D capture operators",
@@ -721,7 +722,7 @@ export const article: BlogArticle = {
               },
               {
                 who: "Studios that want to look established",
-                why: "Your logo, colors, domains, business website and email from your own address on every touchpoint.",
+                why: "Your logo, colors, domains, business website and emails under your business name on every touchpoint.",
               },
             ]}
           />
@@ -768,7 +769,7 @@ export const article: BlogArticle = {
               {
                 who: "Real estate, drone or video clients",
                 pick: "ShootPortal",
-                why: "Request, proposal, frame-accurate video comments, Stripe payments, full-size and MLS downloads, and listing marketing in one branded portal.",
+                why: "Request, proposal, time-stamped video comments, Stripe payments, full-size and MLS downloads, and listing marketing in one branded portal.",
               },
               {
                 who: "Clients who won't make a password",
@@ -837,10 +838,10 @@ export const article: BlogArticle = {
     {
       question: "Do clients need an account to use ShootPortal's client portal?",
       answerText:
-        "No. Clients never create an account or a password. The link in each project email opens their project in your branded portal, already signed in, where they approve, pay, download and comment on videos. Payment links work without a login too. Clients who want a password can set one later. For anyone else, such as a co-listing agent, send a view-only link or an email invite with an expiry date.",
+        "No. Clients never need to create an account or a password. The link in each project email opens their project in your branded portal, already signed in, where they approve, pay, download and comment on videos. Payment links work without a login too. Clients who want a password can set one later. For anyone else, such as a co-listing agent, send a view-only link or an email invite with an expiry date.",
       answer: (
         <p>
-          No. Clients never create an account or a password. The link in each project email opens their project in your
+          No. Clients never need to create an account or a password. The link in each project email opens their project in your
           branded portal, already signed in, where they approve, pay, download and comment on videos. Payment links work
           without a login too. Clients who want a password can set one later. For anyone else, such as a co-listing
           agent, send a view-only link or an email invite with an expiry date.
@@ -850,12 +851,12 @@ export const article: BlogArticle = {
     {
       question: "Is there a photography client portal app clients can use on their phone?",
       answerText:
-        "Yes. ShootPortal's client portal opens on any phone from the link in a project email, with no account, and installs to the phone's Home Screen under your business name and icon, with push notifications. There is no separate App Store download.",
+        "Yes. ShootPortal's client portal opens on any phone from the link in a project email, with no account, and installs to the phone's Home Screen under your business name and icon. Clients get updates by email and in the portal. There is no separate App Store download.",
       answer: (
         <p>
           Yes. ShootPortal&apos;s client portal opens on any phone from the link in a project email, with no account, and
-          installs to the phone&apos;s Home Screen under your business name and icon, with push notifications. There is
-          no separate App Store download.
+          installs to the phone&apos;s Home Screen under your business name and icon. Clients get updates by email and in
+          the portal. There is no separate App Store download.
         </p>
       ),
     },
@@ -887,10 +888,10 @@ export const article: BlogArticle = {
     {
       question: "Can clients leave feedback on videos in a client portal?",
       answerText:
-        "In some. ShootPortal supports time-stamped video comments pinned to the frame, with replies, resolving, numbered versions and approval, on the same project as the payment. Creative CRMs like HoneyBook and Dubsado don't include video review, so videographers using them typically add a separate review tool.",
+        "In some. ShootPortal supports time-stamped video comments with an optional point on the frame, with replies, resolving, numbered versions and approval, on the same project as the payment. Creative CRMs like HoneyBook and Dubsado don't include video review, so videographers using them typically add a separate review tool.",
       answer: (
         <p>
-          In some. ShootPortal supports time-stamped video comments pinned to the frame, with replies, resolving,
+          In some. ShootPortal supports time-stamped video comments with an optional point on the frame, with replies, resolving,
           numbered versions and approval, on the same project as the payment. Creative CRMs like HoneyBook and Dubsado
           don&apos;t include video review, so videographers using them typically add a separate review tool.
         </p>

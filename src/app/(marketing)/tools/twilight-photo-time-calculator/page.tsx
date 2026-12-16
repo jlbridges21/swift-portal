@@ -222,7 +222,7 @@ export default async function TwilightTimeCalculatorPage() {
           <p>
             If you take bookings online, a calendar that accounts for drive time between shoots helps protect that window. ShootPortal&apos;s{" "}
             <Link href="/photography-booking-software">photography booking software</Link> offers clients open times that account for your working hours,
-            buffers, existing shoots, calendar busy times and real drive time. For more on stacking jobs, see{" "}
+            buffers, existing shoots, calendar busy times and driving-route travel times. For more on stacking jobs, see{" "}
             <Link href="/blog/schedule-back-to-back-real-estate-shoots">how to schedule back-to-back real estate shoots</Link>.
           </p>
         </Guide>
@@ -238,7 +238,7 @@ export default async function TwilightTimeCalculatorPage() {
             ctaId="toolpage:twilight-time:final"
             ctx={ctx}
             title="Know when the light is right. Now book the shoot."
-            body="ShootPortal handles the rest of the job: online booking that accounts for drive time, a calendar synced with Google and Outlook, deposits and card payments, and delivery in your branded portal."
+            body="ShootPortal handles the rest of the job: online booking that accounts for drive time, shoots added to your Google or Outlook calendar, deposits and card payments, and delivery in your branded portal."
             secondary={{ href: "/photography-booking-software", label: "Booking software" }}
           />
         </div>

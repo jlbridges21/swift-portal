@@ -227,7 +227,7 @@ export const article: BlogArticle = {
               The <SiteLink href="/real-estate-photo-editor">real estate photo editor</SiteLink> in ShootPortal merges 2
               to 9 bracketed photos in the browser, with auto-align for handheld or drone frames and deghosting for
               things that moved. The merged photo is saved next to the brackets, which are left unchanged. It opens
-              about 40 RAW formats, but RAW brackets merge from the full-size JPEG stored inside each file, so for
+              38 RAW formats, but RAW brackets merge from the full-size JPEG stored inside each file, so for
               heavy highlight recovery Lightroom&apos;s DNG merge holds more latitude. HEIC photos aren&apos;t supported.
             </p>
           </ProductCallout>
@@ -378,7 +378,7 @@ export const article: BlogArticle = {
   related: ["flambient-photography", "real-estate-photography-camera-settings", "twilight-real-estate-photography"],
   cta: {
     title: "Merge, edit and deliver every listing from one project.",
-    body: "Merge HDR brackets in the browser, copy your edit to the whole set, and deliver full-size and MLS-size downloads in a branded gallery that can unlock when the invoice is paid.",
+    body: "Merge HDR brackets in the browser, copy your edit to the whole set, and deliver full-size and MLS-size downloads in a branded gallery that can unlock once the balance is paid.",
     secondaryHref: "/how-it-works",
     secondaryLabel: "See how it works",
   },

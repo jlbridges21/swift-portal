@@ -25,7 +25,7 @@ const FAQ_ITEMS = [
   },
   {
     q: "Will my website rank on Google?",
-    a: "No tool can promise rankings. ShootPortal builds your site the way Google recommends: fast pages, a page per city you serve, structured data, and a sitemap. Search engines are notified when pages change. Connect Google Search Console and the SEO & Visibility dashboard shows which pages Google has indexed and what people searched to find you. Rankings take weeks and depend on your market.",
+    a: "No tool can promise rankings. ShootPortal builds your site the way Google recommends: fast pages, a page per city you serve, structured data, and a sitemap. Bing and other IndexNow search engines are notified of changed pages within about 10 minutes, and once Search Console is connected your sitemap is resubmitted to Google when pages change. Connect Google Search Console and the SEO & Visibility dashboard shows which pages Google has indexed and what people searched to find you. Rankings take weeks and depend on your market.",
   },
   {
     q: "Can I move my existing website and domain?",
@@ -33,7 +33,7 @@ const FAQ_ITEMS = [
   },
   {
     q: "Can I charge clients for property websites?",
-    a: "Yes. ShootPortal builds a property website and a social media kit from every delivered listing. Include them free, or set a price (the defaults are $49 and $29). The agent pays by card or adds it to the invoice, and the money goes to your Stripe account. ShootPortal takes no cut.",
+    a: "Yes. ShootPortal builds a property website and a social media kit for every listing from your photos. Include them free, or set a price (the defaults are $49 and $29). The agent pays by card or adds it to the invoice, and the money goes to your Stripe account. ShootPortal takes no cut.",
   },
   {
     q: "How much does ShootPortal cost?",
@@ -49,11 +49,11 @@ const FAQ_ITEMS = [
   },
   {
     q: "Does ShootPortal handle payments?",
-    a: "Yes. Clients pay deposits and balances by card or wallet (bank payments are optional) through Stripe, straight to your own account. ShootPortal takes 0% of what clients pay. Payment links need no login, receipts go out automatically, and downloads can unlock when the job is paid.",
+    a: "Yes. Clients pay deposits and balances by card, Apple Pay or Google Pay, or ACH bank payment when your Stripe account supports it, straight to your own Stripe account. ShootPortal takes 0% of what clients pay. Payment links need no login, receipts go out automatically, and downloads can stay locked until the project is delivered (a full payment can move it there automatically).",
   },
   {
     q: "What happens to my media?",
-    a: "Photos, video, tours and documents stay organized on each project. Clients download full-size (original), MLS-size (2048px) or ZIP files from your branded portal, and you can share a photo or folder with a link that expires.",
+    a: "Photos, video, tours and documents stay organized on each project. Clients download full-size (original), MLS-size (2048px) or ZIP files from your branded portal (files over 400 MB download on their own, outside the ZIP), and you can share a photo or folder with a link that can expire.",
   },
   {
     q: "How long does setup take?",
@@ -61,7 +61,7 @@ const FAQ_ITEMS = [
   },
   {
     q: "Is there a mobile app?",
-    a: "ShootPortal runs in the browser on any phone, tablet or computer. Your client portal also installs to a phone's Home Screen under your business name and icon, with push notifications. There is no separate App Store download.",
+    a: "ShootPortal runs in the browser on any phone, tablet or computer. Your client portal also installs to a phone's Home Screen under your business name and icon. Owners and admins can turn on push notifications; clients get email and in-app notifications. There is no separate App Store download.",
   },
   {
     q: "Can my team use it, and can I pay them?",

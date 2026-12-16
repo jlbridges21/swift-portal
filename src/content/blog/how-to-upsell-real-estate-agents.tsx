@@ -277,9 +277,9 @@ export const article: BlogArticle = {
           <ProductCallout title="Sell a property website and social kit with every delivery">
             <p>
               In ShootPortal, every delivered listing can become a property website in one of six designs and a Social
-              Media Kit with 5 posts, 3 Stories, a carousel of up to 10 slides and a print flyer with a QR code. Set each to
-              Included, Paid or Off, with an optional bundle price. The agent sees the offer on delivery and pays by card
-              or adds it to the invoice, and the money goes to your Stripe account. Add-ons like drone, twilight and video
+              Media Kit with 5 posts, 3 Stories, a carousel of up to 10 slides and a print flyer with a QR code. Include each
+              one, sell it as a paid add-on with an optional bundle price, or don&apos;t offer it. Once you show the kit
+              to clients, the agent sees the offer in their project and pays by card or adds it to the invoice, and the money goes to your Stripe account. Add-ons like drone, twilight and video
               go in your service catalog, so agents choose them on your booking form and see them in the instant estimate.
               See <SiteLink href="/property-websites">property websites for real estate photographers</SiteLink>.
             </p>

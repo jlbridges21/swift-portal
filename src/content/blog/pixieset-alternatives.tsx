@@ -233,7 +233,7 @@ export const article: BlogArticle = {
             pros={[
               "Full-size, MLS-size (2048px) and ZIP downloads from a branded portal",
               "Downloads can stay locked until the client pays",
-              "Video with frame-pinned review comments, public video pages and an embeddable player",
+              "Video with time-stamped review comments, public video pages and an embeddable player",
               "Matterport, Kuula and CloudPano tours and 3D embeds on the same project",
             ]}
             cons={["No print store or print sales", "No contract templates (it e-signs PDFs you upload)", "Not built for session galleries that clients browse and buy from"]}
@@ -462,11 +462,11 @@ export const article: BlogArticle = {
             heading="ShootPortal is the better Pixieset alternative if:"
             fits={[
               { who: "Clients pay for the job, not prints", why: "Downloads can wait for payment, and 0% of payments goes to us." },
-              { who: "You deliver video every time", why: "Video delivery, frame-pinned review and public video pages are included." },
+              { who: "You deliver video every time", why: "Video delivery, time-stamped review comments and public video pages are included." },
               { who: "Agents need MLS sizes", why: "Full-size, MLS-size (2048px) and ZIP downloads." },
               { who: "You want booking too", why: "Booking, invoices and property websites are in the same plan." },
             ]}
-            notFor={["Portrait, wedding and event photographers who earn on prints and albums.", "Anyone who needs a client favorites and ordering workflow."]}
+            notFor={["Portrait, wedding and event photographers who earn on prints and albums.", "Anyone who needs a proofing workflow where clients order prints or albums from their picks."]}
           />
         </>
       ),
@@ -550,12 +550,12 @@ export const article: BlogArticle = {
     {
       question: "Which Pixieset alternative is best for video delivery?",
       answerText:
-        "Check how each one counts video. Pixieset includes 30 minutes to 5 hours by plan, Pic-Time includes 5GB to 60GB with storage add-ons from $10 a month, and ShootProof includes video up to 4K on paid plans with 50GB on Professional and 150GB on Premium. ShootPortal delivers video with frame-pinned client review, public video pages and an embeddable player on the same project as the photos.",
+        "Check how each one counts video. Pixieset includes 30 minutes to 5 hours by plan, Pic-Time includes 5GB to 60GB with storage add-ons from $10 a month, and ShootProof includes video up to 4K on paid plans with 50GB on Professional and 150GB on Premium. ShootPortal delivers video with time-stamped client review comments, public video pages and an embeddable player on the same project as the photos.",
       answer: (
         <p>
           Check how each one counts video. Pixieset includes 30 minutes to 5 hours by plan, Pic-Time includes 5GB to
           60GB with storage add-ons from $10 a month, and ShootProof includes video up to 4K on paid plans with 50GB on
-          Professional and 150GB on Premium. ShootPortal delivers video with frame-pinned client review, public video
+          Professional and 150GB on Premium. ShootPortal delivers video with time-stamped client review comments, public video
           pages and an embeddable player on the same project as the photos.
         </p>
       ),

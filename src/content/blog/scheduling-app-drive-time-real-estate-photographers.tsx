@@ -159,8 +159,8 @@ export const article: BlogArticle = {
           <ProductCallout title="Let agents book only the times you can actually drive to" href="/signup" linkLabel={ctx.trialDays > 0 ? `Try it free for ${ctx.trialDays} days` : "Try ShootPortal"}>
             <p>
               Set booking to off, optional or required. A chosen time is held for 10 minutes so two clients can&apos;t
-              book it, the calendar shows the drive between shoots, and it syncs with Google Calendar and Outlook. The
-              same request quotes travel by driving distance.
+              book it, the calendar shows the drive between shoots, and confirmed shoots are sent to Google Calendar or Outlook,
+              whose busy times block booking. The same request quotes travel by driving distance.
             </p>
           </ProductCallout>
           <p>

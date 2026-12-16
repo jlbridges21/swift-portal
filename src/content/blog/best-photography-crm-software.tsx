@@ -164,9 +164,9 @@ export const article: BlogArticle = {
           </p>
           <ProductCallout title="In ShootPortal, the website and the CRM are the same system">
             <p>
-              Setup builds your website and a page for each town you serve, up to 1,000. Every Book a Shoot request
-              from those pages lands in the CRM as a client and a project; contact form messages go to a separate Leads
-              view.
+              ShootPortal builds your website and a page for each town you serve, up to 1,000. Every Book a Shoot request
+              from those pages lands in the CRM as a client and a project, and the Contact page uses the same request
+              form, so nothing arrives as a loose email.
             </p>
           </ProductCallout>
           <Figure caption="Real ShootPortal screens: picking service areas by ZIP code and radius (left), and one of the town pages it publishes, with Book a Shoot on the page (right).">
@@ -258,7 +258,7 @@ export const article: BlogArticle = {
               "Your website and up to 1,000 town pages feed requests straight into the CRM",
               "Travel fees by driving distance; optional Instant Booking that accounts for drive time",
               "Clients never create an account, and pay through your own Stripe (0% taken)",
-              "Video review with frame-pinned comments on the same project",
+              "Video review with time-stamped comments on the same project",
             ]}
             cons={[
               "No contract templates (you e-sign your own PDF) and no client questionnaires",
@@ -382,7 +382,7 @@ export const article: BlogArticle = {
               },
               {
                 who: "Commercial and video businesses",
-                why: "Time-stamped video comments, numbered versions and the payment request sit on the same project as the client conversation.",
+                why: "Time-stamped video comments, numbered versions and the payment request sit on the same project, and your messages with the client can be tagged to it.",
               },
             ]}
           />
@@ -461,7 +461,7 @@ export const article: BlogArticle = {
               {
                 who: "Videographers",
                 pick: "ShootPortal",
-                why: "Frame-pinned client comments and numbered versions on the same project as the invoice, with no separate review seat.",
+                why: "Time-stamped client comments and numbered versions on the same project as the invoice, with no separate review seat.",
               },
               {
                 who: "Wedding and portrait sessions",
@@ -574,12 +574,12 @@ export const article: BlogArticle = {
     {
       question: "Can a CRM add clients automatically from my website?",
       answerText:
-        "ShootPortal does. Every Book a Shoot request from your business website or any of your town pages creates the client, or matches an existing client by email, and creates a new project with the address, services and notes. Contact form messages go to a separate Leads view.",
+        "ShootPortal does. Every Book a Shoot request from your business website or any of your town pages creates the client, or matches an existing client by email, and creates a new project with the address, services and notes. The website's Contact page uses the same request form.",
       answer: (
         <p>
           ShootPortal does. Every Book a Shoot request from your business website or any of your town pages creates the
           client, or matches an existing client by email, and creates a new project with the address, services and
-          notes. Contact form messages go to a separate Leads view.
+          notes. The website&apos;s Contact page uses the same request form.
         </p>
       ),
     },

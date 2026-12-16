@@ -52,7 +52,7 @@ const SHOTS: Record<Competitor["slug"], { image: SolutionImageAsset; url: string
   dubsado: {
     image: MEDIA.growth.messages,
     url: "yourbusiness.shootportal.app/dashboard/projects",
-    caption: "Messages live on the project, next to the proposal, payment and shoot events.",
+    caption: "A client's message thread, shown with the project's proposal, payment and shoot events.",
   },
   tonomo: {
     image: MEDIA.booking.settings,
@@ -77,7 +77,7 @@ const SHOTS: Record<Competitor["slug"], { image: SolutionImageAsset; url: string
   "pic-time": {
     image: MEDIA.realEstate.twoSided,
     url: "yourbusiness.shootportal.app/dashboard/projects",
-    caption: "Your estimate next to the agent's proposal, with Approve and Request changes, on the same project as delivery.",
+    caption: "Your estimate next to the agent's view of the official proposal, with Approve and Request changes, on the same project as delivery.",
   },
   "studio-ninja": {
     image: MEDIA.delivery.gallery,

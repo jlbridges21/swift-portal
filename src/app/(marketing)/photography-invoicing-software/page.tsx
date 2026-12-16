@@ -101,11 +101,11 @@ export default async function PhotographyInvoicingSoftwarePage() {
               body={
                 <p>
                   Estimates and proposals are built from line items in your service catalog, with an optional travel fee calculated from the
-                  driving distance. Edits create a new version and the old one is archived, so there is no question about which price was approved. Clients
+                  driving distance. Sending a revised proposal archives the earlier one, so there is no question about which price was approved. Clients
                   approve or request changes in the portal and can download the estimate as a PDF.
                 </p>
               }
-              bullets={["Expiry dates on estimates and proposals", "Deposit terms per proposal: a percentage or a fixed amount", "Option to let clients pay in full instead of a deposit"]}
+              bullets={["A valid-until date shown on each proposal", "Deposit terms per proposal: a percentage or a fixed amount", "Option to let clients pay in full instead of a deposit"]}
               visual={<PaymentFlowDiagram />}
             />
             <FeatureSpotlight
@@ -121,7 +121,7 @@ export default async function PhotographyInvoicingSoftwarePage() {
               }
               bullets={[
                 "Multiple payments per project, such as a deposit and a balance",
-                "Optional bank payments (ACH), and an optional card fee of up to 3%",
+                "Bank payments (ACH) when your Stripe account supports them, and an optional card fee of up to 3%",
                 "Mark cash or check payments as paid",
               ]}
               visual={<ShowcaseImage image={MEDIA.invoicing.clientView} />}
@@ -136,7 +136,7 @@ export default async function PhotographyInvoicingSoftwarePage() {
                   lifetime revenue and outstanding balance for each client, with a filter for clients who owe you.
                 </p>
               }
-              bullets={["Receipt emails to you and the client", "Stripe receipt link, with a payment record PDF as a fallback", "Admin alert when a card payment fails"]}
+              bullets={["Receipt emails to you and the client", "A receipt page and receipt PDF with your logo for every payment", "Admin alert when a card payment fails"]}
               visual={<ShowcaseImage image={MEDIA.invoicing.dashboard} />}
               caption="The payments section of a project. Real ShootPortal screen."
             />
@@ -189,8 +189,9 @@ export default async function PhotographyInvoicingSoftwarePage() {
               q: "Does ShootPortal create PDF invoices?",
               a: (
                 <p>
-                  Estimates and proposals download as PDFs, and each payment has a Stripe receipt (or a payment record PDF). ShootPortal doesn&apos;t
-                  produce separate numbered invoice documents. The &quot;invoice&quot; your client sees is the payment request on their project.
+                  Estimates and proposals download as PDFs, and every payment gets a receipt page and receipt PDF with your logo. Invoices are
+                  itemized payment requests on the project, with line items, discounts, a due date and notes, emailed with a payment link.
+                  ShootPortal doesn&apos;t produce separate numbered invoice PDFs.
                 </p>
               ),
             },
@@ -198,7 +199,7 @@ export default async function PhotographyInvoicingSoftwarePage() {
               q: "How do clients pay?",
               a: (
                 <p>
-                  By card or wallet through Stripe, or by bank (ACH) if you turn it on. You connect your own Stripe account during setup, and payments
+                  By card or wallet through Stripe, or by bank (ACH) if your Stripe account has it turned on. You connect your own Stripe account during setup, and payments
                   go directly to it. Stripe&apos;s standard processing fees apply, and you can pass the card fee to the client, up to 3%.
                 </p>
               ),

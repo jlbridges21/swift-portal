@@ -28,7 +28,7 @@ export const article: BlogArticle = {
   category: "media-delivery",
   authorId: "jackson-bridges",
   publishedAt: "2026-10-15",
-  updatedAt: "2026-12-05",
+  updatedAt: "2026-12-16",
   factsVerifiedAt: "2026-10-15",
   primaryKeyword: "best photo and video delivery platform",
   secondaryKeywords: [
@@ -54,7 +54,7 @@ export const article: BlogArticle = {
     points: [
       <>
         <strong>Best for mixed photo, video and drone jobs: ShootPortal</strong> (our product). Stills, video, tours and
-        3D or map embeds on one branded project, with frame-pinned video comments, numbered versions and downloads that
+        3D or map embeds on one branded project, with time-stamped video comments, numbered versions and downloads that
         can wait for payment.
       </>,
       <>
@@ -326,9 +326,9 @@ export const article: BlogArticle = {
           <h3>The client-facing alternative: review inside the project</h3>
           <p>
             If your reviewers are clients rather than editors, you don&apos;t need a separate review suite. In
-            ShootPortal the client opens the video in your portal, pins a comment to a moment and a spot on the frame,
-            you reply and resolve it, and the new cut lands as the next numbered version. When they approve, the invoice
-            and download are on the same page. It&apos;s included in the plan.
+            ShootPortal the client opens the video in your portal, leaves a comment at a moment (optionally pinned to a
+            spot on the frame), you reply and resolve it, and the new cut lands as the next numbered version. When they
+            approve the deliverable, the invoice and download are on the same page. It&apos;s included in the plan.
           </p>
           <Figure caption="Real ShootPortal screens: your view of version 2 with time-stamped comments and Resolve buttons, and the client commenting from a phone with no app or account.">
             <TwoSidedScreens business="video-review" client="phone-video-review" />
@@ -355,7 +355,7 @@ export const article: BlogArticle = {
             caption="Published video and transfer limits"
             columns={["Platform", "Published per-file limit", "Notes"]}
             rows={[
-              ["ShootPortal", "Not published", "Resumable uploads recover from a dropped connection"],
+              ["ShootPortal", "5 GB per video (MP4, MOV, M4V)", "Resumable uploads recover from a dropped connection; ZIPs skip files over 400 MB"],
               ["Google Drive", "Up to 5 TB", "Storage limited by your Google One plan"],
               ["Frame.io", "Up to 5 TB per asset", "Storage by plan and member count"],
               ["Dropbox Transfer", "2 GB (Basic) to 100 GB (Standard+)", "More on higher business plans"],
@@ -429,7 +429,7 @@ export const article: BlogArticle = {
             highlightColumn={1}
             columns={["Platform", "Category", "Time-coded video comments", "Client approval step", "Takes client payment", "Print store", "Starting paid price"]}
             rows={[
-              ["ShootPortal", "All-in-one client portal", <Yes key="a">Pinned to frame, versions</Yes>, <Yes key="a1">Per item</Yes>, <Yes key="b">Via your Stripe; optional download lock</Yes>, <No key="b1">Paid project delivery instead</No>, ctx.studioMonthly ? `${ctx.studioMonthly}/mo, all features` : "One flat plan"],
+              ["ShootPortal", "All-in-one client portal", <Yes key="a">Time-stamped, versions</Yes>, <Yes key="a1">Per item</Yes>, <Yes key="b">Via your Stripe; optional download lock</Yes>, <No key="b1">Paid project delivery instead</No>, ctx.studioMonthly ? `${ctx.studioMonthly}/mo, all features` : "One flat plan"],
               ["Pixieset", "Gallery", <No key="d">Not found</No>, <Yes key="d1">Favorites / proofing</Yes>, <Yes key="e">Store</Yes>, <Yes key="e1" />, "$10/mo"],
               ["Pic-Time", "Gallery", <No key="f">Not found</No>, "Not stated", <Yes key="g">Store</Yes>, <Yes key="g1" />, "$8/mo"],
               ["ShootProof", "Gallery", <No key="h">Not found</No>, "Not stated", <Yes key="i">Store, invoices</Yes>, <Yes key="i1" />, "$9.99/mo"],
@@ -454,8 +454,8 @@ export const article: BlogArticle = {
       body: (ctx) => (
         <>
           <p>
-            In ShootPortal, delivery is one stage of a project that already holds the estimate, the shoot date, the
-            messages and the payment status. For the client it is one link to watch, comment, approve, pay and download.
+            In ShootPortal, delivery is one stage of a project that already holds the estimate, the shoot date and
+            the payment status. For the client it is one link to watch, comment, approve, pay and download.
             They never create an account: the link in each project email opens their project in your branded portal,
             already signed in.
           </p>
@@ -466,10 +466,12 @@ export const article: BlogArticle = {
               Pix4D and others. That last part matters for drone operators delivering models and maps.
             </li>
             <li>
-              <strong>Large uploads:</strong> resumable, so a big file recovers from a dropped connection.
+              <strong>Large uploads:</strong> videos up to 5 GB each, resumable, so a big file recovers from a dropped
+              connection.
             </li>
             <li>
-              <strong>Downloads:</strong> single files or a ZIP, with photos as full-size originals or MLS size (2048px).
+              <strong>Downloads:</strong> single files or a ZIP (files over 400 MB download on their own), with photos as
+              full-size originals or MLS size (2048px).
             </li>
             <li>
               <strong>Payment:</strong> card, Apple Pay, Google Pay or optional ACH through your own Stripe, with an
@@ -490,15 +492,15 @@ export const article: BlogArticle = {
           </p>
           <ProductCallout title="The automatic parts">
             <p>
-              Client emails go out from your branded templates (hold any of them for review if you prefer), reminders
-              nudge an outstanding review or payment after 24 hours, 3 days or 7 days, and a paid project moves to
-              Delivered and sends the receipt on its own.
+              Client emails go out from your branded templates (when your own action triggers one, you preview it
+              before it sends), reminders nudge an outstanding review or payment after 24 hours, 3 days or 7 days, and
+              a fully paid project moves to Delivered and sends the receipt on its own.
             </p>
           </ProductCallout>
           <InlineCta
             trialDays={ctx.trialDays}
             title="One link for the gallery, the review, the invoice and the download"
-            body="Put one real job through ShootPortal: upload the cut and the stills, collect comments on the frame, post v2, and let downloads open when the balance is paid."
+            body="Put one real job through ShootPortal: upload the cut and the stills, collect time-stamped comments, post v2, and let downloads open when the balance is paid."
           />
           <p>
             Galleries, review rounds and download options are covered in detail on the{" "}
@@ -562,7 +564,7 @@ export const article: BlogArticle = {
             fits={[
               {
                 who: "Videographers selling to businesses",
-                why: "Frame-pinned comments, numbered versions and approval, with the balance collected before the final file downloads.",
+                why: "Time-stamped comments, numbered versions and approval, with the balance collected before the final file downloads.",
               },
               {
                 who: "Drone operators with mixed deliverables",
@@ -581,7 +583,7 @@ export const article: BlogArticle = {
           <PickGrid
             items={[
               { who: "Photo, video and drone per client", pick: "ShootPortal", why: "One portal for review, payment and download across every media type." },
-              { who: "Replacing Replay or Frame.io for clients", pick: "ShootPortal", why: "Frame-pinned comments, versions and approvals included, beside the invoice." },
+              { who: "Replacing Replay or Frame.io for clients", pick: "ShootPortal", why: "Time-stamped comments, versions and approvals included, beside the invoice." },
               { who: "Weddings and portraits with prints", pick: "Pixieset, Pic-Time or ShootProof", why: "Print stores are the core product." },
               { who: "Footage to an outside editor", pick: "Google Drive or WeTransfer", why: "Fast for raw size; no review or payment step." },
             ]}
@@ -637,11 +639,11 @@ export const article: BlogArticle = {
     {
       question: "What is the best photo and video delivery platform?",
       answerText:
-        "For mixed photo, video and drone work, ShootPortal: stills, video, tours and 3D or map embeds on one branded project with frame-pinned video comments, numbered versions, payment through your own Stripe and downloads that can wait for payment. For weddings and portraits with print sales, a gallery like Pixieset, Pic-Time or ShootProof. For editing teams, Frame.io.",
+        "For mixed photo, video and drone work, ShootPortal: stills, video, tours and 3D or map embeds on one branded project with time-stamped video comments, numbered versions, payment through your own Stripe and downloads that can wait for payment. For weddings and portraits with print sales, a gallery like Pixieset, Pic-Time or ShootProof. For editing teams, Frame.io.",
       answer: (
         <p>
           For mixed photo, video and drone work, ShootPortal: stills, video, tours and 3D or map embeds on one branded
-          project with frame-pinned video comments, numbered versions, payment through your own Stripe and downloads that
+          project with time-stamped video comments, numbered versions, payment through your own Stripe and downloads that
           can wait for payment. For weddings and portraits with print sales, a gallery like Pixieset, Pic-Time or
           ShootProof. For editing teams, Frame.io.
         </p>
@@ -685,11 +687,11 @@ export const article: BlogArticle = {
     {
       question: "What is a good Dropbox Replay alternative for client video review?",
       answerText:
-        "ShootPortal. Clients pin comments to a timestamp and a spot on the frame, you reply and resolve them, new cuts become numbered versions, and the client approves, pays and downloads on the same project. It's included in the plan instead of a per-user add-on, and clients don't need an account.",
+        "ShootPortal. Clients pin comments to a timestamp, optionally with a spot on the frame, you reply and resolve them, new cuts become numbered versions, and the client approves, pays and downloads on the same project. It's included in the plan instead of a per-user add-on, and clients don't need an account.",
       answer: (
         <p>
-          ShootPortal. Clients pin comments to a timestamp and a spot on the frame, you reply and resolve them, new cuts
-          become numbered versions, and the client approves, pays and downloads on the same project. It&apos;s included in
+          ShootPortal. Clients pin comments to a timestamp, optionally with a spot on the frame, you reply and resolve
+          them, new cuts become numbered versions, and the client approves, pays and downloads on the same project. It&apos;s included in
           the plan instead of a per-user add-on, and clients don&apos;t need an account.
         </p>
       ),
@@ -697,11 +699,12 @@ export const article: BlogArticle = {
     {
       question: "Can clients pay before downloading their photos and videos?",
       answerText:
-        "Gallery platforms sell prints and downloads through a store. ShootPortal can hold downloads until the final project payment, while clients still view everything, and opens them automatically when they pay. File transfer and video review tools generally have no payment step.",
+        "Gallery platforms sell prints and downloads through a store. ShootPortal can hold downloads until the project is delivered, while clients still view everything, and with payment automation on, paying the full balance opens them automatically. File transfer and video review tools generally have no payment step.",
       answer: (
         <p>
-          Gallery platforms sell prints and downloads through a store. ShootPortal can hold downloads until the final
-          project payment, while clients still view everything, and opens them automatically when they pay. File
+          Gallery platforms sell prints and downloads through a store. ShootPortal can hold downloads until the project is
+          delivered, while clients still view everything, and with payment automation on, paying the full balance opens
+          them automatically. File
           transfer and video review tools generally have no payment step.
         </p>
       ),
@@ -722,7 +725,7 @@ export const article: BlogArticle = {
   related: ["best-real-estate-photography-delivery-software", "how-to-send-large-video-files-to-clients", "google-drive-vs-dropbox-photo-delivery"],
   cta: {
     title: "One link for review, payment and delivery.",
-    body: "Upload photos, video and 3D or map embeds, collect frame-pinned comments across versions, get paid to your own Stripe, and turn the best delivered work into portfolio and town-page content in one click.",
+    body: "Upload photos, video and 3D or map embeds, collect time-stamped comments across versions, get paid to your own Stripe, and turn the best delivered work into portfolio and town-page content in one click.",
     secondaryHref: "/#product-demo",
     secondaryLabel: "Watch the demo",
   },

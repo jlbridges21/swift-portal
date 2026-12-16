@@ -315,7 +315,7 @@ export const article: BlogArticle = {
           </p>
           <ul>
             <li>
-              <strong>Estimates and invoices:</strong> proposals with versions and expiry dates, and an invoice editor
+              <strong>Estimates and invoices:</strong> proposals with versions and valid-until dates, and an invoice editor
               that starts from the approved line items. See our guide to{" "}
               <BlogLink slug="photography-estimate-software">photography estimate software</BlogLink>.
             </li>

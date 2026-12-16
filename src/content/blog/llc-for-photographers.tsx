@@ -295,8 +295,8 @@ export const article: BlogArticle = {
           />
           <ProductCallout title="Put the LLC's name on every quote, invoice and W-9">
             <p>
-              ShootPortal sends branded quotes and invoices under your business name, takes card and ACH payments into
-              your own Stripe account, and generates your W-9 to send through an encrypted link.
+              ShootPortal sends branded quotes and invoices under your business name, takes card payments (and ACH, if
+              your Stripe account has it turned on) into your own Stripe account, and generates your W-9 to send through an encrypted link.
             </p>
           </ProductCallout>
           <p>

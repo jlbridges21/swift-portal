@@ -104,7 +104,7 @@ export default async function LocalSeoPage() {
               body={
                 <p>
                   Each page leads with the services people search for, like &ldquo;Real estate photography in Orange Beach, AL&rdquo;, then
-                  covers what you offer there, your work nearby, client reviews, an FAQ, and a Book a Shoot button. The copy comes from a
+                  covers what you offer there, your work nearby, your client testimonials, an FAQ, and a Book a Shoot button. The copy comes from a
                   library written for media businesses and only mentions services you sell. Add your own local notes to make any page stronger.
                 </p>
               }
@@ -170,8 +170,9 @@ export default async function LocalSeoPage() {
               title="Set up your profile and collect more reviews"
               body={
                 <p>
-                  A step-by-step guide walks you through creating or improving your Google Business Profile. Save your review link and ShootPortal
-                  makes a QR code you can download and print, so clients can leave a review in seconds.
+                  A step-by-step guide walks you through creating or improving your Google Business Profile. Connect the Google account that
+                  manages your verified profile to edit it, reply to reviews, and publish posts and photos from ShootPortal. Save your review
+                  link and ShootPortal makes a QR code you can download and print, so clients can leave a review in seconds.
                 </p>
               }
               visual={<AppWindow image={MEDIA.growth.seoGoogleBusiness} url="yourbusiness.shootportal.app/admin/sites/seo?tab=gbp" />}
@@ -202,8 +203,8 @@ export default async function LocalSeoPage() {
               q: "How fast will I show up on Google?",
               a: (
                 <p>
-                  Your website and city pages are live, and search engines are notified, about 10 minutes after you set them up. Getting indexed
-                  usually takes days, and ranking takes weeks or longer depending on your market. Connect Search Console to watch it happen.
+                  Your website and city pages are live as soon as you save. Bing and other IndexNow engines are notified within about 10
+                  minutes, and Google reads your sitemap (resubmitted for you once Search Console is connected). Getting indexed usually takes days, and ranking takes weeks or longer depending on your market. Connect Search Console to watch it happen.
                 </p>
               ),
             },
@@ -221,7 +222,7 @@ export default async function LocalSeoPage() {
             },
             {
               q: "Can ShootPortal manage my Google Business Profile?",
-              a: <p>Today ShootPortal gives you a step-by-step setup guide and a review link with a QR code. You manage the profile itself on Google.</p>,
+              a: <p>Yes, once you connect the Google account that manages your verified profile. You can edit your business details, hours, categories and service areas, reply to reviews, publish posts and photos, and see profile performance from ShootPortal. Before connecting, you still get a step-by-step setup guide and a review link with a QR code.</p>,
             },
           ]}
           keepReading={{ articles: PAGE.relatedArticles }}

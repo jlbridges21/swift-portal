@@ -35,7 +35,7 @@ export const article: BlogArticle = {
   category: "drone-business",
   authorId: "jackson-bridges",
   publishedAt: "2026-10-15",
-  updatedAt: "2026-12-05",
+  updatedAt: "2026-12-16",
   factsVerifiedAt: "2026-10-15",
   primaryKeyword: "how to start a drone photography business",
   secondaryKeywords: [
@@ -102,7 +102,7 @@ export const article: BlogArticle = {
         One shortcut up front: you don&apos;t need to stitch together a website builder, a booking tool, an invoicing
         app, a file-sharing service and a video review tool. ShootPortal (our product) gives a new drone business a
         website with a page for every town you serve, a Book a Shoot form with instant estimates, optional online
-        booking, payments, branded delivery and frame-accurate video review on one subscription.
+        booking, payments, branded delivery and time-stamped video review on one subscription.
       </p>
       <Callout tone="note" title="Not legal or tax advice">
         <p>
@@ -455,10 +455,10 @@ export const article: BlogArticle = {
           <p>
             ShootPortal builds your website during setup from your services and branding, in one of six designs
             (Modern, Luxury, Cinematic, Studio, Architectural or Minimal), and it&apos;s live at your ShootPortal address
-            right away. You get Home, Portfolio, Services, About, FAQ, Service Areas, Contact and Book a Shoot pages, a
-            hero photo or video, up to 24 testimonials and your social links. Connect your own domain, and add up to 30
+            right away. You get Home, Portfolio, Services, Contact and Book a Shoot pages, optional About, FAQ and Service
+            Areas pages, a hero photo or video, up to 24 testimonials and your social links. Connect your own domain, and add up to 30
             redirects if you&apos;re moving from an old site. Delivered jobs show up as portfolio suggestions, so adding
-            fresh work takes one click, and addresses and client names are never shown. See the{" "}
+            fresh work means picking the frames and publishing, and addresses and client names are never shown. See the{" "}
             <SiteLink href="/real-estate-photography-website">website builder</SiteLink> for the designs.
           </p>
           <h3>A page for every town you serve</h3>
@@ -474,9 +474,10 @@ export const article: BlogArticle = {
             In ShootPortal, enter your ZIP code and a radius of 10 to 100 miles (or add towns by name), choose from U.S.
             Census town lists, and publish a page for each, up to 1,000 cities. Copy comes from a written template library
             (no AI) and mentions only services you sell. Behind the scenes, every site gets a sitemap, structured data
-            for your business, services and FAQs, and instant change notices to Bing and other IndexNow engines; Google
-            reads your sitemap. The SEO &amp; Visibility dashboard shows every published page with its index status and,
-            once you connect Google Search Console, your clicks, impressions and top searches. Nothing can promise
+            for your business, services and FAQs, and change notices to Bing and other IndexNow engines, sent in batches
+            about every 10 minutes. Once you connect Google Search Console, your sitemap is resubmitted to Google when
+            pages change, and the SEO &amp; Visibility dashboard shows each page&apos;s index status plus your clicks,
+            impressions and top searches. Nothing can promise
             rankings, but this is the groundwork that helps you get found. Learn more about{" "}
             <SiteLink href="/local-seo-for-photographers">local SEO for photographers</SiteLink>.
           </p>
@@ -586,13 +587,14 @@ export const article: BlogArticle = {
             <BlogLink slug="how-to-send-large-video-files-to-clients">how to send large video files to clients</BlogLink>{" "}
             compares the options.
           </p>
-          <Figure caption="Real ShootPortal screen: video review on the client's phone. They pin comments to the exact moment and a point on the frame, and approve or request changes, with no app to install.">
+          <Figure caption="Real ShootPortal screen: video review on the client's phone. They pin comments to the exact moment, optionally marking a point on the frame, with no app to install.">
             <PhoneScreen view="phone-video-review" />
           </Figure>
           <p>
             Feedback by email (&quot;around 40 seconds, the pan feels fast&quot;) is slow to act on. In ShootPortal,
-            clients leave time-stamped comments pinned to the frame, you reply and resolve them, and each deliverable is
-            approved version by version, on the same project as the invoice and the files. Finished films can also go
+            clients leave time-stamped comments, optionally marking a spot on the frame, you reply and resolve them and
+            upload numbered versions, and the client approves the deliverable on the same project as the invoice and the
+            files. Finished films can also go
             out on a public video page or an embeddable player.
           </p>
           <h3>One system or five tools?</h3>
@@ -708,7 +710,8 @@ export const article: BlogArticle = {
             Growth usually comes in order: raise prices and drop work that doesn&apos;t fit, outsource editing or add a
             second pilot for overflow, then add a specialty once you&apos;ve trained for it. Each step is easier if every
             job already follows the same workflow. ShootPortal staff accounts are not limited and come with permission
-            presets, so an editor never sees the money, and booking can offer the best combined times across your team.
+            presets, so an editor never sees the money, and booking can give each open time to the best-placed pilot on
+            your team.
           </p>
           <KeyTakeaways
             items={[

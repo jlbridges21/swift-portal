@@ -132,7 +132,7 @@ export const SOLUTION_PAGES: readonly SolutionPage[] = [
     navDescription: "Listing shoots, from agent request to MLS download.",
     seoTitle: "Real Estate Photography Software for Listings",
     description:
-      "Real estate photography software for listing shoots: agent records, travel fees, deposits, MLS-size downloads after payment and property websites to sell.",
+      "Real estate photography software for listing shoots: agent records, travel fees, deposits, MLS-size downloads you can lock until paid, and property websites to sell.",
     primaryKeyword: "real estate photography software",
     secondaryKeywords: [
       "real estate photography business software",
@@ -226,7 +226,7 @@ export const SOLUTION_PAGES: readonly SolutionPage[] = [
     navDescription: "Galleries, review rounds, and paid downloads.",
     seoTitle: "Photo and Video Delivery Software",
     description:
-      "Photo and video delivery with branded galleries, time-stamped video review, full-size or MLS downloads, and optional unlock after payment. Try it free.",
+      "Photo and video delivery with branded galleries, time-stamped video review, full-size or MLS downloads, and downloads that unlock on full payment. Free trial.",
     primaryKeyword: "photo and video delivery software",
     secondaryKeywords: [
       "photo delivery software",
@@ -250,7 +250,7 @@ export const SOLUTION_PAGES: readonly SolutionPage[] = [
     navDescription: "From client request to confirmed shoot.",
     seoTitle: "Photography Booking Software: Instant Booking",
     description:
-      "Clients pick a real open time, checked against your hours, drive time and Google or Outlook calendar, with an instant estimate. Free trial.",
+      "Clients request a shoot, get an instant estimate, then pick a real open time checked against your hours, drive time and Google or Outlook calendar.",
     primaryKeyword: "photography booking software",
     secondaryKeywords: [
       "photography scheduling software",
@@ -297,7 +297,7 @@ export const SOLUTION_PAGES: readonly SolutionPage[] = [
     navDescription: "Time-stamped client feedback and versions.",
     seoTitle: "Video Review and Approval Software for Clients",
     description:
-      "Video review software where clients leave time-stamped comments pinned to the frame, you post new versions, and approved videos are delivered. Free trial.",
+      "Video review software where clients leave time-stamped comments, you post new versions, and clients approve the final cut in their portal. Free trial.",
     primaryKeyword: "video review and approval software",
     secondaryKeywords: [
       "video approval software",
@@ -368,7 +368,7 @@ export const SOLUTION_PAGES: readonly SolutionPage[] = [
     navDescription: "Staff, team schedules and pay statements.",
     seoTitle: "Photography Team Scheduling & Pay Software",
     description:
-      "Add photographers and editors with their own permissions, book shoots across your team, and pay them with pay plans, statements and pay stub PDFs.",
+      "Add photographers and editors with their own permissions, book shoots across your team, and pay photographers with pay plans, statements and pay stub PDFs.",
     primaryKeyword: "photography team management software",
     secondaryKeywords: [
       "pay photographers per shoot",
@@ -410,10 +410,10 @@ export const SOLUTION_PAGES: readonly SolutionPage[] = [
     slug: "real-estate-photo-editor",
     path: "/real-estate-photo-editor",
     navTitle: "Photo editor",
-    navDescription: "RAW files and HDR merge in the browser.",
+    navDescription: "Opens RAW files and merges HDR in the browser.",
     seoTitle: "Real Estate Photo Editor: RAW & HDR Merge",
     description:
-      "Edit listing photos in the browser: RAW files from about 40 formats, HDR merge of bracketed shots, batch adjustments, and saving back to the project.",
+      "Edit listing photos in the browser: open RAW files from 38 camera formats via their embedded JPEG, merge HDR brackets, paste edits across a batch, save to the project.",
     primaryKeyword: "real estate photo editing software",
     secondaryKeywords: [
       "HDR merge online",

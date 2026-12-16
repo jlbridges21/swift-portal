@@ -52,8 +52,8 @@ export default async function RealEstatePhotographySoftwarePage() {
           }
           subtitle={
             <>
-              Agents request a shoot for a listing and see your price, travel fee included. They pay before they download MLS-ready
-              files, and you can sell them a property website for the same listing.
+              Agents request a shoot for a listing and see your price, travel fee included. Lock downloads until they pay, then they get
+              MLS-ready files, and you can sell them a property website for the same listing.
             </>
           }
           ctaId={cta("hero")}
@@ -89,7 +89,7 @@ export default async function RealEstatePhotographySoftwarePage() {
           intro="A narrated one-minute walkthrough of the real app: the agent's request and instant estimate, the proposal, the shoot on your calendar, payment, and the final download. Tap any step to jump to it."
           video={MEDIA.realEstate.demo}
           points={[
-            "The agent books your listing package on your branded portal",
+            "The agent requests your listing package on your branded portal",
             "You send the proposal and the agent approves it",
             "The agent pays by card, then downloads full-size or MLS-size files",
           ]}
@@ -126,7 +126,7 @@ export default async function RealEstatePhotographySoftwarePage() {
               title="A quote for the listing, with the drive priced in"
               body={
                 <p>
-                  The agent requests a shoot with the property address, a service from your catalog, a preferred date, and access notes.
+                  The agent requests a shoot with the property address, a service from your catalog, a preferred date, and project notes.
                   A preliminary estimate goes out right away, with a travel fee from the driving distance: per mile with free miles, or by
                   distance tiers, with an optional cap. The agent approves your proposal online and picks a shoot time.
                 </p>
@@ -150,7 +150,7 @@ export default async function RealEstatePhotographySoftwarePage() {
                 <p>
                   Take a deposit when the agent approves and the balance later, or the full amount. The agent pays by card straight to
                   your own Stripe account. Turn on payment-gated downloads and the agent can preview everything right away, while the
-                  downloads open once the final payment clears.
+                  downloads open once the final payment clears and the project moves to Delivered.
                 </p>
               }
               bullets={[
@@ -186,7 +186,7 @@ export default async function RealEstatePhotographySoftwarePage() {
             </li>
             <li className="flex gap-2.5">
               <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#4F46E5]" aria-hidden />
-              <span>Each agent&apos;s branding is saved, and there is an unbranded, MLS-safe version</span>
+              <span>Each agent&apos;s branding is saved, and one switch makes the site unbranded for MLS rules</span>
             </li>
             <li className="flex gap-2.5">
               <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#4F46E5]" aria-hidden />
@@ -227,7 +227,7 @@ export default async function RealEstatePhotographySoftwarePage() {
               q: "How are travel fees calculated?",
               a: (
                 <p>
-                  From the driving distance between your base and the listing. Charge per mile after a number of free miles, or set
+                  From the driving distance between your business address and the listing. Charge per mile after a number of free miles, or set
                   distance tiers, with an optional cap. The fee is added to the preliminary estimate the agent sees.
                 </p>
               ),
@@ -250,8 +250,9 @@ export default async function RealEstatePhotographySoftwarePage() {
               q: "Can I sell property websites to agents?",
               a: (
                 <p>
-                  Yes. Set the property website and the Social Media Kit to Included, Paid, or Off. Paid add-ons default to $49 and $29,
-                  and you can change the prices or offer a bundle. The agent sees the offer on the delivered listing. Selling is off until
+                  Yes. Set the property website and the Social Media Kit to Included or Paid, and choose per project whether each is offered.
+                  Paid add-ons default to $49 and $29, and you can change the prices or offer a bundle. The agent sees the offer on the
+                  delivered listing. Selling is off until
                   you turn it on.
                 </p>
               ),

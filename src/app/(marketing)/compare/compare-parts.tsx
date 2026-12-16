@@ -206,7 +206,7 @@ export function SwitchSteps({ note }: { note: string }) {
     },
     {
       title: "Bring your payment history",
-      body: "Import past payments from a Stripe or spreadsheet CSV (Square, PayPal, QuickBooks), so your revenue history carries over.",
+      body: "Import past payments from a Stripe export or any spreadsheet CSV (for example from Square, PayPal or QuickBooks), so your revenue history carries over.",
     },
     {
       title: "Keep your domain",

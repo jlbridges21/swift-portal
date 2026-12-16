@@ -301,9 +301,9 @@ export const article: BlogArticle = {
           </Figure>
           <ProductCallout title="Video review that keeps revision rounds short">
             <p>
-              In ShootPortal, clients leave comments pinned to the exact moment and frame, you reply and resolve them,
-              and each deliverable is approved version by version, on the same project as the quote, invoice and
-              delivery. It&apos;s included in the plan, so you&apos;re not paying for a separate review tool to protect a
+              In ShootPortal, clients leave time-stamped comments, optionally marking a point on the frame, you reply
+              and resolve them across numbered versions, and the client approves the finished deliverable on the same
+              project as the quote, invoice and delivery. It&apos;s included in the plan, so you&apos;re not paying for a separate review tool to protect a
               $150 add-on.
             </p>
           </ProductCallout>
@@ -415,8 +415,8 @@ export const article: BlogArticle = {
             chasing payment. Track real hours for a few weeks before you trust your estimates.
           </p>
           <p>
-            Some of that time is easy to win back. ShootPortal&apos;s photo editor opens about 40 RAW formats, including
-            DJI DNG, by editing the full-size image stored in the file (the RAW original is kept), merges 2 to 9 bracketed
+            Some of that time is easy to win back. ShootPortal&apos;s photo editor opens 38 RAW formats, including
+            DJI DNG, by editing the full-size JPEG stored in the file (the RAW original is kept), merges 2 to 9 bracketed
             exposures into HDR, copies adjustments across a batch and saves straight to the client&apos;s gallery, with no
             export and re-upload.
           </p>
@@ -539,8 +539,8 @@ export const article: BlogArticle = {
           </Figure>
           <p>
             In ShootPortal, the travel fee comes from the real driving distance to the site: per mile after free miles
-            (one way or round trip) or by distance tiers, with an optional maximum, measured from your business or the
-            assigned pilot. Addresses outside your service area can require a quote. The fee appears on the
+            (one way or round trip) or by distance tiers, with an optional maximum, measured from your business
+            address. Addresses outside your service area can require a quote. The fee appears on the
             client&apos;s instant estimate, and the same drive times protect your schedule. If you turn on Instant
             Booking (optional; many pilots prefer to confirm flights themselves), open times already allow for real
             drive time between sites. See how it works on the{" "}
@@ -576,8 +576,8 @@ export const article: BlogArticle = {
             Agents turn your aerials into marketing anyway. In ShootPortal, the delivered photos, video and tours become a
             property website in one of six designs (Modern, Luxury, Coastal, Architectural, Showcase or Editorial) and a
             Social Media Kit with 5 posts, 3 Stories, a carousel of up to 10 slides and a print flyer with a QR code. Set
-            each to Included, Paid or Off; the defaults are $49 and $29, with an optional bundle price and overrides per
-            project. The agent sees the offer on delivery, pays by card or adds it to the invoice, and the money goes to
+            each as included, paid or not offered; the defaults are $49 and $29, with an optional bundle price and overrides per
+            project. Once you turn on showing the kit to clients, the agent sees the offer in their portal, pays by card or adds it to the invoice, and the money goes to
             you.
           </p>
           <Figure caption="Real ShootPortal screen: the property website editor, with six designs and a live preview built from the listing's delivered media.">
@@ -654,7 +654,7 @@ export const article: BlogArticle = {
               travel fee from driving distance, so the same site gets the same fee every time.
             </li>
             <li>
-              <strong>Scope is written down.</strong> Estimates have versions, an expiry date and a PDF, and the client
+              <strong>Scope is written down.</strong> Estimates have versions, a valid-until date and a PDF, and the client
               approves or requests changes online.
             </li>
             <li>
@@ -664,11 +664,11 @@ export const article: BlogArticle = {
             </li>
             <li>
               <strong>Scheduling your way.</strong> Instant Booking can be off, optional or required. Or offer up to three
-              checked times, or propose one the client accepts or asks to change. Confirmed flights sync with Google
-              Calendar or Outlook, with drive time between shoots on your calendar.
+              checked times, or propose one the client accepts or asks to change. Confirmed flights are added to Google
+              Calendar or Outlook (one way), with drive time between shoots on your calendar.
             </li>
             <li>
-              <strong>Revisions stay on the frame</strong> with time-stamped comments and versioned approvals.
+              <strong>Revisions stay on the frame</strong> with time-stamped comments on numbered versions and client approval.
             </li>
           </ul>
           <Figure caption="ShootPortal's features at each stage of a job.">
@@ -829,12 +829,12 @@ export const article: BlogArticle = {
     {
       question: "How do I keep drone video revisions from eating my margin?",
       answerText:
-        "State how many revision rounds are included, then collect feedback in one place. ShootPortal's video review lets clients pin comments to a moment and a point on the frame; you reply and resolve each note, and each version is approved on the same project as the invoice, with no separate review tool to pay for.",
+        "State how many revision rounds are included, then collect feedback in one place. ShootPortal's video review lets clients pin comments to a moment, optionally marking a point on the frame; you reply and resolve each note, and the client approves the finished video on the same project as the invoice, with no separate review tool to pay for.",
       answer: (
         <p>
           State how many revision rounds are included, then collect feedback in one place. ShootPortal&apos;s video
-          review lets clients pin comments to a moment and a point on the frame; you reply and resolve each note, and
-          each version is approved on the same project as the invoice, with no separate review tool to pay for.
+          review lets clients pin comments to a moment, optionally marking a point on the frame; you reply and resolve
+          each note, and the client approves the finished video on the same project as the invoice, with no separate review tool to pay for.
         </p>
       ),
     },
@@ -846,7 +846,7 @@ export const article: BlogArticle = {
   ],
   cta: {
     title: "Quote every flight the same way, and keep the margin you priced in.",
-    body: "Turn your rate card into instant estimates with driving-distance travel fees, take the deposit on approval, run video revisions on the frame, and sell listing marketing on real estate jobs. ShootPortal takes 0% of your payments.",
+    body: "Turn your rate card into instant estimates with driving-distance travel fees, take the deposit on approval, run video revisions with time-stamped comments, and sell listing marketing on real estate jobs. ShootPortal takes 0% of your payments.",
     secondaryHref: "/how-it-works",
     secondaryLabel: "See how it works",
   },

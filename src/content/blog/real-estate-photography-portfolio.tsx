@@ -273,8 +273,8 @@ export const article: BlogArticle = {
           </p>
           <ProductCallout title="Build your portfolio from work you've already delivered">
             <p>
-              In ShootPortal, delivered projects show up as portfolio suggestions. One click publishes the photos you
-              choose to your website&apos;s portfolio and to the matching town page, and property addresses and client
+              In ShootPortal, delivered projects show up as portfolio suggestions. Choose the photos, publish, and they
+              appear in your website&apos;s portfolio and on the matching town page, and property addresses and client
               names are never shown. The Book a Shoot page with an instant estimate sits on the same site.
             </p>
           </ProductCallout>
@@ -286,7 +286,7 @@ export const article: BlogArticle = {
             title="Publish a portfolio from your last few deliveries"
             body={
               <>
-                Pick your best delivered photos, publish them to your portfolio and town pages in a click, and put a Book a
+                Pick your best delivered photos, publish them to your portfolio and town pages, and put a Book a
                 Shoot page with an instant estimate right next to them.
               </>
             }
@@ -357,7 +357,7 @@ export const article: BlogArticle = {
   related: ["how-to-photograph-real-estate", "instagram-for-real-estate-photographers", "how-to-get-reviews-from-real-estate-agents"],
   cta: {
     title: "A portfolio that books shoots",
-    body: "Publish your best delivered work to your website and town pages in a click, with testimonials and a Book a Shoot page with an instant estimate.",
+    body: "Publish your best delivered work to your website and town pages, with testimonials and a Book a Shoot page with an instant estimate.",
     secondaryHref: "/how-it-works",
     secondaryLabel: "See how it works",
   },

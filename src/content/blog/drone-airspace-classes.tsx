@@ -379,7 +379,7 @@ export const article: BlogArticle = {
   related: ["laanc-explained", "part-107-study-guide", "how-to-get-part-107-license"],
   cta: {
     title: "Know the airspace. Let the admin run itself.",
-    body: "Clients request the shoot and see an instant estimate with travel, you book it around real drive time, and the finished aerials go out in a branded gallery that unlocks downloads when the invoice is paid.",
+    body: "Clients request the shoot and see an instant estimate with travel, you book it around real drive time, and the finished aerials go out in a branded gallery that unlocks downloads once the balance is paid.",
     secondaryHref: "/how-it-works",
     secondaryLabel: "See how it works",
   },

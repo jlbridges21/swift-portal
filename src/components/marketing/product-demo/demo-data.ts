@@ -210,9 +210,9 @@ export const DEMO_TABS = [
   {
     id: "messages",
     label: "Messages",
-    headline: "Keep conversations with the project.",
+    headline: "Keep every client conversation in one thread.",
     blurb:
-      "Client communication stays connected to the job so you can quickly see what was requested, changed, or approved.",
+      "Each client has one message thread, and messages can be tagged to a job so you can quickly see what was requested, changed, or approved.",
   },
   {
     id: "media",

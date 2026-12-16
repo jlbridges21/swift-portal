@@ -498,7 +498,7 @@ export const RESOURCE_CONTENT: Record<ResourceId, ResourceContent> = {
     ],
     productBridge: {
       title: "Keep the shoot details with the listing",
-      body: "In ShootPortal, the agent's request (address, service, preferred date, and access notes) lands as a project with the shoot time, messages, and delivery on the same record, so shoot-day details aren't buried in a text thread.",
+      body: "In ShootPortal, the agent's request (address, services, preferred date, and project notes) lands as a project with the shoot time and delivery on the same record, and your messages with that agent stay in their portal, so shoot-day details aren't buried in a text thread.",
     },
   },
   "drone-photography-business-plan": {
@@ -685,7 +685,7 @@ export const RESOURCE_CONTENT: Record<ResourceId, ResourceContent> = {
           },
           {
             type: "p",
-            text: "The request becomes a project and a client record, so you can ask the follow-up questions from this list in the project's messages, or send the free form below as an attachment. ShootPortal's [client portal for photographers](/photography-client-portal) keeps those messages, the files, and the delivery for that job in one place.",
+            text: "The request becomes a project and a client record, so you can ask the follow-up questions from this list in a message to that client (messages are text only), or email them the free form below. ShootPortal's [client portal for photographers](/photography-client-portal) keeps your messages with the client, the project files, and the delivery in one place.",
           },
         ],
       },
@@ -721,7 +721,7 @@ export const RESOURCE_CONTENT: Record<ResourceId, ResourceContent> = {
     ],
     productBridge: {
       title: "Collect project details as the request comes in",
-      body: "ShootPortal's branded request form captures the client's contact details, address, chosen service, preferred date, and notes, and creates the project and client record automatically, with messages and files staying on that project.",
+      body: "ShootPortal's branded request form captures the client's contact details, address, chosen service, preferred date, and notes, and creates the project and client record automatically, so the project's files and your messages with that client stay in one portal.",
     },
   },
   "photography-project-workflow-checklist": {
@@ -756,7 +756,7 @@ export const RESOURCE_CONTENT: Record<ResourceId, ResourceContent> = {
     ],
     productBridge: {
       title: "Run every stage on one project",
-      body: "ShootPortal follows the same workflow: request, estimate, schedule, shoot, review, pay, deliver. Some hand-offs run on their own, like creating the project from a request or moving it to Delivered when payment clears, and every step stays on one record.",
+      body: "ShootPortal follows the same workflow: request, estimate, schedule, shoot, review, pay, deliver. Some hand-offs run on their own, like creating the project from a request or moving it to Delivered when the final payment clears, and every step stays on one record.",
     },
   },
 };

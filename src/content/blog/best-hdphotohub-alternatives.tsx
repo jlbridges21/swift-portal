@@ -372,7 +372,7 @@ export const article: BlogArticle = {
                 "Flat monthly, every feature",
                 <Yes key="c">Optional</Yes>,
                 <Yes key="d">Six designs plus social kit; include or sell</Yes>,
-                <Yes key="d2">Frame-pinned comments, numbered versions</Yes>,
+                <Yes key="d2">Time-stamped comments, numbered versions</Yes>,
                 "Staff accounts not limited, more than two dozen permissions",
               ],
               ["Aryeo", "Free Lite; Pro $49 to $179/mo", "Not stated", "Marketing center on Pro", "Not stated", "1, 3 or 5 by Pro tier"],
@@ -436,7 +436,7 @@ export const article: BlogArticle = {
               "Optional Instant Booking that allows for real drive time, or offer up to 3 checked times",
               "Instant estimate with travel fees by driving distance",
               "Property website, social posts, Stories, carousel and print flyer per listing, included or sold to agents",
-              "Browser photo editor (about 40 RAW formats, HDR merge of 2 to 9 brackets) and frame-pinned video review",
+              "Browser photo editor (38 RAW formats, HDR merge of 2 to 9 brackets) and time-stamped video review",
             ]}
             cons={["Payments run through Stripe only: no Square, tips or promo codes", "No video reels in the social kit"]}
           >
@@ -588,7 +588,7 @@ export const article: BlogArticle = {
               in one of six designs, live at your ShootPortal address right away, with your own domain and up to 30
               redirects when you&apos;re ready. Then you enter your ZIP and a radius, and ShootPortal publishes a page
               for each town you serve, up to 1,000. Each page names only the services you sell and shows local portfolio
-              work, reviews, an FAQ and Book a Shoot. Delivered projects show up as portfolio suggestions, and one click
+              work, your testimonials, an FAQ and Book a Shoot. Delivered projects show up as portfolio suggestions, and one click
               puts the photos on your portfolio and the matching town page (addresses and client names are never shown).
             </p>
             <Figure caption="A service area page for one town: its own headline, local copy and a Book a Shoot button.">
@@ -616,16 +616,16 @@ export const article: BlogArticle = {
             <ul>
               <li>
                 <strong>Marketing you can sell.</strong> Property websites in six designs (Modern, Luxury, Coastal,
-                Architectural, Showcase, Editorial) with an unbranded MLS-safe version, plus 5 posts, 3 Stories, a
-                carousel and a print flyer with a QR code. Set each to Included, Paid or Off; the agent pays by card or
-                on the invoice, and the money goes to you.
+                Architectural, Showcase, Editorial) with an unbranded switch for MLS use, plus 5 posts, 3 Stories, a
+                carousel and a print flyer with a QR code. Offer each as included or as a paid add-on; the agent pays by
+                card or on the invoice, and the money goes to you.
               </li>
               <li>
-                <strong>Video review on the frame.</strong> Time-stamped comments pinned to the frame across numbered
-                versions, with replies and approvals.
+                <strong>Time-stamped video review.</strong> Comments at the exact second, optionally pinned to a spot on
+                the frame, across numbered versions, with replies. Clients approve each deliverable in their portal.
               </li>
               <li>
-                <strong>Finals fixed in place.</strong> The browser editor opens about 40 RAW formats by editing the
+                <strong>Finals fixed in place.</strong> The browser editor opens 38 RAW formats by editing the
                 full-size image stored in the file (the RAW original is kept) and merges 2 to 9 brackets into HDR.
               </li>
             </ul>
@@ -638,8 +638,8 @@ export const article: BlogArticle = {
             <h3>The record behind the download page</h3>
             <p>
               A download page gets files to an agent fast. What it can&apos;t show is the business around it. In
-              ShootPortal, the estimate, shoot time, messages, review status, marketing kit and payments all live on one
-              project, and clients see the same project from their side, in your branding, without an account. Our
+              ShootPortal, the estimate, shoot time, review status, marketing kit and payments all live on one
+              project, your client messages can be tagged to it, and clients see the same project from their side, in your branding, without an account. Our
               guide to <BlogLink slug="best-photography-client-portals">photography client portals</BlogLink> compares
               that client view across ten tools.
             </p>
@@ -733,7 +733,7 @@ export const article: BlogArticle = {
               {
                 who: "Video clients want revisions",
                 pick: "ShootPortal video review",
-                why: "Frame-pinned comments, numbered versions and approvals on the same project as payment.",
+                why: "Time-stamped comments, numbered versions and approvals on the same project as payment.",
               },
             ]}
           />
@@ -857,12 +857,12 @@ export const article: BlogArticle = {
     {
       question: "Can I review video with clients in HDPhotoHub?",
       answerText:
-        "HDPhotoHub doesn't state video review with comments on its official pages. ShootPortal has built-in video review: clients leave comments pinned to a timestamp and a spot on the frame, you reply and resolve them, and each cut is a numbered version they approve. Our guide to the best video review software covers the category.",
+        "HDPhotoHub doesn't state video review with comments on its official pages. ShootPortal has built-in video review: clients leave comments pinned to a timestamp, optionally with a spot on the frame, you reply and resolve them, and each cut is a numbered version. Clients approve each deliverable from their portal. Our guide to the best video review software covers the category.",
       answer: (
         <p>
           HDPhotoHub doesn&apos;t state video review with comments on its official pages. ShootPortal has built-in
-          video review: clients leave comments pinned to a timestamp and a spot on the frame, you reply and resolve
-          them, and each cut is a numbered version they approve. Our guide to the{" "}
+          video review: clients leave comments pinned to a timestamp, optionally with a spot on the frame, you reply
+          and resolve them, and each cut is a numbered version. Clients approve each deliverable from their portal. Our guide to the{" "}
           <BlogLink slug="best-video-review-approval-software">best video review software</BlogLink> covers the
           category.
         </p>

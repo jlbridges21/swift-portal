@@ -29,7 +29,7 @@ export const article: BlogArticle = {
   category: "software-comparisons",
   authorId: "jackson-bridges",
   publishedAt: "2026-12-03",
-  updatedAt: "2026-12-05",
+  updatedAt: "2026-12-16",
   factsVerifiedAt: "2026-12-03",
   primaryKeyword: "best website builder for real estate photographers",
   secondaryKeywords: [
@@ -335,7 +335,7 @@ export const article: BlogArticle = {
             ShootPortal does this part for you. Enter a ZIP code and a radius from 10 to 100 miles, tick the towns from
             the U.S. Census list, and it publishes a page for each one, up to 1,000. Each page&apos;s copy comes from a
             written template library (no AI) and mentions only services you sell, with your local portfolio work,
-            reviews, an FAQ and Book a Shoot. A Service Areas page shows every town on a map with interstates and
+            your testimonials, an FAQ and Book a Shoot. A Service Areas page shows every town on a map with interstates and
             highway numbers labeled.
           </p>
           <Figure caption="Real ShootPortal screen: a service area page for Orange Beach, AL, with its own headline, local copy and a Book a Shoot button. Demo business.">
@@ -343,8 +343,8 @@ export const article: BlogArticle = {
           </Figure>
           <p>
             Underneath, every ShootPortal website gets a sitemap, canonical URLs, share images and structured data for
-            your business, services and FAQs. Bing and other engines are notified the moment a page changes (IndexNow),
-            and Google picks up changes from your sitemap. The SEO &amp; Visibility dashboard lists every published page
+            your business, services and FAQs. Bing and other engines are notified through IndexNow within about 10
+            minutes of a change, and once Search Console is connected, Google gets your updated sitemap. The SEO &amp; Visibility dashboard lists every published page
             with its index status and, once you connect Google Search Console, shows clicks, impressions, positions and
             top searches.
           </p>
@@ -603,8 +603,8 @@ export const article: BlogArticle = {
               Instant Booking only if you want it.
             </li>
             <li>
-              <strong>Run the job:</strong> the request becomes a project in your pipeline and on your calendar, synced
-              with Google Calendar or Outlook, with the drive between shoots shown.
+              <strong>Run the job:</strong> the request becomes a project in your pipeline and on your calendar, with
+              confirmed shoots sent to Google Calendar or Outlook and the drive between shoots shown.
             </li>
             <li>
               <strong>Get paid:</strong> branded delivery with downloads that can wait for payment, paid by card to your

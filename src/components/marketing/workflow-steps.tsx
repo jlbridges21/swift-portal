@@ -54,7 +54,7 @@ export const WORKFLOW_STEPS = [
     icon: ClipboardList,
     summary: "Clients submit a project request from your branded portal. No email scavenger hunt.",
     detail:
-      "Publish a request form under your business branding. Capture property details, services, and notes in one place so every job starts clean.",
+      "Publish a request form under your business branding. Capture the property address, services, preferred date, and notes in one place so every job starts clean.",
   },
   {
     key: "estimate",

@@ -223,7 +223,7 @@ export const article: BlogArticle = {
             <p>
               ShootPortal&apos;s <SiteLink href="/photo-video-delivery-software">photo and video delivery</SiteLink>{" "}
               gives agents a branded portal with full-size, MLS-size (2048px) and ZIP downloads, optionally unlocked
-              after payment. For tips on getting the set out the same day, see the{" "}
+              once the balance is paid. For tips on getting the set out the same day, see the{" "}
               <BlogLink slug="fastest-way-to-deliver-real-estate-photos">fastest way to deliver real estate photos</BlogLink>.
             </p>
           </ProductCallout>
@@ -232,7 +232,7 @@ export const article: BlogArticle = {
             title="Deliver your next listing with MLS-size downloads ready to upload"
             body={
               <>
-                Send the agent a branded gallery with full-size and MLS-size downloads that unlock when the invoice is
+                Send the agent a branded gallery with full-size and MLS-size downloads that unlock once the balance is
                 paid.
               </>
             }
@@ -294,7 +294,7 @@ export const article: BlogArticle = {
   related: ["how-to-prepare-home-for-real-estate-photos", "how-to-photograph-small-rooms", "fastest-way-to-deliver-real-estate-photos"],
   cta: {
     title: "Deliver every listing in a branded gallery, ready for the MLS.",
-    body: "Send full-size and MLS-size downloads from one link, unlocked when the invoice is paid, and keep every listing's photos organized by project.",
+    body: "Send full-size and MLS-size downloads from one link, unlocked once the balance is paid, and keep every listing's photos organized by project.",
     secondaryHref: "/how-it-works",
     secondaryLabel: "See how it works",
   },

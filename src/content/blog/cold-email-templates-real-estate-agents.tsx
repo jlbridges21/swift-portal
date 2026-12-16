@@ -407,7 +407,7 @@ export const article: BlogArticle = {
               for each town you serve and a Book a Shoot form. Agents enter the address, pick services from your catalog
               and see a preliminary estimate from your prices, including travel fees by driving distance. With Instant
               Booking on, they can choose an open time that already accounts for your other shoots and drive time.
-              {ctx.studioMonthly ? <> Plans start at {ctx.studioMonthly} a month.</> : null}
+              {ctx.studioMonthly ? <> One plan with every feature is {ctx.studioMonthly} a month.</> : null}
             </p>
           </ProductCallout>
           <p>

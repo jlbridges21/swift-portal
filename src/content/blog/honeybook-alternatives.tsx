@@ -247,8 +247,8 @@ export const article: BlogArticle = {
             pros={[
               "Book a Shoot form with an instant estimate and travel fees by driving distance",
               "Optional Instant Booking that allows for drive time between shoots",
-              "Delivery with full-size, MLS-size (2048px) and ZIP downloads, optionally unlocked after payment",
-              "Frame-pinned video review, property websites, and staff accounts that are not limited",
+              "Delivery with full-size, MLS-size (2048px) and ZIP downloads, optionally unlocked once the balance is paid",
+              "Time-stamped video review, property websites, and staff accounts that are not limited",
             ]}
             cons={[
               "No contract templates or builder; you upload a PDF and the client e-signs it",

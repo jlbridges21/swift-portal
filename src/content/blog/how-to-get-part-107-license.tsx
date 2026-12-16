@@ -364,7 +364,7 @@ export const article: BlogArticle = {
           <InlineCta
             trialDays={ctx.trialDays}
             title="Turn your new certificate into booked aerial jobs"
-            body="List your drone services once, and clients get an instant estimate with travel by driving distance, book an open time and pay the deposit online."
+            body="List your drone services once, and clients get an instant estimate with travel by driving distance, can book an open time, and pay the deposit online when they approve your proposal."
           />
           <p>
             See the full toolkit on the{" "}
@@ -439,7 +439,7 @@ export const article: BlogArticle = {
   related: ["part-107-study-guide", "how-to-start-drone-photography-business", "drone-airspace-classes"],
   cta: {
     title: "Licensed and ready to fly for clients?",
-    body: "Give clients an instant drone quote with travel included, book shoots around real drive time, and deliver aerials in a branded portal that unlocks downloads once they pay.",
+    body: "Give clients an instant drone quote with travel included, book shoots around the drive time between them, and deliver aerials in a branded portal that can unlock downloads once they pay.",
     secondaryHref: "/how-it-works",
     secondaryLabel: "See how it works",
   },

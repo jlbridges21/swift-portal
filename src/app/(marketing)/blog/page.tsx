@@ -210,8 +210,8 @@ export default async function BlogIndexPage() {
             <div className="relative mx-auto max-w-3xl px-4 py-16 text-center sm:px-6 lg:py-20">
               <h2 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">Stop juggling five different tools.</h2>
               <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-slate-300">
-                ShootPortal keeps requests, estimates, scheduling, client messages, media review, payments, and delivery
-                on the same project, in a portal branded to your business.
+                ShootPortal keeps requests, estimates, scheduling, media review, payments, and delivery on the same project,
+                with client messages alongside, in a portal branded to your business.
               </p>
               <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
                 <Link
