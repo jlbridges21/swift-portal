@@ -3,6 +3,7 @@ import {
   BlogLink,
   Callout,
   ComparisonTable,
+  Ext,
   Figure,
   InlineCta,
   KeyTakeaways,
@@ -24,7 +25,7 @@ export const article: BlogArticle = {
   category: "pricing-payments",
   authorId: "jackson-bridges",
   publishedAt: "2026-12-03",
-  updatedAt: "2026-12-05",
+  updatedAt: "2026-12-16",
   primaryKeyword: "how to sell property websites to agents",
   secondaryKeywords: [
     "single property website",
@@ -294,7 +295,11 @@ export const article: BlogArticle = {
           <h3>Keep claims honest</h3>
           <p>
             Don&apos;t say a property website will sell the home faster or bring in buyers. You can&apos;t prove it, and
-            agents have heard it before. Say what it does: one polished link with every photo, the video and the
+            agents have heard it before. The FTC&apos;s{" "}
+            <Ext href="https://www.ftc.gov/business-guidance/resources/advertising-faqs-guide-small-business">
+              advertising guide for small businesses
+            </Ext>{" "}
+            is plain on this: advertisers must have evidence to back up their claims. Say what it does: one polished link with every photo, the video and the
             details, plus graphics that are ready to post.
           </p>
           <InlineCta
@@ -389,7 +394,12 @@ export const article: BlogArticle = {
         <>
           <p>
             Many MLSs limit agent branding on links placed in the listing, such as virtual tour links. The rules vary by
-            MLS, so ask your agents or check your local MLS rules before you promise anything.
+            MLS and change over time. Canopy MLS in the Carolinas, for example,{" "}
+            <Ext href="https://support.canopymls.com/kb/article/86-branding">
+              stopped treating agent contact details in virtual tours as a violation in August 2024
+            </Ext>
+            , but still bans websites that refer to the listing agent or brokerage. Ask your agents or check your local
+            MLS rules before you promise anything.
           </p>
           <p>
             The practical answer is two versions of the same website: a branded one the agent shares on social media
