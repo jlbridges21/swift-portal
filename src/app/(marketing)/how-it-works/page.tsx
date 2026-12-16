@@ -32,7 +32,7 @@ export const metadata: Metadata = marketingPageMetadata({
     fileOgImage: true,
   title: "How It Works: Booking to Paid Delivery",
   description:
-    "Clients find your website, book an open time, approve and pay; you shoot, edit and deliver; the finished job feeds your portfolio and a property website.",
+    "Clients find your site and book an open time. You shoot and upload, and they approve, pay and download from one branded link. See every step, start to finish.",
   path: "/how-it-works",
 });
 

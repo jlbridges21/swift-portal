@@ -45,7 +45,7 @@ export default async function PropertyWebsitesPage() {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(solutionJsonLd(PAGE, ctx)) }} />
 
         <SolutionHero
-          eyebrow="Property websites"
+          eyebrow="Single property websites for photographers"
           title={
             <>
               A website for every listing, <GradientText>ready to sell</GradientText>

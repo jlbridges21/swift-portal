@@ -43,7 +43,7 @@ export default async function PhotographyBusinessManagementSoftwarePage() {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(solutionJsonLd(PAGE, ctx)) }} />
 
         <SolutionHero
-          eyebrow="For videographers and commercial shooters"
+          eyebrow="All-in-one photography business software"
           title={
             <>
               Photography business management software for <GradientText>video and brand work</GradientText>

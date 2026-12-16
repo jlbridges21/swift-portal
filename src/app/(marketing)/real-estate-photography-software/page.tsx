@@ -44,7 +44,7 @@ export default async function RealEstatePhotographySoftwarePage() {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(solutionJsonLd(PAGE, ctx)) }} />
 
         <SolutionHero
-          eyebrow="For listing shoots"
+          eyebrow="Real estate photography software"
           title={
             <>
               Real estate photography software for <GradientText>listing shoots</GradientText>

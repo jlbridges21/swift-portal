@@ -110,7 +110,7 @@ export default async function PhotographyClientPortalPage() {
 
         <SolutionHero
           layout="stacked"
-          eyebrow="Photography client portal"
+          eyebrow="Client portal for photographers"
           title={
             <>
               A branded client portal where clients <GradientText>approve, pay and download</GradientText>

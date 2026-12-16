@@ -147,7 +147,7 @@ export default async function RealEstatePhotographyCrmPage() {
 
         <SolutionHero
           tone="dark"
-          eyebrow="Real estate photography CRM"
+          eyebrow="CRM for real estate photographers and drone businesses"
           title={
             <>
               Keep every real estate photography <GradientText>client and project</GradientText> organized

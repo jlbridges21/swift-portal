@@ -39,7 +39,7 @@ export default async function WebsiteBuilderPage() {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(solutionJsonLd(PAGE, ctx)) }} />
 
         <SolutionHero
-          eyebrow="Website builder"
+          eyebrow="Real estate photography website builder"
           title={
             <>
               A real estate photography website that <GradientText>books the shoot</GradientText>
