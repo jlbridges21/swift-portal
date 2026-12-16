@@ -53,7 +53,11 @@ export function ArticleLayout({
               <li aria-hidden>
                 <ChevronRight className="h-3.5 w-3.5" />
               </li>
-              <li className="font-medium text-[#4F46E5]">{categoryLabel}</li>
+              <li className="font-medium text-[#4F46E5]">
+                <Link href={`/blog/category/${article.category}`} className="hover:text-[#3730A3]">
+                  {categoryLabel}
+                </Link>
+              </li>
             </ol>
           </nav>
           <h1 className="mt-5 text-[2rem] font-bold leading-[1.12] tracking-tight text-[#0F172A] sm:text-[2.75rem] lg:text-5xl lg:leading-[1.08]">

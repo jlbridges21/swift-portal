@@ -10,7 +10,8 @@ import { WorkflowDiagram } from "@/components/blog/diagrams";
 import { platformPortalBrand } from "@/lib/public-host-chrome";
 import { requirePlatformMarketingHost } from "@/lib/marketing-host";
 import { marketingPageMetadata } from "@/lib/marketing";
-import { getAllArticles, getFeaturedArticle, toCardData } from "@/lib/blog/registry";
+import { withBlogFeed } from "@/lib/blog/metadata";
+import { categoryPath, getAllArticles, getCategoryLabel, getFeaturedArticle, getPublishedCategories, toCardData } from "@/lib/blog/registry";
 import { FOUNDER_BYLINE } from "@/lib/blog/authors";
 import { blogIndexJsonLd, jsonLdString } from "@/lib/blog/structured-data";
 import { loadBlogRenderContext } from "@/lib/blog/render-context";
@@ -20,18 +21,21 @@ export const revalidate = 300;
 /** Four reader goals instead of one long list. Every blog category belongs to exactly one group. */
 const GUIDE_GROUPS = [
   { id: "starting", title: "Starting a business", blurb: "Getting your drone or real estate photography business off the ground.", categories: ["drone-business", "real-estate-photography"] },
+  { id: "shooting", title: "Shooting and editing", blurb: "Gear, lighting, shot lists and editing for listing photos and video.", categories: ["shooting-editing"] },
+  { id: "clients", title: "Getting clients", blurb: "Finding agents, getting reviews and marketing your business.", categories: ["getting-clients"] },
   { id: "pricing", title: "Pricing and getting paid", blurb: "What to charge, how to quote, and how to get paid before you deliver.", categories: ["pricing-payments"] },
   { id: "delivery", title: "Delivery and client experience", blurb: "Delivering files, managing clients, and automating the hand-offs.", categories: ["media-delivery", "client-management", "business-automation"] },
   { id: "comparisons", title: "Software comparisons", blurb: "Side-by-side looks at the tools photographers weigh, with dated prices.", categories: ["software-comparisons"] },
+  { id: "answers", title: "Quick answers", blurb: "Short, direct answers to specific questions.", categories: ["answers"] },
 ] as const;
 
-export const metadata: Metadata = marketingPageMetadata({
+export const metadata: Metadata = withBlogFeed(marketingPageMetadata({
     fileOgImage: true,
   title: "Blog: Business Guides for Photographers",
   description:
     "Guides for real estate photographers, drone pilots and videographers: local SEO, websites, booking, pricing, delivery, payments and software comparisons.",
   path: "/blog",
-});
+}));
 
 export default async function BlogIndexPage() {
   await requirePlatformMarketingHost();
@@ -39,6 +43,7 @@ export default async function BlogIndexPage() {
   const articles = getAllArticles();
   const featured = getFeaturedArticle();
   const cards = articles.map(toCardData);
+  const published = new Set<string>(getPublishedCategories().map((c) => c.slug));
   const groups = GUIDE_GROUPS.map((g) => ({ ...g, posts: cards.filter((c) => (g.categories as readonly string[]).includes(c.categorySlug)) })).filter((g) => g.posts.length);
   const trialNote = ctx.trialDays > 0 ? `${ctx.trialDays} days free. No credit card required.` : null;
 
@@ -114,7 +119,19 @@ export default async function BlogIndexPage() {
                 {groups.map((g) => (
                   <section key={g.id} id={g.id} aria-labelledby={`${g.id}-title`} className="scroll-mt-24">
                     <h2 id={`${g.id}-title`} className="text-xl font-semibold tracking-tight text-[#0F172A]">{g.title}</h2>
-                    <p className="mt-1 text-sm text-[#475569]">{g.blurb}</p>
+                    <p className="mt-1 text-sm text-[#475569]">
+                      {g.blurb}{" "}
+                      {g.categories
+                        .filter((slug) => published.has(slug))
+                        .map((slug, i) => (
+                          <span key={slug}>
+                            {i ? " · " : null}
+                            <Link href={categoryPath(slug)} className="font-semibold text-[#4F46E5] hover:text-[#3730A3]">
+                              All {getCategoryLabel(slug).toLowerCase()} guides
+                            </Link>
+                          </span>
+                        ))}
+                    </p>
                     <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                       {g.posts.slice(0, 3).map((post) => (
                         <BlogCard key={post.slug} post={post} />

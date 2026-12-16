@@ -12,7 +12,7 @@ export function blogArticleMetadata(article: BlogArticle, author: BlogAuthor, ca
     description: article.description,
     keywords: [article.primaryKeyword, ...article.secondaryKeywords],
     authors: [{ name: author.name }],
-    alternates: { canonical: url },
+    alternates: { canonical: url, types: { "application/rss+xml": BLOG_RSS_FEED } },
     openGraph: {
       type: "article",
       locale: "en_US",
@@ -34,4 +34,12 @@ export function blogArticleMetadata(article: BlogArticle, author: BlogAuthor, ca
     },
     robots: { index: true, follow: true },
   };
+}
+
+/** The blog feed, advertised with <link rel="alternate"> on the index, hubs and every article. */
+export const BLOG_RSS_FEED = [{ url: "/blog/rss.xml", title: "ShootPortal Blog" }];
+
+/** Adds the RSS alternate to metadata built by marketingPageMetadata (blog index and hubs). */
+export function withBlogFeed<T extends { alternates?: { canonical?: unknown } | null }>(m: T): T {
+  return { ...m, alternates: { ...(m.alternates ?? {}), types: { "application/rss+xml": BLOG_RSS_FEED } } };
 }

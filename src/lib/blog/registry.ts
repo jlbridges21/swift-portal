@@ -107,6 +107,26 @@ export function getCategoryLabel(slug: string): string {
   return BLOG_CATEGORIES.find((c) => c.slug === slug)?.label ?? "Articles";
 }
 
+export type BlogCategory = (typeof BLOG_CATEGORIES)[number];
+
+export function categoryPath(slug: string): `/blog/category/${string}` {
+  return `/blog/category/${slug}`;
+}
+
+export function getCategory(slug: string): BlogCategory | undefined {
+  return BLOG_CATEGORIES.find((c) => c.slug === slug);
+}
+
+/** Newest first. */
+export function getArticlesInCategory(slug: string): readonly BlogArticle[] {
+  return SORTED.filter((a) => a.category === slug);
+}
+
+/** Categories with at least one article: the only hubs that render, and the only ones in the sitemap. */
+export function getPublishedCategories(): readonly BlogCategory[] {
+  return BLOG_CATEGORIES.filter((c) => ARTICLES.some((a) => a.category === c.slug));
+}
+
 export function getCategoryCounts() {
   return BLOG_CATEGORIES.map((c) => ({
     slug: c.slug,

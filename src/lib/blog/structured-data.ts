@@ -3,6 +3,12 @@ import { getCanonicalSiteUrl, SITE, SITE_ICONS } from "@/lib/site-metadata";
 
 /** JSON-LD builders. Only factual properties; no ratings or review markup. */
 
+/**
+ * Official ShootPortal profiles, for Organization.sameAs. Add only real, owned profile URLs
+ * (YouTube, Instagram, LinkedIn, Facebook) when the owner confirms them.
+ */
+export const ORGANIZATION_SAME_AS: readonly string[] = ["https://www.g2.com/products/shootportal/reviews"];
+
 export function organization(base: string) {
   return {
     "@type": "Organization",
@@ -13,6 +19,7 @@ export function organization(base: string) {
     logo: { "@type": "ImageObject", url: `${base}${SITE_ICONS.logoMark}` },
     founder: founderPerson(base),
     email: "hello@shootportal.app",
+    sameAs: ORGANIZATION_SAME_AS,
   };
 }
 
@@ -56,7 +63,8 @@ export function articleJsonLd(article: BlogArticle, author: BlogAuthor, category
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "Home", item: base },
           { "@type": "ListItem", position: 2, name: "Blog", item: `${base}/blog` },
-          { "@type": "ListItem", position: 3, name: article.title, item: url },
+          { "@type": "ListItem", position: 3, name: categoryLabel, item: `${base}/blog/category/${article.category}` },
+          { "@type": "ListItem", position: 4, name: article.title, item: url },
         ],
       },
       ...(article.faqs?.length
@@ -96,6 +104,49 @@ export function blogIndexJsonLd(articles: readonly BlogArticle[]) {
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "Home", item: base },
           { "@type": "ListItem", position: 2, name: "Blog", item: `${base}/blog` },
+        ],
+      },
+      organization(base),
+    ],
+  };
+}
+
+/** A category hub: CollectionPage listing its articles + breadcrumb Home > Blog > Category. */
+export function blogCategoryJsonLd(
+  category: { slug: string; label: string; hubTitle: string; metaDescription: string },
+  articles: readonly BlogArticle[]
+) {
+  const base = getCanonicalSiteUrl();
+  const url = `${base}/blog/category/${category.slug}`;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": `${url}#page`,
+        url,
+        name: category.hubTitle,
+        description: category.metaDescription,
+        inLanguage: "en-US",
+        isPartOf: { "@id": `${base}/blog#blog` },
+        breadcrumb: { "@id": `${url}#breadcrumb` },
+        mainEntity: {
+          "@type": "ItemList",
+          itemListElement: articles.map((a, i) => ({
+            "@type": "ListItem",
+            position: i + 1,
+            url: `${base}/blog/${a.slug}`,
+            name: a.title,
+          })),
+        },
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${url}#breadcrumb`,
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: base },
+          { "@type": "ListItem", position: 2, name: "Blog", item: `${base}/blog` },
+          { "@type": "ListItem", position: 3, name: category.label, item: url },
         ],
       },
       organization(base),

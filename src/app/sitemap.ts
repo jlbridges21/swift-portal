@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getCanonicalSiteUrl } from "@/lib/site-metadata";
 import { resolveSeoHost, websiteSitemapUrls } from "@/lib/website/metadata-routes";
-import { getAllArticles } from "@/lib/blog/registry";
+import { categoryPath, getAllArticles, getArticlesInCategory, getPublishedCategories } from "@/lib/blog/registry";
 import { SOLUTION_PAGES } from "@/lib/solutions";
 import { TOOLS } from "@/lib/tools/registry";
 import { RESOURCES } from "@/lib/resources/registry";
@@ -81,6 +81,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly",
       priority: 0.8,
     },
+    { url: `${base}/glossary`, ...changed("/glossary"), changeFrequency: "monthly", priority: 0.6 },
     { url: `${base}/partners`, ...changed("/partners"), changeFrequency: "monthly", priority: 0.6 },
     { url: `${base}/contact`, ...changed("/contact"), changeFrequency: "yearly", priority: 0.5 },
     { url: `${base}/privacy`, lastModified: day(LEGAL_LAST_UPDATED["/privacy"]), changeFrequency: "yearly", priority: 0.2 },
@@ -94,5 +95,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: a.featured ? 0.8 : 0.7,
   }));
 
-  return [...pages, ...blog];
+  // Category hubs (only categories with articles); lastmod = newest article in the hub.
+  const hubs: Entry[] = getPublishedCategories().map((c) => {
+    const newest = getArticlesInCategory(c.slug).reduce<string | undefined>((m, a) => newer(m, a.updatedAt ?? a.publishedAt), undefined);
+    return { url: `${base}${categoryPath(c.slug)}`, ...(newest ? { lastModified: day(newest) } : {}), changeFrequency: "weekly", priority: 0.7 };
+  });
+
+  return [...pages, ...hubs, ...blog];
 }
