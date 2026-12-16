@@ -31,8 +31,8 @@ const ANGI_ROOF = "https://www.angi.com/articles/drone-roof-inspection-cost.htm"
 const PFRE_VIDEO = "https://photographyforrealestate.net/what-can-you-charge-for-real-estate-video/";
 
 const RATES: { service: string; range: string; source: { href: string; label: string; meta: string } }[] = [
-  { service: "Aerial photography, hourly", range: "Avg. $125/hr; typical $102 to $367/hr", source: { href: THUMBTACK_AERIAL, label: "Thumbtack aerial cost guide", meta: "2025 edition. Consumer guide." } },
-  { service: "Aerial photography, job total", range: "Avg. $333; typical $233 to $475", source: { href: THUMBTACK_PHOTO, label: "Thumbtack photography prices", meta: "2025 edition. Consumer guide." } },
+  { service: "Aerial and drone photography, job total", range: "Typical $180 to $377 (low $114, high $708)", source: { href: THUMBTACK_AERIAL, label: "Thumbtack aerial cost guide", meta: "Checked Dec. 16, 2026. Consumer guide." } },
+  { service: "Aerial photography (photographer price table)", range: "Avg. $333 a job ($233 to $475); avg. $125/hr", source: { href: THUMBTACK_PHOTO, label: "Thumbtack photography prices", meta: "Checked Dec. 16, 2026. Consumer guide." } },
   { service: "Aerial photography, hourly (pilot-quoted)", range: "$150 to $400/hr", source: { href: DRONE_U, label: "Drone U pricing guide", meta: "May 30, 2026. Operator guidance, not a survey." } },
   { service: "Real estate aerials", range: "8 retouched drone shots $200; unlimited aerials $249 (single-provider examples)", source: { href: THUMBTACK_RE, label: "Thumbtack real estate photography guide", meta: "Consumer guide." } },
   { service: "Drone roof inspection", range: "$150 to $600 (most pay about $375)", source: { href: HOMEGUIDE_ROOF, label: "HomeGuide", meta: "Jan. 6, 2026. Consumer guide." } },
@@ -52,7 +52,7 @@ export const metadata: Metadata = {
 const FAQ = [
   {
     q: "How much does drone photography cost?",
-    a: "Published consumer guides put aerial photography at about $102 to $367 an hour (Thumbtack, 2025), with an average job total of about $333. Pilot-side guidance such as Drone U suggests $150 to $400 an hour. Location, airspace, editing, video, and travel move the price for a specific job.",
+    a: "Thumbtack's consumer data puts a typical aerial and drone photography job at about $180 to $377, and its photographer price table lists aerial work at about $333 a job and $125 an hour. Pilot-side guidance such as Drone U suggests $150 to $400 an hour. Location, airspace, editing, video, and travel move the price for a specific job.",
   },
   {
     q: "How much should I charge for drone photography?",
@@ -109,7 +109,7 @@ export default async function DronePricingCalculatorPage() {
           title="Drone photography pricing calculator"
           intro={
             <p>
-              Published drone photography pricing runs about $102 to $367 an hour in Thumbtack&apos;s consumer guide and $150 to $400 an hour in Drone U&apos;s
+              Published drone photography pricing runs about $180 to $377 a job in Thumbtack&apos;s consumer data and $150 to $400 an hour in Drone U&apos;s
               guidance for pilots. Answer three quick questions about your job to see what you should charge, then add your logo and download a branded quote.{" "}
               <a href="#rates" className="font-medium text-[#4F46E5] underline underline-offset-2">
                 See the published rates
@@ -171,8 +171,8 @@ export default async function DronePricingCalculatorPage() {
           </p>
           <h3>What clients pay</h3>
           <p>
-            If you&apos;re hiring a drone pilot rather than pricing your own work, Thumbtack&apos;s consumer data puts the average aerial photography job
-            at about $333, typically between $233 and $475. Expect to pay more when the job needs:
+            If you&apos;re hiring a drone pilot rather than pricing your own work, Thumbtack&apos;s consumer data puts a typical aerial and drone
+            photography job at about $180 to $377 nationally, and its photographer price table lists aerial work at about $333 a job. Expect to pay more when the job needs:
           </p>
           <ul>
             <li>Video as well as photos, because editing often takes longer than the flight.</li>

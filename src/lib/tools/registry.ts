@@ -36,7 +36,7 @@ export const TOOLS: readonly ToolEntry[] = [
     name: "Drone photography pricing calculator",
     seoTitle: "Drone Photography Pricing Calculator and Rates",
     description:
-      "Published drone photography rates run about $102 to $367 an hour (Thumbtack) or $150 to $400 (Drone U). Price your own job in 3 steps and get a quote PDF.",
+      "Drone photography jobs typically run $180 to $377 (Thumbtack) and pilots quote $150 to $400 an hour (Drone U). Price your job in 3 steps, get a quote PDF.",
     primaryKeyword: "drone photography pricing calculator",
     secondaryKeywords: ["drone photography prices", "drone photography rates", "how much to charge for drone photography", "drone videography pricing calculator"],
     summary: "Price a drone job in three steps and download a branded quote.",
