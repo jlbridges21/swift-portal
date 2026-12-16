@@ -330,7 +330,7 @@ export const article: BlogArticle = {
           </p>
           <h3>Package your services</h3>
           <p>
-            Agents book faster when choices are simple. Most real estate photographers offer two or three core packages
+            Agents book faster when choices are simple. Most real estate photographers offer <BlogLink slug="photography-packages">two or three core packages</BlogLink>
             by photo count or home size, with add-ons for the extras. Here is one way to structure it:
           </p>
           <Figure caption="Example package menu. Illustrative numbers, not market rates. Set your own prices from your costs and local market.">

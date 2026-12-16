@@ -98,6 +98,9 @@ export const article: BlogArticle = {
             view outside so it can be masked in. That step is a{" "}
             <SiteLink href="/glossary#window-pull">window pull</SiteLink>.
           </p>
+          <p>
+            The <BlogLink slug="window-pull-photoshop">window pull in Photoshop</BlogLink> guide walks through the masking step by step.
+          </p>
         </>
       ),
     },
