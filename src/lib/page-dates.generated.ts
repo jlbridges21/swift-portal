@@ -11,6 +11,7 @@ export const PAGE_DATES: Readonly<Record<string, string>> = {
   "/drone-business-management-software": "2026-12-16",
   "/features": "2026-12-16",
   "/get-started": "2026-12-16",
+  "/glossary": "2026-12-16",
   "/how-it-works": "2026-12-16",
   "/local-seo-for-photographers": "2026-12-16",
   "/partners": "2026-12-16",

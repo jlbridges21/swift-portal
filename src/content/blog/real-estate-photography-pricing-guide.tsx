@@ -280,6 +280,9 @@ export const article: BlogArticle = {
             plus equipment and insurance overhead. Price to cover those with margin, not to match the cheapest listing
             you can find.
           </p>
+          <p>
+            See <BlogLink slug="real-estate-drone-photography-pricing">real estate drone photography pricing</BlogLink> for add-on menus and aerial video rates.
+          </p>
           <h3>Video add-ons</h3>
           <p>
             Video takes far more time than stills, mostly in editing. PFRE&apos;s{" "}
@@ -295,6 +298,9 @@ export const article: BlogArticle = {
             Matterport from $150 base plus more by square footage, and 360 panoramas from $149, both dated commercial
             examples. Build residential tour prices from capture time, hosting or processing cost and margin, scaled by
             square footage.
+          </p>
+          <p>
+            Choosing a platform first? <BlogLink slug="matterport-vs-zillow-3d-home-vs-iguide">Compare Matterport, Zillow 3D Home and iGUIDE</BlogLink>.
           </p>
           <h3>Twilight, floor plans and virtual staging</h3>
           <p>We couldn&apos;t find a consumer guide that publishes these, so price them from your own costs:</p>
@@ -411,7 +417,8 @@ export const article: BlogArticle = {
           <ul>
             <li>
               <strong>A maximum fee.</strong> If a trip would cost more than your maximum, quote travel by hand instead
-              of sending a surprising number.
+              of sending a surprising number. Tools that add travel to the quote for you are compared in{" "}
+              <BlogLink slug="photography-estimate-software">photography estimate software</BlogLink>.
             </li>
             <li>
               <strong>A service area.</strong> Addresses outside it can require a custom quote, so a 90-mile luxury job

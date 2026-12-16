@@ -178,6 +178,9 @@ export const article: BlogArticle = {
       body: () => (
         <>
           <p>
+            For proofing-first galleries, see <BlogLink slug="dropbox-vs-picdrop-vs-pic-time">Dropbox vs Picdrop vs Pic-Time</BlogLink>.
+          </p>
+          <p>
             Client galleries are the natural home for portrait, wedding and event work. They&apos;re polished, and most
             include a print store. Video support has improved but comes with per-plan limits, and none of them run a
             paid project with video revision rounds.

@@ -210,6 +210,9 @@ export const article: BlogArticle = {
             To turn these ranges into a price for one job, use the free{" "}
             <SiteLink href="/tools/drone-photography-pricing-calculator">drone photography pricing calculator</SiteLink>.
           </p>
+          <p>
+            Hiring a pilot rather than pricing your own work? See <BlogLink slug="how-much-does-drone-photography-cost">how much drone photography costs</BlogLink>.
+          </p>
         </>
       ),
     },
@@ -274,6 +277,9 @@ export const article: BlogArticle = {
             so the profitable question is how much extra time the flight adds to a job you&apos;re already on. The{" "}
             <BlogLink slug="real-estate-photography-pricing-guide">real estate photography pricing guide</BlogLink>{" "}
             covers packaging aerials into listing packages.
+          </p>
+          <p>
+            The full breakdown, with an example add-on menu, is in <BlogLink slug="real-estate-drone-photography-pricing">real estate drone photography pricing</BlogLink>.
           </p>
           <h3>Commercial property</h3>
           <p>

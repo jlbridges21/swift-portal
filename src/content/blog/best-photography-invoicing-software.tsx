@@ -620,7 +620,8 @@ export const article: BlogArticle = {
             <li>
               A request comes in through your website or branded form, and the client sees a preliminary estimate from your
               service catalog, with the travel fee priced from the driving distance (per mile after free miles, or
-              distance tiers).
+              distance tiers). For the quoting step on its own, compare{" "}
+              <BlogLink slug="photography-estimate-software">photography estimate software</BlogLink>.
             </li>
             <li>
               You send an official proposal. The client clicks Approve Proposal, the payment is created automatically, and
@@ -640,6 +641,9 @@ export const article: BlogArticle = {
             isn&apos;t an accounting ledger, so keep QuickBooks or Xero for expenses and tax reports, and import past
             payments from a CSV if you switch mid-year. You can also sell a property website or Social Media Kit to the
             agent on the same invoice.
+          </p>
+          <p>
+            For the books themselves, see our <BlogLink slug="photography-accounting-software">photography accounting software</BlogLink> comparison.
           </p>
           <ProductCallout title="Booking, billing and delivery on one project">
             <p>

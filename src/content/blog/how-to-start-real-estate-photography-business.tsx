@@ -591,6 +591,9 @@ export const article: BlogArticle = {
               A short checklist for the agent or seller (lights on, counters cleared, cars out of the driveway, pets
               secured) improves your photos and shows you&apos;re organized before you arrive.
             </p>
+          <p>
+            Copy ours: <BlogLink slug="how-to-prepare-home-for-real-estate-photos">how to prepare a home for real estate photos</BlogLink>.
+          </p>
           </Callout>
         </>
       ),
