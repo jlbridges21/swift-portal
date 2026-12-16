@@ -13,6 +13,7 @@ import { graph, webPageNode } from "@/lib/marketing-jsonld";
 import { FinalCta, PricingStrip, RelatedReading, Section, SolutionFaq } from "@/components/solutions/solution-sections";
 import {
   COMPETITORS,
+  compareHeading,
   comparePath,
   fillPrice,
   formatCheckedDate,
@@ -63,6 +64,61 @@ const SHOTS: Record<Competitor["slug"], { image: SolutionImageAsset; url: string
     url: "yourbusiness.shootportal.app/dashboard/team",
     caption: "Team pay: each photographer's shoots, time on site, drive time and miles, ready to approve.",
   },
+  pixieset: {
+    image: MEDIA.portal.desktop,
+    url: "yourbusiness.shootportal.app/portal",
+    caption: "What the agent sees: the branded portal with the delivered gallery, Download All and the paid balance.",
+  },
+  shootproof: {
+    image: MEDIA.booking.twoViews,
+    url: "yourbusiness.shootportal.app",
+    caption: "Instant Booking: the client picks an open time after requesting a shoot, with the instant estimate shown above.",
+  },
+  "pic-time": {
+    image: MEDIA.realEstate.twoSided,
+    url: "yourbusiness.shootportal.app/dashboard/projects",
+    caption: "Your estimate next to the agent's proposal, with Approve and Request changes, on the same project as delivery.",
+  },
+  "studio-ninja": {
+    image: MEDIA.delivery.gallery,
+    url: "yourbusiness.shootportal.app/dashboard/media",
+    caption: "The media library: listing photos and aerials with their address, size and date, delivered from the project.",
+  },
+  "sprout-studio": {
+    image: MEDIA.growth.siteCity,
+    url: "yourbusiness.shootportal.app",
+    caption: "A service area page for one town, with its own headline and a Book a Shoot button.",
+  },
+  "17hats": {
+    image: MEDIA.portal.desktop,
+    url: "yourbusiness.shootportal.app/portal",
+    caption: "What the client sees: the branded portal with the delivered gallery, Download All and the paid balance.",
+  },
+  "iris-works": {
+    image: MEDIA.videoReview.features,
+    url: "yourbusiness.shootportal.app/dashboard/projects",
+    caption: "Video review: time-stamped comments, reply and resolve, and a new version on the same deliverable.",
+  },
+  "vsco-workspace": {
+    image: MEDIA.booking.hero,
+    url: "yourbusiness.shootportal.app/dashboard/calendar",
+    caption: "The shoot calendar, with each photographer in a color and the drive between shoots on every day.",
+  },
+  "frame-io": {
+    image: MEDIA.videoReview.twoSided,
+    url: "yourbusiness.shootportal.app/dashboard/projects",
+    caption: "The client's project in their portal next to your video review screen, with version 2 and a time-stamped comment.",
+  },
+  fotello: {
+    image: MEDIA.growth.siteCity,
+    url: "yourbusiness.shootportal.app",
+    caption: "A service area page for one town, with its own headline and a Book a Shoot button.",
+  },
+  boxbrownie: {
+    image: MEDIA.invoicing.clientView,
+    url: "yourbusiness.shootportal.app/dashboard/projects",
+    caption: "Your payments screen next to the client's outstanding payments in their portal.",
+  },
 };
 
 export function generateStaticParams() {
@@ -84,7 +140,8 @@ export default async function ComparePage({ params }: PageProps) {
   const path = comparePath(c.slug);
   const price = priceText(ctx.studioMonthly, ctx.studioAnnual);
   const checked = formatCheckedDate(c.checkedAt);
-  const heading = `ShootPortal vs ${c.name}`;
+  const heading = compareHeading(c);
+  const alongside = c.relation === "alongside";
   const others = COMPETITORS.filter((o) => o.slug !== c.slug);
 
   return (
@@ -118,18 +175,28 @@ export default async function ComparePage({ params }: PageProps) {
           ctaId={`compare-${c.slug}:hero`}
           ctx={ctx}
         >
-          <ChooseCards name={c.name} them={c.chooseThem} us={c.chooseUs} />
+          <ChooseCards name={c.name} them={c.chooseThem} us={c.chooseUs} verb={alongside ? "Use" : "Choose"} />
         </CompareHero>
 
-        <Section id="table" eyebrow="Side by side" title={`${c.name} vs ShootPortal: features and pricing`} tone="cloud">
-          <CompareTable name={c.name} rows={c.rows} price={price} checkedLabel={checked} sources={c.sources} />
+        <Section
+          id="table"
+          eyebrow="Side by side"
+          title={alongside ? `${c.name} and ShootPortal: what each one does` : `${c.name} vs ShootPortal: features and pricing`}
+          tone="cloud"
+        >
+          <CompareTable name={c.name} heading={heading} rows={c.rows} price={price} checkedLabel={checked} sources={c.sources} />
         </Section>
 
-        <Section id="where-they-win" eyebrow="Being fair" title={`Where ${c.name} wins`} intro={`Things ${c.name} does that ShootPortal doesn't, or does differently.`}>
+        <Section
+          id="where-they-win"
+          eyebrow="Being fair"
+          title={alongside ? `What ${c.name} does` : `Where ${c.name} wins`}
+          intro={`Things ${c.name} does that ShootPortal doesn't, or does differently.`}
+        >
           <PointGrid points={c.theyWin} price={price} />
         </Section>
 
-        <Section id="where-shootportal-wins" eyebrow="Our side" title="Where ShootPortal wins" tone="cloud">
+        <Section id="where-shootportal-wins" eyebrow="Our side" title={alongside ? "What ShootPortal adds" : "Where ShootPortal wins"} tone="cloud">
           <PointGrid points={c.weWin} price={price} tone="brand" />
           <CompareShot {...SHOTS[c.slug]} />
         </Section>
@@ -145,17 +212,22 @@ export default async function ComparePage({ params }: PageProps) {
           <LimitList items={c.limits} />
         </Section>
 
-        <Section id="switching" eyebrow="Switching" title={`Moving from ${c.name} to ShootPortal`} tone="cloud">
+        <Section
+          id="switching"
+          eyebrow={alongside ? "Using both" : "Switching"}
+          title={alongside ? `Using ${c.name} with ShootPortal` : `Moving from ${c.name} to ShootPortal`}
+          tone="cloud"
+        >
           <SwitchSteps note={c.switchingNote} />
         </Section>
 
-        <SwitchBand name={c.name} ctaId={`compare-${c.slug}:switch`} ctx={ctx} />
+        {alongside ? null : <SwitchBand name={c.name} ctaId={`compare-${c.slug}:switch`} ctx={ctx} />}
 
         <Section eyebrow="Pricing" title="One plan, every feature">
           <PricingStrip ctx={ctx} ctaId={`compare-${c.slug}:pricing`} />
         </Section>
 
-        <Section eyebrow="FAQ" title={`ShootPortal vs ${c.name} questions`} tone="cloud">
+        <Section eyebrow="FAQ" title={`${heading} questions`} tone="cloud">
           <SolutionFaq items={c.faqs.map((f) => ({ q: f.q, a: <p>{fillPrice(f.a, price)}</p> }))} />
         </Section>
 
@@ -170,7 +242,7 @@ export default async function ComparePage({ params }: PageProps) {
                     href={comparePath(o.slug)}
                     className="inline-flex rounded-full border border-[#E2E8F0] px-3.5 py-1.5 font-medium text-[#334155] hover:border-[#C7D2FE] hover:text-[#3730A3]"
                   >
-                    ShootPortal vs {o.name}
+                    {compareHeading(o)}
                   </Link>
                 </li>
               ))}
