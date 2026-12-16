@@ -26,20 +26,22 @@ function monthlyPrice(ctx: BlogRenderContext): number | null {
 
 export const article: BlogArticle = {
   slug: "best-hdphotohub-alternatives",
-  title: "Best HDPhotoHub Alternatives for Real Estate Photographers in 2027",
-  seoTitle: "Best HDPhotoHub Alternatives (2027): Break-Even Math",
+  title: "HDPhotoHub Alternatives: The 7 Best for Real Estate Photographers in 2027",
+  seoTitle: "HDPhotoHub Alternatives (2027): 7 Compared + Pricing",
   description:
-    "Compare HDPhotoHub alternatives on price, websites, city pages, booking with drive time and property sites, with break-even math for pay-per-delivery.",
+    "HDPhotoHub charges $5 or $10 per delivery. Compare 7 HDPhotoHub alternatives, including flat-priced ShootPortal, with break-even math and a feature table.",
   excerpt:
     "HDPhotoHub's pay-per-delivery model gets expensive as volume climbs. Here's the break-even math, what HDPhotoHub does well, and the alternatives worth comparing, led by a flat-priced all-in-one.",
   category: "software-comparisons",
   authorId: "jackson-bridges",
   publishedAt: "2026-10-15",
-  updatedAt: "2026-12-05",
+  updatedAt: "2026-12-16",
   factsVerifiedAt: "2026-10-15",
   primaryKeyword: "HDPhotoHub alternatives",
   secondaryKeywords: [
     "HDPhotoHub alternative",
+    "HD PhotoHub alternative",
+    "alternatives to HDPhotoHub",
     "HDPhotoHub pricing",
     "HDPhotoHub competitors",
     "pay per delivery vs subscription",
@@ -76,9 +78,15 @@ export const article: BlogArticle = {
   intro: () => (
     <>
       <p>
-        HDPhotoHub has a loyal following among real estate photographers, and it&apos;s easy to see why: no
-        subscription to justify in a slow January, an unlimited team, and a download page agents don&apos;t have to log
-        into. So why do growing businesses compare <strong>HDPhotoHub alternatives</strong>?
+        The best <strong>HDPhotoHub alternatives</strong> for real estate photographers are ShootPortal (our product,
+        one flat monthly price instead of $5 or $10 per delivery), Aryeo (for Zillow Showcase), Spiro, Tonomo, Rela, RTV
+        and PhotoFounder. If you want an HD PhotoHub alternative because your bill grows with every listing, the
+        break-even math below shows the point where a flat plan costs less.
+      </p>
+      <p>
+        HDPhotoHub has a loyal following, and it&apos;s easy to see why: no subscription to justify in a slow January,
+        an unlimited team, and a download page agents don&apos;t have to log into. So why do growing businesses look
+        elsewhere?
       </p>
       <p>
         Usually because the business changed shape. More deliveries a month than per-delivery pricing rewards. A
@@ -148,6 +156,51 @@ export const article: BlogArticle = {
               what agents like about HDPhotoHub without a fee on every delivery.
             </p>
           </ProductCallout>
+        </>
+      ),
+    },
+    {
+      id: "hdphotohub-pricing",
+      title: "HDPhotoHub pricing",
+      tocLabel: "HDPhotoHub pricing",
+      body: () => (
+        <>
+          <p>
+            HDPhotoHub charges per delivery, with no subscription. Its{" "}
+            <Ext href="https://hdphotohub.com/learn-paygpricing">pay-as-you-go pricing page</Ext> lists two tiers, in
+            USD:
+          </p>
+          <ComparisonTable
+            caption="HDPhotoHub pricing, from its official pay-as-you-go page"
+            columns={["Tier", "Price", "Notes"]}
+            rows={[
+              ["Basic Delivery", "$5 per delivery", "The delivery itself; see HDPhotoHub's page for what each tier includes"],
+              ["Full Delivery", "$10 per delivery", "Adds the marketing kit: property sites, flyers, social graphics, reels and a weekly traffic report"],
+            ]}
+            note={
+              <>
+                Checked on HDPhotoHub&apos;s official pricing and home pages on December 3, 2026. Payment processing fees
+                from Stripe or Square are separate. Confirm current prices on{" "}
+                <Ext href="https://hdphotohub.com/learn-paygpricing">HDPhotoHub&apos;s pricing page</Ext>.
+              </>
+            }
+          />
+          <ul>
+            <li>
+              <strong>Team members:</strong> unlimited, at no extra cost.
+            </li>
+            <li>
+              <strong>Trial:</strong> you can open a free account; trial terms aren&apos;t stated.
+            </li>
+            <li>
+              <strong>White-label app:</strong> offered, but the fee isn&apos;t stated on the pages we checked.
+            </li>
+          </ul>
+          <p>
+            What that means in practice: your HDPhotoHub bill is your delivery count times $5 or $10. Twenty Full
+            Deliveries in a month is $200; a slow month with five is $50. The{" "}
+            <a href="#break-even-math">break-even section</a> below compares that with a flat plan.
+          </p>
         </>
       ),
     },
@@ -552,7 +605,9 @@ export const article: BlogArticle = {
               Agents request a shoot and see an instant estimate with a travel fee by driving distance (per mile after
               free miles, or distance tiers, with a maximum fee, above which you quote by hand). Then, only if you want, they book an open time that
               already allows for your working hours, buffers, existing shoots, Google and Outlook busy times and the real
-              drive between shoots. Leave Instant Booking off and you offer up to three checked times instead.
+              drive between shoots. Leave Instant Booking off and you offer up to three checked times instead. Want
+              confirmations, reminders and receipts to go out on their own too? See{" "}
+              <BlogLink slug="real-estate-photography-automation">real estate photography automation</BlogLink>.
             </p>
             <Figure caption="Left: Instant Booking, where the client picks an open time after the estimate. Right: the same step on a phone: book a time now, or request without scheduling.">
               <TwoSidedScreens business="booking-times" client="phone-booking-estimate" businessLabel="What your client sees on desktop" />
@@ -584,7 +639,9 @@ export const article: BlogArticle = {
             <p>
               A download page gets files to an agent fast. What it can&apos;t show is the business around it. In
               ShootPortal, the estimate, shoot time, messages, review status, marketing kit and payments all live on one
-              project, and clients see the same project from their side, in your branding, without an account.
+              project, and clients see the same project from their side, in your branding, without an account. Our
+              guide to <BlogLink slug="best-photography-client-portals">photography client portals</BlogLink> compares
+              that client view across ten tools.
             </p>
             <Figure caption="A client's view of one ShootPortal project, from approved estimate to shoot, media, payment and files (sample data).">
               <ProductPreview view="client-portal" />
@@ -687,11 +744,14 @@ export const article: BlogArticle = {
               "A website and town pages are part of the cost comparison if you pay for them elsewhere.",
               <>
                 For a head-to-head with Aryeo, read{" "}
-                <BlogLink slug="shootportal-vs-aryeo-vs-hdphotohub">ShootPortal vs Aryeo vs HDPhotoHub</BlogLink>.
+                <BlogLink slug="shootportal-vs-aryeo-vs-hdphotohub">Aryeo vs HDPhotoHub</BlogLink> (with ShootPortal).
               </>,
               <>
                 Broader shortlist? See the{" "}
-                <BlogLink slug="best-real-estate-photography-software">best real estate photography software</BlogLink> roundup.
+                <BlogLink slug="best-real-estate-photography-software">best real estate photography software</BlogLink> roundup,
+                or compare <BlogLink slug="best-real-estate-photography-delivery-software">real estate photo delivery software</BlogLink>{" "}
+                and <BlogLink slug="best-real-estate-photography-booking-software">real estate photography booking software</BlogLink>{" "}
+                on their own.
               </>,
             ]}
           />
@@ -797,13 +857,13 @@ export const article: BlogArticle = {
     {
       question: "Can I review video with clients in HDPhotoHub?",
       answerText:
-        "HDPhotoHub doesn't state video review with comments on its official pages. ShootPortal has built-in video review: clients leave comments pinned to a timestamp and a spot on the frame, you reply and resolve them, and each cut is a numbered version they approve.",
+        "HDPhotoHub doesn't state video review with comments on its official pages. ShootPortal has built-in video review: clients leave comments pinned to a timestamp and a spot on the frame, you reply and resolve them, and each cut is a numbered version they approve. Our guide to the best video review software covers the category.",
       answer: (
         <p>
           HDPhotoHub doesn&apos;t state video review with comments on its official pages. ShootPortal has built-in
           video review: clients leave comments pinned to a timestamp and a spot on the frame, you reply and resolve
-          them, and each cut is a numbered version they approve. Our{" "}
-          <BlogLink slug="best-video-review-approval-software">video review software guide</BlogLink> covers the
+          them, and each cut is a numbered version they approve. Our guide to the{" "}
+          <BlogLink slug="best-video-review-approval-software">best video review software</BlogLink> covers the
           category.
         </p>
       ),

@@ -41,7 +41,7 @@ export default async function PhotographyBookingSoftwarePage() {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(solutionJsonLd(PAGE, ctx)) }} />
 
         <SolutionHero
-          eyebrow="Instant Booking and requests"
+          eyebrow="Photography booking software"
           title={
             <>
               Photography booking software, from inquiry to <GradientText>confirmed shoot</GradientText>

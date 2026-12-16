@@ -44,7 +44,7 @@ export default async function VideoReviewApprovalSoftwarePage() {
         <SolutionHero
           tone="dark"
           layout="stacked"
-          eyebrow="For videographers & media teams"
+          eyebrow="Video review and approval software"
           title={
             <>
               Video review software where feedback <GradientText>lands on the exact frame</GradientText>

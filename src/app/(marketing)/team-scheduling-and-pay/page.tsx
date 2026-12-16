@@ -39,7 +39,7 @@ export default async function TeamSchedulingAndPayPage() {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(solutionJsonLd(PAGE, ctx)) }} />
 
         <SolutionHero
-          eyebrow="Photography team management software"
+          eyebrow="Photography team scheduling and pay software"
           title={
             <>
               Schedule your team. <GradientText>Pay them right.</GradientText>

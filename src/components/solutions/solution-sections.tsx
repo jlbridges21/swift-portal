@@ -113,8 +113,11 @@ export function SolutionHero({
   tone = "light",
   secondary = { href: "/how-it-works", label: "See how it works" },
   layout = "split",
+  heading = "eyebrow",
 }: {
+  /** Short keyword line above the headline. With heading="eyebrow" (the default) it is the page's H1. */
   eyebrow: string;
+  /** The big display line. An H1 only when heading="title"; otherwise a styled paragraph (the slogan). */
   title: ReactNode;
   subtitle: ReactNode;
   ctaId: string;
@@ -124,8 +127,11 @@ export function SolutionHero({
   secondary?: { href: string; label: string };
   /** split: copy left, visual right. stacked: centered copy above a wide visual. */
   layout?: "split" | "stacked";
+  /** Which line is the H1. Search pages use the keyword eyebrow; the slogan stays the visual headline. */
+  heading?: "eyebrow" | "title";
 }) {
   const dark = tone === "dark";
+  const TitleTag = heading === "title" ? "h1" : "p";
   return (
     <section className={cn("relative overflow-hidden border-b", dark ? "border-white/10 bg-[#0B1124]" : "border-[#E2E8F0]")}>
       <div
@@ -145,15 +151,19 @@ export function SolutionHero({
         )}
       >
         <div className={cn(layout === "stacked" && "mx-auto max-w-3xl")}>
-          <Eyebrow tone={tone}>{eyebrow}</Eyebrow>
-          <h1
+          {heading === "eyebrow" ? (
+            <h1 className={cn("text-sm font-semibold uppercase tracking-[0.16em]", dark ? "text-[#A5B4FC]" : "text-[#4F46E5]")}>{eyebrow}</h1>
+          ) : (
+            <Eyebrow tone={tone}>{eyebrow}</Eyebrow>
+          )}
+          <TitleTag
             className={cn(
               "mt-4 text-[2.15rem] font-bold leading-[1.08] tracking-tight sm:text-5xl lg:text-[3.35rem]",
               dark ? "text-white" : "text-[#0F172A]"
             )}
           >
             {title}
-          </h1>
+          </TitleTag>
           <p className={cn("mt-5 text-lg leading-relaxed", dark ? "text-slate-300" : "text-[#475569]", layout === "stacked" && "mx-auto max-w-2xl")}>
             {subtitle}
           </p>

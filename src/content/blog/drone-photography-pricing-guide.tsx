@@ -36,9 +36,9 @@ export const article: BlogArticle = {
   category: "pricing-payments",
   authorId: "jackson-bridges",
   publishedAt: "2026-10-15",
-  updatedAt: "2026-12-05",
+  updatedAt: "2026-12-16",
   factsVerifiedAt: "2026-10-15",
-  primaryKeyword: "drone photography pricing",
+  primaryKeyword: "how much to charge for drone photography",
   secondaryKeywords: [
     "drone photography rates",
     "aerial photography prices",
@@ -61,9 +61,9 @@ export const article: BlogArticle = {
     heading: "How much should you charge for drone photography?",
     points: [
       <>
-        <strong>Consumer guides put typical drone work around $125 per hour and about $333 per job.</strong>{" "}
-        Thumbtack&apos;s 2025 guides report a $102 to $367 hourly range. Pilot-side guides such as Drone U suggest
-        higher rates.
+        <strong>Consumer data puts a typical drone photography job at about $180 to $377.</strong>{" "}
+        Thumbtack&apos;s photographer price table lists aerial work at about $125 an hour and $333 a job. Pilot-side
+        guides such as Drone U suggest higher rates.
       </>,
       <>
         <strong>Price by job type:</strong> real estate aerials, commercial property, video, roof inspections,
@@ -86,7 +86,7 @@ export const article: BlogArticle = {
   intro: () => (
     <>
       <p>
-        <strong>Drone photography pricing</strong> is confusing because everyone uses a different model. Ask ten pilots
+        <strong>How much to charge for drone photography</strong> is confusing because everyone uses a different pricing model. Ask ten pilots
         what they charge and you&apos;ll get ten answers: some quote by the hour, some by the deliverable, and some have a
         single &quot;drone package&quot; that hasn&apos;t changed since their first aircraft. Clients are just as
         confused, seeing a bargain listing special in one place and a four-figure commercial quote in another.
@@ -125,17 +125,17 @@ export const article: BlogArticle = {
             columns={["Service", "Published range", "Source and type"]}
             rows={[
               [
-                "Drone/aerial photography, hourly",
-                "Avg. $125/hr; typical $102 to $367/hr",
+                "Drone/aerial photography, job total",
+                "Typical $180 to $377 (low $114, high $708)",
                 <span key="s1">
-                  <Ext href={THUMBTACK_AERIAL}>Thumbtack aerial cost guide</Ext> (2025 edition). Consumer guide.
+                  <Ext href={THUMBTACK_AERIAL}>Thumbtack aerial cost guide</Ext> (checked Dec. 16, 2026). Consumer guide.
                 </span>,
               ],
               [
-                "Drone/aerial photography, job total",
-                "Avg. $333; typical $233 to $475",
+                "Aerial photography (photographer price table)",
+                "Avg. $333 a job ($233 to $475); avg. $125/hr",
                 <span key="s2">
-                  <Ext href={THUMBTACK_PHOTO}>Thumbtack photography prices</Ext> (2025 edition). Consumer guide.
+                  <Ext href={THUMBTACK_PHOTO}>Thumbtack photography prices</Ext> (checked Dec. 16, 2026). Consumer guide.
                 </span>,
               ],
               [
@@ -195,16 +195,20 @@ export const article: BlogArticle = {
                 </span>,
               ],
             ]}
-            note="Prices as published on each page; checked October 15, 2026. National figures that won't match every local market."
+            note="Prices as published on each page; Thumbtack checked December 16, 2026, other sources October 15, 2026. National figures that won't match every local market."
           />
           <h3>Why the sources disagree</h3>
           <p>
-            Thumbtack&apos;s hourly range comes from what customers on its marketplace report paying, which includes a
+            Thumbtack&apos;s figures come from what customers on its marketplace report paying, which includes a
             lot of short, simple residential jobs. Drone U&apos;s $150 to $400 an hour is a training company&apos;s view
             of what a professional operator should quote, and its guide calls them examples, not standards. Consumer data
             tends to run lower than &quot;what you should charge&quot; guides. Both can be right: one measures the market
             as it is, the other where a sustainable business needs to be. Roof inspection is the most consistent set,
             with three consumer guides overlapping around $150 to $600.
+          </p>
+          <p>
+            To turn these ranges into a price for one job, use the free{" "}
+            <SiteLink href="/tools/drone-photography-pricing-calculator">drone photography pricing calculator</SiteLink>.
           </p>
         </>
       ),
@@ -742,11 +746,11 @@ export const article: BlogArticle = {
     {
       question: "How much should I charge for drone photography?",
       answerText:
-        "Thumbtack's 2025 consumer guides put drone and aerial photography at an average of about $125 per hour (typical $102 to $367) and about $333 per job. Pilot-side guides such as Drone U suggest $150 to $400 per hour for aerial photography. Use those as context, then set your price from your costs, local market and the job's scope.",
+        "Thumbtack's consumer data puts a typical drone and aerial photography job at about $180 to $377, and its photographer price table lists aerial work at about $125 an hour and $333 a job. Pilot-side guides such as Drone U suggest $150 to $400 per hour for aerial photography. Use those as context, then set your price from your costs, local market and the job's scope.",
       answer: (
         <p>
-          Thumbtack&apos;s 2025 consumer guides put drone and aerial photography at an average of about $125 per hour
-          (typical $102 to $367) and about $333 per job. Pilot-side guides such as Drone U suggest $150 to $400 per hour
+          Thumbtack&apos;s consumer data puts a typical drone and aerial photography job at about $180 to $377, and its
+          photographer price table lists aerial work at about $125 an hour and $333 a job. Pilot-side guides such as Drone U suggest $150 to $400 per hour
           for aerial photography. Use those as context, then set your price from your costs, local market and the
           job&apos;s scope.
         </p>

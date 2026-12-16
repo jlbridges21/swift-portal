@@ -247,6 +247,9 @@ export const article: BlogArticle = {
       tocLabel: "Shooting and editing",
       body: () => (
         <>
+          <p>
+            Work from a <SiteLink href="/resources/real-estate-photography-shot-list">real estate photography shot list</SiteLink> so no room gets missed.
+          </p>
           <h3>Core shooting techniques</h3>
           <ul>
             <li>

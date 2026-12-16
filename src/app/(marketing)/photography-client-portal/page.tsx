@@ -110,7 +110,7 @@ export default async function PhotographyClientPortalPage() {
 
         <SolutionHero
           layout="stacked"
-          eyebrow="Photography client portal"
+          eyebrow="Client portal for photographers"
           title={
             <>
               A branded client portal where clients <GradientText>approve, pay and download</GradientText>
@@ -220,7 +220,7 @@ export default async function PhotographyClientPortalPage() {
           </div>
         </Section>
 
-        <Section eyebrow="What's included" title="Everything the client does, on one project">
+        <Section eyebrow="What's included" title="A client portal for photographers, from estimate to download">
           <div className="space-y-20 lg:space-y-28">
             <FeatureSpotlight
               eyebrow="Stage updates"
@@ -298,7 +298,16 @@ export default async function PhotographyClientPortalPage() {
               caption="Illustration of a delivery with downloads waiting on final payment."
             />
           </div>
-          <p className="mx-auto mt-16 max-w-2xl text-center text-sm leading-relaxed text-[#64748B]">
+          <p className="mx-auto mt-16 max-w-2xl text-center text-base leading-relaxed text-[#334155]">
+            Built for real estate, drone and video work, and it fits any photographer or videographer who quotes, schedules and delivers
+            jobs. On a phone, the portal installs to the Home Screen under your business name and icon, with push notifications. Comparing
+            options first? Our guide to{" "}
+            <Link href="/blog/best-photography-client-portals" className={LINK}>
+              photography client portals
+            </Link>{" "}
+            compares what clients can do in ten of them.
+          </p>
+          <p className="mx-auto mt-6 max-w-2xl text-center text-sm leading-relaxed text-[#64748B]">
             The portal doesn&apos;t do print sales, contract templates, questionnaires, or SMS. Clients can e-sign a PDF contract you send from the project.{" "}
             <Link href="/features#not-included" className={LINK}>
               See what&apos;s not included
@@ -356,11 +365,12 @@ export default async function PhotographyClientPortalPage() {
               ),
             },
             {
-              q: "Is it only for real estate photographers?",
+              q: "Is there a client portal app for photographers?",
               a: (
                 <p>
-                  No. It works for any photographer or videographer who quotes, schedules, and delivers jobs: commercial, brand, headshot, events,
-                  drone, or real estate. Full-size and MLS-size (2048px) downloads and 3D tour embeds are there when listing work needs them.
+                  Yes. ShootPortal&apos;s client portal installs to your client&apos;s phone Home Screen under your business name and icon, with
+                  push notifications, so there&apos;s no App Store download. Clients open it from the link in any project email, with no account
+                  or password. You run the business from the same web app in any browser on a phone, tablet or computer.
                 </p>
               ),
             },

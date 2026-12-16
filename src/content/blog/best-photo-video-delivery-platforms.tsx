@@ -103,6 +103,9 @@ export const article: BlogArticle = {
       body: () => (
         <>
           <p>
+            Shooting listings? Compare <BlogLink slug="best-real-estate-photography-delivery-software">real estate photo delivery software</BlogLink>, built around MLS sizes and agents.
+          </p>
+          <p>
             Start from the deliverable, not the brand. Each category was built for one slice of the hand-off: galleries
             for browsing and prints, review tools for editors, transfer services for raw size. Match yours first.
           </p>
@@ -161,7 +164,7 @@ export const article: BlogArticle = {
             <p>
               None of these are bad products. The cost is a separate payment link, feedback scattered in email, and a
               client who can&apos;t find last month&apos;s link. Our{" "}
-              <BlogLink slug="google-drive-vs-dropbox-photo-delivery">Google Drive vs Dropbox for photo delivery</BlogLink>{" "}
+              <BlogLink slug="google-drive-vs-dropbox-photo-delivery">Google Drive vs Dropbox for photographers</BlogLink>{" "}
               guide goes deep on that choice.
             </p>
           </Callout>
@@ -328,8 +331,8 @@ export const article: BlogArticle = {
             <TwoSidedScreens business="video-review" client="phone-video-review" />
           </Figure>
           <p>
-            For a deeper comparison, see our{" "}
-            <BlogLink slug="best-video-review-approval-software">video review and approval software guide</BlogLink>.
+            For a deeper comparison, see our guide to the{" "}
+            <BlogLink slug="best-video-review-approval-software">best video review software</BlogLink>.
           </p>
         </>
       ),

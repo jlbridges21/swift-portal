@@ -78,6 +78,7 @@ export default async function FeaturesPage() {
         />
 
         <SolutionHero
+          heading="title"
           eyebrow="Features"
           title={
             <>

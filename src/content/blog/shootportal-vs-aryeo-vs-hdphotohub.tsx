@@ -28,9 +28,9 @@ const usd = (n: number) => `$${n.toLocaleString("en-US", { maximumFractionDigits
 export const article: BlogArticle = {
   slug: "shootportal-vs-aryeo-vs-hdphotohub",
   title: "Aryeo vs HDPhotoHub vs ShootPortal: Which Is Best for Real Estate Photographers?",
-  seoTitle: "Aryeo vs HDPhotoHub vs ShootPortal: Price & Features",
+  seoTitle: "Aryeo vs HDPhotoHub: Pricing and Features (+ ShootPortal)",
   description:
-    "Aryeo vs HDPhotoHub, plus ShootPortal: cost at 100 to 500 listings, websites, city pages, booking with drive time, delivery and property sites, side by side.",
+    "Aryeo Pro costs $49 to $179 a month with listing caps; HDPhotoHub charges $5 or $10 per delivery. See both priced at 100 to 500 listings, next to ShootPortal.",
   excerpt:
     "Three platforms, three pricing models. Aryeo, HDPhotoHub and ShootPortal compared on price, getting found, booking and drive time, delivery, video review and listing marketing, including where each one wins.",
   category: "software-comparisons",
@@ -79,9 +79,14 @@ export const article: BlogArticle = {
   intro: () => (
     <>
       <p>
-        <strong>Aryeo vs HDPhotoHub</strong> is the comparison most real estate photographers start with. Add ShootPortal
-        and it becomes three different ideas of what the software is for. Aryeo is a listing storefront with deep Zillow
-        ties. HDPhotoHub is a pay-as-you-go listing platform with marketing built in. ShootPortal runs the whole business,
+        <strong>Aryeo vs HDPhotoHub</strong> comes down to how you want to pay: Aryeo has a free Lite plan and Pro tiers
+        at $49 to $179 a month with listing and team caps, plus Zillow Showcase delivery, while HDPhotoHub has no
+        subscription and charges $5 or $10 per delivery with an unlimited team. ShootPortal, our product, is a third
+        option at one flat price that also runs your website, booking and video review.
+      </p>
+      <p>
+        Put side by side, they are three different ideas of what the software is for. Aryeo is a listing storefront
+        with deep Zillow ties. HDPhotoHub is a pay-as-you-go listing platform with marketing built in. ShootPortal runs the whole business,
         from the website and town pages that bring agents in, to the property website you sell them after delivery.
       </p>
       <p>
@@ -123,24 +128,79 @@ export const article: BlogArticle = {
       ),
     },
     {
+      id: "aryeo-pricing",
+      title: "Aryeo pricing",
+      tocLabel: "Aryeo pricing",
+      body: () => (
+        <>
+          <p>
+            Aryeo prices by tier, and each Pro tier caps listings per year and team members. From{" "}
+            <Ext href="https://www.aryeo.com/pricing">Aryeo&apos;s official pricing page</Ext>:
+          </p>
+          <ComparisonTable
+            caption="Aryeo pricing, from its official pricing page"
+            columns={["Plan", "Price", "Listings per year", "Team members"]}
+            rows={[
+              ["Lite", "Free (delivery pages and an agent login)", "Not stated", "Not stated"],
+              ["Pro", "$49/month", "100", "1"],
+              ["Pro", "$99/month", "250", "3"],
+              ["Pro", "$179/month", "500", "5"],
+              ["Enterprise", "Custom", "Custom", "Custom"],
+            ]}
+            note="Checked December 3, 2026. Pro is sold through a demo. Payment processing fees are separate."
+          />
+          <p>
+            Scheduling, invoicing and the marketing center sit on Pro, along with Zillow features such as Zillow 3D Home
+            and Virtual Staging AI. Aryeo also lists the Aryeo Go app on Pro and a branded app as a $179/month add-on.
+            If you outgrow a tier&apos;s listing or seat cap, the next tier is the next price.
+          </p>
+        </>
+      ),
+    },
+    {
+      id: "hdphotohub-pricing",
+      title: "HDPhotoHub pricing",
+      tocLabel: "HDPhotoHub pricing",
+      body: () => (
+        <>
+          <p>
+            HDPhotoHub has no subscription. Its{" "}
+            <Ext href="https://hdphotohub.com/learn-paygpricing">pay-as-you-go pricing page</Ext> lists two prices, in USD:
+          </p>
+          <ComparisonTable
+            caption="HDPhotoHub pricing, from its official pay-as-you-go page"
+            columns={["Tier", "Price", "Notes"]}
+            rows={[
+              ["Basic Delivery", "$5 per delivery", "The delivery itself; see HDPhotoHub's page for what each tier includes"],
+              ["Full Delivery", "$10 per delivery", "Adds property sites, flyers, social graphics, reels and a weekly traffic report"],
+            ]}
+            note="Checked December 3, 2026. Payment processing fees from Stripe or Square are separate."
+          />
+          <p>
+            Team members are unlimited at no extra cost. You can open a free account (trial terms aren&apos;t stated),
+            and the white-label app&apos;s fee isn&apos;t stated on the pages we checked. Your monthly bill is simply
+            your delivery count times $5 or $10. For more platforms priced against it, see our list of{" "}
+            <BlogLink slug="best-hdphotohub-alternatives">HDPhotoHub alternatives</BlogLink>.
+          </p>
+        </>
+      ),
+    },
+    {
       id: "pricing",
-      title: "Aryeo vs HDPhotoHub pricing: tiers vs per delivery vs flat",
-      tocLabel: "Pricing",
+      title: "Aryeo vs HDPhotoHub pricing at 100 to 500 listings, with ShootPortal",
+      tocLabel: "Cost by volume",
       body: (ctx) => {
         const price = monthlyPrice(ctx);
         const spAnnual = price ? usd(price * 12) : "See pricing";
         return (
           <>
-            <p>The three pricing models behave very differently as you grow. The published numbers:</p>
+            <p>The three pricing models behave very differently as you grow. In short:</p>
             <ul>
               <li>
-                <strong>Aryeo</strong> (<Ext href="https://www.aryeo.com/pricing">official pricing</Ext>): Lite is free.
-                Pro is $49/month for 100 listings a year and 1 team member, $99 for 250 listings and 3 members, or $179
-                for 500 listings and 5 members. Enterprise is custom. Pro is sold through a demo.
+                <strong>Aryeo:</strong> Lite free; Pro $49, $99 or $179 a month for 100, 250 or 500 listings a year.
               </li>
               <li>
-                <strong>HDPhotoHub</strong> (<Ext href="https://hdphotohub.com/learn-paygpricing">official pricing</Ext>):
-                $5 per Basic Delivery or $10 per Full Delivery, USD. No subscription.
+                <strong>HDPhotoHub:</strong> $5 per Basic Delivery or $10 per Full Delivery, no subscription.
               </li>
               <li>
                 <strong>ShootPortal</strong>:{" "}
@@ -343,9 +403,10 @@ export const article: BlogArticle = {
           <p>
             Shoots are written to the Google or Outlook calendar you connect, and the ShootPortal calendar shows drive
             time between shoots. Owners can override a conflict, with the reason logged. Our{" "}
-            <BlogLink slug="best-real-estate-photography-booking-software">booking software guide</BlogLink> compares more
+            guide to <BlogLink slug="best-real-estate-photography-booking-software">real estate photography booking software</BlogLink> compares more
             approaches, and <SiteLink href="/photography-booking-software">photography booking software</SiteLink> shows
-            the setup.
+            the setup. What happens after the booking (reminders, deposits, receipts, unlocking downloads) is covered in{" "}
+            <BlogLink slug="real-estate-photography-automation">real estate photography automation</BlogLink>.
           </p>
         </>
       ),
@@ -387,7 +448,7 @@ export const article: BlogArticle = {
             </p>
           </ProductCallout>
           <p>
-            The <BlogLink slug="best-photography-crm-software">photography CRM comparison</BlogLink> goes further on
+            Our guide to the <BlogLink slug="best-photography-crm-software">best CRM for real estate photographers</BlogLink> goes further on
             client records.
           </p>
         </>
@@ -406,7 +467,10 @@ export const article: BlogArticle = {
             the route to Showcase. ShootPortal delivers through a branded portal with full-size, MLS (2048px) and ZIP
             downloads, Matterport, Kuula and CloudPano tours and 3D model embeds, and share links with an expiry date for
             people like a co-listing agent. Agents never create an account: the link in each email opens their project,
-            already signed in.
+            already signed in. For seven more platforms, see our guide to{" "}
+            <BlogLink slug="best-real-estate-photography-delivery-software">real estate photo delivery software</BlogLink>,
+            and for the agent&apos;s side, our comparison of{" "}
+            <BlogLink slug="best-photography-client-portals">photography client portals</BlogLink>.
           </p>
           <h3>Payments</h3>
           <p>
@@ -428,7 +492,7 @@ export const article: BlogArticle = {
             <p>
               A one-pass listing reel still gets a &quot;can we swap the opening shot?&quot; now and then. When that
               comment lands on the frame instead of in a text thread, the fix takes minutes. See our{" "}
-              <BlogLink slug="best-video-review-approval-software">video review software comparison</BlogLink>.
+              roundup of the <BlogLink slug="best-video-review-approval-software">best video review software</BlogLink>.
             </p>
           </Callout>
           <TrialCard

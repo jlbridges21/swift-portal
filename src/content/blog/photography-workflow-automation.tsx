@@ -114,6 +114,9 @@ export const article: BlogArticle = {
       body: () => (
         <>
           <p>
+            If you shoot listings, see <BlogLink slug="real-estate-photography-automation">real estate photography automation</BlogLink> for a listing-specific version.
+          </p>
+          <p>
             Before you change any tools, write down what actually happens on a typical job. Take your last three
             projects and list every message you sent, every app you opened, and every time you had to wait for the
             client. You&apos;re looking for three things at each step:
@@ -508,8 +511,8 @@ export const article: BlogArticle = {
             <BlogLink slug="best-drone-business-management-software">drone business management software guide</BlogLink>,
             which separates flight-ops tools from client and delivery tools. Listing-focused businesses should start with
             the <BlogLink slug="best-real-estate-photography-software">real estate photography software comparison</BlogLink>.
-            If you&apos;re weighing general CRMs too, the{" "}
-            <BlogLink slug="best-photography-crm-software">photography CRM comparison</BlogLink> lays them out.
+            If you&apos;re weighing general CRMs too, our guide to the{" "}
+            <BlogLink slug="best-photography-crm-software">best CRM for real estate photographers</BlogLink> lays them out.
           </p>
           <h3>Running the template in ShootPortal, stage by stage</h3>
           <p>

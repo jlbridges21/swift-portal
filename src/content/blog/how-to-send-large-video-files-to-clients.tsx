@@ -11,37 +11,33 @@ import {
   SiteLink,
   Yes,
 } from "@/components/blog/article-parts";
-import { DeliveryPathDiagram, VideoReviewDiagram } from "@/components/blog/diagrams";
+import { DeliveryPathDiagram } from "@/components/blog/diagrams";
 import { DocumentCard, FileSizeChart } from "@/components/blog/business-diagrams";
-import { ProductPreview } from "@/components/blog/product-preview";
 import { ProductCallout, TrialCard } from "@/components/blog/conversion-parts";
-import { AllInOnePlatform, PhoneScreen, TwoSidedScreens } from "@/components/blog/app-screen";
+import { TwoSidedScreens } from "@/components/blog/app-screen";
 
 export const article: BlogArticle = {
   slug: "how-to-send-large-video-files-to-clients",
-  title: "Best Ways to Send Large Video Files to Clients Without Losing Quality",
-  seoTitle: "How to Send Large Video Files to Clients: A 4K Guide",
+  title: "How to Send Large Video Files to Clients Without Losing Quality",
+  seoTitle: "How to Send Large Video Files to Clients (4K Limits)",
   description:
-    "How to send large video files to clients without losing quality: bitrate math, real limits for Drive, Dropbox, WeTransfer and MASV, and a delivery plan.",
+    "A minute of 150 Mbps drone footage is about 1.1 GB, far past Gmail's 25 MB limit. See the real limits for Drive, Dropbox, WeTransfer and MASV in one table.",
   excerpt:
-    "Bitrate math, real sending limits, and a decision table for videographers and drone pilots who need to get big video files to clients intact, reviewed, and paid for.",
+    "Bitrate math, real sending limits, and a decision table for videographers and drone pilots who need to get big video files to clients intact and on time.",
   category: "media-delivery",
   authorId: "jackson-bridges",
   publishedAt: "2026-10-15",
-  updatedAt: "2026-12-05",
+  updatedAt: "2026-12-16",
   factsVerifiedAt: "2026-10-15",
   disclosure: true,
   primaryKeyword: "how to send large video files to clients",
   secondaryKeywords: [
     "send large video files",
     "send 4K video to client",
-    "best way to share video files with clients",
+    "best way to send video files to clients",
     "video file transfer for videographers",
     "deliver drone footage to clients",
-    "client video review",
-    "Dropbox Replay alternative",
     "real estate video delivery",
-    "share video with clients for feedback",
   ],
   readingMinutes: 15,
   cover: {
@@ -62,37 +58,29 @@ export const article: BlogArticle = {
         well-exported H.264 or H.265 file is what most clients actually play and post.
       </>,
       <>
-        <strong>For client work, use one branded project instead of three links.</strong> ShootPortal (our product)
-        takes the upload, the time-stamped review, the numbered versions, the approval, the payment, and the final
-        download on the same page, with downloads that can unlock when the client pays.
+        <strong>For a one-off handoff</strong>, a cloud link or transfer service (Google Drive, Dropbox Transfer,
+        WeTransfer, MASV) is fine. Check the size cap and expiry first.
       </>,
       <>
-        <strong>For client feedback</strong>, skip the email thread and the separate Dropbox Replay or Frame.io
-        subscription: ShootPortal&apos;s comments pin to the moment and the spot on the frame, included in the plan.
-      </>,
-      <>
-        <strong>For a one-off raw handoff to an editor</strong>, a cloud link or transfer service (Google Drive, Dropbox
-        Transfer, WeTransfer, MASV) is fine. Check the size cap and expiry first.
+        <strong>For paying clients, use a link that doesn&apos;t expire.</strong> ShootPortal (our product) takes
+        resumable uploads on the client&apos;s project, and the download can unlock when the client pays.
       </>,
     ],
   },
   intro: () => (
     <>
       <p>
-        Knowing <strong>how to send large video files to clients</strong> starts with one fact: email can&apos;t carry
-        them. Photographers can get away with a zipped folder. Videographers and drone pilots can&apos;t. A two-minute
-        listing film, a construction progress reel, or a raw aerial pull for an editor is measured in gigabytes, and the
-        client on the other end usually wants three things: to watch it without downloading anything, to tell you what
-        to change, and eventually to get a clean file they can post or hand to someone else.
+        <strong>How to send large video files to clients:</strong> upload the file to a link-based service and email the
+        link, because Gmail and Outlook.com cap attachments at 25 MB and one minute of 150 Mbps drone footage is about 1.1 GB.
+        Pick the service by file size and how long the client needs access: a transfer service such as Dropbox Transfer,
+        WeTransfer or MASV for one-off sends, and a permanent link on cloud storage or a client portal for files a paying
+        client will come back to.
       </p>
       <p>
-        This guide covers how to send those files without crushing the quality or
-        sending people on a scavenger hunt through expired links. We&apos;ll do the file-size math with real camera
-        bitrates, list the actual limits of the common sending options (with sources), and separate the three jobs that
-        often get lumped together: <em>transferring</em> a file, <em>reviewing</em> a cut, and <em>delivering</em> the
-        final. For client work, our recommendation is to run all three on one project in{" "}
-        <SiteLink href="/photo-video-delivery-software">ShootPortal</SiteLink>, so the client watches, comments,
-        approves, pays, and downloads from a single branded link. If you deliver listing photos as well, our guide to{" "}
+        Below: the file-size math with real camera bitrates, the actual limits of each sending option (with sources),
+        which version of the file to send, and a decision table. For client work, our recommendation is to deliver
+        through a project in <SiteLink href="/photo-video-delivery-software">ShootPortal</SiteLink>, so the client gets
+        one branded link that doesn&apos;t expire. If you deliver listing photos as well, our guide to{" "}
         <BlogLink slug="how-to-deliver-real-estate-photos">delivering real estate photos</BlogLink> covers the stills
         side.
       </p>
@@ -291,14 +279,16 @@ export const article: BlogArticle = {
           </Figure>
           <p>
             For the photo side of the same listing (sizes, MLS versions, naming), see{" "}
-            <BlogLink slug="how-to-deliver-real-estate-photos">how to deliver real estate photos</BlogLink>.
+            <BlogLink slug="how-to-deliver-real-estate-photos">how to deliver real estate photos</BlogLink>, or compare{" "}
+            <BlogLink slug="best-real-estate-photography-delivery-software">real estate photo delivery software</BlogLink>{" "}
+            that handles photos and video together.
           </p>
         </>
       ),
     },
     {
       id: "sending-options",
-      title: "Cloud links and transfer services: real limits compared",
+      title: "Ways to send large video files to clients: real limits compared",
       tocLabel: "Sending options",
       body: () => (
         <>
@@ -312,7 +302,8 @@ export const article: BlogArticle = {
             Drive accepts individual files up to 5 TB, and each user can upload or copy 750 GB within 24 hours (
             <Ext href="https://support.google.com/drive/answer/37603">Drive file limits</Ext>,{" "}
             <Ext href="https://support.google.com/a/answer/172541">Drive upload limits</Ext>). Size won&apos;t stop you;
-            your storage plan and upload speed will. Drive&apos;s built-in player is fine for a quick preview, but it
+            your storage plan and upload speed will (a free Google account includes 15 GB, per{" "}
+            <Ext href="https://one.google.com/about/plans">Google One plans</Ext>). Drive&apos;s built-in player is fine for a quick preview, but it
             isn&apos;t a review tool, and a shared folder looks the same for every client.
           </p>
           <h3>Dropbox Transfer</h3>
@@ -356,120 +347,32 @@ export const article: BlogArticle = {
             note="Limits from each provider's help or pricing pages, checked 2026-10-15. Plans and limits change; confirm before relying on a number."
           />
           <p>
-            None of the pure transfer tools above help with the next part of the job: getting clear feedback on a cut,
-            recording who approved what, and getting paid. That&apos;s where review and client delivery come in. For a
-            broader look at storage and
-            sharing services side by side, see{" "}
-            <BlogLink slug="google-drive-vs-dropbox-photo-delivery">Google Drive vs. Dropbox vs. dedicated delivery software</BlogLink>.
+            For a closer look at the two storage services most photographers already pay for, see{" "}
+            <BlogLink slug="google-drive-vs-dropbox-photo-delivery">Google Drive vs Dropbox for photographers</BlogLink>.
           </p>
         </>
       ),
     },
     {
       id: "review-platforms",
-      title: "Review links: getting feedback without the email thread",
-      tocLabel: "Client review",
+      title: "What if the client needs to review the cut first?",
+      tocLabel: "Review before final",
       body: () => (
         <>
           <p>
-            &quot;Can you make the part near the end a little shorter?&quot; is the classic video revision note. Which
-            part? Which version? A proper review link fixes that by letting the client pause, click, and leave a comment
-            tied to a timecode, so the note arrives already pointed at the exact moment.
+            Sending a review cut is a different job from sending the final file. A review cut can be a lighter export
+            streamed from a review link, where the client leaves comments pinned to a timestamp; the full-quality file
+            only needs to travel once the cut is approved. Our comparison of the{" "}
+            <BlogLink slug="best-video-review-approval-software">best video review software</BlogLink> covers Frame.io,
+            Dropbox Replay, Vimeo and ShootPortal&apos;s own{" "}
+            <SiteLink href="/video-review-approval-software">video review and approval software</SiteLink>.
           </p>
-          <Figure caption="Conceptual diagram: time-stamped comments on a video timeline, with numbered versions. Illustrative only.">
-            <VideoReviewDiagram />
-          </Figure>
-          <p>The established options, briefly:</p>
-          <ul>
-            <li>
-              <strong>Frame.io</strong> (Adobe): frame-accurate and range-based comments, on-frame annotations, version
-              stacks, and reviewers without accounts. Its help center lists uploads up to 5 TB per asset via the web app (
-              <Ext href="https://help.frame.io/en/articles/9101026-uploading-your-media">Frame.io uploads</Ext>), and paid
-              plans add branded, passphrase-protected, expiring shares with downloads disabled if you choose (
-              <Ext href="https://frame.io/pricing">Frame.io pricing</Ext>).
-            </li>
-            <li>
-              <strong>Vimeo</strong>: review links with time-coded comments, approval statuses, and new versions that keep
-              the same URL and comment history (
-              <Ext href="https://vimeo.com/product/time-coded-video-feedback">Vimeo review</Ext>). Vimeo lists a per-video
-              cap of 300 GB on its plans; check{" "}
-              <Ext href="https://vimeo.com/pricing">Vimeo pricing</Ext> for which review features each plan includes.
-            </li>
-            <li>
-              <strong>Dropbox Replay</strong>: an add-on with frame-accurate comments, markup, version comparison, and
-              uploads up to 150 GB and 12 hours long (
-              <Ext href="https://www.dropbox.com/replay">Dropbox Replay</Ext>).
-            </li>
-          </ul>
-          <p>
-            These tools are built for post-production teams, and each is another subscription priced per user or
-            member. For a small video or drone business delivering to clients, the bigger problem is that review lives in
-            one tool, delivery in another, and invoicing in a third, and the client has to keep track of all three.
-          </p>
-          <h3>The client-facing option: review on the project</h3>
-          <p>
-            ShootPortal replaces Dropbox Replay or Frame.io for client feedback. The client opens the cut from a
-            one-click email link into your branded portal, pins comments to a timestamp and a spot on the frame, and
-            sees your threaded replies and resolved notes. New cuts become numbered versions (V1, V2 · Latest), and the
-            client approves or requests changes on the same page where the invoice and the final download live. Video
-            review is included in the plan, with no per-user add-on. See how our{" "}
-            <SiteLink href="/video-review-approval-software">video review and approval software</SiteLink> works, or
-            compare every option in{" "}
-            <BlogLink slug="best-video-review-approval-software">the best video review and approval software</BlogLink>.
-          </p>
-          <Figure caption="Real ShootPortal screen: a client reviewing a listing film on their phone and leaving a time-stamped comment, with no app to install and no Dropbox or Frame.io account.">
-            <PhoneScreen view="phone-video-review" />
-          </Figure>
-        </>
-      ),
-    },
-    {
-      id: "versions-and-revisions",
-      title: "Organizing versions, revisions, and approvals",
-      tocLabel: "Versions & revisions",
-      body: () => (
-        <>
-          <p>
-            Big files make version confusion expensive. If a client downloads the wrong 4 GB file and posts it, fixing
-            that costs everyone a day. A few rules keep versions straight regardless of the tool:
-          </p>
-          <ul>
-            <li>
-              <strong>Number every version and never reuse a number.</strong> v1, v2, v3. &quot;Final,&quot;
-              &quot;final2,&quot; and &quot;FINAL-really&quot; are how wrong files get published.
-            </li>
-            <li>
-              <strong>Keep comments with the version they were left on.</strong> When you post v3, the client should be
-              able to see what was asked on v2 and whether it was addressed.
-            </li>
-            <li>
-              <strong>Mark comments resolved</strong> as you work through them, so the client can check your changes
-              against their list.
-            </li>
-            <li>
-              <strong>Get an explicit approval.</strong> A thumbs-up emoji in a text thread is not an approval record.
-              Ask the client to approve the specific version, and only export masters after that.
-            </li>
-            <li>
-              <strong>Agree on revision rounds up front.</strong> Spell out how many rounds are included and what counts
-              as a new request (a new shot list, a re-fly) versus a revision.
-            </li>
-          </ul>
-          <ProductCallout title="&quot;The part near the end&quot; becomes a pin at 1:42 on v2">
-            <p>
-              In ShootPortal, the client reviews the cut inside their project. They pause, click, and leave a
-              time-stamped comment that can be pinned to a spot on the frame. You reply in a thread and mark it
-              resolved when it&apos;s fixed. Upload the next cut and it becomes v3, with v2&apos;s comments still attached
-              to v2. The client approves the version or requests changes, and live updates mean you see new notes as
-              they arrive, without ten separate emails.
-            </p>
-          </ProductCallout>
         </>
       ),
     },
     {
       id: "delivering-finals",
-      title: "Sharing the final files professionally",
+      title: "Sending the final files: access, expiry and payment",
       tocLabel: "Delivering finals",
       body: () => (
         <>
@@ -505,13 +408,11 @@ export const article: BlogArticle = {
           <Figure caption="Conceptual diagram: upload, client review, optional payment step, then download. Illustrative only.">
             <DeliveryPathDiagram showPaywall />
           </Figure>
-          <ProductCallout title="Watch now, download when paid, share anywhere">
+          <ProductCallout title="Watch now, download when paid">
             <p>
-              In ShootPortal, the approved video stays on the client&apos;s project. Turn on the download lock
-              and the client can watch and share it right away while the file unlocks automatically when they pay. For
-              everyone else, send an email invite or a view-only link with an expiry date, and a public video page or an
-              embeddable player puts the film on the agent&apos;s or brand&apos;s own website without sending the file at
-              all.
+              In ShootPortal, the approved video stays on the client&apos;s project. Turn on the download lock and the
+              client can watch it right away while the file unlocks automatically when they pay. For a third party, send a
+              view-only link or an email invite with an expiry date.
             </p>
           </ProductCallout>
         </>
@@ -519,97 +420,49 @@ export const article: BlogArticle = {
     },
     {
       id: "review-to-delivery-loop",
-      title: "Review, version, pay, deliver: running the whole loop in one project",
-      tocLabel: "The full loop",
+      title: "Sending large video files through a client project",
+      tocLabel: "Client project delivery",
       body: (ctx) => (
         <>
           <p>
-            Each tool above does its own job well. The cost shows up between them. A typical small-business video job
-            with separate tools looks like this: upload to a review platform, paste the link into an email, collect
-            notes, upload v2 and send a new link, chase an approval, send an invoice from your accounting app, watch for
-            the payment, then upload the final to Drive or a transfer service and send a third link. The client has
-            three links to keep track of, and you&apos;re the only one who knows whether the job is approved, paid,
-            and delivered.
-          </p>
-          <p>
-            The alternative is to keep the cut, the comments, the approval, the payment, and the final file on the same
-            project, so one page answers &quot;where are we?&quot; for both of you. Here&apos;s how that loop runs in
-            ShootPortal for a two-minute listing film at Oak St:
+            Transfer links solve the size problem but create two others: they expire, and the client ends up with a
+            different link for every file. Delivering through a client project keeps every file for the job behind one
+            link. Here&apos;s how that works in ShootPortal for a two-minute listing film:
           </p>
           <ol>
             <li>
-              <strong>Upload the cut to the project.</strong> Uploads are resumable (ShootPortal uses the open tus
-              protocol), so a dropped connection partway through a multi-gigabyte file picks up where it left off
-              instead of starting over.
+              <strong>Upload to the project.</strong> Uploads are resumable (ShootPortal uses the open tus protocol), so a
+              dropped connection partway through a multi-gigabyte file picks up where it left off instead of starting
+              over.
             </li>
             <li>
-              <strong>The client reviews in their portal.</strong> They watch v1, leave time-stamped comments pinned to
-              the frame, and you reply in threads. Comment notifications are batched rather than sent one by one.
+              <strong>The client watches in their portal.</strong> The link in the project email opens it already signed
+              in, with no account or password to create.
             </li>
             <li>
-              <strong>Post the next version.</strong> v2 sits next to v1 with each version&apos;s comments kept
-              separately, and you resolve or reopen comments as you work through them.
+              <strong>Payment unlocks the download.</strong> With &quot;unlock downloads after payment&quot; turned on, the
+              client pays by card, Apple Pay, Google Pay or optional bank payment to your own Stripe account, and can then
+              download the file singly or as a ZIP. ShootPortal takes no cut.
             </li>
             <li>
-              <strong>Get the approval on record.</strong> The client approves the deliverable, or requests changes
-              with written feedback, in the same place.
-            </li>
-            <li>
-              <strong>Request payment from the project.</strong> The client pays by card, Apple Pay, Google Pay, or
-              optional bank payment, and the money goes to your own connected Stripe account. ShootPortal takes no cut,
-              and a receipt goes out by email.
-            </li>
-            <li>
-              <strong>Deliver the final.</strong> The approved file is already in the project. With &quot;unlock
-              downloads after payment&quot; turned on, the client can watch it right away and download it (single file or
-              ZIP) once the final payment is made. A view-only link or an email invite, one-time or reusable with an
-              expiry date, covers the seller or the agency editor. The client never creates an account: the link in
-              each project email opens their project already signed in.
+              <strong>The file stays put.</strong> It doesn&apos;t expire after 3 or 7 days, so the client can come back
+              for it months later.
             </li>
           </ol>
-          <Figure caption="Real ShootPortal screen: the media library, with every listing's photos and video organized and searchable (sample client data).">
-            <ProductPreview view="media" />
-          </Figure>
           <Figure caption="Real ShootPortal screens: on the left, the workflow automation that unlocks downloads, moves the project, and sends the receipt when a payment lands; on the right, what the client sees: media ready, deliverables to approve, and a Pay Now button.">
             <TwoSidedScreens business="automation" client="portal-pay" />
           </Figure>
-          <h3>What runs on its own, and what you still do</h3>
-          <ul>
-            <li>
-              <strong>Automatic:</strong> resuming interrupted uploads, version numbering, batched comment
-              notifications, branded emails at each step, reminders for an outstanding review or payment, emailed
-              receipts, the download unlock after final payment (if you enable it), and project stage changes, including
-              an optional move to Delivered once paid.
-            </li>
-            <li>
-              <strong>Centralized:</strong> every version, comment thread, approval, message, payment status, and final
-              file for the job, on the client&apos;s record.
-            </li>
-            <li>
-              <strong>Your part:</strong> editing and exporting in your NLE, and choosing which export to upload.
-              Upload the delivery export clients should watch, and add masters for clients who&apos;ve asked for them.
-              For a one-off raw-footage handoff to an outside editor, a transfer link is fine; anything client-facing
-              belongs on the project.
-            </li>
-          </ul>
+          <p>
+            Your part is still editing, exporting and choosing which file to upload. For a one-off raw-footage handoff to
+            an outside editor, a transfer link is fine; files for a paying client belong on the project. See the{" "}
+            <SiteLink href="/photo-video-delivery-software">video delivery platform</SiteLink> page or the{" "}
+            <SiteLink href="/photography-client-portal">client portal for photographers</SiteLink> for what clients see.
+          </p>
           <InlineCta
             trialDays={ctx.trialDays}
-            title="Stop sending three links for one video"
-            body="Upload your next cut to a ShootPortal project. Your client comments on the frame, approves V2, pays, and downloads from one branded page, with no Replay or Frame.io seat to pay for."
+            title="Stop sending links that expire"
+            body="Upload your next cut to a ShootPortal project. Resumable uploads, one branded link for the client, and a download that unlocks when they pay."
           />
-          <p>
-            Video is one part of the job. The same plan runs your business website (six designs, on your own domain)
-            with a page for each town you serve, a request form with an instant estimate and travel fees by driving
-            distance, optional Instant Booking that accounts for drive time between shoots, proposals and deposits, a
-            built-in photo editor for the stills, and, for listings, a{" "}
-            <SiteLink href="/property-websites">property website</SiteLink> and Social Media Kit you can include or sell
-            to the agent.
-          </p>
-          <AllInOnePlatform />
-          <p>
-            See the whole review-and-delivery loop on our{" "}
-            <SiteLink href="/photo-video-delivery-software">video delivery platform</SiteLink> page.
-          </p>
         </>
       ),
     },
@@ -667,8 +520,7 @@ export const article: BlogArticle = {
               ["Send a 20-second preview clip", "Email or a quick cloud link", "Small enough; low ceremony"],
               ["Hand raw footage to an editor once", "Dropbox Transfer, WeTransfer (paid), or MASV", "Built for one-off large sends; check plan caps"],
               ["Send a 50+ GB ProRes master to an agency", "MASV or a high-tier Dropbox Transfer", "Pay-per-GB or 100 GB+ caps; no ongoing storage needed"],
-              ["Collect feedback from a client", "ShootPortal video review", "Notes land on the exact frame and version, included in the plan"],
-              ["Deliver finals tied to payment and a client record", "A ShootPortal client project", "Approval, download access, and payment in one branded place"],
+              ["Deliver finals to a paying client", "A client project (ShootPortal)", "Link doesn't expire; download can wait for payment"],
               ["Put the film on an agent's or brand's website", "ShootPortal's embeddable player or public watch page", "No file to send; plays on their site"],
               ["Archive everything long-term", "Storage you control (Drive, Dropbox, or local drives)", "Delivery links expire; archives shouldn't"],
             ]}
@@ -687,8 +539,7 @@ export const article: BlogArticle = {
               <>Email carries the notification; a link carries the file.</>,
               <>Send most clients a delivery file (H.264/H.265 MP4); send masters only when they&apos;re part of the job.</>,
               <>Transfer services are for one-off handoffs; check size caps and expiry by plan.</>,
-              <>Use time-stamped review and numbered versions instead of email threads for revisions.</>,
-              <>Keep finals, approvals, and payment status on one client project, and keep your own archive.</>,
+              <>Give paying clients a link that doesn&apos;t expire, and keep your own archive.</>,
             ]}
           />
           <TrialCard
@@ -696,12 +547,12 @@ export const article: BlogArticle = {
             title="Send your next cut through one project"
             body={
               <>
-                Upload a real cut, open it as your client, leave a pinned comment, post V2, and see the approve, pay, and
-                download steps from their side. One link replaces the review add-on, the invoice, and the transfer.
+                Upload a real cut, open it as your client, and see the pay and download steps from their side. One
+                link replaces the transfer, the invoice, and the follow-up email.
               </>
             }
             secondaryHref="/how-it-works"
-            secondaryLabel="See how review and delivery work"
+            secondaryLabel="See how delivery works"
           />
         </>
       ),
@@ -711,25 +562,24 @@ export const article: BlogArticle = {
     {
       question: "What is the best way to send large video files to clients?",
       answerText:
-        "Use a link instead of an attachment. For client work, a client portal such as ShootPortal keeps the video, time-stamped comments, numbered versions, approval, payment, and controlled downloads on one branded project. For one-off raw handoffs, Google Drive, Dropbox Transfer, WeTransfer, or MASV work, depending on file size.",
+        "Use a link instead of an attachment. For one-off handoffs, Google Drive, Dropbox Transfer, WeTransfer, or MASV work, depending on file size. For paying clients, a client portal such as ShootPortal keeps the file on the client's project behind a link that doesn't expire, with downloads that can unlock when they pay.",
       answer: (
         <p>
-          Use a link instead of an attachment. For client work, a client portal such as ShootPortal keeps the video,
-          time-stamped comments, numbered versions, approval, payment, and controlled downloads on one branded project.
-          For one-off raw handoffs, Google Drive, Dropbox Transfer, WeTransfer, or MASV work, depending on file size.
+          Use a link instead of an attachment. For one-off handoffs, Google Drive, Dropbox Transfer, WeTransfer, or MASV
+          work, depending on file size. For paying clients, a client portal such as ShootPortal keeps the file on the
+          client&apos;s project behind a link that doesn&apos;t expire, with downloads that can unlock when they pay.
         </p>
       ),
     },
     {
-      question: "How do I get client feedback on a video without Dropbox Replay or Frame.io?",
+      question: "What is the largest video file I can send for free?",
       answerText:
-        "Upload the cut to the client's project in ShootPortal. The client opens it from an email link, leaves comments pinned to a timestamp and a spot on the frame, and approves or requests changes. You reply in threads, resolve notes, and upload new cuts as numbered versions. Video review is included in the plan, so there's no per-user add-on.",
+        "On free tiers: WeTransfer Free allows 3 GB, Dropbox Transfer on Basic allows 2 GB, and iCloud Mail Drop allows 5 GB per message for 30 days. Google Drive accepts files up to 5 TB, but a free account has 15 GB of storage. MASV gives the first 15 GB each month free, then charges per GB.",
       answer: (
         <p>
-          Upload the cut to the client&apos;s project in ShootPortal. The client opens it from an email link, leaves
-          comments pinned to a timestamp and a spot on the frame, and approves or requests changes. You reply in threads,
-          resolve notes, and upload new cuts as numbered versions. Video review is included in the plan, so there&apos;s
-          no per-user add-on.
+          On free tiers: WeTransfer Free allows 3 GB, Dropbox Transfer on Basic allows 2 GB, and iCloud Mail Drop allows 5
+          GB per message for 30 days. Google Drive accepts files up to 5 TB, but a free account has 15 GB of storage. MASV
+          gives the first 15 GB each month free, then charges per GB.
         </p>
       ),
     },
@@ -771,11 +621,11 @@ export const article: BlogArticle = {
     {
       question: "Do clients need an account to watch and download their video?",
       answerText:
-        "Not in ShootPortal. Clients never create an account or a password. The link in each project email opens their project in your branded portal, already signed in, where they watch, comment, approve, pay and download. For anyone else, such as a co-listing agent, send a view-only link or an email invite with an expiry date.",
+        "Not in ShootPortal. Clients never create an account or a password. The link in each project email opens their project in your branded portal, already signed in, where they watch, pay and download. For anyone else, such as a co-listing agent, send a view-only link or an email invite with an expiry date.",
       answer: (
         <p>
           Not in ShootPortal. Clients never create an account or a password. The link in each project email opens their
-          project in your branded portal, already signed in, where they watch, comment, approve, pay and download. For
+          project in your branded portal, already signed in, where they watch, pay and download. For
           anyone else, such as a co-listing agent, send a view-only link or an email invite with an expiry date.
         </p>
       ),
@@ -799,9 +649,9 @@ export const article: BlogArticle = {
     "google-drive-vs-dropbox-photo-delivery",
   ],
   cta: {
-    title: "One link for the cut, the comments, the payment, and the final.",
-    body: "Resumable uploads, time-stamped comments pinned to the frame, numbered versions, approvals, and payment to your own Stripe, with downloads that unlock when the client pays. No review add-on needed.",
+    title: "Send big video files with a link that doesn't expire.",
+    body: "Resumable uploads to the client's project, one branded link with no account to create, and payment to your own Stripe, with downloads that unlock when the client pays.",
     secondaryHref: "/how-it-works",
-    secondaryLabel: "See how review works",
+    secondaryLabel: "See how delivery works",
   },
 };
