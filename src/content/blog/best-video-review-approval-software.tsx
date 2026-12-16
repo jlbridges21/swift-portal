@@ -34,8 +34,6 @@ export const article: BlogArticle = {
   primaryKeyword: "best video review software",
   secondaryKeywords: [
     "video approval software",
-    "Frame.io alternatives",
-    "Frame.io alternative",
     "Dropbox Replay alternative",
     "client video feedback tool",
     "time-stamped video comments",
@@ -266,7 +264,7 @@ export const article: BlogArticle = {
             shoots and delivers video to clients: real estate and property videographers, drone operators, and small
             brand-content studios. It&apos;s the only tool here where review, approval, payment, and delivery happen on
             the same client project. The other eight are dedicated review or hosting tools, described from their
-            official pages. If you&apos;re specifically shopping for Frame.io alternatives, every tool on this list
+            official pages. If you&apos;re specifically shopping for <BlogLink slug="frame-io-alternatives">Frame.io alternatives</BlogLink>, every tool on this list
             besides Frame.io is one, and the FAQ below sorts them by use case.
           </p>
 

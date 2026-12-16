@@ -4,6 +4,7 @@ import {
   BlogLink,
   Callout,
   ComparisonTable,
+  Ext,
   Figure,
   InlineCta,
   KeyTakeaways,
@@ -27,7 +28,7 @@ export const article: BlogArticle = {
   category: "client-management",
   authorId: "jackson-bridges",
   publishedAt: "2026-10-15",
-  updatedAt: "2026-12-05",
+  updatedAt: "2026-12-16",
   primaryKeyword: "client portal for photography business",
   secondaryKeywords: [
     "how to create a client portal",
@@ -76,7 +77,7 @@ export const article: BlogArticle = {
   intro: () => (
     <>
       <p>
-        A <strong>client portal for your photography business</strong> pulls the quote, the shoot date, the files, the
+        A <strong>client portal for photography business</strong> owners pulls the quote, the shoot date, the files, the
         feedback and the payment into one branded page per client. Without one, the honest answer to &quot;where does
         this project live?&quot; is &quot;in a few places&quot;: a PDF quote in an email, the shoot date in a text, the
         photos in a Dropbox folder, and a payment link sent separately.
@@ -231,7 +232,9 @@ export const article: BlogArticle = {
           <p>
             Most portal tools give you a subdomain on their domain (like <em>yourstudio.portalvendor.com</em>). Many also
             let you connect a custom domain such as <em>portal.yourstudio.com</em>. That usually means adding a DNS
-            record at your registrar and waiting for the tool to verify it: a one-time job that makes every link look
+            record at your registrar (often a{" "}
+            <Ext href="https://support.google.com/a/answer/112037">CNAME record</Ext>, which points a subdomain at
+            another host) and waiting for the tool to verify it: a one-time job that makes every link look
             like yours.
           </p>
           <h3>Email from your own address</h3>
@@ -537,7 +540,12 @@ export const article: BlogArticle = {
           <p>
             For real estate clients there&apos;s one more step. With the Marketing Kit on, the agent sees an offer for a
             property website and a Social Media Kit built from their photos, included free or sold at your price. Clients
-            can also install the portal to their Home Screen under your business name and get push notifications. See{" "}
+            can also install the portal to their Home Screen under your business name and get push notifications. On
+            iPhone and iPad, Home Screen web apps have{" "}
+            <Ext href="https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/">
+              supported web push notifications since iOS 16.4
+            </Ext>
+            . See{" "}
             <SiteLink href="/property-websites">property websites</SiteLink> for examples.
           </p>
           <InlineCta

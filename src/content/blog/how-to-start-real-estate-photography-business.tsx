@@ -328,6 +328,9 @@ export const article: BlogArticle = {
             strong images with bright interiors, straight lines, inviting exteriors and one consistent edit. Shoot homes
             like the ones your target agents list. Ten great images beat forty average ones.
           </p>
+          <p>
+            See <BlogLink slug="real-estate-photography-portfolio">real estate photography portfolio</BlogLink> for what to include.
+          </p>
           <h3>Package your services</h3>
           <p>
             Agents book faster when choices are simple. Most real estate photographers offer <BlogLink slug="photography-packages">two or three core packages</BlogLink>
@@ -378,7 +381,7 @@ export const article: BlogArticle = {
           <FreeResourceCallout tool="real-estate-pricing" />
           <h3>Handle the business basics</h3>
           <p>
-            Before the first paid job, decide on a <BlogLink slug="llc-for-photographers">business structure</BlogLink>, open a separate bank account, get liability
+            Before the first paid job, decide on a <BlogLink slug="llc-for-photographers">business structure</BlogLink>, pick a name (see <BlogLink slug="photography-business-name-ideas">photography business name ideas</BlogLink>), open a separate bank account, get liability
             insurance (many brokerages and sellers expect it), and write simple terms: what&apos;s included, revision
             limits, rescheduling, cancellation, payment timing and image usage. Rules and taxes vary by state, so treat
             this as a list of questions for an accountant, not legal advice.

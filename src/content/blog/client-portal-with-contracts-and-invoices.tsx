@@ -40,7 +40,7 @@ export const article: BlogArticle = {
     heading: "Which client portal has galleries, contracts and invoices?",
     points: [
       <>
-        <strong>Contract-first tools</strong> such as HoneyBook, Dubsado and Pixieset Studio Manager include contract
+        <strong>Contract-first tools</strong> such as HoneyBook, <BlogLink slug="dubsado-alternatives">Dubsado</BlogLink> and Pixieset Studio Manager include contract
         templates with e-signatures and invoices.
       </>,
       <>

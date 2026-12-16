@@ -4,6 +4,7 @@ import {
   BlogLink,
   Callout,
   ComparisonTable,
+  Ext,
   Figure,
   InlineCta,
   KeyTakeaways,
@@ -218,7 +219,9 @@ export const article: BlogArticle = {
                   <strong>Branding:</strong> headshot, brokerage logo and colors for property websites and social posts
                 </li>
                 <li>
-                  <strong>Billing:</strong> pays personally, or invoices go to the brokerage or team lead; payment timing
+                  <strong>Billing:</strong> pays personally, or invoices go to the brokerage or team lead; payment timing;
+                  whether they need your <Ext href="https://www.irs.gov/forms-pubs/about-form-w-9">Form W-9</Ext> on file
+                  before paying
                 </li>
                 <li>
                   <strong>Turnaround:</strong> standard, or often needs rush delivery
@@ -331,7 +334,9 @@ export const article: BlogArticle = {
           <h3>One calendar, with the drive included</h3>
           <p>
             Shoots, personal commitments and staff availability need to be visible in one view, or double-bookings are
-            inevitable. Just as important for real estate: the time between shoots has to include the drive. A 10am in
+            inevitable. If an assistant or second shooter keeps their own Google Calendar, they can{" "}
+            <Ext href="https://support.google.com/calendar/answer/37082">share it as free/busy only</Ext>, so you see
+            when they&apos;re busy without the event details. Just as important for real estate: the time between shoots has to include the drive. A 10am in
             one town and an 11am thirty miles away both look &quot;free&quot; on a normal calendar.
           </p>
           <p>

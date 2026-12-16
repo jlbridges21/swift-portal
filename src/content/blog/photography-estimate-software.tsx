@@ -325,6 +325,9 @@ export const article: BlogArticle = {
               { title: "Send it as a link they can approve on a phone", body: "Agents approve between showings; a PDF attachment slows them down." },
             ]}
           />
+          <p>
+            Selling add-ons is its own skill; see <BlogLink slug="photography-sales-software">photography sales software</BlogLink>.
+          </p>
           <Figure caption="A sample real estate estimate with package, add-ons, a travel fee by driving distance and a deposit due on approval. Illustrative numbers, not market rates.">
             <SampleEstimate
               title="Listing package: 14 Dune Crest Drive"

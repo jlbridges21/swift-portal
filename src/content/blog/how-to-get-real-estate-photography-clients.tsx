@@ -245,6 +245,9 @@ export const article: BlogArticle = {
             delivery, when the agent is happiest, with the direct link so it takes them a minute.
           </p>
           <p>
+            Our guide on <BlogLink slug="how-to-get-reviews-from-real-estate-agents">how to get reviews from real estate agents</BlogLink> has five request scripts.
+          </p>
+          <p>
             ShootPortal&apos;s SEO &amp; Visibility dashboard has a step-by-step Google Business Profile setup guide and
             a place to save your review link, and it makes a QR code you can print for leave-behinds. You still manage
             the profile itself on Google.
@@ -313,6 +316,9 @@ export const article: BlogArticle = {
             reliable may recommend you to new agents, invite you back to train new hires, or put you on a preferred
             vendor list. Treat each brokerage as an account: learn who the active listers are, how they prefer to order,
             and what the office expects from listing media.
+          </p>
+          <p>
+            See <BlogLink slug="how-to-pitch-real-estate-brokerages">how to pitch real estate brokerages</BlogLink> for a one-page outline.
           </p>
 
           <h3>9. Show up where agents already are</h3>

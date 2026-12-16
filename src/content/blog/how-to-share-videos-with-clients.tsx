@@ -53,7 +53,7 @@ export const article: BlogArticle = {
       </>,
       <>
         <strong>For review,</strong> use a tool where the client clicks the frame and leaves a time-stamped note:
-        Frame.io, Vimeo review links, Dropbox Replay or a client portal.
+        Frame.io, Vimeo review links, Dropbox Replay or a client portal (see <BlogLink slug="frame-io-alternatives">Frame.io alternatives</BlogLink>).
       </>,
       <>
         <strong>For the final file,</strong> send the original export, not a stream. YouTube and WeTransfer are fine

@@ -26,7 +26,7 @@ export const article: BlogArticle = {
   category: "business-automation",
   authorId: "jackson-bridges",
   publishedAt: "2026-10-15",
-  updatedAt: "2026-12-05",
+  updatedAt: "2026-12-16",
   primaryKeyword: "photography workflow automation",
   secondaryKeywords: [
     "automated photography workflow",
@@ -318,7 +318,8 @@ export const article: BlogArticle = {
               For drone jobs, an airspace check and authorization where required. The FAA&apos;s{" "}
               <Ext href="https://www.faa.gov/uas/getting_started/laanc">LAANC program</Ext> provides near-real-time
               authorization for controlled airspace through approved providers, but you still need to check NOTAMs and
-              weather yourself.
+              weather yourself, for example on the National Weather Service&apos;s{" "}
+              <Ext href="https://aviationweather.gov/">Aviation Weather Center</Ext>.
             </li>
             <li>A day-before confirmation to the client, with arrival time and anything they need to prepare.</li>
           </ul>

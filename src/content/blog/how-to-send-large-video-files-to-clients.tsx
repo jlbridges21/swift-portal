@@ -58,7 +58,7 @@ export const article: BlogArticle = {
         well-exported H.264 or H.265 file is what most clients actually play and post.
       </>,
       <>
-        <strong>For a one-off handoff</strong>, a cloud link or transfer service (Google Drive, Dropbox Transfer,
+        <strong>For a one-off handoff</strong>, a cloud link or <BlogLink slug="wetransfer-alternatives-for-photographers">transfer service</BlogLink> (Google Drive, Dropbox Transfer,
         WeTransfer, MASV) is fine. Check the size cap and expiry first.
       </>,
       <>

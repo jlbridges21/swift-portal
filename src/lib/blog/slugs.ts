@@ -97,6 +97,19 @@ export const BLOG_SLUGS = [
   "cold-email-templates-real-estate-agents",
   "instagram-for-real-estate-photographers",
   "google-business-profile-for-photographers",
+  // Content plan batch 6
+  "how-to-get-reviews-from-real-estate-agents",
+  "photography-business-name-ideas",
+  "how-to-upsell-real-estate-agents",
+  "real-estate-photography-portfolio",
+  "how-to-pitch-real-estate-brokerages",
+  "wetransfer-alternatives-for-photographers",
+  "how-to-watermark-photos-for-clients",
+  "photography-sales-software",
+  "frame-io-alternatives",
+  "honeybook-alternatives",
+  "dubsado-alternatives",
+  "pixieset-alternatives",
 ] as const;
 
 export type BlogSlug = (typeof BLOG_SLUGS)[number];

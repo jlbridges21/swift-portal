@@ -62,6 +62,9 @@ export const article: BlogArticle = {
         Drive is a storage tool, not a delivery tool. I started ShootPortal partly because Google Drive delivery looked
         unprofessional next to the quality of the photos, and agents notice that difference too.
       </p>
+          <p>
+            For one-off sends, compare these <BlogLink slug="wetransfer-alternatives-for-photographers">WeTransfer alternatives for photographers</BlogLink>.
+          </p>
     </>
   ),
   sections: [
