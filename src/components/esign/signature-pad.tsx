@@ -68,13 +68,15 @@ async function renderTyped(text: string, kind: SignatureKind): Promise<string | 
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
   ctx.font = `${size}px ${family}, cursive`;
-  const w = Math.ceil(ctx.measureText(text).width) + 80;
+  // Generous side margins: script capitals reach well left of their origin (trimmed afterwards).
+  const margin = Math.round(size * 0.6);
+  const w = Math.ceil(ctx.measureText(text).width) + margin * 2;
   canvas.width = Math.min(4000, Math.max(200, w));
-  canvas.height = Math.round(size * 1.6);
+  canvas.height = Math.round(size * 2.2);
   ctx.font = `${size}px ${family}, cursive`;
   ctx.fillStyle = "#0f1738";
   ctx.textBaseline = "middle";
-  ctx.fillText(text, 40, canvas.height / 2);
+  ctx.fillText(text, margin, canvas.height / 2);
   return trimToPng(canvas, 10);
 }
 
@@ -208,9 +210,15 @@ export function SignaturePad({
               aria-label={kind === "initials" ? "Your initials" : "Your full name"}
               autoFocus
             />
-            <div className="flex h-28 items-center overflow-hidden rounded-lg border border-dashed border-border bg-white pl-8 pr-5">
+            <div className="flex h-28 items-center overflow-hidden rounded-lg border border-dashed border-border bg-white px-3">
               <span
-                className={cn(scriptFont.className, "truncate text-[#0f1738]", kind === "initials" ? "text-6xl" : "text-5xl")}
+                // No overflow clipping on the text itself: script capitals (the "J") start with a lead-in
+                // stroke left of the letter, which `truncate` cut off and left a stray mark.
+                className={cn(
+                  scriptFont.className,
+                  "whitespace-nowrap py-2 pl-[0.45em] pr-[0.25em] leading-normal text-[#0f1738]",
+                  kind === "initials" ? "text-6xl" : "text-5xl"
+                )}
               >
                 {text.trim() || " "}
               </span>
