@@ -299,11 +299,14 @@ export const article: BlogArticle = {
           </p>
           <h3>Airspace authorization</h3>
           <p>
-            Many listings sit in controlled airspace near airports. Under Part 107 you need an authorization to fly
-            there. The FAA&apos;s <Ext href={FAA_LAANC}>LAANC</Ext> system gives near real-time approvals in many areas
-            below the published altitude limits. Where LAANC isn&apos;t available, or you need to fly higher, the{" "}
-            <Ext href={FAA_AIRSPACE}>Part 107 airspace authorization</Ext> process through FAA DroneZone takes longer,
-            so you may need to book the shoot further out.
+            Many listings sit in{" "}
+            <BlogLink slug="drone-airspace-classes">controlled airspace near airports</BlogLink>. Under Part 107 you need an
+            authorization to fly there. The FAA&apos;s <Ext href={FAA_LAANC}>LAANC</Ext> system gives near real-time
+            approvals in many areas below the published altitude limits, and its further coordination requests can ask
+            for more, with at least 72 hours&apos; notice. Where LAANC isn&apos;t available, the{" "}
+            <Ext href={FAA_AIRSPACE}>Part 107 airspace authorization</Ext> process through FAA DroneZone takes longer, so
+            you may need to book the shoot further out. <BlogLink slug="laanc-explained">LAANC explained</BlogLink> shows a
+            request step by step.
           </p>
           <ul>
             <li>Check airspace when the request comes in, before you confirm a date.</li>
@@ -356,6 +359,9 @@ export const article: BlogArticle = {
             the guide on{" "}
             <BlogLink slug="how-to-prepare-home-for-real-estate-photos">how to prepare a home for real estate photos</BlogLink>{" "}
             has one you can copy.
+          </p>
+          <p>
+            For the shots and heights that make up an aerial set, see these <BlogLink slug="real-estate-drone-photography-tips">real estate drone photography tips</BlogLink>.
           </p>
         </>
       ),

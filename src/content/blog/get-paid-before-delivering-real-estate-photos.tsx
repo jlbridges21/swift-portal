@@ -325,6 +325,9 @@ export const article: BlogArticle = {
       body: () => (
         <>
           <p>
+            For the mechanics, see how photographers <BlogLink slug="collect-deposits-online-photographers">collect deposits online</BlogLink>.
+          </p>
+          <p>
             There&apos;s no industry standard number. Deposits are your best tool against no-shows and last-minute
             cancellations, but they add friction, so use them where they matter most:
           </p>

@@ -162,6 +162,9 @@ export const article: BlogArticle = {
       body: () => (
         <>
           <p>
+            For every step and cost, see <BlogLink slug="how-to-get-part-107-license">how to get a Part 107 license</BlogLink>, and use our <BlogLink slug="part-107-study-guide">Part 107 study guide</BlogLink> for the test. <BlogLink slug="drone-airspace-classes">Drone airspace classes</BlogLink> explains where you need LAANC.
+          </p>
+          <p>
             In the US, flying a small drone for work or business falls under the FAA&apos;s Part 107 rules, and the
             pilot must hold a Remote Pilot Certificate. If the flight is for business, plan on Part 107 from the start.
           </p>
@@ -261,6 +264,9 @@ export const article: BlogArticle = {
       tocLabel: "3. Equipment",
       body: () => (
         <>
+          <p>
+            Our comparison of the <BlogLink slug="best-drone-for-real-estate-photography">best drone for real estate photography</BlogLink> covers specs and US availability, and these <BlogLink slug="real-estate-drone-photography-tips">real estate drone photography tips</BlogLink> include a preflight checklist.
+          </p>
           <p>
             New pilots tend to over-invest in the aircraft and under-invest in everything that keeps it flying. Buy
             for the jobs in your niche, and think in categories:

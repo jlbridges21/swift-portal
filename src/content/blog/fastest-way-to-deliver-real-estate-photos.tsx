@@ -139,6 +139,9 @@ export const article: BlogArticle = {
             <BlogLink slug="best-real-estate-photography-delivery-software">real estate photo delivery software</BlogLink>{" "}
             covers the main options and their prices.
           </p>
+          <p>
+            If you also want booking in the same place, see <BlogLink slug="one-app-for-booking-and-photo-delivery">one app for booking and photo delivery</BlogLink>.
+          </p>
           <Figure caption="Real ShootPortal screen from the Coastal Light Media demo account: the client portal shows the listing media is ready, with a Pay Now button.">
             <AppScreen view="portal-pay" />
           </Figure>

@@ -112,6 +112,9 @@ export const article: BlogArticle = {
       body: () => (
         <>
           <p>
+            Need contracts in the same place? See which <BlogLink slug="client-portal-with-contracts-and-invoices">client portal has contracts and invoices</BlogLink>.
+          </p>
+          <p>
             A client portal is a private, client-facing view of the work you&apos;re doing for them. A gallery link
             shows finished images. A portal spans the whole job: the estimate or proposal, the shoot date, the files,
             the feedback, the conversation and the money.

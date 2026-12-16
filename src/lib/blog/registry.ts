@@ -42,6 +42,18 @@ import { article as photographyEstimateSoftware } from "@/content/blog/photograp
 import { article as photographyAccountingSoftware } from "@/content/blog/photography-accounting-software";
 import { article as schedulingAppDriveTimeRealEstatePhotographers } from "@/content/blog/scheduling-app-drive-time-real-estate-photographers";
 import { article as fastestWayToDeliverRealEstatePhotos } from "@/content/blog/fastest-way-to-deliver-real-estate-photos";
+import { article as partX107StudyGuide } from "@/content/blog/part-107-study-guide";
+import { article as howToGetPartX107License } from "@/content/blog/how-to-get-part-107-license";
+import { article as laancExplained } from "@/content/blog/laanc-explained";
+import { article as droneAirspaceClasses } from "@/content/blog/drone-airspace-classes";
+import { article as bestDroneForRealEstatePhotography } from "@/content/blog/best-drone-for-real-estate-photography";
+import { article as realEstateDronePhotographyTips } from "@/content/blog/real-estate-drone-photography-tips";
+import { article as oneAppForBookingAndPhotoDelivery } from "@/content/blog/one-app-for-booking-and-photo-delivery";
+import { article as manageMultiplePhotographersOneAccount } from "@/content/blog/manage-multiple-photographers-one-account";
+import { article as scheduleBackToBackRealEstateShoots } from "@/content/blog/schedule-back-to-back-real-estate-shoots";
+import { article as clientPortalWithContractsAndInvoices } from "@/content/blog/client-portal-with-contracts-and-invoices";
+import { article as setUpBookingSystemRealEstatePhotography } from "@/content/blog/set-up-booking-system-real-estate-photography";
+import { article as collectDepositsOnlinePhotographers } from "@/content/blog/collect-deposits-online-photographers";
 
 /**
  * To publish an article: add its module under src/content/blog/, add the slug
@@ -88,6 +100,18 @@ const ARTICLES: readonly BlogArticle[] = [
   photographyAccountingSoftware,
   schedulingAppDriveTimeRealEstatePhotographers,
   fastestWayToDeliverRealEstatePhotos,
+  partX107StudyGuide,
+  howToGetPartX107License,
+  laancExplained,
+  droneAirspaceClasses,
+  bestDroneForRealEstatePhotography,
+  realEstateDronePhotographyTips,
+  oneAppForBookingAndPhotoDelivery,
+  manageMultiplePhotographersOneAccount,
+  scheduleBackToBackRealEstateShoots,
+  clientPortalWithContractsAndInvoices,
+  setUpBookingSystemRealEstatePhotography,
+  collectDepositsOnlinePhotographers,
 ];
 
 function validate(list: readonly BlogArticle[]) {

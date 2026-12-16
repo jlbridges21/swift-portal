@@ -45,6 +45,19 @@ export const BLOG_SLUGS = [
   "photography-accounting-software",
   "scheduling-app-drive-time-real-estate-photographers",
   "fastest-way-to-deliver-real-estate-photos",
+  // Content plan batch 2
+  "part-107-study-guide",
+  "how-to-get-part-107-license",
+  "laanc-explained",
+  "drone-airspace-classes",
+  "best-drone-for-real-estate-photography",
+  "real-estate-drone-photography-tips",
+  "one-app-for-booking-and-photo-delivery",
+  "manage-multiple-photographers-one-account",
+  "schedule-back-to-back-real-estate-shoots",
+  "client-portal-with-contracts-and-invoices",
+  "set-up-booking-system-real-estate-photography",
+  "collect-deposits-online-photographers",
 ] as const;
 
 export type BlogSlug = (typeof BLOG_SLUGS)[number];

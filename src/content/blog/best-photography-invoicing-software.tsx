@@ -588,6 +588,9 @@ export const article: BlogArticle = {
       tocLabel: "Deposits and late payments",
       body: () => (
         <>
+          <p>
+            Step by step: how to <BlogLink slug="collect-deposits-online-photographers">collect deposits online</BlogLink>.
+          </p>
           <h3>Deposits</h3>
           <p>
             A deposit at approval protects the date you held, and collecting the balance before releasing final files

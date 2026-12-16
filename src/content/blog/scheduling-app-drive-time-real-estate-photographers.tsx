@@ -134,6 +134,9 @@ export const article: BlogArticle = {
             <BlogLink slug="best-real-estate-photography-booking-software">real estate photography booking software</BlogLink>{" "}
             compares the tools on these points.
           </p>
+          <p>
+            For the day-to-day routine, see how to <BlogLink slug="schedule-back-to-back-real-estate-shoots">schedule back-to-back real estate shoots</BlogLink>.
+          </p>
         </>
       ),
     },
@@ -214,7 +217,7 @@ export const article: BlogArticle = {
         <p>
           Yes. In ShootPortal each photographer has their own availability, and booking offers the best combined times
           across the team, with drive time checked from that photographer&apos;s own schedule.
-        </p>
+         See how to <BlogLink slug="manage-multiple-photographers-one-account">manage multiple photographers</BlogLink> under one account.</p>
       ),
     },
   ],
