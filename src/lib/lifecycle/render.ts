@@ -910,6 +910,17 @@ function linkify(escaped: string): string {
  * The designed shell for existing platform notices (trial, billing, partner, sign-in mail): plain
  * text body, optional button, small secondary note. No founder sign-off and no marketing links.
  */
+/** A quoted message shown above the body, e.g. what the user wrote before our reply. */
+export type PlatformNoticeQuote = { label: string; text: string };
+
+const REPLY_P_STYLE = `margin:0 0 16px 0;font-family:${T.font};font-size:17px;line-height:27px;color:${T.heading};`;
+
+function quoteHtml(q: PlatformNoticeQuote): string {
+  const text = linkify(escapeHtml(q.text.trim())).replace(/\n/g, "<br>");
+  return `<p style="margin:0 0 6px 0;font-family:${T.font};font-size:13px;line-height:18px;font-weight:600;color:${T.small};">${escapeHtml(q.label)}</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 28px 0;"><tr><td style="border-left:3px solid ${T.border};padding:2px 0 2px 12px;font-family:${T.font};font-size:13px;line-height:20px;color:${T.small};">${text}</td></tr></table>`;
+}
+
 export function renderPlatformNoticeHtml(input: {
   title: string;
   body: string;
@@ -918,14 +929,23 @@ export function renderPlatformNoticeHtml(input: {
   secondaryInfo?: string;
   preheader?: string;
   footerReason?: string;
+  /** Shown first, in small print, above the body. */
+  quote?: PlatformNoticeQuote;
+  /** Small label right above the body (e.g. "ShootPortal reply:"); also sets the body a touch larger. */
+  bodyLabel?: string;
 }): string {
+  const pStyle = input.bodyLabel ? REPLY_P_STYLE : P_STYLE;
   const paragraphs = input.body
     .replace(/\r\n/g, "\n")
     .split(/\n\s*\n/)
     .map((p) => p.trim())
     .filter(Boolean)
-    .map((p) => `<p style="${P_STYLE}">${linkify(escapeHtml(p)).replace(/\n/g, "<br>")}</p>`)
+    .map((p) => `<p style="${pStyle}">${linkify(escapeHtml(p)).replace(/\n/g, "<br>")}</p>`)
     .join("\n");
+  const quote = input.quote?.text.trim() ? quoteHtml(input.quote) : "";
+  const bodyLabel = input.bodyLabel
+    ? `<p style="margin:0 0 8px 0;font-family:${T.font};font-size:12px;line-height:16px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:${T.accent};">${escapeHtml(input.bodyLabel)}</p>`
+    : "";
   const cta = input.ctaLabel && input.ctaUrl ? buttonHtml(input.ctaLabel, input.ctaUrl) : "";
   const secondary = input.secondaryInfo
     ? `<p style="margin:20px 0 0 0;font-family:${T.font};font-size:13px;line-height:20px;color:${T.small};">${linkify(escapeHtml(input.secondaryInfo)).replace(/\n/g, "<br>")}</p>`
@@ -935,14 +955,27 @@ export function renderPlatformNoticeHtml(input: {
     title: input.title,
     preheader: input.preheader ?? (firstLine.length > 90 ? `${firstLine.slice(0, 87).trimEnd()}...` : firstLine),
     headline: input.title,
-    contentHtml: `${paragraphs}\n${cta}${secondary}`,
+    contentHtml: `${quote}${bodyLabel}${paragraphs}\n${cta}${secondary}`,
     signoff: false,
     footer: { reason: input.footerReason ?? "You received this email because you have a ShootPortal account." },
   });
 }
 
-export function renderPlatformNoticeText(input: { title: string; body: string; ctaLabel?: string; ctaUrl?: string; secondaryInfo?: string; footerReason?: string }): string {
-  const parts = [input.title, input.body.trim()];
+export function renderPlatformNoticeText(input: {
+  title: string;
+  body: string;
+  ctaLabel?: string;
+  ctaUrl?: string;
+  secondaryInfo?: string;
+  footerReason?: string;
+  quote?: PlatformNoticeQuote;
+  bodyLabel?: string;
+}): string {
+  const parts = [input.title];
+  if (input.quote?.text.trim()) {
+    parts.push(`${input.quote.label}\n${input.quote.text.trim().split("\n").map((l) => `> ${l}`).join("\n")}`);
+  }
+  parts.push(input.bodyLabel ? `${input.bodyLabel}\n${input.body.trim()}` : input.body.trim());
   if (input.ctaLabel && input.ctaUrl) parts.push(`${input.ctaLabel}: ${input.ctaUrl}`);
   if (input.secondaryInfo) parts.push(input.secondaryInfo);
   parts.push(`--\n${footerText({ reason: input.footerReason ?? "You received this email because you have a ShootPortal account." })}`);
