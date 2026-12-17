@@ -287,7 +287,7 @@ export const article: BlogArticle = {
               shoot and see an instant estimate with travel priced from driving distance, payment links go out on
               approval, reminders follow up on their own, and you deliver finished photos in a branded portal with
               downloads that can unlock once the project is Delivered. Its{" "}
-              <SiteLink href="/real-estate-photo-editor">browser photo editor</SiteLink> merges HDR brackets and pastes
+              <SiteLink href="/real-estate-photo-editor">browser photo editor</SiteLink> <BlogLink slug="merge-hdr-in-browser">merges HDR brackets</BlogLink> and pastes
               edits across a batch, but you run it yourself. See how the{" "}
               <SiteLink href="/real-estate-photography-workflow-software">workflow automations</SiteLink> work.
             </p>

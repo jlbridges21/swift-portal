@@ -100,7 +100,7 @@ export const article: BlogArticle = {
           <p>
             Most photography CRMs are built for session work, where the proposal, contract and questionnaire come
             first. Real estate, drone and video work is repeat: an agent sends job after job, and each needs a quote
-            with travel, a time that fits your route, feedback, payment and fast delivery. These features matter most.
+            with travel, a time that fits your route, feedback, payment and fast delivery. <BlogLink slug="photography-crm-features">These features matter most</BlogLink>.
           </p>
           <h3>Client records with property history</h3>
           <p>
@@ -228,7 +228,7 @@ export const article: BlogArticle = {
       body: (ctx) => (
         <>
           <p>
-            ShootPortal is first because it&apos;s our product and our pick for this audience. HoneyBook and Dubsado
+            ShootPortal is first because it&apos;s our product and our pick for this audience. <BlogLink slug="honeybook-vs-dubsado">HoneyBook and Dubsado</BlogLink>
             get full reviews; the other seven are summarized from their official pages.
           </p>
 
@@ -346,7 +346,7 @@ export const article: BlogArticle = {
             </li>
             <li id="tool-17hats">
               <strong>8. 17hats</strong> (<Ext href="https://17hats.com/pricing">official pricing</Ext>): $60/mo or a
-              free CRM plan with 4 invoices per quarter. Quotes, contracts and questionnaires; scheduling is a paid
+              <BlogLink slug="free-crm-for-photographers">free CRM plan</BlogLink> with 4 invoices per quarter. Quotes, contracts and questionnaires; scheduling is a paid
               add-on and there are no galleries.
             </li>
             <li id="tool-iris-works">
@@ -406,7 +406,7 @@ export const article: BlogArticle = {
           <Callout tone="note" title="What ShootPortal's CRM doesn't do">
             <p>
               No contract templates or contract builder, no client questionnaires, no custom pipeline stages, and no
-              marketing email campaigns or SMS. You can e-sign your own contract: upload the PDF to the project, place
+              marketing email campaigns or SMS. <BlogLink slug="docusign-alternatives-for-photographers">You can e-sign your own contract</BlogLink>: upload the PDF to the project, place
               the fields, and the client signs from a login-free link. Everything else, from the first request to the
               last download, runs in one place.
             </p>

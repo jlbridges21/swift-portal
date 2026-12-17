@@ -16,7 +16,13 @@ export type ToolKey =
   | "twilight-time"
   | "mls-resizer"
   | "travel-fee"
-  | "upload-time";
+  | "upload-time"
+  | "profit-per-shoot"
+  | "hourly-rate"
+  | "card-fee"
+  | "shoots-per-day"
+  | "review-qr"
+  | "name-generator";
 
 export type ToolEntry = {
   key: ToolKey;
@@ -156,6 +162,96 @@ export const TOOLS: readonly ToolEntry[] = [
     solution: "media-delivery",
     articles: ["how-to-send-large-video-files-to-clients", "wetransfer-alternatives-for-photographers", "how-to-share-videos-with-clients"],
     resources: ["photography-project-workflow-checklist"],
+  },
+  {
+    key: "profit-per-shoot",
+    slug: "photography-profit-calculator",
+    path: "/tools/photography-profit-calculator",
+    name: "Photography profit per shoot calculator",
+    seoTitle: "Photography Profit Calculator: Profit per Shoot",
+    description:
+      "See what you really keep from each shoot after drive time, mileage, editing, card fees and software. A free profit per shoot calculator for photographers.",
+    primaryKeyword: "photography profit calculator",
+    secondaryKeywords: ["profit per shoot calculator", "photography business profit calculator", "real estate photography profit margin", "drone business profit calculator"],
+    summary: "See your true profit and hourly pay per shoot.",
+    solution: "workflow",
+    articles: ["real-estate-photography-pricing-guide", "photography-business-tax-deductions", "how-much-do-real-estate-photographers-make"],
+    resources: ["real-estate-photography-pricing-sheet"],
+  },
+  {
+    key: "hourly-rate",
+    slug: "photographer-hourly-rate-calculator",
+    path: "/tools/photographer-hourly-rate-calculator",
+    name: "Photographer hourly rate calculator",
+    seoTitle: "Photographer Hourly Rate Calculator: Cost of Doing Business",
+    description:
+      "Work out the hourly rate you need from your income goal, costs, taxes and billable hours. A free cost of doing business calculator for photographers.",
+    primaryKeyword: "photographer hourly rate calculator",
+    secondaryKeywords: ["cost of doing business calculator photography", "how much should i charge per hour photographer", "photography rate calculator", "videographer hourly rate calculator"],
+    summary: "Find the hourly rate your business needs.",
+    solution: "invoicing",
+    articles: ["real-estate-photography-pricing-guide", "videography-pricing-guide", "drone-photography-pricing-guide"],
+    resources: ["real-estate-photography-pricing-sheet"],
+  },
+  {
+    key: "card-fee",
+    slug: "credit-card-fee-calculator",
+    path: "/tools/credit-card-fee-calculator",
+    name: "Credit card fee calculator for photographers",
+    seoTitle: "Credit Card Fee Calculator for Photographers",
+    description:
+      "See what Stripe, Square and PayPal take from a photography invoice, compare card and ACH, and what passing the fee to the client adds. Free calculator.",
+    primaryKeyword: "credit card fee calculator",
+    secondaryKeywords: ["stripe fee calculator", "square fee calculator", "paypal fee calculator photographers", "pass credit card fees to clients calculator"],
+    summary: "Compare card and ACH fees on any invoice.",
+    solution: "invoicing",
+    articles: ["stripe-vs-square-vs-paypal-for-photographers", "collect-deposits-online-photographers", "photography-accounting-software"],
+    resources: ["photography-invoice"],
+  },
+  {
+    key: "shoots-per-day",
+    slug: "shoots-per-day-calculator",
+    path: "/tools/shoots-per-day-calculator",
+    name: "Shoots per day calculator",
+    seoTitle: "Shoots per Day Calculator for Real Estate Photographers",
+    description:
+      "Plan how many real estate shoots fit in a day from shoot length, drive time and buffers, and see your day hour by hour. A free calculator for photographers.",
+    primaryKeyword: "shoots per day calculator",
+    secondaryKeywords: ["how many shoots per day", "real estate photography schedule planner", "photo shoot day planner", "drive time between shoots"],
+    summary: "Plan a full shoot day with drive time.",
+    solution: "booking",
+    articles: ["schedule-back-to-back-real-estate-shoots", "scheduling-app-drive-time-real-estate-photographers", "how-long-real-estate-photo-shoot"],
+    resources: ["photography-project-workflow-checklist"],
+  },
+  {
+    key: "review-qr",
+    slug: "google-review-qr-code-generator",
+    path: "/tools/google-review-qr-code-generator",
+    name: "Google review link and QR code generator",
+    seoTitle: "Google Review Link and QR Code Generator (Free)",
+    description:
+      "Make a direct Google review link and a printable QR code for your business in seconds. Free for photographers and service businesses, with tips to ask.",
+    primaryKeyword: "google review qr code generator",
+    secondaryKeywords: ["google review link generator", "google review qr code", "how to get a google review link", "review qr code for business cards"],
+    summary: "Make a review link and QR code for clients.",
+    solution: "local-seo",
+    articles: ["how-to-get-reviews-from-real-estate-agents", "google-business-profile-for-photographers", "local-seo-for-real-estate-photographers"],
+    resources: [],
+  },
+  {
+    key: "name-generator",
+    slug: "photography-business-name-generator",
+    path: "/tools/photography-business-name-generator",
+    name: "Photography business name generator",
+    seoTitle: "Photography Business Name Generator for Drone and Media",
+    description:
+      "Generate photography, drone and real estate media business names from your town and style, then check how each reads as a domain. Free name generator.",
+    primaryKeyword: "photography business name generator",
+    secondaryKeywords: ["drone business name generator", "real estate photography business names generator", "videography business name generator", "media company name generator"],
+    summary: "Brainstorm business names and domains.",
+    solution: "website-builder",
+    articles: ["photography-business-name-ideas", "drone-business-name-ideas", "how-to-start-real-estate-photography-business"],
+    resources: ["drone-photography-business-plan"],
   },
 ];
 

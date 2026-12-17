@@ -249,7 +249,7 @@ export const article: BlogArticle = {
         <>
           <p>
             Listing photos rarely show people, but agent headshots, lifestyle shots and commercial work often do. Get a
-            signed model release from anyone who can be identified in images used for advertising. For private property
+            <SiteLink href="/resources/property-release-form">signed model release</SiteLink> from anyone who can be identified in images used for advertising. For private property
             you shoot from inside, the client confirms they have the right to let you in and photograph it.
           </p>
           <DocumentCard eyebrow="Sample wording" title="Access, releases and liability">

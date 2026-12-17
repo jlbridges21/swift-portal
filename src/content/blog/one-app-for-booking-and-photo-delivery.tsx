@@ -169,7 +169,7 @@ export const article: BlogArticle = {
         "Not in ShootPortal. The request form and payment links need no login, and the link in each project email opens the agent's project already signed in, where they pay and download. Agents can set a password later if they want one.",
       answer: (
         <p>
-          Not in ShootPortal. The request form and payment links need no login, and the link in each project email opens
+          Not in ShootPortal. The request form and payment links <BlogLink slug="clients-book-online-without-account">need no login</BlogLink>, and the link in each project email opens
           the agent&apos;s project already signed in, where they pay and download. Agents can set a password later if they
           want one.
         </p>

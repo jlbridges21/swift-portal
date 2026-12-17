@@ -184,7 +184,7 @@ export const article: BlogArticle = {
           <h3>Dubsado vs 17hats</h3>
           <p>
             Both cover contracts, questionnaires and invoices. Dubsado costs less per year and is more customizable;
-            17hats adds <BlogLink slug="photography-accounting-software">bookkeeping</BlogLink>, a bank connection add-on and a free CRM plan, at $60 a month or $600 a year (
+            17hats adds <BlogLink slug="photography-accounting-software">bookkeeping</BlogLink>, a bank connection add-on and a <BlogLink slug="free-crm-for-photographers">free CRM plan</BlogLink>, at $60 a month or $600 a year (
             <Ext href={HATS}>17hats pricing</Ext>). If you want your books and clients in one place, 17hats is the one to
             try.
           </p>

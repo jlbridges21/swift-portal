@@ -77,7 +77,7 @@ export const article: BlogArticle = {
     <>
       <p>
         The average drone pilot salary in the US is $83,816 a year, according to 245 salaries in Indeed job postings, with
-        most falling between about $46,000 and $153,000. Most drone pilots aren&apos;t salaried, though: they run their own
+        most falling between about $46,000 and $153,000. <BlogLink slug="zeitview-pilot-review">Most drone pilots aren&apos;t salaried</BlogLink>, though: they run their own
         business and charge per job, typically $150 to $400 an hour for aerial photo and video and more for inspections,
         thermal and mapping work.
       </p>
@@ -206,7 +206,7 @@ export const article: BlogArticle = {
             </li>
             <li>
               <strong>Time off the clock.</strong> Driving, editing, quoting and chasing invoices are unpaid unless you
-              price them in.
+              <SiteLink href="/tools/photographer-hourly-rate-calculator">price them in</SiteLink>.
             </li>
           </ul>
         </>

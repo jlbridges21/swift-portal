@@ -239,7 +239,7 @@ export const article: BlogArticle = {
       <p>
         Good <strong>drone business names</strong> are short, easy to spell, tell people you fly (or leave room to grow
         into more than flying), and are free to use as a domain, a social handle and a registered business in your state.
-        Below are 100 ideas in ten styles, and a six-step check to make sure the one you like isn&apos;t already taken.
+        Below are <SiteLink href="/tools/photography-business-name-generator">100 ideas in ten styles</SiteLink>, and a six-step check to make sure the one you like isn&apos;t already taken.
       </p>
       <p>
         Naming a drone business differs from naming a photo studio in a few ways. Your market may be wider than real

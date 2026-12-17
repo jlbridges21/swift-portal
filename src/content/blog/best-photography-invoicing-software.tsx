@@ -600,7 +600,7 @@ export const article: BlogArticle = {
           </p>
           <h3>Late payments</h3>
           <p>
-            Most collection problems start when full files go out before the balance is paid. Automatic reminders (Wave
+            Most <BlogLink slug="realtor-wont-pay-photographer">collection problems</BlogLink> start when full files go out before the balance is paid. Automatic reminders (Wave
             Pro, HoneyBook autopay, ShootPortal at 24 hours, 3 days or 7 days) and downloads that wait for payment do more
             than a <BlogLink slug="late-payment-email-templates-photographers">sterner email</BlogLink>.
           </p>
@@ -637,7 +637,7 @@ export const article: BlogArticle = {
             <li>
               The client pays the balance from the Pay Now button or a pay link in their email, no login needed.
             </li>
-            <li>Downloads unlock automatically, a receipt is emailed, and the project moves to Delivered on its own.</li>
+            <li>Downloads unlock automatically, <SiteLink href="/resources/photography-receipt-template">a receipt</SiteLink> is emailed, and the project moves to Delivered on its own.</li>
           </ol>
           <Figure caption="Real ShootPortal screens: the proposal on your side (left) and what your client sees, with the deposit terms and an Approve Proposal button. Approval creates the payment automatically.">
             <TwoSidedScreens business="proposals" client="portal-proposal" />

@@ -5,7 +5,15 @@ export type ResourceId =
   | "real-estate-photography-shot-list"
   | "drone-photography-business-plan"
   | "photography-client-questionnaire"
-  | "photography-project-workflow-checklist";
+  | "photography-project-workflow-checklist"
+  | "photography-email-templates"
+  | "photography-price-increase-letter"
+  | "photography-quote-follow-up-email"
+  | "photography-proposal"
+  | "real-estate-photography-order-form"
+  | "photography-receipt"
+  | "property-release-form"
+  | "drone-preflight-checklist";
 
 export type BuiltFile = {
   format: "pdf" | "docx" | "xlsx";

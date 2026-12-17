@@ -66,7 +66,7 @@ export const article: BlogArticle = {
     <>
       <p>
         A <strong>real estate video shot list</strong> is a planned set of clips in six groups: exterior establishing
-        shots, a drone reveal, an interior walkthrough, detail B-roll, lifestyle clips and an optional agent intro.
+        shots, a drone reveal, <BlogLink slug="fpv-real-estate-video">an interior walkthrough</BlogLink>, detail B-roll, lifestyle clips and an optional agent intro.
         Shoot each one as a short, steady clip with a single camera move, in the order a buyer would walk the home, and
         the edit almost builds itself.
       </p>

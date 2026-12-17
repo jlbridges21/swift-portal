@@ -160,7 +160,7 @@ export const article: BlogArticle = {
             policies cover.
           </p>
           <p>
-            If you fly drones on any platform, you need an <BlogLink slug="how-to-get-part-107-license">FAA remote pilot certificate</BlogLink>: Part 107 bars anyone from
+            If you <BlogLink slug="zeitview-pilot-review">fly drones on any platform</BlogLink>, you need an <BlogLink slug="how-to-get-part-107-license">FAA remote pilot certificate</BlogLink>: Part 107 bars anyone from
             acting as remote pilot in command without one (<Ext href={ECFR_107_12}>14 CFR 107.12</Ext>).
           </p>
         </>

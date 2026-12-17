@@ -84,7 +84,7 @@ export const article: BlogArticle = {
         <strong>Real estate photography booking software</strong> lets agents book a listing shoot online, and the best
         tools only offer times you can actually reach. ShootPortal&apos;s Instant Booking, our pick, shows agents open
         times that already account for your working hours, service lengths, buffers, existing shoots, Google or Outlook
-        busy times and the real drive time between shoots, then adds a travel fee by driving distance to the instant
+        busy times and the real drive time between shoots, then adds a <BlogLink slug="travel-fee-based-on-drive-time">travel fee by driving distance</BlogLink> to the instant
         estimate.
       </p>
       <p>

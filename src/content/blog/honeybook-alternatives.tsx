@@ -134,7 +134,7 @@ export const article: BlogArticle = {
           <ul>
             <li>
               <strong>Contract templates on every plan.</strong> If you write a new contract for every wedding,
-              templates save real time. ShootPortal e-signs a PDF you upload but has no templates.
+              templates save real time. ShootPortal <BlogLink slug="docusign-alternatives-for-photographers">e-signs a PDF you upload</BlogLink> but has no templates.
             </li>
             <li>
               <strong>Proposals and lead forms</strong> built for session clients (2, 10 or unlimited lead forms by plan).

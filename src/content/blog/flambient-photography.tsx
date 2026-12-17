@@ -239,7 +239,7 @@ export const article: BlogArticle = {
             <p>
               Flambient blending is a layers job, so do it in Photoshop. ShootPortal&apos;s{" "}
               <SiteLink href="/real-estate-photo-editor">real estate photo editor</SiteLink> doesn&apos;t stack flash
-              and ambient frames as layers. Where it helps is around the blend: merge HDR brackets for the rooms you
+              and ambient frames as layers. Where it helps is around the blend: <BlogLink slug="merge-hdr-in-browser">merge HDR brackets</BlogLink> for the rooms you
               shoot without flash, copy one edit across the set, and deliver everything from the listing&apos;s project.
             </p>
           </ProductCallout>

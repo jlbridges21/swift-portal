@@ -412,7 +412,7 @@ export const article: BlogArticle = {
           <p>
             Editing is the cost pilots most underestimate. <BlogLink slug="drone-panorama-real-estate">Panoramas</BlogLink>, sky replacement, color matching and video edits can
             take longer than the flight. Admin counts too: quoting, airspace authorization, scheduling, uploading and
-            chasing payment. Track real hours for a few weeks before you trust your estimates.
+            chasing payment. <SiteLink href="/tools/photographer-hourly-rate-calculator">Track real hours for a few weeks</SiteLink> before you trust your estimates.
           </p>
           <p>
             Some of that time is easy to win back. ShootPortal&apos;s photo editor opens 38 RAW formats, including

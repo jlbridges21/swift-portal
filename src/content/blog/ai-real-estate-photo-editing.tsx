@@ -338,7 +338,7 @@ export const article: BlogArticle = {
           <ProductCallout title="Deliver AI-edited photos in a branded portal that gets you paid">
             <p>
               ShootPortal has no AI editing. Upload the finished photos from any service to the project, fix a stray
-              frame in the <SiteLink href="/real-estate-photo-editor">browser photo editor</SiteLink> (HDR merge, copy
+              frame in the <SiteLink href="/real-estate-photo-editor">browser photo editor</SiteLink> (<BlogLink slug="merge-hdr-in-browser">HDR merge</BlogLink>, copy
               and paste adjustments across a batch), and deliver in your branded portal with full-size and MLS-size
               (2048px) downloads that can unlock once the job is paid and Delivered. Our guide to{" "}
               <BlogLink slug="how-to-deliver-real-estate-photos">delivering real estate photos</BlogLink> shows the

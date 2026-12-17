@@ -82,7 +82,7 @@ export const article: BlogArticle = {
       <p>
         I shoot real estate and drone work on the Gulf Coast, and the &quot;delivered, not paid&quot; folder is something
         most of us have had. Nobody meant to stiff anyone. The invoice just sank in an agent&apos;s inbox once they already
-        had the files. Chasing a few dozen small balances every month is unpaid work, and it turns friendly clients into
+        had the files. Chasing a <BlogLink slug="realtor-wont-pay-photographer">few dozen small balances</BlogLink> every month is unpaid work, and it turns friendly clients into
         awkward conversations.
       </p>
       <p>
@@ -121,7 +121,7 @@ export const article: BlogArticle = {
               invites a &quot;wait, what&apos;s this?&quot; email, and a delay.
             </li>
             <li>
-              <strong>Agents expect to pay at closing.</strong> Many are paid from commission, so paying vendors then feels
+              <strong>Agents expect to pay at closing.</strong> Many are <BlogLink slug="nar-settlement-real-estate-photographers">paid from commission</BlogLink>, so paying vendors then feels
               natural. It leaves you financing their listing for weeks or months, with the risk that it expires.
             </li>
             <li>

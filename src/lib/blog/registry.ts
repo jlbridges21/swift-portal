@@ -204,6 +204,33 @@ import { article as photographPoolsOutdoorAmenities } from "@/content/blog/photo
 import { article as agriculturalDroneBusiness } from "@/content/blog/agricultural-drone-business";
 import { article as droneRainColdWeather } from "@/content/blog/drone-rain-cold-weather";
 import { article as droneBatteryCare } from "@/content/blog/drone-battery-care";
+// Scheduled one a day, January 6 to 31, 2027 (conversion batch).
+import { article as freeCrmForPhotographers } from "@/content/blog/free-crm-for-photographers";
+import { article as honeybookVsDubsado } from "@/content/blog/honeybook-vs-dubsado";
+import { article as travelFeeBasedOnDriveTime } from "@/content/blog/travel-fee-based-on-drive-time";
+import { article as docusignAlternativesForPhotographers } from "@/content/blog/docusign-alternatives-for-photographers";
+import { article as howToGetClientFeedbackOnVideo } from "@/content/blog/how-to-get-client-feedback-on-video";
+import { article as competeWithCheapRealEstatePhotographers } from "@/content/blog/compete-with-cheap-real-estate-photographers";
+import { article as passCreditCardFeesToClients } from "@/content/blog/pass-credit-card-fees-to-clients";
+import { article as photographyCrmFeatures } from "@/content/blog/photography-crm-features";
+import { article as clientsBookOnlineWithoutAccount } from "@/content/blog/clients-book-online-without-account";
+import { article as vimeoReviewVsFrameIoVsDropboxReplay } from "@/content/blog/vimeo-review-vs-frame-io-vs-dropbox-replay";
+import { article as realtorWontPayPhotographer } from "@/content/blog/realtor-wont-pay-photographer";
+import { article as paymentLinkWhenQuoteApproved } from "@/content/blog/payment-link-when-quote-approved";
+import { article as howManyShootsPerDayRealEstatePhotographer } from "@/content/blog/how-many-shoots-per-day-real-estate-photographer";
+import { article as whiteLabelPhotoDelivery } from "@/content/blog/white-label-photo-delivery";
+import { article as propertyWebsiteForEveryListing } from "@/content/blog/property-website-for-every-listing";
+import { article as videoApprovalWorkflow } from "@/content/blog/video-approval-workflow";
+import { article as sendW9ToBrokerage } from "@/content/blog/send-w9-to-brokerage";
+import { article as realEstatePhotographyTurnaroundTime } from "@/content/blog/real-estate-photography-turnaround-time";
+import { article as narSettlementRealEstatePhotographers } from "@/content/blog/nar-settlement-real-estate-photographers";
+import { article as bookingLinkWithAvailableTimes } from "@/content/blog/booking-link-with-available-times";
+import { article as mergeHdrInBrowser } from "@/content/blog/merge-hdr-in-browser";
+import { article as whatAgentsLookForInAPhotographer } from "@/content/blog/what-agents-look-for-in-a-photographer";
+import { article as realEstatePhotoRevisionRequests } from "@/content/blog/real-estate-photo-revision-requests";
+import { article as zeitviewPilotReview } from "@/content/blog/zeitview-pilot-review";
+import { article as fpvRealEstateVideo } from "@/content/blog/fpv-real-estate-video";
+import { article as howToDeliver4kVideoToClients } from "@/content/blog/how-to-deliver-4k-video-to-clients";
 /**
  * To publish an article: add its module under src/content/blog/, add the slug
  * to BLOG_SLUGS, and list it here. Routes, sitemap, and the index pick it up.
@@ -409,6 +436,32 @@ const ARTICLES: readonly BlogArticle[] = [
   agriculturalDroneBusiness,
   droneRainColdWeather,
   droneBatteryCare,
+  freeCrmForPhotographers,
+  honeybookVsDubsado,
+  travelFeeBasedOnDriveTime,
+  docusignAlternativesForPhotographers,
+  howToGetClientFeedbackOnVideo,
+  competeWithCheapRealEstatePhotographers,
+  passCreditCardFeesToClients,
+  photographyCrmFeatures,
+  clientsBookOnlineWithoutAccount,
+  vimeoReviewVsFrameIoVsDropboxReplay,
+  realtorWontPayPhotographer,
+  paymentLinkWhenQuoteApproved,
+  howManyShootsPerDayRealEstatePhotographer,
+  whiteLabelPhotoDelivery,
+  propertyWebsiteForEveryListing,
+  videoApprovalWorkflow,
+  sendW9ToBrokerage,
+  realEstatePhotographyTurnaroundTime,
+  narSettlementRealEstatePhotographers,
+  bookingLinkWithAvailableTimes,
+  mergeHdrInBrowser,
+  whatAgentsLookForInAPhotographer,
+  realEstatePhotoRevisionRequests,
+  zeitviewPilotReview,
+  fpvRealEstateVideo,
+  howToDeliver4kVideoToClients,
 ];
 
 function validate(list: readonly BlogArticle[]) {

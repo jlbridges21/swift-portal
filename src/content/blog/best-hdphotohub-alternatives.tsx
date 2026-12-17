@@ -124,7 +124,7 @@ export const article: BlogArticle = {
               weighs drive time, duration and traffic.
             </li>
             <li>
-              <strong>Delivery.</strong> A white-label, login-free delivery page with MLS resizing, and <BlogLink slug="matterport-vs-zillow-3d-home-vs-iguide">Matterport,
+              <strong>Delivery.</strong> A <BlogLink slug="white-label-photo-delivery">white-label, login-free delivery page</BlogLink> with MLS resizing, and <BlogLink slug="matterport-vs-zillow-3d-home-vs-iguide">Matterport,
               iGUIDE, Zillow 3D</BlogLink> or any embed link.
             </li>
             <li>

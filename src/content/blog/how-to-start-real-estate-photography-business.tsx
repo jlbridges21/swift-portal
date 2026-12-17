@@ -723,7 +723,7 @@ export const article: BlogArticle = {
               pages, then reach out.
             </li>
             <li>
-              <strong>Pricing below cost to win the first agents.</strong> It is hard to raise prices on a client base
+              <strong>Pricing below cost to win the first agents.</strong> It is hard to <SiteLink href="/resources/photography-price-increase-letter">raise prices</SiteLink> on a client base
               anchored to launch rates. Use a launch offer (a free property website, say) instead of a lower rate.
             </li>
             <li>

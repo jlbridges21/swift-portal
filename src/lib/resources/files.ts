@@ -7,7 +7,15 @@ export type ResourceId =
   | "real-estate-photography-shot-list"
   | "drone-photography-business-plan"
   | "photography-client-questionnaire"
-  | "photography-project-workflow-checklist";
+  | "photography-project-workflow-checklist"
+  | "photography-email-templates"
+  | "photography-price-increase-letter"
+  | "photography-quote-follow-up-email"
+  | "photography-proposal"
+  | "real-estate-photography-order-form"
+  | "photography-receipt"
+  | "property-release-form"
+  | "drone-preflight-checklist";
 
 export type ResourceFile = { format: "pdf" | "docx" | "xlsx"; href: string; filename: string; bytes: number; pages?: number; label: string };
 
@@ -176,6 +184,198 @@ export const RESOURCE_FILES: Record<ResourceId, { files: ResourceFile[]; preview
     ],
     "preview": {
       "src": "/resources/previews/photography-project-workflow-checklist.png",
+      "width": 1200,
+      "height": 1553
+    }
+  },
+  "photography-email-templates": {
+    "files": [
+      {
+        "format": "docx",
+        "href": "/resources/files/photography-email-templates.docx",
+        "filename": "photography-email-templates.docx",
+        "bytes": 8457,
+        "label": "Editable Word / Google Docs (.docx)"
+      },
+      {
+        "format": "pdf",
+        "href": "/resources/files/photography-email-templates.pdf",
+        "filename": "photography-email-templates.pdf",
+        "bytes": 29540,
+        "pages": 4,
+        "label": "Printable PDF"
+      }
+    ],
+    "preview": {
+      "src": "/resources/previews/photography-email-templates.png",
+      "width": 1200,
+      "height": 1553
+    }
+  },
+  "photography-price-increase-letter": {
+    "files": [
+      {
+        "format": "docx",
+        "href": "/resources/files/photography-price-increase-letter-templates.docx",
+        "filename": "photography-price-increase-letter-templates.docx",
+        "bytes": 7546,
+        "label": "Editable Word / Google Docs (.docx)"
+      },
+      {
+        "format": "pdf",
+        "href": "/resources/files/photography-price-increase-letter-templates.pdf",
+        "filename": "photography-price-increase-letter-templates.pdf",
+        "bytes": 23980,
+        "pages": 3,
+        "label": "Printable PDF"
+      }
+    ],
+    "preview": {
+      "src": "/resources/previews/photography-price-increase-letter.png",
+      "width": 1200,
+      "height": 1553
+    }
+  },
+  "photography-quote-follow-up-email": {
+    "files": [
+      {
+        "format": "docx",
+        "href": "/resources/files/photography-quote-follow-up-emails.docx",
+        "filename": "photography-quote-follow-up-emails.docx",
+        "bytes": 7348,
+        "label": "Editable Word / Google Docs (.docx)"
+      },
+      {
+        "format": "pdf",
+        "href": "/resources/files/photography-quote-follow-up-emails.pdf",
+        "filename": "photography-quote-follow-up-emails.pdf",
+        "bytes": 23353,
+        "pages": 3,
+        "label": "Printable PDF"
+      }
+    ],
+    "preview": {
+      "src": "/resources/previews/photography-quote-follow-up-email.png",
+      "width": 1200,
+      "height": 1553
+    }
+  },
+  "photography-proposal": {
+    "files": [
+      {
+        "format": "docx",
+        "href": "/resources/files/photography-proposal-template.docx",
+        "filename": "photography-proposal-template.docx",
+        "bytes": 9227,
+        "label": "Editable Word / Google Docs (.docx)"
+      },
+      {
+        "format": "pdf",
+        "href": "/resources/files/photography-proposal-template.pdf",
+        "filename": "photography-proposal-template.pdf",
+        "bytes": 29963,
+        "pages": 4,
+        "label": "Printable PDF"
+      }
+    ],
+    "preview": {
+      "src": "/resources/previews/photography-proposal.png",
+      "width": 1200,
+      "height": 1553
+    }
+  },
+  "real-estate-photography-order-form": {
+    "files": [
+      {
+        "format": "docx",
+        "href": "/resources/files/real-estate-photography-order-form.docx",
+        "filename": "real-estate-photography-order-form.docx",
+        "bytes": 8606,
+        "label": "Editable Word / Google Docs (.docx)"
+      },
+      {
+        "format": "pdf",
+        "href": "/resources/files/real-estate-photography-order-form.pdf",
+        "filename": "real-estate-photography-order-form.pdf",
+        "bytes": 26788,
+        "pages": 3,
+        "label": "Printable PDF"
+      }
+    ],
+    "preview": {
+      "src": "/resources/previews/real-estate-photography-order-form.png",
+      "width": 1200,
+      "height": 1553
+    }
+  },
+  "photography-receipt": {
+    "files": [
+      {
+        "format": "xlsx",
+        "href": "/resources/files/photography-receipt-template.xlsx",
+        "filename": "photography-receipt-template.xlsx",
+        "bytes": 10728,
+        "label": "Editable Excel / Google Sheets (.xlsx)"
+      },
+      {
+        "format": "pdf",
+        "href": "/resources/files/photography-receipt-template.pdf",
+        "filename": "photography-receipt-template.pdf",
+        "bytes": 18392,
+        "pages": 1,
+        "label": "Printable PDF"
+      }
+    ],
+    "preview": {
+      "src": "/resources/previews/photography-receipt.png",
+      "width": 1200,
+      "height": 1553
+    }
+  },
+  "property-release-form": {
+    "files": [
+      {
+        "format": "docx",
+        "href": "/resources/files/property-release-form.docx",
+        "filename": "property-release-form.docx",
+        "bytes": 8012,
+        "label": "Editable Word / Google Docs (.docx)"
+      },
+      {
+        "format": "pdf",
+        "href": "/resources/files/property-release-form.pdf",
+        "filename": "property-release-form.pdf",
+        "bytes": 23353,
+        "pages": 2,
+        "label": "Printable PDF"
+      }
+    ],
+    "preview": {
+      "src": "/resources/previews/property-release-form.png",
+      "width": 1200,
+      "height": 1553
+    }
+  },
+  "drone-preflight-checklist": {
+    "files": [
+      {
+        "format": "pdf",
+        "href": "/resources/files/drone-preflight-checklist.pdf",
+        "filename": "drone-preflight-checklist.pdf",
+        "bytes": 30323,
+        "pages": 3,
+        "label": "Printable PDF"
+      },
+      {
+        "format": "docx",
+        "href": "/resources/files/drone-preflight-checklist.docx",
+        "filename": "drone-preflight-checklist.docx",
+        "bytes": 9415,
+        "label": "Editable Word / Google Docs (.docx)"
+      }
+    ],
+    "preview": {
+      "src": "/resources/previews/drone-preflight-checklist.png",
       "width": 1200,
       "height": 1553
     }

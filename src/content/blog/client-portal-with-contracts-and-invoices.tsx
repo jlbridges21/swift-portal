@@ -60,7 +60,7 @@ export const article: BlogArticle = {
     <>
       <p>
         Few tools give you a single <strong>client portal with contracts and invoices</strong> and full galleries
-        equally well. Contract-first tools such as HoneyBook and Dubsado lead with contract templates, e-signatures and
+        equally well. Contract-first tools such as <BlogLink slug="honeybook-vs-dubsado">HoneyBook and Dubsado</BlogLink> lead with contract templates, e-signatures and
         invoices, while delivery-first tools for real estate media lead with galleries and invoices and handle contracts
         more simply.
       </p>

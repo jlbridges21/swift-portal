@@ -69,6 +69,14 @@ const BRIDGE_IMAGE: Record<ResourceId, SolutionImageAsset> = {
   "drone-photography-business-plan": MEDIA.drone.dashboard,
   "photography-client-questionnaire": MEDIA.booking.twoViews,
   "photography-project-workflow-checklist": MEDIA.workflow.stages,
+  "photography-email-templates": MEDIA.workflow.hero,
+  "photography-price-increase-letter": MEDIA.crm.dashboard,
+  "photography-quote-follow-up-email": MEDIA.realEstate.twoSided,
+  "photography-proposal": MEDIA.realEstate.twoSided,
+  "real-estate-photography-order-form": MEDIA.booking.twoViews,
+  "photography-receipt": MEDIA.invoicing.clientView,
+  "property-release-form": MEDIA.portal.desktop,
+  "drone-preflight-checklist": MEDIA.drone.dashboard,
 };
 /** Renders `[anchor](/path)` internal links inside guide copy; everything else is plain text. */
 function RichText({ text }: { text: string }) {

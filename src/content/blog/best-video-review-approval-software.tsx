@@ -573,7 +573,7 @@ export const article: BlogArticle = {
         <>
           <p>
             Most real estate and drone videographers don&apos;t need editor-to-editor collaboration. They need the
-            agent, homeowner, or brand manager to say what to change, approve the final cut, and pay. Dropbox Replay and
+            agent, homeowner, or brand manager to say what to change, <BlogLink slug="video-approval-workflow">approve the final cut</BlogLink>, and pay. Dropbox Replay and
             Frame.io handle the first part well, but they&apos;re a separate subscription, priced per user or member,
             and they stop at the review.
           </p>

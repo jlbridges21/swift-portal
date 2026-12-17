@@ -193,7 +193,7 @@ export const article: BlogArticle = {
       <p>
         A name won&apos;t win you clients on its own, but a confusing one <BlogLink slug="photographer-referral-program-ideas">costs you referrals</BlogLink>: agents pass your name along
         by voice, in group chats and on brokerage email threads, and the person on the other end has to find you. This
-        guide covers what makes a name work for listing and aerial photography, 68 examples grouped by type, and the
+        guide covers what makes a name work for listing and aerial photography, 68 examples <SiteLink href="/tools/photography-business-name-generator">grouped by type</SiteLink>, and the
         checks that keep you from rebranding a year in.
       </p>
     </>
