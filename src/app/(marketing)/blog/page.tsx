@@ -21,6 +21,7 @@ export const revalidate = 300;
 /** Four reader goals instead of one long list. Every blog category belongs to exactly one group. */
 const GUIDE_GROUPS = [
   { id: "starting", title: "Starting a business", blurb: "Getting your drone or real estate photography business off the ground.", categories: ["drone-business", "real-estate-photography"] },
+  { id: "drone", title: "Drone rules and flying", blurb: "FAA rules, flying skills, apps and gear for drone pilots.", categories: ["drone-flying"] },
   { id: "shooting", title: "Shooting and editing", blurb: "Gear, lighting, shot lists and editing for listing photos and video.", categories: ["shooting-editing"] },
   { id: "clients", title: "Getting clients", blurb: "Finding agents, getting reviews and marketing your business.", categories: ["getting-clients"] },
   { id: "pricing", title: "Pricing and getting paid", blurb: "What to charge, how to quote, and how to get paid before you deliver.", categories: ["pricing-payments"] },

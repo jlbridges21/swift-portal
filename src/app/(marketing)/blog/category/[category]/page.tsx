@@ -10,16 +10,18 @@ import { requirePlatformMarketingHost } from "@/lib/marketing-host";
 import { marketingPageMetadata } from "@/lib/marketing";
 import { withBlogFeed } from "@/lib/blog/metadata";
 import { categoryPath, getArticlesInCategory, getCategory, getPublishedCategories, toCardData } from "@/lib/blog/registry";
+import { BLOG_CATEGORIES } from "@/lib/blog/types";
 import { blogCategoryJsonLd, jsonLdString } from "@/lib/blog/structured-data";
 import { loadBlogRenderContext } from "@/lib/blog/render-context";
 
 export const revalidate = 300;
-export const dynamicParams = false;
+// Hubs for categories whose first article is still scheduled render once it goes live.
+export const dynamicParams = true;
 
 type PageProps = { params: Promise<{ category: string }> };
 
 export function generateStaticParams() {
-  return getPublishedCategories().map((c) => ({ category: c.slug }));
+  return BLOG_CATEGORIES.map((c) => ({ category: c.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {

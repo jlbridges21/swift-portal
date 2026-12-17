@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { getArticle, getCategoryLabel } from "@/lib/blog/registry";
+import { getArticleAnyStatus, getCategoryLabel } from "@/lib/blog/registry";
 import { SITE, SITE_ICONS } from "@/lib/site-metadata";
 
 export const alt = `${SITE.name} Blog`;
@@ -11,7 +11,7 @@ export const contentType = "image/png";
 /** Per-article social card: category, title, and the ShootPortal wordmark on the brand gradient. */
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const article = getArticle(slug);
+  const article = getArticleAnyStatus(slug);
   const title = article?.title ?? `${SITE.name} Blog`;
   const category = article ? getCategoryLabel(article.category) : "Blog";
 

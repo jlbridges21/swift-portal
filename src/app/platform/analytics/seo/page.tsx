@@ -2,7 +2,7 @@ import { requireSuperAdminPage } from "@/lib/admin-access";
 import { parseReportRange, addDays } from "@/lib/analytics/range";
 import type { DashboardSearchParams } from "@/lib/analytics/dashboard";
 import { loadSearchConsole } from "@/lib/analytics/search-console";
-import { getAllArticles } from "@/lib/blog/registry";
+import { getEveryArticle } from "@/lib/blog/registry";
 import { AnalyticsPageHeader } from "@/components/platform/analytics/page-header";
 import { SeoViews } from "@/components/platform/seo-growth/nav";
 import { BarList, TrendChart } from "@/components/platform/analytics/charts";
@@ -71,7 +71,7 @@ export default async function SeoPage({ searchParams }: { searchParams: Promise<
   }
 
   const { report } = result;
-  const titles = new Map(getAllArticles().map((a) => [a.slug, a.title]));
+  const titles = new Map(getEveryArticle().map((a) => [a.slug, a.title]));
   const articlePages = report.pages.filter((p) => p.articleSlug);
   const dayCount = report.daily.length;
   const filled = Array.from({ length: Math.max(range.days.length, 1) }, (_, i) => {

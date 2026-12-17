@@ -4,7 +4,7 @@ import { ArrowLeft, ExternalLink } from "lucide-react";
 import { requireSuperAdminPage } from "@/lib/admin-access";
 import { buildArticleDetail } from "@/lib/analytics/aggregate";
 import { loadDashboard, rangeQuery as rq, type DashboardSearchParams } from "@/lib/analytics/dashboard";
-import { getArticle } from "@/lib/blog/registry";
+import { getArticleAnyStatus } from "@/lib/blog/registry";
 import { AnalyticsPageHeader } from "@/components/platform/analytics/page-header";
 import { BarList, TrendChart } from "@/components/platform/analytics/charts";
 import { CHANNEL_COLORS, EmptyChart, KpiCard, Panel, channelLabel, fmtInt, fmtMoney, fmtPct } from "@/components/platform/analytics/ui";
@@ -22,7 +22,7 @@ export default async function ArticleAnalyticsPage({
 }) {
   await requireSuperAdminPage();
   const { slug } = await params;
-  const article = getArticle(slug);
+  const article = getArticleAnyStatus(slug);
   if (!article) notFound();
   const sp = await searchParams;
   const { range, loaded, lifecycles } = await loadDashboard(sp);

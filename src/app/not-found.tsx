@@ -4,11 +4,15 @@ import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 import { getAppSettings } from "@/lib/app-settings";
 import { getTenantContext } from "@/lib/tenant";
+import { getPublicHostContext } from "@/lib/host-resolution";
 import { SITE } from "@/lib/site-metadata";
 import { SafeHomeLink } from "@/components/auth/safe-home-link";
+import { LostSignal } from "@/components/not-found/lost-signal";
+import { buildSiteSearchIndex } from "@/lib/not-found-index";
 
 export const metadata: Metadata = {
   title: "Page Not Found",
+  robots: { index: false, follow: true },
 };
 
 async function safeBrandLabel(): Promise<string> {
@@ -22,7 +26,19 @@ async function safeBrandLabel(): Promise<string> {
   }
 }
 
+async function isTenantHost(): Promise<boolean> {
+  try {
+    return (await getPublicHostContext()).kind === "tenant";
+  } catch {
+    return false;
+  }
+}
+
 export default async function NotFound() {
+  // ShootPortal's own hosts get the full "lost signal" page. Business portals, websites and custom
+  // domains are white-labeled, so they keep a quiet page in the business's own name.
+  if (!(await isTenantHost())) return <LostSignal index={buildSiteSearchIndex()} />;
+
   const label = await safeBrandLabel();
 
   return (
