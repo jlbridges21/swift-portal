@@ -20,6 +20,14 @@ import { buildPricingSheet } from "./resources/content/pricing-sheet";
 import { buildQuestionnaire } from "./resources/content/questionnaire";
 import { buildShotList } from "./resources/content/shot-list";
 import { buildWorkflow } from "./resources/content/workflow";
+import { buildEmailTemplates } from "./resources/content/email-templates";
+import { buildPriceIncreaseLetter } from "./resources/content/price-increase-letter";
+import { buildQuoteFollowUp } from "./resources/content/quote-follow-up";
+import { buildProposal } from "./resources/content/proposal";
+import { buildOrderForm } from "./resources/content/order-form";
+import { buildReceipt } from "./resources/content/receipt";
+import { buildPropertyRelease } from "./resources/content/property-release";
+import { buildDronePreflight } from "./resources/content/drone-preflight";
 import type { ResourceBuild } from "./resources/types";
 
 const ROOT = path.resolve(__dirname, "..");
@@ -62,7 +70,7 @@ async function main() {
   mkdirSync(path.dirname(MANIFEST), { recursive: true });
 
   const builds: ResourceBuild[] = [];
-  for (const build of [buildPricingSheet, buildDroneQuote, buildInvoice, buildShotList, buildBusinessPlan, buildQuestionnaire, buildWorkflow]) {
+  for (const build of [buildPricingSheet, buildDroneQuote, buildInvoice, buildShotList, buildBusinessPlan, buildQuestionnaire, buildWorkflow, buildEmailTemplates, buildPriceIncreaseLetter, buildQuoteFollowUp, buildProposal, buildOrderForm, buildReceipt, buildPropertyRelease, buildDronePreflight]) {
     builds.push(await build());
   }
 

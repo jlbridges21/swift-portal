@@ -112,7 +112,7 @@ export const article: BlogArticle = {
           </p>
           <p>
             On a $150 deposit, a 2.9% + 30¢ card fee is about $4.65, while capped bank payments cost less on large
-            deposits. Some tools let you pass the card fee to the client; check your card network and state rules
+            deposits. Some tools let you <BlogLink slug="pass-credit-card-fees-to-clients">pass the card fee to the client</BlogLink>; check your card network and state rules
             first.
           </p>
         </>
@@ -144,7 +144,7 @@ export const article: BlogArticle = {
         <>
           <p>
             In ShootPortal the deposit is taken when the client approves your proposal. You set a deposit as a percent
-            or fixed amount, or ask for the full total or invoice later, and approving the proposal opens checkout for
+            or fixed amount, or ask for the full total or invoice later, and <BlogLink slug="payment-link-when-quote-approved">approving the proposal opens checkout</BlogLink> for
             the deposit right away. ShootPortal doesn&apos;t charge at the moment of booking a time: booking and payment
             are separate steps.
           </p>

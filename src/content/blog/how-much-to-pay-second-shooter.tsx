@@ -184,7 +184,7 @@ export const article: BlogArticle = {
           />
           <p>
             An illustrative example: a $300 listing shoot, $45 of <BlogLink slug="outsourcing-real-estate-photo-editing">outsourced editing</BlogLink>, about $15 in card fees and admin,
-            and a target of $90 for overhead and profit leaves $150 for the shooter. If the shoot and drive take 2.5
+            and a target of <SiteLink href="/tools/photography-profit-calculator">$90 for overhead and profit</SiteLink> leaves $150 for the shooter. If the shoot and drive take 2.5
             hours, that is $60 an hour. These numbers are assumptions to show the method, not market rates. The same
             math works for video: the{" "}
             <BlogLink slug="how-much-to-charge-for-real-estate-video">how much to charge for real estate video</BlogLink>{" "}

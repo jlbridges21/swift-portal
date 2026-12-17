@@ -277,8 +277,8 @@ export const article: BlogArticle = {
             Drone stills are the easiest add-on to sell on homes with land, views or a notable neighborhood. Thumbtack
             lists individual pros charging $200 for eight retouched drone shots, $249 for unlimited aerials and $150 for
             an aerial and exterior add-on. Because you&apos;re already on site, the real cost is flight and editing time
-            plus equipment and insurance overhead. Price to cover those with margin, not to match the cheapest listing
-            you can find.
+            plus equipment and insurance overhead. Price to cover those with margin, not to <BlogLink slug="compete-with-cheap-real-estate-photographers">match the cheapest listing
+            you can find</BlogLink>.
           </p>
           <p>
             See <BlogLink slug="real-estate-drone-photography-pricing">real estate drone photography pricing</BlogLink> for add-on menus and aerial video rates.
@@ -503,7 +503,7 @@ export const article: BlogArticle = {
               share of equipment, insurance and software.
             </li>
             <li>
-              <strong>Compare with the price:</strong> if the margin is thin, raise the price, include less, or move a
+              <strong>Compare with the price:</strong> <SiteLink href="/tools/photography-profit-calculator">if the margin is thin</SiteLink>, raise the price, include less, or move a
               time-heavy item into an add-on.
             </li>
           </ol>
@@ -525,7 +525,7 @@ export const article: BlogArticle = {
           <p>
             One more line belongs in the math: admin. Answering the &quot;how much for a 3,200 sq ft with drone?&quot;
             text, working out travel, sending a payment link and re-sending downloads can add up to a real slice of an
-            entry package. Cutting that time is often easier than winning a price increase.
+            entry package. Cutting that time is often easier than <SiteLink href="/resources/photography-price-increase-letter">winning a price increase</SiteLink>.
           </p>
           <FreeResourceCallout tool="real-estate-pricing" note="Check the profit on your packages and add-ons with your own numbers, then download a price list by square footage." />
         </>

@@ -307,7 +307,7 @@ export const article: BlogArticle = {
       body: (ctx) => (
         <>
           <p>
-            If the broker says &ldquo;let me think about it,&rdquo; follow up once a week later and once a month after that,
+            If the broker says &ldquo;let me think about it,&rdquo; <SiteLink href="/resources/photography-quote-follow-up-email">follow up once</SiteLink> a week later and once a month after that,
             each time with something new: a recent listing from their office you shot, a date for a headshot day, or an
             open sales meeting slot. Stop after three tries and check back next quarter.
           </p>
@@ -322,7 +322,7 @@ export const article: BlogArticle = {
             <p>
               ShootPortal&apos;s client records keep each agent&apos;s company, projects, balances and notes, and you can
               filter your client list by company to see an entire office at a glance. Payment links need no login, so an
-              office manager can pay an invoice from the link you send. When an office asks for your W-9, you can generate
+              office manager can pay an invoice from the link you send. When an office <BlogLink slug="send-w9-to-brokerage">asks for your W-9</BlogLink>, you can generate
               your own and send it through an encrypted, single-download link that expires after 7 days. ShootPortal invoices per project; it doesn&apos;t combine
               several agents&apos; jobs into one monthly brokerage statement. See the{" "}
               <SiteLink href="/real-estate-photography-crm">CRM for real estate photographers</SiteLink>.

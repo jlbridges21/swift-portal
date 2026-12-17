@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Calculator, FileText, GraduationCap, ImageDown, Receipt, Route, Sunset, UploadCloud } from "lucide-react";
+import { ArrowRight, CalendarClock, Calculator, CreditCard, FileText, GraduationCap, ImageDown, PiggyBank, QrCode, Receipt, Route, Sparkles, Sunset, Timer, UploadCloud } from "lucide-react";
 import { BrandProvider } from "@/components/brand/brand-provider";
 import { MarketingShell } from "@/components/marketing/marketing-chrome";
 import { platformPortalBrand } from "@/lib/public-host-chrome";
@@ -34,6 +34,12 @@ const ICONS: Record<ToolKey, typeof Calculator> = {
   "mls-resizer": ImageDown,
   "travel-fee": Route,
   "upload-time": UploadCloud,
+  "profit-per-shoot": PiggyBank,
+  "hourly-rate": Timer,
+  "card-fee": CreditCard,
+  "shoots-per-day": CalendarClock,
+  "review-qr": QrCode,
+  "name-generator": Sparkles,
 };
 
 /** A small static preview of each tool's output, built from the same math the tool uses. */

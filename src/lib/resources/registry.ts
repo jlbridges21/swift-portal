@@ -1,5 +1,7 @@
 import type { BlogSlug } from "@/lib/blog/slugs";
 import type { SolutionKey } from "@/lib/solutions";
+import { RESOURCES_A } from "@/lib/resources/batch-A";
+import { RESOURCES_B } from "@/lib/resources/batch-B";
 
 /**
  * Free resource library (/resources). One entry per downloadable template: drives the
@@ -14,13 +16,22 @@ export type ResourceId =
   | "real-estate-photography-shot-list"
   | "drone-photography-business-plan"
   | "photography-client-questionnaire"
-  | "photography-project-workflow-checklist";
+  | "photography-project-workflow-checklist"
+  | "photography-email-templates"
+  | "photography-price-increase-letter"
+  | "photography-quote-follow-up-email"
+  | "photography-proposal"
+  | "real-estate-photography-order-form"
+  | "photography-receipt"
+  | "property-release-form"
+  | "drone-preflight-checklist";
 
-export type ResourceCategory = "pricing-quotes" | "operations";
+export type ResourceCategory = "pricing-quotes" | "operations" | "client-communication";
 
 export const RESOURCE_CATEGORIES: readonly { key: ResourceCategory; label: string; blurb: string }[] = [
   { key: "pricing-quotes", label: "Pricing, quotes, and invoices", blurb: "Set prices you can defend, then send documents clients approve and pay." },
   { key: "operations", label: "Shoots and operations", blurb: "Checklists, intake, and plans for the work around the shoot." },
+  { key: "client-communication", label: "Client emails and letters", blurb: "Ready-to-send wording for confirmations, follow-ups, deliveries and price changes." },
 ];
 
 export type ResourceEntry = {
@@ -149,6 +160,8 @@ export const RESOURCES: readonly ResourceEntry[] = [
     tools: ["quote-builder"],
     articles: ["photography-workflow-automation", "real-estate-photography-automation"],
   },
+  ...RESOURCES_A,
+  ...RESOURCES_B,
 ];
 
 export function getResource(id: ResourceId): ResourceEntry {

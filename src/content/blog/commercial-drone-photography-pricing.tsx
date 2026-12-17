@@ -283,7 +283,7 @@ export const article: BlogArticle = {
             <p>
               In ShootPortal, you build a proposal with line items and discounts, choose a deposit (a percentage or fixed
               amount), and the client approves it from a link; the deposit invoice is created automatically. You can
-              e-sign your own PDF contract with the client from the project&apos;s files, send your W-9 as an encrypted
+              e-sign your own PDF contract with the client from the project&apos;s files, <BlogLink slug="send-w9-to-brokerage">send your W-9</BlogLink> as an encrypted
               single-download link, and invoice each progress visit against the proposal. See how it fits pilots on the{" "}
               <SiteLink href="/drone-business-management-software">drone business management software</SiteLink> page.
             </p>

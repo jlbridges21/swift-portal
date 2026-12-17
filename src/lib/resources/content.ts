@@ -1,4 +1,6 @@
 import type { ResourceId } from "@/lib/resources/registry";
+import { CONTENT_A } from "@/lib/resources/batch-A";
+import { CONTENT_B } from "@/lib/resources/batch-B";
 
 /**
  * Landing-page copy for each template: what's inside, how to use it, practical tips, FAQ.
@@ -32,6 +34,8 @@ export type ResourceContent = {
 };
 
 export const RESOURCE_CONTENT: Record<ResourceId, ResourceContent> = {
+  ...(CONTENT_A as Record<ResourceId, ResourceContent>),
+  ...(CONTENT_B as Record<ResourceId, ResourceContent>),
   "real-estate-photography-pricing-sheet": {
     h1: "Real estate photography pricing template and price sheet",
     intro:

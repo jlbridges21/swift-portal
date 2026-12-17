@@ -329,7 +329,7 @@ export const article: BlogArticle = {
           <ProductCallout title="Get the agent's sign-off on the intro, pinned to the second">
             <p>
               With ShootPortal&apos;s <SiteLink href="/video-review-approval-software">video review and approval</SiteLink>,
-              the agent watches the cut in your branded portal and leaves comments at the exact timestamp, such as
+              the agent watches the cut in your branded portal and <BlogLink slug="how-to-get-client-feedback-on-video">leaves comments at the exact timestamp</BlogLink>, such as
               &quot;say Harbor Realty here&quot;. You upload the next numbered version, resolve each note, and deliver the
               approved video in the same project.
             </p>

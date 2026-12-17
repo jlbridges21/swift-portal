@@ -292,7 +292,7 @@ export const article: BlogArticle = {
             Weather means you&apos;ll move shoots. The useful question isn&apos;t &quot;does it have a calendar?&quot;
             but &quot;how many messages does a reschedule take?&quot; A flow where you propose the new time and the
             client confirms it in one place saves real time over texting. Many pilots never let clients self-book at
-            all, and that&apos;s fine: offering up to 3 checked times for the first booking keeps the weather call with
+            all, and that&apos;s fine: <BlogLink slug="booking-link-with-available-times">offering up to 3 checked times</BlogLink> for the first booking keeps the weather call with
             you.
           </p>
           <h3>Deposits and payment tied to delivery</h3>

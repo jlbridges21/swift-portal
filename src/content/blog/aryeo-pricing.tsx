@@ -233,8 +233,8 @@ export const article: BlogArticle = {
             listings a year at an average of $250. That&apos;s $50,000 in client payments. At Stripe&apos;s standard 2.9%
             plus 30 cents, card processing is $1,450 plus $60 in fixed fees, about $1,510 a year, before any platform
             markup. That cost exists on every platform that takes cards, including ShootPortal, which charges 0% on top
-            of Stripe. What changes between platforms is whether anything is added on top, and whether you can pass the
-            card fee to the client. ShootPortal can optionally add the card fee to the client&apos;s invoice, capped at
+            of Stripe. What changes between platforms is whether anything is added on top, and whether you can <BlogLink slug="pass-credit-card-fees-to-clients">pass the
+            card fee to the client</BlogLink>. ShootPortal can optionally add the card fee to the client&apos;s invoice, capped at
             3% and never on ACH payments.
           </p>
         </>

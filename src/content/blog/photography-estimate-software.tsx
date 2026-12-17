@@ -132,7 +132,7 @@ export const article: BlogArticle = {
           <h3>Estimate, quote, proposal or invoice?</h3>
           <p>
             People use these words loosely. An <strong>estimate</strong> or <strong>quote</strong> is the price for a
-            defined job. A <strong>proposal</strong> usually adds scope, terms and sometimes a contract, and asks for
+            defined job. A <strong>proposal</strong> usually <SiteLink href="/resources/photography-proposal-template">adds scope, terms and sometimes a contract</SiteLink>, and asks for
             approval. An <strong>invoice</strong> is the bill after approval or delivery. Good software lets one become
             the next without copying numbers.
           </p>

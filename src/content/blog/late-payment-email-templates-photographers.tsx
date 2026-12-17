@@ -61,7 +61,7 @@ export const article: BlogArticle = {
       <p>
         A good late payment email names the invoice, the amount, the job and the due date, then gives one link to pay.
         Below is the <strong>late payment email template photographers</strong> can copy in five versions, from a
-        friendly reminder before the due date to a final notice, plus one for clients who already have their files.
+        friendly reminder before the due date to a final notice, plus one for <BlogLink slug="realtor-wont-pay-photographer">clients who already have their files</BlogLink>.
       </p>
       <p>
         Most late payments are forgotten, not refused, so start polite and get firmer on a schedule. Each email is short

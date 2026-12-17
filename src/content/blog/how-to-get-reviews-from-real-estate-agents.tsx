@@ -65,7 +65,7 @@ export const article: BlogArticle = {
     <>
       <p>
         Here is how to get reviews from real estate agents: ask each agent personally within a day of delivering the
-        photos, send a direct link to your Google review form or a QR code, and keep the request to two or three
+        photos, send a direct link to your Google <SiteLink href="/tools/google-review-qr-code-generator">review form or a QR code</SiteLink>, and keep the request to two or three
         sentences. Never offer a discount or free photos in return, because Google removes incentivized reviews and its
         policy forbids offering anything for one.
       </p>

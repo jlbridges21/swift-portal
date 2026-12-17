@@ -82,7 +82,7 @@ export const article: BlogArticle = {
       <p>
         The most useful <strong>real estate drone photography tips</strong> come down to three habits: fly a fixed shot
         list at heights that show the property in its setting, bracket every still so the sky and the shadows both
-        hold detail, and run the same preflight checklist every time. Do those three and your aerials will look
+        hold detail, and run the same <SiteLink href="/resources/drone-preflight-checklist">preflight checklist</SiteLink> every time. Do those three and your aerials will look
         consistent from listing to listing, and you&apos;ll avoid the mistakes that cost a drone or a client.
       </p>
       <p>

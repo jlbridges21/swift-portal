@@ -78,7 +78,7 @@ export const article: BlogArticle = {
         into the thousands, because editing time, <BlogLink slug="royalty-free-music-real-estate-video">music licensing</BlogLink> and revision rounds grow faster than flight time.
       </p>
       <p>
-        Most pricing guides are photo-first and treat video as an add-on. This one is about aerial video only: published
+        Most pricing guides are photo-first and treat video as an add-on. This one is about <BlogLink slug="fpv-real-estate-video">aerial video only</BlogLink>: published
         rates by job type, how to split a quote into capture and post-production, the rules and risks that change the
         price, and a worked example you can copy. For still photography rates, see the{" "}
         <BlogLink slug="drone-photography-pricing-guide">drone photography pricing guide</BlogLink>.

@@ -184,7 +184,7 @@ export const article: BlogArticle = {
             sent from Stripe&apos;s own Invoicing product add 0.4% or 0.5%. Second, Square&apos;s plan: the 3.3% online
             rate on Square Free drops to 2.9% only on Plus or Premium, which cost $49 or $149 a month per location, per{" "}
             <Ext href={SQUARE_PRICING}>Square&apos;s pricing page</Ext>. Most solo photographers who invoice online
-            won&apos;t send enough volume for Plus to pay for itself on card fees alone.
+            won&apos;t send enough volume for Plus to pay for itself on <SiteLink href="/tools/credit-card-fee-calculator">card fees alone</SiteLink>.
           </p>
         </>
       ),

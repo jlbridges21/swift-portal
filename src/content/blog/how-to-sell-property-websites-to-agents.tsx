@@ -366,7 +366,7 @@ export const article: BlogArticle = {
             </li>
             <li>
               <strong>Save each agent&apos;s branding once.</strong> Headshot, brokerage logo and colors should carry to
-              every listing for that agent.
+              <BlogLink slug="property-website-for-every-listing">every listing</BlogLink> for that agent.
             </li>
             <li>
               <strong>Use a clean address.</strong> A link like listings.yourbusiness.com/27-harbor-light-lane looks

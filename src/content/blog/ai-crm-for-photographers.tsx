@@ -85,7 +85,7 @@ export const article: BlogArticle = {
         An <strong>AI CRM for photographers</strong> is client management software that uses AI models to write and
         summarize things for you: it drafts email replies, condenses a project or a call into a few lines, and flags
         inquiries likely to book. Most of the time-saving in a photography CRM still comes from rule-based automation,
-        such as sending the payment link when a proposal is approved, which needs no AI at all.
+        such as <BlogLink slug="payment-link-when-quote-approved">sending the payment link</BlogLink> when a proposal is approved, which needs no AI at all.
       </p>
       <p>
         That distinction matters when you&apos;re choosing software, because &quot;AI&quot; is now on many pricing pages
@@ -373,7 +373,7 @@ export const article: BlogArticle = {
           <Callout tone="note" title="If AI writing help matters most to you">
             <p>
               HoneyBook is the better fit. ShootPortal won&apos;t draft replies or summarize threads; you write
-              messages yourself or use your own email templates.
+              messages yourself or use your own <SiteLink href="/resources/photography-email-templates">email templates</SiteLink>.
             </p>
           </Callout>
         </>

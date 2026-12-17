@@ -171,7 +171,7 @@ export const article: BlogArticle = {
           </ul>
           <Callout tone="note" title="Agent familiarity matters less than you'd think">
             <p>
-              Many agents have used Aryeo with other photographers. A replacement that needs no account and no app
+              Many agents have used Aryeo with other photographers. A replacement that <BlogLink slug="clients-book-online-without-account">needs no account</BlogLink> and no app
               takes no retraining: in ShootPortal, agents click the link in their email and land on their project,
               already signed in, to approve, pay and download.
             </p>

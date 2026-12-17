@@ -548,7 +548,7 @@ export const article: BlogArticle = {
           <h3>Branding</h3>
           <p>
             Aryeo offers branded delivery pages, the Aryeo Go app on Pro and a branded app add-on at $179 a month.
-            HDPhotoHub offers a white-label delivery page and a white-label app. ShootPortal puts your logo and colors on
+            HDPhotoHub offers a <BlogLink slug="white-label-photo-delivery">white-label delivery page</BlogLink> and a white-label app. ShootPortal puts your logo and colors on
             the website, portal, property sites, invoices and emails, with your own domains and email sent under your business name (or from your own domain once verified),
             and your client portal installs to a phone&apos;s Home Screen under your business name.
           </p>

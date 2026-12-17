@@ -179,7 +179,7 @@ export const article: BlogArticle = {
             </li>
             <li>
               <strong>Detail set:</strong> hardware, stone, a range hood, built-ins, a wine wall, tile work. These run in
-              the gallery between wide shots and carry the property website and social posts.
+              the gallery between wide shots and carry the <BlogLink slug="property-website-for-every-listing">property website</BlogLink> and social posts.
             </li>
             <li>
               <strong>Lifestyle frames:</strong> a set table on the terrace, a fire lit, towels by the pool. Keep them
