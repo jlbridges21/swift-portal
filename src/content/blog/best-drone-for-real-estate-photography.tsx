@@ -209,7 +209,7 @@ export const article: BlogArticle = {
           <p>
             The Mini 4 Pro does what a listing needs: 48 MP stills, brackets and 4K video. Its 1/1.3-inch sensor is fine
             in daylight but noisier at dusk than a 1-inch camera. It&apos;s the only model here without LiDAR, and a
-            sensible first drone or backup.
+            <BlogLink slug="how-to-fly-a-drone-beginners">sensible first drone</BlogLink> or backup.
           </p>
           <h3>DJI Mini 5 Pro</h3>
           <p>
@@ -220,7 +220,7 @@ export const article: BlogArticle = {
           <h3>DJI Mavic 4 Pro</h3>
           <p>
             The largest sensor here, three cameras and an adjustable aperture. For an MLS gallery the 100 MP is mostly
-            headroom; it earns its price on luxury listings, land, print and crops. Like the Mini 5 Pro, DJI hasn&apos;t
+            headroom; it earns its price on <BlogLink slug="luxury-real-estate-photography">luxury listings</BlogLink>, land, print and crops. Like the Mini 5 Pro, DJI hasn&apos;t
             launched it in the US.
           </p>
         </>
@@ -233,7 +233,7 @@ export const article: BlogArticle = {
       body: () => (
         <>
           <p>
-            Yes, with limits. Here is what the official record says, in date order, as of December 16, 2026.
+            Yes, with limits. Here is <BlogLink slug="dji-drone-ban-explained">what the official record says</BlogLink>, in date order, as of December 16, 2026.
           </p>
           <ul>
             <li>
@@ -321,17 +321,17 @@ export const article: BlogArticle = {
             <li>
               <strong>Registration:</strong> the FAA&apos;s{" "}
               <Ext href={FAA_REGISTER}>registration page</Ext> says all drones must be registered except those that weigh
-              less than 250 grams and are flown under the recreational exception. Part 107 registration costs $5 per
-              drone and lasts three years.
+              less than 250 grams and are flown under the recreational exception. <BlogLink slug="how-to-register-drone-faa">Part 107 registration costs $5 per
+              drone</BlogLink> and lasts three years.
             </li>
             <li>
-              <strong>Remote ID:</strong> drones that are required to be registered, or are registered, must comply with
+              <strong><BlogLink slug="remote-id-drone-requirements">Remote ID</BlogLink>:</strong> drones that are required to be registered, or are registered, must comply with
               the <SiteLink href="/glossary#remote-id">Remote ID</SiteLink> rule (
               <Ext href={FAA_REMOTE_ID}>FAA Remote ID page</Ext>). A sub-250 g Mini flown for a client still needs to
               broadcast.
             </li>
             <li>
-              <strong>Flying over people:</strong> Part 107&apos;s Category 1 allows some operations over people with a drone
+              <strong><BlogLink slug="drone-operations-over-people">Flying over people</BlogLink>:</strong> Part 107&apos;s Category 1 allows some operations over people with a drone
               of 0.55 pounds or less, but it also requires no exposed rotating parts that would lacerate skin (
               <Ext href={ECFR_107_110}>14 CFR 107.110</Ext>). Bare propellers don&apos;t meet that, so a light drone
               doesn&apos;t by itself let you fly over the neighbors.
@@ -358,7 +358,7 @@ export const article: BlogArticle = {
               <strong>Automatic bracketing.</strong> 5 frames at 0.7 EV covers most exteriors.
             </li>
             <li>
-              <strong>Wind rating.</strong> Coastal and open-land work needs margin. A 12 m/s rating gives more than 10.7
+              <strong><BlogLink slug="drone-wind-limits">Wind rating</BlogLink>.</strong> Coastal and open-land work needs margin. A 12 m/s rating gives more than 10.7
               m/s, and a heavier aircraft tends to drift less during a bracket.
             </li>
             <li>
@@ -371,7 +371,7 @@ export const article: BlogArticle = {
               <strong>US warranty, repair and FCC status</strong> of the exact model, plus a backup aircraft.
             </li>
             <li>
-              <strong>Total kit cost.</strong> Add ND filters for video, extra batteries, a landing pad, a car charger and
+              <strong>Total kit cost.</strong> Add <BlogLink slug="best-nd-filters-drone">ND filters for video</BlogLink>, extra batteries, a landing pad, a car charger and
               liability insurance to the aircraft price. Startup costs are broken down in{" "}
               <BlogLink slug="how-to-start-drone-photography-business">how to start a drone photography business</BlogLink>.
             </li>

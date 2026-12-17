@@ -79,7 +79,7 @@ export const article: BlogArticle = {
       </p>
       <p>
         I&apos;m Jackson, a real estate and drone photographer on the Gulf Coast of Alabama. I started ShootPortal
-        partly because a shared Google Drive folder looked unprofessional to agents, so I have a stake in this
+        partly because a <BlogLink slug="google-drive-alternative-for-photographers">shared Google Drive folder</BlogLink> looked unprofessional to agents, so I have a stake in this
         comparison and say so here. Every competitor fact comes from its own pricing page, checked December 16, 2026
         and linked.
       </p>
@@ -96,12 +96,12 @@ export const article: BlogArticle = {
           <h3>1. Video is counted in hours</h3>
           <p>
             Client Gallery plans include 30 minutes of video on Basic, 1 hour on Plus, 2 hours of 4K on Pro and 5 hours
-            on Ultimate, with more at $5 a month per hour (<Ext href={PIXIESET}>Pixieset pricing</Ext>). If you deliver
-            a film with every job, that fills quickly.
+            on Ultimate, with more at $5 a month per hour (<Ext href={PIXIESET}>Pixieset pricing</Ext>). If you <BlogLink slug="how-to-share-videos-with-clients">deliver
+            a film with every job</BlogLink>, that fills quickly.
           </p>
           <h3>2. The business tools are separate products</h3>
           <p>
-            Galleries, Studio Manager (booking, contracts, invoices) and Website are priced separately, or bundled in a
+            Galleries, Studio Manager (booking, contracts, invoices) and Website are <BlogLink slug="pixieset-pricing">priced separately</BlogLink>, or bundled in a
             Suite from $28 a month (<Ext href={PIXIESET_SM}>Studio Manager pricing</Ext>).
           </p>
           <h3>3. The free plan takes a commission</h3>
@@ -111,8 +111,8 @@ export const article: BlogArticle = {
           </p>
           <h3>4. Built for sessions, not listings</h3>
           <p>
-            Pixieset shines when a family or couple browses, favorites and buys. A real estate agent wants MLS-size
-            files tomorrow morning, and you want the invoice paid before they download.
+            Pixieset shines when a family or couple browses, favorites and buys. A real estate agent wants <BlogLink slug="mls-photo-size-requirements">MLS-size</BlogLink>
+            files tomorrow morning, and you want the invoice <BlogLink slug="get-paid-before-delivering-real-estate-photos">paid before they download</BlogLink>.
           </p>
         </>
       ),

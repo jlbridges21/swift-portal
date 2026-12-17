@@ -108,7 +108,7 @@ export const article: BlogArticle = {
             ]}
           />
           <p>
-            The rest of this guide explains each line. If you light rooms with flash instead of, or as well as,
+            The rest of this guide explains each line. If you light rooms with <BlogLink slug="best-flash-real-estate-photography">flash</BlogLink> instead of, or as well as,
             bracketing, the guide to <BlogLink slug="flambient-photography">flambient photography</BlogLink> covers the
             flash side. Still choosing gear? See the{" "}
             <BlogLink slug="best-camera-for-real-estate-photography">best camera for real estate photography</BlogLink>{" "}
@@ -183,7 +183,7 @@ export const article: BlogArticle = {
             Even with RAW, lock the <SiteLink href="/glossary#white-balance">white balance</SiteLink> in camera to
             daylight or a fixed Kelvin value instead of auto. Auto white balance can pick a slightly different value for
             each frame of a bracket, which makes merges blotchy and forces you to sync settings by hand. A fixed value
-            gives every frame and every room the same starting point. Correct the final color in editing.
+            gives every frame and every room the same starting point. <BlogLink slug="how-to-edit-real-estate-photos-lightroom">Correct the final color in editing</BlogLink>.
           </p>
         </>
       ),
@@ -274,7 +274,7 @@ export const article: BlogArticle = {
           </p>
           <ul>
             <li>
-              <strong>A sturdy tripod</strong>, with the center column down where possible, on a floor that isn&apos;t
+              <strong>A sturdy <BlogLink slug="best-tripod-real-estate-photography">tripod</BlogLink></strong>, with the center column down where possible, on a floor that isn&apos;t
               bouncing under your feet.
             </li>
             <li>

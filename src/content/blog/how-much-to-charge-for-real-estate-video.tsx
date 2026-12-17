@@ -112,7 +112,7 @@ export const article: BlogArticle = {
                 </span>,
               ],
               [
-                "Videographer time",
+                <BlogLink key="vp" slug="videography-pricing-guide">Videographer time</BlogLink>,
                 "$100 to $200 an hour",
                 <span key="p1">
                   <Ext href={PFRE_VIDEO}>PFRE</Ext>, Feb. 11, 2022
@@ -164,7 +164,7 @@ export const article: BlogArticle = {
                 "Flat price by home size, since square footage sets shooting time",
               ],
               [
-                "Agent-hosted video",
+                <BlogLink key="ah" slug="agent-intro-video-scripts">Agent-hosted video</BlogLink>,
                 "2 to 4 minutes",
                 "Audio setup, retakes for the agent's lines, more cuts in the edit",
                 "Walkthrough price plus a hosting fee for the extra setup and editing",
@@ -179,7 +179,7 @@ export const article: BlogArticle = {
                 "Drone footage",
                 "Clips cut into the film, or a short aerial edit",
                 "Airspace checks, flight time and weather risk",
-                "Add-on per flight; requires a Part 107 certificate",
+                <>Add-on per flight; requires a <BlogLink slug="how-to-get-part-107-license">Part 107 certificate</BlogLink></>,
               ],
             ]}
           />
@@ -320,7 +320,7 @@ export const article: BlogArticle = {
             caption="Illustrative real estate video price list (example only, not market rates)"
             columns={["Item", "Includes", "Illustrative price"]}
             rows={[
-              ["Walkthrough film, up to 2,500 sq ft", "1 to 2 minute film, licensed music, 1 revision round", "$400"],
+              ["Walkthrough film, up to 2,500 sq ft", <>1 to 2 minute film, <BlogLink slug="royalty-free-music-real-estate-video">licensed music</BlogLink>, 1 revision round</>, "$400"],
               ["Walkthrough film, 2,500 to 4,500 sq ft", "2 to 3 minute film, licensed music, 1 revision round", "$550"],
               ["Agent-hosted upgrade", "Mic setup, intro and outro takes, extra edit time", "+$200"],
               ["Vertical reel (same visit)", "30 second 9:16 edit with text", "+$150"],
@@ -332,7 +332,7 @@ export const article: BlogArticle = {
           />
           <p>
             Bundling usually beats selling video alone: agents already book you for photos, so a film, reel and drone
-            add-on on the same visit raises the order without another drive. Ask for a deposit on video jobs, since the
+            add-on on the same visit raises the order without another drive. Ask for a <BlogLink slug="collect-deposits-online-photographers">deposit on video jobs</BlogLink>, since the
             edit is the larger share of the work and you don&apos;t want it sitting unpaid.
           </p>
           <TrialCard

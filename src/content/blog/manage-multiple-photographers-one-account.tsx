@@ -87,8 +87,8 @@ export const article: BlogArticle = {
           <p>
             Write down how you pay each person before the first shoot; see <BlogLink slug="how-much-to-pay-second-shooter">how much to pay a second shooter</BlogLink>. Whether a shooter is a contractor or an employee
             depends on the whole relationship: the IRS looks at{" "}
-            <Ext href={IRS_CONTRACTOR}>behavioral control, financial control and the type of relationship</Ext>. If they
-            are contractors, collect a <SiteLink href="/glossary#w-9">W-9</SiteLink> before you pay them; the IRS says{" "}
+            <Ext href={IRS_CONTRACTOR}>behavioral control, financial control and the type of relationship</Ext>. If
+            <BlogLink slug="photographer-contractor-agreement">they are contractors</BlogLink>, collect a <SiteLink href="/glossary#w-9">W-9</SiteLink> before you pay them; the IRS says{" "}
             <Ext href={IRS_W9}>Form W-9 provides your correct taxpayer identification number</Ext> to whoever files the
             information return. This isn&apos;t tax or legal advice, so check your situation with an accountant.
           </p>
@@ -104,7 +104,7 @@ export const article: BlogArticle = {
           <p>
             Give each photographer their own working hours and home base, and let the schedule weigh three things: who
             is closest, who has the lightest day, and who does the services ordered. A drone job goes to the pilot with a
-            Part 107 certificate, not just whoever is free. Color-code the shared calendar by photographer so you can see
+            <BlogLink slug="how-to-get-part-107-license">Part 107 certificate</BlogLink>, not just whoever is free. Color-code the shared calendar by photographer so you can see
             the whole day at a glance.
           </p>
           <p>
@@ -126,7 +126,7 @@ export const article: BlogArticle = {
         <>
           <p>
             ShootPortal has one plan{ctx.studioMonthly ? <>, {ctx.studioMonthly} a month,</> : null} and staff accounts
-            are not limited. You add photographers and editors with more than two dozen permissions, start from presets
+            are not limited. You <BlogLink slug="hire-train-real-estate-photographers">add photographers</BlogLink> and editors with more than two dozen permissions, start from presets
             such as Editor or Coordinator, and assign staff per project. Staff only see their assigned projects unless you
             let them view all. Billing, the subscription, staff management and Stripe payouts can never be handed to
             staff.

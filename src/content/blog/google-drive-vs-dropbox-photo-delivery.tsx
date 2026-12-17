@@ -191,7 +191,7 @@ export const article: BlogArticle = {
               <strong>No web and print sizes.</strong> You export and upload each size yourself.
             </li>
             <li>
-              <strong>Download blocking is manual.</strong> Block downloads while unpaid, then remember to switch it back
+              <strong>Download blocking is manual.</strong> <BlogLink slug="get-paid-before-delivering-real-estate-photos">Block downloads while unpaid</BlogLink>, then remember to switch it back
               when the client pays. Nothing connects it to an invoice.
             </li>
             <li>
@@ -307,7 +307,7 @@ export const article: BlogArticle = {
           <h3>1. Client gallery platforms (portrait, wedding, events)</h3>
           <p>
             Pixieset, Pic-Time and ShootProof are built for clients who browse, favorite and order prints, and all three
-            have free tiers. Pixieset lists paid plans from $10 to $50 a month (
+            have free tiers. <BlogLink slug="pixieset-pricing">Pixieset lists paid plans</BlogLink> from $10 to $50 a month (
             <Ext href="https://pixieset.com/pricing/">pricing</Ext>), Pic-Time from $8 (
             <Ext href="https://www.pic-time.com/pricing">pricing</Ext>) and ShootProof from $9.99 (
             <Ext href="https://www.shootproof.com/pricing/">pricing</Ext>), checked October 15, 2026.
@@ -319,7 +319,7 @@ export const article: BlogArticle = {
           <p>
             Aryeo and HDPhotoHub are built around listings. Aryeo Lite is free with branded delivery pages and Pro runs
             $49, $99 or $179 a month by annual listing count (
-            <Ext href="https://www.aryeo.com/pricing">Aryeo pricing</Ext>). HDPhotoHub has no subscription: $5 per Basic
+            <Ext href="https://www.aryeo.com/pricing">Aryeo pricing</Ext>). <BlogLink slug="hdphotohub-pricing">HDPhotoHub has no subscription</BlogLink>: $5 per Basic
             Delivery or $10 per Full Delivery with a marketing kit (
             <Ext href="https://hdphotohub.com/learn-paygpricing">HDPhotoHub pricing</Ext>), both checked December 3,
             2026. Listing photographers should read our comparison of{" "}
@@ -331,7 +331,7 @@ export const article: BlogArticle = {
           <p>
             The third kind treats delivery as one stage of a job that also holds the estimate, the shoot time, the
             messages and the payment. ShootPortal is our product here. Each project holds photos in folders, video,
-            tours, 3D embeds and documents. Clients download photos full-size or MLS size (2048px), singly or as a ZIP,
+            tours, 3D embeds and documents. Clients download photos full-size or <BlogLink slug="mls-photo-size-requirements">MLS size</BlogLink> (2048px), singly or as a ZIP,
             approve or request changes on each item, and pay through your own Stripe, with an optional setting that holds
             downloads until the final payment.{" "}
             {ctx.studioMonthly ? (
@@ -454,7 +454,7 @@ export const article: BlogArticle = {
           <ul>
             <li>
               <strong>Portfolio in one click.</strong> Delivered projects show up as suggestions. Pick the frames and one
-              click publishes them to your portfolio and the page for that town. Addresses and client names are never
+              click publishes them to your <BlogLink slug="real-estate-photography-portfolio">portfolio</BlogLink> and the page for that town. Addresses and client names are never
               shown.
             </li>
             <li>
@@ -468,7 +468,7 @@ export const article: BlogArticle = {
               Visibility dashboard shows index status and Search Console data once you connect it.
             </li>
             <li>
-              <strong>Listing marketing you can sell.</strong> For real estate jobs, a property website and Social Media
+              <strong>Listing marketing you can sell.</strong> For real estate jobs, a <BlogLink slug="how-to-sell-property-websites-to-agents">property website</BlogLink> and Social Media
               Kit are built from the delivery. Include them or sell them to the agent (defaults $49 and $29).
             </li>
           </ul>

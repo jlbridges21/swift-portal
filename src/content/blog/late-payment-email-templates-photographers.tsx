@@ -199,7 +199,7 @@ export const article: BlogArticle = {
       body: (ctx) => (
         <>
           <p>
-            Change when you deliver, not how you ask. If the full-size files unlock when the invoice is paid, the client
+            Change when you deliver, not how you ask (this is <BlogLink slug="real-estate-photography-automation">real estate photography automation</BlogLink> at its simplest). If the full-size files unlock when the invoice is paid, the client
             can preview the photos, and paying is the step that gets them the downloads. Late payment emails become rare
             because the client wants something only payment gives. The full method is in{" "}
             <BlogLink slug="get-paid-before-delivering-real-estate-photos">how to get paid before delivering real estate photos</BlogLink>,
@@ -219,7 +219,7 @@ export const article: BlogArticle = {
               <strong>Send the payment link with the delivery,</strong> not days later in a separate invoice.
             </li>
             <li>
-              <strong>Automate the first reminder,</strong> so you only write the firm ones yourself. Stripe Invoicing,
+              <strong>Automate the first reminder,</strong> so you only write the firm ones yourself. <BlogLink slug="stripe-vs-square-vs-paypal-for-photographers">Stripe Invoicing</BlogLink>,
               for example, can <Ext href={STRIPE_INVOICE_EMAILS}>email reminders for unpaid invoices</Ext>.
             </li>
           </ul>

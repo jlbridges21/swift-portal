@@ -181,7 +181,7 @@ export const article: BlogArticle = {
             spaces with 10 users, and Enterprise on a quote. The Professional price is set by a space selector rather
             than printed on the page, so check the <Ext href={MP_PLANS}>current plans page</Ext> for your volume.
             Annual billing carries a 12-month commitment. An active space is a tour that is currently live, so the
-            number you need depends on how long agents keep tours up after a sale.
+            number you need depends on how long agents keep tours up after a sale. Our <BlogLink slug="matterport-pricing">Matterport pricing breakdown</BlogLink> works through the cost per tour.
           </p>
           <p>
             The clearest published bundle is the <Ext href={MP_PRO3_PLUS}>Pro3 Plus Package</Ext>: a Pro3 for $1,995
@@ -191,7 +191,7 @@ export const article: BlogArticle = {
           </p>
           <h3>Matterport floor plans and measurements</h3>
           <p>
-            Professional includes a measurement tool in the tour. Floor plans are add-ons: the plans page lists
+            Professional includes a measurement tool in the tour. <BlogLink slug="how-to-make-floor-plans-real-estate">Floor plans</BlogLink> are add-ons: the plans page lists
             schematic floor plans at $14.99, with 24-hour turnaround at $19.99 and 6-hour turnaround at $39.99.
             Matterport&apos;s <Ext href={MP_FLOORPLAN_FAQ}>schematic floor plan FAQ</Ext> gives standard delivery as 1
             to 2 business days. CAD, BIM and E57 exports cost extra and need a Pro-grade camera.
@@ -231,11 +231,11 @@ export const article: BlogArticle = {
           <h3>Capture devices and floor plans</h3>
           <p>
             You can capture panoramas with an iPhone, but only for a virtual tour. An interactive floor plan needs a
-            supported 360 camera: the App Store listing names the Insta360 X2, X3, X4, X5 and One RS 1-inch 360
+            supported <BlogLink slug="best-360-camera-real-estate">360 camera</BlogLink>: the App Store listing names the Insta360 X2, X3, X4, X5 and One RS 1-inch 360
             edition, and the Ricoh Theta Z1, X, SC2 and V. Zillow&apos;s{" "}
             <Ext href={Z3D_FLOORPLANS}>floor plan page</Ext> says room dimensions are calculated from the capture and
-            are approximate, while total size and room count reflect MLS data. If an agent needs square footage they
-            can defend, this is the weak point.
+            are approximate, while total size and room count reflect MLS data. If an agent needs <BlogLink slug="how-to-measure-square-footage">square footage they
+            can defend</BlogLink>, this is the weak point.
           </p>
           <h3>Turnaround and exposure</h3>
           <p>
@@ -337,7 +337,7 @@ export const article: BlogArticle = {
           </ul>
           <p>
             Running two platforms is common. A Zillow 3D Home tour can sit on the Zillow listing while an iGUIDE or
-            Matterport tour goes everywhere else, as long as you price both.
+            Matterport tour goes everywhere else, as long as you price both. More options are in our <BlogLink slug="matterport-alternatives">Matterport alternatives</BlogLink> guide.
           </p>
         </>
       ),
@@ -435,7 +435,7 @@ export const article: BlogArticle = {
       answer: (
         <p>
           Use the unbranded MLS version of the link. Some MLSs, such as Michigan&apos;s Realcomp, ask for the &amp;mls=1
-          parameter on Matterport links in the unbranded tour field. Check your own MLS&apos;s virtual tour rules first.
+          parameter on Matterport links in the unbranded tour field. Check your own <BlogLink slug="mls-photo-rules">MLS&apos;s virtual tour rules</BlogLink> first.
         </p>
       ),
     },

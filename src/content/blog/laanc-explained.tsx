@@ -30,6 +30,7 @@ export const article: BlogArticle = {
     "What LAANC is and what it isn't: the controlled airspace it covers, how UAS Facility Map altitudes work, near-real-time requests versus further coordination, the FAA-approved apps you request it through, what it doesn't cover, and a step-by-step example for a real estate shoot near an airport.",
   category: "drone-business",
   authorId: "jackson-bridges",
+  updatedAt: "2026-12-16",
   publishedAt: "2026-12-16",
   primaryKeyword: "laanc",
   secondaryKeywords: [
@@ -78,7 +79,7 @@ export const article: BlogArticle = {
       <p>
         <strong>LAANC</strong> is the FAA&apos;s Low Altitude Authorization and Notification Capability: a system that lets
         drone pilots request authorization to fly in controlled airspace around airports through FAA-approved apps, and
-        often get it in near real time. It covers flights at or below 400 feet, and the quick approvals go up to the
+        often get it in near real time. It covers flights <BlogLink slug="drone-altitude-limit-400-feet">at or below 400 feet</BlogLink>, and the quick approvals go up to the
         altitudes shown on the FAA&apos;s UAS Facility Maps.
       </p>
       <p>
@@ -140,7 +141,7 @@ export const article: BlogArticle = {
             Two points matter. First, the maps are informational: they don&apos;t authorize anything on their own, and you
             still need a request through LAANC or FAADroneZone. Second, the grid altitude decides which kind of LAANC request
             you file. You can browse every map in the FAA&apos;s <Ext href={UASFM_VIEWER}>UAS Facility Map viewer</Ext>, and
-            LAANC apps show the grid value for your location automatically.
+            <BlogLink slug="best-laanc-apps">LAANC apps</BlogLink> show the grid value for your location automatically.
           </p>
         </>
       ),
@@ -223,11 +224,12 @@ export const article: BlogArticle = {
             <li>
               <strong>Waive other Part 107 rules.</strong> Altitude, visibility and cloud limits (
               <Ext href={ECFR_107_51}>14 CFR 107.51</Ext>), visual line of sight, night lighting and operations over people
-              all still apply. If a flight needs a waiver and an airspace authorization, the FAA says to apply for both
-              through FAADroneZone.
+              all still apply. If a flight <BlogLink slug="part-107-waiver-how-to-apply">needs a waiver</BlogLink> and an airspace authorization, apply for the waiver in the FAA&apos;s
+              AIS Services portal and for the authorization through FAADroneZone, which the FAA says still handles
+              authorizations.
             </li>
             <li>
-              <strong>Replace landowner permission or local rules.</strong> LAANC is about airspace. Where you take off and
+              <strong>Replace <BlogLink slug="fly-drone-over-private-property">landowner permission</BlogLink> or local rules.</strong> LAANC is about airspace. Where you take off and
               land, and what the client and neighbors expect, is still on you.
             </li>
           </ul>

@@ -328,15 +328,15 @@ export const article: BlogArticle = {
             For the mechanics, see how photographers <BlogLink slug="collect-deposits-online-photographers">collect deposits online</BlogLink>.
           </p>
           <p>
-            There&apos;s no industry standard number. Deposits are your best tool against no-shows and last-minute
-            cancellations, but they add friction, so use them where they matter most:
+            There&apos;s no industry standard number. Deposits are your best tool against <BlogLink slug="photography-deposit-and-cancellation-policy">no-shows and last-minute
+            cancellations</BlogLink>, but they add friction, so use them where they matter most:
           </p>
           <ul>
             <li>
               <strong>New clients.</strong> You don&apos;t have a payment history with them yet.
             </li>
             <li>
-              <strong>Large or custom jobs.</strong> Luxury listings, twilights, video and drone work where you commit a big
+              <strong>Large or custom jobs.</strong> <BlogLink slug="luxury-real-estate-photography">Luxury listings</BlogLink>, twilights, video and drone work where you commit a big
               block of time.
             </li>
             <li>
@@ -473,7 +473,7 @@ export const article: BlogArticle = {
               <strong>Grandfather existing bookings,</strong> as in the example email above.
             </li>
             <li>
-              <strong>Put licensing terms in writing.</strong> Many photographers tie the usage license to payment. Whether
+              <strong>Put <BlogLink slug="real-estate-photo-copyright">licensing terms</BlogLink> in writing.</strong> Many photographers tie the usage license to payment. Whether
               that&apos;s enforceable depends on your agreement and jurisdiction.
             </li>
             <li>
@@ -499,7 +499,7 @@ export const article: BlogArticle = {
             Several real estate platforms connect the two. HDPhotoHub has{" "}
             <Ext href="https://hdphotohub.com">Pay to Download</Ext> on a per-delivery price, Tonomo lists pay to unlock
             files, and Aryeo&apos;s <Ext href="https://www.aryeo.com/products/orders">order forms</Ext> take payment upfront,
-            as a deposit or on delivery. General client tools such as HoneyBook and Dubsado handle invoices and payment
+            as a deposit or on delivery. General <BlogLink slug="honeybook-pricing">client tools such as HoneyBook</BlogLink> and Dubsado handle invoices and payment
             schedules well but don&apos;t deliver photo galleries themselves, so the link between &quot;paid&quot; and
             &quot;downloaded&quot; becomes manual. Our comparisons of the best{" "}
             <BlogLink slug="best-photography-invoicing-software">invoicing app for photographers</BlogLink> and of{" "}
@@ -633,7 +633,7 @@ export const article: BlogArticle = {
             Payment problems often start well before the invoice: a request by text with no price, a shoot scheduled by
             phone, files sent from a separate app. ShootPortal runs the whole job in one place. You get found through your
             business website (six designs, on your own domain) and a page for each town you serve. Clients request a shoot
-            and see the price, including travel. You schedule with real drive time between shoots on a calendar that sends
+            and see the price, including travel. You <BlogLink slug="scheduling-app-drive-time-real-estate-photographers">schedule with real drive time</BlogLink> between shoots on a calendar that sends
             shoots to Google Calendar or Outlook, deliver in a branded portal, get paid before the download, and sell the add-ons.
           </p>
           <AllInOnePlatform intro="One subscription runs your website, city pages, booking, proposals, scheduling, editing, video review, delivery, payments and listing marketing, with no per-project fees and no cut of your payments." />

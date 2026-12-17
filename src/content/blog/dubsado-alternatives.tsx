@@ -92,13 +92,13 @@ export const article: BlogArticle = {
         <>
           <h3>1. You build everything yourself</h3>
           <p>
-            Dubsado&apos;s strength is that you design your own forms, emails and automated workflow. That&apos;s also
+            Dubsado&apos;s strength is that you design your own forms, emails and <BlogLink slug="photography-workflow-automation">automated workflow</BlogLink>. That&apos;s also
             the cost: before your first client sees anything, you&apos;re writing templates and mapping steps.
           </p>
           <h3>2. Automation is on the top plan</h3>
           <p>
             Starter is $335 a year with 1 active lead form. Automated workflows, advanced scheduling, public proposals,
-            Zapier and the bookkeeping integration are on Premier at $525 a year (
+            Zapier and the <BlogLink slug="quickbooks-for-photographers">bookkeeping integration</BlogLink> are on Premier at $525 a year (
             <Ext href={DUBSADO}>Dubsado pricing</Ext>). Most people who chose Dubsado for automation end up on
             Premier.
           </p>
@@ -130,7 +130,7 @@ export const article: BlogArticle = {
               ShootPortal&apos;s automations are on/off settings, not a workflow builder.
             </li>
             <li>
-              <strong>Questionnaires and contracts with e-signatures</strong> in the same flow.
+              <strong>Questionnaires and <BlogLink slug="photography-contract-template">contracts with e-signatures</BlogLink></strong> in the same flow.
             </li>
             <li>
               <strong>Several brands</strong> at $10 a month each. ShootPortal is one business per account.
@@ -184,7 +184,7 @@ export const article: BlogArticle = {
           <h3>Dubsado vs 17hats</h3>
           <p>
             Both cover contracts, questionnaires and invoices. Dubsado costs less per year and is more customizable;
-            17hats adds bookkeeping, a bank connection add-on and a free CRM plan, at $60 a month or $600 a year (
+            17hats adds <BlogLink slug="photography-accounting-software">bookkeeping</BlogLink>, a bank connection add-on and a free CRM plan, at $60 a month or $600 a year (
             <Ext href={HATS}>17hats pricing</Ext>). If you want your books and clients in one place, 17hats is the one to
             try.
           </p>
@@ -379,7 +379,7 @@ export const article: BlogArticle = {
               ["Questionnaire", "None; send a document or use another tool", "No"],
               ["Proposal", "Estimate with versions and a valid-until date, approved online", "Yes"],
               ["Contract with e-signature", "Upload your PDF; client signs from a login-free link", "Partly (no templates)"],
-              ["Deposit invoice", "Deposit as a percent or fixed amount, sent on approval", "Yes"],
+              ["Deposit invoice", <><BlogLink key="dep" slug="collect-deposits-online-photographers">Deposit as a percent or fixed amount</BlogLink>, sent on approval</>, "Yes"],
               ["Session reminder", "Shoot reminders 2, 12, 24 or 48 hours before", "Yes"],
               ["Gallery email", "Delivery on the project; download unlocks after payment if you choose", "Yes, and the files live there"],
               ["Custom branching steps", "None; automations are on/off settings", "No"],

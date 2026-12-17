@@ -1,5 +1,5 @@
 import { createServiceClient } from "@/lib/supabase/server";
-import { getAllArticles } from "@/lib/blog/registry";
+import { getEveryArticle } from "@/lib/blog/registry";
 import { earliestByBusiness } from "@/lib/analytics/aggregate";
 import type {
   AttributionRec,
@@ -235,7 +235,7 @@ export type LoadedReport = {
 };
 
 function articleList() {
-  return getAllArticles().map((a) => ({ slug: a.slug, title: a.title }));
+  return getEveryArticle().map((a) => ({ slug: a.slug, title: a.title }));
 }
 
 export async function loadReport(

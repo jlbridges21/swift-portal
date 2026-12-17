@@ -225,8 +225,8 @@ export const article: BlogArticle = {
           </ul>
           <Callout tone="note" title="A watermark isn't a copyright notice">
             <p>
-              Your work is protected by copyright whether or not it carries a mark. A watermark only signals who made it
-              and makes casual reuse harder. Spell out what clients may do with the files in your agreement, and talk to
+              Your work is protected by <BlogLink slug="real-estate-photo-copyright">copyright</BlogLink> whether or not it carries a mark. A watermark only signals who made it
+              and makes casual reuse harder. Spell out what clients may do with the files in your <BlogLink slug="photography-contract-template">photography contract</BlogLink>, and talk to
               an attorney about licensing questions; this isn&apos;t legal advice.
             </p>
           </Callout>
@@ -258,7 +258,7 @@ export const article: BlogArticle = {
             </li>
           </ul>
           <p>
-            Rules vary by MLS and change, so check your local one before every season. The safe default is that{" "}
+            Rules vary by MLS and change, so check your local one before every season (our <BlogLink slug="mls-photo-rules">MLS photo rules</BlogLink> guide covers branding and edits). The safe default is that{" "}
             <SiteLink href="/glossary#mls-compliant">MLS-compliant photos</SiteLink> carry no watermark, logo or contact
             details at all. If an agent uploads a watermarked set, the photos can be removed, and the agent will
             remember whose files caused it. Our guide to{" "}

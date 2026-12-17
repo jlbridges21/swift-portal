@@ -163,11 +163,11 @@ export const article: BlogArticle = {
               behind the door.
             </li>
             <li>
-              <strong>Mind the flash.</strong> If you use a bounce flash, aim it away from the mirror and check the frame
+              <strong>Mind the flash.</strong> If you use a <BlogLink slug="best-flash-real-estate-photography">bounce flash</BlogLink>, aim it away from the mirror and check the frame
               for a bright spot on glass.
             </li>
             <li>
-              <strong>Clean up in editing.</strong> A small tripod leg or reflection at the edge is a quick clone job;
+              <strong>Clean up in editing.</strong> A small tripod leg or reflection at the edge is <BlogLink slug="remove-clutter-real-estate-photos">a quick clone job</BlogLink>;
               never remove or change permanent features of the home.
             </li>
           </ul>
@@ -240,7 +240,7 @@ export const article: BlogArticle = {
       body: (ctx) => (
         <>
           <p>
-            Not every room earns a slot in the gallery, especially when your MLS caps the photo count. Skip or limit a
+            Not every room earns a slot in the gallery, especially when your <BlogLink slug="mls-photo-size-requirements">MLS caps the photo count</BlogLink>. Skip or limit a
             room when the photo would make the home look smaller or messier than it is, or when it adds nothing a buyer
             would miss:
           </p>

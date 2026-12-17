@@ -200,7 +200,7 @@ export const article: BlogArticle = {
             book or pick a high-value service, a daily action plan, AI chat, lead enrichment (contact details and social
             links for new leads) and follow-up suggestions. The page says AI availability is limited to the U.S.,
             Canada, the UK and Australia, and doesn&apos;t say which plans include each feature. HoneyBook&apos;s{" "}
-            <Ext href={HB_PRICING}>pricing page</Ext> shows AI on every plan, and advertises a 30-day free trial with no
+            <Ext href={HB_PRICING}>pricing page</Ext> shows <BlogLink slug="honeybook-pricing">AI on every plan</BlogLink>, and advertises a 30-day free trial with no
             card.
           </p>
           <p>
@@ -230,7 +230,7 @@ export const article: BlogArticle = {
             <Ext href={SN_AFTERSHOOT}>Aftershoot</Ext>, a separate AI tool for culling and editing. 17hats lists quote
             templates, invoicing and bookkeeping reports, but no AI. Pixieset puts its AI in a separate{" "}
             <Ext href={PIX_EDITOR}>Photo Editor</Ext> that groups similar shots, flags closed eyes and blur, and learns
-            your editing style. That&apos;s AI for images, not for clients.
+            your editing style. That&apos;s <BlogLink slug="ai-real-estate-photo-editing">AI for images</BlogLink>, not for clients.
           </p>
           <Callout tone="note" title="What about your accounting software?">
             <p>
@@ -273,7 +273,7 @@ export const article: BlogArticle = {
           </ul>
           <p>
             A concrete example: a commercial client sends a long email about a drone shoot for three properties, with
-            dates, access notes and a question about usage rights. An AI draft can pull those details into a tidy
+            dates, access notes and a question about <BlogLink slug="real-estate-photo-copyright">usage rights</BlogLink>. An AI draft can pull those details into a tidy
             reply and a checklist. You still decide the price, confirm the dates against your calendar and answer the
             usage question yourself, because those are commitments, not wording.
           </p>
@@ -281,7 +281,7 @@ export const article: BlogArticle = {
           <p>
             Real estate, drone and video work is mostly repeat business. An agent books, you shoot, they approve and
             pay, and the photos unlock. There&apos;s little to write and nothing to guess: the right behavior is the
-            same every time. A payment link that goes out instantly on approval, a reminder after 3 days, and a project
+            same every time. A payment link that goes out instantly on approval, <BlogLink slug="late-payment-email-templates-photographers">a reminder after 3 days</BlogLink>, and a project
             that moves to Delivered when the payment clears are rules, and rules never hallucinate an amount.
           </p>
           <p>
@@ -356,8 +356,8 @@ export const article: BlogArticle = {
           </Figure>
           <p>
             For real estate and drone work, that&apos;s a deliberate fit: the client record fills itself in when an
-            agent books from your website, estimates come from your prices and the driving distance, and payment
-            unlocks the downloads. See the{" "}
+            agent books from your website, estimates come from your prices and the driving distance, and <BlogLink slug="get-paid-before-delivering-real-estate-photos">payment
+            unlocks the downloads</BlogLink>. See the{" "}
             <SiteLink href="/real-estate-photography-crm">CRM for real estate photographers</SiteLink> page for how the
             record works, and the{" "}
             <SiteLink href="/real-estate-photography-workflow-software">real estate photography workflow software</SiteLink>{" "}

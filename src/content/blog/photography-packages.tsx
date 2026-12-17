@@ -158,7 +158,7 @@ export const article: BlogArticle = {
             </li>
             <li>
               <strong>Middle tier (better):</strong> the package you want most agents to buy. Put your most-ordered
-              add-on in it, usually drone stills or a short video clip, and price it so the upgrade from the entry tier
+              add-on in it, usually drone stills or a <BlogLink slug="how-much-to-charge-for-real-estate-video">short video clip</BlogLink>, and price it so the upgrade from the entry tier
               costs less than buying that add-on alone.
             </li>
             <li>
@@ -169,7 +169,7 @@ export const article: BlogArticle = {
           <p>
             HomeJab&apos;s <Ext href={HOMEJAB_2025}>2025 service report</Ext>, based on its own national order data,
             gives one view of what agents add: video walkthroughs nearly 17% of orders on average in 2025, aerial 13 to
-            16%, 3D tours nearly 12% by early 2025, virtual twilight over 7% by September 2025, and floor plans 2 to 5%.
+            16%, <BlogLink slug="how-to-make-virtual-tour">3D tours</BlogLink> nearly 12% by early 2025, virtual twilight over 7% by September 2025, and floor plans 2 to 5%.
             It&apos;s one marketplace, but it suggests video and aerial earn a place in the middle and top tiers, while
             floor plans fit better as an add-on.
           </p>
@@ -287,7 +287,7 @@ export const article: BlogArticle = {
           <p>
             For custom jobs that don&apos;t fit a tier, send a written quote with the same names and line items. The free{" "}
             <SiteLink href="/tools/photography-quote-builder">photography quote builder</SiteLink> makes a branded PDF
-            with optional add-ons, a deposit and terms.
+            with optional add-ons, a <BlogLink slug="photography-deposit-and-cancellation-policy">deposit and terms</BlogLink>.
           </p>
           <ProductCallout title="Agents pick a package and add-ons, and see the estimate right away">
             <p>

@@ -30,7 +30,7 @@ export const article: BlogArticle = {
   authorId: "jackson-bridges",
   publishedAt: "2026-10-15",
   updatedAt: "2026-12-16",
-  factsVerifiedAt: "2026-10-15",
+  factsVerifiedAt: "2026-12-16",
   primaryKeyword: "best CRM for real estate photographers",
   secondaryKeywords: [
     "real estate photography CRM",
@@ -80,7 +80,7 @@ export const article: BlogArticle = {
         product), because the client record connects to booking, drive-time scheduling, delivery and payment.
       </p>
       <p>
-        Wedding and portrait CRMs, where the contract and questionnaire come first, are a different job, and HoneyBook
+        Wedding and portrait CRMs, where the contract and questionnaire come first, are a different job, and <BlogLink slug="honeybook-pricing">HoneyBook</BlogLink>
         and Dubsado do it better. I run real estate and drone work on the Gulf Coast of Alabama, and a spreadsheet CRM
         always fails the same way: a repeat agent asks for a reshoot and you can&apos;t find what you charged.
       </p>
@@ -139,7 +139,7 @@ export const article: BlogArticle = {
           <p>
             Deposits and payment links are table stakes; see our{" "}
             <BlogLink slug="best-photography-invoicing-software">invoicing app for photographers</BlogLink> guide.
-            Signed contracts matter most for weddings and events; for listing work an approved estimate often serves
+            <BlogLink slug="photography-contract-template">Signed contracts</BlogLink> matter most for weddings and events; for listing work an approved estimate often serves
             as the agreement.
           </p>
           <h3>What about HubSpot?</h3>
@@ -159,7 +159,7 @@ export const article: BlogArticle = {
         <>
           <p>
             If clients get into your CRM because you copy them in from a text, it will always be out of date. A better
-            setup fills itself in: the agent requests a shoot from your website, and the request creates the client
+            setup fills itself in: the agent requests a shoot from <BlogLink slug="best-website-builder-for-real-estate-photographers">your website</BlogLink>, and the request creates the client
             (or matches one by email) and a new project, with an instant estimate including travel.
           </p>
           <ProductCallout title="In ShootPortal, the website and the CRM are the same system">
@@ -198,7 +198,7 @@ export const article: BlogArticle = {
             ]}
             rows={[
               ["ShootPortal", ctx.studioMonthly ? `${ctx.studioMonthly}/mo, every feature` : "One flat plan, every feature", "Free trial, no card", <Yes key="w1">Six designs, up to 1,000 town pages</Yes>, <Yes key="c1">E-sign your own PDFs; no templates</Yes>, <Yes key="a3">Projects + revenue per address</Yes>, <Yes key="b">Photos, video review, tours, 3D</Yes>],
-              ["HoneyBook", "Starter $29/mo billed annually", "30 days, no card", "Not stated; lead forms by plan", <Yes key="c" />, "Not stated", <No key="d">Pic-Time integration</No>],
+              ["HoneyBook", "Starter $29/mo billed annually", "30 days, no card", "Not stated; lead forms by plan", <Yes key="c" />, "Not stated", <Yes key="d">Native galleries since July 2026</Yes>],
               ["Dubsado", "Starter $335/yr", "21 days of Premier, no card", "Not stated; lead forms by plan", <Yes key="e" />, "Not stated", <No key="f">Not stated</No>],
               ["Studio Ninja", "$16/mo", "7-day trial", "Not stated", <Yes key="g" />, "Not stated", <No key="h">Via Pic-Time / ShootProof</No>],
               ["Sprout Studio", "Lite from $19 to $24/mo", "Trial (length varies on site)", "Not stated", <Yes key="i" />, "Not stated", <Yes key="j">Galleries + store</Yes>],
@@ -295,7 +295,7 @@ export const article: BlogArticle = {
               "Up to 2 team members on Essentials; unlimited on Premium",
             ]}
             cons={[
-              "No native galleries; Pic-Time integration instead",
+              "Photo galleries are new (July 2026); no video review",
               "Payments run through HoneyBook with its own processing fees",
               "No website or town pages stated; travel fees not stated",
             ]}
@@ -332,7 +332,7 @@ export const article: BlogArticle = {
               workflows; Lite caps active shoots and galleries at 10.
             </li>
             <li id="tool-pixieset">
-              <strong>6. Pixieset Studio Manager</strong> (
+              <strong>6. <BlogLink slug="pixieset-pricing">Pixieset Studio Manager</BlogLink></strong> (
               <Ext href="https://pixieset.com/pricing-studio-manager/">official pricing</Ext>): a free plan (3
               contracts, 1 session type), Plus $12/mo annual, Pro $18/mo annual. Galleries are a separate plan unless
               you buy the Suite.

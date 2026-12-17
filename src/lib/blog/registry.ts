@@ -103,6 +103,107 @@ import { article as honeybookAlternatives } from "@/content/blog/honeybook-alter
 import { article as dubsadoAlternatives } from "@/content/blog/dubsado-alternatives";
 import { article as pixiesetAlternatives } from "@/content/blog/pixieset-alternatives";
 
+// Scheduled articles (December 2026 to January 2027): each goes live on its publishedAt day.
+import { article as djiDroneBanExplained } from "@/content/blog/dji-drone-ban-explained";
+import { article as airbnbVacationRentalPhotography } from "@/content/blog/airbnb-vacation-rental-photography";
+import { article as dronePilotSalary } from "@/content/blog/drone-pilot-salary";
+import { article as howToRegisterDroneFaa } from "@/content/blog/how-to-register-drone-faa";
+import { article as videographyPricingGuide } from "@/content/blog/videography-pricing-guide";
+import { article as lightroomPresetsRealEstate } from "@/content/blog/lightroom-presets-real-estate";
+import { article as trustCertificateDroneTest } from "@/content/blog/trust-certificate-drone-test";
+import { article as remoteIdDroneRequirements } from "@/content/blog/remote-id-drone-requirements";
+import { article as howToMakeFloorPlansRealEstate } from "@/content/blog/how-to-make-floor-plans-real-estate";
+import { article as howToMakeVirtualTour } from "@/content/blog/how-to-make-virtual-tour";
+import { article as droneVideographyPricing } from "@/content/blog/drone-videography-pricing";
+import { article as howToGetDronePhotographyClients } from "@/content/blog/how-to-get-drone-photography-clients";
+import { article as doYouNeedLicenseToFlyDrone } from "@/content/blog/do-you-need-license-to-fly-drone";
+import { article as flyDroneOverPrivateProperty } from "@/content/blog/fly-drone-over-private-property";
+import { article as commercialRealEstatePhotography } from "@/content/blog/commercial-real-estate-photography";
+import { article as howToStartVideographyBusiness } from "@/content/blog/how-to-start-videography-business";
+import { article as howToMeasureSquareFootage } from "@/content/blog/how-to-measure-square-footage";
+import { article as realEstatePhotoCopyright } from "@/content/blog/real-estate-photo-copyright";
+import { article as aiToolsRealEstatePhotographers } from "@/content/blog/ai-tools-real-estate-photographers";
+import { article as bestLaancApps } from "@/content/blog/best-laanc-apps";
+import { article as zillowShowcaseForPhotographers } from "@/content/blog/zillow-showcase-for-photographers";
+import { article as constructionDronePhotography } from "@/content/blog/construction-drone-photography";
+import { article as luxuryRealEstatePhotography } from "@/content/blog/luxury-real-estate-photography";
+import { article as startRealEstateMediaCompany } from "@/content/blog/start-real-estate-media-company";
+import { article as dronePhotographyWebsite } from "@/content/blog/drone-photography-website";
+import { article as partX107NightFlyingRules } from "@/content/blog/part-107-night-flying-rules";
+import { article as droneLawsByState } from "@/content/blog/drone-laws-by-state";
+import { article as howToFlyADroneBeginners } from "@/content/blog/how-to-fly-a-drone-beginners";
+import { article as hireTrainRealEstatePhotographers } from "@/content/blog/hire-train-real-estate-photographers";
+import { article as matterportAlternatives } from "@/content/blog/matterport-alternatives";
+import { article as realEstatePhotographyEquipmentList } from "@/content/blog/real-estate-photography-equipment-list";
+import { article as aiRealEstatePhotoEditing } from "@/content/blog/ai-real-estate-photo-editing";
+import { article as howLongRealEstatePhotoShoot } from "@/content/blog/how-long-real-estate-photo-shoot";
+import { article as commercialDronePhotographyPricing } from "@/content/blog/commercial-drone-photography-pricing";
+import { article as apartmentMultifamilyPhotography } from "@/content/blog/apartment-multifamily-photography";
+import { article as howToGetVideographyClients } from "@/content/blog/how-to-get-videography-clients";
+import { article as realEstatePhotographyBusinessPlanTemplate } from "@/content/blog/real-estate-photography-business-plan-template";
+import { article as droneFlightLogApps } from "@/content/blog/drone-flight-log-apps";
+import { article as dayToDuskPhotoshop } from "@/content/blog/day-to-dusk-photoshop";
+import { article as best360CameraRealEstate } from "@/content/blog/best-360-camera-real-estate";
+import { article as partX107WaiverHowToApply } from "@/content/blog/part-107-waiver-how-to-apply";
+import { article as droneBusinessNameIdeas } from "@/content/blog/drone-business-name-ideas";
+import { article as honeybookPricing } from "@/content/blog/honeybook-pricing";
+import { article as realEstatePhotographyIphone } from "@/content/blog/real-estate-photography-iphone";
+import { article as aryeoPricing } from "@/content/blog/aryeo-pricing";
+import { article as royaltyFreeMusicRealEstateVideo } from "@/content/blog/royalty-free-music-real-estate-video";
+import { article as cinematicDroneShots } from "@/content/blog/cinematic-drone-shots";
+import { article as matterportPricing } from "@/content/blog/matterport-pricing";
+import { article as hdphotohubPricing } from "@/content/blog/hdphotohub-pricing";
+import { article as tonomoReview } from "@/content/blog/tonomo-review";
+import { article as spiroReview } from "@/content/blog/spiro-review";
+import { article as bestDroneForRoofInspections } from "@/content/blog/best-drone-for-roof-inspections";
+import { article as realEstatePhotographyMistakes } from "@/content/blog/real-estate-photography-mistakes";
+import { article as photographerContractorAgreement } from "@/content/blog/photographer-contractor-agreement";
+import { article as interiorDesignPhotography } from "@/content/blog/interior-design-photography";
+import { article as dronePanoramaRealEstate } from "@/content/blog/drone-panorama-real-estate";
+import { article as mlsPhotoRules } from "@/content/blog/mls-photo-rules";
+import { article as photographerMarketingFlyerTemplates } from "@/content/blog/photographer-marketing-flyer-templates";
+import { article as droneAltitudeLimit400Feet } from "@/content/blog/drone-altitude-limit-400-feet";
+import { article as calendlyAlternativesForPhotographers } from "@/content/blog/calendly-alternatives-for-photographers";
+import { article as droneMappingSoftware } from "@/content/blog/drone-mapping-software";
+import { article as djiVideoSettings } from "@/content/blog/dji-video-settings";
+import { article as architecturalPhotographyTips } from "@/content/blog/architectural-photography-tips";
+import { article as golfCourseDroneFlyovers } from "@/content/blog/golf-course-drone-flyovers";
+import { article as realEstatePhotographyFranchise } from "@/content/blog/real-estate-photography-franchise";
+import { article as skyReplacementRealEstate } from "@/content/blog/sky-replacement-real-estate";
+import { article as photographerReferralProgramIdeas } from "@/content/blog/photographer-referral-program-ideas";
+import { article as newConstructionPhotography } from "@/content/blog/new-construction-photography";
+import { article as droneOperationsOverPeople } from "@/content/blog/drone-operations-over-people";
+import { article as b4uflyAppGuide } from "@/content/blog/b4ufly-app-guide";
+import { article as droneWindLimits } from "@/content/blog/drone-wind-limits";
+import { article as djiCareRefreshWorthIt } from "@/content/blog/dji-care-refresh-worth-it";
+import { article as thermalDroneInspections } from "@/content/blog/thermal-drone-inspections";
+import { article as realEstateVideoEditingSoftware } from "@/content/blog/real-estate-video-editing-software";
+import { article as exteriorRealEstatePhotography } from "@/content/blog/exterior-real-estate-photography";
+import { article as removeClutterRealEstatePhotos } from "@/content/blog/remove-clutter-real-estate-photos";
+import { article as doProfessionalPhotosSellHomesFaster } from "@/content/blog/do-professional-photos-sell-homes-faster";
+import { article as realEstatePhotographyContractorPlatforms } from "@/content/blog/real-estate-photography-contractor-platforms";
+import { article as colorGradeDjiDLog } from "@/content/blog/color-grade-dji-d-log";
+import { article as salesTaxPhotographyServices } from "@/content/blog/sales-tax-photography-services";
+import { article as pixiesetPricing } from "@/content/blog/pixieset-pricing";
+import { article as agentIntroVideoScripts } from "@/content/blog/agent-intro-video-scripts";
+import { article as droneCrashFlyawayWhatToDo } from "@/content/blog/drone-crash-flyaway-what-to-do";
+import { article as droneHyperlapse } from "@/content/blog/drone-hyperlapse";
+import { article as realEstatePhotographyStatistics } from "@/content/blog/real-estate-photography-statistics";
+import { article as hotelHospitalityPhotography } from "@/content/blog/hotel-hospitality-photography";
+import { article as acuityVsCalendlyPhotographers } from "@/content/blog/acuity-vs-calendly-photographers";
+import { article as flyDroneNationalParks } from "@/content/blog/fly-drone-national-parks";
+import { article as realEstatePhotographyBadWeather } from "@/content/blog/real-estate-photography-bad-weather";
+import { article as bestNdFiltersDrone } from "@/content/blog/best-nd-filters-drone";
+import { article as facebookAdsRealEstatePhotographers } from "@/content/blog/facebook-ads-real-estate-photographers";
+import { article as emailNewsletterRealEstatePhotographers } from "@/content/blog/email-newsletter-real-estate-photographers";
+import { article as quickbooksForPhotographers } from "@/content/blog/quickbooks-for-photographers";
+import { article as weddingDroneVideography } from "@/content/blog/wedding-drone-videography";
+import { article as bestTripodRealEstatePhotography } from "@/content/blog/best-tripod-real-estate-photography";
+import { article as bestFlashRealEstatePhotography } from "@/content/blog/best-flash-real-estate-photography";
+import { article as photographPoolsOutdoorAmenities } from "@/content/blog/photograph-pools-outdoor-amenities";
+import { article as agriculturalDroneBusiness } from "@/content/blog/agricultural-drone-business";
+import { article as droneRainColdWeather } from "@/content/blog/drone-rain-cold-weather";
+import { article as droneBatteryCare } from "@/content/blog/drone-battery-care";
 /**
  * To publish an article: add its module under src/content/blog/, add the slug
  * to BLOG_SLUGS, and list it here. Routes, sitemap, and the index pick it up.
@@ -208,6 +309,106 @@ const ARTICLES: readonly BlogArticle[] = [
   honeybookAlternatives,
   dubsadoAlternatives,
   pixiesetAlternatives,
+  djiDroneBanExplained,
+  airbnbVacationRentalPhotography,
+  dronePilotSalary,
+  howToRegisterDroneFaa,
+  videographyPricingGuide,
+  lightroomPresetsRealEstate,
+  trustCertificateDroneTest,
+  remoteIdDroneRequirements,
+  howToMakeFloorPlansRealEstate,
+  howToMakeVirtualTour,
+  droneVideographyPricing,
+  howToGetDronePhotographyClients,
+  doYouNeedLicenseToFlyDrone,
+  flyDroneOverPrivateProperty,
+  commercialRealEstatePhotography,
+  howToStartVideographyBusiness,
+  howToMeasureSquareFootage,
+  realEstatePhotoCopyright,
+  aiToolsRealEstatePhotographers,
+  bestLaancApps,
+  zillowShowcaseForPhotographers,
+  constructionDronePhotography,
+  luxuryRealEstatePhotography,
+  startRealEstateMediaCompany,
+  dronePhotographyWebsite,
+  partX107NightFlyingRules,
+  droneLawsByState,
+  howToFlyADroneBeginners,
+  hireTrainRealEstatePhotographers,
+  matterportAlternatives,
+  realEstatePhotographyEquipmentList,
+  aiRealEstatePhotoEditing,
+  howLongRealEstatePhotoShoot,
+  commercialDronePhotographyPricing,
+  apartmentMultifamilyPhotography,
+  howToGetVideographyClients,
+  realEstatePhotographyBusinessPlanTemplate,
+  droneFlightLogApps,
+  dayToDuskPhotoshop,
+  best360CameraRealEstate,
+  partX107WaiverHowToApply,
+  droneBusinessNameIdeas,
+  honeybookPricing,
+  realEstatePhotographyIphone,
+  aryeoPricing,
+  royaltyFreeMusicRealEstateVideo,
+  cinematicDroneShots,
+  matterportPricing,
+  hdphotohubPricing,
+  tonomoReview,
+  spiroReview,
+  bestDroneForRoofInspections,
+  realEstatePhotographyMistakes,
+  photographerContractorAgreement,
+  interiorDesignPhotography,
+  dronePanoramaRealEstate,
+  mlsPhotoRules,
+  photographerMarketingFlyerTemplates,
+  droneAltitudeLimit400Feet,
+  calendlyAlternativesForPhotographers,
+  droneMappingSoftware,
+  djiVideoSettings,
+  architecturalPhotographyTips,
+  golfCourseDroneFlyovers,
+  realEstatePhotographyFranchise,
+  skyReplacementRealEstate,
+  photographerReferralProgramIdeas,
+  newConstructionPhotography,
+  droneOperationsOverPeople,
+  b4uflyAppGuide,
+  droneWindLimits,
+  djiCareRefreshWorthIt,
+  thermalDroneInspections,
+  realEstateVideoEditingSoftware,
+  exteriorRealEstatePhotography,
+  removeClutterRealEstatePhotos,
+  doProfessionalPhotosSellHomesFaster,
+  realEstatePhotographyContractorPlatforms,
+  colorGradeDjiDLog,
+  salesTaxPhotographyServices,
+  pixiesetPricing,
+  agentIntroVideoScripts,
+  droneCrashFlyawayWhatToDo,
+  droneHyperlapse,
+  realEstatePhotographyStatistics,
+  hotelHospitalityPhotography,
+  acuityVsCalendlyPhotographers,
+  flyDroneNationalParks,
+  realEstatePhotographyBadWeather,
+  bestNdFiltersDrone,
+  facebookAdsRealEstatePhotographers,
+  emailNewsletterRealEstatePhotographers,
+  quickbooksForPhotographers,
+  weddingDroneVideography,
+  bestTripodRealEstatePhotography,
+  bestFlashRealEstatePhotography,
+  photographPoolsOutdoorAmenities,
+  agriculturalDroneBusiness,
+  droneRainColdWeather,
+  droneBatteryCare,
 ];
 
 function validate(list: readonly BlogArticle[]) {
@@ -232,19 +433,61 @@ function validate(list: readonly BlogArticle[]) {
 }
 validate(ARTICLES);
 
-/** Newest first; ties keep registry (priority) order. */
+/** Newest first; ties keep registry (priority) order. Includes scheduled (future-dated) articles. */
 const SORTED = [...ARTICLES].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
 
+/**
+ * Scheduled publishing. An article goes live at 12:00 UTC (6 a.m. Central) on its `publishedAt`
+ * day and is invisible everywhere public until then: index, hubs, related lists, sitemap, RSS,
+ * llms.txt. Its URL shows a "coming soon" page (noindex) so early internal links never 404.
+ * Marketing pages render per request or revalidate every few minutes, so nothing has to be
+ * deployed on publish day.
+ */
+export function publishMoment(day: string): number {
+  return Date.parse(`${day}T12:00:00Z`);
+}
+
+export function isPublished(a: Pick<BlogArticle, "publishedAt">, now: number = Date.now()): boolean {
+  return publishMoment(a.publishedAt) <= now;
+}
+
+const live = (now = Date.now()) => SORTED.filter((a) => isPublished(a, now));
+
+/** Published articles, newest first. */
 export function getAllArticles(): readonly BlogArticle[] {
+  return live();
+}
+
+/** Every article including scheduled ones (quality gate, platform analytics). */
+export function getEveryArticle(): readonly BlogArticle[] {
   return SORTED;
 }
 
+/** A published article. Scheduled articles return undefined (see getScheduledArticle). */
 export function getArticle(slug: string): BlogArticle | undefined {
+  const a = ARTICLES.find((x) => x.slug === slug);
+  return a && isPublished(a) ? a : undefined;
+}
+
+/** Any article by slug, published or not (platform analytics, OG images). */
+export function getArticleAnyStatus(slug: string): BlogArticle | undefined {
   return ARTICLES.find((a) => a.slug === slug);
 }
 
+/** An article that exists but whose publish moment hasn't arrived yet. */
+export function getScheduledArticle(slug: string): BlogArticle | undefined {
+  const a = ARTICLES.find((x) => x.slug === slug);
+  return a && !isPublished(a) ? a : undefined;
+}
+
+/** Published articles that went live on the given UTC calendar day (for the daily IndexNow ping). */
+export function getArticlesPublishedOn(day: string): readonly BlogArticle[] {
+  return live().filter((a) => a.publishedAt === day);
+}
+
 export function getFeaturedArticle(): BlogArticle {
-  return ARTICLES.find((a) => a.featured) ?? SORTED[0];
+  const all = live();
+  return all.find((a) => a.featured) ?? all[0];
 }
 
 export function getCategoryLabel(slug: string): string {
@@ -263,19 +506,21 @@ export function getCategory(slug: string): BlogCategory | undefined {
 
 /** Newest first. */
 export function getArticlesInCategory(slug: string): readonly BlogArticle[] {
-  return SORTED.filter((a) => a.category === slug);
+  return live().filter((a) => a.category === slug);
 }
 
 /** Categories with at least one article: the only hubs that render, and the only ones in the sitemap. */
 export function getPublishedCategories(): readonly BlogCategory[] {
-  return BLOG_CATEGORIES.filter((c) => ARTICLES.some((a) => a.category === c.slug));
+  const all = live();
+  return BLOG_CATEGORIES.filter((c) => all.some((a) => a.category === c.slug));
 }
 
 export function getCategoryCounts() {
+  const all = live();
   return BLOG_CATEGORIES.map((c) => ({
     slug: c.slug,
     label: c.label,
-    count: ARTICLES.filter((a) => a.category === c.slug).length,
+    count: all.filter((a) => a.category === c.slug).length,
   })).filter((c) => c.count > 0);
 }
 
@@ -302,7 +547,7 @@ export function getRelatedArticles(a: BlogArticle, limit = 3): BlogArticle[] {
     const r = getArticle(slug);
     if (r && r.slug !== a.slug) out.push(r);
   }
-  for (const r of SORTED) {
+  for (const r of live()) {
     if (out.length >= limit) break;
     if (r.slug !== a.slug && r.category === a.category && !out.includes(r)) out.push(r);
   }

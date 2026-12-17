@@ -196,7 +196,7 @@ export const article: BlogArticle = {
       body: () => (
         <>
           <p>
-            Here is the arithmetic on two common invoice sizes: a $500 listing shoot and a $2,000 commercial or
+            Here is the arithmetic on two common invoice sizes: a <BlogLink slug="real-estate-photography-pricing-guide">$500 listing shoot</BlogLink> and a $2,000 commercial or
             multi-property job. This is plain math on the published rates above, not a measured result, and it leaves
             out international cards and instant payouts.
           </p>
@@ -253,7 +253,7 @@ export const article: BlogArticle = {
           />
           <p>
             Square wins on default speed. For most photographers, though, a day&apos;s difference matters less than
-            when the client pays. Taking a deposit at booking and the balance before the full-resolution download puts
+            when the client pays. <BlogLink slug="get-paid-before-delivering-real-estate-photos">Taking a deposit at booking and the balance before the full-resolution download</BlogLink> puts
             far more money in your account sooner than any payout setting.
           </p>
         </>
@@ -288,7 +288,7 @@ export const article: BlogArticle = {
           </ul>
           <p>
             Photography chargebacks usually come from a mismatch between what the client expected and what they got,
-            or a client who forgot what the charge was for. Clear terms, a signed agreement, a receipt that names the
+            or a client who forgot what the charge was for. Clear terms, a <BlogLink slug="photography-contract-template">signed agreement</BlogLink>, a receipt that names the
             shoot, and a deposit and cancellation policy the client agreed to are your best evidence. See our{" "}
             <BlogLink slug="photography-deposit-and-cancellation-policy">
               photography deposit and cancellation policy
@@ -348,7 +348,7 @@ export const article: BlogArticle = {
           <h3>Stripe: best for online invoices and software</h3>
           <p>
             Stripe has no monthly fee, the lowest published ACH cost for large invoices (0.8% capped at $5), and it
-            powers the payments inside much of the photography software you might use. Its weak spots for a solo
+            powers the payments inside much of the <BlogLink slug="best-real-estate-photography-software">photography software</BlogLink> you might use. Its weak spots for a solo
             photographer: payouts take 2 business days by default, the first payout can take 7 to 14 days, Stripe
             Invoicing adds 0.4% or 0.5%, and its dashboard is general-purpose rather than built around shoots, so many
             photographers use Stripe through their studio software rather than directly.
@@ -423,7 +423,7 @@ export const article: BlogArticle = {
             <SiteLink href="/photography-invoicing-software">photography invoicing software</SiteLink> page shows the
             full payment flow, and our comparison of the best{" "}
             <BlogLink slug="best-photography-invoicing-software">invoicing app for photographers</BlogLink> covers
-            HoneyBook, Dubsado, QuickBooks, Wave and others with their own processing rates.
+            <BlogLink slug="honeybook-pricing">HoneyBook</BlogLink>, Dubsado, QuickBooks, Wave and others with their own processing rates.
           </p>
           <InlineCta
             trialDays={ctx.trialDays}

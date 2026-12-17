@@ -155,7 +155,7 @@ export const article: BlogArticle = {
           </p>
           <h3>4. Solar inspections</h3>
           <p>
-            Thermal imaging can show panels and cells that run hotter than the rest of an array. Beyond Part 107, you
+            <BlogLink slug="thermal-drone-inspections">Thermal imaging</BlogLink> can show panels and cells that run hotter than the rest of an array. Beyond Part 107, you
             need to know how to fly thermal missions and read the results. The main cost driver is a radiometric thermal
             camera. Solar installers and operations and maintenance companies pay, per site or on a recurring schedule.
           </p>
@@ -170,14 +170,14 @@ export const article: BlogArticle = {
         <>
           <h3>5. Construction progress</h3>
           <p>
-            Contractors and developers want the same views of a site every week or month for owners, lenders and their
+            Contractors and developers want the same views of a <BlogLink slug="construction-drone-photography">site every week or month</BlogLink> for owners, lenders and their
             own records. Beyond Part 107 you need consistency: same angles, altitude and schedule. Cost drivers are
             mapping or flight-planning software and travel. General contractors and developers pay, ideally on a
             recurring agreement, which makes this one of the steadier niches.
           </p>
           <h3>6. Agriculture and crop spraying</h3>
           <p>
-            Imaging fields is a camera job. Spraying is a different business. The FAA says{" "}
+            Imaging fields is a camera job. <BlogLink slug="agricultural-drone-business">Spraying is a different business</BlogLink>. The FAA says{" "}
             <Ext href={FAA_PART_137}>14 CFR Part 137 governs the use of aircraft, including drones, to dispense or spray substances</Ext>
             . Spray drones under 55 pounds (including the load) can operate under Part 107 but need exemptions,
             including from the Part 107 rule on carrying hazardous materials, plus a Part 137 certificate. Heavier
@@ -194,7 +194,7 @@ export const article: BlogArticle = {
           </Callout>
           <h3>7. Mapping and surveying</h3>
           <p>
-            Drones produce orthomosaic maps, 3D models and volume measurements for stockpiles and sites. Mapping for
+            Drones produce <BlogLink slug="drone-mapping-software">orthomosaic maps</BlogLink>, 3D models and volume measurements for stockpiles and sites. Mapping for
             visual reference is open to any Part 107 pilot. Survey work that sets legal boundaries or certified
             measurements is different: states license land surveyors, and{" "}
             <Ext href={NCEES_LICENSURE}>NCEES</Ext> tells candidates to verify the requirements in the state where they
@@ -214,13 +214,13 @@ export const article: BlogArticle = {
           <p>
             Festivals, races, concerts and corporate events want aerial footage. Beyond Part 107 you need to plan around
             crowds: the FAA&apos;s <Ext href={FAA_OVER_PEOPLE}>operations over people</Ext> rule limits which aircraft may
-            fly over people, and sustained flight over open-air assemblies requires Remote ID compliance. Get venue
+            fly over people, and sustained flight over open-air assemblies requires <BlogLink slug="remote-id-drone-requirements">Remote ID compliance</BlogLink>. Get venue
             permission in writing. Cost drivers are spare batteries, a backup aircraft and insurance, which venues
             often require. Organizers, venues and sponsoring brands pay, usually by the half day or day.
           </p>
           <h3>9. Weddings</h3>
           <p>
-            Couples and wedding videographers hire drone pilots for venue and ceremony shots. Beyond Part 107 you need
+            Couples and wedding videographers hire <BlogLink slug="wedding-drone-videography">drone pilots for venue and ceremony shots</BlogLink>. Beyond Part 107 you need
             venue permission, the same people-on-the-ground planning as events, and video editing that matches the main
             film. Cost drivers are editing time and music licensing. Couples pay directly, or a wedding videographer
             subcontracts you for the aerial portion.
@@ -234,7 +234,7 @@ export const article: BlogArticle = {
           </p>
           <h3>11. Golf course flyovers</h3>
           <p>
-            Courses use hole-by-hole flyovers on their websites, in apps and on tee signs. Beyond Part 107, you need a
+            Courses use <BlogLink slug="golf-course-drone-flyovers">hole-by-hole flyovers</BlogLink> on their websites, in apps and on tee signs. Beyond Part 107, you need a
             plan for each hole (tee to green, with the hazards visible) and to fly when no one is playing that hole.
             The cost driver is editing time, since each hole is its own clip. Courses and resorts pay per course or per
             hole. A golf course hired me to fly all 18 holes, then hired me again later for more flyovers, a 360 tour
@@ -244,7 +244,7 @@ export const article: BlogArticle = {
           <p>
             Hotels, resorts, attractions and tourism boards use aerials to sell a location. Beyond Part 107, you need
             permission for each location and an eye for marketing content, including vertical clips for social.
-            Check airspace and land manager rules for parks and beaches before you quote. Cost drivers are editing and
+            Check airspace and land manager rules for <BlogLink slug="fly-drone-national-parks">parks and beaches</BlogLink> before you quote. Cost drivers are editing and
             travel. Properties and tourism organizations pay per project, with seasonal refreshes.
           </p>
         </>

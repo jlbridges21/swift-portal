@@ -29,7 +29,7 @@ export const article: BlogArticle = {
   authorId: "jackson-bridges",
   publishedAt: "2026-10-15",
   updatedAt: "2026-12-16",
-  factsVerifiedAt: "2026-10-15",
+  factsVerifiedAt: "2026-12-16",
   primaryKeyword: "invoicing app for photographers",
   secondaryKeywords: [
     "best photography invoicing software",
@@ -90,7 +90,7 @@ export const article: BlogArticle = {
       body: () => (
         <>
           <p>
-            A photographer usually needs money at two points in a job: a deposit that protects the date, and a balance
+            A photographer usually needs money at two points in a job: a <BlogLink slug="photography-deposit-and-cancellation-policy">deposit that protects the date</BlogLink>, and a balance
             that arrives before the full files go out. Look for these six things:
           </p>
           <ul>
@@ -498,7 +498,7 @@ export const article: BlogArticle = {
               "Proposals, contracts, and invoices on every plan",
               "QuickBooks Online integration on Essentials and up",
             ]}
-            cons={["1.5% ACH with no stated cap gets expensive on large invoices", "No native galleries or media delivery"]}
+            cons={["1.5% ACH with no stated cap gets expensive on large invoices", "Photo galleries only arrived in July 2026; no video review or MLS-size delivery"]}
           >
             <p>
               The reference point for &quot;proposal, contract, and invoice in one click.&quot; Strong for weddings and
@@ -594,7 +594,7 @@ export const article: BlogArticle = {
           <h3>Deposits</h3>
           <p>
             A deposit at approval protects the date you held, and collecting the balance before releasing final files
-            protects the work. FreshBooks, Square, HoneyBook, Dubsado, Studio Ninja and ShootPortal list deposits or payment
+            protects the work. FreshBooks, Square, <BlogLink slug="honeybook-pricing">HoneyBook</BlogLink>, Dubsado, Studio Ninja and ShootPortal list deposits or payment
             schedules; for the others we couldn&apos;t confirm it per plan, so check before you buy. For policy wording, see{" "}
             <BlogLink slug="get-paid-before-delivering-real-estate-photos">getting paid before you deliver</BlogLink>.
           </p>
@@ -602,7 +602,7 @@ export const article: BlogArticle = {
           <p>
             Most collection problems start when full files go out before the balance is paid. Automatic reminders (Wave
             Pro, HoneyBook autopay, ShootPortal at 24 hours, 3 days or 7 days) and downloads that wait for payment do more
-            than a sterner email.
+            than a <BlogLink slug="late-payment-email-templates-photographers">sterner email</BlogLink>.
           </p>
           <h3>Stripe vs Square vs PayPal</h3>
           <p>

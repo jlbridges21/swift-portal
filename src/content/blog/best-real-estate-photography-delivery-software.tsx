@@ -93,7 +93,7 @@ export const article: BlogArticle = {
       </p>
       <p>
         I&apos;m Jackson, a real estate and drone photographer on the Gulf Coast. I started out delivering listings
-        through shared Google Drive folders, then chasing invoices by text, then rebuilding the same Canva flyer for
+        through shared Google Drive folders, then chasing invoices by text, then rebuilding the same <BlogLink slug="photographer-marketing-flyer-templates">Canva flyer</BlogLink> for
         agents who asked. ShootPortal (our product, disclosed above) grew out of fixing that, so it&apos;s listed first.
         The other nine are reviewed on the same criteria with prices from their own pages.
       </p>
@@ -129,7 +129,7 @@ export const article: BlogArticle = {
           </p>
           <h3>1. Can I upload these straight to the MLS?</h3>
           <p>
-            Every MLS sets its own photo limits, and agents won&apos;t resize forty photos on a laptop. Look for two
+            Every MLS sets its own <BlogLink slug="mls-photo-size-requirements">photo limits</BlogLink>, and agents won&apos;t resize forty photos on a laptop. Look for two
             clearly labeled downloads per photo: the full-size original and an MLS-ready size, singly or as a ZIP.
           </p>
           <h3>2. Where&apos;s the video, and which one do I post?</h3>
@@ -139,7 +139,7 @@ export const article: BlogArticle = {
           </p>
           <h3>3. Are the tour and floor plan in the same place?</h3>
           <p>
-            Matterport, Kuula and similar tours live on their own platforms. If the tour link arrives in a separate
+            <BlogLink slug="how-to-make-virtual-tour">Matterport, Kuula and similar tours</BlogLink> live on their own platforms. If the tour link arrives in a separate
             email from the photos, someone loses it. Good software puts the embed on the same page.
           </p>
           <h3>4. Does it work on my phone?</h3>
@@ -631,7 +631,7 @@ export const article: BlogArticle = {
           <p>
             Your best listing photos are also your best advertising, but most photographers never get around to
             updating their website. In ShootPortal, delivered projects show up as portfolio suggestions. Pick the
-            frames, click once, and they appear on your portfolio and on the service area page for that town. Property
+            frames, click once, and they appear on your <BlogLink slug="real-estate-photography-portfolio">portfolio</BlogLink> and on the service area page for that town. Property
             addresses and client names are never shown.
           </p>
           <Figure caption="Real ShootPortal screens: delivered projects suggested for your portfolio, and the town page they feed on a phone.">

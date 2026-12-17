@@ -261,14 +261,14 @@ export const article: BlogArticle = {
         <>
           <h3>Services and estimates</h3>
           <p>
-            Define your packages once, with clear names, what&apos;s included and a starting price. When a client
+            <BlogLink slug="photography-packages">Define your packages</BlogLink> once, with clear names, what&apos;s included and a starting price. When a client
             requests work, the estimate should come from that catalog so the portal and your pricing never disagree. If
             you drive to shoots, build the travel fee in: by driving distance, per mile after a number of free miles or
             by distance tiers, with a maximum fee (trips over it are quoted by hand).
           </p>
           <h3>Payments</h3>
           <p>
-            Connect a payment processor so clients can pay from the portal. Decide your deposit policy, when the balance
+            Connect a payment processor so clients can pay from the portal. Decide your <BlogLink slug="photography-deposit-and-cancellation-policy">deposit policy</BlogLink>, when the balance
             is due, and whether downloads wait for payment. Writing these rules into the portal means you never
             negotiate them by email.
           </p>
@@ -276,7 +276,7 @@ export const article: BlogArticle = {
             <p>
               In ShootPortal, a deposit (a percent or a fixed amount) is requested when the client approves the
               proposal. Clients pay by card, wallet or optional ACH straight to your own Stripe account, and ShootPortal
-              takes 0%. Downloads can stay locked until the project is delivered. When a payment clears the balance,
+              takes 0%. Downloads can stay <BlogLink slug="get-paid-before-delivering-real-estate-photos">locked until the project is delivered</BlogLink>. When a payment clears the balance,
               the project can move to Delivered on its own, which unlocks downloads, and the receipt goes out
               automatically.
             </p>
@@ -285,7 +285,7 @@ export const article: BlogArticle = {
           <p>
             Organize deliverables the way the client will use them: photos in folders, video, tours and 3D models
             embedded alongside, and documents. Offer the sizes they need; for real estate that&apos;s full-size and
-            MLS-size (2048px), plus a ZIP.
+            <BlogLink slug="mls-photo-size-requirements">MLS-size</BlogLink> (2048px), plus a ZIP.
           </p>
           <h3>Communication and status</h3>
           <p>
@@ -315,7 +315,7 @@ export const article: BlogArticle = {
               <strong>An instant estimate</strong> after the request, so clients see a price before you reply.
             </li>
             <li>
-              <strong>Optional self-booking.</strong> Let clients pick an open time, offer a few times, or set the time
+              <strong>Optional <BlogLink slug="set-up-booking-system-real-estate-photography">self-booking</BlogLink>.</strong> Let clients pick an open time, offer a few times, or set the time
               yourself. Many photographers prefer to keep control of the schedule, and that&apos;s fine.
             </li>
             <li>
@@ -345,7 +345,7 @@ export const article: BlogArticle = {
           <ul>
             <li>A shared Google Drive or Dropbox folder per client for files</li>
             <li>A Notion or Google Sites page per client with status, links and notes</li>
-            <li>Payment links from Stripe, Square or PayPal</li>
+            <li>Payment links from <BlogLink slug="stripe-vs-square-vs-paypal-for-photographers">Stripe, Square or PayPal</BlogLink></li>
             <li>A form tool for intake</li>
           </ul>
           <p>
@@ -541,7 +541,7 @@ export const article: BlogArticle = {
           </Figure>
           <p>
             For real estate clients there&apos;s one more step. With the Marketing Kit on, the agent sees an offer for a
-            property website and a Social Media Kit built from their photos, included free or sold at your price. Clients
+            <BlogLink slug="how-to-sell-property-websites-to-agents">property website</BlogLink> and a Social Media Kit built from their photos, included free or sold at your price. Clients
             can also install the portal to their Home Screen under your business name, and they get updates by email and
             in the portal. Push notifications go to you and your admins: on iPhone and iPad, Home Screen web apps have{" "}
             <Ext href="https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/">
@@ -580,7 +580,7 @@ export const article: BlogArticle = {
               outstanding balance and when the client last opened the portal.
             </li>
             <li>
-              <strong>Give staff access by role.</strong> ShootPortal staff accounts are not limited, with more than two dozen
+              <strong>Give <BlogLink slug="manage-multiple-photographers-one-account">staff access by role</BlogLink>.</strong> ShootPortal staff accounts are not limited, with more than two dozen
               permissions and presets, so editors and second shooters see their projects, not your books.
             </li>
           </ul>

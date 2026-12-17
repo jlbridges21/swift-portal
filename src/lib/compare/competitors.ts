@@ -268,10 +268,13 @@ export const COMPETITORS: readonly Competitor[] = [
     description:
       "ShootPortal vs HoneyBook for real estate and drone photographers: contracts, booking, delivery, payments and pricing, compared on their official pages.",
     menuDescription: "CRM vs shoot-to-delivery.",
-    checkedAt: "2026-12-03",
-    sources: [{ label: "HoneyBook pricing", url: "https://www.honeybook.com/pricing" }],
+    checkedAt: "2026-12-16",
+    sources: [
+      { label: "HoneyBook pricing", url: "https://www.honeybook.com/pricing" },
+      { label: "HoneyBook galleries launch", url: "https://www.honeybook.com/blog/the-new-honeybook-for-photographers-is-here" },
+    ],
     summary:
-      "HoneyBook is a client management tool for creative and service businesses, with proposals, contracts, invoices, payments, a scheduler and automations. It doesn't deliver photo galleries itself; it connects to Pic-Time.",
+      "HoneyBook is a client management tool for creative and service businesses, with proposals, contracts, invoices, payments, a scheduler and automations. Since July 2026 it also has its own client photo galleries.",
     chooseThem: [
       "You need contracts signed before every job, like weddings or portraits.",
       "Your work is sessions and events, not listings and aerial jobs.",
@@ -279,7 +282,7 @@ export const COMPETITORS: readonly Competitor[] = [
     ],
     chooseUs: [
       "You shoot real estate, drone or commercial jobs and deliver photos and video yourself.",
-      "You want your website, booking, delivery and payments on one project, without a separate gallery tool.",
+      "You want your website, booking, MLS-ready delivery and payments on one project, with travel priced from real driving distance.",
       "You want to sell property websites and social kits to agents.",
       "You want a full team without moving to a higher plan.",
     ],
@@ -292,7 +295,7 @@ export const COMPETITORS: readonly Competitor[] = [
       { feature: "Booking", shootportal: SP.booking, them: "Calendar on Starter; scheduler from Essentials" },
       { feature: "Travel fees", shootportal: SP.travel, them: "Not stated" },
       { feature: "Payments", shootportal: SP.payments, them: "Invoices and payments through HoneyBook, with its own processing fees" },
-      { feature: "Photo and video delivery", shootportal: SP.delivery, them: "No native galleries; Pic-Time integration" },
+      { feature: "Photo and video delivery", shootportal: SP.delivery, them: "Native photo galleries since July 2026 (unlimited storage on Essentials and up)" },
       { feature: "Video review with comments", shootportal: SP.videoReview, them: "Not stated" },
       { feature: "Property websites", shootportal: SP.propertySites, them: "Not stated" },
       { feature: "Accounting", shootportal: "Past payment CSV import; Team pay CSV for QuickBooks and Gusto", them: "QuickBooks Online from Essentials" },

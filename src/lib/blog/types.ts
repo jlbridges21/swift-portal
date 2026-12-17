@@ -39,6 +39,21 @@ export const BLOG_CATEGORIES = [
     ],
   },
   {
+    slug: "drone-flying",
+    label: "Drone Rules & Flying",
+    description: "FAA rules, flying skills, apps and gear for drone pilots.",
+    hubTitle: "Drone rules, flying skills and gear",
+    seoTitle: "Drone Rules, Flying Tips and Gear Guides",
+    metaDescription:
+      "Plain guides to FAA drone rules, registration, Remote ID and waivers, plus flying skills, camera settings, apps and gear for working drone pilots.",
+    intro:
+      "Everything that happens before and during the flight: FAA registration, the TRUST test, Remote ID, night and over-people rules, waivers and state laws, plus flying skills, camera settings, apps and gear. Every rule links to the FAA or the agency that publishes it, because rules change and the official page is the final word.",
+    links: [
+      { href: "/tools/part-107-practice-test", label: "Free Part 107 practice test" },
+      { href: "/drone-business-management-software", label: "Drone business management software" },
+    ],
+  },
+  {
     slug: "real-estate-photography",
     label: "Real Estate Photography",
     description: "Workflows for shooting, booking, and delivering listing media.",

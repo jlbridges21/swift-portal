@@ -208,7 +208,7 @@ export const article: BlogArticle = {
           </p>
           <h3>7. Is delivery agent-friendly?</h3>
           <p>
-            Agents need MLS-size and full-size files, video, tours and floor plans in one place, on their phone, without
+            Agents need MLS-size and full-size files, video, tours and <BlogLink slug="how-to-make-floor-plans-real-estate">floor plans</BlogLink> in one place, on their phone, without
             creating an account. Our{" "}
             <BlogLink slug="best-real-estate-photography-delivery-software">delivery software comparison</BlogLink>{" "}
             covers this in detail.
@@ -671,7 +671,7 @@ export const article: BlogArticle = {
             <li>
               <strong>An SEO &amp; Visibility dashboard.</strong> A setup checklist, website health and every published
               page with its index status, plus Google Search Console clicks, impressions, positions and top searches
-              once you connect it. It also includes a Google Business Profile setup guide and a review link with a QR
+              once you connect it. It also includes a <BlogLink slug="google-business-profile-for-photographers">Google Business Profile setup guide</BlogLink> and a review link with a QR
               code, and once you connect your Google account and verified profile you can edit the profile, reply to
               reviews and publish posts and photos from the same dashboard.
             </li>
@@ -685,7 +685,7 @@ export const article: BlogArticle = {
           <Callout tone="tip" title="A quick local SEO checklist for any platform">
             <p>
               Whatever you choose: one page per town you genuinely serve (not a list in the footer), real local photos
-              on each, your services named in plain words, a Google Business Profile with a steady trickle of reviews,
+              on each, your services named in plain words, a Google Business Profile with a <BlogLink slug="how-to-get-reviews-from-real-estate-agents">steady trickle of reviews</BlogLink>,
               and Search Console connected so you can see which searches already find you. The{" "}
               <SiteLink href="/local-seo-for-photographers">local SEO tools page</SiteLink> shows how ShootPortal
               handles each step.

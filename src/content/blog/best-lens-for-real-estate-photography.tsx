@@ -263,14 +263,14 @@ export const article: BlogArticle = {
                 </span>,
                 "$279.99 to $1,499 for the zooms above",
               ],
-              ["Best for", "Architecture, luxury listings, print", "Everyday listing work"],
+              ["Best for", <BlogLink key="lx" slug="luxury-real-estate-photography">Architecture, luxury listings, print</BlogLink>, "Everyday listing work"],
             ]}
           />
           <p>
             Canon&apos;s TS-E lenses are EF-mount, so they need Canon&apos;s EF to RF mount adapter on a mirrorless
             body. Nikon&apos;s <Ext href={NIKON_PC19}>PC NIKKOR 19mm f/4E ED</Ext> (shift ±12 mm, tilt ±7.5°) is listed
             as archived on Nikon USA, so look for it used. For most listing photographers, the money is better spent on a
-            good zoom and a sturdy tripod; consider tilt-shift once architectural or luxury clients ask for it. For where
+            good zoom and a <BlogLink slug="best-tripod-real-estate-photography">sturdy tripod</BlogLink>; consider tilt-shift once architectural or luxury clients ask for it. For where
             the lens fits in the whole shoot, see{" "}
             <BlogLink slug="how-to-photograph-real-estate">how to photograph real estate</BlogLink>.
           </p>
@@ -278,7 +278,7 @@ export const article: BlogArticle = {
             <p>
               After you correct the lens profile, ShootPortal&apos;s{" "}
               <SiteLink href="/real-estate-photo-editor">real estate photo editor</SiteLink> merges 2 to 9 bracketed
-              shots into HDR with auto-align and deghosting, and the agent downloads full-size or MLS-size (2048 px)
+              shots into <BlogLink slug="hdr-real-estate-photography">HDR</BlogLink> with auto-align and deghosting, and the agent downloads full-size or MLS-size (2048 px)
               files from a branded portal.
             </p>
           </ProductCallout>

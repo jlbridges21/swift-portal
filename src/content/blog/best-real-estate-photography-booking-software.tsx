@@ -96,7 +96,7 @@ export const article: BlogArticle = {
       </p>
       <p>
         That last part is where most tools fall short. A generic scheduler knows your free hours. It doesn&apos;t know
-        the house is 35 minutes from your 10 a.m. shoot, that a twilight has to happen at sunset, or that a 4,000 sq ft
+        the house is 35 minutes from your 10 a.m. shoot, that a <BlogLink slug="twilight-real-estate-photography">twilight</BlogLink> has to happen at sunset, or that a 4,000 sq ft
         home takes longer than a condo. Listing work needs booking that understands addresses, drive time and travel
         fees.
       </p>
@@ -142,7 +142,7 @@ export const article: BlogArticle = {
           </p>
           <h3>Weather and light for aerials and twilights</h3>
           <p>
-            Drone shoots depend on wind and rain, twilights on sunset. Some jobs need you to pick the time, and good
+            Drone shoots depend on <BlogLink slug="real-estate-photography-bad-weather">wind and rain</BlogLink>, twilights on sunset. Some jobs need you to pick the time, and good
             software lets you do that without giving up self-booking for the jobs that don&apos;t.
           </p>
           <h3>Access notes and occupied homes</h3>
@@ -152,8 +152,8 @@ export const article: BlogArticle = {
           </p>
           <h3>Reschedules, cancellations and no-shows</h3>
           <p>
-            Listing dates slip. A reschedule should update one record and your calendar at the same time, and a deposit
-            or notice policy should discourage last-minute moves.
+            Listing dates slip. A reschedule should update one record and your calendar at the same time, and a <BlogLink slug="photography-deposit-and-cancellation-policy">deposit
+            or notice policy</BlogLink> should discourage last-minute moves.
           </p>
         </>
       ),
@@ -566,7 +566,7 @@ export const article: BlogArticle = {
 
           <h3>Generic appointment schedulers</h3>
           <p>
-            Cheap and polished, and agents already know them. They were built for meetings and salon appointments, so
+            Cheap and polished, and agents already know them They were built for <BlogLink slug="calendly-alternatives-for-photographers">meetings and salon appointments</BlogLink>, so
             they think in time slots, not properties: none of these checks the drive between two addresses.
           </p>
           <ToolCard

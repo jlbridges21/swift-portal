@@ -213,7 +213,7 @@ export const article: BlogArticle = {
           </p>
           <ul>
             <li>
-              <strong>Software subscriptions:</strong> editing apps, cloud storage, your website, your CRM or studio
+              <strong>Software subscriptions:</strong> editing apps, cloud storage, your website, <BlogLink slug="best-photography-crm-software">your CRM</BlogLink> or studio
               software and accounting software.
             </li>
             <li>
@@ -236,7 +236,7 @@ export const article: BlogArticle = {
               <strong>Outsourced editing, virtual staging and floor plans</strong> you pay vendors for.
             </li>
             <li>
-              <strong>Marketing:</strong> ads, printed materials, your domain and directory listings.
+              <strong>Marketing:</strong> <BlogLink slug="facebook-ads-real-estate-photographers">ads, printed materials</BlogLink>, your domain and directory listings.
             </li>
           </ul>
           <h3>Education and the Part 107 test</h3>
@@ -272,7 +272,7 @@ export const article: BlogArticle = {
         <>
           <p>
             Payments to second shooters, editors and other drone pilots who aren&apos;t employees are deductible. If
-            you pay a contractor enough in the year, you may also need to file Form 1099-NEC. For payments made in 2026,
+            you <BlogLink slug="photographer-contractor-agreement">pay a contractor</BlogLink> enough in the year, you may also need to file Form 1099-NEC. For payments made in 2026,
             the IRS reporting threshold is $2,000 (it was $600 for payments made before 2026), per the{" "}
             <Ext href={IRS_1099}>IRS page on filing 1099s</Ext>.
           </p>

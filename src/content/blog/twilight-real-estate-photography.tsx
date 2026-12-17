@@ -67,7 +67,7 @@ export const article: BlogArticle = {
   intro: () => (
     <>
       <p>
-        <strong>Twilight real estate photography</strong> is shooting the exterior of a home just after sunset, when
+        <strong>Twilight real estate photography</strong> is shooting the <BlogLink slug="exterior-real-estate-photography">exterior of a home</BlogLink> just after sunset, when
         the sky still has color and the interior lights glow warm against it. Timing is the whole job: the best light
         lasts only part of civil twilight, which ends when the sun is 6 degrees below the horizon.
       </p>
@@ -209,7 +209,7 @@ export const article: BlogArticle = {
           <p>
             A drone shot at dusk shows the lit house in its setting. Under{" "}
             <Ext href={ECFR_107_29}>14 CFR 107.29</Ext>, flying during civil twilight requires anti-collision lighting
-            visible for at least 3 statute miles; for drone rules, civil twilight outside Alaska is defined as up to 30 minutes after official sunset (14 CFR 107.29(c)), and flying after that counts as night operation with its
+            visible for at least 3 statute miles; for drone rules, civil twilight outside Alaska is defined as up to 30 minutes after official sunset (14 CFR 107.29(c)), and flying after that counts as <BlogLink slug="part-107-night-flying-rules">night operation</BlogLink> with its
             own requirements. Check the current rule text before you fly, and see{" "}
             <BlogLink slug="real-estate-drone-photography-tips">real estate drone photography tips</BlogLink> for
             twilight flight planning.
@@ -224,7 +224,7 @@ export const article: BlogArticle = {
       body: () => (
         <>
           <p>
-            Virtual twilight (day-to-dusk) turns a daytime exterior into a dusk scene in editing: a new sky, glowing
+            Virtual twilight (<BlogLink slug="day-to-dusk-photoshop">day-to-dusk</BlogLink>) turns a daytime exterior into a dusk scene in editing: a new sky, glowing
             windows and warmer light. It costs less than a second visit and has no weather risk, which is why agents
             order it. HomeJab&apos;s <Ext href={HOMEJAB_2025}>2025 service report</Ext>, based on its own order data,
             put virtual twilight at over 7% of orders by September 2025. That is one marketplace, not the industry.
@@ -236,11 +236,11 @@ export const article: BlogArticle = {
               ["Look", "Real glow from real lights; pool and landscape lighting", "Depends on the editor; can look artificial up close"],
               ["Cost to the agent", "Higher: a separate short shoot", "Lower: an editing charge per image"],
               ["Scheduling", "Needs a specific time and decent weather", "Any daytime exterior works"],
-              ["Best for", "Luxury homes, pools, strong lighting design", "Standard listings, tight budgets, bad weather"],
+              ["Best for", <span key="lux"><BlogLink slug="luxury-real-estate-photography">Luxury homes</BlogLink>, pools, strong lighting design</span>, "Standard listings, tight budgets, bad weather"],
             ]}
           />
           <p>
-            Check your MLS rules on edited photos and be honest with the agent about what is edited. Shoot the daytime
+            Check your <BlogLink slug="mls-photo-rules">MLS rules on edited photos</BlogLink> and be honest with the agent about what is edited. Shoot the daytime
             exterior from a tripod with the house lights on if you know a virtual twilight edit is coming; it gives the
             editor real window light to work with.
           </p>
@@ -329,7 +329,7 @@ export const article: BlogArticle = {
       answer: (
         <p>
           A twilight shoot photographs the home at dusk with real lights on. Virtual twilight, also called day-to-dusk,
-          edits a daytime photo to look like dusk. Virtual twilight costs less and avoids weather risk; a real shoot looks
+          edits a daytime photo to look like dusk. Virtual twilight costs less and avoids <BlogLink slug="real-estate-photography-bad-weather">weather risk</BlogLink>; a real shoot looks
           more convincing, especially with pools and landscape lighting.
         </p>
       ),

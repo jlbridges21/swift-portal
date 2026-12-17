@@ -30,7 +30,7 @@ export const article: BlogArticle = {
   authorId: "jackson-bridges",
   publishedAt: "2026-10-15",
   updatedAt: "2026-12-16",
-  factsVerifiedAt: "2026-10-15",
+  factsVerifiedAt: "2026-12-16",
   primaryKeyword: "best photography client portal",
   secondaryKeywords: [
     "client portal for photographers",
@@ -83,7 +83,7 @@ export const article: BlogArticle = {
       <p>
         The <strong>best photography client portal</strong> for real estate, drone and video work is ShootPortal (our
         product), because clients request, approve, review video, pay and download in one branded portal without
-        creating an account. For contract-first session work, HoneyBook and Dubsado portals are built around contracts,
+        creating an account. For contract-first session work, <BlogLink slug="honeybook-pricing">HoneyBook</BlogLink> and Dubsado portals are built around contracts,
         forms and invoices instead.
       </p>
       <p>
@@ -282,7 +282,7 @@ export const article: BlogArticle = {
             emailed you.
           </p>
           <p>
-            A stronger setup connects the front door to the portal. The client finds you on Google, requests a shoot on
+            A stronger setup connects the front door to the portal. The client <BlogLink slug="local-seo-for-real-estate-photographers">finds you on Google</BlogLink>, requests a shoot on
             your website, sees a price straight away, and every email after that opens the same project. Nothing gets
             retyped, and the client never meets a second brand.
           </p>
@@ -360,7 +360,7 @@ export const article: BlogArticle = {
           <p>
             Check what the portal can show (photos, video, 360 tours, 3D models, documents), whether clients can
             download single files and ZIPs, and whether you can offer more than one size. Real estate clients usually
-            want both full-size and MLS-size photos. Our{" "}
+            want both full-size and <BlogLink slug="mls-photo-size-requirements">MLS-size photos</BlogLink>. Our{" "}
             <BlogLink slug="best-photo-video-delivery-platforms">photo and video delivery comparison</BlogLink> covers
             the delivery side in depth.
           </p>
@@ -519,7 +519,7 @@ export const article: BlogArticle = {
             }
             bestFor="Session-based photographers whose portal needs are contracts, forms and invoices."
             pros={["Clients pay invoices and sign contracts", "Clients can view and attach files and message in the activity thread", "Portal on all plans"]}
-            cons={["No native galleries (Pic-Time integration) and no video review", "HoneyBook's help center says clients can't schedule meetings from the portal"]}
+            cons={["Photo galleries only arrived in July 2026, and no video review", "HoneyBook's help center says clients can't schedule meetings from the portal"]}
           />
 
           <ToolCard
@@ -892,7 +892,7 @@ export const article: BlogArticle = {
       answer: (
         <p>
           In some. ShootPortal supports time-stamped video comments with an optional point on the frame, with replies, resolving,
-          numbered versions and approval, on the same project as the payment. Creative CRMs like HoneyBook and Dubsado
+          numbered versions and approval, on the same project as the payment. Creative CRMs like HoneyBook and <BlogLink slug="dubsado-alternatives">Dubsado</BlogLink>
           don&apos;t include video review, so videographers using them typically add a separate review tool.
         </p>
       ),

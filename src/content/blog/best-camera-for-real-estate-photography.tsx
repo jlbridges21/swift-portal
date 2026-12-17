@@ -101,8 +101,8 @@ export const article: BlogArticle = {
       body: () => (
         <>
           <p>
-            Listing photos are shot on a tripod, in rooms that are much darker than the windows, and delivered at web
-            sizes. That makes a short list of features matter and most headline specs irrelevant.
+            Listing photos are shot on a tripod, in rooms that are much darker than the windows, and <BlogLink slug="mls-photo-size-requirements">delivered at web
+            sizes</BlogLink>. That makes a short list of features matter and most headline specs irrelevant.
           </p>
           <ul>
             <li>
@@ -117,7 +117,7 @@ export const article: BlogArticle = {
               <strong>A 2-second timer or remote release</strong>, so pressing the button doesn&apos;t shake the tripod.
             </li>
             <li>
-              <strong>Wireless flash control</strong> if you plan to light rooms. Built-in radio control or a hot-shoe
+              <strong><BlogLink slug="best-flash-real-estate-photography">Wireless flash control</BlogLink></strong> if you plan to light rooms. Built-in radio control or a hot-shoe
               radio trigger both work.
             </li>
             <li>
@@ -330,7 +330,7 @@ export const article: BlogArticle = {
               <>All six bodies here can bracket enough for listing interiors.</>,
               <>APS-C is fine for listings; check the ultra-wide lens options first.</>,
               <>Radio flash control matters only if you plan to light rooms.</>,
-              <>Spend leftover budget on the lens and tripod, not a pricier body.</>,
+              <>Spend leftover budget on the <BlogLink slug="best-tripod-real-estate-photography">lens and tripod</BlogLink>, not a pricier body.</>,
             ]}
           />
         </>

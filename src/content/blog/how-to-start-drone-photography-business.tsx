@@ -210,7 +210,7 @@ export const article: BlogArticle = {
           </p>
           <h3>Airspace, night and people</h3>
           <p>
-            Certification is the start. Many real estate and construction jobs sit near airports, so you&apos;ll use{" "}
+            Certification is the start. Many real estate and construction jobs <BlogLink slug="laanc-explained">sit near airports</BlogLink>, so you&apos;ll use{" "}
             <Ext href={FAA_LAANC}>LAANC</Ext>, which gives near-real-time authorization for controlled airspace through
             FAA-approved apps. LAANC covers airspace authorization only; you still check NOTAMs, weather and local
             restrictions. Night operations and operations over people have their own conditions in{" "}
@@ -229,8 +229,8 @@ export const article: BlogArticle = {
         <>
           <h3>Registration</h3>
           <p>
-            Per the FAA&apos;s <Ext href={FAA_REGISTER}>registration page</Ext>, drones flown under Part 107 must be
-            registered through FAADroneZone, including small drones that recreational flyers could fly unregistered.
+            Per the FAA&apos;s <Ext href={FAA_REGISTER}>registration page</Ext>, drones flown under Part 107 <BlogLink slug="how-to-register-drone-faa">must be
+            registered through FAADroneZone</BlogLink>, including small drones that recreational flyers could fly unregistered.
             That catches out a lot of new business owners who start with a sub-250-gram drone. The same page lists the
             fee, how long registration lasts and how to mark the aircraft.
           </p>
@@ -238,7 +238,7 @@ export const article: BlogArticle = {
           <p>
             Drones that must be registered also have to meet{" "}
             <Ext href={FAA_REMOTE_ID}>Remote ID</Ext>. The FAA describes the ways to comply: a Standard Remote ID drone,
-            a Remote ID broadcast module, or flying within an FAA-Recognized Identification Area (FRIA). Check which
+            a <BlogLink slug="remote-id-drone-requirements">Remote ID broadcast module</BlogLink>, or flying within an FAA-Recognized Identification Area (FRIA). Check which
             applies before you buy, especially a used or older model.
           </p>
           <h3>Insurance</h3>
@@ -329,7 +329,7 @@ export const article: BlogArticle = {
           </p>
           <ul>
             <li>
-              <strong>Business structure.</strong> Sole proprietorship, LLC or another entity, each with different
+              <strong>Business structure.</strong> <BlogLink slug="llc-for-photographers">Sole proprietorship, LLC or another entity</BlogLink>, each with different
               liability and tax implications.
             </li>
             <li>
@@ -341,7 +341,7 @@ export const article: BlogArticle = {
             </li>
             <li>
               <strong>Local licenses and sales tax.</strong> Some cities and counties require a business license, and
-              states treat sales tax on photography differently.
+              states treat <BlogLink slug="sales-tax-photography-services">sales tax on photography</BlogLink> differently.
             </li>
             <li>
               <strong>Simple written terms.</strong> What&apos;s included, revision limits, weather rescheduling,
@@ -407,7 +407,7 @@ export const article: BlogArticle = {
           <h3>A portfolio that matches what clients buy</h3>
           <p>
             Your portfolio should look like the job the client is about to hire you for. A roofer wants clear roof
-            detail; a builder wants consistent progress shots; an agent wants a home that looks inviting from above with
+            detail; a builder wants <BlogLink slug="construction-drone-photography">consistent progress shots</BlogLink>; an agent wants a home that looks inviting from above with
             the neighborhood in context. Fifteen strong images and two short clips in one niche beat a hundred mixed
             shots. Early on, shoot spec work: a friend&apos;s property, a local business that agrees to it, a landmark
             where flying is permitted. Always check airspace and get the property owner&apos;s permission.
@@ -521,7 +521,7 @@ export const article: BlogArticle = {
           </p>
           <ul>
             <li>
-              <strong>Google Business Profile.</strong> Set it up as a service-area business, link it to your website,
+              <strong><BlogLink slug="google-business-profile-for-photographers">Google Business Profile</BlogLink>.</strong> Set it up as a service-area business, link it to your website,
               and ask every client for a review. ShootPortal gives you a review link with a QR code to share.
             </li>
             <li>
@@ -573,7 +573,7 @@ export const article: BlogArticle = {
           </p>
           <h3>Estimates and payment</h3>
           <p>
-            Send a written estimate before you fly and collect a deposit on larger or custom jobs. Request the balance
+            Send a written estimate before you fly and <BlogLink slug="collect-deposits-online-photographers">collect a deposit</BlogLink> on larger or custom jobs. Request the balance
             when the media is ready, and make paying easy. In ShootPortal, estimates have versions, an expiry date and a
             PDF; the client approves online, deposits can be collected automatically, and payments go by card, wallet or
             optional ACH straight to your own Stripe account. ShootPortal takes 0% of them. Our guide to{" "}

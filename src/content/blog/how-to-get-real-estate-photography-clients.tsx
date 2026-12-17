@@ -147,12 +147,12 @@ export const article: BlogArticle = {
           <p>
             Agents scan a portfolio for one thing: &quot;Will my listings look like this?&quot; Show 20 to 30 of your
             best images, mostly from homes in the price range and style your target agents actually list. A portfolio
-            full of luxury homes can make a mid-market agent assume you&apos;re out of their budget, and one heavy on
+            full of <BlogLink slug="luxury-real-estate-photography">luxury homes</BlogLink> can make a mid-market agent assume you&apos;re out of their budget, and one heavy on
             twilights tells them nothing about your everyday interiors.
           </p>
           <p>
             Show the basics agents notice: straight verticals, bright and natural interiors, clean window views and a
-            consistent edit. If you offer drone, video, 3D tours or floor plans, show one strong example of each, clearly
+            consistent edit. If you offer drone, video, <BlogLink slug="how-to-make-virtual-tour">3D tours</BlogLink> or floor plans, show one strong example of each, clearly
             labeled. Then keep it fresh. A portfolio that hasn&apos;t changed in a year tells agents you might not be
             busy, or might not be around.
           </p>
@@ -165,8 +165,8 @@ export const article: BlogArticle = {
           </p>
           <p>
             I learned this early. The thing that made agents call me wasn&apos;t my design; it was a free instant quote
-            on my website. Agents don&apos;t want to wait a day to find out what a shoot costs. If you&apos;re still
-            building your packages, our{" "}
+            on my website. Agents don&apos;t want to wait a day to find out what a shoot costs. If you&apos;re still{" "}
+            <BlogLink slug="photography-packages">building your packages</BlogLink>, our{" "}
             <BlogLink slug="real-estate-photography-pricing-guide">real estate photography pricing guide</BlogLink>{" "}
             covers how to structure them, including travel fees.
           </p>
@@ -221,7 +221,7 @@ export const article: BlogArticle = {
 
           <h3>4. Set up a Google Business Profile as a service-area business</h3>
           <p>
-            When agents search for a photographer nearby, a Google Business Profile is how you show up in the map
+            When agents search for a photographer nearby, a <BlogLink slug="google-business-profile-for-photographers">Google Business Profile</BlogLink> is how you show up in the map
             results. You can{" "}
             <Ext href="https://support.google.com/business/answer/2911778">create or claim a profile</Ext> and verify
             it. Because you travel to clients, Google treats you as a service-area business. Its{" "}
@@ -389,7 +389,7 @@ export const article: BlogArticle = {
           <h3>11. Follow up with something they can see</h3>
           <p>
             Most outreach needs a follow-up. A week or two later, send a second short note with something visual: a
-            before-and-after of a room you shot, or a printed postcard with a single strong image. A postcard showing
+            before-and-after of a room you shot, or a <BlogLink slug="photographer-marketing-flyer-templates">printed postcard</BlogLink> with a single strong image. A postcard showing
             your best image is a long-standing suggestion in the PFRE community because it gets the work in front of
             agents without another email. Two or three thoughtful touches is plenty. After that, move on and revisit in
             a few months.
@@ -476,7 +476,7 @@ export const article: BlogArticle = {
               is often what agents notice most.
             </li>
             <li>
-              <strong>Make downloads painless.</strong> MLS-size and full-resolution files, one at a time or all at once,
+              <strong>Make downloads painless.</strong> <BlogLink slug="mls-photo-size-requirements">MLS-size</BlogLink> and full-resolution files, one at a time or all at once,
               on a link that works on a phone, with no account to create.
             </li>
             <li>
@@ -484,7 +484,7 @@ export const article: BlogArticle = {
               invoice email.
             </li>
             <li>
-              <strong>Remember their preferences.</strong> Their usual package, whether they want twilights on luxury
+              <strong>Remember their preferences.</strong> Their usual package, whether they want <BlogLink slug="twilight-real-estate-photography">twilights</BlogLink> on luxury
               listings, how they share lockbox codes. Keep it on their client record so you never ask twice.
             </li>
             <li>

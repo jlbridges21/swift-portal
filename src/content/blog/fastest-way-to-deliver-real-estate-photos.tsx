@@ -82,7 +82,12 @@ export const article: BlogArticle = {
               },
               {
                 title: "Edit in a batch",
-                body: "Correct one room, then copy the adjustments to every similar frame. Fix verticals, white balance and window pulls once per set, not once per photo.",
+                body: (
+                  <>
+                    Correct one room, then copy the adjustments to every similar frame. Fix verticals, white balance and{" "}
+                    <BlogLink slug="window-pull-photoshop">window pulls</BlogLink> once per set, not once per photo.
+                  </>
+                ),
               },
               {
                 title: "Export two sizes",
@@ -169,7 +174,7 @@ export const article: BlogArticle = {
       answer: (
         <p>
           There&apos;s no industry rule, so agree a turnaround with each agent and put it on your price list. With a
-          fixed cull, edit, export routine, same evening or next morning is realistic for a standard photo shoot.
+          fixed <BlogLink slug="real-estate-photography-automation">cull, edit, export routine</BlogLink>, same evening or next morning is realistic for a standard photo shoot.
         </p>
       ),
     },
@@ -191,7 +196,7 @@ export const article: BlogArticle = {
         "You can let them view the gallery right away and unlock downloads when they pay. That keeps delivery fast without sending full-size files before the invoice is settled.",
       answer: (
         <p>
-          You can let them view the gallery right away and unlock downloads when they pay. That keeps delivery fast
+          You can let them view the gallery right away and <BlogLink slug="get-paid-before-delivering-real-estate-photos">unlock downloads when they pay</BlogLink>. That keeps delivery fast
           without sending full-size files before the invoice is settled.
         </p>
       ),

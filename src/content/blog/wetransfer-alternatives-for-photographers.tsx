@@ -89,7 +89,7 @@ export const article: BlogArticle = {
     <>
       <p>
         The best <strong>WeTransfer alternatives for photographers</strong> depend on the job: MASV for very large
-        video files, Smash or Filemail for free one-off sends, Dropbox Transfer or Google Drive if you already pay for
+        video files, Smash or Filemail for free one-off sends, <BlogLink slug="google-drive-vs-dropbox-photo-delivery">Dropbox Transfer or Google Drive</BlogLink> if you already pay for
         storage, and a client gallery or portal when the client is paying for finished photos. WeTransfer Free now
         allows 10 transfers or 3 GB in any rolling 30 days, and free transfers expire after 3 days, per{" "}
         <Ext href={WT_LIMITS}>WeTransfer&apos;s plan limits</Ext>.
@@ -135,8 +135,8 @@ export const article: BlogArticle = {
               <Ext href={WT_PRICING}>current WeTransfer pricing</Ext> before you compare.
             </li>
             <li>
-              <strong>A transfer is not an invoice.</strong> No transfer service in this list holds downloads until
-              the client pays. You send the files and hope the payment follows.
+              <strong>A transfer is not an invoice.</strong> No transfer service in this list <BlogLink slug="get-paid-before-delivering-real-estate-photos">holds downloads until
+              the client pays</BlogLink>. You send the files and hope the payment follows.
             </li>
           </ul>
           <p>
@@ -169,7 +169,7 @@ export const article: BlogArticle = {
               ["Smash", "2 GB per transfer on Free, larger ones queue", "7 days Free; 30 days Pro", <Yes key="s1">Logo, background, subdomain on Pro</Yes>, <No key="s2" />, "Free; Pro price not listed"],
               ["Filemail", "5 GB Free; 250 GB Pro", "Permanent on Pro", <Yes key="f1">Logo, colors, subdomain on Pro</Yes>, <No key="f2" />, "Free; check paid prices"],
               ["Pic-Time", "Plan storage: 20 GB to unlimited photos", "Gallery stays while you keep it", <Yes key="p1">From Beginner</Yes>, <Yes key="p2">Sells prints and downloads</Yes>, "Free; Beginner $8/mo"],
-              ["Pixieset Client Gallery", "Plan storage: 3 GB to unlimited", "Not listed on pricing page", <Yes key="x1" />, <Yes key="x2">Store sales</Yes>, "Free; Basic $10/mo"],
+              [<BlogLink key="pxs" slug="pixieset-pricing">Pixieset Client Gallery</BlogLink>, "Plan storage: 3 GB to unlimited", "Not listed on pricing page", <Yes key="x1" />, <Yes key="x2">Store sales</Yes>, "Free; Basic $10/mo"],
               ["ShootPortal", "Per file: photos 100 MB, RAW 500 MB, video 5 GB", "Files stay on the client's project", <Yes key="sp1">Your logo, colors and domain</Yes>, <Yes key="sp2">Downloads unlock when the balance is paid</Yes>, ctx.studioMonthly ? `${ctx.studioMonthly}/mo, every feature` : "One flat plan"],
             ]}
             note={
@@ -337,7 +337,7 @@ export const article: BlogArticle = {
       body: (ctx) => (
         <>
           <p>
-            When the files are finished work for a paying client, a gallery or portal beats any transfer. The link
+            When the files are finished work for a paying client, a <BlogLink slug="best-photography-client-portals">gallery or portal</BlogLink> beats any transfer. The link
             carries your brand, the client sees photos before downloading, and the files stay put. Our comparison of{" "}
             <BlogLink slug="dropbox-vs-picdrop-vs-pic-time">Dropbox vs Picdrop vs Pic-Time</BlogLink> goes deeper on
             proofing galleries.
@@ -553,7 +553,7 @@ export const article: BlogArticle = {
             the strongest option here and worth its per-GB price.
           </p>
           <p>
-            If the files are paid work for repeat clients, stop treating delivery as a transfer. A gallery or portal
+            If the files are paid work for repeat clients, stop <BlogLink slug="how-to-deliver-real-estate-photos">treating delivery as a transfer</BlogLink>. A gallery or portal
             keeps your brand on the link and the files available. For real estate, drone and commercial work, ShootPortal
             adds MLS-size downloads and payment before download on the same project as the estimate. Compare more
             options in our roundup of the{" "}

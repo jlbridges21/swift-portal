@@ -124,7 +124,7 @@ export const article: BlogArticle = {
           </p>
           <p>
             For real estate photographers, &quot;client property&quot; is a listed home: a scratched floor from a
-            tripod, a knocked-over lamp, a cracked tile. Property managers, builders and brokerages often ask for proof
+            tripod, a knocked-over lamp, a cracked tile. <BlogLink slug="how-to-pitch-real-estate-brokerages">Property managers, builders and brokerages</BlogLink> often ask for proof
             of general liability before you can shoot their properties. NEXT also notes that many venues and commercial
             clients require it.
           </p>
@@ -181,7 +181,7 @@ export const article: BlogArticle = {
             Professional liability, also called errors and omissions (E&amp;O), covers claims that your professional
             work caused a client a financial loss. NEXT lists missed deadlines, lost photos and dissatisfaction with a
             shoot as examples. For real estate photographers, picture photos delivered late for a listing launch, a
-            corrupted card from a one-time event, or a dispute over how images may be used.
+            corrupted card from a one-time event, or a dispute over <BlogLink slug="real-estate-photo-copyright">how images may be used</BlogLink>.
           </p>
           <p>
             Your contract is the first defense: it sets deliverables, turnaround and what the client may do with the
@@ -218,7 +218,7 @@ export const article: BlogArticle = {
             describes workers&apos; comp as required in most states if you have employees. Contractors you pay on a
             1099 usually aren&apos;t covered by your policy, which is one reason clients and larger studios ask
             contractors for their own certificates. Check your state&apos;s workers&apos; compensation agency before you
-            hire your first assistant.
+            <BlogLink slug="photographer-contractor-agreement">hire your first assistant</BlogLink>.
           </p>
           <h3>Drone coverage</h3>
           <p>
@@ -298,7 +298,7 @@ export const article: BlogArticle = {
             Premiums for a business are generally deductible as an ordinary business expense (
             <Ext href={IRS_P334}>IRS Publication 334</Ext>); see our list of{" "}
             <BlogLink slug="photography-business-tax-deductions">photography business tax deductions</BlogLink>. Then
-            build the annual cost into your prices so it&apos;s covered by the jobs it protects. The{" "}
+            <BlogLink slug="real-estate-photography-pricing-guide">build the annual cost into your prices</BlogLink> so it&apos;s covered by the jobs it protects. The{" "}
             <SiteLink href="/photography-client-portal">photography client portal</SiteLink> page shows where the signed
             contract and the delivered files live for each client.
           </p>

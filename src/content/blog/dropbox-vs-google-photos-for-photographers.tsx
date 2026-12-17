@@ -75,7 +75,7 @@ export const article: BlogArticle = {
       <p>
         Both cost about the same for 2 TB, so the real differences are what each does to your files, which formats it
         handles, and what a client sees when you send a link. I started ShootPortal partly because delivering listing
-        photos through a Google Drive folder looked unprofessional to agents, so the client side matters here as much as
+        photos through a <BlogLink slug="google-drive-alternative-for-photographers">Google Drive folder</BlogLink> looked unprofessional to agents, so the client side matters here as much as
         storage.
       </p>
       <p>
@@ -259,7 +259,7 @@ export const article: BlogArticle = {
             </li>
             <li>
               <strong>Dropbox</strong> stores the video file unchanged, whatever its size or codec, inside your folder
-              structure next to the project&apos;s photos. Sending it is a different question: the plans page lists
+              structure next to the project&apos;s photos. <BlogLink slug="how-to-send-large-video-files-to-clients">Sending it is a different question</BlogLink>: the plans page lists
               transfers up to 50 GB on Plus and 100 GB on Standard and Advanced. For client review, Dropbox sells Replay
               as an add-on for time-stamped feedback and approvals.
             </li>
@@ -346,7 +346,7 @@ export const article: BlogArticle = {
             </li>
             <li>
               <strong>How they download.</strong> A Dropbox folder downloads as a ZIP of what is in it. A real estate
-              agent may want MLS-size files and full-size files, which means two folders you prepared.
+              agent may want <BlogLink slug="mls-photo-size-requirements">MLS-size files</BlogLink> and full-size files, which means two folders you prepared.
             </li>
             <li>
               <strong>How long the link works.</strong> A shared Google Photos link or Dropbox folder link keeps working
@@ -355,7 +355,7 @@ export const article: BlogArticle = {
             </li>
             <li>
               <strong>What happens next.</strong> Neither records an approval, and neither knows whether the invoice is
-              paid. If a client downloads everything before paying, the link has already done its job for them.
+              paid. If a client <BlogLink slug="get-paid-before-delivering-real-estate-photos">downloads everything before paying</BlogLink>, the link has already done its job for them.
             </li>
           </ul>
         </>
@@ -378,7 +378,7 @@ export const article: BlogArticle = {
               <BlogLink slug="dropbox-vs-picdrop-vs-pic-time">Dropbox vs Picdrop vs Pic-Time</BlogLink>.
             </li>
             <li>
-              <strong>Client portals for real estate and commercial work,</strong> where the job is fast delivery in the
+              <strong>Client portals for real estate and commercial work,</strong> where the job is <BlogLink slug="fastest-way-to-deliver-real-estate-photos">fast delivery</BlogLink> in the
               sizes the client needs, approvals and getting paid. That is what{" "}
               <SiteLink href="/photo-video-delivery-software">photo and video delivery software</SiteLink> like
               ShootPortal (our product) does.

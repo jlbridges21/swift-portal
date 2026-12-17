@@ -211,7 +211,7 @@ export const article: BlogArticle = {
       body: () => (
         <>
           <p>
-            Under <Ext href={ECFR_107_51}>14 CFR 107.51(b)</Ext>, no higher than 400 feet above ground level, in any class.
+            Under <Ext href={ECFR_107_51}>14 CFR 107.51(b)</Ext>, <BlogLink slug="drone-altitude-limit-400-feet">no higher than 400 feet above ground level</BlogLink>, in any class.
             The one exception: within a 400-foot radius of a structure, you may fly up to 400 feet above the structure&apos;s
             highest point. A 150-foot building lets you fly up to 550 feet AGL as long as you stay within 400 feet of it.
           </p>
@@ -322,7 +322,7 @@ export const article: BlogArticle = {
         "You don't need airspace authorization in Class G. You still follow every other Part 107 rule, such as the 400-foot limit, visual line of sight and any TFR or restricted area that applies.",
       answer: (
         <p>
-          You don&apos;t need airspace authorization in Class G. You still follow every other Part 107 rule, such as the
+          You don&apos;t need airspace authorization in Class G. You still follow every other <BlogLink slug="how-to-get-part-107-license">Part 107</BlogLink> rule, such as the
           400-foot limit (<Ext href={ECFR_107_51}>14 CFR 107.51</Ext>), visual line of sight and any TFR or restricted area
           that applies.
         </p>
@@ -345,7 +345,7 @@ export const article: BlogArticle = {
         "Check a B4UFLY app or a LAANC app for the address, then confirm on the current sectional chart. Blue boundaries are Class B, magenta Class C, dashed blue Class D and dashed magenta Class E surface areas.",
       answer: (
         <p>
-          Check a B4UFLY app or a LAANC app for the address, then confirm on the current sectional chart. Blue boundaries
+          Check a <BlogLink slug="b4ufly-app-guide">B4UFLY app</BlogLink> or a LAANC app for the address, then confirm on the current sectional chart. Blue boundaries
           are Class B, magenta Class C, dashed blue Class D and dashed magenta Class E surface areas, per the FAA&apos;s{" "}
           <Ext href={FAA_CHART_GUIDE}>Chart User&apos;s Guide</Ext>.
         </p>
@@ -369,7 +369,7 @@ export const article: BlogArticle = {
         "No. An airspace authorization lets you fly in controlled airspace. A waiver lets you deviate from certain Part 107 rules. If a flight needs both, the FAA says to apply for both through FAADroneZone.",
       answer: (
         <p>
-          No. An airspace authorization lets you fly in controlled airspace. A waiver lets you deviate from certain Part 107
+          No. An airspace authorization lets you fly in controlled airspace. A <BlogLink slug="part-107-waiver-how-to-apply">waiver</BlogLink> lets you deviate from certain Part 107
           rules. If a flight needs both, the FAA says to apply for both through FAADroneZone; see{" "}
           <BlogLink slug="laanc-explained">LAANC explained</BlogLink>.
         </p>

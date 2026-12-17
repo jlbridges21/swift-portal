@@ -10,7 +10,7 @@
  */
 import { renderToStaticMarkup } from "react-dom/server";
 import { createElement, Fragment } from "react";
-import { getAllArticles } from "@/lib/blog/registry";
+import { getEveryArticle } from "@/lib/blog/registry";
 import { SOLUTION_PAGES } from "@/lib/solutions";
 import { TOOLS } from "@/lib/tools/registry";
 import { RESOURCES } from "@/lib/resources/registry";
@@ -54,7 +54,7 @@ function main() {
   const args = process.argv.slice(2);
   const strict = args[0] === "--strict";
   const only = new Set(strict ? args.slice(1) : args);
-  const articles = getAllArticles();
+  const articles = getEveryArticle(); // scheduled posts included: they are checked before they go live
   const rendered = new Map(articles.map((a) => [a.slug, html(a)] as const));
 
   // Primary keywords must be unique across posts, solution pages, tools and resources.

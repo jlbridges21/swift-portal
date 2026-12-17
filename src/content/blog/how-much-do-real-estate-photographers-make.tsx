@@ -217,7 +217,7 @@ export const article: BlogArticle = {
               for several separate subscriptions.
             </li>
             <li>
-              <strong>Insurance:</strong> general liability and equipment coverage, plus drone liability for aerial
+              <strong><BlogLink slug="photography-business-insurance">Insurance</BlogLink>:</strong> general liability and equipment coverage, plus drone liability for aerial
               work. Get quotes for your own situation; prices vary widely.
             </li>
             <li>
@@ -230,7 +230,7 @@ export const article: BlogArticle = {
               <Ext href={STRIPE_PRICING}>standard pricing</Ext> is 2.9% + 30¢ per successful US card charge.
             </li>
             <li>
-              <strong>Self-employment tax:</strong> 15.3% (12.4% Social Security and 2.9% Medicare) on net earnings
+              <strong><BlogLink slug="photography-business-tax-deductions">Self-employment tax</BlogLink>:</strong> 15.3% (12.4% Social Security and 2.9% Medicare) on net earnings
               from self-employment, according to the <Ext href={IRS_SE_TAX}>IRS</Ext>, on top of income tax. The IRS
               also expects <Ext href={IRS_ESTIMATED}>estimated tax payments</Ext> during the year if you expect to owe
               $1,000 or more.
@@ -265,7 +265,7 @@ export const article: BlogArticle = {
           <ul>
             <li>
               <strong>Raise the average order.</strong> Packages with drone, video or twilight in the middle tier, and
-              add-ons such as property websites and social posts, earn more per drive.
+              <BlogLink slug="how-to-upsell-real-estate-agents">add-ons</BlogLink> such as property websites and social posts, earn more per drive.
             </li>
             <li>
               <strong>Charge travel by distance.</strong> A fee beyond a free zone keeps long drives from eating the
@@ -276,7 +276,7 @@ export const article: BlogArticle = {
               The guide on <BlogLink slug="how-to-get-real-estate-photography-clients">getting real estate photography clients</BlogLink> covers how to win them.
             </li>
             <li>
-              <strong>Cut unpaid admin time.</strong> Quoting by text, chasing invoices and re-sending download links
+              <strong>Cut <BlogLink slug="real-estate-photography-automation">unpaid admin time</BlogLink>.</strong> Quoting by text, chasing invoices and re-sending download links
               are hours you can&apos;t bill.
             </li>
             <li>
@@ -289,7 +289,7 @@ export const article: BlogArticle = {
               ShootPortal&apos;s analytics show revenue against the prior period, counted from payments received or
               invoices issued, revenue charts by day, week or month, projects by service and your pipeline from new
               request to awaiting payment. You can import past payments from a Stripe or spreadsheet CSV (Square,
-              PayPal, QuickBooks) so last year counts too. It isn&apos;t full accounting: keep QuickBooks or Xero for
+              PayPal, QuickBooks) so last year counts too. It isn&apos;t full accounting: keep <BlogLink slug="photography-accounting-software">QuickBooks or Xero</BlogLink> for
               the books. See <SiteLink href="/photography-business-analytics">photography business analytics</SiteLink>.
             </p>
           </ProductCallout>

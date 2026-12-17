@@ -183,7 +183,7 @@ export const article: BlogArticle = {
             ]}
           />
           <p>
-            An illustrative example: a $300 listing shoot, $45 of outsourced editing, about $15 in card fees and admin,
+            An illustrative example: a $300 listing shoot, $45 of <BlogLink slug="outsourcing-real-estate-photo-editing">outsourced editing</BlogLink>, about $15 in card fees and admin,
             and a target of $90 for overhead and profit leaves $150 for the shooter. If the shoot and drive take 2.5
             hours, that is $60 an hour. These numbers are assumptions to show the method, not market rates. The same
             math works for video: the{" "}
@@ -226,7 +226,7 @@ export const article: BlogArticle = {
           </p>
           <Callout tone="warning" title="Not tax or legal advice">
             States apply their own tests for unemployment insurance and wage laws, and some are stricter than the IRS.
-            Talk to an accountant or employment lawyer in your state before you bring on regular help.
+            Talk to an accountant or employment lawyer in your state before you <BlogLink slug="hire-train-real-estate-photographers">bring on regular help</BlogLink>.
           </Callout>
         </>
       ),
@@ -246,7 +246,7 @@ export const article: BlogArticle = {
             Employees go through payroll with a W-4 and W-2 instead.
           </p>
           <p>
-            Put the terms in a short written agreement. Use this checklist:
+            Put the terms in a <BlogLink slug="photographer-contractor-agreement">short written agreement</BlogLink>. Use this checklist:
           </p>
           <ChecklistCard
             groups={[
@@ -288,7 +288,7 @@ export const article: BlogArticle = {
           />
           <p>
             Copyright needs its own line. An employee&apos;s photos taken as part of their regular duties are a work
-            made for hire owned by the employer, but a contractor usually owns the copyright in the photos they take,
+            made for hire owned by the employer, but a contractor usually <BlogLink slug="real-estate-photo-copyright">owns the copyright</BlogLink> in the photos they take,
             and a transfer generally must be in writing and signed, per the US Copyright Office&apos;s{" "}
             <Ext href={COPYRIGHT_CIRC1}>Copyright Basics</Ext>. The{" "}
             <BlogLink slug="photography-contract-template">photography contract template</BlogLink> explains the
@@ -317,7 +317,7 @@ export const article: BlogArticle = {
             <p>
               ShootPortal&apos;s <SiteLink href="/team-scheduling-and-pay">team scheduling and pay</SiteLink> sets pay
               plans by the hour, shoot, service, percent, drive time or mileage, with pay periods, statements, pay stub
-              PDFs and CSV exports for QuickBooks and Gusto. Staff see their own pay.
+              PDFs and CSV exports for <BlogLink slug="quickbooks-for-photographers">QuickBooks</BlogLink> and Gusto. Staff see their own pay.
             </p>
             <p>
               Limits: it covers photographers assigned to shoots (one per shoot), not editors, so pay a ride-along

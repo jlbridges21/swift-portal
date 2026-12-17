@@ -193,7 +193,7 @@ export const article: BlogArticle = {
             The catch, per the IRS page on{" "}
             <Ext href={IRS_S_CORP_COMP}>S corporation compensation</Ext>: an S corporation must pay a shareholder-employee
             reasonable compensation for their services before taking non-wage distributions. That means running payroll,
-            filing a separate return and paying for more bookkeeping. Whether the savings beat those costs depends on
+            filing a separate return and paying for <BlogLink slug="photography-accounting-software">more bookkeeping</BlogLink>. Whether the savings beat those costs depends on
             your profit, your state and your salary, so get a CPA to run your numbers before you file Form 2553.
           </p>
         </>
@@ -248,7 +248,7 @@ export const article: BlogArticle = {
             items={[
               {
                 title: "Check your name and file with your state",
-                body: "Search your state's business registry, then file the articles of organization (some states call it a certificate of formation) and pay the fee.",
+                body: (<>Search your state&apos;s business registry (our <BlogLink slug="photography-business-name-ideas">photography business name ideas</BlogLink> guide shows how to check a name), then file the articles of organization (some states call it a certificate of formation) and pay the fee.</>),
               },
               {
                 title: "Write an operating agreement",
@@ -295,7 +295,7 @@ export const article: BlogArticle = {
           />
           <ProductCallout title="Put the LLC's name on every quote, invoice and W-9">
             <p>
-              ShootPortal sends branded quotes and invoices under your business name, takes card payments (and ACH, if
+              ShootPortal sends <BlogLink slug="photography-estimate-software">branded quotes</BlogLink> and invoices under your business name, takes card payments (and ACH, if
               your Stripe account has it turned on) into your own Stripe account, and generates your W-9 to send through an encrypted link.
             </p>
           </ProductCallout>

@@ -18,7 +18,7 @@ import {
 } from "@/lib/analytics/drill";
 import { loadConversionSummary } from "@/lib/analytics/conversions";
 import { loadPartnerLabel } from "@/lib/analytics/report-data";
-import { getArticle } from "@/lib/blog/registry";
+import { getArticleAnyStatus } from "@/lib/blog/registry";
 import { consoleDay } from "@/lib/platform-time";
 import { cn } from "@/lib/utils";
 import { AnalyticsPageHeader } from "@/components/platform/analytics/page-header";
@@ -80,7 +80,7 @@ export default async function SignupsPage({ searchParams }: { searchParams: Prom
   if (f.event) chips.push({ label: eventText(f.event), remove: href({ event: null }) });
   if (f.date) chips.push({ label: `On ${consoleDay(`${f.date}T12:00:00Z`)}`, remove: href({ date: null }) });
   if (f.channel) chips.push({ label: `Source: ${channelName(f.channel)}${f.model === "last" ? " (last touch)" : ""}`, remove: href({ channel: null, model: null }) });
-  if (f.article) chips.push({ label: `Read: ${getArticle(f.article)?.title ?? f.article}`, remove: href({ article: null }) });
+  if (f.article) chips.push({ label: `Read: ${getArticleAnyStatus(f.article)?.title ?? f.article}`, remove: href({ article: null }) });
   if (f.partner) chips.push({ label: `Partner: ${partnerLabel ?? "Referred by a partner"}`, remove: href({ partner: null }) });
 
   const conversionCards: { label: string; event: string; definition: string; accent?: boolean }[] = [

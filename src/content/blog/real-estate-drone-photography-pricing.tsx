@@ -82,7 +82,7 @@ export const article: BlogArticle = {
         commercial listings are quoted higher, per project.
       </p>
       <p>
-        I&apos;m Jackson, a Part 107 pilot and real estate photographer on the Gulf Coast of Alabama. This guide shows the
+        I&apos;m Jackson, a <BlogLink slug="how-to-get-part-107-license">Part 107 pilot</BlogLink> and real estate photographer on the Gulf Coast of Alabama. This guide shows the
         published numbers with their sources, then how to turn them into a price for each kind of listing: aerials as an
         add-on or on their own, photos or video, large lots and commercial property, travel and airspace time, and what
         to put in the package. For drone pricing beyond real estate (inspections, events, mapping), see{" "}
@@ -222,7 +222,7 @@ export const article: BlogArticle = {
         <>
           <p>
             Aerial stills and aerial video take about the same time in the air. The difference is the edit. Stills need
-            color, verticals and sometimes sky work; video needs clip selection, stabilization checks, color matching,
+            color, verticals and sometimes <BlogLink slug="sky-replacement-real-estate">sky work</BlogLink>; video needs clip selection, stabilization checks, color matching,
             music and an export for each format the agent wants.
           </p>
           <ul>
@@ -235,8 +235,8 @@ export const article: BlogArticle = {
               video. Cheaper than a finished film, and easy to add.
             </li>
             <li>
-              <strong>Finished aerial video:</strong> price the edit separately in your head and state the length, music
-              licensing and revision rounds. Thumbtack&apos;s example of $400 to $450 for a 60 to 90 second edited clip is
+              <strong>Finished aerial video:</strong> price the edit separately in your head and state the length, <BlogLink slug="royalty-free-music-real-estate-video">music
+              licensing</BlogLink> and revision rounds. Thumbtack&apos;s example of $400 to $450 for a 60 to 90 second edited clip is
               a useful reference point.
             </li>
             <li>
@@ -254,7 +254,7 @@ export const article: BlogArticle = {
       body: () => (
         <>
           <p>
-            Large lots and commercial property break a flat package. There are more angles to capture, more flight time,
+            <BlogLink slug="commercial-drone-photography-pricing">Large lots and commercial property</BlogLink> break a flat package. There are more angles to capture, more flight time,
             more coordination with owners or tenants, and often a longer edit. Quote these per project.
           </p>
           <ul>
@@ -275,7 +275,7 @@ export const article: BlogArticle = {
           </ul>
           <Callout tone="note" title="Usage rights matter more on commercial work">
             <p>
-              Brokers and owners may use commercial aerials in ads and leasing materials for years. Say on the quote who
+              Brokers and owners may use <BlogLink slug="commercial-real-estate-photography">commercial aerials</BlogLink> in ads and leasing materials for years. Say on the quote who
               can use the images and for what, and price wider usage accordingly.
             </p>
           </Callout>
@@ -300,7 +300,7 @@ export const article: BlogArticle = {
           <h3>Airspace authorization</h3>
           <p>
             Many listings sit in{" "}
-            <BlogLink slug="drone-airspace-classes">controlled airspace near airports</BlogLink>. Under Part 107 you need an
+            <BlogLink slug="drone-airspace-classes">controlled airspace near airports</BlogLink>. Under <BlogLink slug="how-to-get-part-107-license">Part 107</BlogLink> you need an
             authorization to fly there. The FAA&apos;s <Ext href={FAA_LAANC}>LAANC</Ext> system gives near real-time
             approvals in many areas below the published altitude limits, and its further coordination requests can ask
             for more, with at least 72 hours&apos; notice. Where LAANC isn&apos;t available, the{" "}

@@ -295,7 +295,7 @@ export const article: BlogArticle = {
         <>
           <p>
             Yes. According to the FAA&apos;s <Ext href={FAA_REGISTER}>registration page</Ext>, every drone flown under Part
-            107 must be registered in <Ext href={FAADRONEZONE}>FAADroneZone</Ext>, whatever its weight. The only drones
+            107 <BlogLink slug="how-to-register-drone-faa">must be registered</BlogLink> in <Ext href={FAADRONEZONE}>FAADroneZone</Ext>, whatever its weight. The only drones
             exempt from registration are those 0.55 pounds (250 grams) or less flown purely for recreation.
           </p>
           <ul>
@@ -314,7 +314,7 @@ export const article: BlogArticle = {
       body: () => (
         <>
           <p>
-            Any drone that must be registered must also comply with Remote ID, which broadcasts identification and location
+            Any drone that must be registered must also <BlogLink slug="remote-id-drone-requirements">comply with Remote ID</BlogLink>, which broadcasts identification and location
             in flight. The FAA&apos;s <Ext href={FAA_REMOTE_ID}>Remote ID page</Ext> lists three ways to comply:
           </p>
           <ul>
@@ -338,7 +338,7 @@ export const article: BlogArticle = {
         <>
           <p>
             Under <Ext href={ECFR_107_65}>14 CFR 107.65</Ext>, you can only act as remote pilot in command if, within the
-            previous 24 calendar months, you passed the initial knowledge test or completed recurrent training. The FAA&apos;s{" "}
+            previous 24 calendar months, you passed the initial knowledge test or <BlogLink slug="part-107-recurrent-training">completed recurrent training</BlogLink>. The FAA&apos;s{" "}
             <Ext href={ALC_677}>Part 107 Small UAS Recurrent course (ALC-677)</Ext> is online and free. Set a reminder a
             couple of months before your 24 months run out. More in the glossary entry on{" "}
             <SiteLink href="/glossary#recurrent-training">recurrent training</SiteLink>.

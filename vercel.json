@@ -59,6 +59,10 @@
       "schedule": "30 17 * * *"
     },
     {
+      "path": "/api/cron/blog-publish",
+      "schedule": "10 12 * * *"
+    },
+    {
       "path": "/api/cron/search-discovery",
       "schedule": "*/10 * * * *"
     },

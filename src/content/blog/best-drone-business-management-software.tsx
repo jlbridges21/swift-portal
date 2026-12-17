@@ -30,7 +30,7 @@ export const article: BlogArticle = {
   authorId: "jackson-bridges",
   publishedAt: "2026-10-15",
   updatedAt: "2026-12-16",
-  factsVerifiedAt: "2026-12-03",
+  factsVerifiedAt: "2026-12-16",
   primaryKeyword: "best drone business management software",
   secondaryKeywords: [
     "drone photography business software",
@@ -135,7 +135,7 @@ export const article: BlogArticle = {
           <FreeResourceCallout tool="drone-pricing" note="Price a drone photo or video job, travel included, in three steps and download a branded quote." />
           <h3>Weather moves the calendar</h3>
           <p>
-            Wind, rain, and low ceilings reschedule drone shoots far more often than they reschedule a headshot
+            <BlogLink slug="drone-wind-limits">Wind, rain, and low ceilings</BlogLink> reschedule drone shoots far more often than they reschedule a headshot
             session. Every reschedule means re-confirming with the client, sometimes with a site contact too, and
             keeping your own calendar honest so a postponed job doesn&apos;t collide with the next one.
           </p>
@@ -197,7 +197,7 @@ export const article: BlogArticle = {
           <h3>Flight operations and compliance</h3>
           <p>
             <Ext href="https://help.aloft.ai/en/articles/10058474-aloft-faa-approved-laanc-b4ufly-services">Aloft</Ext>{" "}
-            is an FAA-approved LAANC service supplier, and Aloft says its Air Control app is free for individual pilots
+            is an <BlogLink slug="best-laanc-apps">FAA-approved LAANC service supplier</BlogLink>, and Aloft says its Air Control app is free for individual pilots
             for LAANC authorizations, advisories, weather, checklists, and flight logging.{" "}
             <Ext href="https://airdata.com/pricing">AirData</Ext> focuses on flight logs, battery health, and
             maintenance, with a free plan and paid plans from $2.99/month up to Pro at $14.99/month.{" "}
@@ -208,7 +208,7 @@ export const article: BlogArticle = {
           <p>
             <Ext href="https://www.dronedeploy.com/pricing">DroneDeploy</Ext> (Flight &amp; Analysis listed at
             $4,188/year for individuals) and <Ext href="https://www.pix4d.com/pricing">Pix4D</Ext> (PIX4Dmatic from
-            $125/month) turn your captures into orthomosaics, 3D models, and measurements. They&apos;re where the
+            $125/month) turn your captures into <BlogLink slug="drone-mapping-software">orthomosaics, 3D models, and measurements</BlogLink>. They&apos;re where the
             deliverable gets made, not where the client relationship lives.
           </p>
           <h3>Business management</h3>
@@ -233,19 +233,19 @@ export const article: BlogArticle = {
             <Ext href="https://www.faa.gov/uas/commercial_operators/become_a_drone_pilot">FAA</Ext>, anyone flying a
             drone under 55 pounds for work or business operates under Part 107 and needs a Remote Pilot Certificate.
             Getting one means passing the initial knowledge exam, completing FAA Form 8710-13 in IACRA, and clearing a
-            TSA security background check. The FAA also requires recurrent online training every 24 calendar months.
+            TSA security background check. The FAA also requires <BlogLink slug="part-107-recurrent-training">recurrent online training</BlogLink> every 24 calendar months.
           </p>
           <p>
             On the aircraft side, the FAA says Part 107 registration costs $5 and is valid for three years, the
-            registration number must be marked on the drone, and drones that require registration must broadcast
-            Remote ID (unless flown within a FRIA). For controlled airspace near airports,{" "}
+            registration number must be marked on the drone, and drones that require registration must <BlogLink slug="remote-id-drone-requirements">broadcast
+            Remote ID</BlogLink> (unless flown within a FRIA). For controlled airspace near airports,{" "}
             <Ext href="https://www.faa.gov/uas/getting_started/laanc">LAANC</Ext> provides near-real-time
             authorizations through FAA-approved suppliers, but the FAA is explicit that LAANC covers airspace
             authorizations only. You still check NOTAMs and weather.
           </p>
           <Callout tone="note" title="Where each record belongs">
             <p>
-              Keep flight logs, airspace authorizations, and maintenance in your flight-ops app. Keep the client, the
+              <BlogLink slug="drone-flight-log-apps">Keep flight logs</BlogLink>, airspace authorizations, and maintenance in your flight-ops app. Keep the client, the
               quote, the shoot date, the files, and the payment in your business software. Mixing the two in one
               spreadsheet is how things go missing at tax time or when a client asks for proof of when a site was
               flown.
@@ -297,8 +297,8 @@ export const article: BlogArticle = {
           </p>
           <h3>Deposits and payment tied to delivery</h3>
           <p>
-            Deposits protect you from cancellations on jobs that block a whole day. Holding downloads until the final
-            balance is paid protects you from the long tail of unpaid invoices.
+            Deposits protect you from cancellations on jobs that block a whole day. <BlogLink slug="get-paid-before-delivering-real-estate-photos">Holding downloads until the final
+            balance is paid</BlogLink> protects you from the long tail of unpaid invoices.
           </p>
           <h3>Delivery built for drone deliverables</h3>
           <p>
@@ -314,7 +314,7 @@ export const article: BlogArticle = {
           <h3>Structured revision feedback</h3>
           <p>
             For video, time-stamped comments are the difference between one revision round and three. Many pilots pay
-            for Dropbox Replay or Frame.io just for this, then still send the invoice and the final files from
+            for <BlogLink slug="frame-io-alternatives">Dropbox Replay or Frame.io</BlogLink> just for this, then still send the invoice and the final files from
             somewhere else. For stills and maps, per-item approve-or-request-changes beats a long email.
           </p>
           <ProductCallout title="Video review on the same project as the invoice">
@@ -380,7 +380,7 @@ export const article: BlogArticle = {
                 <No key="c" />,
               ],
               ["Dronedesk", "Drone ops + business", "See official pricing", "Not stated", "Not stated", "Not stated", "Not stated", "Not stated", <Yes key="d" />],
-              ["HoneyBook", "Creative CRM", "$29/mo billed annually", "Not stated", <No key="f">Via Pic-Time integration</No>, "Not stated", "Not stated", <No key="f2">No native delivery</No>, <No key="g" />],
+              ["HoneyBook", "Creative CRM", "$29/mo billed annually", "Not stated", <Yes key="f">Native galleries since July 2026</Yes>, "Not stated", "Not stated", <Yes key="f2">Photo galleries (July 2026)</Yes>, <No key="g" />],
               ["Dubsado", "Creative CRM", "$335/yr", "Not stated", "Not stated", "Not stated", "Not stated", "Not stated", <No key="j" />],
               ["Studio Ninja", "Photography CRM", "See official pricing", "Not stated", <No key="l">Via integrations</No>, "Not stated", <No key="l1" />, <No key="l2">No native delivery</No>, <No key="m" />],
               ["Jobber", "Field service", "$29/mo billed annually", "Not stated", <No key="o" />, "Not stated", <No key="o1" />, <No key="o2">No media delivery</No>, <No key="p" />],
@@ -530,7 +530,7 @@ export const article: BlogArticle = {
               "QuickBooks Online from Essentials",
             ]}
             cons={[
-              "No native galleries or media delivery (Pic-Time integration instead)",
+              "Photo galleries are new (July 2026); no video review or MLS-size delivery",
               "Automations and the scheduler start on Essentials",
               "Nothing drone- or location-specific, such as travel fees by distance",
             ]}

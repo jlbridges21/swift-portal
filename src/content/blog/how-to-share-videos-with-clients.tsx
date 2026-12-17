@@ -105,12 +105,12 @@ export const article: BlogArticle = {
           <h3>2. Delivery: &quot;here are your files&quot;</h3>
           <p>
             The approved video goes out as the original export, with the formats the client asked for, such as a
-            horizontal MLS cut, a vertical social cut, and a branded and unbranded version. Here you care about full
+            horizontal MLS cut, a <BlogLink slug="real-estate-reels-vertical-video">vertical social cut</BlogLink>, and a branded and unbranded version. Here you care about full
             quality, a link that still works next month, and, if you want, downloads that wait for payment.
           </p>
           <p>
             Most problems come from using one tool for both. A YouTube link is great for watching and useless for a
-            master file. A WeTransfer link carries the master but expires and collects no feedback. Pick a review tool
+            master file. A <BlogLink slug="wetransfer-alternatives-for-photographers">WeTransfer link</BlogLink> carries the master but expires and collects no feedback. Pick a review tool
             and a delivery method on purpose, or one platform that does both.
           </p>
           <Figure caption="Conceptual diagram: a review loop of comments, fixes and new versions, ending in an approval and the final delivery.">
@@ -278,7 +278,7 @@ export const article: BlogArticle = {
           <Callout tone="tip" title="Ask before you post">
             <p>
               Agreeing up front on who owns the video and where you may show it avoids awkward requests later. Write
-              your portfolio and social rights into the proposal or usage terms.
+              your portfolio and social rights into the proposal or <BlogLink slug="photography-contract-template">usage terms</BlogLink>.
             </p>
           </Callout>
         </>
@@ -340,8 +340,8 @@ export const article: BlogArticle = {
             </li>
             <li>
               <strong>Name every file.</strong> Address, cut and format, for example{" "}
-              <code>123-gulf-shore_60s_16x9_unbranded.mp4</code>. Agents upload to different places, and the MLS
-              often needs the unbranded cut (see{" "}
+              <code>123-gulf-shore_60s_16x9_unbranded.mp4</code>. Agents upload to different places, and the <BlogLink slug="mls-photo-rules">MLS
+              often needs the unbranded cut</BlogLink> (see{" "}
               <SiteLink href="/glossary#branded-unbranded">branded and unbranded media</SiteLink>).
             </li>
             <li>

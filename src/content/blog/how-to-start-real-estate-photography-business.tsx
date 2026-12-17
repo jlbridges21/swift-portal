@@ -130,7 +130,7 @@ export const article: BlogArticle = {
               product. Next-day delivery is a common expectation.
             </li>
             <li>
-              <strong>Room to grow revenue per listing.</strong> Aerials, video, twilight, floor plans, 3D tours and
+              <strong>Room to grow revenue per listing.</strong> Aerials, video, twilight, <BlogLink slug="how-to-make-floor-plans-real-estate">floor plans</BlogLink>, 3D tours and
               listing marketing (a property website, social posts, a flyer) all sell on top of the photos.
             </li>
             <li>
@@ -236,7 +236,7 @@ export const article: BlogArticle = {
             note="Buying ahead of demand ties up cash that does more good in marketing during your first months."
           />
           <p>
-            For aerials, the drone is the easy purchase. The certificate, registration and Remote ID rules take longer,
+            For aerials, the drone is the easy purchase. The certificate, registration and <BlogLink slug="remote-id-drone-requirements">Remote ID rules</BlogLink> take longer,
             and our{" "}
             <BlogLink slug="how-to-start-drone-photography-business">drone business guide</BlogLink> walks through them
             with links to the FAA&apos;s own pages.
@@ -285,7 +285,7 @@ export const article: BlogArticle = {
           <h3>Twilight</h3>
           <p>
             <BlogLink slug="twilight-real-estate-photography">Twilight exteriors</BlogLink>, shot just after sunset with interior lights on, are a popular premium add-on. Real
-            twilight means scheduling around sunset; virtual twilight edits a daytime photo. Offer whichever you can
+            twilight means scheduling around sunset; <BlogLink slug="day-to-dusk-photoshop">virtual twilight edits a daytime photo</BlogLink>. Offer whichever you can
             deliver consistently.
           </p>
           <h3>Edit in-house or outsource?</h3>
@@ -381,8 +381,7 @@ export const article: BlogArticle = {
           <FreeResourceCallout tool="real-estate-pricing" />
           <h3>Handle the business basics</h3>
           <p>
-            Before the first paid job, decide on a <BlogLink slug="llc-for-photographers">business structure</BlogLink>, pick a name (see <BlogLink slug="photography-business-name-ideas">photography business name ideas</BlogLink>), open a separate bank account, get liability
-            insurance (many brokerages and sellers expect it), and write simple terms: what&apos;s included, revision
+            Before the first paid job, decide on a <BlogLink slug="llc-for-photographers">business structure</BlogLink>, pick a name (see <BlogLink slug="photography-business-name-ideas">photography business name ideas</BlogLink>), open a separate bank account, get <BlogLink slug="photography-business-insurance">liability insurance</BlogLink> (many brokerages and sellers expect it), and write simple terms: what&apos;s included, revision
             limits, rescheduling, cancellation, payment timing and image usage. Rules and taxes vary by state, so treat
             this as a list of questions for an accountant, not legal advice.
           </p>
@@ -537,7 +536,7 @@ export const article: BlogArticle = {
           </p>
           <h3>4. Payments to your own account</h3>
           <p>
-            Decide your payment policy before your first job: pay at booking, deposit then balance, or pay before
+            Decide your payment policy before your first job: pay at booking, <BlogLink slug="collect-deposits-online-photographers">deposit then balance</BlogLink>, or pay before
             download. Online payment removes most of the chasing, especially when downloads unlock automatically once
             the agent pays. In ShootPortal, agents pay by card, wallet or optional ACH through Stripe, straight to your
             own account, and ShootPortal takes 0% of what they pay. Our guide on{" "}
@@ -640,7 +639,7 @@ export const article: BlogArticle = {
               Coming Soon to Sold and an unbranded switch for MLS use.
             </li>
             <li>
-              <strong>Social Media Kit:</strong> 5 posts, 3 Stories, a carousel of up to 10 slides and a print flyer
+              <strong>Social Media Kit:</strong> 5 posts, 3 Stories, a carousel of up to 10 slides and a <BlogLink slug="photographer-marketing-flyer-templates">print flyer</BlogLink>
               with a QR code, downloaded as a ZIP.
             </li>
           </ul>
@@ -695,7 +694,7 @@ export const article: BlogArticle = {
           </Figure>
           <h3>Adding a second shooter or editor</h3>
           <p>
-            A second photographer only works if your style is written down: a shot list per package, settings,
+            A <BlogLink slug="hire-train-real-estate-photographers">second photographer</BlogLink> only works if your style is written down: a shot list per package, settings,
             composition rules and an editing guide. Give each person access only to what they need. In ShootPortal,
             staff accounts are not limited, with more than two dozen permissions and presets, assignments per project,
             per-photographer availability so booking gives each open time to the best-placed photographer, and team pay

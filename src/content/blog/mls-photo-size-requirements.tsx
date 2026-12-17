@@ -262,7 +262,7 @@ export const article: BlogArticle = {
       body: () => (
         <>
           <p>
-            Size gets a photo uploaded; content rules keep it there. The rules we found fall into four groups:
+            Size gets a photo uploaded; <BlogLink slug="mls-photo-rules">content rules</BlogLink> keep it there. The rules we found fall into four groups:
           </p>
           <ul>
             <li>
@@ -275,7 +275,7 @@ export const article: BlogArticle = {
               only in the background.
             </li>
             <li>
-              <strong>Altered images.</strong> Canopy requires a visible label on virtually staged or AI-enhanced
+              <strong>Altered images.</strong> Canopy requires a visible label on <BlogLink slug="virtual-staging-for-real-estate-photographers">virtually staged</BlogLink> or AI-enhanced
               photos, and ARMLS requires a disclosure watermark plus the original unaltered image.
             </li>
             <li>
@@ -356,7 +356,7 @@ export const article: BlogArticle = {
       answer: (
         <p>
           Usually because the photo was smaller than the size the MLS displays, or it was compressed twice. Upload at
-          least the MLS&apos;s recommended minimum (Canopy says 2048 x 1536), export once from the edited file, and
+          least the MLS&apos;s recommended minimum (Canopy says 2048 x 1536), <BlogLink slug="how-to-edit-real-estate-photos-lightroom">export once from the edited file</BlogLink>, and
           avoid re-saving JPEGs.
         </p>
       ),
@@ -369,7 +369,7 @@ export const article: BlogArticle = {
         <p>
           Generally no. CRMLS treats logos, signs and contact details as prohibited branding, REcolorado removes photos
           with company logos, and ARMLS allows no watermarks except its own. Deliver MLS-size files without any
-          watermark.
+          <BlogLink slug="how-to-watermark-photos-for-clients">watermark</BlogLink>.
         </p>
       ),
     },

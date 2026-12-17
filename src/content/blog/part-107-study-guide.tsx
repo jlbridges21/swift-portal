@@ -154,11 +154,11 @@ export const article: BlogArticle = {
           <h3>Regulations</h3>
           <p>
             Read <Ext href={ECFR_PART_107}>Part 107</Ext> itself; it is short. Know the numbers cold: the 400-foot
-            altitude limit and its structure exception, 100 mph (87 knots) maximum groundspeed, 3 statute miles of
+            <BlogLink slug="drone-altitude-limit-400-feet">altitude limit</BlogLink> and its structure exception, 100 mph (87 knots) maximum groundspeed, 3 statute miles of
             visibility, and 500 feet below and 2,000 feet horizontally from clouds, all in{" "}
             <Ext href={ECFR_107_51}>14 CFR 107.51</Ext>. Then the paperwork rules: reporting an accident within 10
-            calendar days (<Ext href={ECFR_107_9}>14 CFR 107.9</Ext>), recency every 24 calendar months, and what changes
-            at night and during civil twilight. The <SiteLink href="/glossary#part-107">Part 107</SiteLink> glossary entry
+            calendar days (<Ext href={ECFR_107_9}>14 CFR 107.9</Ext>), recency every 24 calendar months (<BlogLink slug="part-107-recurrent-training">recurrent training</BlogLink>), and what changes
+            at night and during civil twilight (see <BlogLink slug="part-107-night-flying-rules">Part 107 night flying</BlogLink>). The <SiteLink href="/glossary#part-107">Part 107</SiteLink> glossary entry
             is a one-paragraph refresher.
           </p>
           <h3>Airspace and requirements</h3>
@@ -303,7 +303,7 @@ export const article: BlogArticle = {
             <li>
               <Ext href={FAA_STUDY_GUIDE}>Remote Pilot, Small Unmanned Aircraft Systems Study Guide (FAA-G-8082-22)</Ext>:
               the core textbook, organized by knowledge area. It dates from 2016, so pair it with the current rule text for
-              newer topics such as night operations, operations over people and Remote ID.
+              newer topics such as night operations, <BlogLink slug="drone-operations-over-people">operations over people</BlogLink> and <BlogLink slug="remote-id-drone-requirements">Remote ID</BlogLink>.
             </li>
             <li>
               <Ext href={FAA_ACS}>Remote Pilot Airman Certification Standards (FAA-S-ACS-10B)</Ext>: the topic list and
@@ -340,7 +340,7 @@ export const article: BlogArticle = {
           </p>
           <h3>1. Flying near a tall building</h3>
           <p>
-            You&apos;re photographing a 180-foot condo tower and stay within 400 feet of it horizontally. Without a waiver,
+            You&apos;re photographing a 180-foot condo tower and stay within 400 feet of it horizontally. Without a <BlogLink slug="part-107-waiver-how-to-apply">Part 107 waiver</BlogLink>,
             what is the highest you may fly? A) 400 feet AGL. B) 580 feet AGL. C) 500 feet AGL.
           </p>
           <p>

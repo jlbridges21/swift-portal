@@ -262,7 +262,7 @@ export const article: BlogArticle = {
             </li>
           </ul>
           <p>
-            The MLS-size option matters for listing work. Agents upload to an MLS with its own size rules, and a ready
+            The <BlogLink slug="mls-photo-size-requirements">MLS-size option</BlogLink> matters for listing work. Agents upload to an MLS with its own size rules, and a ready
             2048px set saves them resizing, while the full-size files go to print and the brokerage.
           </p>
         </>
@@ -318,7 +318,7 @@ export const article: BlogArticle = {
               <strong>Picdrop</strong> lists your own branding from Pro. Its pages don&apos;t mention custom domains.
             </li>
             <li>
-              <strong>Pic-Time</strong> lists logo and watermarks from Beginner, and a custom domain from Professional.
+              <strong>Pic-Time</strong> lists logo and <BlogLink slug="how-to-watermark-photos-for-clients">watermarks</BlogLink> from Beginner, and a custom domain from Professional.
             </li>
             <li>
               <strong>ShootPortal</strong> puts your logo and colors on the portal, invoices and emails, with your own
@@ -326,7 +326,7 @@ export const article: BlogArticle = {
             </li>
           </ul>
           <p>
-            I started ShootPortal partly because delivering listing photos from a shared Google Drive folder looked
+            I started ShootPortal partly because delivering listing photos from a <BlogLink slug="google-drive-alternative-for-photographers">shared Google Drive folder</BlogLink> looked
             unprofessional next to the quality of the photos. A branded gallery or portal fixes that, whichever you pick.
           </p>
         </>
@@ -365,7 +365,7 @@ export const article: BlogArticle = {
           </p>
           <ProductCallout title="Send your next listing gallery with downloads that unlock once the balance is paid">
             <p>
-              Upload the finals to the project, and the client opens a branded portal with no account. They approve or
+              Upload the finals to the project, and the client opens a <BlogLink slug="how-to-create-photography-client-portal">branded portal</BlogLink> with no account. They approve or
               flag each deliverable, comment on video at the exact second, pay by card or wallet through your Stripe
               account (ShootPortal takes 0%; Stripe&apos;s fees apply), and download full-size, MLS-size or a ZIP.
             </p>

@@ -102,7 +102,7 @@ export const article: BlogArticle = {
           <p>
             Aerials answer the questions ground photos can&apos;t: how big is the lot, what is next door, and how far is
             it to the water, the park or downtown. Heights below are starting points to adjust for the house and its
-            surroundings, always within the 400-foot limit in{" "}
+            surroundings, always within the <BlogLink slug="drone-altitude-limit-400-feet">400-foot limit</BlogLink> in{" "}
             <Ext href={ECFR_107_51}>14 CFR 107.51</Ext>.
           </p>
           <ComparisonTable
@@ -204,7 +204,7 @@ export const article: BlogArticle = {
       body: () => (
         <>
           <p>
-            A bright sky and a shaded front porch rarely fit in one exposure. Automatic exposure bracketing (AEB) solves
+            A bright sky and a shaded front porch rarely fit in one exposure. Automatic exposure bracketing (AEB), the basis of <BlogLink slug="hdr-real-estate-photography">HDR real estate photography</BlogLink>, solves
             it: DJI&apos;s <Ext href={DJI_AIR3S}>Air 3S</Ext> and <Ext href={DJI_MINI4}>Mini 4 Pro</Ext> both shoot 3, 5
             or 7 frames at 0.7 EV steps. Five frames at 0.7 EV cover 2.8 stops, which handles most daylight exteriors.
           </p>
@@ -260,7 +260,7 @@ export const article: BlogArticle = {
                 title: "At booking",
                 items: [
                   <>
-                    Check the address in the FAA&apos;s <Ext href={FAA_B4UFLY}>B4UFLY</Ext> app or a LAANC app for
+                    Check the address in the FAA&apos;s <Ext href={FAA_B4UFLY}>B4UFLY</Ext> app or <BlogLink slug="best-laanc-apps">a LAANC app</BlogLink> for
                     controlled airspace.
                   </>,
                   <>
@@ -276,9 +276,9 @@ export const article: BlogArticle = {
               {
                 title: "Weather",
                 items: [
-                  <>Compare forecast wind and gusts with your drone&apos;s rated wind resistance, and fly well below it.</>,
+                  <>Compare <BlogLink slug="drone-wind-limits">forecast wind and gusts</BlogLink> with your drone&apos;s rated wind resistance, and fly well below it.</>,
                   <>Visibility of at least 3 statute miles and 500 feet below clouds (14 CFR 107.51).</>,
-                  <>Cold shortens battery life; warm batteries before flight.</>,
+                  <><BlogLink slug="drone-battery-care">Cold shortens battery life</BlogLink>; warm batteries before flight.</>,
                 ],
               },
               {
@@ -298,7 +298,7 @@ export const article: BlogArticle = {
                 title: "Aircraft",
                 items: [
                   <>Charged batteries, undamaged props, current firmware, compass and GPS ready.</>,
-                  <>Remote ID broadcasting and your registration number on the aircraft.</>,
+                  <><BlogLink slug="remote-id-drone-requirements">Remote ID</BlogLink> broadcasting and your registration number on the aircraft.</>,
                   <>
                     <SiteLink href="/glossary#return-to-home">Return-to-home</SiteLink> altitude set above the tallest
                     obstacle nearby.
@@ -350,7 +350,7 @@ export const article: BlogArticle = {
           <p>
             Yes, with lighting. Under <Ext href={ECFR_107_29}>14 CFR 107.29</Ext>, flying during civil twilight (the 30
             minutes after official sunset, or before sunrise, outside Alaska) requires anti-collision lighting visible for
-            at least 3 statute miles. Flying after civil twilight ends counts as night, which also requires that you
+            at least 3 statute miles. Flying after civil twilight ends <BlogLink slug="part-107-night-flying-rules">counts as night</BlogLink>, which also requires that you
             completed the initial knowledge test or training after April 6, 2021.
           </p>
           <ul>
@@ -385,7 +385,7 @@ export const article: BlogArticle = {
               mistake in an aerial.
             </li>
             <li>
-              <strong>Keep the sky believable.</strong> If you replace a gray sky, keep the light direction consistent with
+              <strong>Keep the sky believable.</strong> If you <BlogLink slug="sky-replacement-real-estate">replace a gray sky</BlogLink>, keep the light direction consistent with
               the shadows, and tell the agent so they can follow their MLS disclosure rules.
             </li>
             <li>

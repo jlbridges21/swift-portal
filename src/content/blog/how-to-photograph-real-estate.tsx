@@ -226,7 +226,7 @@ export const article: BlogArticle = {
       body: () => (
         <>
           <p>
-            The front exterior is usually the listing&apos;s lead photo, so give it the most care.
+            The <BlogLink slug="exterior-real-estate-photography">front exterior</BlogLink> is usually the listing&apos;s lead photo, so give it the most care.
           </p>
           <ul>
             <li>
@@ -244,14 +244,14 @@ export const article: BlogArticle = {
               <strong>Bracket exteriors too</strong> when the sky is much brighter than the house.
             </li>
             <li>
-              <strong>Cover the outdoor living:</strong> backyard, patio, pool, deck and any view, from the corners like a
+              <strong>Cover the outdoor living:</strong> <BlogLink slug="photograph-pools-outdoor-amenities">backyard, patio, pool, deck</BlogLink> and any view, from the corners like a
               room.
             </li>
           </ul>
           <p>
             Twilight exteriors and aerials are popular add-ons. See the guide to{" "}
             <BlogLink slug="twilight-real-estate-photography">twilight real estate photography</BlogLink> for timing,
-            and remember that flying a drone for paid work falls under the FAA&apos;s{" "}
+            and remember that <BlogLink slug="how-to-get-part-107-license">flying a drone for paid work</BlogLink> falls under the FAA&apos;s{" "}
             <Ext href={FAA_PART_107}>Part 107 rules for commercial operators</Ext>.
           </p>
         </>
@@ -317,7 +317,7 @@ export const article: BlogArticle = {
         <>
           <p>
             Editing should make the photo look like the room on a good day: straight lines, neutral whites, windows that
-            aren&apos;t blown out, and no changes that misrepresent the property. MLS rules on photo editing vary, so
+            aren&apos;t blown out, and no changes that misrepresent the property. <BlogLink slug="mls-photo-rules">MLS rules on photo editing</BlogLink> vary, so
             check yours before removing anything beyond clutter.
           </p>
           <ul>
@@ -325,11 +325,11 @@ export const article: BlogArticle = {
             <li>Correct lens distortion and verticals.</li>
             <li>Set white balance so walls and ceilings read neutral.</li>
             <li>Match exposure and color across the set so rooms feel consistent.</li>
-            <li>Export a full-size version and a smaller web version for the MLS.</li>
+            <li>Export a full-size version and a <BlogLink slug="mls-photo-size-requirements">smaller web version for the MLS</BlogLink>.</li>
           </ul>
           <p>
             Delivery is where many new photographers look less professional than their photos. A shared drive folder
-            works, but agents then have to sort, download and resize. A branded gallery with both sizes ready is faster
+            works, but agents then have to sort, download and resize. A <BlogLink slug="how-to-deliver-real-estate-photos">branded gallery</BlogLink> with both sizes ready is faster
             for them and easier to get paid through.
           </p>
           <ProductCallout title="Edit the brackets and deliver the gallery in one place">

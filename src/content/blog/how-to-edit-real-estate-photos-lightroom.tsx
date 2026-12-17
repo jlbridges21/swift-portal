@@ -73,7 +73,7 @@ export const article: BlogArticle = {
       </p>
       <p>
         The steps below use Lightroom Classic and link to Adobe&apos;s own help pages for each tool. They assume you
-        shot bracketed RAW files on a tripod; if not, start with{" "}
+        <BlogLink slug="real-estate-photography-camera-settings">shot bracketed RAW files</BlogLink> on a tripod; if not, start with{" "}
         <BlogLink slug="hdr-real-estate-photography">HDR real estate photography</BlogLink> for how to shoot the
         brackets.
       </p>
@@ -234,7 +234,7 @@ export const article: BlogArticle = {
             Copy and Paste, Sync, and Auto Sync, which applies each change to every selected photo as you make it.
           </p>
           <p>
-            Save what you repeat on every shoot as presets: an import preset with profile corrections and your camera
+            Save what you repeat on every shoot as <BlogLink slug="lightroom-presets-real-estate">presets</BlogLink>: an import preset with profile corrections and your camera
             profile, a base interior preset, and an exterior preset with Select Sky. Presets are a starting point; every
             room still needs a check for white balance, verticals and windows.
           </p>
@@ -260,7 +260,7 @@ export const article: BlogArticle = {
           <ul>
             <li>
               <strong>Full size:</strong> no resizing, quality 80 to 100, for print, the agent&apos;s website and the
-              property website.
+              <BlogLink slug="how-to-sell-property-websites-to-agents">property website</BlogLink>.
             </li>
             <li>
               <strong>MLS size:</strong> in Image Sizing, choose Long Edge and enter the size your MLS asks for, with

@@ -166,14 +166,14 @@ export const article: BlogArticle = {
             columns={["Service", "What to say in the description"]}
             rows={[
               ["Real estate photography", "Interiors and exteriors, MLS-ready files, your turnaround"],
-              ["Drone photography", "Aerial photos and video, Part 107 certified, areas you fly"],
+              ["Drone photography", <>Aerial photos and video, <BlogLink slug="how-to-get-part-107-license">Part 107 certified</BlogLink>, areas you fly</>],
               ["Real estate video", "Walkthrough films and vertical reels"],
-              ["Twilight photography", "Dusk exteriors, how you schedule them"],
-              ["3D tours and floor plans", "Only if you offer them"],
+              [<BlogLink key="tw" slug="twilight-real-estate-photography">Twilight photography</BlogLink>, "Dusk exteriors, how you schedule them"],
+              [<>3D tours and <BlogLink slug="how-to-make-floor-plans-real-estate">floor plans</BlogLink></>, "Only if you offer them"],
             ]}
           />
           <p>
-            Work out your package prices before you write descriptions. Our{" "}
+            Work out your <BlogLink slug="photography-packages">package prices</BlogLink> before you write descriptions. Our{" "}
             <SiteLink href="/tools/real-estate-photography-pricing-calculator">
               real estate photography pricing calculator
             </SiteLink>{" "}
@@ -200,7 +200,7 @@ export const article: BlogArticle = {
           </ul>
           <p>
             <Ext href={GBP_POSTS}>Posts</Ext> come in three types: updates, offers and events. Updates can include a photo
-            and a button linking to your booking page. Google archives posts older than six months unless you set a date
+            and a button linking to your <BlogLink slug="set-up-booking-system-real-estate-photography">booking page</BlogLink>. Google archives posts older than six months unless you set a date
             range, so an occasional update (a new service, a recent shoot, open dates) keeps the profile looking active.
           </p>
         </>

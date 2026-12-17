@@ -97,7 +97,7 @@ export const article: BlogArticle = {
           <p>
             In practice, the requirement comes from elsewhere: client contracts, property managers, venues and
             sometimes state or local rules. A homeowner&apos;s or <BlogLink slug="photography-business-insurance">general business policy</BlogLink> may exclude aircraft, so
-            don&apos;t assume you&apos;re covered. If you&apos;re still getting licensed, the{" "}
+            don&apos;t assume you&apos;re covered. If you&apos;re still <BlogLink slug="how-to-get-part-107-license">getting licensed</BlogLink>, the{" "}
             <SiteLink href="/glossary#part-107">Part 107</SiteLink> glossary entry and our guide on{" "}
             <BlogLink slug="how-to-start-drone-photography-business">how to start a drone photography business</BlogLink>{" "}
             cover the rest of the setup.
@@ -135,7 +135,7 @@ export const article: BlogArticle = {
             note="Limits shown are examples. BWI lists $500,000 as its minimum liability limit; SkyWatch lists liability limits from $0.5 million to $5 million."
           />
           <p>
-            Hull coverage is a judgment call. I once lost a drone when return-to-home climbed into a tree canopy, and
+            Hull coverage is a judgment call. I once <BlogLink slug="drone-crash-flyaway-what-to-do">lost a drone</BlogLink> when return-to-home climbed into a tree canopy, and
             that kind of loss is exactly what hull coverage exists for. Whether the premium is worth it depends on what
             your gear costs, the deductible, and whether you could absorb a replacement without missing jobs. Some
             policies also offer privacy or personal injury coverage, which matters when you fly over neighborhoods.
@@ -184,7 +184,7 @@ export const article: BlogArticle = {
       body: () => (
         <>
           <p>
-            Commercial clients, property managers and general contractors often send an insurance requirement before
+            Commercial clients, property managers and <BlogLink slug="construction-drone-photography">general contractors</BlogLink> often send an insurance requirement before
             the first job. Expect three requests:
           </p>
           <ul>

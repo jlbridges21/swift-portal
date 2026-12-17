@@ -94,19 +94,19 @@ export const article: BlogArticle = {
             caption="Nine add-ons agents buy, and when each one sells"
             columns={["Add-on", "Why agents buy it", "Sells best on", "Extra work for you"]}
             rows={[
-              ["Drone photos and video", "Shows lot, water, views and neighborhood", "Waterfront, acreage, large lots, near amenities", "Part 107 certificate, airspace checks, 15 to 30 min on site"],
+              [<BlogLink key="dr" slug="real-estate-drone-photography-pricing">Drone photos and video</BlogLink>, "Shows lot, water, views and neighborhood", "Waterfront, acreage, large lots, near amenities", "Part 107 certificate, airspace checks, 15 to 30 min on site"],
               ["Video walkthrough", "Buyers and sellers expect it on higher-end listings", "Premium listings, agents building a brand", "Shooting time plus editing"],
               ["Vertical reels", "Agents need social content for every listing", "Any listing where the agent posts on Instagram", "Short vertical clips; little extra if you shoot video"],
               ["Twilight (real or virtual)", "Stops the scroll on listing portals", "Homes with lighting, pools, views", "A return trip at dusk, or editing time for virtual"],
-              ["Floor plans", "Buyers want the layout", "Larger or unusual layouts", "Measuring on site, or an outsourced drawing"],
-              ["3D tour", "Remote and out-of-town buyers", "Relocation markets, vacation homes", "Scanning time and a hosting subscription"],
+              [<BlogLink key="fp" slug="how-to-make-floor-plans-real-estate">Floor plans</BlogLink>, "Buyers want the layout", "Larger or unusual layouts", "Measuring on site, or an outsourced drawing"],
+              [<BlogLink key="vt" slug="how-to-make-virtual-tour">3D tour</BlogLink>, "Remote and out-of-town buyers", "Relocation markets, vacation homes", "Scanning time and a hosting subscription"],
               ["Virtual staging", "Empty rooms photograph as cold and small", "Vacant homes, new construction", "Outsourced or edited per image"],
               ["Property website", "A single link for the listing with all media", "Nearly every listing", "Minutes, if your software builds it"],
               ["Social media kit", "Ready-made Just Listed posts and stories", "Agents active on social", "Minutes, if your software builds it"],
             ]}
           />
           <p>
-            Drone work needs an FAA Remote Pilot Certificate for commercial flights, per the FAA&apos;s{" "}
+            Drone work needs an <BlogLink slug="how-to-get-part-107-license">FAA Remote Pilot Certificate</BlogLink> for commercial flights, per the FAA&apos;s{" "}
             <Ext href={FAA_PART_107}>Part 107 rules for commercial operators</Ext>. Don&apos;t list aerial as an add-on
             until you can legally fly it. For the craft side of the other add-ons, see our guides to{" "}
             <BlogLink slug="twilight-real-estate-photography">twilight real estate photography</BlogLink>,{" "}
@@ -157,7 +157,7 @@ export const article: BlogArticle = {
           />
           <p>
             Track the number. If you know your average order today, you can see whether a new package or a booking form
-            change moved it. Raising your base price also raises it, but that&apos;s a pricing decision, not an upsell. If
+            change moved it. Raising your base price also raises it, but that&apos;s <BlogLink slug="real-estate-photography-pricing-guide">a pricing decision</BlogLink>, not an upsell. If
             you work with whole offices, a volume tier with add-ons built in is part of{" "}
             <BlogLink slug="how-to-pitch-real-estate-brokerages">how to pitch real estate brokerages</BlogLink>.
           </p>

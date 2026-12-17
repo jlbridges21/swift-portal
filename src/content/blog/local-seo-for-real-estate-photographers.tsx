@@ -147,7 +147,7 @@ export const article: BlogArticle = {
               searcher&apos;s location, so this mostly comes down to the map results and your nearby town pages.
             </li>
             <li>
-              <strong>Specific deliverables:</strong> &quot;Matterport [town],&quot; &quot;twilight photos
+              <strong>Specific deliverables:</strong> &quot;Matterport [town],&quot; &quot;<BlogLink slug="twilight-real-estate-photography">twilight photos</BlogLink>
               [town],&quot; &quot;floor plans for listings [town].&quot;
             </li>
             <li>
@@ -261,7 +261,7 @@ export const article: BlogArticle = {
               <strong>Service areas:</strong> the towns you actually drive to and want work in, not the whole state.
             </li>
             <li>
-              <strong>Services:</strong> list each one you sell (listing photos, drone, video, 3D tours, floor plans,
+              <strong>Services:</strong> list each one you sell (listing photos, drone, video, 3D tours, <BlogLink slug="how-to-make-floor-plans-real-estate">floor plans</BlogLink>,
               twilight) with a short description.
             </li>
             <li>
@@ -312,7 +312,7 @@ export const article: BlogArticle = {
           <h3>When to ask</h3>
           <p>
             Right after a smooth delivery, when the agent has just opened the photos and is happy. Not a month later in
-            a batch email. In my experience, the agents who leave reviews are the ones you ask personally, with the link
+            a batch email. In my experience, the <BlogLink slug="how-to-get-reviews-from-real-estate-agents">agents who leave reviews</BlogLink> are the ones you ask personally, with the link
             right there, while the listing is still exciting.
           </p>
           <Figure caption="A review request you can adapt. Send it the same day you deliver.">
@@ -368,7 +368,7 @@ export const article: BlogArticle = {
             rows={[
               ["Title tag", "Real Estate Photography in Gulf Breeze, FL | Coastal Light Media", "What shows in the search result. Service and town first."],
               ["Headline (H1)", "Real estate photography in Gulf Breeze", "Confirms the agent landed on the right page."],
-              ["Services you sell there", "Listing photos, drone, video, 3D tours", "Only what you really offer in that town. No aerials where you can't fly."],
+              ["Services you sell there", "Listing photos, drone, video, 3D tours", <>Only what you really offer in that town. No aerials <BlogLink slug="drone-laws-by-state">where you can&apos;t fly</BlogLink>.</>],
               ["Local work", "Three or four recent listings from the area", "Proof you shoot there. Never show addresses or client names."],
               ["Local knowledge", "Waterfront homes, condo towers, HOA rules on drone flights", "The part a copy-and-paste page can't fake."],
               ["Practical details", "Travel fee, turnaround, how scheduling works", "Answers the agent's next question before they ask."],
@@ -492,13 +492,13 @@ export const article: BlogArticle = {
           <h3>Services</h3>
           <p>
             Give each main service a clear section or page with what&apos;s included, turnaround and a starting price
-            if you publish prices. &quot;Drone photography&quot; and &quot;3D tours&quot; are searches in their own
+            if you publish prices. &quot;Drone photography&quot; and &quot;<BlogLink slug="how-to-make-virtual-tour">3D tours</BlogLink>&quot; are searches in their own
             right. If your services page comes from the same price list as your estimates, it never goes stale.
           </p>
           <h3>Portfolio</h3>
           <p>
             Show recent work that looks like the listings your agents have. Fresh work matters for agents, and a
-            portfolio that grows every month gives search engines a reason to come back. Use descriptive photo alt text
+            <BlogLink slug="real-estate-photography-portfolio">portfolio that grows every month</BlogLink> gives search engines a reason to come back. Use descriptive photo alt text
             (&quot;Aerial of a Gulf-front condo tower at sunset&quot;), never the street address.
           </p>
           <h3>Speed and phones</h3>
@@ -543,7 +543,7 @@ export const article: BlogArticle = {
             <li>
               <Ext href="https://businessconnect.apple.com/">Apple Business Connect</Ext>, for Apple Maps and Siri.
             </li>
-            <li>Facebook and Instagram business profiles, with the same name, phone and website.</li>
+            <li>Facebook and <BlogLink slug="instagram-for-real-estate-photographers">Instagram business profiles</BlogLink>, with the same name, phone and website.</li>
             <li>Your local REALTOR&reg; association&apos;s affiliate or vendor directory, if you join as an affiliate.</li>
             <li>Your chamber of commerce and any brokerage preferred-vendor lists you can get on.</li>
           </ul>
@@ -653,7 +653,7 @@ export const article: BlogArticle = {
           </p>
           <ul>
             <li>
-              <strong>Show a price fast.</strong> A request form that gives a preliminary estimate from your prices the
+              <strong><BlogLink slug="real-estate-photography-pricing-guide">Show a price fast.</BlogLink></strong> A request form that gives a preliminary estimate from your prices the
               moment the agent submits beats &quot;I&apos;ll get back to you with a quote.&quot;
             </li>
             <li>

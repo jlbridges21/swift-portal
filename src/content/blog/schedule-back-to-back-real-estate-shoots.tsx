@@ -79,8 +79,8 @@ export const article: BlogArticle = {
               afternoon. Two shoots 10 minutes apart are worth more than one 40 minutes away.
             </li>
             <li>
-              <strong>Size the slot to the home.</strong> Time your last ten shoots and set slot lengths by home size
-              and services. Add time for drone, video and occupied homes that need tidying. A{" "}
+              <strong>Size the slot to the home.</strong> Time your last ten shoots and set slot lengths by{" "}
+              <BlogLink slug="how-long-real-estate-photo-shoot">home size and services</BlogLink>. Add time for drone, video and occupied homes that need tidying. A{" "}
               <SiteLink href="/resources/real-estate-photography-shot-list">real estate photography shot list</SiteLink>{" "}
               keeps the shoot itself predictable.
             </li>
@@ -128,7 +128,7 @@ export const article: BlogArticle = {
             ]}
           />
           <p>
-            If the day has a twilight shoot, book it in the same area as the last daylight listing and leave the gap
+            If the day has a <BlogLink slug="twilight-real-estate-photography">twilight shoot</BlogLink>, book it in the same area as the last daylight listing and leave the gap
             before it open. It&apos;s also your recovery time.
           </p>
         </>
@@ -216,7 +216,8 @@ export const article: BlogArticle = {
       answer: (
         <p>
           Give a time window, such as arrival at 9:00 and done by about 10:15. It sets expectations for the seller and
-          gives you room if the home needs more prep.
+          gives you room if the home needs more{" "}
+          <BlogLink slug="how-to-prepare-home-for-real-estate-photos">prep</BlogLink>.
         </p>
       ),
     },

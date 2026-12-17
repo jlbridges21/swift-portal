@@ -82,9 +82,9 @@ export const article: BlogArticle = {
             columns={["", "Google Drive link", "Branded delivery link"]}
             rows={[
               ["Look", "Google's interface and folder names", "Your logo and colors"],
-              ["Sizes", "Whatever you uploaded", "MLS-size and full-size ready"],
+              ["Sizes", "Whatever you uploaded", <><BlogLink slug="mls-photo-size-requirements">MLS-size</BlogLink> and full-size ready</>],
               ["Access", "Set by sharing settings; restricted files ask for access", "Opens from the link, no account"],
-              ["Payment", "Separate invoice", "Downloads unlock when paid"],
+              ["Payment", "Separate invoice", <BlogLink key="gp" slug="get-paid-before-delivering-real-estate-photos">Downloads unlock when paid</BlogLink>],
               ["Video and tours", "Separate files or links", "On the same page"],
             ]}
           />
@@ -154,7 +154,7 @@ export const article: BlogArticle = {
             linkLabel={ctx.trialDays > 0 ? `Try it free for ${ctx.trialDays} days` : "Try ShootPortal"}
           >
             <p>
-              ShootPortal (our product) delivers through your branded client portal with full-size (original),
+              ShootPortal (our product) delivers through your branded <BlogLink slug="how-to-create-photography-client-portal">client portal</BlogLink> with full-size (original),
               MLS-size (2048px) and ZIP downloads, optionally unlocked once the balance is paid. The agent never creates an account
               or password: the link in the project email opens their project already signed in. For a co-listing agent,
               send a view-only link or an email invite with an expiry date. Matterport, Kuula and CloudPano tours and

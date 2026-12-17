@@ -92,7 +92,7 @@ export const article: BlogArticle = {
               ["Condo or under 1,500 sq ft", "15 to 25", "4 to 6 exterior and view shots, 1 to 2 per room, a few details"],
               ["1,500 to 2,500 sq ft", "25 to 35", "5 to 8 exterior shots, 2 per main room, 1 per secondary room, 3 to 5 details"],
               ["2,500 to 4,000 sq ft", "35 to 50", "8 to 10 exterior shots, 2 to 3 per main room, more details and amenities"],
-              ["Over 4,000 sq ft or luxury", "50 or more", "Grounds, amenities and lifestyle details; check the MLS limit"],
+              [<>Over 4,000 sq ft or <BlogLink slug="luxury-real-estate-photography">luxury</BlogLink></>, "50 or more", "Grounds, amenities and lifestyle details; check the MLS limit"],
             ]}
             note="Starting points to adapt to the home, the package the agent ordered and your MLS limit."
           />
@@ -141,7 +141,7 @@ export const article: BlogArticle = {
             note="Checked December 16, 2026. Limits change, and the CRMLS figure is stated for registered listings. Confirm with your own MLS before you set package counts."
           />
           <p>
-            Limits are only half the rule set. MLSs also restrict what photos can show: CRMLS, for example, prohibits
+            Limits are only half the rule set. MLSs also <BlogLink slug="mls-photo-rules">restrict what photos can show</BlogLink>: CRMLS, for example, prohibits
             branding such as signs, logos and contact information in listing media, and{" "}
             <Ext href={STELLAR_PHOTO_RULES}>Stellar MLS&apos;s photo rules page</Ext> says photos must give a true and
             accurate picture of the property. The glossary entry on{" "}
@@ -189,7 +189,7 @@ export const article: BlogArticle = {
           <p>A simple order of priority when the count is tight:</p>
           <ol>
             <li>
-              <strong>The hero exterior</strong>, usually the front from a three-quarter angle, which often becomes the
+              <strong>The <BlogLink slug="exterior-real-estate-photography">hero exterior</BlogLink></strong>, usually the front from a three-quarter angle, which often becomes the
               thumbnail.
             </li>
             <li>
@@ -222,7 +222,7 @@ export const article: BlogArticle = {
           <ProductCallout title="Deliver the full set in two sizes so the agent can upload the right ones">
             <p>
               ShootPortal&apos;s <SiteLink href="/photo-video-delivery-software">photo and video delivery</SiteLink>{" "}
-              gives agents a branded portal with full-size, MLS-size (2048px) and ZIP downloads, optionally unlocked
+              gives agents a branded portal with full-size, <BlogLink slug="mls-photo-size-requirements">MLS-size</BlogLink> (2048px) and ZIP downloads, optionally unlocked
               once the balance is paid. For tips on getting the set out the same day, see the{" "}
               <BlogLink slug="fastest-way-to-deliver-real-estate-photos">fastest way to deliver real estate photos</BlogLink>.
             </p>
