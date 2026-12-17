@@ -6,7 +6,12 @@ import { cn } from "@/lib/utils";
 import { Progress } from "@/components/ui/progress";
 import { toast } from "sonner";
 import { formatBytes } from "@/lib/format-bytes";
-import { DOWNLOAD_QUALITY_PARAM, type DownloadQuality } from "@/lib/download-quality";
+import {
+  DOWNLOAD_QUALITY_PARAM,
+  readDownloadedQualities,
+  rememberDownloadedQuality,
+  type DownloadQuality,
+} from "@/lib/download-quality";
 import { DownloadQualityDialog } from "@/components/projects/download-quality-dialog";
 
 type DownloadStage = "packaging" | "receiving" | "starting" | "done" | "error";
@@ -68,10 +73,16 @@ export function useProjectZipDownload({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const packagingTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const downloadedKey = `zip:${projectId}:${folderId ?? (favoritesOnly ? "favorites" : "all")}`;
+  const [downloaded, setDownloaded] = useState<DownloadQuality[]>([]);
 
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  useEffect(() => {
+    setDownloaded(readDownloadedQualities(downloadedKey));
+  }, [downloadedKey]);
 
   const clearTimers = useCallback(() => {
     if (packagingTimerRef.current) clearInterval(packagingTimerRef.current);
@@ -180,6 +191,7 @@ export function useProjectZipDownload({
         const blob = await res.blob();
         triggerBrowserDownload(blob, parseFilename(res));
         setStage("done");
+        setDownloaded(rememberDownloadedQuality(downloadedKey, quality));
         setStatusLine("Download starting…");
         toast.success("Download starting…");
         return;
@@ -212,6 +224,7 @@ export function useProjectZipDownload({
       triggerBrowserDownload(blob, parseFilename(res));
       setProgress(hasLength ? 100 : null);
       setStage("done");
+      setDownloaded(rememberDownloadedQuality(downloadedKey, quality));
       setStatusLine(`Download starting (${formatBytes(received)})…`);
       toast.success(
         received > 0
@@ -257,6 +270,7 @@ export function useProjectZipDownload({
         title={folderLabel ? `Download ${folderLabel}` : "Download All"}
         zipMode
         confirmLabel="Build ZIP"
+        downloaded={downloaded}
         onConfirm={(q) => void handleDownload(q)}
       />
 
