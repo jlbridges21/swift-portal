@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Download } from "lucide-react";
 import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,8 @@ import {
   DOWNLOAD_QUALITY_PHOTOS_ONLY_NOTE,
   MLS_LONG_EDGE,
   MLS_OVERSIZE_DISCLOSURE,
+  downloadQualityLabel,
+  suggestedDownloadQuality,
   type DownloadQuality,
 } from "@/lib/download-quality";
 
@@ -22,6 +24,8 @@ interface DownloadQualityDialogProps {
   zipMode?: boolean;
   confirmLabel?: string;
   className?: string;
+  /** Qualities already downloaded for this target: the picker opens on the one still missing. */
+  downloaded?: readonly DownloadQuality[];
 }
 
 export function DownloadQualityDialog({
@@ -32,8 +36,15 @@ export function DownloadQualityDialog({
   zipMode = false,
   confirmLabel = "Download",
   className,
+  downloaded = [],
 }: DownloadQualityDialogProps) {
-  const [quality, setQuality] = useState<DownloadQuality>("print");
+  const [quality, setQuality] = useState<DownloadQuality>(() => suggestedDownloadQuality(downloaded));
+  const downloadedKey = downloaded.join(",");
+
+  // Each time the picker opens, start on the version the client doesn't have yet.
+  useEffect(() => {
+    if (open) setQuality(suggestedDownloadQuality(downloadedKey ? (downloadedKey.split(",") as DownloadQuality[]) : []));
+  }, [open, downloadedKey]);
 
   return (
     <Modal
@@ -61,6 +72,14 @@ export function DownloadQualityDialog({
       }
     >
       <div className="space-y-4">
+        {downloaded.length > 0 ? (
+          <p className="rounded-lg bg-slate-50 p-3 text-sm text-body surface-dark:bg-subtle">
+            {downloaded.length > 1
+              ? "You already downloaded both versions."
+              : `You already downloaded the ${downloadQualityLabel(downloaded[0])} version.`}{" "}
+            You can download either version again as many times as you like.
+          </p>
+        ) : null}
         <fieldset className="space-y-3">
           <legend className="sr-only">Choose download quality</legend>
           <QualityOption

@@ -39,7 +39,7 @@ import {
 import { normalizeStatus } from "@/lib/constants";
 import { clientDownloadLockMessage, resolveProjectDownloadAllowed } from "@/lib/deliverables";
 import { downloadMediaAsset, downloadMediaFileChecked, viewMediaAsset } from "@/lib/download";
-import type { DownloadQuality } from "@/lib/download-quality";
+import { readDownloadedQualities, rememberDownloadedQuality, type DownloadQuality } from "@/lib/download-quality";
 import { mediaDisplayName } from "@/lib/media-display-name";
 import { isStorageBackedDeliverable } from "@/lib/project-zip-assets";
 import { DEFAULT_PROJECT_MEDIA_SECTIONS, isMediaSectionVisibleForClient } from "@/lib/project-media-sections";
@@ -612,8 +612,12 @@ export function ClientPortalProject(props: ProjectPageClientProps) {
           open={!!pendingPhotoDownload}
           onClose={() => setPendingPhotoDownload(null)}
           title="Download photo"
+          downloaded={pendingPhotoDownload ? readDownloadedQualities(`photo:${pendingPhotoDownload.id}`) : []}
           onConfirm={(q: DownloadQuality) => {
-            if (pendingPhotoDownload) void downloadMediaAsset(pendingPhotoDownload, { quality: q, apiBase: downloadApiBase });
+            if (pendingPhotoDownload) {
+              void downloadMediaAsset(pendingPhotoDownload, { quality: q, apiBase: downloadApiBase });
+              rememberDownloadedQuality(`photo:${pendingPhotoDownload.id}`, q);
+            }
             setPendingPhotoDownload(null);
           }}
         />

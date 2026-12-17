@@ -130,3 +130,44 @@ export async function signMlsPhotoDownloadUrl(
     reason: "oversized_source",
   };
 }
+
+const DOWNLOADED_QUALITY_STORAGE_PREFIX = "sp:downloaded-quality:";
+
+/**
+ * Qualities this browser already downloaded for one download target (a project ZIP, a folder
+ * ZIP, a photo). Only steers which option the quality picker preselects next time, so a client
+ * who wants both versions is offered the one they don't have yet. Never limits downloading.
+ */
+export function readDownloadedQualities(key: string): DownloadQuality[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(DOWNLOADED_QUALITY_STORAGE_PREFIX + key);
+    const parsed: unknown = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(parsed)) return [];
+    return (["print", "mls"] as const).filter((q) => parsed.includes(q));
+  } catch {
+    return [];
+  }
+}
+
+export function rememberDownloadedQuality(key: string, quality: DownloadQuality): DownloadQuality[] {
+  const next = Array.from(new Set([...readDownloadedQualities(key), quality]));
+  if (typeof window !== "undefined") {
+    try {
+      window.localStorage.setItem(DOWNLOADED_QUALITY_STORAGE_PREFIX + key, JSON.stringify(next));
+    } catch {
+      // Private mode / storage full: the picker just falls back to Print.
+    }
+  }
+  return next;
+}
+
+/** The option the picker should start on: the one not downloaded yet, else Print. */
+export function suggestedDownloadQuality(downloaded: readonly DownloadQuality[]): DownloadQuality {
+  if (downloaded.includes("print") && !downloaded.includes("mls")) return "mls";
+  return "print";
+}
+
+export function downloadQualityLabel(quality: DownloadQuality): string {
+  return quality === "mls" ? "MLS" : "Print";
+}
