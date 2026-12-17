@@ -95,7 +95,7 @@ export const article: BlogArticle = {
       </p>
       <p>
         I&apos;m Jackson, a real estate and drone photographer on the Gulf Coast, and I built ShootPortal for my own
-        jobs. For those businesses it&apos;s our pick: it covers what you use HDPhotoHub for (pay before download,
+        jobs. For those businesses it&apos;s our pick: it covers what you use HDPhotoHub for (<BlogLink slug="get-paid-before-delivering-real-estate-photos">pay before download</BlogLink>,
         MLS-size files, property websites, flyers, social graphics) at one flat price, and adds your website and town
         pages, optional self-booking with real drive time, estimates, editing and video review. Below: what HDPhotoHub
         does well, the break-even math, and seven platforms worth comparing.
@@ -124,8 +124,8 @@ export const article: BlogArticle = {
               weighs drive time, duration and traffic.
             </li>
             <li>
-              <strong>Delivery.</strong> A white-label, login-free delivery page with MLS resizing, and Matterport,
-              iGUIDE, Zillow 3D or any embed link.
+              <strong>Delivery.</strong> A white-label, login-free delivery page with MLS resizing, and <BlogLink slug="matterport-vs-zillow-3d-home-vs-iguide">Matterport,
+              iGUIDE, Zillow 3D</BlogLink> or any embed link.
             </li>
             <li>
               <strong>Payments.</strong> Pay to Download, Stripe or Square, deposits, sales tax, tips and promo codes.
@@ -166,7 +166,7 @@ export const article: BlogArticle = {
       body: () => (
         <>
           <p>
-            HDPhotoHub charges per delivery, with no subscription. Its{" "}
+            HDPhotoHub <BlogLink slug="hdphotohub-pricing">charges per delivery</BlogLink>, with no subscription. Its{" "}
             <Ext href="https://hdphotohub.com/learn-paygpricing">pay-as-you-go pricing page</Ext> lists two tiers, in
             USD:
           </p>
@@ -222,13 +222,13 @@ export const article: BlogArticle = {
           <h3>The marketing kit doubles the per-delivery price</h3>
           <p>
             Full Delivery is $10 against $5 for Basic. On a per-delivery model, the kit is a cost you absorb. In
-            ShootPortal it can be a product you sell: set the property website and Social Media Kit to Included or Paid,
+            ShootPortal it can be <BlogLink slug="how-to-sell-property-websites-to-agents">a product you sell</BlogLink>: set the property website and Social Media Kit to Included or Paid,
             and the agent buys it on delivery.
           </p>
           <h3>It doesn&apos;t help new agents find you</h3>
           <p>
             HDPhotoHub doesn&apos;t state a business website, town pages or SEO tools on the pages we checked. If your
-            next ten agents are going to come from Google, you&apos;re paying for a website builder on the side and
+            next ten agents are going to come from Google, you&apos;re paying for a <BlogLink slug="best-website-builder-for-real-estate-photographers">website builder</BlogLink> on the side and
             hoping one homepage ranks in every town you cover.
           </p>
           <h3>Non-listing work doesn&apos;t fit a cart</h3>
@@ -240,7 +240,7 @@ export const article: BlogArticle = {
           <h3>Video clients want revision rounds</h3>
           <p>
             HDPhotoHub doesn&apos;t state video review with comments. If you cut listing films or aerial reels, you may
-            be paying for Dropbox Replay or Frame.io on the side and chasing feedback by email.
+            be paying for <BlogLink slug="frame-io-alternatives">Dropbox Replay or Frame.io</BlogLink> on the side and chasing feedback by email.
           </p>
           <Figure caption="Where a delivery-first platform and an all-in-one business platform overlap, and the gaps each tends to leave.">
             <ToolCategoryMap
@@ -464,7 +464,7 @@ export const article: BlogArticle = {
             cons={["Team members limited by tier, unlike HDPhotoHub's unlimited team", "Annual listing caps per tier", "No business website or town pages stated"]}
           >
             <p>
-              Moving from HDPhotoHub to Aryeo is usually about Showcase, not price. Read{" "}
+              Moving from HDPhotoHub to Aryeo is <BlogLink slug="zillow-showcase-for-photographers">usually about Showcase</BlogLink>, not price. Read{" "}
               <BlogLink slug="best-aryeo-alternatives">our Aryeo alternatives guide</BlogLink> to see the trade-offs in
               both directions.
             </p>

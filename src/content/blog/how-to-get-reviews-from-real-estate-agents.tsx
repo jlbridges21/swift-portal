@@ -93,7 +93,7 @@ export const article: BlogArticle = {
           </p>
           <p>
             Second, they sell for you. An agent choosing a photographer is trusting you with a seller&apos;s home and
-            their own reputation. A review from another agent that mentions on-time arrival, next-day delivery or a
+            their own reputation. A review from another agent that mentions on-time arrival, <BlogLink slug="fastest-way-to-deliver-real-estate-photos">next-day delivery</BlogLink> or a
             listing that sold fast answers the questions that agent is too polite to ask. Reviews from agents carry more
             weight with other agents than any claim on your website.
           </p>
@@ -113,7 +113,7 @@ export const article: BlogArticle = {
         <>
           <p>
             The best moment is the first one where the agent is pleased and looking at your work. For most listing jobs
-            that is the day you deliver. Waiting a few weeks feels polite, but by then the agent has moved on to the next
+            that is <BlogLink slug="how-to-deliver-real-estate-photos">the day you deliver</BlogLink>. Waiting a few weeks feels polite, but by then the agent has moved on to the next
             listing and your email gets buried.
           </p>
           <ComparisonTable
@@ -168,7 +168,7 @@ export const article: BlogArticle = {
           />
           <p>
             Copy your best Google reviews onto your website, with the reviewer&apos;s permission. Agents who land on your
-            site from a referral rarely go back to Google to check, so the testimonials need to be on the page where they
+            site from <BlogLink slug="photographer-referral-program-ideas">a referral</BlogLink> rarely go back to Google to check, so the testimonials need to be on the page where they
             decide to book. Our guide to{" "}
             <BlogLink slug="real-estate-photography-portfolio">building a real estate photography portfolio</BlogLink>{" "}
             covers where testimonials fit next to your best work.
@@ -372,7 +372,7 @@ export const article: BlogArticle = {
           <ProductCallout title="Keep your review link, QR code and request message in one place">
             <p>
               In ShootPortal&apos;s SEO &amp; Visibility dashboard you save your Google review link once, and ShootPortal
-              draws a QR code for it that you can download as a PNG or SVG for cards and flyers, plus a review request
+              draws a QR code for it that you can download as a PNG or SVG for cards and <BlogLink slug="photographer-marketing-flyer-templates">flyers</BlogLink>, plus a review request
               message you can copy into a text or email. Your ShootPortal website can show up to 24 testimonials that you
               type in, so the reviews agents leave (quoted with their permission) can sit next to your portfolio. Once
               you connect your Google account and verified profile, you can also reply to Google reviews from the same

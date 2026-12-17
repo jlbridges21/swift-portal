@@ -132,21 +132,21 @@ export const article: BlogArticle = {
                 </span>,
               ],
               [
-                "Real estate video, 60 to 90 seconds, edited",
+                <>Real estate <BlogLink slug="how-much-to-charge-for-real-estate-video">video</BlogLink>, 60 to 90 seconds, edited</>,
                 "$400 to $450",
                 <span key="c6">
                   <Ext href={THUMBTACK_AERIAL}>Thumbtack aerial guide</Ext>, one pro
                 </span>,
               ],
               [
-                "Commercial job with multiple buildings",
+                <><BlogLink slug="commercial-drone-photography-pricing">Commercial job</BlogLink> with multiple buildings</>,
                 "Can exceed $2,000",
                 <span key="c7">
                   <Ext href={THUMBTACK_PHOTO}>Thumbtack photographer prices</Ext>
                 </span>,
               ],
               [
-                "Drone roof inspection",
+                <BlogLink key="ri" slug="drone-roof-inspection-pricing">Drone roof inspection</BlogLink>,
                 "$150 to $600 (most about $375)",
                 <span key="c8">
                   <Ext href={HOMEGUIDE_ROOF}>HomeGuide</Ext>
@@ -199,7 +199,7 @@ export const article: BlogArticle = {
               means a longer drive.
             </li>
             <li>
-              <strong>Airspace.</strong> Near airports, a pilot needs FAA authorization. The FAA&apos;s{" "}
+              <strong>Airspace.</strong> Near airports, a pilot needs <BlogLink slug="laanc-explained">FAA authorization</BlogLink>. The FAA&apos;s{" "}
               <Ext href={FAA_LAANC}>LAANC</Ext> system often approves requests quickly, but some sites take longer to
               authorize, which affects scheduling and sometimes price.
             </li>
@@ -271,22 +271,22 @@ export const article: BlogArticle = {
         <>
           <ol>
             <li>
-              <strong>Do you hold a Part 107 Remote Pilot Certificate?</strong> In the US, flying a drone for business
+              <strong>Do you hold a <BlogLink slug="how-to-get-part-107-license">Part 107 Remote Pilot Certificate</BlogLink>?</strong> In the US, flying a drone for business
               requires one, according to the{" "}
               <Ext href={FAA_PILOT}>FAA</Ext>. It&apos;s reasonable to ask to see it. The glossary explains{" "}
               <SiteLink href="/glossary#part-107">Part 107</SiteLink> in plain language.
             </li>
             <li>
-              <strong>Is the drone registered?</strong> Drones flown under Part 107 must be{" "}
+              <strong>Is the drone <BlogLink slug="how-to-register-drone-faa">registered</BlogLink>?</strong> Drones flown under Part 107 must be{" "}
               <Ext href={FAA_REGISTER}>registered with the FAA</Ext>.
             </li>
             <li>
-              <strong>Do you carry liability insurance?</strong> The FAA said in its{" "}
+              <strong>Do you carry <BlogLink slug="drone-insurance-for-business">liability insurance</BlogLink>?</strong> The FAA said in its{" "}
               <Ext href={PART_107_RULE}>2016 Part 107 rule</Ext> that it can&apos;t require insurance, so ask. Request a
               certificate of insurance if your brokerage, HOA or business requires one.
             </li>
             <li>
-              <strong>Is the property in controlled airspace, and who handles the authorization?</strong> The pilot
+              <strong>Is the property in <BlogLink slug="drone-airspace-classes">controlled airspace</BlogLink>, and who handles the authorization?</strong> The pilot
               should check before confirming a date.
             </li>
             <li>

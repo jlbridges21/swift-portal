@@ -111,7 +111,7 @@ export const article: BlogArticle = {
       body: () => (
         <>
           <p>
-            Less than people expect. A single speedlight on the camera or on a light stand covers most rooms. The list
+            Less than people expect. A <BlogLink slug="best-flash-real-estate-photography">single speedlight</BlogLink> on the camera or on a light stand covers most rooms. The list
             below is the common starting kit.
           </p>
           <ChecklistCard
@@ -255,7 +255,7 @@ export const article: BlogArticle = {
           <p>
             Flambient costs time in two places: more frames per composition on site, and manual blending per photo in
             editing. HDR is one bracket and one merge. How much extra depends on the room count, how many flash pops
-            you take and whether you outsource editing, so time a few of your own shoots before you price it.
+            you take and whether you <BlogLink slug="outsourcing-real-estate-photo-editing">outsource editing</BlogLink>, so time a few of your own shoots before you price it.
           </p>
           <ComparisonTable
             caption="Where flambient adds time compared with HDR"
@@ -265,7 +265,7 @@ export const article: BlogArticle = {
               ["On-site setup", "Tripod only", "Tripod, flash, trigger, battery changes"],
               ["Editing method", "Automatic merge, then global edits", "Layer blend and hand masking per photo"],
               ["Outsourcing", "Widely offered, simple input", "Offered by many editors, more files per photo"],
-              ["Typical use", "Standard and volume listings", "Luxury listings, color-cast rooms, premium packages"],
+              ["Typical use", "Standard and volume listings", <><BlogLink key="lux" slug="luxury-real-estate-photography">Luxury listings</BlogLink>, color-cast rooms, premium packages</>],
             ]}
           />
           <p>
@@ -332,7 +332,7 @@ export const article: BlogArticle = {
       answer: (
         <p>
           Not fully. Lightroom has no layers, so the flash and ambient frames can&apos;t be blended with masks and blend
-          modes. Do the base edits in Lightroom, then open the frames as layers in Photoshop or another layer-based
+          modes. Do the <BlogLink slug="how-to-edit-real-estate-photos-lightroom">base edits in Lightroom</BlogLink>, then open the frames as layers in Photoshop or another layer-based
           editor to blend.
         </p>
       ),

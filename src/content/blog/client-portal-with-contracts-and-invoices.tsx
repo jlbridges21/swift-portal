@@ -78,7 +78,7 @@ export const article: BlogArticle = {
       body: () => (
         <>
           <p>
-            <strong>HoneyBook</strong> says you can{" "}
+            <strong><BlogLink slug="honeybook-pricing">HoneyBook</BlogLink></strong> says you can{" "}
             <Ext href={HONEYBOOK_CONTRACTS}>create, customize and e-sign contracts</Ext>, with templates included, and
             its <Ext href={HONEYBOOK_PRICING}>pricing page</Ext> lists invoices, payments and a client portal on every
             plan. <strong>Dubsado</strong> lists <Ext href={DUBSADO}>contracts with e-sign and a branded client portal</Ext>{" "}
@@ -86,7 +86,7 @@ export const article: BlogArticle = {
             listing delivery.
           </p>
           <p>
-            <strong>Pixieset</strong> lists{" "}
+            <strong><BlogLink slug="pixieset-pricing">Pixieset</BlogLink></strong> lists{" "}
             <Ext href={PIXIESET_SM}>contracts with e-signatures, document templates and invoices</Ext> in Studio
             Manager, and sells its Client Gallery as a{" "}
             <Ext href={PIXIESET_PRICING}>separate product, or bundled in Pixieset Suite</Ext>. That suits portrait and
@@ -155,7 +155,7 @@ export const article: BlogArticle = {
             linkLabel={ctx.trialDays > 0 ? `Try it free for ${ctx.trialDays} days` : "Try ShootPortal"}
           >
             <p>
-              Approval can send a deposit link automatically, downloads can unlock when the balance is paid, and clients
+              Approval can send a <BlogLink slug="collect-deposits-online-photographers">deposit link</BlogLink> automatically, downloads can unlock when the balance is paid, and clients
               never create an account. ShootPortal takes 0% of client payments.
             </p>
           </ProductCallout>

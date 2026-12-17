@@ -149,7 +149,7 @@ export const article: BlogArticle = {
       body: () => (
         <>
           <p>
-            A drone pilot can&apos;t always fly on the booked day, and the client shouldn&apos;t pay for that. Under{" "}
+            A <BlogLink slug="drone-rain-cold-weather">drone pilot can&apos;t always fly</BlogLink> on the booked day, and the client shouldn&apos;t pay for that. Under{" "}
             <Ext href={ECFR_107_51}>14 CFR 107.51</Ext>, Part 107 flights need at least 3 statute miles of visibility and
             must stay at least 500 feet below clouds. Wind beyond your aircraft&apos;s limits, rain and{" "}
             <Ext href={FAA_TFR}>temporary flight restrictions</Ext> can also ground a flight.
@@ -168,7 +168,7 @@ export const article: BlogArticle = {
               without a second trip fee (say which).
             </li>
             <li>
-              <strong>Cosmetic weather is different.</strong> If the client wants blue skies for photos that could
+              <strong>Cosmetic weather is different.</strong> If the client wants <BlogLink slug="sky-replacement-real-estate">blue skies</BlogLink> for photos that could
               legally be taken, a client-requested move follows the normal reschedule rules.
             </li>
           </ul>
@@ -267,7 +267,7 @@ export const article: BlogArticle = {
           >
             <p>
               In ShootPortal you set a deposit as a percent or a fixed amount, and approving the proposal opens checkout
-              for it straight away, paid by card, wallet or optional ACH through Stripe to your own account. To get a
+              for it straight away, paid by card, wallet or optional ACH through <BlogLink slug="stripe-vs-square-vs-paypal-for-photographers">Stripe to your own account</BlogLink>. To get a
               signed policy, upload your PDF agreement to the project&apos;s Files and the client signs from a
               login-free link. There are no contract templates, so you bring the PDF.
             </p>

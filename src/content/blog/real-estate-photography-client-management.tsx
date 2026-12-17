@@ -154,7 +154,7 @@ export const article: BlogArticle = {
           <h3>Make your website the front door</h3>
           <p>
             Agents look for photographers the same way homeowners look for agents: they search Google for the town.
-            A business website with a portfolio, services, FAQ and a Book a Shoot page, plus a page for each town you
+            A <BlogLink slug="best-website-builder-for-real-estate-photographers">business website</BlogLink> with a portfolio, services, FAQ and a Book a Shoot page, plus a page for each town you
             serve, gives those searches somewhere to land. Our guide on{" "}
             <BlogLink slug="how-to-get-real-estate-photography-clients">how to get real estate photography clients</BlogLink>{" "}
             covers outreach; this is the part that keeps working after you stop calling.
@@ -180,7 +180,7 @@ export const article: BlogArticle = {
           </ProductCallout>
           <p>
             You can also let agents pick their own shoot time, but you don&apos;t have to. Many photographers prefer to
-            set the schedule themselves, especially for twilight and aerial work. See the{" "}
+            set the schedule themselves, especially for <BlogLink slug="twilight-real-estate-photography">twilight</BlogLink> and aerial work. See the{" "}
             <SiteLink href="/local-seo-for-photographers">local SEO for photographers</SiteLink> page for how the town
             pages work.
           </p>
@@ -210,7 +210,7 @@ export const article: BlogArticle = {
                   <strong>Usual package:</strong> standard services and add-ons (aerials, twilight, video, floor plan)
                 </li>
                 <li>
-                  <strong>Style notes:</strong> sky replacement, fire in the fireplace, TVs on or off, preferred hero angle
+                  <strong>Style notes:</strong> <BlogLink slug="sky-replacement-real-estate">sky replacement</BlogLink>, fire in the fireplace, TVs on or off, preferred hero angle
                 </li>
                 <li>
                   <strong>MLS and sizes:</strong> which MLS they list in, and whether they also need print files
@@ -335,13 +335,13 @@ export const article: BlogArticle = {
             Shoots, personal commitments and staff availability need to be visible in one view, or double-bookings are
             inevitable. If an assistant or second shooter keeps their own Google Calendar, they can{" "}
             <Ext href="https://support.google.com/calendar/answer/37082">share it as free/busy only</Ext>, so you see
-            when they&apos;re busy without the event details. Just as important for real estate: the time between shoots has to include the drive. A 10am in
+            when they&apos;re busy without the event details. Just as important for real estate: the time between shoots <BlogLink slug="scheduling-app-drive-time-real-estate-photographers">has to include the drive</BlogLink>. A 10am in
             one town and an 11am thirty miles away both look &quot;free&quot; on a normal calendar.
           </p>
           <p>
             ShootPortal&apos;s calendar shows drive time between shoots and syncs with Google Calendar and Outlook or
             Microsoft 365: shoots are written to your calendar and busy times there block booking. If you turn on
-            Instant Booking, agents can only pick times that already fit your working hours, service lengths, buffers,
+            <BlogLink slug="set-up-booking-system-real-estate-photography">Instant Booking</BlogLink>, agents can only pick times that already fit your working hours, service lengths, buffers,
             existing shoots, calendar busy times and the real drive between shoots. Each time is held for 10 minutes
             while they finish, so two agents can&apos;t take the same slot.
           </p>
@@ -499,7 +499,7 @@ export const article: BlogArticle = {
       body: () => (
         <>
           <p>
-            Hiring a second shooter or an editor is where informal systems break, because the information in your head
+            Hiring a <BlogLink slug="how-much-to-pay-second-shooter">second shooter</BlogLink> or an editor is where informal systems break, because the information in your head
             has to reach someone else. Before you hire:
           </p>
           <ul>
@@ -508,7 +508,7 @@ export const article: BlogArticle = {
               prepare for a shoot, the system isn&apos;t ready.
             </li>
             <li>
-              <strong>Write standard operating procedures</strong> for the shoot, culling, editing and upload steps.
+              <strong>Write <BlogLink slug="hire-train-real-estate-photographers">standard operating procedures</BlogLink></strong> for the shoot, culling, editing and upload steps.
               Agent preferences cover the exceptions; SOPs cover the defaults.
             </li>
             <li>
@@ -522,7 +522,7 @@ export const article: BlogArticle = {
           </ul>
           <ProductCallout title="Give a second shooter their jobs, not your books">
             <p>
-              ShootPortal staff accounts are not limited, with more than two dozen permissions and presets. Each photographer has a
+              ShootPortal <BlogLink slug="manage-multiple-photographers-one-account">staff accounts</BlogLink> are not limited, with more than two dozen permissions and presets. Each photographer has a
               profile and availability, and Instant Booking offers the best combined times across your team. A booked
               shoot can go to the best-fit photographer by drive, workload and the services they&apos;re set up for, or
               you assign it by hand. Team pay covers hourly, per-shoot, percent, drive time or mileage plans.

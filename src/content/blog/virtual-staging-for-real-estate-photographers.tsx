@@ -73,7 +73,7 @@ export const article: BlogArticle = {
         the original with a clear label.
       </p>
       <p>
-        I sell AI virtual staging as an upsell for vacant homes. Empty rooms are hard for buyers to picture, and staging
+        I sell AI virtual staging as an <BlogLink slug="how-to-upsell-real-estate-agents">upsell</BlogLink> for vacant homes. Empty rooms are hard for buyers to picture, and staging
         uses photos you already took, with no second visit. This guide covers the options, real prices from vendor sites, the
         disclosure rules, and how to price and deliver it. The{" "}
         <SiteLink href="/glossary#virtual-staging">virtual staging</SiteLink> glossary entry has the short definition.
@@ -88,7 +88,7 @@ export const article: BlogArticle = {
       body: () => (
         <>
           <p>
-            Both start from your photo of an empty room. AI apps return a staged image in moments and let you try
+            Both start from your photo of an empty room. <BlogLink slug="ai-tools-real-estate-photographers">AI apps</BlogLink> return a staged image in moments and let you try
             several styles, which suits quick, lower-priced listings. Human services take longer but handle awkward
             rooms, odd angles and specific design requests, and they offer revisions. The prices below come from each
             vendor&apos;s own site on December 16, 2026; check their current pages before you set your own price.
@@ -124,7 +124,7 @@ export const article: BlogArticle = {
             ]}
           />
           <p>
-            Many photographers use AI for standard vacant listings and keep a human service for luxury homes, where an
+            Many photographers use AI for standard vacant listings and keep a human service for <BlogLink slug="luxury-real-estate-photography">luxury homes</BlogLink>, where an
             unconvincing sofa costs more than the staging fee. Whichever you use, check every image at full size for
             warped furniture, items blocking doors or vents, and furniture that doesn&apos;t fit the room&apos;s scale.
           </p>
@@ -160,7 +160,7 @@ export const article: BlogArticle = {
             </li>
           </ul>
           <p>
-            Skip rooms whose purpose is obvious, like bathrooms, laundry rooms and most secondary bedrooms. Choose a
+            Skip rooms whose purpose is obvious, like <BlogLink slug="how-to-photograph-small-rooms">bathrooms, laundry rooms</BlogLink> and most secondary bedrooms. Choose a
             style that fits the home and the likely buyer: a beach condo, a family home in the suburbs and a downtown
             loft call for different furniture. If you offer two or three named styles, agents can pick one in a
             sentence instead of writing a design brief.
@@ -186,7 +186,7 @@ export const article: BlogArticle = {
               <Ext href={NAR_CODE}>2026 Code of Ethics and Standards of Practice</Ext>.
             </li>
             <li>
-              <strong>MLS rules (example: CRMLS in California):</strong> the{" "}
+              <strong><BlogLink slug="mls-photo-rules">MLS rules</BlogLink> (example: CRMLS in California):</strong> the{" "}
               <Ext href={CRMLS_ALTERED}>CRMLS digitally altered images FAQ</Ext> says the original, unaltered photo must
               appear in the listing immediately before or after the enhanced one, the photo description should say
               &quot;virtually staged&quot; or similar, and real features such as wall color, flooring and cabinets
@@ -260,7 +260,7 @@ export const article: BlogArticle = {
                 body: (
                   <>
                     Level camera, straight verticals, a clear view of the floor, and one or two angles per room that
-                    show the whole space. Avoid extreme wide angles that make furniture look distorted. Edit them as
+                    show the whole space. Avoid <BlogLink slug="best-lens-for-real-estate-photography">extreme wide angles</BlogLink> that make furniture look distorted. Edit them as
                     usual first; the guide on{" "}
                     <BlogLink slug="how-to-edit-real-estate-photos-lightroom">how to edit real estate photos in Lightroom</BlogLink>{" "}
                     covers verticals and color.

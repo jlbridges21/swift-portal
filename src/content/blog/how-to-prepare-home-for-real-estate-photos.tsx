@@ -100,7 +100,7 @@ export const article: BlogArticle = {
             <Ext href={NAR_STAGING_REPORT}>same report</Ext> found 83% of buyers&apos; agents said staging made it easier
             for buyers to picture the property as their future home. Prep is the free version of staging.
           </p>
-          <p>Prep also keeps the photos legal for the listing. MLS rules vary, but common ones include:</p>
+          <p>Prep also keeps the photos legal for the listing. <BlogLink slug="mls-photo-rules">MLS rules vary</BlogLink>, but common ones include:</p>
           <ul>
             <li>
               <strong>No people.</strong> <Ext href={STELLAR_PHOTO_RULES}>Stellar MLS</Ext> doesn&apos;t allow photos or
@@ -290,7 +290,7 @@ export const article: BlogArticle = {
             ]}
           />
           <p>
-            For vacant homes, decide on virtual staging before the shoot, not after. If the agent wants it, shoot the
+            For vacant homes, decide on <BlogLink slug="virtual-staging-for-real-estate-photographers">virtual staging</BlogLink> before the shoot, not after. If the agent wants it, shoot the
             empty rooms from the angles the stager needs. Stellar MLS, for example, says virtual staging can&apos;t cover
             up material flaws. Follow your MLS rules, and label virtually staged photos where they require it.
           </p>
@@ -305,7 +305,7 @@ export const article: BlogArticle = {
         <>
           <h3>Twilight</h3>
           <p>
-            Twilight shots are booked around sunset, so the home has to be ready before dusk and stay that way.
+            <BlogLink slug="twilight-real-estate-photography">Twilight shots</BlogLink> are booked around sunset, so the home has to be ready before dusk and stay that way.
           </p>
           <ul>
             <li>Every interior light on, including closets visible through windows, with blinds open.</li>
@@ -322,7 +322,7 @@ export const article: BlogArticle = {
           <p>
             Ask that people stay indoors or away from the yard during the flight. The FAA limits{" "}
             <Ext href={FAA_OVER_PEOPLE}>drone operations over people</Ext> under Part 107, so the pilot may pause if
-            someone walks under the flight path. Near airports the pilot may also need an airspace authorization through{" "}
+            someone walks under the flight path. Near airports the pilot may also need <BlogLink slug="laanc-explained">an airspace authorization</BlogLink> through{" "}
             <Ext href={FAA_LAANC}>LAANC</Ext> before flying, so mention it if the property is close to one. These are
             the pilot&apos;s responsibilities; the prep list only needs to tell sellers why the yard should be empty.
             For how aerials are priced on listings, see{" "}

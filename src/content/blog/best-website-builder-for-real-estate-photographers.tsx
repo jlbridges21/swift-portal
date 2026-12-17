@@ -367,7 +367,7 @@ export const article: BlogArticle = {
           <p>
             General scheduling tools were built for appointments at a fixed place: a haircut, a consultation. A listing
             shoot is different. It happens at the property, the price depends on the home and how far you drive, and
-            the time has to fit around the drive from your last shoot.
+            the time has to fit around <BlogLink slug="scheduling-app-drive-time-real-estate-photographers">the drive from your last shoot</BlogLink>.
           </p>
           <ul>
             <li>
@@ -416,7 +416,7 @@ export const article: BlogArticle = {
       body: () => (
         <>
           <p>
-            An agent scanning your portfolio wants to know one thing: will my listings look like this? Fresh work that
+            An agent scanning your <BlogLink slug="real-estate-photography-portfolio">portfolio</BlogLink> wants to know one thing: will my listings look like this? Fresh work that
             matches their price range answers it. The problem is time. On a general builder, every new project means
             exporting, uploading, captioning and placing photos by hand, so most portfolios go stale within months.
           </p>
@@ -697,7 +697,7 @@ export const article: BlogArticle = {
         "A portfolio that looks like your target agents' listings, services with starting prices, reviews, a page for each town you serve, your own domain, and an easy way to book, ideally with a price the agent sees right away.",
       answer: (
         <p>
-          A portfolio that looks like your target agents&apos; listings, services with starting prices, reviews, a page
+          A portfolio that looks like your target agents&apos; listings, services with starting prices, <BlogLink slug="how-to-get-reviews-from-real-estate-agents">reviews</BlogLink>, a page
           for each town you serve, your own domain, and an easy way to book, ideally with a price the agent sees right
           away.
         </p>

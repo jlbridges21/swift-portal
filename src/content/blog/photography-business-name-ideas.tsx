@@ -163,7 +163,7 @@ export const article: BlogArticle = {
     heading: "How do you choose a photography business name?",
     points: [
       <>
-        <strong>Make it clear and easy to spell:</strong> an agent should be able to hear it once and find you on Google.
+        <strong>Make it clear and easy to spell:</strong> an agent should be able to hear it once and <BlogLink slug="local-seo-for-real-estate-photographers">find you on Google</BlogLink>.
       </>,
       <>
         <strong>Pick a pattern:</strong> descriptive, location, your own name, aerial or real estate niche, or a
@@ -186,12 +186,12 @@ export const article: BlogArticle = {
     <>
       <p>
         The best photography business name ideas are short, easy to spell and clear about what you shoot, and they leave
-        room for drone and video work and new towns later. Pick one of a few proven patterns (descriptive, location-based,
+        <BlogLink slug="drone-business-name-ideas">room for drone and video work</BlogLink> and new towns later. Pick one of a few proven patterns (descriptive, location-based,
         your own name, aerial or real estate niche), then check the domain, social handles, the USPTO trademark database
         and your state&apos;s business name records before you print anything.
       </p>
       <p>
-        A name won&apos;t win you clients on its own, but a confusing one costs you referrals: agents pass your name along
+        A name won&apos;t win you clients on its own, but a confusing one <BlogLink slug="photographer-referral-program-ideas">costs you referrals</BlogLink>: agents pass your name along
         by voice, in group chats and on brokerage email threads, and the person on the other end has to find you. This
         guide covers what makes a name work for listing and aerial photography, 68 examples grouped by type, and the
         checks that keep you from rebranding a year in.
@@ -404,7 +404,7 @@ export const article: BlogArticle = {
         <>
           <p>
             Make it official and make it findable, in this order: register the entity or DBA, buy the domain, claim the
-            handles, set up your Google Business Profile under the exact same name, and put the name on a website that
+            handles, set up your Google Business Profile under the exact same name, and <BlogLink slug="best-website-builder-for-real-estate-photographers">put the name on a website</BlogLink> that
             lets agents book. Our guide on{" "}
             <BlogLink slug="llc-for-photographers">whether to form an LLC for photography</BlogLink> covers the entity
             decision, and{" "}

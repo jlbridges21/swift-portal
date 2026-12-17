@@ -168,7 +168,7 @@ export const article: BlogArticle = {
           <h3>3. Offer for a first shoot</h3>
           <p>
             Some photographers offer a reduced first shoot to remove the risk of trying someone new. If you do, set clear
-            limits: one listing, a named package, new clients only. A first shoot you can&apos;t afford to repeat
+            limits: one listing, a <BlogLink slug="photography-packages">named package</BlogLink>, new clients only. A first shoot you can&apos;t afford to repeat
             isn&apos;t a strategy.
           </p>
           <Figure caption="Template 3: a first-shoot offer with clear limits.">
@@ -189,7 +189,7 @@ export const article: BlogArticle = {
 
           <h3>4. Brokerage office manager</h3>
           <p>
-            Managing brokers and office managers decide what happens at sales meetings, and many keep a list of vendors
+            <BlogLink slug="how-to-pitch-real-estate-brokerages">Managing brokers and office managers</BlogLink> decide what happens at sales meetings, and many keep a list of vendors
             they recommend. Ask for a few minutes in front of the room, and offer something useful rather than a sales
             pitch.
           </p>
@@ -212,7 +212,7 @@ export const article: BlogArticle = {
           <h3>5. After-shoot thank-you and review ask</h3>
           <p>
             Send this the day you deliver, while the agent is looking at the photos. This one isn&apos;t cold: it&apos;s
-            a message to a client, which is the best time to ask for a review.
+            a message to a client, which is the best time to <BlogLink slug="how-to-get-reviews-from-real-estate-agents">ask for a review</BlogLink>.
           </p>
           <Figure caption="Template 5: send it the same day you deliver. Never offer anything in exchange for the review.">
             <DocumentCard eyebrow="Subject: Your photos for [street] are ready" title="Template 5: thank-you and review ask">
@@ -349,7 +349,7 @@ export const article: BlogArticle = {
           />
           <Callout tone="tip" title="Keep a simple log">
             <p>
-              Track who you emailed, when, and what they said, in a spreadsheet or your CRM, so you never pitch the
+              Track who you emailed, when, and what they said, in a spreadsheet or your <BlogLink slug="best-photography-crm-software">CRM</BlogLink>, so you never pitch the
               same agent twice in a week.
             </p>
           </Callout>

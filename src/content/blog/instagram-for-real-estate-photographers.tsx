@@ -114,7 +114,7 @@ export const article: BlogArticle = {
           />
           <p>
             Instagram lets you <Ext href={IG_LINKS}>add up to 5 links to your profile</Ext>. Put the booking page first,
-            then your portfolio and, if you have one, a page for your main town. Instagram also offers{" "}
+            then your <BlogLink slug="real-estate-photography-portfolio">real estate photography portfolio</BlogLink> and, if you have one, a page for your main town. Instagram also offers{" "}
             <Ext href={IG_ACTION_BUTTONS}>action buttons</Ext> on professional profiles; check whether your booking tool
             is supported before relying on one.
           </p>
@@ -146,7 +146,7 @@ export const article: BlogArticle = {
               ],
               [
                 "Reels",
-                "Short vertical walkthroughs, drone reveals and twilight transitions",
+                <>Short vertical walkthroughs, drone reveals and <BlogLink slug="twilight-real-estate-photography">twilight transitions</BlogLink></>,
                 "Shows you can deliver the video formats they need",
               ],
               [
@@ -258,7 +258,7 @@ export const article: BlogArticle = {
           <ul>
             <li>
               <strong>Location tags:</strong> tag the town or neighborhood, not the street address. Agents and buyers
-              browse places they care about.
+              browse places they care about, the same idea behind <BlogLink slug="local-seo-for-real-estate-photographers">local SEO for real estate photographers</BlogLink>.
             </li>
             <li>
               <strong>Local hashtags:</strong> the town plus real estate, such as #[town]realestate or #[town]homes.
@@ -308,7 +308,7 @@ export const article: BlogArticle = {
       body: (ctx) => (
         <>
           <p>
-            Followers turn into clients when the next step is easy. Put the booking page first in your links, mention it
+            Followers turn into clients when the next step is easy (see how to <BlogLink slug="how-to-get-real-estate-photography-clients">get real estate photography clients</BlogLink> beyond Instagram). Put the booking page first in your links, mention it
             in captions (&quot;link in bio to book&quot;), and make sure that page shows a price and open times on a phone.
             A contact form that says &quot;I&apos;ll get back to you&quot; loses agents who are scrolling between
             showings.

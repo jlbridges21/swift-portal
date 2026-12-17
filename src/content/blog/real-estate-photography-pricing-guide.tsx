@@ -296,7 +296,7 @@ export const article: BlogArticle = {
           <p>
             There&apos;s no consumer-guide price for residential 3D tours. PFRE&apos;s 2021 commercial article lists
             Matterport from $150 base plus more by square footage, and 360 panoramas from $149, both dated commercial
-            examples. Build residential tour prices from capture time, hosting or processing cost and margin, scaled by
+            examples. Build <BlogLink slug="how-to-make-virtual-tour">residential tour</BlogLink> prices from capture time, hosting or processing cost and margin, scaled by
             square footage.
           </p>
           <p>
@@ -314,7 +314,7 @@ export const article: BlogArticle = {
               plus handling and margin. Check your MLS&apos;s rules on labeling virtually staged images.
             </li>
             <li>
-              <strong>Floor plans:</strong> measuring time on site, drafting or vendor cost and margin, scaled by
+              <strong><BlogLink slug="how-to-make-floor-plans-real-estate">Floor plans</BlogLink>:</strong> measuring time on site, drafting or vendor cost and margin, scaled by
               square footage.
             </li>
           </ul>
@@ -448,7 +448,7 @@ export const article: BlogArticle = {
             business address, and you can require a quote for addresses outside your service area. The fee appears on
             the agent&apos;s instant estimate, so you never waive one because you didn&apos;t want to look it up. The
             same drive times feed scheduling: if you turn on Instant Booking (it&apos;s optional), open times already
-            allow for real drive time between shoots. See{" "}
+            allow for <BlogLink slug="scheduling-app-drive-time-real-estate-photographers">real drive time between shoots</BlogLink>. See{" "}
             <SiteLink href="/photography-booking-software">photography booking software</SiteLink> for how it works.
           </p>
         </>
@@ -463,7 +463,7 @@ export const article: BlogArticle = {
           <h3>Luxury properties</h3>
           <p>
             There&apos;s no published benchmark for luxury listing photography, and the work varies too much for one
-            figure to mean anything. Luxury jobs take more time on site, more images, more detailed editing, often
+            figure to mean anything. <BlogLink slug="luxury-real-estate-photography">Luxury jobs</BlogLink> take more time on site, more images, more detailed editing, often
             twilight and aerial, sometimes more than one visit. Quote them as custom projects: estimate the hours, add
             the add-ons, and price above your standard tiers.
           </p>
@@ -472,7 +472,7 @@ export const article: BlogArticle = {
             PFRE&apos;s <Ext href={PFRE_COMMERCIAL}>commercial pricing article</Ext> (Oct. 3, 2021) gives example hourly
             rates of about $85 to $120 at the low end and $165 to $200 at the high end, with package examples around
             $1,500 for a small retail property, $2,500 for a mid-rise office and $4,000+ for multi-building properties.
-            Thumbtack&apos;s photography page adds that a commercial job with multiple structures may exceed $2,000.
+            Thumbtack&apos;s photography page adds that a <BlogLink slug="commercial-real-estate-photography">commercial job</BlogLink> with multiple structures may exceed $2,000.
             Commercial clients expect clear usage rights and longer lead times. Treat those as dated examples and quote
             per project.
           </p>
@@ -573,7 +573,7 @@ export const article: BlogArticle = {
             </p>
             <p>
               For custom jobs, send an estimate with versions, a valid-until date and a PDF. The agent approves online, the
-              deposit can be collected on approval, and downloads can stay locked until the balance is paid. Payments go
+              <BlogLink slug="collect-deposits-online-photographers">deposit can be collected on approval</BlogLink>, and downloads can stay locked until the balance is paid. Payments go
               to your own Stripe account, and ShootPortal takes 0% of them.
             </p>
           </ProductCallout>

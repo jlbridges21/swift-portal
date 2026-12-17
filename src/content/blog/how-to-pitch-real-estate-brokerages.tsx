@@ -154,7 +154,7 @@ export const article: BlogArticle = {
               your standard quality, turnaround and a named contact.
             </li>
             <li>
-              <strong>Volume pricing.</strong> A tier that applies when the office books a set number of shoots per month
+              <strong><BlogLink slug="real-estate-photography-pricing-guide">Volume pricing</BlogLink>.</strong> A tier that applies when the office books a set number of shoots per month
               across all agents. Tie it to volume you can count, not a promise.
             </li>
             <li>
@@ -312,7 +312,8 @@ export const article: BlogArticle = {
             open sales meeting slot. Stop after three tries and check back next quarter.
           </p>
           <p>
-            Once you&apos;re in, the account is kept by the agents, not the broker. Deliver on time every time, learn each
+            Once you&apos;re in, the account is kept by the agents, not the broker.{" "}
+            <BlogLink slug="how-to-deliver-real-estate-photos">Deliver on time every time</BlogLink>, learn each
             agent&apos;s preferences, and check in with the broker every quarter with a short note on how many listings you
             shot for the office. Track every agent by brokerage so you can see which offices are growing and which have
             gone quiet.
@@ -349,7 +350,7 @@ export const article: BlogArticle = {
       answer: (
         <p>
           Sometimes, but usually the individual agent pays for their own listing media. Some offices pay for headshots,
-          new-agent listings or luxury listings. Agree who pays before the first shoot and put it in writing.
+          new-agent listings or <BlogLink slug="luxury-real-estate-photography">luxury listings</BlogLink>. Agree who pays before the first shoot and put it in writing.
         </p>
       ),
     },

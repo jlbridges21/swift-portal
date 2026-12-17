@@ -113,7 +113,7 @@ export const article: BlogArticle = {
           </p>
           <h3>HDPhotoHub: pay per delivery, marketing kit optional</h3>
           <p>
-            HDPhotoHub has no subscription. You pay per delivery, and the Full Delivery tier adds property sites,
+            HDPhotoHub has no subscription. You <BlogLink slug="hdphotohub-pricing">pay per delivery</BlogLink>, and the Full Delivery tier adds property sites,
             flyers, social graphics, reels and a weekly traffic report. Teams are unlimited at no extra cost.
           </p>
           <h3>ShootPortal: the whole business, one flat plan</h3>
@@ -134,7 +134,7 @@ export const article: BlogArticle = {
       body: () => (
         <>
           <p>
-            Aryeo prices by tier, and each Pro tier caps listings per year and team members. From{" "}
+            <BlogLink slug="aryeo-pricing">Aryeo prices by tier</BlogLink>, and each Pro tier caps listings per year and team members. From{" "}
             <Ext href="https://www.aryeo.com/pricing">Aryeo&apos;s official pricing page</Ext>:
           </p>
           <ComparisonTable
@@ -323,7 +323,7 @@ export const article: BlogArticle = {
         <>
           <p>
             Aryeo and HDPhotoHub are built for agents who already know you. Neither states a business website, town
-            pages or SEO tools on its official pages, so most users pay for Squarespace or Wix on the side. ShootPortal
+            pages or SEO tools on its official pages, so most users pay for <BlogLink slug="best-website-builder-for-real-estate-photographers">Squarespace or Wix</BlogLink> on the side. ShootPortal
             treats getting found as part of the job:
           </p>
           <ul>
@@ -474,7 +474,7 @@ export const article: BlogArticle = {
           </p>
           <h3>Payments</h3>
           <p>
-            HDPhotoHub supports Pay to Download, Stripe or Square, deposits, sales tax, tips and promo codes. Aryeo
+            HDPhotoHub supports Pay to Download, <BlogLink slug="stripe-vs-square-vs-paypal-for-photographers">Stripe or Square</BlogLink>, deposits, sales tax, tips and promo codes. Aryeo
             supports upfront payment, deposits, invoice on delivery, promo codes and automatic sales tax. ShootPortal
             pays you through Stripe into your own account and takes 0%. Agents pay by card, wallet or optional ACH from a
             link that needs no login, and downloads can wait until the balance is paid.
@@ -527,7 +527,7 @@ export const article: BlogArticle = {
             and a print flyer with a QR code.
           </p>
           <p>
-            The difference is who pays. In ShootPortal you set each product to Included, Paid add-on or not offered
+            The difference is who pays. In ShootPortal you set each product to Included, <BlogLink slug="how-to-sell-property-websites-to-agents">Paid add-on</BlogLink> or not offered
             (defaults $49 and $29, your price), the agent buys it on delivery by card or on the invoice, and the money goes to you. One
             honest gap: ShootPortal&apos;s kit has no video reels.
           </p>
@@ -536,12 +536,12 @@ export const article: BlogArticle = {
           </Figure>
           <h3>Zillow Showcase</h3>
           <p>
-            Aryeo is the only one of the three that delivers media for Zillow Showcase listings. If your agents ask for
+            Aryeo is the only one of the three that delivers media for <BlogLink slug="zillow-showcase-for-photographers">Zillow Showcase</BlogLink> listings. If your agents ask for
             Showcase often, weigh that directly.
           </p>
           <h3>Team</h3>
           <p>
-            HDPhotoHub includes unlimited team members, and ShootPortal staff accounts are not limited, with more than two dozen
+            HDPhotoHub includes unlimited team members, and ShootPortal <BlogLink slug="manage-multiple-photographers-one-account">staff accounts</BlogLink> are not limited, with more than two dozen
             permissions and presets. Aryeo Pro includes 1, 3 or 5 team members by tier. ShootPortal also offers each
             photographer a profile and availability, and booking offers the best combined times across the team.
           </p>

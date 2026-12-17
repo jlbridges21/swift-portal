@@ -187,7 +187,7 @@ export const article: BlogArticle = {
       body: () => (
         <>
           <p>
-            Under US law the photographer usually owns the copyright. The US Copyright Office&apos;s{" "}
+            Under US law the <BlogLink slug="real-estate-photo-copyright">photographer usually owns the copyright</BlogLink>. The US Copyright Office&apos;s{" "}
             <Ext href={COPYRIGHT_CIRC1}>Copyright Basics (Circular 1)</Ext> says copyright initially belongs to the
             author who created the work, and that owning a copy of a work does not give you the copyright. Its{" "}
             <Ext href={COPYRIGHT_FAQ}>general FAQ</Ext> adds that a work is protected the moment it is created and fixed
@@ -278,14 +278,14 @@ export const article: BlogArticle = {
         <>
           <p>
             Drone work adds rules the client can&apos;t see. The contract should make it clear that the pilot decides
-            whether a flight is legal and safe, and that a weather or airspace delay is a reschedule, not a failure.
+            whether a flight is legal and safe, and that a <BlogLink slug="real-estate-photography-bad-weather">weather or airspace delay</BlogLink> is a reschedule, not a failure.
             Under <Ext href={ECFR_107_51}>14 CFR 107.51</Ext>, a Part 107 flight needs at least 3 statute miles of
             visibility and must stay at least 500 feet below clouds. Controlled airspace needs an authorization, often
             through <Ext href={FAA_LAANC}>LAANC</Ext>, and flying over people has its own{" "}
             <Ext href={FAA_OOP}>FAA operations-over-people rules</Ext>.
           </p>
           <p>
-            Equipment fails too. I once lost a drone when its return-to-home climbed into a tree canopy, which is why
+            Equipment fails too. I once <BlogLink slug="drone-crash-flyaway-what-to-do">lost a drone</BlogLink> when its return-to-home climbed into a tree canopy, which is why
             a limit-of-liability clause and a weather clause sit next to each other in my own agreements.
           </p>
           <DocumentCard eyebrow="Sample wording" title="Drone operations">
@@ -303,7 +303,7 @@ export const article: BlogArticle = {
               restrictions at the property on the shoot date.
             </p>
             <p>
-              <strong>Insurance.</strong> Photographer carries liability insurance for drone operations of [amount] and
+              <strong>Insurance.</strong> Photographer carries <BlogLink slug="photography-business-insurance">liability insurance</BlogLink> for drone operations of [amount] and
               will provide proof on request.
             </p>
           </DocumentCard>

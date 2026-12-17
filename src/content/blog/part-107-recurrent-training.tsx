@@ -88,7 +88,7 @@ export const article: BlogArticle = {
       <p>
         The course is free and runs in a browser. Below: how the deadline is calculated, how to complete ALC-677 step
         by step, what it covers, how to prove you&apos;re current, and what to do if you&apos;ve lapsed. For a pilot
-        running a business, a lapse means you can&apos;t legally fly the jobs already on the calendar.
+        <BlogLink slug="how-to-start-drone-photography-business">running a drone business</BlogLink>, a lapse means you can&apos;t legally fly the jobs already on the calendar.
       </p>
       <Callout tone="note" title="Rules change">
         <p>
@@ -264,7 +264,7 @@ export const article: BlogArticle = {
             <li>Operation at night</li>
           </ul>
           <p>
-            The night topic has a practical payoff. Under <Ext href={ECFR_107_29}>14 CFR 107.29</Ext>, flying at night
+            The night topic has a practical payoff. Under <Ext href={ECFR_107_29}>14 CFR 107.29</Ext>, <BlogLink slug="part-107-night-flying-rules">flying at night</BlogLink>
             requires that you completed the initial test or training after April 6, 2021 (and the drone needs
             anti-collision lighting visible for 3 statute miles). Anyone who has finished current recurrent training
             meets the knowledge half of that rule, which matters for twilight real estate aerials that run past civil
@@ -297,7 +297,7 @@ export const article: BlogArticle = {
           <ul>
             <li>Your Remote Pilot Certificate (or temporary certificate) and a photo ID</li>
             <li>Your latest certificate of completion or knowledge test report, saved on your phone and printed in the flight bag</li>
-            <li>Your drone&apos;s registration certificate, paper or digital</li>
+            <li>Your drone&apos;s <BlogLink slug="how-to-register-drone-faa">registration certificate</BlogLink>, paper or digital</li>
           </ul>
           <p>
             If a client asks for proof before a job, send the certificate of completion with your Remote Pilot

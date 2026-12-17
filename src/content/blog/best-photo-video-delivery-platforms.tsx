@@ -82,7 +82,7 @@ export const article: BlogArticle = {
       </p>
       <p>
         I&apos;m Jackson, a real estate and drone photographer on the Gulf Coast. My deliveries mix listing stills,
-        aerial video and the occasional construction progress film, and I&apos;ve run them through Drive folders,
+        aerial video and the occasional <BlogLink slug="construction-drone-photography">construction progress film</BlogLink>, and I&apos;ve run them through Drive folders,
         transfer links and review tools before building ShootPortal (our product, disclosed above). This guide compares
         12 options in four categories and tells you which category fits which kind of deliverable.
       </p>
@@ -407,7 +407,7 @@ export const article: BlogArticle = {
             ShootPortal covers all four inside the client portal, and photos get the same approve-or-request-changes
             step. When a still needs a fix, the built-in editor changes it on the delivered project. It opens about 40
             RAW formats by editing the full-size image stored in the file (the RAW original is kept), merges 2 to 9
-            brackets into HDR, and lets you copy adjustments across a batch. The{" "}
+            brackets into <BlogLink slug="hdr-real-estate-photography">HDR</BlogLink>, and lets you copy adjustments across a batch. The{" "}
             <SiteLink href="/video-review-approval-software">video review and approval</SiteLink> page walks through a
             full round.
           </p>
@@ -463,7 +463,7 @@ export const article: BlogArticle = {
             <li>
               <strong>Mixed media in one place:</strong> photos in folders, video files, YouTube embeds, 360 tours from
               Kuula, Matterport or CloudPano, documents, and 3D or mapping embeds from Polycam, Sketchfab, DroneDeploy,
-              Pix4D and others. That last part matters for drone operators delivering models and maps.
+              Pix4D and others. That last part matters for <BlogLink slug="drone-mapping-software">drone operators delivering models and maps</BlogLink>.
             </li>
             <li>
               <strong>Large uploads:</strong> videos up to 5 GB each, resumable, so a big file recovers from a dropped
@@ -471,7 +471,7 @@ export const article: BlogArticle = {
             </li>
             <li>
               <strong>Downloads:</strong> single files or a ZIP (files over 400 MB download on their own), with photos as
-              full-size originals or MLS size (2048px).
+              full-size originals or <BlogLink slug="mls-photo-size-requirements">MLS size (2048px)</BlogLink>.
             </li>
             <li>
               <strong>Payment:</strong> card, Apple Pay, Google Pay or optional ACH through your own Stripe, with an

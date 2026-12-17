@@ -104,7 +104,7 @@ export const article: BlogArticle = {
       body: () => (
         <>
           <p>
-            Most freelance videographers start by sending a link and asking for notes. It works for one round with one
+            Most freelance videographers start by <BlogLink slug="how-to-share-videos-with-clients">sending a link</BlogLink> and asking for notes. It works for one round with one
             reviewer. It falls apart as soon as either number goes up.
           </p>
           <ul>
@@ -434,7 +434,7 @@ export const article: BlogArticle = {
             <p>
               Replay&apos;s editor list is the widest in this guide. For client-facing work, though, it&apos;s still a
               per-user add-on on top of a Dropbox plan, and the invoice and final delivery happen somewhere else. If
-              you&apos;re looking for a Dropbox Replay alternative for real estate or drone video, ShootPortal keeps the
+              you&apos;re looking for a Dropbox Replay alternative for <BlogLink slug="real-estate-video-shot-list">real estate or drone video</BlogLink>, ShootPortal keeps the
               time-stamped notes, versions, and approvals and adds the payment and branded delivery. Still choosing
               storage first? See{" "}
               <BlogLink slug="google-drive-vs-dropbox-photo-delivery">Google Drive vs Dropbox for photographers</BlogLink>.
@@ -867,7 +867,7 @@ export const article: BlogArticle = {
       answer: (
         <p>
           There&apos;s no standard number, but many videographers include a fixed number of rounds in the estimate and
-          charge for extra rounds. Whatever you choose, state it before the shoot and ask clients to consolidate
+          <BlogLink slug="videography-pricing-guide">charge for extra rounds</BlogLink>. Whatever you choose, state it before the shoot and ask clients to consolidate
           feedback into each round.
         </p>
       ),

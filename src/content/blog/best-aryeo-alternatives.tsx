@@ -127,7 +127,7 @@ export const article: BlogArticle = {
           <h3>3. It doesn&apos;t help new agents find you</h3>
           <p>
             Aryeo is built for agents who already know you. On the pages we checked, it doesn&apos;t state a business
-            website, town pages or SEO tools. So most Aryeo users also pay for Squarespace or Wix and still have one
+            website, town pages or SEO tools. So most Aryeo users also pay for <BlogLink slug="best-website-builder-for-real-estate-photographers">Squarespace or Wix</BlogLink> and still have one
             homepage trying to rank in a dozen towns.
           </p>
           <h3>4. Scheduling and travel fees by hand</h3>
@@ -139,7 +139,7 @@ export const article: BlogArticle = {
           <h3>5. Video revisions and quoted jobs live elsewhere</h3>
           <p>
             Aryeo doesn&apos;t state video review with comments. If you cut listing films, you may be paying for
-            Dropbox Replay or Frame.io on the side. And jobs that need a custom quote (aerial surveys, construction
+            <BlogLink slug="frame-io-alternatives">Dropbox Replay or Frame.io</BlogLink> on the side. And jobs that need a custom quote (aerial surveys, construction
             progress, commercial work) don&apos;t always fit a listing order form.
           </p>
         </>
@@ -154,7 +154,7 @@ export const article: BlogArticle = {
           <p>A fair comparison starts with what you&apos;d give up, so you can weigh each piece for your own agents.</p>
           <ul>
             <li>
-              <strong>Zillow Showcase delivery.</strong> Aryeo delivers media for Showcase listings, and ShootPortal
+              <strong><BlogLink slug="zillow-showcase-for-photographers">Zillow Showcase delivery</BlogLink>.</strong> Aryeo delivers media for Showcase listings, and ShootPortal
               doesn&apos;t. Before that decides anything, count how many of your agents used Showcase in the past year.
             </li>
             <li>
@@ -162,11 +162,11 @@ export const article: BlogArticle = {
               doesn&apos;t include a business website, video review or listing marketing you can charge for.
             </li>
             <li>
-              <strong>Checkout extras.</strong> Promo codes and automatic sales tax by location on order forms.
+              <strong>Checkout extras.</strong> Promo codes and <BlogLink slug="sales-tax-photography-services">automatic sales tax</BlogLink> by location on order forms.
               ShootPortal has no promo codes at checkout.
             </li>
             <li>
-              <strong>Zillow integrations.</strong> Zillow 3D Home, Virtual Staging AI and other Zillow features on Pro.
+              <strong>Zillow integrations.</strong> <BlogLink slug="matterport-vs-zillow-3d-home-vs-iguide">Zillow 3D Home</BlogLink>, Virtual Staging AI and other Zillow features on Pro.
             </li>
           </ul>
           <Callout tone="note" title="Agent familiarity matters less than you'd think">
@@ -532,7 +532,7 @@ export const article: BlogArticle = {
             Aryeo uses order forms with a product catalog, with advanced scheduling on Pro. In ShootPortal the agent
             requests a shoot from your website and sees an instant estimate. You choose whether Instant Booking is off,
             optional or required. When it&apos;s on, open times already account for your working hours, service lengths,
-            buffers, existing shoots, Google and Outlook busy times and real drive time between shoots, and a time is held
+            buffers, existing shoots, Google and Outlook busy times and <BlogLink slug="scheduling-app-drive-time-real-estate-photographers">real drive time between shoots</BlogLink>, and a time is held
             for 10 minutes while the agent finishes. When it&apos;s off, you stay in control and offer times. See{" "}
             <SiteLink href="/photography-booking-software">photography booking software</SiteLink> for the details.
           </p>
@@ -556,7 +556,7 @@ export const article: BlogArticle = {
           </Figure>
           <h3>Video revisions and editing</h3>
           <p>
-            Clients leave time-stamped comments, optionally pinned to one spot on the frame, you reply and resolve them,
+            Clients leave <BlogLink slug="best-video-review-approval-software">time-stamped comments</BlogLink>, optionally pinned to one spot on the frame, you reply and resolve them,
             and each cut is a numbered version. Clients approve or reject each deliverable in their portal. The browser photo editor opens 38 RAW formats (by editing the
             full-size image stored in the file, with the RAW original kept) and merges 2 to 9 brackets into HDR.
           </p>
@@ -753,8 +753,8 @@ export const article: BlogArticle = {
           For most real estate photographers, ShootPortal is the best Aryeo alternative: one flat price with no listing
           caps, plus a business website, a page for each town you serve, an SEO dashboard, optional Instant Booking that
           accounts for drive time, travel fees by driving distance, video review, payments, delivery and property
-          websites you can sell. HDPhotoHub and Spiro charge per delivery or listing, and Tonomo targets
-          multi-photographer dispatch.
+          websites you can sell. HDPhotoHub and Spiro charge per delivery or listing, and <BlogLink slug="tonomo-review">Tonomo targets
+          multi-photographer dispatch</BlogLink>.
         </p>
       ),
     },

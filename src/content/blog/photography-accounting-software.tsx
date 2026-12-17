@@ -70,11 +70,11 @@ export const article: BlogArticle = {
         $19/month for bank imports and receipts.
       </>,
       <>
-        <strong>Also strong:</strong> Xero (sales tax, W-9 and 1099 on every plan) and FreshBooks (mileage tracking on
+        <strong>Also strong:</strong> Xero (<BlogLink slug="sales-tax-photography-services">sales tax</BlogLink>, W-9 and 1099 on every plan) and FreshBooks (mileage tracking on
         every plan).
       </>,
       <>
-        <strong>Photography CRMs aren&apos;t accounting:</strong> ShootPortal, HoneyBook and Dubsado run quotes, jobs
+        <strong>Photography CRMs aren&apos;t accounting:</strong> ShootPortal, <BlogLink slug="honeybook-pricing">HoneyBook</BlogLink> and Dubsado run quotes, jobs
         and payments. Keep accounting software for expenses, depreciation and taxes.
       </>,
     ],
@@ -84,7 +84,7 @@ export const article: BlogArticle = {
       <p>
         <strong>Photography accounting software</strong> records what your business earns and spends, matches it to
         your bank account, and produces the reports you or your accountant need at tax time. For most photographers
-        that means QuickBooks Online, Xero, Wave or FreshBooks, used next to a photography CRM that runs bookings,
+        that means <BlogLink slug="quickbooks-for-photographers">QuickBooks Online</BlogLink>, Xero, Wave or FreshBooks, used next to a photography CRM that runs bookings,
         quotes and client payments.
       </p>
       <p>
@@ -173,7 +173,7 @@ export const article: BlogArticle = {
             If you pay second shooters, editors or drone pilots who aren&apos;t employees, you may need to file Form
             1099-NEC. For payments made in 2026, the IRS reporting threshold is $2,000, up from $600 for 2025 payments,
             per the <Ext href={IRS_1099}>IRS page on 1099 filing</Ext>. Collect a{" "}
-            <Ext href={IRS_W9}>Form W-9</Ext> from each contractor before you pay them. Brokerages and commercial
+            <Ext href={IRS_W9}>Form W-9</Ext> <BlogLink slug="photographer-contractor-agreement">from each contractor</BlogLink> before you pay them. Brokerages and commercial
             clients will ask you for yours too; see the glossary entry on{" "}
             <SiteLink href="/glossary#w-9">the W-9</SiteLink>.
           </p>
@@ -320,7 +320,7 @@ export const article: BlogArticle = {
               <BlogLink slug="photography-estimate-software">photography estimate software</BlogLink>.
             </li>
             <li>
-              <strong>Payments:</strong> card, wallet or optional ACH through your own Stripe account, with deposits,
+              <strong>Payments:</strong> card, wallet or optional ACH through your own <BlogLink slug="stripe-vs-square-vs-paypal-for-photographers">Stripe account</BlogLink>, with deposits,
               balances and PDF receipts. ShootPortal takes 0%; Stripe&apos;s processing fees apply. Cash and checks can
               be marked as paid.
             </li>

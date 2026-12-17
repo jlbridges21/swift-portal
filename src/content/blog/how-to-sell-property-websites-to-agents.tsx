@@ -101,13 +101,13 @@ export const article: BlogArticle = {
       body: () => (
         <>
           <p>
-            Before you price anything, be clear about what the agent receives. A listing marketing package usually has
+            Before you price anything, be clear about what the agent receives. A <BlogLink slug="photography-packages">listing marketing package</BlogLink> usually has
             three parts.
           </p>
           <h3>A single property website</h3>
           <p>
             One page for one home, at its own link. It leads with the photos, then the price, beds, baths, square
-            footage, a description, video, floor plans, a virtual tour, open house times and the agent&apos;s contact
+            footage, a description, video, floor plans, <BlogLink slug="how-to-make-virtual-tour">a virtual tour</BlogLink>, open house times and the agent&apos;s contact
             details. The agent shares the link in emails, texts, social posts and their listing presentation.
           </p>
           <h3>A social media kit</h3>
@@ -121,7 +121,7 @@ export const article: BlogArticle = {
           </p>
           <h3>A print flyer with a QR code</h3>
           <p>
-            A letter-size flyer for the open house or the brokerage counter. The QR code sends anyone holding it to the
+            A <BlogLink slug="photographer-marketing-flyer-templates">letter-size flyer</BlogLink> for the open house or the brokerage counter. The QR code sends anyone holding it to the
             property website, so print and online point to the same place.
           </p>
           <Figure caption="Real ShootPortal screens: the property website editor on your side, and the finished listing site on a buyer's phone, built from the photos you delivered. Demo business.">
@@ -206,7 +206,7 @@ export const article: BlogArticle = {
           />
           <h3>A starting point for the numbers</h3>
           <p>
-            If you have no idea where to start, price it like your other small add-ons, so it&apos;s an easy yes rather
+            If you have no idea where to start, price it like your other small <BlogLink slug="how-to-upsell-real-estate-agents">add-ons</BlogLink>, so it&apos;s an easy yes rather
             than a second purchase decision. ShootPortal&apos;s defaults are $49 for the property website and $29 for the
             social media kit, which you can change. Run one price for a month or two and watch who buys before
             adjusting.
@@ -394,7 +394,7 @@ export const article: BlogArticle = {
       body: () => (
         <>
           <p>
-            Many MLSs limit agent branding on links placed in the listing, such as virtual tour links. The rules vary by
+            Many MLSs <BlogLink slug="mls-photo-rules">limit agent branding</BlogLink> on links placed in the listing, such as virtual tour links. The rules vary by
             MLS and change over time. Canopy MLS in the Carolinas, for example,{" "}
             <Ext href="https://support.canopymls.com/kb/article/86-branding">
               stopped treating agent contact details in virtual tours as a violation in August 2024

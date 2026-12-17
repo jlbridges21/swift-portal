@@ -76,7 +76,7 @@ export const article: BlogArticle = {
                 title: "List services and packages",
                 body: (
                   <>
-                    Photos, drone, video, twilight, floor plans and tours, plus two or three packages. Give each service a
+                    Photos, drone, video, twilight, <BlogLink slug="how-to-make-floor-plans-real-estate">floor plans</BlogLink> and tours, plus two or three packages. Give each service a
                     shoot length so the schedule can size the slot.
                   </>
                 ),
@@ -85,7 +85,7 @@ export const article: BlogArticle = {
                 title: "Price by home size",
                 body: (
                   <>
-                    Square footage bands keep quotes fair and predictable. The{" "}
+                    <BlogLink slug="how-to-measure-square-footage">Square footage</BlogLink> bands keep quotes fair and predictable. The{" "}
                     <SiteLink href="/resources/real-estate-photography-pricing-template">real estate photography pricing template</SiteLink>{" "}
                     gives you a starting price sheet.
                   </>
@@ -195,7 +195,7 @@ export const article: BlogArticle = {
         "Usually yes for standard listings. A starting price or instant estimate filters out tire-kickers and saves a round of emails. Keep custom quotes for large or unusual properties.",
       answer: (
         <p>
-          Usually yes for standard listings. A starting price or instant estimate filters out tire-kickers and saves a
+          Usually yes for standard listings. A <BlogLink slug="real-estate-photography-pricing-guide">starting price</BlogLink> or instant estimate filters out tire-kickers and saves a
           round of emails. Keep custom quotes for large or unusual properties.
         </p>
       ),
@@ -219,7 +219,7 @@ export const article: BlogArticle = {
       answer: (
         <p>
           Not always. You might skip deposits for repeat agents and require one for new clients or large jobs.
-          Put the rule in writing so it&apos;s applied the same way every time.
+          Put the rule in <BlogLink slug="photography-deposit-and-cancellation-policy">writing</BlogLink> so it&apos;s applied the same way every time.
         </p>
       ),
     },

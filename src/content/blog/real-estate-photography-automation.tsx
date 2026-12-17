@@ -125,7 +125,7 @@ export const article: BlogArticle = {
           </p>
           <ul>
             <li>
-              <strong>Getting found.</strong> Keeping a website current, adding new work to the portfolio, and showing up
+              <strong>Getting found.</strong> Keeping a website current, adding new work to the <BlogLink slug="real-estate-photography-portfolio">portfolio</BlogLink>, and showing up
               when an agent in the next town over searches for a photographer.
             </li>
             <li>
@@ -238,7 +238,7 @@ export const article: BlogArticle = {
                 body: (
                   <>
                     Three or four core packages (photos, photos plus drone, photos plus video) with add-ons like twilight,
-                    floor plans or a 3D tour. Each needs a description, an &quot;includes&quot; list, a starting price and
+                    <BlogLink slug="how-to-make-floor-plans-real-estate">floor plans</BlogLink> or a 3D tour. Each needs a description, an &quot;includes&quot; list, a starting price and
                     a shoot length. The{" "}
                     <BlogLink slug="real-estate-photography-pricing-guide">real estate photography pricing guide</BlogLink>{" "}
                     covers how to set them.
@@ -259,7 +259,7 @@ export const article: BlogArticle = {
                 title: "Write your booking rules",
                 body: (
                   <>
-                    Working hours, the buffer you want around each shoot, minimum notice, how far ahead agents can book,
+                    Working hours, the <BlogLink slug="schedule-back-to-back-real-estate-shoots">buffer you want around each shoot</BlogLink>, minimum notice, how far ahead agents can book,
                     and a daily shoot limit. Then decide: may agents book instantly, or do you offer times?
                   </>
                 ),
@@ -353,8 +353,8 @@ export const article: BlogArticle = {
             </li>
             <li>
               <strong>The shoot gets booked.</strong> If you allow it, the agent picks an open time that already fits
-              your hours, buffers, existing shoots, Google or Outlook busy times and the real drive from your previous
-              shoot, held for 10 minutes while they finish. Or you offer up to 3 checked times, or propose one. The
+              your hours, buffers, existing shoots, Google or Outlook busy times and the <BlogLink slug="scheduling-app-drive-time-real-estate-photographers">real drive from your previous
+              shoot</BlogLink>, held for 10 minutes while they finish. Or you offer up to 3 checked times, or propose one. The
               confirmed shoot lands on your calendar.
             </li>
             <li>
@@ -377,7 +377,7 @@ export const article: BlogArticle = {
               which unlocks downloads (if you turn those automations on).
             </li>
             <li>
-              <strong>The listing gets marketed.</strong> A property website and Social Media Kit built from the photos
+              <strong>The listing gets marketed.</strong> A <BlogLink slug="how-to-sell-property-websites-to-agents">property website</BlogLink> and Social Media Kit built from the photos
               are offered to the agent, included free or sold as add-ons, with the money going to you.
             </li>
           </ol>
@@ -395,7 +395,7 @@ export const article: BlogArticle = {
           </Figure>
           <ProductCallout title="Self-booking is optional">
             <p>
-              Instant Booking can be off, optional or required. Plenty of photographers keep control of their day and
+              <BlogLink slug="set-up-booking-system-real-estate-photography">Instant Booking</BlogLink> can be off, optional or required. Plenty of photographers keep control of their day and
               offer times for aerials and twilights. Either way, every time is checked against the same rules, so a client
               can&apos;t pick or be offered a time that leaves no room for the drive.
             </p>
@@ -533,7 +533,7 @@ export const article: BlogArticle = {
           <p>There are four realistic ways to automate a listing business. Here&apos;s how they compare.</p>
           <h3>Real estate media platforms</h3>
           <p>
-            Aryeo, HDPhotoHub, Tonomo and Spiro are built around agent orders and listing delivery. Aryeo&apos;s{" "}
+            Aryeo, HDPhotoHub, Tonomo and <BlogLink slug="spiro-review">Spiro</BlogLink> are built around agent orders and listing delivery. Aryeo&apos;s{" "}
             <Ext href="https://www.aryeo.com/products/orders">order forms</Ext> take payment upfront, as a deposit or by
             invoice on delivery. <Ext href="https://www.tonomo.io/pricing">Tonomo</Ext> auto-assigns shoots by time and
             skills and calculates drive time and travel fees. <Ext href="https://hdphotohub.com">HDPhotoHub</Ext> lists
@@ -545,7 +545,7 @@ export const article: BlogArticle = {
           </p>
           <h3>General photography CRMs</h3>
           <p>
-            HoneyBook and Dubsado are strong at forms, contracts and invoices. Check the tier: HoneyBook&apos;s{" "}
+            <BlogLink slug="honeybook-alternatives">HoneyBook and Dubsado</BlogLink> are strong at forms, contracts and invoices. Check the tier: HoneyBook&apos;s{" "}
             <Ext href="https://www.honeybook.com/pricing">pricing page</Ext> puts automations on Essentials and up, and
             Dubsado&apos;s <Ext href="https://www.dubsado.com/pricing">pricing page</Ext> puts workflows on Premier.
             Neither delivers listing media itself, so you&apos;d pair them with a delivery tool. See our guide to the{" "}

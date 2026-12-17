@@ -22,6 +22,7 @@ const SPROUT = "https://getsproutstudio.com/pricing/";
 const PIXIESET_SM = "https://pixieset.com/pricing-studio-manager/";
 const HATS = "https://www.17hats.com/pricing";
 const BLOOM = "https://bloom.io/pricing";
+const HB_GALLERIES = "https://www.honeybook.com/blog/the-new-honeybook-for-photographers-is-here";
 const PICTIME = "https://pic-time.com/pricing";
 
 export const article: BlogArticle = {
@@ -35,6 +36,7 @@ export const article: BlogArticle = {
   category: "software-comparisons",
   authorId: "jackson-bridges",
   publishedAt: "2026-12-16",
+  updatedAt: "2026-12-16",
   factsVerifiedAt: "2026-12-16",
   primaryKeyword: "honeybook alternatives",
   secondaryKeywords: [
@@ -97,7 +99,7 @@ export const article: BlogArticle = {
           <h3>1. The useful features sit on the middle plan</h3>
           <p>
             Starter gets contracts, invoices and up to 2 lead forms, but its scheduler is limited to one session type
-            and email only. Automations, the QuickBooks Online sync and team members start on Essentials (
+            and email only. Automations, the <BlogLink slug="quickbooks-for-photographers">QuickBooks Online sync</BlogLink> and team members start on Essentials (
             <Ext href={HONEYBOOK}>HoneyBook pricing</Ext>).
           </p>
           <h3>2. Monthly prices and processing fees</h3>
@@ -106,15 +108,17 @@ export const article: BlogArticle = {
             of annual prices on the day we checked (Starter at $29 or $30 a month), so confirm at signup. Card payments
             carry HoneyBook&apos;s own processing fees, which its FAQ says start at 2.7% plus 10 cents.
           </p>
-          <h3>3. Galleries live somewhere else</h3>
+          <h3>3. Galleries are new and photo-first</h3>
           <p>
-            HoneyBook doesn&apos;t deliver photo galleries itself. It connects to Pic-Time, which lists HoneyBook as a
-            studio management integration (<Ext href={PICTIME}>Pic-Time pricing</Ext>). That&apos;s two subscriptions
-            and two links for the client.
+            HoneyBook added its own photo galleries in July 2026 (<Ext href={HB_GALLERIES}>HoneyBook&apos;s announcement</Ext>),
+            so you no longer need a separate gallery tool for photos. Before that it relied on integrations such as{" "}
+            <BlogLink slug="dropbox-vs-picdrop-vs-pic-time">Pic-Time</BlogLink>, which still lists HoneyBook as a studio
+            management integration (<Ext href={PICTIME}>Pic-Time pricing</Ext>). The galleries are built for photo
+            sessions, not listing work: check video delivery and MLS-size downloads before you rely on them.
           </p>
           <h3>4. Built for sessions, not listings</h3>
           <p>
-            Real estate and drone work runs on repeat agents, addresses, travel fees and fast turnaround. A proposal
+            Real estate and drone work <BlogLink slug="real-estate-photography-client-management">runs on repeat agents</BlogLink>, addresses, travel fees and fast turnaround. A proposal
             and a contract before every listing shoot slows that down.
           </p>
         </>
@@ -158,7 +162,7 @@ export const article: BlogArticle = {
       body: () => (
         <>
           <p>
-            HoneyBook has three plans. Here&apos;s what each one adds, from its pricing page on December 16, 2026:
+            <BlogLink slug="honeybook-pricing">HoneyBook has three plans</BlogLink>. Here&apos;s what each one adds, from its pricing page on December 16, 2026:
           </p>
           <ComparisonTable
             caption="HoneyBook plans"
@@ -177,9 +181,9 @@ export const article: BlogArticle = {
           />
           <p>
             So the realistic comparison for a working photographer is Essentials, because that&apos;s where the
-            scheduler and automations start. Add a gallery subscription if you deliver photos, and the processing fee on
-            every card payment. When you compare the alternatives below, count all three: the plan you&apos;d actually
-            need, the gallery tool, and what each one keeps from your payments.
+            scheduler and automations start, with unlimited gallery storage. Add the processing fee on every card payment.
+            When you compare the alternatives below, count both: the plan you&apos;d actually need and what each one
+            keeps from your payments.
           </p>
         </>
       ),
@@ -198,7 +202,7 @@ export const article: BlogArticle = {
             caption="HoneyBook alternatives compared"
             columns={["Tool", "Starting price", "Trial", "Contracts", "Galleries", "Best for"]}
             rows={[
-              ["HoneyBook (baseline)", "$36/mo monthly; less annually", "30 days, no card", "Templates on every plan", "Via Pic-Time", "Contract-first sessions"],
+              ["HoneyBook (baseline)", "$36/mo monthly; less annually", "30 days, no card", "Templates on every plan", "Built in since July 2026", "Contract-first sessions"],
               ["ShootPortal", "One flat plan", "Free trial, no card", "E-signs your PDFs; no templates", "Built in, with paid unlock", "Real estate, drone and video"],
               ["Dubsado", "$335/yr", "21 days of Premier", "Contracts with e-sign", "Not stated", "Custom forms and workflows"],
               ["Studio Ninja", "$16/mo or $160/yr", "7 days, no card", "Quotes and contracts", "Via ShootProof and others", "Low-cost session CRM"],
@@ -258,7 +262,7 @@ export const article: BlogArticle = {
           >
             <p>
               Where HoneyBook starts with a proposal, ShootPortal starts with the shoot. An agent requests a job from
-              your website and sees an estimate, you schedule it, then upload photos and video to the project. The agent
+              your website and <BlogLink slug="photography-estimate-software">sees an estimate</BlogLink>, you schedule it, then upload photos and video to the project. The agent
               reviews, pays and downloads from one link, with no account. If you need a signed agreement, upload your
               contract PDF to the project&apos;s Files, place the fields, and the client signs from a login-free link.
             </p>
@@ -452,7 +456,7 @@ export const article: BlogArticle = {
             </li>
             <li>
               <strong>Delivery in the same place.</strong> Photos, video, tours and 3D embeds on the project, with
-              downloads that can wait for payment.
+              downloads that <BlogLink slug="get-paid-before-delivering-real-estate-photos">can wait for payment</BlogLink>.
             </li>
             <li>
               <strong>Paperwork when you need it.</strong> Upload your own agreement and send it for e-signature. If

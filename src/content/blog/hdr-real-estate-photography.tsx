@@ -95,7 +95,7 @@ export const article: BlogArticle = {
           </p>
           <p>
             For listings, HDR has three practical advantages: it needs no flash, it is quick on site, and it is easy to
-            hand off to an editor or an automated service because the input is simply a set of brackets. Its weakness is
+            <BlogLink slug="outsourcing-real-estate-photo-editing">hand off to an editor</BlogLink> or an automated service because the input is simply a set of brackets. Its weakness is
             color. Light bouncing off a green lawn, wood floors or a painted wall tints the whole room, and merging does
             not remove that tint.
           </p>
@@ -253,7 +253,7 @@ export const article: BlogArticle = {
               ["Halos", "Glowing outlines around windows and door frames", "Lower clarity and local contrast; mask the window area instead"],
               ["Color cast", "Green, yellow or blue tint on white walls and ceilings", "Correct white balance on a neutral wall, then desaturate the cast color locally"],
               ["Crunchy texture", "Grainy carpet, gritty walls", "Reduce texture and clarity sliders; check noise in the darkest areas"],
-              ["Gray windows", "View looks foggy or flat", "Do a window pull from the darkest bracket"],
+              ["Gray windows", "View looks foggy or flat", <>Do a <BlogLink slug="window-pull-photoshop">window pull</BlogLink> from the darkest bracket</>],
               ["Ghosting", "Doubled ceiling fan blades or trees", "Deghost, or shoot again with the fan off"],
             ]}
           />
@@ -284,13 +284,13 @@ export const article: BlogArticle = {
             caption="HDR vs flambient for real estate interiors"
             columns={["", "HDR", "Flambient"]}
             rows={[
-              ["Gear", "Camera, wide lens, tripod", "Same, plus a speedlight and spare batteries"],
+              ["Gear", <>Camera, <BlogLink slug="best-lens-for-real-estate-photography">wide lens</BlogLink>, tripod</>, "Same, plus a speedlight and spare batteries"],
               ["Time on site", "Faster: one bracket per frame", "Slower: ambient frames plus several flash pops"],
               ["Editing", "Merge, then correct", "Layer blending in Photoshop or a similar editor"],
               ["Color accuracy", "Picks up casts from walls, floors and lawns", "Flash gives neutral whites and cleaner color"],
               ["Window views", "Good with a wide bracket, often needs a window pull", "Flash frame helps balance windows"],
               ["Outsourcing", "Easy: send brackets", "Possible, but more files and instructions"],
-              ["Best for", "Volume listings, quick turnarounds", "Luxury listings, rooms with strong color casts"],
+              ["Best for", "Volume listings, quick turnarounds", <><BlogLink slug="luxury-real-estate-photography">Luxury listings</BlogLink>, rooms with strong color casts</>],
             ]}
           />
           <p>

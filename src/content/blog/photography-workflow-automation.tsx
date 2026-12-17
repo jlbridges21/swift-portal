@@ -187,7 +187,7 @@ export const article: BlogArticle = {
           </Figure>
           <h3>One front door for every inquiry</h3>
           <p>
-            Leads arrive from everywhere: your website, Instagram DMs, referrals, a phone call from a site manager.
+            Leads arrive from everywhere: your website, Instagram DMs, <BlogLink slug="photographer-referral-program-ideas">referrals</BlogLink>, a phone call from a site manager.
             The first automation is the least glamorous and the most valuable: <strong>one front door</strong>. Every
             inquiry, however it arrives, should end up as a record in one place, ideally through a request form you can
             link to from anywhere.
@@ -261,7 +261,7 @@ export const article: BlogArticle = {
           </ul>
           <p>
             Pair every estimate with an automatic reminder if it hasn&apos;t been approved after a few days. A
-            surprising amount of lost work is simply quotes nobody followed up on. For drone-specific quoting and
+            surprising amount of lost work is simply <BlogLink slug="photography-estimate-software">quotes nobody followed up on</BlogLink>. For drone-specific quoting and
             pricing, see our <BlogLink slug="drone-photography-pricing-guide">drone photography pricing guide</BlogLink>.
           </p>
           <Figure caption="Real ShootPortal screens: the official proposal on your side, and the client's portal with line items, deposit terms, and an Approve Proposal button. Approval creates the deposit request automatically.">
@@ -286,7 +286,7 @@ export const article: BlogArticle = {
           <p>
             Scheduling should flow from the request, not start a separate email chain. There are two models, and you
             should be free to use both. Self-booking suits simple, repeatable shoots. Offering times yourself suits work
-            that depends on weather, light, site access or travel, and many photographers prefer it simply because they
+            that depends on <BlogLink slug="real-estate-photography-bad-weather">weather, light, site access</BlogLink> or travel, and many photographers prefer it simply because they
             like controlling their day.
           </p>
           <p>
@@ -419,7 +419,7 @@ export const article: BlogArticle = {
         <>
           <h3>Media delivery</h3>
           <p>
-            Delivery should happen in the same place the client reviewed and paid, so they don&apos;t have to hunt for a
+            <BlogLink slug="how-to-deliver-real-estate-photos">Delivery should happen</BlogLink> in the same place the client reviewed and paid, so they don&apos;t have to hunt for a
             separate link. Think through the formats each niche needs: MLS-sized and full-resolution photos for real
             estate, large video masters for commercial clients, embedded 3D models or maps for survey and inspection
             work. Clients should be able to download single files or everything at once without creating an account, and
@@ -437,13 +437,13 @@ export const article: BlogArticle = {
           <p>
             Follow-up is the stage most workflows forget, and it&apos;s where repeat business comes from. After
             delivery, a short check-in a few days later (&quot;Did everything work for the launch?&quot;) catches
-            problems early and opens the door to the next job. Ask happy clients for a review on whatever platform
+            problems early and opens the door to the next job. <BlogLink slug="how-to-get-reviews-from-real-estate-agents">Ask happy clients for a review</BlogLink> on whatever platform
             matters in your market, and for seasonal clients like builders or resorts, set a reminder to reach out before
             their next busy period.
           </p>
           <p>
             Follow-up lands better when it&apos;s personal, so treat it as a deliberate stage: a recurring calendar
-            reminder and a saved email draft are enough. In ShootPortal, the client&apos;s record shows every past
+            reminder and a saved email draft are enough. In ShootPortal, <BlogLink slug="real-estate-photography-client-management">the client&apos;s record</BlogLink> shows every past
             project, their lifetime revenue, and their last payment, so you know who to call first.
           </p>
         </>

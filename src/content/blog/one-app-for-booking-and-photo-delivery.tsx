@@ -85,10 +85,10 @@ export const article: BlogArticle = {
             rows={[
               ["Request", "Booking form with your services, address lookup and an instant price", "Contact form, then an email with a quote"],
               ["Schedule", "Offer only times you can drive to, then sync to your calendar", "Generic scheduler with fixed buffers"],
-              ["Quote and deposit", "Estimate the client approves online, with a deposit link", "Separate invoicing app"],
+              ["Quote and deposit", <>Estimate the client approves online, with a <BlogLink slug="collect-deposits-online-photographers">deposit link</BlogLink></>, "Separate invoicing app"],
               ["Shoot reminders", "Automatic reminder before the shoot", "Manual text the night before"],
               ["Delivery", "Branded gallery with full-size and MLS-size downloads", "Cloud folder link"],
-              ["Payment", "Downloads unlock when the invoice is paid", "Chase the invoice after delivery"],
+              ["Payment", <>Downloads <BlogLink slug="get-paid-before-delivering-real-estate-photos">unlock when the invoice is paid</BlogLink></>, "Chase the invoice after delivery"],
             ]}
           />
           <p>
@@ -108,7 +108,7 @@ export const article: BlogArticle = {
         <>
           <p>
             Platforms made for real estate media, such as ShootPortal, Aryeo and HDPhotoHub, combine ordering and
-            delivery. General creative business tools such as HoneyBook or Dubsado handle scheduling, proposals and
+            delivery. General creative business tools such as <BlogLink slug="honeybook-pricing">HoneyBook</BlogLink> or Dubsado handle scheduling, proposals and
             invoices well but aren&apos;t built around MLS-size listing delivery, and gallery hosts deliver beautifully but
             don&apos;t take shoot bookings with travel pricing. We compare the real estate platforms side by side in{" "}
             <BlogLink slug="shootportal-vs-aryeo-vs-hdphotohub">ShootPortal vs Aryeo vs HDPhotoHub</BlogLink>.

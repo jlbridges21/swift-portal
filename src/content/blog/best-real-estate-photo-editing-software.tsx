@@ -115,7 +115,7 @@ export const article: BlogArticle = {
               the core of HDR work.
             </li>
             <li>
-              <strong>Window pulls.</strong> A clean view through the glass instead of a white or gray rectangle. The
+              <strong><BlogLink slug="window-pull-photoshop">Window pulls.</BlogLink></strong> A clean view through the glass instead of a white or gray rectangle. The
               glossary explains a <SiteLink href="/glossary#window-pull">window pull</SiteLink>.
             </li>
             <li>
@@ -136,7 +136,7 @@ export const article: BlogArticle = {
           </ul>
           <p>
             Extras such as virtual twilight, sky replacement, virtual staging and object removal matter for some
-            markets. Remember that MLSs restrict altered images: some require a label on virtually staged photos, so
+            markets. Remember that MLSs <BlogLink slug="mls-photo-rules">restrict altered images</BlogLink>: some require a label on virtually staged photos, so
             check your MLS before you sell those edits.
           </p>
         </>
@@ -450,7 +450,7 @@ export const article: BlogArticle = {
             <p>
               It edits the full-size JPEG the camera stores inside each RAW file, not the raw sensor data, so RAW
               brackets merge from those JPEGs. For heavy highlight recovery, Lightroom&apos;s DNG merge holds more
-              detail. It has no layers (so no flambient blending), no AI sky replacement, virtual staging or object
+              detail. It has no layers (so no flambient blending), no <BlogLink slug="sky-replacement-real-estate">AI sky replacement</BlogLink>, virtual staging or object
               removal, and it doesn&apos;t open HEIC files. If you need any of those, pair it with Lightroom or a
               service and upload the finished files to the project.
             </p>

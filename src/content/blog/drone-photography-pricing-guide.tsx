@@ -283,7 +283,7 @@ export const article: BlogArticle = {
           </p>
           <h3>Commercial property</h3>
           <p>
-            Brokers, owners and developers need more angles, more coordination, sometimes controlled airspace, and usage
+            Brokers, owners and developers need more angles, more coordination, sometimes <BlogLink slug="drone-airspace-classes">controlled airspace</BlogLink>, and usage
             rights. One pro on Thumbtack&apos;s real estate page lists commercial drone packages from $400, and
             Thumbtack&apos;s photography page notes that a commercial job with multiple structures may exceed $2,000.
             Quote per project, list each deliverable and state the licensing terms.
@@ -292,7 +292,7 @@ export const article: BlogArticle = {
           <p>
             Video is where editing time can quietly double the job. PFRE&apos;s 2022 article cites drone footage at $200
             to $5,000 per day and editing at $65 to $175 per hour, a range so wide it mostly shows how much scope varies.
-            Price capture and edit separately in your head, and spell out final length, music licensing and included
+            Price capture and edit separately in your head, and spell out final length, <BlogLink slug="royalty-free-music-real-estate-video">music licensing</BlogLink> and included
             revision rounds. Revisions are where video margin leaks: a texted &quot;can we cut the part over the
             road?&quot; means scrubbing the timeline, then another round when you guessed wrong.
           </p>
@@ -309,14 +309,14 @@ export const article: BlogArticle = {
           </ProductCallout>
           <h3>Construction progress</h3>
           <p>
-            Progress documentation rewards consistency: same angles, altitude and schedule. Price each visit from
+            <BlogLink slug="construction-drone-photography">Progress documentation</BlogLink> rewards consistency: same angles, altitude and schedule. Price each visit from
             cost-plus, define the deliverable set exactly (stills from fixed points, a short overview clip, a map if you
             offer one), then offer the recurring rate.
           </p>
           <h3>Roof inspections</h3>
           <p>
             The best consumer data of any drone service. <Ext href={HOMEGUIDE_ROOF}>HomeGuide</Ext> (Jan. 6, 2026) puts
-            standard visual inspections at $150 to $400, thermal at $400 to $600 and LiDAR or 3D mapping at $400 to $800,
+            standard visual inspections at $150 to $400, <BlogLink slug="thermal-drone-inspections">thermal at $400 to $600</BlogLink> and LiDAR or 3D mapping at $400 to $800,
             with a certification report for an insurer or lender adding $75 to $200. <Ext href={ANGI_ROOF}>Angi</Ext>{" "}
             (Jul. 8, 2026) reports $120 to $600 typical. The client is paying for the report and its findings, not the
             flight, so scope the report format before you quote.
@@ -327,12 +327,12 @@ export const article: BlogArticle = {
           <h3>Events</h3>
           <p>
             Events are time-boxed and crowd rules matter, so half-day or day pricing usually fits. Drone U suggests $150
-            to $350 per hour. Check venue permission and the Part 107 rules for flying over people before you quote.
+            to $350 per hour. Check venue permission and the <BlogLink slug="drone-operations-over-people">Part 107 rules for flying over people</BlogLink> before you quote.
           </p>
           <h3>Mapping and surveying</h3>
           <p>
             Usually priced per acre or per project. The only public figure we found is Drone U&apos;s illustrative $5 to
-            $20 per acre. Processing software, ground control and required accuracy drive cost. Don&apos;t sell
+            $20 per acre. <BlogLink slug="drone-mapping-software">Processing software</BlogLink>, ground control and required accuracy drive cost. Don&apos;t sell
             survey-grade accuracy unless you&apos;re qualified and licensed to provide it where you work.
           </p>
           <Callout tone="warning" title="Where no reliable number exists">
@@ -372,7 +372,7 @@ export const article: BlogArticle = {
           </p>
           <h3>Licensing and registration</h3>
           <p>
-            Commercial flying in the US requires a Part 107 Remote Pilot Certificate. The FAA lists the approximate
+            Commercial flying in the US requires a <BlogLink slug="how-to-get-part-107-license">Part 107 Remote Pilot Certificate</BlogLink>. The FAA lists the approximate
             knowledge test fee in its{" "}
             <Ext href="https://www.faa.gov/faq/how-much-does-it-cost-get-remote-pilot-certificate">FAQ</Ext>, drones
             flown under Part 107 must be{" "}
@@ -410,7 +410,7 @@ export const article: BlogArticle = {
           <p>Get real quotes for your limits and equipment (our <BlogLink slug="drone-insurance-for-business">drone business insurance</BlogLink> guide explains coverage), then spread the annual premium across your expected jobs.</p>
           <h3>Editing and admin time</h3>
           <p>
-            Editing is the cost pilots most underestimate. Panoramas, sky replacement, color matching and video edits can
+            Editing is the cost pilots most underestimate. <BlogLink slug="drone-panorama-real-estate">Panoramas</BlogLink>, sky replacement, color matching and video edits can
             take longer than the flight. Admin counts too: quoting, airspace authorization, scheduling, uploading and
             chasing payment. Track real hours for a few weeks before you trust your estimates.
           </p>

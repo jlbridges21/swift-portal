@@ -75,7 +75,7 @@ export const article: BlogArticle = {
   intro: () => (
     <>
       <p>
-        The best <strong>frame.io alternatives</strong> depend on why you use it. If your team cuts in Premiere and
+        The best <strong>frame.io alternatives</strong> depend on why you use it. If your team <BlogLink slug="real-estate-video-editing-software">cuts in Premiere</BlogLink> and
         shoots to the cloud, few tools replace Frame.io; if you mainly send finished edits to clients for notes, a
         simpler review tool, or one built into your delivery and invoicing, usually costs less and confuses clients
         less.
@@ -294,7 +294,7 @@ export const article: BlogArticle = {
             cons={["The included version caps you at 4 file uploads", "A Dropbox subscription is required for the add-on", "Approvals are mentioned but not detailed"]}
           >
             <p>
-              Replay is the closest Frame.io swap for editors, and the cheapest if you already pay for Dropbox. It
+              Replay is the closest Frame.io swap for editors, and the cheapest if you <BlogLink slug="dropbox-vs-picdrop-vs-pic-time">already pay for Dropbox</BlogLink>. It
               takes uploads up to 150GB and media up to 12 hours long.
             </p>
           </ToolCard>
@@ -470,7 +470,7 @@ export const article: BlogArticle = {
           <h3>Looking for a Wipster alternative instead?</h3>
           <p>
             The same logic applies. If Wipster&apos;s limits are about team features, Frame.io Team or Ziflow are the
-            step up. If the problem is that review, invoice and delivery live in three places, a client-project tool
+            step up. If the problem is that review, invoice and delivery live in three places, a <BlogLink slug="best-photography-client-portals">client-project tool</BlogLink>
             such as ShootPortal solves that, and Krock.io is the closest like-for-like swap on price.
           </p>
           <BestFitPanel
@@ -525,7 +525,7 @@ export const article: BlogArticle = {
           </p>
           <p>
             For that kind of business, pick by what happens after approval. If nothing does, Wipster or Krock.io are
-            cheap and simple. If payment and delivery follow, keep them on one project.
+            cheap and simple. If <BlogLink slug="get-paid-before-delivering-real-estate-photos">payment and delivery follow</BlogLink>, keep them on one project.
           </p>
           <p>
             Replacing more than review? Our guides to <BlogLink slug="honeybook-alternatives">HoneyBook alternatives</BlogLink>,{" "}

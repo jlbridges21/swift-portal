@@ -84,7 +84,7 @@ export const article: BlogArticle = {
       body: () => (
         <>
           <p>
-            Everything starts on site. A window pull needs at least two frames from the same locked-off tripod
+            Everything starts on site. A window pull needs at least two frames from the same <BlogLink slug="best-tripod-real-estate-photography">locked-off tripod</BlogLink>
             position: the room exposure and a window exposure. You have two options for the window frame.
           </p>
           <ComparisonTable
@@ -104,7 +104,7 @@ export const article: BlogArticle = {
             ]}
           />
           <p>
-            The flash frame looks more natural because the window frames and the wall around them are lit, not just
+            The <BlogLink slug="best-flash-real-estate-photography">flash frame</BlogLink> looks more natural because the window frames and the wall around them are lit, not just
             the view. Keep the camera, focus and zoom identical between frames, and fire the shutter with a remote or a
             timer. The guide on{" "}
             <BlogLink slug="how-to-photograph-real-estate">how to photograph real estate</BlogLink> covers the tripod
@@ -296,7 +296,7 @@ export const article: BlogArticle = {
       answer: (
         <p>
           It depends on the window. A plain rectangular window with a clean frame can take a few minutes; a wall of
-          sliders with mullions, screens or blinds takes much longer. Time your own edits before you decide which rooms
+          sliders with mullions, screens or blinds takes much longer. <BlogLink slug="outsourcing-real-estate-photo-editing">Time your own edits</BlogLink> before you decide which rooms
           get a pull.
         </p>
       ),

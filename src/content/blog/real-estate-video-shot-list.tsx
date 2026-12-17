@@ -127,7 +127,7 @@ export const article: BlogArticle = {
           />
           <p>
             Two rules make the list work in the edit. First, roll at least 2 seconds before and after each move, so
-            every clip has a clean start and finish. Second, shoot a few extra exterior and drone clips: they open and
+            every clip has a clean start and finish. Second, shoot a few extra exterior and <BlogLink slug="cinematic-drone-shots">drone clips</BlogLink>: they open and
             close the film, and you&apos;ll want options.
           </p>
           <Callout tone="tip" title="Shoot the stills shot list first">
@@ -264,7 +264,7 @@ export const article: BlogArticle = {
         <>
           <p>
             No. Popular songs need a license from the rights holders, and a listing video is marketing for a business,
-            so assume you need a license that covers commercial use. The safe routes are a royalty-free library or a
+            so assume you need a license that covers commercial use. The safe routes are <BlogLink slug="royalty-free-music-real-estate-video">a royalty-free library</BlogLink> or a
             subscription music service whose license covers the way the video will be used.
           </p>
           <ul>
@@ -301,7 +301,7 @@ export const article: BlogArticle = {
           <p>
             Deliver both. The{" "}
             <SiteLink href="/glossary#branded-unbranded">branded and unbranded media</SiteLink> difference is simple:
-            the branded film has the agent&apos;s intro, name, logo and contact details for YouTube, the property website
+            the branded film has the <BlogLink slug="agent-intro-video-scripts">agent&apos;s intro</BlogLink>, name, logo and contact details for YouTube, the property website
             and social; the unbranded film drops all of that for the MLS. Edit once, then export the unbranded version
             with the intro, lower thirds and end card removed.
           </p>

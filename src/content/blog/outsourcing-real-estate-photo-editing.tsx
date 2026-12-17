@@ -64,8 +64,8 @@ export const article: BlogArticle = {
     <>
       <p>
         <strong>Outsourcing real estate photo editing</strong> makes sense when the hours you spend editing are worth
-        more than an editor&apos;s per-photo fee, which on official pricing pages runs from about $0.32 a photo for AI
-        editing to about $2.25 for a human flambient edit. Most photographers start outsourcing once their volume is
+        more than an editor&apos;s per-photo fee, which on official pricing pages runs from about $0.32 a photo for <BlogLink slug="ai-real-estate-photo-editing">AI
+        editing</BlogLink> to about $2.25 for a human flambient edit. Most photographers start outsourcing once their volume is
         steady and they can describe their style clearly enough for someone else to match it.
       </p>
       <p>
@@ -186,7 +186,7 @@ export const article: BlogArticle = {
             items={[
               {
                 title: "Send every bracket, in order",
-                body: "Don't cull brackets before sending. Keep each frame's exposures together, in shooting order, so the editor can find the darkest frame for window pulls.",
+                body: <>Don&apos;t cull brackets before sending. Keep each frame&apos;s exposures together, in shooting order, so the editor can find the darkest frame for <BlogLink slug="window-pull-photoshop">window pulls</BlogLink>.</>,
               },
               {
                 title: "For flambient, send the flash frames and the ambient frames",
@@ -206,7 +206,7 @@ export const article: BlogArticle = {
               },
               {
                 title: "Flag the exceptions per listing",
-                body: "Items to remove, a twilight conversion, rooms to skip, or a seller request. Keep these in a short note with the upload.",
+                body: <>Items to remove, a <BlogLink slug="day-to-dusk-photoshop">twilight conversion</BlogLink>, rooms to skip, or a seller request. Keep these in a short note with the upload.</>,
               },
             ]}
           />
@@ -309,7 +309,7 @@ export const article: BlogArticle = {
           </p>
           <p>
             With 25 photos at $2 each, editing adds $50 to every listing. Price that into the package, not as a
-            line item the agent can question. If you offer twilight or virtual staging, price them as add-ons that
+            line item the agent can question. If you offer twilight or <BlogLink slug="virtual-staging-for-real-estate-photographers">virtual staging</BlogLink>, price them as add-ons that
             cover the service&apos;s per-image fee with room to spare. Our{" "}
             <BlogLink slug="real-estate-photography-pricing-guide">real estate photography pricing guide</BlogLink>{" "}
             walks through package math, and the{" "}
@@ -373,7 +373,7 @@ export const article: BlogArticle = {
         "AI editing costs less per photo and is often faster; human editors handle unusual rooms, flambient blends and specific instructions more reliably. Many photographers use AI for standard listings and a human editor or their own editing for luxury and twilight work.",
       answer: (
         <p>
-          AI editing costs less per photo and is often faster; human editors handle unusual rooms, flambient blends and
+          AI editing costs less per photo and is often faster; human editors handle unusual rooms, <BlogLink slug="flambient-photography">flambient blends</BlogLink> and
           specific instructions more reliably. Many photographers use AI for standard listings and a human editor or
           their own editing for luxury and twilight work.
         </p>

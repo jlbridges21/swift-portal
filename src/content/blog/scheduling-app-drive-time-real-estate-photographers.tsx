@@ -97,7 +97,7 @@ export const article: BlogArticle = {
             </li>
           </ul>
           <p>
-            Generic schedulers handle travel with a fixed buffer instead. Calendly&apos;s{" "}
+            <BlogLink slug="calendly-alternatives-for-photographers">Generic schedulers</BlogLink> handle travel with a fixed buffer instead. Calendly&apos;s{" "}
             <Ext href={CALENDLY_BUFFERS}>help article on buffers</Ext> describes them as short breaks before or after a
             meeting, and lists travel as one use, but a buffer is a set amount of time per event type. It can&apos;t
             know that today&apos;s second listing is 40 minutes from the first.
@@ -148,7 +148,7 @@ export const article: BlogArticle = {
         <>
           <p>
             ShootPortal&apos;s Instant Booking offers clients only open times that already account for your working
-            hours, service lengths, buffers, existing shoots, connected calendar busy times and the drive between
+            hours, <BlogLink slug="how-long-real-estate-photo-shoot">service lengths</BlogLink>, buffers, existing shoots, connected calendar busy times and the drive between
             shoots. Drive times come from Google&apos;s Routes API, cached per address pair, with a safety margin you
             set (10 minutes by default). You choose whether the first drive of the day starts before or within your
             working hours.
@@ -179,7 +179,7 @@ export const article: BlogArticle = {
         "Not automatically. Calendly lets you add fixed buffers before or after an event type, and its help center lists travel as one use, but the buffer is the same length every time. It doesn't look up the driving time between two appointment addresses.",
       answer: (
         <p>
-          Not automatically. Calendly lets you add fixed buffers before or after an event type, and its help center
+          Not automatically. <BlogLink slug="acuity-vs-calendly-photographers">Calendly</BlogLink> lets you add fixed buffers before or after an event type, and its help center
           lists travel as one use, but the buffer is the same length every time. It doesn&apos;t look up the driving
           time between two appointment addresses.
         </p>

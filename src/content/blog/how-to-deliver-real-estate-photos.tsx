@@ -147,7 +147,7 @@ export const article: BlogArticle = {
           </p>
           <h3>3. File transfer services</h3>
           <p>
-            WeTransfer and Dropbox Transfer suit one-time handoffs, such as raw video to an editor. For agents the
+            <BlogLink slug="wetransfer-alternatives-for-photographers">WeTransfer and Dropbox Transfer</BlogLink> suit one-time handoffs, such as raw video to an editor. For agents the
             expiring link is the problem: Dropbox says transfers on Basic, Family and Plus expire after seven days (
             <Ext href="https://help.dropbox.com/share/dropbox-transfer">Dropbox Transfer</Ext>). Agents come back weeks
             later when a price drops or a listing relists.
@@ -224,13 +224,13 @@ export const article: BlogArticle = {
           </p>
           <h3>What size should real estate photos be for the MLS?</h3>
           <p>
-            Agents need two versions of each photo: a smaller one that meets MLS limits and uploads fast, and the
+            Agents need two versions of each photo: a smaller one that <BlogLink slug="mls-photo-size-requirements">meets MLS limits</BlogLink> and uploads fast, and the
             full-size original for print.
           </p>
           <Callout tone="warning" title="MLS rules vary by MLS">
             <p>
-              There is no national MLS photo spec. Maximum dimensions, file size, photo count and rules on branding or
-              text in images differ from one MLS to the next. Check the rules for every MLS your agents list in and build
+              There is no national MLS photo spec. Maximum dimensions, file size, photo count and <BlogLink slug="mls-photo-rules">rules on branding or
+              text in images</BlogLink> differ from one MLS to the next. Check the rules for every MLS your agents list in and build
               your export presets around them.
             </p>
           </Callout>
@@ -259,13 +259,13 @@ export const article: BlogArticle = {
               natively to social. A hosted embed is a nice extra, not the only copy.
             </li>
             <li>
-              <strong>3D and 360 tours:</strong> these live on the tour provider (Matterport, Kuula, CloudPano). Put the
+              <strong>3D and <BlogLink slug="how-to-make-virtual-tour">360 tours</BlogLink>:</strong> these live on the tour provider (Matterport, Kuula, CloudPano). Put the
               embed on the same page as the photos. If the MLS needs an unbranded tour link, check what your provider
               offers, or see{" "}
               <BlogLink slug="matterport-vs-zillow-3d-home-vs-iguide">Matterport vs Zillow 3D Home vs iGUIDE</BlogLink>.
             </li>
             <li>
-              <strong>Floor plans and documents:</strong> PDFs belong with the listing, clearly labeled.
+              <strong><BlogLink slug="how-to-make-floor-plans-real-estate">Floor plans</BlogLink> and documents:</strong> PDFs belong with the listing, clearly labeled.
             </li>
           </ul>
           <p>
@@ -330,7 +330,7 @@ export const article: BlogArticle = {
       body: () => (
         <>
           <p>
-            A lamp left on, a sky that needs replacing, a photo the seller wants removed: revisions are normal. They turn
+            A lamp left on, a <BlogLink slug="sky-replacement-real-estate">sky that needs replacing</BlogLink>, a photo the seller wants removed: revisions are normal. They turn
             into a problem when they arrive as scattered texts with no record of what changed.
           </p>
           <ul>
@@ -429,7 +429,7 @@ export const article: BlogArticle = {
               (twilights, video, heavy edits, weekends).
             </li>
             <li>
-              <strong>Sell rush delivery as a paid add-on</strong> instead of quietly rushing for whoever asks loudest.
+              <strong>Sell rush delivery as a <BlogLink slug="how-to-upsell-real-estate-agents">paid add-on</BlogLink></strong> instead of quietly rushing for whoever asks loudest.
             </li>
             <li>
               <strong>Automate the &quot;it&apos;s ready&quot; email</strong> so the agent never has to ask.
@@ -550,7 +550,7 @@ export const article: BlogArticle = {
           <p>
             Your newest listing photos are your best advertising, yet most photographers&apos; websites show work from two
             years ago. In ShootPortal, delivered projects show up as portfolio suggestions. Pick the frames and one click
-            publishes them to your portfolio and the service area page for that town. Addresses and client names are
+            publishes them to your <BlogLink slug="real-estate-photography-portfolio">portfolio</BlogLink> and the service area page for that town. Addresses and client names are
             never shown.
           </p>
           <Figure caption="Real ShootPortal screens: delivered projects suggested for your portfolio, and the town page they feed on a phone.">

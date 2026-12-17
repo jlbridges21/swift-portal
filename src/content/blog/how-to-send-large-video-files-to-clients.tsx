@@ -255,11 +255,11 @@ export const article: BlogArticle = {
               email.
             </li>
             <li>
-              <strong>Main film, unbranded:</strong> the same cut without agent names, logos or phone numbers. Many MLSs
-              restrict branding on virtual tours and video links, so check your local MLS rules.
+              <strong>Main film, unbranded:</strong> the same cut without agent names, logos or phone numbers. <BlogLink slug="mls-photo-rules">Many MLSs
+              restrict branding</BlogLink> on virtual tours and video links, so check your local MLS rules.
             </li>
             <li>
-              <strong>Vertical cut:</strong> 9:16, 30 to 60 seconds, for Reels, TikTok and Stories.
+              <strong>Vertical cut:</strong> 9:16, 30 to 60 seconds, for <BlogLink slug="real-estate-reels-vertical-video">Reels, TikTok and Stories</BlogLink>.
             </li>
             <li>
               <strong>A few aerial clips or stills,</strong> if drone work was part of the package.
@@ -497,7 +497,7 @@ export const article: BlogArticle = {
               phone and an ordinary laptop before sending.
             </li>
             <li>
-              <strong>10-bit and log footage needs context.</strong> If you send ungraded D-Log M or HLG footage (the Air
+              <strong>10-bit and log footage needs context.</strong> If you send <BlogLink slug="color-grade-dji-d-log">ungraded D-Log M</BlogLink> or HLG footage (the Air
               3 records these in 10-bit H.265, per DJI&apos;s specs), tell the recipient. Ungraded log footage looks flat
               and washed out, which an unprepared client can easily read as an error.
             </li>

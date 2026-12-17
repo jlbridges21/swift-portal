@@ -63,7 +63,7 @@ export const article: BlogArticle = {
       <p>
         Photographers <strong>collect deposits online</strong> by sending a payment link or a deposit invoice, or by
         charging the deposit automatically when the client approves the quote or books a time. The client pays by card
-        or bank transfer through a processor such as Stripe, Square or PayPal, and the money lands in your account.
+        or bank transfer through a processor such as <BlogLink slug="stripe-vs-square-vs-paypal-for-photographers">Stripe, Square or PayPal</BlogLink>, and the money lands in your account.
       </p>
       <p>
         Which method fits depends on when you want the money: before you hold the date, or once the job is agreed.
@@ -125,7 +125,7 @@ export const article: BlogArticle = {
       body: () => (
         <>
           <p>
-            Put the terms on the quote or agreement the client accepts, not just on your website. State the amount,
+            Put the terms on the quote or <BlogLink slug="photography-contract-template">agreement</BlogLink> the client accepts, not just on your website. State the amount,
             whether it&apos;s applied to the final bill, when the balance is due, and what happens if the client cancels or
             reschedules, with a notice period. See the sample <BlogLink slug="photography-deposit-and-cancellation-policy">photography deposit policy</BlogLink>.
           </p>
@@ -214,7 +214,7 @@ export const article: BlogArticle = {
         "It varies by market and client. If your agents usually pay on delivery, keep deposits for new clients, large homes, video and twilight. Say which jobs need one on your price list.",
       answer: (
         <p>
-          It varies by market and client. If your agents usually pay on delivery, keep deposits for new clients, large
+          It varies by market and client. If your agents <BlogLink slug="get-paid-before-delivering-real-estate-photos">usually pay on delivery</BlogLink>, keep deposits for new clients, large
           homes, video and twilight. Say which jobs need one on your price list.
         </p>
       ),

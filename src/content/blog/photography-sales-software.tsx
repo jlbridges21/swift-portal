@@ -87,7 +87,7 @@ export const article: BlogArticle = {
         before the shoot, like a listing package.
       </p>
       <p>
-        Gallery tools such as Pic-Time and ShootProof sell after the shoot. CRMs such as HoneyBook and Dubsado sell
+        Gallery tools such as Pic-Time and ShootProof sell after the shoot. <BlogLink slug="honeybook-alternatives">CRMs such as HoneyBook</BlogLink> and Dubsado sell
         before it. ShootPortal (our product) is built for real estate, drone and video work, where the sale happens on
         the request form and again at delivery, and it doesn&apos;t sell prints at all. On my own real estate
         and drone business on the Gulf Coast of Alabama, a free instant quote on the website is what set me apart,
@@ -146,11 +146,11 @@ export const article: BlogArticle = {
           </p>
           <h3>5. CRM follow-up</h3>
           <p>
-            Reminders for unanswered proposals and unpaid invoices, and a record of what each client bought before.
+            Reminders for unanswered proposals and <BlogLink slug="late-payment-email-templates-photographers">unpaid invoices</BlogLink>, and a record of what each client bought before.
           </p>
           <h3>6. Payments</h3>
           <p>
-            Deposits, balances, card and bank payments, and who takes a cut. Check both the software&apos;s fees and the
+            <BlogLink slug="collect-deposits-online-photographers">Deposits, balances</BlogLink>, card and bank payments, and who takes a cut. Check both the software&apos;s fees and the
             processor&apos;s.
           </p>
         </>
@@ -171,7 +171,7 @@ export const article: BlogArticle = {
             columns={["Tool", "Entry price", "Quotes / proposals", "Online booking", "Print and download store", "Service add-ons sold at delivery"]}
             rows={[
               ["ShootPortal", ctx.studioMonthly ? `${ctx.studioMonthly}/mo, every feature` : "One flat plan", <Yes key="a1">Instant estimate + proposals</Yes>, <Yes key="a2">Request form, optional instant booking</Yes>, <No key="a3">No print sales</No>, <Yes key="a4">Property websites, Social Media Kit</Yes>],
-              ["HoneyBook", "Starter from about $29/mo", <Yes key="b1" />, <Yes key="b2">Scheduler from Essentials</Yes>, <No key="b3">Via Pic-Time integration</No>, "Not listed"],
+              ["HoneyBook", "Starter from about $29/mo", <Yes key="b1" />, <Yes key="b2">Scheduler from Essentials</Yes>, <Yes key="b3">Native galleries since July 2026</Yes>, "Not listed"],
               ["Dubsado", "Starter $335/yr", <Yes key="c1">Proposals on Premier</Yes>, <Yes key="c2">Scheduler on Premier</Yes>, <No key="c3" />, "Not listed"],
               ["Pixieset Suite", "$28/mo billed annually", <Yes key="d1">Quotes</Yes>, <Yes key="d2">Booking site</Yes>, <Yes key="d3">Store with fulfillment</Yes>, "Not listed"],
               ["ShootProof", "Free; Starter $9.99/mo", "Invoices and contracts", "Not listed", <Yes key="e3">0% commission</Yes>, "Not listed"],
@@ -263,7 +263,7 @@ export const article: BlogArticle = {
             ]}
             cons={[
               "Payments run through HoneyBook, with card rates listed from 2.7% + 10¢",
-              "No native galleries or print store; Pic-Time integration instead",
+              "Galleries are new (July 2026) and no print store",
             ]}
           />
 

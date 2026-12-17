@@ -236,7 +236,7 @@ export const article: BlogArticle = {
             On approval, the payment link goes out on its own, with a deposit as a percent or a fixed amount, or an
             option to pay in full. When it&apos;s time to bill, the invoice editor starts from the proposal&apos;s own
             line items or the remaining balance, so you can add a service and send it without retyping. Clients pay by
-            card, wallet or optional ACH through your own Stripe account, and ShootPortal takes 0%.
+            card, wallet or <BlogLink slug="stripe-vs-square-vs-paypal-for-photographers">optional ACH through your own Stripe account</BlogLink>, and ShootPortal takes 0%.
           </p>
           <p>
             The same client record keeps every past project, so when an agent relists a house you shot before, you can
@@ -252,7 +252,7 @@ export const article: BlogArticle = {
 
           <h3>2. HoneyBook: proposals with contracts and payment in one file</h3>
           <p>
-            HoneyBook&apos;s <Ext href={HB_PROPOSALS}>proposal software page</Ext> describes service packages and
+            HoneyBook&apos;s <Ext href={HB_PROPOSALS}>proposal software page</Ext> describes <BlogLink slug="photography-packages">service packages and</BlogLink>
             add-ons the client selects, with the contract and invoice updating to match, and lets you combine the
             proposal, contract and payment into one flow from a single link. Templates are reusable. Its pages
             don&apos;t mention travel fees by distance. HoneyBook has Starter, Essentials and Premium plans and a 30-day
@@ -264,7 +264,7 @@ export const article: BlogArticle = {
           <h3>3. Dubsado: proposals, contracts and payment schedules</h3>
           <p>
             Dubsado&apos;s <Ext href={DUB_PRICING}>pricing page</Ext> lists invoicing and payment schedules on both
-            plans, with public proposals, workflows, scheduling and a QuickBooks Online connection on Premier. Starter is
+            plans, with public proposals, workflows, scheduling and a <BlogLink slug="quickbooks-for-photographers">QuickBooks Online connection</BlogLink> on Premier. Starter is
             $35/month or $335/year and Premier $55/month or $525/year, with a 21-day trial of Premier and no card.
             It&apos;s highly customizable, which also means more setup.
           </p>
@@ -396,7 +396,7 @@ export const article: BlogArticle = {
           </ul>
           <Callout tone="note" title="Sales tax on photography">
             <p>
-              Whether photography services or digital delivery are taxable depends on your state, and sometimes on
+              <BlogLink slug="sales-tax-photography-services">Whether photography services or digital delivery are taxable</BlogLink> depends on your state, and sometimes on
               what you deliver. ShootPortal has no tax line on estimates or invoices; if you must charge sales tax, a
               tool that calculates it, or your accountant, should handle it. This isn&apos;t tax advice.
             </p>

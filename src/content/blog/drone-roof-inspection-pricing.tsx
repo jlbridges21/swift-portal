@@ -132,7 +132,7 @@ export const article: BlogArticle = {
           />
           <p>
             The three sources overlap around $150 to $600, which makes roof work the most consistent drone service in
-            public cost data. The extras are where the spread comes from: thermal imaging, 3D models and certification
+            public cost data. The extras are where the spread comes from: thermal imaging, <BlogLink slug="drone-mapping-software">3D models</BlogLink> and certification
             reports each roughly double the job. For how roof work compares with listing aerials, video and mapping,
             see the broader guide on{" "}
             <BlogLink slug="drone-photography-pricing-guide">how much to charge for drone photography</BlogLink>.
@@ -203,7 +203,7 @@ export const article: BlogArticle = {
           <p>
             The report is what the client is buying, so tiering it is the cleanest way to serve different clients with
             one menu. A roofer who will climb up anyway might only need a photo set. A homeowner buying a house needs a
-            written summary. Thermal and 3D sit on top.
+            written summary. <BlogLink slug="thermal-drone-inspections">Thermal and 3D</BlogLink> sit on top.
           </p>
           <p>
             Run your own numbers through the free{" "}
@@ -357,7 +357,7 @@ export const article: BlogArticle = {
           </p>
           <ul>
             <li>
-              <strong>Remote Pilot Certificate.</strong> The FAA requires you to pass the knowledge test and hold a{" "}
+              <strong>Remote Pilot Certificate.</strong> The FAA requires you to <BlogLink slug="part-107-study-guide">pass the knowledge test</BlogLink> and hold a{" "}
               <Ext href={FAA_PILOT}>Remote Pilot Certificate</Ext>, and to complete online recurrent training every 24
               calendar months. See the <SiteLink href="/glossary#part-107">Part 107</SiteLink> glossary entry for the
               short version.
@@ -373,7 +373,7 @@ export const article: BlogArticle = {
               covered structure or in a stationary covered vehicle unless your aircraft qualifies.
             </li>
             <li>
-              <strong>Airspace.</strong> Homes near airports may need authorization before you fly. Check the airspace
+              <strong>Airspace.</strong> Homes near airports may <BlogLink slug="laanc-explained">need authorization before you fly</BlogLink>. Check the airspace
               when you quote, not on arrival.
             </li>
           </ul>
@@ -381,7 +381,7 @@ export const article: BlogArticle = {
           <p>
             The FAA said in its <Ext href={PART_107_RULE}>2016 Part 107 final rule</Ext> that it lacks the authority to
             require insurance. In practice, roofing companies, property managers and insurers that hire inspection
-            pilots commonly ask for proof of liability coverage, and you are liable for damage either way. Get quotes
+            pilots commonly ask for <BlogLink slug="drone-insurance-for-business">proof of liability coverage</BlogLink>, and you are liable for damage either way. Get quotes
             for the limits your clients ask for and build the premium into every job price.
           </p>
           <Callout tone="note" title="Check the current rules">

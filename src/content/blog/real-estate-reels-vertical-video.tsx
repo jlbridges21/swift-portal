@@ -175,7 +175,7 @@ export const article: BlogArticle = {
                 items: [
                   "Hook clip: the single best feature",
                   "Front door push-in",
-                  "Drone rise or pull-back (vertical or cropped)",
+                  <><BlogLink slug="cinematic-drone-shots">Drone rise or pull-back</BlogLink> (vertical or cropped)</>,
                   "Backyard, pool or water frontage",
                 ],
               },
@@ -235,7 +235,7 @@ export const article: BlogArticle = {
           <Callout tone="warning" title="Music on reels">
             <p>
               A sound you add inside Instagram or TikTok stays in that app; it doesn&apos;t give you a license to put the
-              track in the file you deliver. If you put music in the exported file, use a track whose license covers commercial client work. Even
+              track in the file you deliver. If you put music in the exported file, use <BlogLink slug="royalty-free-music-real-estate-video">a track whose license covers commercial client work</BlogLink>. Even
               YouTube&apos;s <Ext href={YT_AUDIO_LIBRARY}>Audio Library help page</Ext> only describes use in YouTube
               videos. The safest delivery is a version with no music, so the agent can add a sound in the app.
             </p>
@@ -252,7 +252,7 @@ export const article: BlogArticle = {
           <p>
             Sell the reel as an add-on to a package that already includes video, or as a cheaper social-only video for
             listings that don&apos;t need a full film. You&apos;re already on site with a gimbal, so the extra cost is
-            mostly 15 to 30 minutes of vertical shots and an edit.
+            mostly 15 to 30 minutes of vertical shots and <BlogLink slug="real-estate-video-editing-software">an edit</BlogLink>.
           </p>
           <ul>
             <li>
@@ -269,7 +269,7 @@ export const article: BlogArticle = {
               is another add-on worth offering alongside the reel.
             </li>
             <li>
-              <strong>Show a sample:</strong> post your own reels of listings you shot (with the agent&apos;s
+              <strong>Show a sample:</strong> <BlogLink slug="instagram-for-real-estate-photographers">post your own reels</BlogLink> of listings you shot (with the agent&apos;s
               permission) and send the link with your next quote.
             </li>
           </ul>

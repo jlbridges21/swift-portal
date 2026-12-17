@@ -64,7 +64,7 @@ export const article: BlogArticle = {
     <>
       <p>
         A strong real estate photography portfolio is a tight set of 15 to 25 of your best listing images, covering
-        exteriors, key rooms, drone and twilight, hosted on your own website with a booking button next to it. Agents
+        exteriors, key rooms, drone and <BlogLink slug="twilight-real-estate-photography">twilight</BlogLink>, hosted on your own website with a booking button next to it. Agents
         judge you on it in under a minute, usually on a phone, so every image has to earn its place.
       </p>
       <p>
@@ -105,9 +105,9 @@ export const article: BlogArticle = {
                 items: [
                   "Drone: lot lines, water, views or neighborhood context",
                   "Twilight: one real or virtual dusk exterior",
-                  "Before and after for editing work such as window pulls or virtual staging",
+                  <>Before and after for editing work such as <BlogLink slug="window-pull-photoshop">window pulls</BlogLink> or virtual staging</>,
                   "One embedded listing video or reel",
-                  "A 3D tour or floor plan, if you offer them",
+                  <>A <BlogLink slug="how-to-make-virtual-tour">3D tour</BlogLink> or floor plan, if you offer them</>,
                 ],
               },
             ]}
@@ -157,7 +157,7 @@ export const article: BlogArticle = {
             columns={["Organize by", "Example sections", "Works best when"]}
             rows={[
               ["Service", "Interiors, Exteriors, Aerial, Twilight, Video", "You sell several add-ons and want each to be seen"],
-              ["Property type", "Luxury, Condos, Vacant and new construction, Commercial", "Your market mixes very different listings"],
+              ["Property type", <><BlogLink slug="luxury-real-estate-photography">Luxury</BlogLink>, Condos, Vacant and new construction, Commercial</>, "Your market mixes very different listings"],
               ["Town or area", "One gallery per town you serve", "You want local search traffic for each town"],
             ]}
           />
