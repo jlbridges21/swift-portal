@@ -5,30 +5,45 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { BrandProvider } from "@/components/brand/brand-provider";
 import { MarketingShell } from "@/components/marketing/marketing-chrome";
-import { BlogCard, FeaturedArticleCard } from "@/components/blog/blog-card";
-import { WorkflowDiagram } from "@/components/blog/diagrams";
+import { BlogExplorer, type ExplorerGoal, type ExplorerPost } from "@/components/blog/explorer/blog-explorer";
 import { platformPortalBrand } from "@/lib/public-host-chrome";
 import { requirePlatformMarketingHost } from "@/lib/marketing-host";
 import { marketingPageMetadata } from "@/lib/marketing";
 import { withBlogFeed } from "@/lib/blog/metadata";
 import { categoryPath, getAllArticles, getCategoryLabel, getFeaturedArticle, getPublishedCategories, toCardData } from "@/lib/blog/registry";
-import { FOUNDER_BYLINE } from "@/lib/blog/authors";
+import type { BlogArticle } from "@/lib/blog/types";
 import { blogIndexJsonLd, jsonLdString } from "@/lib/blog/structured-data";
 import { loadBlogRenderContext } from "@/lib/blog/render-context";
 
 export const revalidate = 300;
 
-/** Four reader goals instead of one long list. Every blog category belongs to exactly one group. */
+/** Reader goals: every blog category belongs to exactly one, in this order on the page. */
 const GUIDE_GROUPS = [
-  { id: "starting", title: "Starting a business", blurb: "Getting your drone or real estate photography business off the ground.", categories: ["drone-business", "real-estate-photography"] },
+  { id: "starting", title: "Starting a business", blurb: "Launching and growing a drone or real estate media business.", categories: ["drone-business", "real-estate-photography"] },
   { id: "drone", title: "Drone rules and flying", blurb: "FAA rules, flying skills, apps and gear for drone pilots.", categories: ["drone-flying"] },
-  { id: "shooting", title: "Shooting and editing", blurb: "Gear, lighting, shot lists and editing for listing photos and video.", categories: ["shooting-editing"] },
-  { id: "clients", title: "Getting clients", blurb: "Finding agents, getting reviews and marketing your business.", categories: ["getting-clients"] },
-  { id: "pricing", title: "Pricing and getting paid", blurb: "What to charge, how to quote, and how to get paid before you deliver.", categories: ["pricing-payments"] },
-  { id: "delivery", title: "Delivery and client experience", blurb: "Delivering files, managing clients, and automating the hand-offs.", categories: ["media-delivery", "client-management", "business-automation"] },
-  { id: "comparisons", title: "Software comparisons", blurb: "Side-by-side looks at the tools photographers weigh, with dated prices.", categories: ["software-comparisons"] },
+  { id: "shooting", title: "Shooting and editing", blurb: "Gear, lighting, shot lists, 3D tours and editing.", categories: ["shooting-editing"] },
+  { id: "clients", title: "Getting clients", blurb: "Finding agents, marketing, reviews and your website.", categories: ["getting-clients"] },
+  { id: "pricing", title: "Pricing and getting paid", blurb: "What to charge, quotes, taxes and getting paid first.", categories: ["pricing-payments"] },
+  { id: "delivery", title: "Delivery and clients", blurb: "Delivering files, managing clients and automating hand-offs.", categories: ["media-delivery", "client-management", "business-automation"] },
+  { id: "comparisons", title: "Software comparisons", blurb: "Side-by-side looks at the tools photographers weigh.", categories: ["software-comparisons"] },
   { id: "answers", title: "Quick answers", blurb: "Short, direct answers to specific questions.", categories: ["answers"] },
 ] as const;
+
+/** Example searches shown under the search box (each should match several guides). */
+const POPULAR_SEARCHES = ["Part 107", "drone pricing", "twilight photos", "MLS photo size", "get more clients", "HDR", "deliver photos", "contract"];
+
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+
+/** Went live in the last 7 days (the page renders per request, so this stays current). */
+function publishedThisWeek(a: BlogArticle): boolean {
+  return Date.now() - Date.parse(`${a.publishedAt}T12:00:00Z`) < WEEK_MS;
+}
+
+function kindOf(a: BlogArticle): ExplorerPost["kind"] {
+  if (a.category === "answers") return "answer";
+  if (a.disclosure || a.category === "software-comparisons") return "comparison";
+  return "guide";
+}
 
 export const metadata: Metadata = withBlogFeed(marketingPageMetadata({
     fileOgImage: true,
@@ -42,47 +57,28 @@ export default async function BlogIndexPage() {
   await requirePlatformMarketingHost();
   const ctx = await loadBlogRenderContext();
   const articles = getAllArticles();
-  const featured = getFeaturedArticle();
-  const cards = articles.map(toCardData);
-  const published = new Set<string>(getPublishedCategories().map((c) => c.slug));
-  const groups = GUIDE_GROUPS.map((g) => ({ ...g, posts: cards.filter((c) => (g.categories as readonly string[]).includes(c.categorySlug)) })).filter((g) => g.posts.length);
+  const toPost = (a: BlogArticle): ExplorerPost => ({ ...toCardData(a), kind: kindOf(a), isNew: publishedThisWeek(a) });
+  const posts = articles.map(toPost);
+  const featured = toPost(getFeaturedArticle());
+  const published = getPublishedCategories();
+  const live = new Set<string>(published.map((c) => c.slug));
+  const goals: ExplorerGoal[] = GUIDE_GROUPS.map((g) => ({
+    id: g.id,
+    title: g.title,
+    blurb: g.blurb,
+    categories: g.categories,
+    hubs: g.categories.filter((c) => live.has(c)).map((c) => ({ href: categoryPath(c), label: `${getCategoryLabel(c)} hub` })),
+  })).filter((g) => posts.some((p) => (g.categories as readonly string[]).includes(p.categorySlug)));
   const trialNote = ctx.trialDays > 0 ? `${ctx.trialDays} days free. No credit card required.` : null;
 
   return (
     <BrandProvider brand={platformPortalBrand()}>
       <MarketingShell trialNote={trialNote}>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(blogIndexJsonLd(articles)) }} />
+        <BlogExplorer posts={posts} goals={goals} featured={featured} popular={POPULAR_SEARCHES} topicCount={published.length} />
         <div className="mk-blog">
-          {/* Hero */}
-          <section className="relative overflow-hidden border-b border-[#E2E8F0]">
-            <div
-              className="pointer-events-none absolute inset-0"
-              style={{
-                background:
-                  "radial-gradient(ellipse 80% 55% at 50% -10%, rgba(79,70,229,0.16), transparent 60%), radial-gradient(ellipse 40% 40% at 90% 30%, rgba(124,58,237,0.08), transparent 60%), linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 80%)",
-              }}
-              aria-hidden
-            />
-            <div className="relative mx-auto max-w-6xl px-4 pb-12 pt-14 sm:px-6 sm:pt-20 lg:px-8">
-              <div className="mx-auto max-w-3xl text-center">
-                <p className="mk-enter text-sm font-semibold uppercase tracking-[0.16em] text-[#4F46E5]">The ShootPortal Blog</p>
-                <h1 className="mt-4 text-[2.1rem] font-bold leading-[1.1] tracking-tight text-[#0F172A] sm:text-5xl lg:text-[3.4rem]">
-                  Run the business behind{" "}
-                  <span className="bg-gradient-to-r from-[#4F46E5] to-[#7C3AED] bg-clip-text text-transparent">the shoot.</span>
-                </h1>
-                <p className="mk-enter mx-auto mt-5 max-w-2xl text-base leading-relaxed text-[#475569] sm:text-lg" style={{ animationDelay: "120ms" }}>
-                  Honest software comparisons and practical workflows for drone pilots, real estate photographers,
-                  videographers, and media teams. {FOUNDER_BYLINE}
-                </p>
-              </div>
-              <div className="mx-auto mt-12 max-w-6xl">
-                <FeaturedArticleCard post={toCardData(featured)} />
-              </div>
-            </div>
-          </section>
-
-          {/* Slim CTA right after the featured post, so phones see an offer before the long list. */}
-          <section aria-label="Try ShootPortal" className="border-b border-[#E2E8F0] bg-[#EEF2FF]">
+          {/* Slim trial band */}
+          <section aria-label="Try ShootPortal" className="border-y border-[#E2E8F0] bg-[#EEF2FF]">
             <div className="mx-auto flex max-w-6xl flex-col items-start gap-4 px-4 py-6 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
               <p className="max-w-3xl text-base leading-relaxed text-[#1E293B]">
                 <strong className="font-semibold text-[#0F172A]">Run the business behind the shoot:</strong> a website with a page for every town you serve, booking,
@@ -99,78 +95,42 @@ export default async function BlogIndexPage() {
             </div>
           </section>
 
-          {/* All articles, grouped by what the reader is trying to do */}
-          <section aria-labelledby="all-articles" className="bg-[#F8FAFC]">
-            <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
-              <h2 id="all-articles" className="text-2xl font-semibold tracking-tight text-[#0F172A] sm:text-3xl">
-                All guides
+          {/* Directory: every published guide as a plain link, grouped by goal (also what crawlers follow). */}
+          <section aria-labelledby="directory-heading" className="bg-white">
+            <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
+              <h2 id="directory-heading" className="text-2xl font-semibold tracking-tight text-[#0F172A] sm:text-3xl">
+                Every guide, by topic
               </h2>
-              <nav aria-label="Guide topics" className="mt-4 flex flex-wrap gap-2">
-                {groups.map((g) => (
-                  <a
-                    key={g.id}
-                    href={`#${g.id}`}
-                    className="inline-flex min-h-10 items-center rounded-full border border-[#E2E8F0] bg-white px-4 text-sm font-semibold text-[#0F172A] transition hover:border-[#C7D2FE] hover:text-[#4F46E5]"
-                  >
-                    {g.title} <span className="ml-1.5 text-[#94A3B8]">{g.posts.length}</span>
-                  </a>
-                ))}
-              </nav>
-              <div className="mt-10 space-y-16">
-                {groups.map((g) => (
-                  <section key={g.id} id={g.id} aria-labelledby={`${g.id}-title`} className="scroll-mt-24">
-                    <h2 id={`${g.id}-title`} className="text-xl font-semibold tracking-tight text-[#0F172A]">{g.title}</h2>
-                    <p className="mt-1 text-sm text-[#475569]">
-                      {g.blurb}{" "}
-                      {g.categories
-                        .filter((slug) => published.has(slug))
-                        .map((slug, i) => (
-                          <span key={slug}>
-                            {i ? " · " : null}
-                            <Link href={categoryPath(slug)} className="font-semibold text-[#4F46E5] hover:text-[#3730A3]">
-                              All {getCategoryLabel(slug).toLowerCase()} guides
-                            </Link>
-                          </span>
-                        ))}
-                    </p>
-                    <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                      {g.posts.slice(0, 3).map((post) => (
-                        <BlogCard key={post.slug} post={post} />
-                      ))}
-                    </div>
-                    {g.posts.length > 3 ? (
-                      <ul className="mt-5 grid gap-x-8 gap-y-2 sm:grid-cols-2">
-                        {g.posts.slice(3).map((post) => (
-                          <li key={post.slug}>
-                            <Link href={`/blog/${post.slug}`} className="inline-flex items-start gap-2 text-[0.95rem] font-medium text-[#1E293B] hover:text-[#4F46E5]">
-                              <ArrowRight className="mt-1 h-3.5 w-3.5 shrink-0 text-[#4F46E5]" aria-hidden />
-                              {post.title}
+              <p className="mt-2 max-w-2xl text-[#475569]">The whole library on one screen. Use your browser&apos;s find (Ctrl or Cmd + F) or the search above.</p>
+              <div className="mt-10 gap-x-10 [column-fill:_balance] sm:columns-2 lg:columns-3">
+                {goals.map((g) => {
+                  const list = posts.filter((p) => g.categories.includes(p.categorySlug)).sort((x, y) => x.title.localeCompare(y.title));
+                  return (
+                    <div key={g.id} className="mb-10 break-inside-avoid">
+                      <h3 className="flex items-baseline justify-between border-b border-[#E2E8F0] pb-2 text-sm font-bold uppercase tracking-[0.12em] text-[#0F172A]">
+                        {g.title} <span className="font-mono text-xs text-[#94A3B8]">{list.length}</span>
+                      </h3>
+                      <ul className="mt-3 space-y-2">
+                        {list.map((p) => (
+                          <li key={p.slug}>
+                            <Link href={`/blog/${p.slug}`} className="text-[0.9rem] leading-snug text-[#334155] transition hover:text-[#4F46E5]">
+                              {p.title}
                             </Link>
                           </li>
                         ))}
                       </ul>
-                    ) : null}
-                  </section>
-                ))}
-              </div>
-            </div>
-          </section>
-
-          {/* Workflow strip */}
-          <section aria-labelledby="workflow-heading" className="border-t border-[#E2E8F0] bg-white">
-            <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
-              <div className="mx-auto max-w-2xl text-center">
-                <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[#4F46E5]">What we write about</p>
-                <h2 id="workflow-heading" className="mt-3 text-3xl font-semibold tracking-tight text-[#0F172A] sm:text-4xl">
-                  Every stage of the job, from first request to final delivery.
-                </h2>
-                <p className="mt-3 text-base leading-relaxed text-[#475569]">
-                  Most media businesses lose time in the handoffs between stages, not in the shoot itself. Our guides
-                  focus on those handoffs.
-                </p>
-              </div>
-              <div className="mt-10">
-                <WorkflowDiagram />
+                      {g.hubs.length ? (
+                        <p className="mt-3 flex flex-wrap gap-x-3 text-xs">
+                          {g.hubs.map((h) => (
+                            <Link key={h.href} href={h.href} className="font-semibold text-[#4F46E5] hover:underline">
+                              {h.label}
+                            </Link>
+                          ))}
+                        </p>
+                      ) : null}
+                    </div>
+                  );
+                })}
               </div>
             </div>
           </section>

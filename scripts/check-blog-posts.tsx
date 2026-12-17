@@ -15,6 +15,8 @@ import { SOLUTION_PAGES } from "@/lib/solutions";
 import { TOOLS } from "@/lib/tools/registry";
 import { RESOURCES } from "@/lib/resources/registry";
 import type { BlogArticle, BlogRenderContext } from "@/lib/blog/types";
+import { buildBlogSearchIndex } from "./blog-search-index-lib";
+import searchIndex from "@/lib/blog/search-index.generated.json";
 
 const CTX: BlogRenderContext = { trialDays: 14, studioMonthly: "{PRICE}", studioAnnual: "{PRICE_ANNUAL}" };
 const HYPE = /\b(revolutionary|game[- ]chang\w*|supercharg\w*|seamless(ly)?|unleash\w*|next[- ]level|cutting[- ]edge|skyrocket\w*)\b/i;
@@ -121,6 +123,12 @@ function main() {
     console.log(`${status} ${r.slug} (${r.words} words)`);
     for (const e of r.errors) console.log(`       ✗ ${e}`);
     for (const w of r.warnings) console.log(`       · ${w}`);
+  }
+  // The /blog full-text search reads a generated index; it must match the articles.
+  const stale = buildBlogSearchIndex().hash !== (searchIndex as { hash: string }).hash;
+  if (stale) {
+    failed++;
+    console.log("FAIL blog search index is stale: run `npx tsx scripts/build-blog-search-index.tsx`");
   }
   console.log(`\n${results.length} checked, ${failed} with errors.`);
   if (strict && failed) process.exit(1);
