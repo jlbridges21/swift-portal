@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { SITE_ICONS } from "@/lib/site-metadata";
@@ -29,6 +29,12 @@ import {
   type OfferDisplay,
 } from "@/lib/intro-offer";
 import { cn } from "@/lib/utils";
+import { TurnstileWidget, type TurnstileHandle } from "@/components/auth/turnstile-widget";
+
+/** Must match SIGNUP_HONEYPOT_FIELD (src/lib/signup-bot-guard.ts); not imported to keep server code out of the bundle. */
+const HONEYPOT_FIELD = "contact_fax_ext";
+/** Bot-check codes from /api/signup: shown without the support code suffix. */
+const GUARD_CODES = new Set(["rate_limited", "honeypot", "too_fast", "form_token_invalid", "blocked_email_domain", "turnstile_failed"]);
 
 const DEFAULT_INTENT: SignupIntent = { path: "trial", interval: null, source: null };
 
@@ -42,6 +48,8 @@ export function SignupForm({
   adminDemo = null,
   priceNotice = null,
   socialProof = null,
+  formToken = "",
+  turnstileSiteKey = null,
 }: {
   platformRootDomain: string;
   /** Studio plan trial_days for new signups (from plans table). */
@@ -61,6 +69,10 @@ export function SignupForm({
   priceNotice?: ReactNode;
   /** Customer reviews beside the form (below it on phones). */
   socialProof?: ReactNode;
+  /** Server-signed "form loaded at" token (src/lib/signup-form-token.ts). */
+  formToken?: string;
+  /** Cloudflare Turnstile site key; null = Turnstile off (local dev / keys not set). */
+  turnstileSiteKey?: string | null;
 }) {
   const [intent, setIntent] = useState<SignupIntent>(() =>
     initialIntent.path === "subscribe" && !initialIntent.interval
@@ -113,6 +125,8 @@ export function SignupForm({
     preview?: string | null;
   } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [honeypot, setHoneypot] = useState("");
+  const turnstileRef = useRef<TurnstileHandle>(null);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<{ message: string; portalUrl: string; confirmEmail: boolean } | null>(null);
   const [signingIn, setSigningIn] = useState(false);
@@ -165,7 +179,19 @@ export function SignupForm({
     event.preventDefault();
     setBusy(true);
     setError(null);
+    let turnstileToken: string | null = null;
     try {
+      if (turnstileSiteKey) {
+        turnstileToken = (await turnstileRef.current?.getToken()) ?? null;
+        if (!turnstileToken) {
+          const why = turnstileRef.current?.failure();
+          throw new Error(
+            why
+              ? "The security check couldn’t load. If you use an ad or script blocker, allow challenges.cloudflare.com, then try again."
+              : "Still running a quick security check. Please try again in a moment."
+          );
+        }
+      }
       const res = await fetch("/api/signup", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -178,6 +204,9 @@ export function SignupForm({
           interval: intent.interval,
           source: intent.source,
           skipPartnerReferral: adminDemo != null && skipReferral,
+          formToken,
+          turnstileToken,
+          [HONEYPOT_FIELD]: honeypot,
         }),
       });
       const data = (await res.json()) as {
@@ -196,7 +225,7 @@ export function SignupForm({
         }
         const base = data.error || "Signup failed";
         const support =
-          data.code && data.code !== "rate_limited"
+          data.code && !GUARD_CODES.has(data.code)
             ? ` (code: ${data.code}${data.requestId ? ` · ${data.requestId}` : ""})`
             : data.requestId
               ? ` (ref: ${data.requestId})`
@@ -227,6 +256,8 @@ export function SignupForm({
         confirmEmail: true,
       });
     } catch (err) {
+      // Turnstile tokens are single-use: get a fresh one for the next try.
+      if (turnstileToken) turnstileRef.current?.reset();
       setError(err instanceof Error ? err.message : "Signup failed");
     } finally {
       setBusy(false);
@@ -616,6 +647,26 @@ export function SignupForm({
                 </p>
               )}
             </div>
+            {/* Honeypot: off-screen, hidden from screen readers, skipped by Tab and password managers. */}
+            <div aria-hidden="true" style={{ position: "absolute", left: "-10000px", top: "auto", width: 1, height: 1, overflow: "hidden" }}>
+              <label htmlFor={HONEYPOT_FIELD}>Leave this field empty</label>
+              <input
+                id={HONEYPOT_FIELD}
+                name={HONEYPOT_FIELD}
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                data-1p-ignore="true"
+                data-lpignore="true"
+                data-bwignore="true"
+                data-form-type="other"
+                value={honeypot}
+                onChange={(e) => setHoneypot(e.target.value)}
+              />
+            </div>
+            {turnstileSiteKey ? (
+              <TurnstileWidget ref={turnstileRef} siteKey={turnstileSiteKey} action="signup" className="flex justify-center empty:hidden" />
+            ) : null}
             {error && <p className="text-sm text-red-600" role="alert">{error}</p>}
             <Button
               type="submit"

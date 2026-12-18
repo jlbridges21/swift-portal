@@ -28,7 +28,7 @@ export async function GET(request: Request) {
   const { data: businesses, error: businessesError } = await supabase
     .from("businesses")
     .select(
-      "id, name, slug, status, deleted_at, plan, subscription_status, trial_ends_at, comped_until, comped_reason, subscription_current_period_end, subscription_cancel_at_period_end, billing_email, lifecycle_emails_suppressed"
+      "id, name, slug, status, deleted_at, plan, subscription_status, trial_ends_at, comped_until, comped_reason, subscription_current_period_end, subscription_cancel_at_period_end, billing_email, lifecycle_emails_suppressed, created_at"
     )
     .eq("status", "active")
     .is("deleted_at", null);

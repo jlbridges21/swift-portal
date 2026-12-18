@@ -67,6 +67,8 @@ export type LifecycleBusinessRow = {
   subscription_cancel_at_period_end: boolean | null;
   billing_email: string | null;
   lifecycle_emails_suppressed: boolean | null;
+  /** Optional: lets the email-verification hold fail closed for recent accounts on a DB error. */
+  created_at?: string | null;
 };
 
 export type LifecycleAction =
@@ -464,6 +466,15 @@ export async function processBusinessLifecycle(options: {
     }
 
     if (business.lifecycle_emails_suppressed) {
+      return { businessId: business.id, businessName: business.name, ok: true, actions };
+    }
+
+    // New self-serve signup whose owner hasn't confirmed their email (signup_email_verifications).
+    // Paying accounts (active / past_due) are never held: these notices are about their billing.
+    const { isHeldForLifecycle } = await import("@/lib/signup-email-verification");
+    const paying = business.subscription_status === "active" || business.subscription_status === "past_due";
+    if (!paying && (await isHeldForLifecycle(business))) {
+      actions.push({ action: "skipped", reason: "email_unverified" });
       return { businessId: business.id, businessName: business.name, ok: true, actions };
     }
 

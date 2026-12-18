@@ -31,6 +31,11 @@
  *   purge (src/lib/retention/policy.ts): not exempt, protected, comped, suspended, suppressed or
  *   already purged. At: access_ended_at. Cycle: its UTC date. A fallback date (no source date
  *   known) only counts once the daily retention sync stored it, so the cycle key never drifts.
+ *
+ * Email-verification hold: a new self-serve signup whose owner hasn't clicked the confirmation
+ * link (signup_email_verifications, v160) matches no business trigger, and referral notices about
+ * it wait too, unless it has paid. Once confirmed it enters on the next run; at = its original
+ * trigger time.
  */
 import { createServiceClient } from "@/lib/supabase/server";
 import { getSubscriptionState } from "@/lib/subscription";
@@ -38,6 +43,7 @@ import { loadEmailPreferences } from "@/lib/lifecycle/store";
 import type { LifecycleAudience, TriggerKey } from "@/lib/lifecycle/types";
 import { DEFAULT_PRICE_SCHEDULE, isLockInWindow, type PriceSchedule } from "@/lib/pricing-schedule";
 import { loadPriceSchedule } from "@/lib/pricing-schedule-store";
+import { isHeld, loadHeldBusinessIds } from "@/lib/signup-email-verification";
 import {
   assessRetention,
   loadRetentionBusinesses,
@@ -176,6 +182,12 @@ export type TriggerSnapshot = {
   partners: { id: string; status: string | null; approved_at: string | null; email: string | null }[];
   /** The price change schedule (its date is a super admin setting).  */
   priceSchedule: PriceSchedule;
+  /**
+   * New self-serve signups whose owner hasn't confirmed their email yet (signup_email_verifications,
+   * v160), or "unknown" when that couldn't be read. Held businesses match no trigger, and nobody
+   * gets a referral notice about them, until they confirm. Optional so test snapshots can omit it.
+   */
+  heldForVerification?: Set<string> | "unknown";
 };
 
 type Db = Awaited<ReturnType<typeof createServiceClient>>;
@@ -255,6 +267,7 @@ export async function loadTriggerSnapshot(now: Date = new Date()): Promise<Trigg
     firstDelivery: new Map(),
     partners,
     priceSchedule: await loadPriceSchedule().catch(() => DEFAULT_PRICE_SCHEDULE),
+    heldForVerification: await loadHeldBusinessIds(),
   };
 }
 
@@ -389,10 +402,17 @@ export async function findTriggerCandidates(
   let db: Db | null = null;
   const getDb = async () => (db ??= await createServiceClient());
 
+  const held = snapshot.heldForVerification ?? new Set<string>();
+  const createdAt = new Map(snapshot.businesses.map((x) => [x.id, x.created_at]));
+  const isHeldId = (id: string) => isHeld(held, { id, created_at: createdAt.get(id) ?? null }, nowMs);
+
   for (const b of snapshot.businesses) {
     if (b.status !== "active" || b.deleted_at) continue;
     const f = businessFacts(b, snapshot);
     if (f.comped) continue;
+    // Email not confirmed yet (new self-serve signup): no automated email, founder alert included.
+    // Anyone who has paid is real, so a paying account is never held.
+    if (!f.everPaid && isHeldId(b.id)) continue;
 
     switch (trigger) {
       case "business_signed_up": {
@@ -525,7 +545,7 @@ export async function findTriggerCandidates(
       case "referral_paid": {
         const since = nowMs - 30 * DAY_MS;
         for (const r of (await referralRows(snapshot)).get(b.id) ?? []) {
-          if (trigger === "referral_signed_up" && ms(r.created_at) >= since) add(b.id, r.created_at, r.referred_business_id);
+          if (trigger === "referral_signed_up" && ms(r.created_at) >= since && !isHeldId(r.referred_business_id)) add(b.id, r.created_at, r.referred_business_id);
           if (trigger === "referral_paid" && (r.status === "paid" || r.status === "applied") && ms(r.paid_at) >= since) add(b.id, r.paid_at, r.referred_business_id);
         }
         break;
