@@ -6,6 +6,8 @@ import { AdminCapabilitiesProvider } from "@/components/admin/admin-capabilities
 import { SubscriptionBanner } from "@/components/admin/subscription-banner";
 import { ImpersonationBanner } from "@/components/platform/impersonation-banner";
 import { FinishSetupBanner } from "@/components/admin/finish-setup-banner";
+import { ConfirmEmailBanner } from "@/components/admin/confirm-email-banner";
+import { pendingSignupVerification } from "@/lib/signup-email-verification";
 import { requireAdminPage } from "@/lib/admin-access";
 import { getCapabilities, partnerNavHref, partnerNavLabel, showPartnerNavItem } from "@/lib/capabilities";
 import { getTenantContext } from "@/lib/tenant";
@@ -59,7 +61,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const ownerTrialing = wantsTrialUi && subStatus === "trialing" && profile.role === "admin" && !tenant.impersonating;
   // Everything below depends only on profile + tenant, so it runs in one parallel batch
   // instead of a chain of round trips on every admin request.
-  const [settings, experience, caps, showTax, trialUi, activePlan, teamPay] = await Promise.all([
+  const wantsVerifyBanner = profile.role === "admin" && !tenant.impersonating;
+  const [settings, experience, caps, showTax, trialUi, activePlan, teamPay, pendingVerification] = await Promise.all([
     getAppSettings(tenant.businessId),
     getUiExperience(profile),
     getCapabilities(),
@@ -74,6 +77,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         })
       : Promise.resolve(null),
     teamPayVisibility(tenant.businessId, profile.id),
+    // New self-serve signups only (no row = nothing to show); one primary-key read.
+    wantsVerifyBanner ? pendingSignupVerification(tenant.businessId) : Promise.resolve(null),
   ]);
   const brand = getPortalBrandFromSettings(settings);
   // Team pay stays out of sight unless the business turned it on and has a team.
@@ -216,6 +221,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
               )}
               {trialModal}
               {finishBanner ? <FinishSetupBanner /> : null}
+              {pendingVerification ? <ConfirmEmailBanner email={pendingVerification.email} /> : null}
             </>
           }
         >

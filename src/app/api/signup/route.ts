@@ -4,9 +4,8 @@ import { createServiceClient } from "@/lib/supabase/server";
 import { getPublicHostContext } from "@/lib/host-resolution";
 import { validateBusinessSlug, isReservedPlatformSubdomain } from "@/lib/reserved-subdomains";
 import { createBusinessForPlatform, SYSTEM_SIGNUP_ACTOR } from "@/lib/platform-onboard";
-import { allowSignupAttempt, allowSignupSuccess } from "@/lib/signup-rate-limit";
+import { allowSignupSuccess } from "@/lib/signup-rate-limit";
 import {
-  isDisposableEmail,
   isPlausibleEmail,
   isValidSignupPassword,
   nextSlugSuggestion,
@@ -22,14 +21,11 @@ import {
   SIGNUP_GENERIC_ERROR,
   logSignupFailure,
 } from "@/lib/signup-errors";
-
-function clientIp(h: Headers): string {
-  return (
-    h.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    h.get("x-real-ip")?.trim() ||
-    "unknown"
-  );
-}
+import { signupClientIp } from "@/lib/signup-client-ip";
+import { runSignupBotGuard, SIGNUP_HONEYPOT_FIELD } from "@/lib/signup-bot-guard";
+import { dbAttemptStore } from "@/lib/signup-attempts";
+import { verifyTurnstileToken } from "@/lib/turnstile";
+import { sendSignupVerificationEmail } from "@/lib/signup-email-verification";
 
 /**
  * Public self-serve signup. Platform apex only.
@@ -46,13 +42,7 @@ export async function POST(request: Request) {
   }
 
   const h = await headers();
-  const ip = clientIp(h);
-  if (!allowSignupAttempt(ip)) {
-    return signupErrorResponse("rate_limited", requestId, {
-      ip,
-      message: "Too many signup attempts. Try again later.",
-    });
-  }
+  const ip = signupClientIp(h);
 
   let body: {
     name?: string;
@@ -66,6 +56,12 @@ export async function POST(request: Request) {
     source?: string;
     /** "Create without partner referral" — honored ONLY for a verified super admin (server-side). */
     skipPartnerReferral?: boolean;
+    /** Signed "form loaded at" token from the signup page (src/lib/signup-form-token.ts). */
+    formToken?: string;
+    /** Cloudflare Turnstile response token. */
+    turnstileToken?: string;
+    /** Honeypot: hidden from people; any value means a bot filled every field. */
+    [SIGNUP_HONEYPOT_FIELD]?: unknown;
   };
   try {
     body = (await request.json()) as typeof body;
@@ -74,6 +70,31 @@ export async function POST(request: Request) {
       ip,
       detail: "invalid_json",
     });
+  }
+
+  // Bot checks before any lookup or write: rate limit, honeypot, form timing, email domain, Turnstile.
+  const guard = await runSignupBotGuard(
+    {
+      ip,
+      userAgent: h.get("user-agent"),
+      email: typeof body.email === "string" ? body.email : "",
+      honeypot: body[SIGNUP_HONEYPOT_FIELD],
+      formToken: body.formToken,
+      turnstileToken: body.turnstileToken,
+      requestId,
+    },
+    {
+      store: dbAttemptStore,
+      verifyTurnstile: (token, remoteIp, idempotencyKey) => verifyTurnstileToken(token, { remoteIp, idempotencyKey }),
+    }
+  );
+  if (!guard.ok) {
+    const res = NextResponse.json(
+      { error: guard.message, code: guard.reason, requestId },
+      { status: guard.status }
+    );
+    if (guard.retryAfterSec) res.headers.set("Retry-After", String(guard.retryAfterSec));
+    return res;
   }
 
   const name = typeof body.name === "string" ? body.name.trim() : "";
@@ -96,13 +117,6 @@ export async function POST(request: Request) {
     });
   }
 
-  if (email && isDisposableEmail(email)) {
-    return signupErrorResponse("disposable_email", requestId, {
-      ip,
-      slug: slugRaw || null,
-      detail: "disposable_domain",
-    });
-  }
   if (!isPlausibleEmail(email)) {
     return signupErrorResponse("validation_failed", requestId, {
       ip,
@@ -205,12 +219,21 @@ export async function POST(request: Request) {
         source: "signup",
         ...signupProvisioningOverrides(intent),
         skipPartnerAttribution: demo?.ok ? { actorId: demo.actorId, actorEmail: demo.actorEmail } : null,
+        holdEmailUntilVerified: true,
       },
       SYSTEM_SIGNUP_ACTOR
     );
 
     allowSignupSuccess(ip);
     await recordSignupJourney(result.businessId, intent, intent.path === "trial" ? new Date() : null);
+
+    // Hold automated emails (trial drips, founder alert) until the owner confirms this address,
+    // and send the one verification email. Never blocks the signup itself.
+    try {
+      await sendSignupVerificationEmail(result.businessId, { businessName: name });
+    } catch (err) {
+      console.error("[signup] verification setup failed", { requestId, error: err instanceof Error ? err.message : err });
+    }
 
     return NextResponse.json({
       ok: true,

@@ -18,6 +18,8 @@ import { ADMIN_DEMO_SOURCE, resolveAdminDemoAuthorization } from "@/lib/admin-de
 import { PARTNER_REF_COOKIE } from "@/lib/partner-referral";
 import { offerDisplayForSignup } from "@/lib/intro-offer-server";
 import { quotePlan, type OfferDisplay } from "@/lib/intro-offer";
+import { issueSignupFormToken } from "@/lib/signup-form-token";
+import { turnstileEnabled, turnstileSiteKey } from "@/lib/turnstile";
 
 export const dynamic = "force-dynamic";
 
@@ -105,6 +107,8 @@ export default async function SignupPage({
           offer={offer}
           adminDemo={demo?.ok ? { adminEmail: demo.actorEmail } : null}
           priceNotice={<PriceLockInNote />}
+          formToken={issueSignupFormToken()}
+          turnstileSiteKey={turnstileEnabled() ? turnstileSiteKey() : null}
           socialProof={<ReviewStack />}
         />
         <MarketingScrollReset />

@@ -43,6 +43,16 @@ Mode-aware price IDs live in `plan_stripe_prices` (`test` vs `live` rows). Check
 | `PLATFORM_REPLY_TO` / `PLATFORM_SUPPORT_EMAIL` | Lifecycle email Reply-To | O | O | O |
 | `PLATFORM_SESSION_SECRET` | Impersonation cookie signing (falls back to `CRON_SECRET`) | O | R | R |
 
+## Signup bot protection (docs/SIGNUP-BOT-PROTECTION.md)
+
+| Variable | Purpose | Dev | Preview | Prod |
+|----------|---------|-----|---------|------|
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Cloudflare Turnstile widget key on /signup (Turnstile off when unset) | O | O | R |
+| `TURNSTILE_SECRET_KEY` | Turnstile siteverify secret (needs the site key too) | O | O | R |
+| `TURNSTILE_ALLOWED_HOSTNAMES` | Comma-separated hostnames a token may come from (default: root domain, www., localhost) | O | O | O |
+| `SIGNUP_FORM_SECRET` | Signs the form-timing token + email-confirm links (default: derived from service role key) | O | O | O |
+| `TRUST_CF_CONNECTING_IP` | `1` only if traffic is proxied through Cloudflare (else the header is spoofable) | O | O | O |
+
 ## Stripe
 
 | Variable | Purpose | Dev | Preview | Prod |

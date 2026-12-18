@@ -143,6 +143,12 @@ export type CreateBusinessInput = {
    * cleared. Callers must set this only after resolveAdminDemoAuthorization() returned ok.
    */
   skipPartnerAttribution?: { actorId: string; actorEmail: string | null } | null;
+  /**
+   * Self-serve email+password signup: hold automated emails (lifecycle drips, founder alert)
+   * until the owner confirms their address (src/lib/signup-email-verification.ts). Written right
+   * after the business row so the lifecycle cron can never see it un-held.
+   */
+  holdEmailUntilVerified?: boolean;
 };
 
 export type CreateBusinessResult = {
@@ -472,6 +478,11 @@ export async function createBusinessForPlatform(
 
   const businessId = business.id as string;
   let createdUserId: string | null = null;
+
+  if (input.holdEmailUntilVerified) {
+    const { createPendingVerification } = await import("@/lib/signup-email-verification");
+    await createPendingVerification(businessId, adminEmail);
+  }
 
   // Attribution is creation-only and must never block provisioning.
   if (source === "signup" && input.skipPartnerAttribution) {
@@ -1062,7 +1073,7 @@ export async function inviteBusinessAdmin(
 
 export async function hardDeleteBusiness(
   businessId: string,
-  actor: { id: string; email: string | null }
+  actor: { id: string | null; email: string | null }
 ): Promise<{ name: string; orphans: string[] }> {
   if (await isBusinessProtected(businessId)) {
     throw new Error("Protected production businesses cannot be hard-deleted.");

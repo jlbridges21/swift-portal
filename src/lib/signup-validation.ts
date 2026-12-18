@@ -1,4 +1,5 @@
 import { validateBusinessSlug, normalizeBusinessSlug, BUSINESS_SLUG_RE } from "@/lib/reserved-subdomains";
+import { blockedEmailDomainKind } from "@/lib/signup-email-domains";
 
 /** Derive a candidate slug from a business name (editable by the user). */
 export function suggestSlugFromName(name: string): string {
@@ -23,23 +24,9 @@ export function nextSlugSuggestion(base: string, takenIndex: number): string {
   return candidate.slice(0, 48);
 }
 
-/** Small disposable-email blocklist — expand later if needed. */
-const DISPOSABLE_DOMAINS = new Set([
-  "mailinator.com",
-  "guerrillamail.com",
-  "guerrillamail.org",
-  "10minutemail.com",
-  "tempmail.com",
-  "throwawaymail.com",
-  "yopmail.com",
-  "trashmail.com",
-  "getnada.com",
-  "sharklasers.com",
-]);
-
+/** SMS gateways and throwaway inboxes (src/lib/signup-email-domains.ts). */
 export function isDisposableEmail(email: string): boolean {
-  const domain = email.trim().toLowerCase().split("@")[1] ?? "";
-  return DISPOSABLE_DOMAINS.has(domain);
+  return blockedEmailDomainKind(email) !== null;
 }
 
 export function isPlausibleEmail(email: string): boolean {
