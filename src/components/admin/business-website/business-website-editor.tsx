@@ -388,6 +388,11 @@ export function BusinessWebsiteEditor({
     else window.location.assign("/admin/settings#settings-custom-domain");
   };
 
+  const goToServices = () => {
+    if (window.location.pathname === "/admin/settings") window.location.hash = "settings-services";
+    else window.location.assign("/admin/settings#settings-services");
+  };
+
   const form = (
     <div className="space-y-4">
       {/* Where the website lives + domain shortcut */}
@@ -618,10 +623,21 @@ export function BusinessWebsiteEditor({
               </ul>
             ) : (
               <p className="rounded-lg bg-subtle px-3 py-2 text-xs text-muted">
-                Add services in <a href="#settings-services" className="font-medium text-accent hover:underline">Settings → Services</a> and they appear on your website automatically.
+                Add services in{" "}
+                <button type="button" onClick={goToServices} className="font-medium text-accent hover:underline">
+                  Settings → Services
+                </button>{" "}
+                and they appear on your website automatically.
               </p>
             )}
-            <p className="text-xs text-muted">Names, descriptions and prices come from your Services settings — no need to type them twice.</p>
+            <div className="flex items-start justify-between gap-3">
+              <p className="text-xs text-muted">Names, descriptions and prices come from your Services settings — no need to type them twice.</p>
+              {services.length ? (
+                <button type="button" onClick={goToServices} className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-accent hover:underline">
+                  Edit services <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              ) : null}
+            </div>
           </div>
 
           {website.template === "modern" && services.length ? (
