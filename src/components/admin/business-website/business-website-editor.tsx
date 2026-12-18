@@ -249,8 +249,8 @@ export function BusinessWebsiteEditor({
     [saved.template, saved.accentColor, saved.heroSource, saved.heroImageUrl, saved.heroVideoUrl, saved.heroImageMedia, saved.heroVideoMedia, saved.showPoweredBy, savedSettings.business.logoUrl]
   );
   const dirtyHome = !same(
-    [website.headline, website.intro, website.featuredServiceIds, website.ctaLabel],
-    [saved.headline, saved.intro, saved.featuredServiceIds, saved.ctaLabel]
+    [website.headline, website.intro, website.featuredServiceIds, website.showAllServiceIncludes, website.ctaLabel],
+    [saved.headline, saved.intro, saved.featuredServiceIds, saved.showAllServiceIncludes, saved.ctaLabel]
   );
   const dirtyContactSection =
     dirtyContact ||
@@ -568,7 +568,7 @@ export function BusinessWebsiteEditor({
         </div>
       </SettingsCollapsible>
 
-      <SettingsCollapsible id="settings-website-homepage" title="Homepage" description="Headline, services and featured work." dirty={dirtyHome}>
+      <SettingsCollapsible id="settings-website-homepage" title="Homepage" description="Headline, services and booking button." dirty={dirtyHome}>
         <div className="space-y-6">
           <div className="space-y-2">
             <div className="flex items-center justify-between">
@@ -624,18 +624,17 @@ export function BusinessWebsiteEditor({
             <p className="text-xs text-muted">Names, descriptions and prices come from your Services settings — no need to type them twice.</p>
           </div>
 
-          <div className="space-y-2">
-            <Label>Featured work</Label>
-            {portfolio?.candidates.some((c) => c.status === "published") ? (
-              <p className="text-xs text-muted">
-                Star projects in the Portfolio section below to feature them here. {portfolio.candidates.filter((c) => c.entry?.featured).length} featured.
-              </p>
-            ) : (
-              <p className="rounded-lg bg-subtle px-3 py-2 text-xs text-muted">
-                This section appears once you add delivered projects to your portfolio{suggestedCount ? ` — ${suggestedCount} suggested and ready to review.` : "."}
-              </p>
-            )}
-          </div>
+          {website.template === "modern" && services.length ? (
+            <label className="flex items-start justify-between gap-4">
+              <span className="text-sm text-heading">
+                Show everything included
+                <span className="block text-xs text-muted">
+                  Off: each service card lists its first 4 “What’s included” items. On: cards grow to show every item.
+                </span>
+              </span>
+              <Switch checked={website.showAllServiceIncludes} onCheckedChange={(showAllServiceIncludes) => set({ showAllServiceIncludes })} />
+            </label>
+          ) : null}
 
           <div className="space-y-2">
             <Label htmlFor="website-cta-label">Booking button label</Label>
@@ -680,6 +679,11 @@ export function BusinessWebsiteEditor({
         <p className="mb-4 rounded-lg bg-subtle px-3 py-2 text-xs text-muted">
           Tip: give each project a category (like Drone, Twilight or Video) when you edit it. Your portfolio page groups projects by category so visitors can filter to what they need.
         </p>
+        {portfolio?.candidates.some((c) => c.status === "published") ? (
+          <p className="mb-4 text-xs text-muted">
+            Star projects to feature them on your homepage. {portfolio.candidates.filter((c) => c.entry?.featured).length} featured.
+          </p>
+        ) : null}
         <PortfolioManager state={portfolio} loading={portfolioLoading} onState={setPortfolio} />
       </SettingsCollapsible>
 

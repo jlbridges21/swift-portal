@@ -328,7 +328,11 @@ function formatPrice(cents: number): string {
   return dollars % 1 === 0 ? `$${dollars.toLocaleString("en-US")}` : `$${dollars.toFixed(2)}`;
 }
 
-function serviceView(s: SiteServiceInput, showPricing: boolean): SiteService {
+/** Cards show the first few "What's included" items unless the owner opts into the full list (modern template). */
+const SERVICE_INCLUDES_PREVIEW = 4;
+const SERVICE_INCLUDES_MAX = 40;
+
+function serviceView(s: SiteServiceInput, showPricing: boolean, maxIncludes = SERVICE_INCLUDES_PREVIEW): SiteService {
   let priceLabel: string | null = null;
   if (showPricing && !s.hidePricing) {
     const label = (s.startingLabel ?? "").trim();
@@ -340,7 +344,7 @@ function serviceView(s: SiteServiceInput, showPricing: boolean): SiteService {
     name: s.name.trim(),
     description: (s.description ?? "").trim(),
     priceLabel,
-    includes: (s.includes ?? []).map((i) => i.trim()).filter(Boolean).slice(0, 4),
+    includes: (s.includes ?? []).map((i) => i.trim()).filter(Boolean).slice(0, maxIncludes),
   };
 }
 
@@ -384,7 +388,8 @@ export function buildSiteView(input: {
   const name = business.name.trim() || "Studio";
   const serviceNames = input.services.map((s) => s.name);
 
-  const allServices = input.services.filter((s) => s.name.trim()).map((s) => serviceView(s, website.showServicePricing));
+  const maxIncludes = website.template === "modern" && website.showAllServiceIncludes ? SERVICE_INCLUDES_MAX : SERVICE_INCLUDES_PREVIEW;
+  const allServices = input.services.filter((s) => s.name.trim()).map((s) => serviceView(s, website.showServicePricing, maxIncludes));
   let services = allServices;
   if (website.featuredServiceIds) {
     const byId = new Map(allServices.map((s) => [s.id, s]));

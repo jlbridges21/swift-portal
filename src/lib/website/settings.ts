@@ -170,6 +170,8 @@ export interface WebsiteSettings {
   heroVideoMedia: WebsiteHeroMedia | null;
   /** null → every active service (in catalog order). Otherwise the chosen service ids, in order. */
   featuredServiceIds: string[] | null;
+  /** Modern template only: service cards list every "What's included" item instead of the first 4. */
+  showAllServiceIncludes: boolean;
   showServicePricing: boolean;
   /** Primary button label. Empty → "Book a Shoot". */
   ctaLabel: string;
@@ -242,6 +244,7 @@ export const DEFAULT_WEBSITE_SETTINGS: WebsiteSettings = {
   heroImageMedia: null,
   heroVideoMedia: null,
   featuredServiceIds: null,
+  showAllServiceIncludes: false,
   showServicePricing: true,
   ctaLabel: "",
   projectButtonLabel: "",
@@ -531,6 +534,7 @@ export function mergeWebsiteSettings(
     heroImageMedia: normalizeHeroMedia(base.heroImageMedia),
     heroVideoMedia: normalizeHeroMedia(base.heroVideoMedia),
     featuredServiceIds,
+    showAllServiceIncludes: base.showAllServiceIncludes === true,
     showServicePricing: base.showServicePricing !== false,
     ctaLabel: sanitizePlainText(base.ctaLabel, WEBSITE_LIMITS.ctaLabel),
     projectButtonLabel: sanitizePlainText(base.projectButtonLabel, WEBSITE_LIMITS.projectButtonLabel),
