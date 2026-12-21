@@ -4,6 +4,7 @@ import { useState, useSyncExternalStore } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { SectionHeading, useSettingsTab } from "@/components/admin/settings-tabs/shared";
 import { AddressAutocomplete } from "@/components/forms/address-autocomplete";
 import { NativeSelect } from "@/components/admin/booking/booking-ui";
@@ -90,6 +91,28 @@ export function ContactTab() {
               <div className="space-y-2">
                 <Label htmlFor="country">Country</Label>
                 <Input id="country" value={settings.business.country ?? ""} onChange={(e) => patchBusiness({ country: e.target.value })} />
+              </div>
+              <div
+                id="settings-document-address"
+                tabIndex={-1}
+                className="flex scroll-mt-24 items-start gap-4 rounded-xl border border-border px-4 py-3 outline-none sm:col-span-2"
+              >
+                <div className="min-w-0 flex-1">
+                  <label htmlFor="showAddressOnDocuments" className="block cursor-pointer text-sm font-semibold text-heading">
+                    Show business address on invoices and receipts
+                  </label>
+                  <p className="mt-0.5 text-[13px] leading-relaxed text-muted">
+                    Also applies to proposals. Off keeps your address private; travel fees and drive times still use it.
+                  </p>
+                </div>
+                <span className="flex min-h-11 items-center">
+                  <Switch
+                    id="showAddressOnDocuments"
+                    aria-label="Show business address on invoices and receipts"
+                    checked={settings.business.showAddressOnDocuments === true}
+                    onCheckedChange={(showAddressOnDocuments) => patchBusiness({ showAddressOnDocuments })}
+                  />
+                </span>
               </div>
               <div id="settings-timezone" className="space-y-2 sm:col-span-2 scroll-mt-24">
                 <Label htmlFor="businessTimeZone">Time zone</Label>

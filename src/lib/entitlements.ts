@@ -207,6 +207,7 @@ export async function requireEntitlement(
 const BRANDING_FIELDS = [
   "logoUrl",
   "emailLogoUrl",
+  "documentLogoUrl",
   "faviconUrl",
   "portalLogoSizePx",
   "brandPrimaryColor",

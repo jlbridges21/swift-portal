@@ -27,7 +27,8 @@ export function ProjectServicesPicker({
   catalog: ServiceOption[];
   initialIds: string[];
   disabled?: boolean;
-  onSaved?: (result: { serviceType: string; names: string[] }) => void;
+  /** projectName: the automatic title that followed the new services (previousName: what it replaced). */
+  onSaved?: (result: { serviceType: string; names: string[]; projectName?: string | null; previousName?: string | null }) => void;
   id?: string;
   className?: string;
   /** One fixed-height line instead of a chip per service (New interface). */
@@ -61,6 +62,8 @@ export function ProjectServicesPicker({
         error?: string;
         project?: { service_type?: string };
         service_names?: string[];
+        project_name?: string | null;
+        previous_project_name?: string | null;
       };
       if (!res.ok) {
         toast.error(data.error || "Couldn't update the services.");
@@ -69,7 +72,12 @@ export function ProjectServicesPicker({
       }
       saved.current = next;
       toast.success("Services updated. The estimate was not changed.");
-      onSaved?.({ serviceType: data.project?.service_type ?? "", names: data.service_names ?? [] });
+      onSaved?.({
+        serviceType: data.project?.service_type ?? "",
+        names: data.service_names ?? [],
+        projectName: data.project_name ?? null,
+        previousName: data.previous_project_name ?? null,
+      });
     } finally {
       setSaving(false);
     }

@@ -32,6 +32,7 @@ export function CinematicHeader({ view, theme, page, overlay }: { view: SiteView
       <div className={cn(theme.container, "flex h-[72px] items-center justify-between gap-6 @3xl:h-20")}>
         <SiteBrand
           view={view}
+          home={page === "home"}
           onImage={clear}
           textClassName="text-[15px] font-extrabold uppercase tracking-[0.08em] [font-stretch:115%]"
           textStyle={{ fontFamily: theme.displayFont }}

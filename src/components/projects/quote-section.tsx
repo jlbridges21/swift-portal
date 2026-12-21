@@ -48,6 +48,7 @@ import {
 } from "@/lib/estimate-pdf";
 import { ProposalHistoryDialog, ProposalHistoryList } from "@/components/projects/proposal-history-dialog";
 import { ProposalSendConfirm, type ProposalSendRequest } from "@/components/projects/proposal-send-confirm";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import {
   EstimateEditor,
   estimateFormLineItemsPayload,
@@ -223,6 +224,9 @@ export function QuoteSection({
   const [restoringId, setRestoringId] = useState<string | null>(null);
   /** History card → View opens the history window straight to that proposal. */
   const [historyView, setHistoryView] = useState<ProjectQuote | null>(null);
+  /** Proposal waiting on the delete confirmation. */
+  const [pendingDelete, setPendingDelete] = useState<ProjectQuote | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     setQuotes(initialQuotes);
@@ -483,6 +487,32 @@ export function QuoteSection({
       router.refresh();
     } finally {
       setRestoringId(null);
+    }
+  }
+
+  /** Remove a proposal from Estimates & Proposals (the server refuses accepted / invoiced ones). */
+  async function confirmDeleteQuote() {
+    const target = pendingDelete;
+    if (!target || deleting) return;
+    setDeleting(true);
+    try {
+      const res = await fetch(`/api/quotes/${target.id}`, { method: "DELETE", credentials: "include" });
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) {
+        toast.error(data.error || "The proposal couldn't be deleted. Try again.");
+        return;
+      }
+      setQuotes((prev) => prev.filter((q) => q.id !== target.id));
+      if (editingId === target.id) {
+        setShowForm(false);
+        setEditingId(null);
+      }
+      setHistoryView((v) => (v?.id === target.id ? null : v));
+      setPendingDelete(null);
+      toast.success("Proposal deleted.");
+      router.refresh();
+    } finally {
+      setDeleting(false);
     }
   }
 
@@ -906,7 +936,10 @@ export function QuoteSection({
           <Button variant="outline" size="sm" disabled={loading} onClick={() => duplicateQuote(quote)}>
             <Copy className="h-4 w-4" /> Duplicate & Revise
           </Button>
-          <DownloadEstimatePdfButton input={estimateFields(quote)} logoUrl={brand.logoUrl} />
+          <DownloadEstimatePdfButton input={estimateFields(quote)} logoUrl={brand.documentLogoUrl || brand.logoUrl} />
+          <Button variant="outline" size="sm" disabled={loading || deleting} onClick={() => setPendingDelete(quote)}>
+            <Trash2 className="h-4 w-4" /> Delete
+          </Button>
           <Button
             variant="accent"
             size="sm"
@@ -932,7 +965,7 @@ export function QuoteSection({
           <Button variant="outline" size="sm" disabled={loading} onClick={() => duplicateQuote(quote)}>
             <Copy className="h-4 w-4" /> Duplicate & Revise
           </Button>
-          <DownloadEstimatePdfButton input={estimateFields(quote)} logoUrl={brand.logoUrl} preferStoredCopy />
+          <DownloadEstimatePdfButton input={estimateFields(quote)} logoUrl={brand.documentLogoUrl || brand.logoUrl} preferStoredCopy />
           {clientId && clientName && propertyAddress && (
             <ProposalPaymentLinkActions
               quote={quote}
@@ -946,13 +979,16 @@ export function QuoteSection({
               onPaymentCreated={onPaymentCreated}
             />
           )}
+          <Button variant="outline" size="sm" disabled={loading || deleting} onClick={() => setPendingDelete(quote)}>
+            <Trash2 className="h-4 w-4" /> Delete
+          </Button>
         </>
       );
     }
 
     return (
       <>
-        <DownloadEstimatePdfButton input={estimateFields(quote)} logoUrl={brand.logoUrl} preferStoredCopy />
+        <DownloadEstimatePdfButton input={estimateFields(quote)} logoUrl={brand.documentLogoUrl || brand.logoUrl} preferStoredCopy />
         {clientId && clientName && propertyAddress && (
           <ProposalPaymentLinkActions
             quote={quote}
@@ -1003,7 +1039,7 @@ export function QuoteSection({
             )}
             <DownloadEstimatePdfButton
               input={estimateFields(quote)}
-              logoUrl={brand.logoUrl}
+              logoUrl={brand.documentLogoUrl || brand.logoUrl}
               className="min-h-11"
               preferStoredCopy
             />
@@ -1049,7 +1085,7 @@ export function QuoteSection({
           <div className="flex flex-wrap gap-2">
             <DownloadEstimatePdfButton
               input={estimateFields(quote)}
-              logoUrl={brand.logoUrl}
+              logoUrl={brand.documentLogoUrl || brand.logoUrl}
               className="min-h-11"
               preferStoredCopy
             />
@@ -1117,7 +1153,7 @@ export function QuoteSection({
           setForm={setForm}
           paymentTerms={formTerms}
           previewInput={previewInput}
-          logoUrl={brand.logoUrl}
+          logoUrl={brand.documentLogoUrl || brand.logoUrl}
           actions={
             <>
               <Button
@@ -1145,7 +1181,7 @@ export function QuoteSection({
         setForm={setForm}
         paymentTerms={formTerms}
         previewInput={previewInput}
-        logoUrl={brand.logoUrl}
+        logoUrl={brand.documentLogoUrl || brand.logoUrl}
         actions={
           <>
             <Button
@@ -1181,7 +1217,7 @@ export function QuoteSection({
     <ProposalHistoryList
       quotes={quotes}
       pdfInputFor={estimateFields}
-      logoUrl={brand.logoUrl}
+      logoUrl={brand.documentLogoUrl || brand.logoUrl}
       limit={5}
       actions={{
         currentId: activeDisplay?.quote.id ?? null,
@@ -1198,6 +1234,7 @@ export function QuoteSection({
           scrollToSection();
         },
         onRestore: (quote) => void restoreQuote(quote),
+        onDelete: (quote) => setPendingDelete(quote),
       }}
     />
   );
@@ -1343,7 +1380,7 @@ export function QuoteSection({
           initialView={historyView}
           quotes={quotes}
           pdfInputFor={estimateFields}
-          logoUrl={brand.logoUrl}
+          logoUrl={brand.documentLogoUrl || brand.logoUrl}
           actions={{
             currentId: activeDisplay?.quote.id ?? null,
             busy: loading,
@@ -1358,8 +1395,29 @@ export function QuoteSection({
               openEditForm(quote);
             },
             onRestore: (quote) => void restoreQuote(quote),
+            onDelete: (quote) => setPendingDelete(quote),
           }}
         />
+      ) : null}
+
+      {asAdmin ? (
+        <ConfirmDialog
+          open={pendingDelete !== null}
+          onClose={() => setPendingDelete(null)}
+          onConfirm={() => void confirmDeleteQuote()}
+          title="Delete this proposal?"
+          confirmLabel="Delete proposal"
+          destructive
+          busy={deleting}
+        >
+          <p>
+            <span className="font-medium text-heading">{pendingDelete?.title || "Untitled proposal"}</span> will be removed
+            from Estimates &amp; Proposals. This can&apos;t be undone.
+          </p>
+          {pendingDelete && pendingDelete.status !== "draft" && !isArchivedQuote(pendingDelete) ? (
+            <p className="text-muted">Your client will no longer see it in their portal. Nothing is emailed to them.</p>
+          ) : null}
+        </ConfirmDialog>
       ) : null}
     </section>
   );

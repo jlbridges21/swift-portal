@@ -1,5 +1,5 @@
 import { Resend } from "resend";
-import { buildPremiumEmailHtml } from "@/lib/email-templates";
+import { buildPremiumEmailHtml, type EmailSecondaryCta } from "@/lib/email-templates";
 import { recordEmailEvent } from "@/lib/email-analytics";
 import { saveEmailSnapshot } from "@/lib/email-snapshots";
 import { getAppSettings, type AppSettings } from "@/lib/app-settings";
@@ -132,6 +132,7 @@ export function composeBrandedEmailHtml(input: {
   draft?: EmailPreviewDraft;
   /** "Delivered with ShootPortal" footer link (deliveredWithUrlForBusiness). Omit for none. */
   deliveredWithUrl?: string | null;
+  secondaryCta?: EmailSecondaryCta | null;
 }): string {
   const { settings, draft } = input;
   const businessName = draftText(draft?.businessName, 200) || settings.business.businessName;
@@ -144,6 +145,7 @@ export function composeBrandedEmailHtml(input: {
     ctaLabel: input.ctaLabel,
     ctaUrl: input.ctaUrl,
     progressStep: input.progressStep,
+    secondaryCta: input.secondaryCta ?? null,
     branding: {
       portalName,
       businessName,
@@ -183,6 +185,8 @@ export interface SendEmailOptions {
   ctaLabel?: string;
   ctaUrl?: string;
   progressStep?: number;
+  /** Quieter outlined link under the main button (e.g. a Google review link). */
+  secondaryCta?: EmailSecondaryCta | null;
   emailType?: string;
   /** Files sent with the message (e.g. the proposal PDF). Resend rejects the send if they are invalid. */
   attachments?: EmailAttachment[];
@@ -265,6 +269,7 @@ export async function sendBrandedEmail(options: SendEmailOptions): Promise<Email
     ctaLabel: options.ctaLabel,
     ctaUrl: options.ctaUrl,
     progressStep: options.progressStep,
+    secondaryCta: options.secondaryCta ?? null,
   });
 
   const from = await getConfiguredFromEmail(businessId);

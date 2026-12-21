@@ -27,9 +27,9 @@ type Props = {
 };
 
 const LABELS: Record<PortalAccessState, string> = {
-  active: "Portal Access Active",
-  not_activated: "Portal Not Activated",
-  invite_sent: "Portal Invite Sent",
+  active: "Portal Active",
+  not_activated: "Not Invited",
+  invite_sent: "Invited",
 };
 
 export function PortalAccessBadge({ state }: { state: PortalAccessState }) {
@@ -38,15 +38,17 @@ export function PortalAccessBadge({ state }: { state: PortalAccessState }) {
       className={cn(
         "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold",
         state === "active" && "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200",
-        state === "not_activated" && "bg-amber-50 text-amber-800 ring-1 ring-amber-200",
+        state === "not_activated" &&
+          "bg-slate-100 text-slate-600 ring-1 ring-slate-200 surface-dark:bg-subtle surface-dark:text-muted surface-dark:ring-border",
         state === "invite_sent" && "bg-sky-50 text-sky-800 ring-1 ring-sky-200"
       )}
+      title={state === "invite_sent" ? "A portal invite was emailed and hasn't been accepted yet." : undefined}
     >
       <span
         className={cn(
           "h-1.5 w-1.5 rounded-full",
           state === "active" && "bg-emerald-500",
-          state === "not_activated" && "bg-amber-500",
+          state === "not_activated" && "bg-slate-400",
           state === "invite_sent" && "bg-sky-500"
         )}
         aria-hidden
@@ -66,8 +68,8 @@ function sentAgo(iso: string | null): string | null {
 }
 
 /**
- * Portal access for one client: Active (green) · Not Activated (amber, Send
- * Portal Invite + Copy Invite Link) · Invite Sent (last sent, Resend + Copy).
+ * Portal access for one client: Active (green) · Not Invited (neutral, Send
+ * Portal Invite + Copy Invite Link) · Invited (last sent, Resend + Copy).
  * Re-checks on window focus so it flips to Active once the client activates.
  */
 export function PortalAccessStatus({

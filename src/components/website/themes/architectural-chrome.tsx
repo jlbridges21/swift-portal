@@ -20,6 +20,7 @@ export function ArchitecturalHeader({ view, theme, page }: { view: SiteView; the
       <div className={cn(theme.container, "flex h-[72px] items-center justify-between gap-8 @3xl:h-[84px]")}>
         <SiteBrand
           view={view}
+          home={page === "home"}
           heightClass="h-8 @3xl:h-9"
           maxWidthClass="max-w-[190px]"
           textClassName="text-[1.55rem] leading-none tracking-[-0.01em]"

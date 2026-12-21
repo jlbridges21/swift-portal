@@ -36,11 +36,13 @@ export function assertSafeBrandAssetUrls(business: {
   logoUrl?: string;
   faviconUrl?: string;
   emailLogoUrl?: string;
+  documentLogoUrl?: string;
 }): void {
   const fields = [
     ["logoUrl", business.logoUrl],
     ["faviconUrl", business.faviconUrl],
     ["emailLogoUrl", business.emailLogoUrl],
+    ["documentLogoUrl", business.documentLogoUrl],
   ] as const;
   for (const [field, value] of fields) {
     if (value !== undefined && !isSafeBrandAssetUrl(value)) {

@@ -14,7 +14,7 @@ import {
   optimizeImageForUpload,
 } from "@/lib/optimize-upload-image";
 
-export type BrandAssetKind = "logo" | "emailLogo" | "favicon" | "heroImage" | "howItWorksImage" | "landingLogo";
+export type BrandAssetKind = "logo" | "emailLogo" | "documentLogo" | "favicon" | "heroImage" | "howItWorksImage" | "landingLogo";
 
 const MAX_BYTES = 4 * 1024 * 1024;
 
@@ -41,6 +41,13 @@ const KIND_UI: Record<
     label: "Email logo",
     accept: "image/png,image/jpeg,image/webp",
     hint: "Shown at the top of notification emails. PNG, JPEG, or WebP, under 4MB.",
+    types: new Set(["image/png", "image/jpeg", "image/webp"]),
+    extraExt: new Set(),
+  },
+  documentLogo: {
+    label: "Invoice & proposal logo",
+    accept: "image/png,image/jpeg,image/webp",
+    hint: "Printed on proposals, invoices and receipts (white paper). PNG, JPEG, or WebP, under 4MB.",
     types: new Set(["image/png", "image/jpeg", "image/webp"]),
     extraExt: new Set(),
   },

@@ -107,6 +107,28 @@ export function linkifyEmailText(escaped: string, linkColor: string): string {
   });
 }
 
+export type EmailSecondaryCta = {
+  /** One short line above the link, e.g. "Happy with your experience?" */
+  intro?: string;
+  label: string;
+  url: string;
+};
+
+function buildSecondaryCta(cta: EmailSecondaryCta | null | undefined, color: string): string {
+  if (!cta?.label?.trim() || !cta.url || !/^https:\/\//i.test(cta.url.trim())) return "";
+  const intro = cta.intro?.trim()
+    ? `<p style="margin:0 0 10px;color:#64748B;font-size:14px;line-height:1.6;">${escapeHtml(cta.intro.trim())}</p>`
+    : "";
+  return `<div style="margin:28px 0 0;padding-top:22px;border-top:1px solid #E2E8F0;">
+          ${intro}
+          <table cellpadding="0" cellspacing="0" role="presentation">
+            <tr><td style="border-radius:12px;border:1px solid #CBD5E1;background:#FFFFFF;">
+              <a href="${escapeHtml(cta.url.trim())}" style="display:inline-block;padding:11px 20px;color:${color};font-size:14px;font-weight:600;text-decoration:none;">${escapeHtml(cta.label.trim())}</a>
+            </td></tr>
+          </table>
+        </div>`;
+}
+
 export function buildPremiumEmailHtml(options: {
   title: string;
   body: string;
@@ -116,6 +138,8 @@ export function buildPremiumEmailHtml(options: {
   ctaUrl?: string;
   progressStep?: number;
   branding?: EmailBrandingOptions;
+  /** Quieter outlined link under the main button (e.g. "Leave us a Google review"). https only. */
+  secondaryCta?: EmailSecondaryCta | null;
 }): string {
   const appUrl = options.branding?.portalUrl ?? getSiteUrl();
   const portalName = options.branding?.portalName ?? BRAND.portalName;
@@ -132,6 +156,7 @@ export function buildPremiumEmailHtml(options: {
   const secondary = options.secondaryInfo ? escapeHtml(options.secondaryInfo) : "";
   const ctaLabel = options.ctaLabel ? escapeHtml(options.ctaLabel) : "";
   const ctaUrl = options.ctaUrl ? escapeHtml(options.ctaUrl) : "";
+  const secondaryCta = buildSecondaryCta(options.secondaryCta, primaryColor);
   const deliveredWithUrl =
     options.branding?.deliveredWithUrl && /^https?:\/\//i.test(options.branding.deliveredWithUrl)
       ? escapeHtml(options.branding.deliveredWithUrl)
@@ -192,6 +217,7 @@ export function buildPremiumEmailHtml(options: {
           ${secondaryBlock}
           ${progress}
           ${cta}
+          ${secondaryCta}
         </td></tr>
         <tr><td style="background:#F8FAFC;border:1px solid #E2E8F0;border-top:none;border-radius:0 0 20px 20px;padding:28px 32px;text-align:center;">
           <p style="margin:0 0 6px;color:#0F172A;font-size:15px;font-weight:700;">${escapeHtml(businessName)}</p>

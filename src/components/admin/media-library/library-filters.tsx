@@ -21,9 +21,18 @@ export type LibraryFilterState = {
   clientIds: string[];
   propertyIds: string[];
   dateRange: DateRangeValue;
+  /** Last modified: edited in the photo editor, else uploaded. */
+  modifiedRange: DateRangeValue;
 };
 
-export const EMPTY_FILTERS: LibraryFilterState = { types: [], services: [], clientIds: [], propertyIds: [], dateRange: ALL_TIME };
+export const EMPTY_FILTERS: LibraryFilterState = {
+  types: [],
+  services: [],
+  clientIds: [],
+  propertyIds: [],
+  dateRange: ALL_TIME,
+  modifiedRange: ALL_TIME,
+};
 
 export const TYPE_OPTIONS: CheckboxOption[] = [
   { value: "photo", label: "Photos" },
@@ -55,6 +64,13 @@ export function activeFilterChips(
     out.push({ key: "property", label: "Property", values: labels(f.propertyIds, sets.properties), clear: () => set({ ...f, propertyIds: [] }) });
   if (isDateRangeActive(f.dateRange))
     out.push({ key: "date", label: "Date", values: [describeDateRange(f.dateRange) ?? ""], clear: () => set({ ...f, dateRange: ALL_TIME }) });
+  if (isDateRangeActive(f.modifiedRange))
+    out.push({
+      key: "modified",
+      label: "Modified",
+      values: [`Modified ${describeDateRange(f.modifiedRange) ?? ""}`],
+      clear: () => set({ ...f, modifiedRange: ALL_TIME }),
+    });
   return out;
 }
 
@@ -152,6 +168,12 @@ export function DesktopFilterBar({
               onChange={(dateRange) => onChange({ ...filters, dateRange })}
               className="[&>div:last-child]:left-auto [&>div:last-child]:right-0"
             />
+            <DateRangeFilter
+              label="Last Modified"
+              value={filters.modifiedRange}
+              onChange={(modifiedRange) => onChange({ ...filters, modifiedRange })}
+              className="[&>div:last-child]:left-auto [&>div:last-child]:right-0"
+            />
           </div>
         ) : active ? (
           <div className="flex min-h-10 min-w-0 flex-1 flex-wrap items-center gap-1.5">
@@ -174,7 +196,7 @@ export function DesktopFilterBar({
           </div>
         ) : (
           <button type="button" onClick={onToggle} className="flex h-10 min-w-0 flex-1 items-center truncate text-left text-sm text-muted hover:text-heading">
-            Filter by media type, service, client, property, or date
+            Filter by media type, service, client, property, date, or last modified
           </button>
         )}
         <button
@@ -264,6 +286,10 @@ export function FiltersPopoverButton({
             {field("Clients", <CheckboxDropdown label="Clients" options={sets.clients} selected={filters.clientIds} onChange={(clientIds) => onChange({ ...filters, clientIds })} emptyText="No clients yet" />)}
             {field("Properties", <CheckboxDropdown label="Properties" options={sets.properties} selected={filters.propertyIds} onChange={(propertyIds) => onChange({ ...filters, propertyIds })} emptyText="No properties yet" />)}
             {field("Date range", <DateRangeFilter label="Date Range" value={filters.dateRange} onChange={(dateRange) => onChange({ ...filters, dateRange })} />)}
+            {field(
+              "Last modified",
+              <DateRangeFilter label="Last Modified" value={filters.modifiedRange} onChange={(modifiedRange) => onChange({ ...filters, modifiedRange })} />
+            )}
           </div>
           <div className="mt-4 flex items-center justify-between gap-3 border-t border-border pt-3">
             <button
@@ -400,6 +426,73 @@ const DATE_PRESETS: { value: Exclude<DateRangePreset, "custom">; label: string }
   { value: "year", label: "This year" },
 ];
 
+function SheetDateRange({
+  title,
+  hint,
+  value,
+  onChange,
+}: {
+  title: string;
+  hint?: string;
+  value: DateRangeValue;
+  onChange: (next: DateRangeValue) => void;
+}) {
+  const custom = value.preset === "custom";
+  const start = custom ? value.start ?? "" : "";
+  const end = custom ? value.end ?? "" : "";
+  return (
+    <section className="space-y-2">
+      <h3 className="text-sm font-semibold text-heading">{title}</h3>
+      {hint ? <p className="text-xs text-muted">{hint}</p> : null}
+      <div className="flex flex-wrap gap-2">
+        {DATE_PRESETS.map((p) => {
+          const on = value.preset === p.value;
+          return (
+            <button
+              key={p.value}
+              type="button"
+              aria-pressed={on}
+              onClick={() => onChange(p.value === "all" ? ALL_TIME : { preset: p.value })}
+              className={cn(
+                "h-10 rounded-full border px-3.5 text-sm font-medium transition-colors",
+                on ? "border-accent bg-accent text-accent-foreground" : "border-border bg-card text-heading"
+              )}
+            >
+              {p.label}
+            </button>
+          );
+        })}
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        <label className="space-y-1 text-xs text-muted">
+          From
+          <input
+            type="date"
+            value={start}
+            onChange={(e) => {
+              const s = e.target.value;
+              onChange(s || end ? { preset: "custom", start: s || undefined, end: end || undefined } : ALL_TIME);
+            }}
+            className="h-11 w-full rounded-lg border border-border bg-card px-2 text-sm text-heading"
+          />
+        </label>
+        <label className="space-y-1 text-xs text-muted">
+          To
+          <input
+            type="date"
+            value={end}
+            onChange={(e) => {
+              const v = e.target.value;
+              onChange(start || v ? { preset: "custom", start: start || undefined, end: v || undefined } : ALL_TIME);
+            }}
+            className="h-11 w-full rounded-lg border border-border bg-card px-2 text-sm text-heading"
+          />
+        </label>
+      </div>
+    </section>
+  );
+}
+
 /** Phone/tablet filters: draft state, applied with "Show results". */
 export function FilterSheet({
   open,
@@ -418,9 +511,6 @@ export function FilterSheet({
   useEffect(() => {
     if (open) setDraft(filters);
   }, [open, filters]);
-  const custom = draft.dateRange.preset === "custom";
-  const start = custom ? draft.dateRange.start ?? "" : "";
-  const end = custom ? draft.dateRange.end ?? "" : "";
 
   return (
     <BottomSheet
@@ -472,54 +562,13 @@ export function FilterSheet({
         <SheetChecklist title="Services" options={sets.services} selected={draft.services} onChange={(services) => setDraft({ ...draft, services })} emptyText="No services yet." />
         <SheetChecklist title="Clients" options={sets.clients} selected={draft.clientIds} onChange={(clientIds) => setDraft({ ...draft, clientIds })} emptyText="No clients yet." />
         <SheetChecklist title="Properties" options={sets.properties} selected={draft.propertyIds} onChange={(propertyIds) => setDraft({ ...draft, propertyIds })} emptyText="No properties yet." />
-        <section className="space-y-2">
-          <h3 className="text-sm font-semibold text-heading">Date range</h3>
-          <div className="flex flex-wrap gap-2">
-            {DATE_PRESETS.map((p) => {
-              const on = draft.dateRange.preset === p.value;
-              return (
-                <button
-                  key={p.value}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => setDraft({ ...draft, dateRange: p.value === "all" ? ALL_TIME : { preset: p.value } })}
-                  className={cn(
-                    "h-10 rounded-full border px-3.5 text-sm font-medium transition-colors",
-                    on ? "border-accent bg-accent text-accent-foreground" : "border-border bg-card text-heading"
-                  )}
-                >
-                  {p.label}
-                </button>
-              );
-            })}
-          </div>
-          <div className="grid grid-cols-2 gap-2">
-            <label className="space-y-1 text-xs text-muted">
-              From
-              <input
-                type="date"
-                value={start}
-                onChange={(e) => {
-                  const s = e.target.value;
-                  setDraft({ ...draft, dateRange: s || end ? { preset: "custom", start: s || undefined, end: end || undefined } : ALL_TIME });
-                }}
-                className="h-11 w-full rounded-lg border border-border bg-card px-2 text-sm text-heading"
-              />
-            </label>
-            <label className="space-y-1 text-xs text-muted">
-              To
-              <input
-                type="date"
-                value={end}
-                onChange={(e) => {
-                  const v = e.target.value;
-                  setDraft({ ...draft, dateRange: start || v ? { preset: "custom", start: start || undefined, end: v || undefined } : ALL_TIME });
-                }}
-                className="h-11 w-full rounded-lg border border-border bg-card px-2 text-sm text-heading"
-              />
-            </label>
-          </div>
-        </section>
+        <SheetDateRange title="Date range" value={draft.dateRange} onChange={(dateRange) => setDraft({ ...draft, dateRange })} />
+        <SheetDateRange
+          title="Last modified"
+          hint="When a photo was last edited in ShootPortal, or uploaded if never edited."
+          value={draft.modifiedRange}
+          onChange={(modifiedRange) => setDraft({ ...draft, modifiedRange })}
+        />
       </div>
     </BottomSheet>
   );

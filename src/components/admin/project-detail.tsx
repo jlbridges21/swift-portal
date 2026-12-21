@@ -4,6 +4,8 @@ import { fetchVideoPlayback } from "@/lib/video-stream/client";
 import { parseProjectDownloadAccess, type ProjectDownloadAccess } from "@/lib/deliverables";
 import { useState, useEffect, Suspense, useMemo, useCallback, useRef, use, type ReactNode } from "react";
 import { ProjectServicesPicker } from "@/components/admin/project-services-picker";
+import { autoTitleForServiceChange } from "@/lib/project-auto-title";
+import { projectServiceNames } from "@/lib/project-service-names";
 import type { ServiceOption } from "@/components/forms/service-multi-select";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -137,6 +139,17 @@ import { PortalAccessStatus } from "@/components/admin/portal-access-status";
 const SHOOT_PROMPT_MUTE_KEY = "sp:shoot-complete-prompt-muted:";
 
 /** "Don't show again" on the after-upload "Shoot complete?" prompt, remembered per project. */
+/** Service saved; the title follows only when the server re-titled it and the field still shows the old title. */
+function withServiceTitle<F extends { service_type: string; project_name: string }>(
+  form: F,
+  serviceType: string,
+  projectName?: string | null,
+  previousName?: string | null
+): F {
+  const follow = Boolean(projectName) && form.project_name.trim() === (previousName ?? "").trim();
+  return { ...form, service_type: serviceType, ...(follow ? { project_name: projectName as string } : {}) };
+}
+
 function shootPromptMuted(projectId: string): boolean {
   try {
     return window.localStorage.getItem(`${SHOOT_PROMPT_MUTE_KEY}${projectId}`) === "1";
@@ -638,17 +651,26 @@ export function AdminProjectDetail({
   async function changeServiceType(next: string) {
     const previous = form.service_type;
     if (next === previous) return;
-    setForm((f) => ({ ...f, service_type: next }));
+    const previousName = form.project_name;
+    // An automatic title follows the new type; a title typed in Details is kept.
+    const autoTitle = autoTitleForServiceChange({
+      projectName: previousName,
+      propertyAddress: form.property_address,
+      clientName: initialProject.clients?.full_name || initialProject.clients?.name || "Client",
+      oldServiceNames: projectServiceNames({ service_type: previous }),
+      newServiceNames: projectServiceNames({ service_type: next }),
+    });
+    setForm((f) => ({ ...f, service_type: next, ...(autoTitle ? { project_name: autoTitle } : {}) }));
     setTypeSaving(true);
     try {
       const res = await fetch("/api/projects", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({ id: initialProject.id, service_type: next }),
+        body: JSON.stringify({ id: initialProject.id, service_type: next, ...(autoTitle ? { project_name: autoTitle } : {}) }),
       });
       if (!res.ok) {
-        setForm((f) => ({ ...f, service_type: previous }));
+        setForm((f) => ({ ...f, service_type: previous, project_name: previousName }));
         toast.error(await readServerError(res, "Failed to update project type"));
         return;
       }
@@ -703,7 +725,19 @@ export function AdminProjectDetail({
 
   async function saveProject() {
     setSaving(true);
+    // Service typed in Details with the title left as the automatic one: the title follows it.
+    const followedTitle =
+      form.service_type !== initialProject.service_type && form.project_name === initialProject.project_name
+        ? autoTitleForServiceChange({
+            projectName: form.project_name,
+            propertyAddress: initialProject.property_address,
+            clientName: initialProject.clients?.full_name || initialProject.clients?.name || "Client",
+            oldServiceNames: projectServiceNames({ service_type: initialProject.service_type }),
+            newServiceNames: projectServiceNames({ service_type: form.service_type }),
+          })
+        : null;
     const projectName =
+      followedTitle ||
       form.project_name.trim() ||
       defaultProjectName(form.property_address, form.service_type);
 
@@ -1839,8 +1873,8 @@ export function AdminProjectDetail({
                   projectId={initialProject.id}
                   catalog={serviceCatalog}
                   initialIds={serviceIds}
-                  onSaved={({ serviceType }) => {
-                    if (serviceType) setForm((f) => ({ ...f, service_type: serviceType }));
+                  onSaved={({ serviceType, projectName, previousName }) => {
+                    if (serviceType) setForm((f) => withServiceTitle(f, serviceType, projectName, previousName));
                     router.refresh();
                   }}
                 />
@@ -2396,8 +2430,8 @@ export function AdminProjectDetail({
                     initialIds={serviceIds}
                     className="min-w-0 flex-1"
                     compact
-                    onSaved={({ serviceType }) => {
-                      if (serviceType) setForm((f) => ({ ...f, service_type: serviceType }));
+                    onSaved={({ serviceType, projectName, previousName }) => {
+                      if (serviceType) setForm((f) => withServiceTitle(f, serviceType, projectName, previousName));
                       router.refresh();
                     }}
                   />

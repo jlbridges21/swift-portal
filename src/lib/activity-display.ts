@@ -44,6 +44,10 @@ export const ACTIVITY_CONFIG: Record<string, ActivityConfig> = {
   workflow_automation: { icon: "⚙️", label: "Workflow automation" },
   client_portal_password_reset: { icon: "🔑", label: "Portal password reset sent" },
   client_portal_temp_password: { icon: "🔑", label: "Temporary portal password set" },
+  client_portal_login: { icon: "🔓", label: "Client logged in to the portal" },
+  client_portal_viewed: { icon: "👀", label: "Client viewed the project" },
+  client_portal_downloaded: { icon: "⬇️", label: "Client downloaded deliverables" },
+  quote_deleted: { icon: "🗑️", label: "Proposal deleted" },
 };
 
 export function getActivityDisplay(type: string, description: string) {

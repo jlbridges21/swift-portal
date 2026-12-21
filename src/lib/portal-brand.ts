@@ -27,6 +27,10 @@ export interface PortalBrand {
   tagline: string;
   faviconUrl: string;
   emailLogoUrl: string;
+  /** Logo for proposals, invoices and receipts (falls back to the portal logo). */
+  documentLogoUrl?: string;
+  /** False/absent = proposals, invoices and receipts leave the business address off. */
+  showAddressOnDocuments?: boolean;
   termsUrl: string;
   privacyUrl: string;
   preliminaryDisclaimer: string;
@@ -58,6 +62,8 @@ export const PLATFORM_BUSINESS_DEFAULTS: AppSettings["business"] = {
   tagline: "From request to delivery. One portal.",
   faviconUrl: BRAND.faviconUrl,
   emailLogoUrl: BRAND.logoUrl,
+  documentLogoUrl: "",
+  showAddressOnDocuments: false,
   termsUrl: "",
   privacyUrl: "",
 };
@@ -86,6 +92,8 @@ export function getPortalBrandFromSettings(settings: AppSettings): PortalBrand {
     tagline: b.tagline || "",
     faviconUrl: b.faviconUrl || BRAND.faviconUrl,
     emailLogoUrl: b.emailLogoUrl || b.logoUrl || BRAND.logoUrl,
+    documentLogoUrl: (b.documentLogoUrl || "").trim() || b.logoUrl || BRAND.logoUrl,
+    showAddressOnDocuments: b.showAddressOnDocuments === true,
     termsUrl: b.termsUrl || "",
     privacyUrl: b.privacyUrl || "",
     preliminaryDisclaimer: settings.proposals.preliminaryDisclaimer || DEFAULT_PRELIMINARY_DISCLAIMER,

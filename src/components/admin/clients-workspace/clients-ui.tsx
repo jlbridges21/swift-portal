@@ -12,7 +12,7 @@ const BADGE_TONE: Record<ClientPortalStatus, string> = {
   active:
     "bg-emerald-50 text-emerald-700 ring-emerald-200/80 surface-dark:bg-emerald-500/10 surface-dark:text-emerald-300 surface-dark:ring-emerald-500/30",
   invite_sent:
-    "bg-amber-50 text-amber-700 ring-amber-200/80 surface-dark:bg-amber-500/10 surface-dark:text-amber-300 surface-dark:ring-amber-500/30",
+    "bg-sky-50 text-sky-700 ring-sky-200/80 surface-dark:bg-sky-500/10 surface-dark:text-sky-300 surface-dark:ring-sky-500/30",
   invite_expired:
     "bg-orange-50 text-orange-700 ring-orange-200/80 surface-dark:bg-orange-500/10 surface-dark:text-orange-300 surface-dark:ring-orange-500/30",
   not_invited:

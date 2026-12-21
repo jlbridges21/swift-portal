@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getProfile } from "@/lib/auth";
 import { getTenantContext, missingTenantResponse } from "@/lib/tenant";
-import { listHeldEmails } from "@/lib/held-emails";
+import { describeHeldEmailRecipients, listHeldEmails } from "@/lib/held-emails";
 
 /** GET: automated emails waiting for this business user to confirm (preview HTML included). */
 export async function GET() {
@@ -12,5 +12,7 @@ export async function GET() {
   const tenant = await getTenantContext();
   if (!tenant) return missingTenantResponse(profile.role);
   const emails = await listHeldEmails(tenant.businessId, profile.id);
-  return NextResponse.json({ emails }, { headers: { "Cache-Control": "private, no-store" } });
+  // Names + the project's other clients for the recipient picker (who gets this email).
+  const { names, projectClients } = await describeHeldEmailRecipients(tenant.businessId, emails);
+  return NextResponse.json({ emails, names, projectClients }, { headers: { "Cache-Control": "private, no-store" } });
 }

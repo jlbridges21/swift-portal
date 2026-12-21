@@ -148,7 +148,8 @@ export async function sendClientMessageEmail(input: {
     type: "project_message",
     eventKey: "project_message",
     title: `Message from ${client.name}`,
-    body: messagePreview(message.body),
+    // No in-app row here (skipInApp), so the email carries the whole message, not the preview.
+    body: `${client.name} sent you a message:\n\n"${message.body.trim()}"`,
     link: messageNotificationLink("client", client.id),
     projectId: projectId ?? undefined,
     skipInApp: true,

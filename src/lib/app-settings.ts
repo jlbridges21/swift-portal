@@ -134,6 +134,10 @@ export interface BusinessSettings {
   tagline: string;
   faviconUrl: string;
   emailLogoUrl: string;
+  /** Logo on proposals/estimates, invoices and receipts. Empty = use the portal logo. */
+  documentLogoUrl: string;
+  /** Print the business address on proposals, invoices and receipts. Off by default; travel times still use it. */
+  showAddressOnDocuments: boolean;
   termsUrl: string;
   privacyUrl: string;
 }
@@ -464,6 +468,9 @@ export function mergeAppSettings(stored: Partial<AppSettings> | null | undefined
         typeof stored.business?.logoSuggestionDismissedFor === "string"
           ? stored.business.logoSuggestionDismissedFor
           : "",
+      documentLogoUrl:
+        typeof stored.business?.documentLogoUrl === "string" ? stored.business.documentLogoUrl : "",
+      showAddressOnDocuments: stored.business?.showAddressOnDocuments === true,
     },
     proposals: {
       ...DEFAULT_APP_SETTINGS.proposals,

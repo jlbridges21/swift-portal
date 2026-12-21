@@ -12,14 +12,14 @@ const LOGO_BUCKET = "business-logos";
 /** Stay under Vercel’s 4.5MB serverless body cap so the route actually runs. */
 const MAX_BYTES = 4 * 1024 * 1024;
 
-export const BRAND_ASSET_KINDS = ["logo", "emailLogo", "favicon", "heroImage", "howItWorksImage", "landingLogo"] as const;
+export const BRAND_ASSET_KINDS = ["logo", "emailLogo", "documentLogo", "favicon", "heroImage", "howItWorksImage", "landingLogo"] as const;
 export type BrandAssetKind = (typeof BRAND_ASSET_KINDS)[number];
 
 const KIND_CONFIG: Record<
   BrandAssetKind,
   {
     pathBase: string;
-    field: "logoUrl" | "emailLogoUrl" | "faviconUrl" | null;
+    field: "logoUrl" | "emailLogoUrl" | "documentLogoUrl" | "faviconUrl" | null;
     types: Set<string>;
     exts: string[];
     resize: boolean;
@@ -40,6 +40,16 @@ const KIND_CONFIG: Record<
     types: new Set(["image/png", "image/jpeg", "image/webp"]),
     exts: ["jpg", "jpeg", "png", "webp"],
     resize: false,
+  },
+  documentLogo: {
+    pathBase: "document-logo",
+    field: "documentLogoUrl",
+    types: new Set(["image/png", "image/jpeg", "image/webp"]),
+    exts: ["jpg", "jpeg", "png", "webp"],
+    resize: false,
+    // Saved proposal PDFs keep the URL they were rendered with; a fresh path per upload means
+    // replacing the logo never changes what an earlier document links to.
+    uniquePath: true,
   },
   favicon: {
     pathBase: "favicon",
@@ -85,6 +95,7 @@ const KIND_CONFIG: Record<
 function parseKind(value: FormDataEntryValue | null): BrandAssetKind {
   if (
     value === "emailLogo" ||
+    value === "documentLogo" ||
     value === "favicon" ||
     value === "logo" ||
     value === "heroImage" ||

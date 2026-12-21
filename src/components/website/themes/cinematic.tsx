@@ -12,12 +12,14 @@ import { areaHoverProps, FaqAccordion, projectAreaLink, type FaqSkin } from "@/c
 import { ServiceAreaMap } from "@/components/website/service-area-map";
 import { homeAreas } from "@/components/website/site-areas-section";
 import { cn } from "@/lib/utils";
-import { SITE_THEMES, SiteImg, SiteLink, SocialIcon, initials } from "@/components/website/site-ui";
+import { SITE_SECTION_SCROLL_MT, SITE_THEMES, SiteImg, SiteLink, SocialIcon, initials } from "@/components/website/site-ui";
 import { SiteShell } from "@/components/website/site-shell";
 import {
   GRAIN_BG,
   HeroMedia,
+  PROJECT_SECTION_IDS,
   ProjectFilms,
+  ProjectMetaLinks,
   ProjectLightbox,
   balancedLines,
   contactRows,
@@ -628,10 +630,12 @@ export function CinematicProject({ view, project, preview, device }: { view: Sit
               <dd className="mt-2 text-sm font-semibold uppercase tracking-[0.12em]">{project.category}</dd>
             </div>
           ) : null}
-          {g.meta.length ? (
+          {g.metaItems.length ? (
             <div className="@3xl:col-span-2">
               <dt className={cn(theme.eyebrow, "text-white/40")}>Includes</dt>
-              <dd className="mt-2 text-sm font-semibold uppercase tracking-[0.12em]">{g.meta.join("  ·  ")}</dd>
+              <dd className="mt-2 text-sm font-semibold uppercase tracking-[0.12em]">
+                <ProjectMetaLinks items={g.metaItems} separator="  ·  " />
+              </dd>
             </div>
           ) : null}
         </dl>
@@ -655,7 +659,7 @@ export function CinematicProject({ view, project, preview, device }: { view: Sit
 
       {/* Photos first, then films, then tours (same order as every other theme). */}
       {g.visible.length ? (
-        <div className="mx-auto max-w-[1480px] space-y-2 px-2 @3xl:space-y-3 @3xl:px-3">
+        <div id={PROJECT_SECTION_IDS.photos} className={cn("mx-auto max-w-[1480px] space-y-2 px-2 @3xl:space-y-3 @3xl:px-3", SITE_SECTION_SCROLL_MT)}>
           {rows.map((row, r) => (
             <div key={r} className={cn("grid gap-2 @3xl:gap-3", row.kind === "pair" && "@3xl:grid-cols-2", row.kind === "solo" && "mx-auto w-full @3xl:w-1/2")}>
               {row.items.map(({ img, i }) => (

@@ -5,7 +5,7 @@ import { ArrowUpRight, Menu, X } from "lucide-react";
 import type { SitePageKey, SiteView } from "@/lib/website/view";
 import { cn } from "@/lib/utils";
 import { PoweredByShootPortal } from "@/components/website/powered-by";
-import { SITE_THEMES, SiteImg, SiteLink, SocialIcon, WebsiteStyles, siteVars, useSiteNav, type SiteTheme } from "@/components/website/site-ui";
+import { SITE_THEMES, SiteImg, SiteLink, SocialIcon, WebsiteStyles, homeLogoClick, siteVars, useSiteNav, type SiteTheme } from "@/components/website/site-ui";
 import { desktopNav, navCrowded } from "@/components/website/site-shared";
 import type { WebsiteTemplateId } from "@/lib/website/settings";
 import { CinematicFooter, CinematicHeader } from "@/components/website/themes/cinematic-chrome";
@@ -21,11 +21,12 @@ const THEME_CHROME: Partial<Record<WebsiteTemplateId, { Header: (p: ChromeProps)
   architectural: { Header: ArchitecturalHeader, Footer: ArchitecturalFooter },
 };
 
-function Brand({ view, theme, onImage, size = "md" }: { view: SiteView; theme: SiteTheme; onImage: boolean; size?: "md" | "lg" }) {
+function Brand({ view, theme, onImage, size = "md", home = false }: { view: SiteView; theme: SiteTheme; onImage: boolean; size?: "md" | "lg"; home?: boolean }) {
   const logo = view.business.logoUrl;
   const h = size === "lg" ? "h-12 @3xl:h-14" : "h-9 @3xl:h-10";
+  const { preview } = useSiteNav();
   return (
-    <SiteLink href="/" ariaLabel={`${view.business.name} home`} className="flex min-w-0 items-center gap-3">
+    <SiteLink href="/" ariaLabel={`${view.business.name} home`} onClick={homeLogoClick(home, preview)} className="flex min-w-0 items-center gap-3">
       {logo ? (
         <SiteImg
           src={logo}
@@ -97,7 +98,7 @@ function SiteHeader({ view, theme, page, overlay }: { view: SiteView; theme: Sit
       )}
     >
       <div className={cn(theme.container, "flex items-center justify-between gap-6", theme.id === "luxury" ? "h-24" : "h-[76px]")}>
-        <Brand view={view} theme={theme} onImage={onImage} />
+        <Brand view={view} theme={theme} onImage={onImage} home={page === "home"} />
         <nav aria-label="Main" className={cn("hidden items-center", widest ? "gap-6 @7xl:flex" : wide ? "gap-7 @6xl:flex" : "gap-8 @4xl:flex")}>
           {navItems.map((n) => (
             <SiteLink key={n.key} href={n.href} className={linkCls(n.key)}>

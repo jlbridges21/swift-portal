@@ -18,6 +18,8 @@ import { parsePaymentIdFromMetadata } from "@/lib/stripe-metadata";
 import type { Payment } from "@/lib/types";
 import { formatReceiptMoney } from "@/lib/payment-receipt-format";
 import { computeQuoteTotals } from "@/lib/quote-discounts";
+import { isUnitedStatesCountry } from "@/lib/estimate-pdf";
+import type { AppSettings } from "@/lib/app-settings";
 
 export { formatReceiptMoney };
 
@@ -460,7 +462,9 @@ async function loadFrozenDetails(db: TenantServiceClient, businessId: string, pa
     : { data: null };
 
   const cityLine = [[b.city, b.state].filter((v) => v?.trim()).join(", "), b.postalCode].filter((v) => v?.trim()).join(" ");
-  const addressLines = [b.addressLine1, b.addressLine2, cityLine, b.country].map((l) => (l || "").trim()).filter(Boolean);
+  // Frozen in full (minus a US country line); whether it prints is decided when shown (receiptBusinessForDisplay).
+  const country = isUnitedStatesCountry(b.country) ? "" : b.country;
+  const addressLines = [b.addressLine1, b.addressLine2, cityLine, country].map((l) => (l || "").trim()).filter(Boolean);
   const product = (purchase as { product?: string } | null)?.product;
   const q = quote as {
     title?: string;
@@ -476,7 +480,7 @@ async function loadFrozenDetails(db: TenantServiceClient, businessId: string, pa
       email: (b.supportEmail || b.primaryContactEmail || "").trim(),
       phone: (b.phoneNumber || "").trim(),
       website: (b.websiteUrl || "").trim(),
-      logoUrl: (b.logoUrl || b.emailLogoUrl || "").trim(),
+      logoUrl: (b.documentLogoUrl || b.logoUrl || b.emailLogoUrl || "").trim(),
     },
     projectName: (project?.project_name as string | undefined)?.trim() || "",
     propertyAddress: (project?.property_address as string | undefined)?.trim() || "",
@@ -581,5 +585,25 @@ export async function buildPaymentReceipt(payment: Payment, businessId: string):
     if (changed) await writeSnapshot(db, payment.id, next);
   }
 
-  return { ok: true, receipt: composeReceipt({ payment, frozen, stripe, stripeSource, stripeVerifiedAt }) };
+  const shown = { ...frozen, business: receiptBusinessForDisplay(frozen.business, (await getAppSettings(businessId)).business) };
+  return { ok: true, receipt: composeReceipt({ payment, frozen: shown, stripe, stripeSource, stripeVerifiedAt }) };
+}
+
+/**
+ * Presentation choices the business can change after a receipt was frozen: the address prints
+ * only while "Show business address on invoices and receipts" is on (and never with a US
+ * country line), and a dedicated invoice & proposal logo replaces the frozen one.
+ */
+export function receiptBusinessForDisplay(
+  frozen: ReceiptBusiness,
+  business: Pick<AppSettings["business"], "showAddressOnDocuments" | "documentLogoUrl">
+): ReceiptBusiness {
+  return {
+    ...frozen,
+    addressLines:
+      business.showAddressOnDocuments === true
+        ? frozen.addressLines.filter((line) => !isUnitedStatesCountry(line))
+        : [],
+    logoUrl: (business.documentLogoUrl || "").trim() || frozen.logoUrl,
+  };
 }

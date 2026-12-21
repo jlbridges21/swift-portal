@@ -9,7 +9,7 @@
  */
 
 import Link from "next/link";
-import { createContext, useContext, useEffect, type CSSProperties, type ReactNode } from "react";
+import { createContext, useContext, useEffect, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import type { WebsiteTemplateId } from "@/lib/website/settings";
 import type { SiteView } from "@/lib/website/view";
 import { cn } from "@/lib/utils";
@@ -42,7 +42,8 @@ export function SiteLink({
   className?: string;
   children: ReactNode;
   ariaLabel?: string;
-  onClick?: () => void;
+  /** Call e.preventDefault() to keep the link from navigating (e.g. the logo on the homepage). */
+  onClick?: (e: MouseEvent<HTMLAnchorElement>) => void;
   /** -1 for a duplicate of a link that is reachable elsewhere (e.g. map pins mirror the list). */
   tabIndex?: number;
   /** Social profiles and other sites open in a new tab; client login stays in this tab. */
@@ -58,9 +59,10 @@ export function SiteLink({
         className={className}
         tabIndex={tabIndex}
         onClick={(e) => {
+          onClick?.(e);
+          const handled = e.defaultPrevented;
           e.preventDefault();
-          onClick?.();
-          if (!external) nav.navigate?.(href);
+          if (!external && !handled) nav.navigate?.(href);
         }}
       >
         {children}
@@ -79,6 +81,62 @@ export function SiteLink({
       {children}
     </Link>
   );
+}
+
+// ---------------------------------------------------------------------------
+// In-page scrolling (logo → top on the homepage, project "N photos · M videos" jumps)
+// ---------------------------------------------------------------------------
+
+/** Sections scrolled to in-page clear the sticky / fixed nav (tallest is ~96px) plus the iOS status bar. */
+export const SITE_SECTION_SCROLL_MT = "scroll-mt-[calc(7rem+var(--sat,0px))]";
+
+function scrollBehavior(): ScrollBehavior {
+  return typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+}
+
+/** A plain left click (no modifier keys), so cmd/ctrl-click still opens a new tab. */
+function plainClick(e: MouseEvent) {
+  return e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
+}
+
+/**
+ * Smooth-scroll the site back to its top. The live site scrolls the window; the editor preview
+ * scrolls an inner pane, so every scrolled ancestor inside the page body is reset too (never the
+ * admin page itself while previewing).
+ */
+export function scrollSiteToTop(from: HTMLElement, preview: boolean) {
+  const behavior = scrollBehavior();
+  for (let el = from.parentElement; el && el !== document.body && el !== document.documentElement; el = el.parentElement) {
+    if (el.scrollTop > 0) el.scrollTo({ top: 0, behavior });
+  }
+  if (!preview) window.scrollTo({ top: 0, behavior });
+}
+
+/** onClick for the nav logo: on the homepage it scrolls to the top instead of re-navigating home. */
+export function homeLogoClick(isHome: boolean, preview: boolean) {
+  if (!isHome) return undefined;
+  return (e: MouseEvent<HTMLAnchorElement>) => {
+    if (!plainClick(e)) return;
+    e.preventDefault();
+    scrollSiteToTop(e.currentTarget, preview);
+  };
+}
+
+/** Smooth-scroll to a section of the current site page by id (scoped to the site, not the admin around a preview). */
+export function scrollToSiteSection(from: HTMLElement, id: string) {
+  const root: ParentNode = from.closest("[data-site-template]") ?? document;
+  const target = root.querySelector<HTMLElement>(`#${CSS.escape(id)}`);
+  if (!target) return false;
+  target.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
+  return true;
+}
+
+/** onClick for an in-page "#id" link: smooth scroll, no hash added to the URL. */
+export function sectionLinkClick(id: string) {
+  return (e: MouseEvent<HTMLAnchorElement>) => {
+    if (!plainClick(e)) return;
+    if (scrollToSiteSection(e.currentTarget, id)) e.preventDefault();
+  };
 }
 
 // ---------------------------------------------------------------------------

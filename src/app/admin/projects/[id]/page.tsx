@@ -24,6 +24,7 @@ import { listProjectClientFavorites } from "@/lib/client-favorites";
 import { perfSpan, perfStart } from "@/lib/perf/trace";
 import { PerfTraceScript } from "@/components/perf/perf-trace-script";
 import { ProjectPrefetchFreshness } from "@/components/admin/projects-workspace/project-prefetch";
+import { loadClientPortalLogins, mergeActivity } from "@/lib/client-portal-activity";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -93,12 +94,19 @@ export default async function AdminProjectPage({ params }: PageProps) {
       .single());
   // Secondary: the full activity history (hundreds of rows) is only shown in the sidebar
   // preview and the "View all" modal, which stream it in. It never blocks the page.
-  const activitiesLoad = perfSpan("main:activities", supabase
+  // Client portal logins are recorded on the client, so they're merged in for the project's clients.
+  const activitiesLoad = Promise.all([
+    perfSpan("main:activities", supabase
       .from("activity_logs")
       .select("*")
       .eq("business_id", tenant.businessId)
       .eq("project_id", id)
-      .order("created_at", { ascending: false })).then(({ data }) => (data ?? []) as ActivityLog[]);
+      .order("created_at", { ascending: false })).then(({ data }) => (data ?? []) as ActivityLog[]),
+    projectLoad.then(({ data }) =>
+      loadClientPortalLogins(supabase, tenant.businessId, id, (data as { client_id?: string | null } | null)?.client_id),
+      () => [] as ActivityLog[]
+    ),
+  ]).then(([projectRows, logins]) => mergeActivity(projectRows, logins));
   // The cover is signed as soon as the project row arrives (not after every other query).
   const heroLoad = projectLoad.then(({ data }) =>
     data ? perfSpan("media:heroBannerSignedUrl", getProjectHeroBannerUrl(data, tenant.businessId).catch(() => null)) : null

@@ -107,7 +107,7 @@ export async function renderProposalPdf(args: {
     timeZone: args.timeZone ?? null,
   });
   const origin = await getBusinessPortalOriginById(args.businessId).catch(() => null);
-  const bytes = await renderEstimatePdfOnServer(input, { logoUrl: brand.logoUrl, origin });
+  const bytes = await renderEstimatePdfOnServer(input, { logoUrl: brand.documentLogoUrl || brand.logoUrl, origin });
   return { bytes, context };
 }
 

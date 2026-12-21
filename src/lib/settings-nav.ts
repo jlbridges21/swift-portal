@@ -40,7 +40,7 @@ export const SETTINGS_SECTIONS: SettingsSection[] = [
     id: "branding",
     label: "Branding & Colors",
     description: "Logo, favicon, and brand colors used across the portal.",
-    hashes: ["settings-logo", "settings-colors", "settings-favicon", "settings-email-logo"],
+    hashes: ["settings-logo", "settings-colors", "settings-favicon", "settings-email-logo", "settings-document-logo"],
   },
   {
     id: "landing",
@@ -52,7 +52,7 @@ export const SETTINGS_SECTIONS: SettingsSection[] = [
     id: "contact",
     label: "Contact Information",
     description: "Email, phone, website, and mailing address.",
-    hashes: ["settings-contact", "settings-timezone"],
+    hashes: ["settings-contact", "settings-timezone", "settings-document-address"],
   },
   {
     id: "email",
