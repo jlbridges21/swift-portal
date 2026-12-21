@@ -37,6 +37,7 @@ export function StudioHeader({ view, theme, page }: { view: SiteView; theme: Sit
         <div className="flex h-16 items-center justify-between gap-4 rounded-full border border-[#121212]/10 bg-white/85 pr-2 pl-5 backdrop-blur-md @3xl:h-[68px] @3xl:pl-7">
           <SiteBrand
             view={view}
+            home={page === "home"}
             heightClass="h-8 @3xl:h-9"
             maxWidthClass="max-w-[170px]"
             textClassName="text-[19px] font-extrabold tracking-[-0.04em]"

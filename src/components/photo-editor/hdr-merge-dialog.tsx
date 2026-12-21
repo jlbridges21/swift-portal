@@ -55,7 +55,7 @@ export function HdrMergeDialog({
             className="min-h-11 sm:min-h-10"
           >
             {running ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-            {state.status === "error" ? "Try again" : `Merge ${photos.length} photos`}
+            {state.status === "error" ? "Try again" : `Merge ${photos.length} photos in background`}
           </Button>
         </div>
       }
@@ -113,9 +113,10 @@ export function HdrMergeDialog({
         </label>
 
         <p className="text-xs text-muted">
-          Creates a new photo, <span className="font-medium text-foreground">{name}</span>, in {destination}, added like
-          any upload. It opens here so you can finish the edit. The original brackets aren&apos;t changed.
-          {hasRaw ? " RAW brackets are merged from the full-size JPEG each camera saves inside the file." : ""}
+          Creates a new full-resolution photo, <span className="font-medium text-foreground">{name}</span>, in{" "}
+          {destination}, next to its brackets. The merge runs in the background, so you can keep editing or leave the
+          editor; you&apos;ll be notified when it&apos;s ready. The original brackets aren&apos;t changed.
+          {hasRaw ? " DNG brackets are developed from their full sensor data; other RAW files use the full-size JPEG the camera saved inside." : ""}
         </p>
 
         {state.status === "running" ? (

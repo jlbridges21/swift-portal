@@ -97,6 +97,17 @@ export function estimateReference(quoteId: string): string {
   return `EST-${hex}`;
 }
 
+/** "US", "USA", "U.S.", "United States (of America)": dropped from printed business addresses. */
+export function isUnitedStatesCountry(country: string | null | undefined): boolean {
+  const v = (country || "").trim().toLowerCase().replace(/[.\s]+/g, " ").trim();
+  return v === "us" || v === "u s" || v === "usa" || v === "u s a" || v === "united states" || v === "united states of america";
+}
+
+/**
+ * The business address as proposals, invoices and receipts print it. Empty unless the
+ * business turned on "Show business address on invoices and receipts". A US country line is
+ * left off (client and property addresses never show one either).
+ */
 export function estimateAddressLines(business: {
   addressLine1?: string | null;
   addressLine2?: string | null;
@@ -104,12 +115,15 @@ export function estimateAddressLines(business: {
   state?: string | null;
   postalCode?: string | null;
   country?: string | null;
+  showAddressOnDocuments?: boolean | null;
 }): string[] {
+  if (business.showAddressOnDocuments !== true) return [];
   const cityLine = [business.city, business.state, business.postalCode]
     .map((part) => (part || "").trim())
     .filter(Boolean)
     .join(" ");
-  return [business.addressLine1, business.addressLine2, cityLine, business.country]
+  const country = isUnitedStatesCountry(business.country) ? "" : business.country;
+  return [business.addressLine1, business.addressLine2, cityLine, country]
     .map((line) => (line || "").trim())
     .filter(Boolean);
 }
@@ -789,6 +803,7 @@ export type EstimateBrandFields = {
   state?: string | null;
   postalCode?: string | null;
   country?: string | null;
+  showAddressOnDocuments?: boolean | null;
 };
 
 /** Notes as they read when the proposal was sent (archiving prepends a marker). */

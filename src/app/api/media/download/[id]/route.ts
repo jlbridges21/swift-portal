@@ -12,6 +12,7 @@ import { resolveProjectRequireDelivered } from "@/lib/project-download-access";
 import { touchProjectShareAccess } from "@/lib/project-access";
 import { isClientVisibleMedia } from "@/lib/client-media";
 import { logMediaEvent, trackMediaDownload } from "@/lib/media-library";
+import { logClientPortalDownload } from "@/lib/client-portal-activity";
 import { normalizeStatus } from "@/lib/constants";
 import { mediaDisplayName } from "@/lib/media-display-name";
 import { getTenantContext, missingTenantResponse } from "@/lib/tenant";
@@ -161,6 +162,14 @@ export async function GET(
           description: `Downloaded ${mediaDisplayName(asset)}`,
           metadata: { by: profile.email },
         });
+        if (!inline && !shareIdToTouch) {
+          void logClientPortalDownload({
+            businessId: tenant.businessId,
+            projectId: asset.project_id,
+            profile,
+            fileName: mediaDisplayName(asset),
+          });
+        }
       },
     });
   }

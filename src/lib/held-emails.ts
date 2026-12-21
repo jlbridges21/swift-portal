@@ -165,6 +165,71 @@ export async function listHeldEmails(businessId: string, profileId: string): Pro
   }
 }
 
+/** A client on a held email's project, for the confirm window's recipient picker. */
+export interface HeldEmailProjectClient {
+  name: string;
+  email: string | null;
+}
+
+/**
+ * Display names for held-email recipients and every client on each project, so the confirm
+ * window can list "who gets this" by name and show project clients who won't get it.
+ * Best effort: on any error the window falls back to bare addresses.
+ */
+export async function describeHeldEmailRecipients(
+  businessId: string,
+  emails: HeldEmail[]
+): Promise<{
+  names: Record<string, string>;
+  projectClients: Record<string, HeldEmailProjectClient[]>;
+}> {
+  const names: Record<string, string> = {};
+  const projectClients: Record<string, HeldEmailProjectClient[]> = {};
+  if (!emails.length) return { names, projectClients };
+  try {
+    const db = await createTenantServiceClient(businessId);
+    const projectIds = [...new Set(emails.map((e) => e.projectId).filter((id): id is string => Boolean(id)))];
+    const clientIdsByProject = new Map<string, Set<string>>(projectIds.map((id) => [id, new Set<string>()]));
+    if (projectIds.length) {
+      const [{ data: projects }, { data: junction }] = await Promise.all([
+        db.from("projects").select("id, client_id").in("id", projectIds),
+        db.from("project_clients").select("project_id, client_id").in("project_id", projectIds),
+      ]);
+      for (const p of (projects ?? []) as { id: string; client_id: string | null }[]) {
+        if (p.client_id) clientIdsByProject.get(p.id)?.add(p.client_id);
+      }
+      for (const j of (junction ?? []) as { project_id: string; client_id: string }[]) {
+        clientIdsByProject.get(j.project_id)?.add(j.client_id);
+      }
+    }
+    const clientIds = [...new Set([...clientIdsByProject.values()].flatMap((set) => [...set]))];
+    const recipients = [...new Set(emails.map((e) => e.to))];
+    const [{ data: byId }, { data: byEmail }] = await Promise.all([
+      clientIds.length
+        ? db.from("clients").select("id, name, full_name, email, deleted_at").in("id", clientIds)
+        : Promise.resolve({ data: [] }),
+      db.from("clients").select("id, name, full_name, email, deleted_at").in("email", recipients),
+    ]);
+    type Row = { id: string; name: string | null; full_name: string | null; email: string | null; deleted_at: string | null };
+    const rows = new Map<string, Row>();
+    for (const r of [...((byId ?? []) as Row[]), ...((byEmail ?? []) as Row[])]) rows.set(r.id, r);
+    const display = (r: Row) => (r.full_name || r.name || r.email || "Client").trim();
+    for (const r of rows.values()) {
+      const key = r.email?.trim().toLowerCase();
+      if (key && !r.deleted_at && !names[key]) names[key] = display(r);
+    }
+    for (const [projectId, ids] of clientIdsByProject) {
+      projectClients[projectId] = [...ids]
+        .map((id) => rows.get(id))
+        .filter((r): r is Row => Boolean(r && !r.deleted_at))
+        .map((r) => ({ name: display(r), email: r.email?.trim() || null }));
+    }
+  } catch {
+    /* names are a nicety */
+  }
+  return { names, projectClients };
+}
+
 export type HeldEmailDecision = { ok: true; sent: boolean } | { ok: false; status: number; error: string };
 
 /** Send (exactly as previewed) or discard a held email. Only its creator decides; each decides once. */

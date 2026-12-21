@@ -95,7 +95,7 @@ export async function notifyClientAddedToProject(options: {
   );
 
   if (isInvite) {
-    // Counts as a portal invite for the admin "Portal Invite Sent" state.
+    // Counts as a portal invite for the admin "Invited" state.
     await logProjectActivity(PORTAL_INVITE_SENT_ACTIVITY, "Portal invite sent with project access email", {
       businessId: options.businessId,
       projectId: options.projectId,

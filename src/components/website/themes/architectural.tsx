@@ -13,11 +13,13 @@ import { areaHoverProps, FaqAccordion, projectAreaLink, type FaqSkin } from "@/c
 import { ServiceAreaMap } from "@/components/website/service-area-map";
 import { homeAreas } from "@/components/website/site-areas-section";
 import { cn } from "@/lib/utils";
-import { SITE_THEMES, SiteImg, SiteLink, SocialIcon, initials } from "@/components/website/site-ui";
+import { SITE_SECTION_SCROLL_MT, SITE_THEMES, SiteImg, SiteLink, SocialIcon, initials } from "@/components/website/site-ui";
 import { SiteShell } from "@/components/website/site-shell";
 import {
   HeroMedia,
+  PROJECT_SECTION_IDS,
   ProjectFilms,
+  ProjectMetaLinks,
   ProjectLightbox,
   contactRows,
   galleryRows,
@@ -559,11 +561,13 @@ export function ArchitecturalProject({ view, project, preview, device }: { view:
   const area = projectAreaLink(view, project);
   const g = useProjectGallery(view, project);
   const rows = galleryRows(g.visible);
-  const facts = [
-    project.category ? { k: "Category", v: project.category } : null,
-    g.meta.length ? { k: "Includes", v: g.meta.join(", ") } : null,
-    { k: "By", v: view.business.name },
-  ].filter((x): x is { k: string; v: string } => Boolean(x));
+  const facts = (
+    [
+      project.category ? { k: "Category", v: project.category } : null,
+      g.metaItems.length ? { k: "Includes", v: <ProjectMetaLinks items={g.metaItems} separator=", " /> } : null,
+      { k: "By", v: view.business.name },
+    ] as ({ k: string; v: ReactNode } | null)[]
+  ).filter((x): x is { k: string; v: ReactNode } => Boolean(x));
   let fig = 1;
   return (
     <SiteShell view={view} page="project" preview={preview} device={device}>
@@ -622,7 +626,7 @@ export function ArchitecturalProject({ view, project, preview, device }: { view:
       ) : null}
 
       {g.visible.length ? (
-        <div className={cn(theme.container, "space-y-8 @3xl:space-y-14")}>
+        <div id={PROJECT_SECTION_IDS.photos} className={cn(theme.container, "space-y-8 @3xl:space-y-14", SITE_SECTION_SCROLL_MT)}>
           {rows.map((row, r) => (
             <div key={r} className={cn("grid gap-8 @3xl:gap-10", row.kind === "pair" && "@3xl:grid-cols-2", row.kind === "solo" && "@3xl:mx-auto @3xl:w-1/2")}>
               {row.items.map(({ img, i }) => (

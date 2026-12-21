@@ -101,6 +101,45 @@ function batchCopy(eventCount: number, reviewTitle: string, kind: "comment" | "r
   };
 }
 
+function formatVideoTime(seconds: number): string {
+  const total = Math.max(0, Math.floor(seconds));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = String(total % 60).padStart(2, "0");
+  return h > 0 ? `${h}:${String(m).padStart(2, "0")}:${s}` : `${m}:${s}`;
+}
+
+const VIDEO_QUOTE_LIMIT = 10;
+const VIDEO_QUOTE_MAX = 600;
+
+/**
+ * Client comments on one video review since a batch opened, as plain text for the business's
+ * email: `At 0:42:\n"Can we cut this shot?"` (replies are labelled "Reply"). Empty when none.
+ */
+async function quoteClientVideoComments(db: TenantServiceClient, reviewId: string, since: string): Promise<string> {
+  // A little slack: the batch row is written just after the comment that opened it.
+  const from = new Date(Date.parse(since) - 60_000).toISOString();
+  const { data, error } = await db
+    .from("video_review_comments")
+    .select("body, timestamp_seconds, parent_comment_id, created_at")
+    .eq("review_id", reviewId)
+    .eq("author_kind", "client")
+    .gte("created_at", from)
+    .order("created_at", { ascending: true })
+    .limit(VIDEO_QUOTE_LIMIT + 1);
+  if (error || !data?.length) return "";
+  const rows = data as { body: string; timestamp_seconds: number | string | null; parent_comment_id: string | null }[];
+  const blocks = rows.slice(0, VIDEO_QUOTE_LIMIT).map((c) => {
+    const at = c.timestamp_seconds != null ? Number(c.timestamp_seconds) : NaN;
+    const heading = c.parent_comment_id ? "Reply:" : Number.isFinite(at) ? `At ${formatVideoTime(at)}:` : "Comment:";
+    const text = c.body.trim();
+    const quote = text.length > VIDEO_QUOTE_MAX ? `${text.slice(0, VIDEO_QUOTE_MAX - 1).trimEnd()}…` : text;
+    return `${heading}\n"${quote}"`;
+  });
+  if (rows.length > VIDEO_QUOTE_LIMIT) blocks.push("…and more in the review.");
+  return blocks.join("\n\n");
+}
+
 async function claimImmediateSend(
   db: TenantServiceClient,
   key: string,
@@ -578,6 +617,13 @@ export async function flushVideoReviewNotificationBatches(options: {
           });
         } else if (batch.recipient_kind === "admin") {
           const link = await videoReviewAbsoluteLink(businessId, path);
+          // Client comments: quote what they said (and where in the video) so the business
+          // doesn't have to open the portal to read it.
+          const quoted =
+            copyKind === "comment"
+              ? await quoteClientVideoComments(db, batch.review_id as string, batch.created_at as string).catch(() => "")
+              : "";
+          const adminBody = quoted ? `${quoted}\n\nOpen the video review to reply.` : copy.body;
           const { data: admins } = await db.raw
             .from("profiles")
             .select("id, email, full_name")
@@ -592,7 +638,7 @@ export async function flushVideoReviewNotificationBatches(options: {
               to: admin.email,
               subject: copy.title,
               title: copy.title,
-              body: copy.body,
+              body: adminBody,
               projectName: batch.project_name as string | undefined,
               ctaLabel: "Open video review",
               ctaUrl: link,

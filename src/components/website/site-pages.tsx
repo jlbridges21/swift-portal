@@ -6,10 +6,10 @@ import { projectAreaLink } from "@/components/website/site-local-shared";
 import type { SiteImage, SitePortfolioProject, SiteView } from "@/lib/website/view";
 import { cn } from "@/lib/utils";
 import { SmartVideo } from "@/components/media/smart-video";
-import { DisplayHeading, SITE_THEMES, SiteImg, SiteLink, SocialIcon, useSiteNav, type SiteTheme } from "@/components/website/site-ui";
+import { DisplayHeading, SITE_SECTION_SCROLL_MT, SITE_THEMES, SiteImg, SiteLink, SocialIcon, useSiteNav, type SiteTheme } from "@/components/website/site-ui";
 import { SiteShell } from "@/components/website/site-shell";
 import { BookingCta, ServicesBlock, WorkCard } from "@/components/website/site-home";
-import { Lightbox } from "@/components/website/site-shared";
+import { Lightbox, PROJECT_SECTION_IDS, ProjectMetaLinks, projectMetaItems } from "@/components/website/site-shared";
 import { THEME_PAGES } from "@/components/website/themes";
 
 type Device = "desktop" | "mobile";
@@ -174,11 +174,7 @@ function ClassicProject({ view, project, preview, device }: { view: SiteView; pr
   const lux = theme.id === "luxury";
   const area = projectAreaLink(view, project);
 
-  const meta = [
-    project.photos.length ? `${project.photos.length} photo${project.photos.length === 1 ? "" : "s"}` : null,
-    project.videos.length ? `${project.videos.length} video${project.videos.length === 1 ? "" : "s"}` : null,
-    project.tours.length ? "Virtual tour" : null,
-  ].filter(Boolean);
+  const meta = projectMetaItems(project, photos.length > 0);
 
   return (
     <SiteShell view={view} page="project" overlayHeader={theme.id !== "minimal" && Boolean(project.cover)} preview={preview} device={device}>
@@ -225,11 +221,15 @@ function ClassicProject({ view, project, preview, device }: { view: SiteView; pr
               </SiteLink>
             ) : null}
           </div>
-          {meta.length ? <p className={cn(theme.eyebrow, theme.muted)}>{meta.join("  ·  ")}</p> : null}
+          {meta.length ? (
+            <p className={cn(theme.eyebrow, theme.muted)}>
+              <ProjectMetaLinks items={meta} separator="  ·  " />
+            </p>
+          ) : null}
         </div>
 
         {photos.length ? (
-          <>
+          <div id={PROJECT_SECTION_IDS.photos} className={SITE_SECTION_SCROLL_MT}>
             <Gallery photos={showAll ? photos : photos.slice(0, GALLERY_PREVIEW)} theme={theme} onOpen={(i) => openPhoto(photos[i]!.id)} />
             {photos.length > GALLERY_PREVIEW && !showAll ? (
               <div className="mt-10 flex justify-center">
@@ -238,11 +238,11 @@ function ClassicProject({ view, project, preview, device }: { view: SiteView; pr
                 </button>
               </div>
             ) : null}
-          </>
+          </div>
         ) : null}
 
         {project.videos.length ? (
-          <section className="mt-20">
+          <section id={PROJECT_SECTION_IDS.videos} className={cn("mt-20", SITE_SECTION_SCROLL_MT)}>
             <h2 className={cn(theme.eyebrow, theme.muted, "mb-6")}>Video</h2>
             <div className="grid gap-6">
               {project.videos.map((v) =>
@@ -279,7 +279,7 @@ function ClassicProject({ view, project, preview, device }: { view: SiteView; pr
         ) : null}
 
         {project.tours.length ? (
-          <section className="mt-20">
+          <section id={PROJECT_SECTION_IDS.tours} className={cn("mt-20", SITE_SECTION_SCROLL_MT)}>
             <h2 className={cn(theme.eyebrow, theme.muted, "mb-6")}>Virtual tour</h2>
             <div className="grid gap-6">
               {project.tours.map((t) => (

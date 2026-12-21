@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { logClientPortalDownload } from "@/lib/client-portal-activity";
 import { recordEgress } from "@/lib/egress-metering";
 import { createTenantServiceClient } from "@/lib/supabase/tenant-service";
 import { getProfile } from "@/lib/auth";
@@ -201,6 +202,14 @@ export async function GET(
     void zipStream.completion
       .then((result) => {
         if (auth.shareId) void touchProjectShareAccess(auth.shareId);
+        else if (!tenant.isSharedViewer && result.fileCount > 0) {
+          void logClientPortalDownload({
+            businessId: tenant.businessId,
+            projectId,
+            profile,
+            zip: { fileCount: result.fileCount, label: favoritesOnly ? "Favorites" : folderScope.folderName ?? null },
+          });
+        }
         recordEgress(tenant.businessId, "zip_download", result.totalBytes, { requests: 1 });
         zipLog("zip_ready", ctx, {
           fileCount: result.fileCount,

@@ -35,6 +35,7 @@ export function BrandingTab() {
   const surfaceMode = parseSurfaceMode(b.surfaceMode);
   const emailLogo = b.emailLogoUrl ?? "";
   const emailLinked = !emailLogo.trim() || emailLogo === b.logoUrl;
+  const documentLogo = (b.documentLogoUrl ?? "").trim();
   const logoStillDefault = !b.logoUrl || b.logoUrl === PLATFORM_BUSINESS_DEFAULTS.logoUrl || b.logoUrl === BRAND.logoUrl;
   const colorsDefault =
     b.brandPrimaryColor === PLATFORM_BUSINESS_DEFAULTS.brandPrimaryColor &&
@@ -57,7 +58,7 @@ export function BrandingTab() {
               </h3>
               <p className="text-[13px] text-muted">PNG, JPG or WebP · under 4 MB</p>
             </div>
-            <div className="grid gap-3 sm:grid-cols-3">
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
               <div id="settings-logo" tabIndex={-1} className="min-w-0 scroll-mt-24">
                 <BrandingLogoTile
                   kind="logo"
@@ -85,6 +86,18 @@ export function BrandingTab() {
                   linkedHint="Same as portal logo"
                   value={emailLogo || b.logoUrl}
                   onUrlChange={(emailLogoUrl) => patchBusiness({ emailLogoUrl })}
+                />
+              </div>
+              <div id="settings-document-logo" tabIndex={-1} className="min-w-0 scroll-mt-24">
+                <BrandingLogoTile
+                  kind="documentLogo"
+                  inputId="documentLogoUrl"
+                  title="Invoice & proposal logo"
+                  hint="Proposals, invoices and receipts"
+                  linked={!documentLogo && Boolean(b.logoUrl.trim())}
+                  linkedHint="Same as portal logo"
+                  value={documentLogo || b.logoUrl}
+                  onUrlChange={(documentLogoUrl) => patchBusiness({ documentLogoUrl })}
                 />
               </div>
               <div id="settings-favicon" tabIndex={-1} className="min-w-0 scroll-mt-24">

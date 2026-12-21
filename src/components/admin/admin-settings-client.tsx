@@ -257,6 +257,7 @@ export function AdminSettingsClient({
         logoSuggestionDismissedFor: d.logoSuggestionDismissedFor,
         faviconUrl: d.faviconUrl,
         emailLogoUrl: d.emailLogoUrl,
+        documentLogoUrl: d.documentLogoUrl,
         brandPrimaryColor: d.brandPrimaryColor,
         brandAccentColor: d.brandAccentColor,
         surfaceMode: d.surfaceMode,

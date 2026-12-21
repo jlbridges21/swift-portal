@@ -30,6 +30,7 @@ import {
   type PortalAccessState,
 } from "@/lib/portal-activation";
 import { projectIdFromPortalPath } from "@/lib/client-access-link";
+import { laterIso, loadPortalInviteEmailTimes } from "@/lib/portal-invite-history";
 
 type TenantDb = Awaited<ReturnType<typeof createTenantServiceClient>>;
 
@@ -76,7 +77,12 @@ async function loadLoginFacts(db: TenantDb, businessId: string, client: ClientRo
   };
 }
 
-export async function getLastPortalInviteSentAt(db: TenantDb, clientId: string): Promise<string | null> {
+export async function getLastPortalInviteSentAt(
+  db: TenantDb,
+  clientId: string,
+  email?: string | null
+): Promise<string | null> {
+  // Errors (e.g. v163 not applied: the enum value doesn't exist yet) just mean "no row".
   const { data } = await db
     .from("activity_logs")
     .select("created_at")
@@ -85,7 +91,11 @@ export async function getLastPortalInviteSentAt(db: TenantDb, clientId: string):
     .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle();
-  return (data?.created_at as string | undefined) ?? null;
+  const logged = (data?.created_at as string | undefined) ?? null;
+  const normalized = normalizeEmail(email);
+  if (!normalized) return logged;
+  const emailed = (await loadPortalInviteEmailTimes(db, [normalized])).get(normalized) ?? null;
+  return laterIso(logged, emailed);
 }
 
 export async function listClientProjectIds(db: TenantDb, clientId: string): Promise<string[]> {
@@ -113,7 +123,7 @@ export async function getClientPortalAccess(
   const client = await loadClient(db, clientId);
   if (!client || client.deleted_at) return null;
   const login = await loadLoginFacts(db, businessId, client);
-  const lastInviteSentAt = await getLastPortalInviteSentAt(db, clientId);
+  const lastInviteSentAt = await getLastPortalInviteSentAt(db, clientId, client.email);
   return {
     state: derivePortalAccessState({
       authUser: login.userId && !login.foreign ? { emailConfirmedAt: login.emailConfirmedAt } : null,

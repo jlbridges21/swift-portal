@@ -27,7 +27,7 @@ export type ClientStatusTab = "all" | "active" | "invited" | "not_invited";
 export const CLIENT_STATUS_TABS: { value: ClientStatusTab; label: string }[] = [
   { value: "all", label: "All Clients" },
   { value: "active", label: "Portal Active" },
-  { value: "invited", label: "Invite Sent" },
+  { value: "invited", label: "Invited" },
   { value: "not_invited", label: "Not Invited" },
 ];
 
@@ -39,7 +39,7 @@ export function tabOfStatus(status: ClientPortalStatus): Exclude<ClientStatusTab
 
 export const PORTAL_STATUS_LABEL: Record<ClientPortalStatus, string> = {
   active: "Active",
-  invite_sent: "Invite Sent",
+  invite_sent: "Invited",
   invite_expired: "Invite Expired",
   not_invited: "Not Invited",
   unavailable: "Unavailable",

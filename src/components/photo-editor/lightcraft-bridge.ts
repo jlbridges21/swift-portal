@@ -54,6 +54,7 @@ export class LightCraftEngine {
   private rejectReady!: (e: Error) => void;
   private saveWaiters: ((m: { name: string; bytes: ArrayBuffer }) => void)[] = [];
   private failureListeners = new Set<(message: string) => void>();
+  private externalSaveListeners = new Set<(file: { name: string; bytes: ArrayBuffer }) => void>();
   private readonly onMessage = (event: MessageEvent) => this.handleMessage(event);
   private chain: Promise<unknown> = Promise.resolve();
   version: string | null = null;
@@ -71,6 +72,18 @@ export class LightCraftEngine {
     window.removeEventListener("message", this.onMessage);
     this.saveWaiters = [];
     this.failureListeners.clear();
+    this.externalSaveListeners.clear();
+  }
+
+  /**
+   * Files LightCraft's own Export dialog renders. Framed with ?host=parent, the engine posts them
+   * here instead of downloading them; nothing else is waiting for them, so hand them to the page.
+   */
+  onExternalSave(listener: (file: { name: string; bytes: ArrayBuffer }) => void) {
+    this.externalSaveListeners.add(listener);
+    return () => {
+      this.externalSaveListeners.delete(listener);
+    };
   }
 
   onFailure(listener: (message: string) => void) {
@@ -110,8 +123,10 @@ export class LightCraftEngine {
       case "lightcraft:save": {
         const bytes = data.bytes;
         if (bytes instanceof ArrayBuffer) {
+          const file = { name: String(data.name ?? "export"), bytes };
           const waiter = this.saveWaiters.shift();
-          waiter?.({ name: String(data.name ?? "export"), bytes });
+          if (waiter) waiter(file);
+          else for (const l of this.externalSaveListeners) l(file);
         }
         break;
       }
@@ -181,6 +196,20 @@ export class LightCraftEngine {
     return hit ? hit.id : null;
   }
 
+  /**
+   * Engine ids of photos ShootPortal didn't import (e.g. a logo picked as a watermark in
+   * LightCraft's Export dialog, which the engine adds to its library and switches to).
+   */
+  async foreignPhotoIds(): Promise<number[]> {
+    const res = await this.command<{ photos: PhotoSummary[] }>("catalog.query", { filter: {}, limit: 1000 });
+    return (res?.photos ?? []).filter((p) => !/^sp[0-9a-f]{32}\./i.test(p.fileName ?? "")).map((p) => p.id);
+  }
+
+  /** Auto-adjust the photo (LightCraft's "Auto"). */
+  async autoAdjust() {
+    await this.tryCommand("develop.auto");
+  }
+
   async show(engineId: number) {
     await this.command("library.select", { ids: [engineId], active: engineId });
     await this.tryCommand("view.detail");
@@ -247,7 +276,8 @@ export class LightCraftEngine {
   async exportPhoto(
     engineId: number,
     format: "jpeg" | "png",
-    timeoutMs = 180_000
+    timeoutMs = 180_000,
+    options: { quality?: number; longEdge?: number } = {}
   ): Promise<{ bytes: ArrayBuffer; width: number | null; height: number | null }> {
     const delivered = new Promise<{ name: string; bytes: ArrayBuffer }>((resolve) => this.saveWaiters.push(resolve));
     let attempt = 0;
@@ -259,8 +289,8 @@ export class LightCraftEngine {
           ids: [engineId],
           dir: "ShootPortal",
           format,
-          ...(format === "jpeg" ? { quality: 92 } : {}),
-          longEdge: 0,
+          ...(format === "jpeg" ? { quality: options.quality ?? 92 } : {}),
+          longEdge: options.longEdge ?? 0,
           dontEnlarge: true,
           colorSpace: "srgb",
         });

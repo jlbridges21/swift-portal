@@ -100,6 +100,7 @@ const SORT_OPTIONS: { value: LibrarySort; label: string; folderOnly?: boolean }[
   { value: "added", label: "Recently Added", folderOnly: true },
   { value: "newest", label: "Newest First" },
   { value: "oldest", label: "Oldest First" },
+  { value: "modified", label: "Recently Edited" },
   { value: "name", label: "Name A–Z" },
   { value: "size", label: "Largest First" },
 ];
@@ -241,6 +242,7 @@ export function AssetBrowser({
   /** Canonical query for the current scope + filters + search + sort (no paging). */
   const filterQuery = useMemo(() => {
     const range = dateRangeToIso(filters.dateRange);
+    const modified = dateRangeToIso(filters.modifiedRange);
     return buildQuery({
       library_folder: inFolder?.id,
       q: debouncedQ.trim(),
@@ -250,6 +252,8 @@ export function AssetBrowser({
       property_id: filters.propertyIds,
       date_from: range.from,
       date_to: range.to,
+      modified_from: modified.from,
+      modified_to: modified.to,
       sort,
     });
   }, [inFolder?.id, debouncedQ, filters, sort]);

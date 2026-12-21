@@ -8,6 +8,8 @@ import { fetchAdminDashboardData } from "@/lib/admin-dashboard";
 import { loadSetupChecklistSnapshot } from "@/lib/setup-checklist";
 import { getPortalBrandFromSettings } from "@/lib/portal-brand";
 import { defaultAnalyticsRange, safeTimeZone, todayInZone } from "@/lib/dashboard-analytics";
+import { cookies } from "next/headers";
+import { DASHBOARD_RANGE_COOKIE, decodeDashboardRange } from "@/lib/dashboard-range-pref";
 import { loadDashboardAnalytics } from "@/lib/dashboard-analytics-server";
 import { loadBusinessStorageUsage, loadCommandCenterSummary } from "@/lib/command-center-server";
 import { getProjectHeroPosterUrlMap } from "@/lib/cover";
@@ -29,10 +31,12 @@ export default async function AdminDashboard() {
 
   // Analytics use the business timezone for calendar days (default: last 30 days ending today).
   // They start as soon as settings resolve, in parallel with the operational queries.
+  // The last range picked in this browser (cookie) wins over the default.
   const settingsPromise = getAppSettings(bid);
+  const savedRangeCookie = (await cookies()).get(DASHBOARD_RANGE_COOKIE)?.value;
   const analyticsPromise = settingsPromise.then(async (s) => {
     const timeZone = safeTimeZone(s.workflow.businessDefaults.timezone);
-    const range = defaultAnalyticsRange(timeZone);
+    const range = decodeDashboardRange(savedRangeCookie, todayInZone(timeZone)) ?? defaultAnalyticsRange(timeZone);
     const [data, summary] = await Promise.all([
       loadDashboardAnalytics(bid, range, timeZone).catch((err) => {
         console.error("[admin dashboard] analytics failed to load", err);

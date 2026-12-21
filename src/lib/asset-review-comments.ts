@@ -291,6 +291,61 @@ export async function flushAssetReviewCommentEmails(options: { dryRun?: boolean;
   return { available: true, groups: due, sent, comments, errors };
 }
 
+type ClaimedComment = {
+  id: string;
+  author_user_id: string | null;
+  asset_type: ReviewAssetType;
+  asset_id: string;
+  body: string;
+  created_at: string;
+};
+
+/** Longest single comment quoted in an email; the rest is in the portal. */
+const EMAIL_QUOTE_MAX = 600;
+/** Comments quoted in one email before "…and N more". */
+const EMAIL_QUOTE_LIMIT = 10;
+
+/**
+ * Plain-text quote block for the business's comment email, oldest first, e.g.
+ *   Photo 3 (DJI_0042.jpg):
+ *   "Can you brighten the sky on this one?"
+ * Labels match the client's gallery order; the file name helps the business find it.
+ */
+async function quoteCommentsForEmail(
+  db: TenantServiceClient,
+  projectId: string,
+  comments: ClaimedComment[]
+): Promise<string> {
+  const sorted = [...comments].sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at));
+  const assetIds = [...new Set(sorted.map((c) => c.asset_id))];
+  const [assets, { data: media }, { data: tours }] = await Promise.all([
+    loadReviewableAssets(db, projectId),
+    db.from("media_assets").select("id, file_name, title").in("id", assetIds),
+    db.from("tours").select("id, tour_name").in("id", assetIds),
+  ]);
+  const labels = new Map(assets.map((a) => [a.id, a.label]));
+  const fileNames = new Map<string, string>();
+  for (const m of (media ?? []) as { id: string; file_name: string | null; title: string | null }[]) {
+    const name = m.title?.trim() || m.file_name?.trim();
+    if (name) fileNames.set(m.id, name);
+  }
+  for (const t of (tours ?? []) as { id: string; tour_name: string | null }[]) {
+    if (t.tour_name?.trim()) fileNames.set(t.id, t.tour_name.trim());
+  }
+
+  const blocks = sorted.slice(0, EMAIL_QUOTE_LIMIT).map((c) => {
+    const label = labels.get(c.asset_id) ?? c.asset_type;
+    const file = fileNames.get(c.asset_id);
+    const heading = `${label.charAt(0).toUpperCase()}${label.slice(1)}${file ? ` (${file})` : ""}:`;
+    const text = c.body.trim();
+    const quote = text.length > EMAIL_QUOTE_MAX ? `${text.slice(0, EMAIL_QUOTE_MAX - 1).trimEnd()}…` : text;
+    return `${heading}\n"${quote}"`;
+  });
+  const more = sorted.length - EMAIL_QUOTE_LIMIT;
+  if (more > 0) blocks.push(`…and ${plural(more, "more comment")}.`);
+  return blocks.join("\n\n");
+}
+
 async function sendCommentGroup(rows: PendingRow[], now: Date): Promise<number> {
   const { business_id: businessId, project_id: projectId, author_role: side } = rows[0];
   const db = await createTenantServiceClient(businessId);
@@ -304,9 +359,9 @@ async function sendCommentGroup(rows: PendingRow[], now: Date): Promise<number> 
       rows.map((r) => r.id)
     )
     .is("email_notified_at", null)
-    .select("id, author_user_id");
+    .select("id, author_user_id, asset_type, asset_id, body, created_at");
   if (error) throw new Error(error.message);
-  const mine = (claimed ?? []) as { id: string; author_user_id: string | null }[];
+  const mine = (claimed ?? []) as ClaimedComment[];
   if (!mine.length) return 0;
 
   const [{ data: project }, settings] = await Promise.all([
@@ -325,14 +380,21 @@ async function sendCommentGroup(rows: PendingRow[], now: Date): Promise<number> 
       if (name) who = name.split(/\s+/)[0];
     }
     const title = `${who} left ${plural(count, "comment")} on ${where}`;
+    // The business sees what was said and on which file, so a quick "looks great" needs no click.
+    const quoted = await quoteCommentsForEmail(db, projectId, mine).catch(() => "");
+    const cta =
+      count === 1
+        ? "Open the project to reply."
+        : "Open the project to reply. Each photo or video has its own thread.";
     await notifyAdmins({
       businessId,
       projectId,
       type: "project_message",
       eventKey: "project_message",
       title,
-      body:
-        count === 1
+      body: quoted
+        ? `${quoted}\n\n${cta}`
+        : count === 1
           ? "Open the project to read it and reply."
           : "Open the project to read them and reply. Each photo or video has its own thread.",
       link: `/admin/projects/${projectId}?review=comments`,

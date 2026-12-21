@@ -50,6 +50,7 @@ import { ServiceDoughnut } from "@/components/admin/dashboard-analytics/service-
 import { DrilldownModal, type DrilldownRequest } from "@/components/admin/dashboard-analytics/drilldown-modal";
 import { RevenueBarChart, type BarSeries } from "@/components/admin/command-center/revenue-bar-chart";
 import { DateRangePicker } from "@/components/admin/command-center/date-range-picker";
+import { saveDashboardRange } from "@/lib/dashboard-range-pref";
 import {
   ANALYTICS_GROUPINGS,
   analyticsPalette,
@@ -254,7 +255,16 @@ export function CommandCenter({
       {/* Title + subtitle go to the shared top bar; the range and New Project stay as one compact row. */}
       <PageHeader title="Command Center" description={`What needs your attention today, ${firstName}?`}>
         {analytics ? (
-          <DateRangePicker from={range.from} to={range.to} today={today} loading={loading} onChange={setRange} />
+          <DateRangePicker
+            from={range.from}
+            to={range.to}
+            today={today}
+            loading={loading}
+            onChange={(next) => {
+              saveDashboardRange(next, today);
+              setRange(next);
+            }}
+          />
         ) : null}
         <Link
           href="/admin/projects/new"

@@ -8,11 +8,11 @@
  * templates behave the same and the editor preview matches the live site.
  */
 
-import { useCallback, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { ArrowUpRight, ChevronLeft, ChevronRight, Globe, Mail, MapPin, Phone, Play, X } from "lucide-react";
 import type { SiteImage, SitePageKey, SitePortfolioProject, SiteView } from "@/lib/website/view";
 import { cn } from "@/lib/utils";
-import { SiteImg, SiteLink, useSiteNav } from "@/components/website/site-ui";
+import { SITE_SECTION_SCROLL_MT, SiteImg, SiteLink, homeLogoClick, sectionLinkClick, useSiteNav } from "@/components/website/site-ui";
 import { SmartVideo } from "@/components/media/smart-video";
 
 // ---------------------------------------------------------------------------
@@ -283,9 +283,54 @@ export function useProjectGallery(view: SiteView, project: SitePortfolioProject)
     project.videos.length ? `${project.videos.length} video${project.videos.length === 1 ? "" : "s"}` : null,
     project.tours.length ? "Virtual tour" : null,
   ].filter((x): x is string => Boolean(x));
+  const metaItems = projectMetaItems(project, photos.length > 0);
   const visible = showAll ? photos : photos.slice(0, GALLERY_PREVIEW);
   const hasMore = photos.length > GALLERY_PREVIEW && !showAll;
-  return { all, photos, visible, hasMore, showAll: () => setShowAll(true), open, setOpen, openPhoto, move, next, meta };
+  return { all, photos, visible, hasMore, showAll: () => setShowAll(true), open, setOpen, openPhoto, move, next, meta, metaItems };
+}
+
+/** Ids of a project page's sections, targets of the "Includes N photos · M videos" links. */
+export const PROJECT_SECTION_IDS = { photos: "project-photos", videos: "project-videos", tours: "project-tour" } as const;
+
+export type ProjectMetaItem = { key: keyof typeof PROJECT_SECTION_IDS; label: string; target: string | null };
+
+/** "N photos", "M videos", "Virtual tour", each linked to its section when that section is on the page. */
+export function projectMetaItems(project: SitePortfolioProject, hasGallery: boolean): ProjectMetaItem[] {
+  const items: ProjectMetaItem[] = [];
+  const n = project.photos.length;
+  const v = project.videos.length;
+  if (n) items.push({ key: "photos", label: `${n} photo${n === 1 ? "" : "s"}`, target: hasGallery ? PROJECT_SECTION_IDS.photos : null });
+  if (v) items.push({ key: "videos", label: `${v} video${v === 1 ? "" : "s"}`, target: PROJECT_SECTION_IDS.videos });
+  if (project.tours.length) items.push({ key: "tours", label: "Virtual tour", target: PROJECT_SECTION_IDS.tours });
+  return items;
+}
+
+/** One count; a link styled like the surrounding text (underline only on hover / keyboard focus). */
+export function ProjectMetaLink({ item, className }: { item: ProjectMetaItem; className?: string }) {
+  if (!item.target) return <>{item.label}</>;
+  return (
+    <a
+      href={`#${item.target}`}
+      onClick={sectionLinkClick(item.target)}
+      className={cn("decoration-1 underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-none", className)}
+    >
+      {item.label}
+    </a>
+  );
+}
+
+/** The counts inline, joined by `separator` exactly like the plain-text list they replace. */
+export function ProjectMetaLinks({ items, separator, className }: { items: ProjectMetaItem[]; separator: string; className?: string }) {
+  return (
+    <>
+      {items.map((m, i) => (
+        <Fragment key={m.key}>
+          {i > 0 ? separator : null}
+          <ProjectMetaLink item={m} className={className} />
+        </Fragment>
+      ))}
+    </>
+  );
 }
 
 export function Lightbox({ images, index, onClose, onMove }: { images: SiteImage[]; index: number; onClose: () => void; onMove: (d: number) => void }) {
@@ -373,7 +418,7 @@ export function ProjectFilms({
   return (
     <div className={cn("space-y-16", className)}>
       {showVideos ? (
-        <section>
+        <section id={PROJECT_SECTION_IDS.videos} className={SITE_SECTION_SCROLL_MT}>
           {heading(project.videos.length > 1 ? "Films" : "Film")}
           <div className="grid gap-6">
             {project.videos.map((v) =>
@@ -409,7 +454,7 @@ export function ProjectFilms({
         </section>
       ) : null}
       {showTours ? (
-        <section>
+        <section id={PROJECT_SECTION_IDS.tours} className={SITE_SECTION_SCROLL_MT}>
           {heading("Virtual tour")}
           <div className="grid gap-6">
             {project.tours.map((t) => (
@@ -508,6 +553,7 @@ export function SiteBrand({
   textClassName,
   textStyle,
   onImage = false,
+  home = false,
 }: {
   view: SiteView;
   heightClass?: string;
@@ -515,10 +561,13 @@ export function SiteBrand({
   textClassName?: string;
   textStyle?: CSSProperties;
   onImage?: boolean;
+  /** On the homepage the logo scrolls back to the top instead of re-navigating. */
+  home?: boolean;
 }) {
   const logo = view.business.logoUrl;
+  const { preview } = useSiteNav();
   return (
-    <SiteLink href="/" ariaLabel={`${view.business.name} home`} className="flex min-w-0 items-center rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current">
+    <SiteLink href="/" ariaLabel={`${view.business.name} home`} onClick={homeLogoClick(home, preview)} className="flex min-w-0 items-center rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current">
       {logo ? (
         <SiteImg
           src={logo}

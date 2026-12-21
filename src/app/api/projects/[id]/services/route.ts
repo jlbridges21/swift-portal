@@ -11,6 +11,7 @@ import {
   writeProjectServiceLinks,
 } from "@/lib/project-services";
 import { formatServiceList, projectServiceNames } from "@/lib/project-service-names";
+import { autoTitleForServiceChange } from "@/lib/project-auto-title";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -20,8 +21,9 @@ interface RouteParams {
  * A project's linked services (Settings → Services entries).
  *
  * Changing them updates the project's service links, service_type display list
- * and primary service_id ONLY. It never renames the project and never touches
- * an estimate or proposal: estimates are independent once created.
+ * and primary service_id. An automatic title follows the new services (a title the
+ * user typed in Details is kept). It never touches an estimate or proposal:
+ * estimates are independent once created.
  */
 export async function GET(_request: Request, { params }: RouteParams) {
   try {
@@ -65,7 +67,7 @@ export async function PUT(request: Request, { params }: RouteParams) {
     const db = await createTenantServiceClient(businessId);
     const { data: project } = await db
       .from("projects")
-      .select("id, service_id, service_type")
+      .select("id, service_id, service_type, project_name, property_address, clients(name, full_name)")
       .eq("id", id)
       .maybeSingle();
     if (!project) return NextResponse.json({ error: "Not found" }, { status: 404 });
@@ -88,11 +90,27 @@ export async function PUT(request: Request, { params }: RouteParams) {
     }));
     const serviceType = services.map((s) => s.name).join(" + ");
 
+    const client = (Array.isArray(project.clients) ? project.clients[0] : project.clients) as
+      | { name?: string | null; full_name?: string | null }
+      | null
+      | undefined;
+    const autoTitle = autoTitleForServiceChange({
+      projectName: project.project_name as string | null,
+      propertyAddress: project.property_address as string | null,
+      clientName: client?.full_name || client?.name || "Client",
+      oldServiceNames: links.length ? links.map((l) => l.service_name) : projectServiceNames(project),
+      newServiceNames: services.map((s) => s.name),
+    });
+
     const { data: updated, error } = await db
       .from("projects")
-      .update({ service_type: serviceType, service_id: resolved.primaryServiceId })
+      .update({
+        service_type: serviceType,
+        service_id: resolved.primaryServiceId,
+        ...(autoTitle ? { project_name: autoTitle } : {}),
+      })
       .eq("id", id)
-      .select("id, service_id, service_type")
+      .select("id, service_id, service_type, project_name")
       .single();
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
@@ -115,6 +133,9 @@ export async function PUT(request: Request, { params }: RouteParams) {
       project: updated,
       service_ids: services.map((s) => s.id).filter(Boolean),
       service_names: after,
+      /** Set when the automatic title followed the new services. */
+      project_name: autoTitle,
+      previous_project_name: autoTitle ? project.project_name : null,
       links_stored: linksStored,
       inactive_ids: catalog.filter((row) => !row.is_active).map((row) => row.id),
     });

@@ -44,6 +44,8 @@ export interface LibraryAsset {
   alt_text: string | null;
   notes: string | null;
   created_at: string;
+  /** Last modified: when the file was last edited in ShootPortal (photo editor), else uploaded. */
+  modified_at?: string | null;
   captured_at: string | null;
   is_cover: boolean;
   mime_type: string | null;
@@ -64,8 +66,8 @@ export interface LibraryAsset {
 }
 
 /** Sort orders for the library grid. "added" applies inside a Media Library folder. */
-export type LibrarySort = "newest" | "oldest" | "name" | "size" | "added";
-export const LIBRARY_SORTS: LibrarySort[] = ["newest", "oldest", "name", "size", "added"];
+export type LibrarySort = "newest" | "oldest" | "modified" | "name" | "size" | "added";
+export const LIBRARY_SORTS: LibrarySort[] = ["newest", "oldest", "modified", "name", "size", "added"];
 
 export interface LibraryFilters {
   q?: string;
@@ -80,6 +82,9 @@ export interface LibraryFilters {
   /** ISO timestamps, inclusive. Take precedence over datePreset. */
   dateFrom?: string;
   dateTo?: string;
+  /** Last-modified range (ISO, inclusive): edited in the photo editor, else uploaded. */
+  modifiedFrom?: string;
+  modifiedTo?: string;
   /** Legacy single property filter (related assets). */
   propertyId?: string;
   favoritesOnly?: boolean;
@@ -358,6 +363,7 @@ function mapUnassignedMediaRow(row: MediaAsset): LibraryAsset {
     alt_text: row.alt_text ?? null,
     notes: row.notes ?? null,
     created_at: row.created_at,
+    modified_at: row.edited_at || row.created_at,
     captured_at: row.captured_at ?? null,
     is_cover: false,
     mime_type: row.mime_type,
@@ -410,6 +416,7 @@ function mapMediaRowWithProject(
     alt_text: row.alt_text ?? null,
     notes: row.notes ?? null,
     created_at: row.created_at,
+    modified_at: row.edited_at || row.created_at,
     captured_at: row.captured_at ?? null,
     is_cover: project.cover_image_id === row.id,
     mime_type: row.mime_type,
@@ -458,6 +465,7 @@ function mapTourRowWithProject(row: Tour, project: ProjectRow | null): LibraryAs
     alt_text: null,
     notes: row.notes,
     created_at: row.created_at,
+    modified_at: row.created_at,
     captured_at: null,
     is_cover: false,
     mime_type: null,
@@ -506,6 +514,7 @@ function mapModelRowWithProject(row: Project3dModel, project: ProjectRow | null)
     alt_text: null,
     notes: null,
     created_at: row.created_at,
+    modified_at: row.created_at,
     captured_at: null,
     is_cover: false,
     mime_type: null,
@@ -529,6 +538,8 @@ interface ResolvedFilters {
   propertyIds: Set<string>;
   from?: string;
   to?: string;
+  modifiedFrom?: string;
+  modifiedTo?: string;
   /** Project ids that match the client/property filters (null = not narrowed). */
   narrowedProjectIds: string[] | null;
   /** Staff scope; "all" or explicit ids. */
@@ -538,6 +549,13 @@ interface ResolvedFilters {
 }
 
 const MAX_NARROWED_PROJECT_IDS = 150;
+
+/** Normalized ISO timestamp (safe inside a PostgREST `or` filter), or undefined. */
+function isoOrUndefined(value?: string): string | undefined {
+  if (!value) return undefined;
+  const t = new Date(value).getTime();
+  return Number.isFinite(t) ? new Date(t).toISOString() : undefined;
+}
 
 function cleanList(values?: (string | null | undefined)[]): string[] {
   return [...new Set((values ?? []).map((v) => (v ?? "").trim()).filter(Boolean))];
@@ -578,6 +596,8 @@ async function resolveFilters(
     propertyIds,
     from: filters.dateFrom || presetRange.from,
     to: filters.dateTo || presetRange.to,
+    modifiedFrom: isoOrUndefined(filters.modifiedFrom),
+    modifiedTo: isoOrUndefined(filters.modifiedTo),
     narrowedProjectIds,
     scope: filters.projectIds ?? "all",
     restrict,
@@ -633,6 +653,16 @@ async function fetchMediaAssets(
     if (idChunk) query = query.in("id", idChunk);
     if (rf.from) query = query.gte("created_at", rf.from);
     if (rf.to) query = query.lte("created_at", rf.to);
+    // Last modified = edited_at (photo editor saves), else the upload time.
+    if (rf.modifiedFrom || rf.modifiedTo) {
+      const edited = [rf.modifiedFrom && `edited_at.gte.${rf.modifiedFrom}`, rf.modifiedTo && `edited_at.lte.${rf.modifiedTo}`].filter(Boolean);
+      const uploaded = [
+        "edited_at.is.null",
+        rf.modifiedFrom && `created_at.gte.${rf.modifiedFrom}`,
+        rf.modifiedTo && `created_at.lte.${rf.modifiedTo}`,
+      ].filter(Boolean);
+      query = query.or(`and(${edited.join(",")}),and(${uploaded.join(",")})`);
+    }
     if (rf.scope !== "all") query = query.in("project_id", rf.scope);
     if (favoritesOnly) query = query.eq("is_favorite", true);
 
@@ -845,6 +875,14 @@ export async function queryMediaLibraryAll(
     combined = combined.filter((a) => !!a.property_id && rf.propertyIds.has(a.property_id));
   }
   if (filters.favoritesOnly) combined = combined.filter((a) => a.is_favorite);
+  if (rf.modifiedFrom || rf.modifiedTo) {
+    const lo = rf.modifiedFrom ? new Date(rf.modifiedFrom).getTime() : -Infinity;
+    const hi = rf.modifiedTo ? new Date(rf.modifiedTo).getTime() : Infinity;
+    combined = combined.filter((a) => {
+      const t = new Date(a.modified_at || a.created_at).getTime();
+      return t >= lo && t <= hi;
+    });
+  }
   if (filters.excludeTrashed) combined = combined.filter((a) => !a.project_in_trash);
   if (filters.q?.trim()) {
     combined = combined.filter((a) => matchesSearch(a, filters.q!.trim()));
@@ -866,7 +904,7 @@ export async function queryMediaLibraryAll(
 }
 
 /** Stable in-memory sort; unknown / missing sort = newest upload first (the Classic order). */
-export function sortLibraryAssets<T extends Pick<LibraryAsset, "created_at" | "title" | "file_size" | "folder_added_at">>(
+export function sortLibraryAssets<T extends Pick<LibraryAsset, "created_at" | "title" | "file_size" | "folder_added_at"> & { modified_at?: string | null }>(
   assets: T[],
   sort: LibrarySort | undefined
 ): T[] {
@@ -875,6 +913,8 @@ export function sortLibraryAssets<T extends Pick<LibraryAsset, "created_at" | "t
   switch (sort) {
     case "oldest":
       return assets.sort((a, b) => time(a.created_at) - time(b.created_at));
+    case "modified":
+      return assets.sort((a, b) => time(b.modified_at || b.created_at) - time(a.modified_at || a.created_at) || newest(a, b));
     case "name":
       return assets.sort(
         (a, b) => (a.title ?? "").localeCompare(b.title ?? "", undefined, { sensitivity: "base", numeric: true }) || newest(a, b)
@@ -935,6 +975,8 @@ export function parseLibraryFilters(
     datePreset: sp.get("date") ?? undefined,
     dateFrom: sp.get("date_from") ?? undefined,
     dateTo: sp.get("date_to") ?? undefined,
+    modifiedFrom: sp.get("modified_from") ?? undefined,
+    modifiedTo: sp.get("modified_to") ?? undefined,
     favoritesOnly: sp.get("favorites") === "1",
     libraryFolderId: sp.get("library_folder") ?? undefined,
     excludeTrashed: sp.get("active") === "1",

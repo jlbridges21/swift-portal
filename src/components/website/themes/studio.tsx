@@ -12,13 +12,15 @@ import { areaHoverProps, FaqAccordion, projectAreaLink, type FaqSkin } from "@/c
 import { ServiceAreaMap } from "@/components/website/service-area-map";
 import { homeAreas } from "@/components/website/site-areas-section";
 import { cn } from "@/lib/utils";
-import { SITE_THEMES, SiteImg, SiteLink, SocialIcon, initials } from "@/components/website/site-ui";
+import { SITE_SECTION_SCROLL_MT, SITE_THEMES, SiteImg, SiteLink, SocialIcon, initials } from "@/components/website/site-ui";
 import { SiteShell } from "@/components/website/site-shell";
 import { StudioArrow } from "@/components/website/themes/studio-chrome";
 import {
   COL_SPAN,
   HeroMedia,
+  PROJECT_SECTION_IDS,
   ProjectFilms,
+  ProjectMetaLink,
   ProjectLightbox,
   contactRows,
   galleryRows,
@@ -593,11 +595,11 @@ export function StudioProject({ view, project, preview, device }: { view: SiteVi
             </Display>
           </div>
           <div className="site-rise-3 rounded-[24px] bg-white p-6 @4xl:col-span-4">
-            {g.meta.length ? (
+            {g.metaItems.length ? (
               <ul className="flex flex-wrap gap-2">
-                {g.meta.map((m) => (
-                  <li key={m} className="rounded-full bg-[#F3F0EA] px-3 py-1.5 text-[13px] font-semibold">
-                    {m}
+                {g.metaItems.map((m) => (
+                  <li key={m.key} className="rounded-full bg-[#F3F0EA] px-3 py-1.5 text-[13px] font-semibold">
+                    <ProjectMetaLink item={m} />
                   </li>
                 ))}
               </ul>
@@ -630,7 +632,7 @@ export function StudioProject({ view, project, preview, device }: { view: SiteVi
 
       <div className={cn(theme.container, "py-12 @3xl:py-16")}>
         {g.visible.length ? (
-          <div className="space-y-3 @3xl:space-y-4">
+          <div id={PROJECT_SECTION_IDS.photos} className={cn("space-y-3 @3xl:space-y-4", SITE_SECTION_SCROLL_MT)}>
             {rows.map((row, r) => (
               <div key={r} className={cn("grid gap-3 @3xl:gap-4", row.kind === "pair" && "@3xl:grid-cols-2", row.kind === "solo" && "@3xl:mx-auto @3xl:w-1/2")}>
                 {row.items.map(({ img, i }) => (

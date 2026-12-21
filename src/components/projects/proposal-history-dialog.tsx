@@ -2,7 +2,7 @@
 
 import { parseEstimateDescription } from "@/lib/estimate-sections";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, Copy, Download, Eye, Loader2, Pencil, RotateCcw } from "lucide-react";
+import { ArrowLeft, Copy, Download, Eye, Loader2, Pencil, RotateCcw, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
@@ -18,6 +18,7 @@ import {
 } from "@/lib/quote-display";
 import type { ProjectQuote } from "@/lib/types";
 import { computeQuoteTotals } from "@/lib/quote-discounts";
+import { canOfferQuoteDelete } from "@/lib/quote-delete";
 import { cn, formatCurrency, formatDate } from "@/lib/utils";
 
 type StatusTone = "slate" | "blue" | "emerald" | "amber" | "rose" | "sky" | "zinc";
@@ -121,6 +122,8 @@ export type ProposalHistoryActions = {
   onRestore: (quote: ProjectQuote) => void;
   /** Id being restored right now. */
   restoringId?: string | null;
+  /** Ask to delete a proposal (accepted ones are never offered). */
+  onDelete?: (quote: ProjectQuote) => void;
 };
 
 /**
@@ -242,6 +245,18 @@ export function ProposalHistoryList({
                     <Copy className="h-4 w-4" /> Duplicate &amp; Revise
                   </Button>
                 ) : null}
+                {actions.onDelete && canOfferQuoteDelete(quote.status) ? (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="text-muted hover:text-red-700"
+                    disabled={actions.busy}
+                    onClick={() => actions.onDelete?.(quote)}
+                    aria-label={`Delete ${quote.title || "proposal"}`}
+                  >
+                    <Trash2 className="h-4 w-4" /> Delete
+                  </Button>
+                ) : null}
               </div>
             </li>
           );
@@ -295,6 +310,12 @@ export function ProposalHistoryDialog({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- open/initialView drive it; openView is stable in effect
   }, [open, initialView]);
 
+  // A proposal deleted while open goes back to the list.
+  const viewGone = view !== null && !quotes.some((q) => q.id === view.quote.id);
+  useEffect(() => {
+    if (viewGone) setView(null);
+  }, [viewGone]);
+
   const count = quotes.length;
   const title = view
     ? view.quote.title || "Proposal"
@@ -328,6 +349,11 @@ export function ProposalHistoryDialog({
               >
                 <Download className="h-4 w-4" /> {downloadingId ? "Preparing…" : "Download PDF"}
               </Button>
+              {actions.onDelete && canOfferQuoteDelete(view.quote.status) ? (
+                <Button variant="outline" size="sm" disabled={actions.busy} onClick={() => actions.onDelete?.(view.quote)}>
+                  <Trash2 className="h-4 w-4" /> Delete
+                </Button>
+              ) : null}
             </div>
           </div>
           <p className="text-xs text-muted">

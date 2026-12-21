@@ -7,7 +7,7 @@
  * Classic and New share one implementation of each action.
  */
 
-import { useEffect, useMemo, useState, type ComponentType, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType, type ReactNode, type RefObject } from "react";
 import Link from "next/link";
 import { Select } from "@/components/ui/select";
 import { ActionMenu, type ActionMenuAnchor } from "@/components/ui/action-menu";
@@ -451,7 +451,52 @@ export type WorkspaceTab<K extends string> = {
   count?: number | null;
 };
 
-/** Primary tabs: icon + label, accent underline, horizontally scrollable on phones. */
+/**
+ * True when the full-label row (rendered invisibly in `measureRef`) is wider than the space
+ * in `containerRef`, so the row should drop to icons instead of clipping its last items.
+ */
+function useCompactWhenTight() {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const measureRef = useRef<HTMLDivElement>(null);
+  const [compact, setCompact] = useState(false);
+  useLayoutEffect(() => {
+    const container = containerRef.current;
+    const measure = measureRef.current;
+    if (!container || !measure || typeof ResizeObserver === "undefined") return;
+    const check = () => {
+      const style = window.getComputedStyle(container);
+      const room = container.clientWidth - parseFloat(style.paddingLeft || "0") - parseFloat(style.paddingRight || "0");
+      setCompact(measure.offsetWidth > room + 1);
+    };
+    check();
+    const observer = new ResizeObserver(check);
+    observer.observe(container);
+    observer.observe(measure);
+    return () => observer.disconnect();
+  }, []);
+  return { containerRef, measureRef, compact };
+}
+
+/** Invisible full-width copy of a row, measured to decide on icon-only mode. Never scrolls the row. */
+function RowMeasure({ measureRef, children }: { measureRef: RefObject<HTMLDivElement | null>; children: ReactNode }) {
+  return (
+    <div aria-hidden className="pointer-events-none invisible absolute inset-x-0 top-0 h-0 overflow-hidden">
+      <div ref={measureRef} className="flex w-max gap-1">
+        {children}
+      </div>
+    </div>
+  );
+}
+
+const TAB_CLASS =
+  "relative -mb-px inline-flex h-11 scroll-mt-24 items-center gap-2 whitespace-nowrap border-b-2 px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent sm:px-4";
+const CHIP_CLASS =
+  "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
+
+/**
+ * Primary tabs: icon + label, accent underline. When the labels don't fit (narrow desktop
+ * windows) the tabs drop to icons with the label as aria-label/tooltip; phones still scroll.
+ */
 export function WorkspaceTabs<K extends string>({
   tabs,
   active,
@@ -461,46 +506,61 @@ export function WorkspaceTabs<K extends string>({
   active: K;
   onChange: (key: K) => void;
 }) {
+  const { containerRef, measureRef, compact } = useCompactWhenTight();
   return (
-    <div className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
-      <div role="tablist" aria-label="Project sections" className="flex min-w-max gap-1 border-b border-border">
-        {tabs.map(({ key, label, icon: Icon, count }) => {
-          const selected = key === active;
-          return (
-            <button
-              key={key}
-              type="button"
-              role="tab"
-              id={`project-tab-${key}`}
-              aria-selected={selected}
-              aria-controls={`project-panel-${key}`}
-              onClick={() => onChange(key)}
-              className={cn(
-                "relative -mb-px inline-flex h-11 scroll-mt-24 items-center gap-2 whitespace-nowrap border-b-2 px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent sm:px-4",
-                selected ? "border-accent text-accent" : "border-transparent text-muted hover:text-heading"
-              )}
-            >
-              <Icon className="h-4 w-4" />
-              {label}
-              {count ? (
-                <span
-                  className={cn(
-                    "rounded-full px-1.5 text-[11px] font-semibold leading-5",
-                    selected ? "bg-accent/10 text-accent" : "bg-subtle text-muted"
-                  )}
-                >
-                  {count}
-                </span>
-              ) : null}
-            </button>
-          );
-        })}
+    <div ref={containerRef} className="relative -mx-4 px-4 sm:mx-0 sm:px-0">
+      <RowMeasure measureRef={measureRef}>
+        {tabs.map(({ key, label, icon: Icon, count }) => (
+          <span key={key} className={cn(TAB_CLASS, "border-transparent")}>
+            <Icon className="h-4 w-4" />
+            {label}
+            {count ? <span className="rounded-full px-1.5 text-[11px] font-semibold leading-5">{count}</span> : null}
+          </span>
+        ))}
+      </RowMeasure>
+      <div className="overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div role="tablist" aria-label="Project sections" className="flex min-w-max gap-1 border-b border-border">
+          {tabs.map(({ key, label, icon: Icon, count }) => {
+            const selected = key === active;
+            return (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                id={`project-tab-${key}`}
+                aria-selected={selected}
+                aria-controls={`project-panel-${key}`}
+                aria-label={compact ? label : undefined}
+                title={compact ? label : undefined}
+                onClick={() => onChange(key)}
+                className={cn(
+                  TAB_CLASS,
+                  compact && "px-3 sm:px-3",
+                  selected ? "border-accent text-accent" : "border-transparent text-muted hover:text-heading"
+                )}
+              >
+                <Icon className="h-4 w-4" />
+                {compact ? null : label}
+                {count ? (
+                  <span
+                    className={cn(
+                      "rounded-full px-1.5 text-[11px] font-semibold leading-5",
+                      selected ? "bg-accent/10 text-accent" : "bg-subtle text-muted"
+                    )}
+                  >
+                    {count}
+                  </span>
+                ) : null}
+              </button>
+            );
+          })}
+        </div>
       </div>
     </div>
   );
 }
 
-/** Media category chips (All Media / Photos / …) with counts. */
+/** Media category chips (All Media / Photos / …) with counts; icon + count when space is tight. */
 export function CategoryChips<K extends string>({
   items,
   active,
@@ -510,36 +570,50 @@ export function CategoryChips<K extends string>({
   active: K;
   onChange: (key: K) => void;
 }) {
+  const { containerRef, measureRef, compact } = useCompactWhenTight();
   return (
-    <div className="-mx-1 flex min-w-0 flex-1 gap-1 overflow-x-auto px-1 py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-      {items.map(({ key, label, icon: Icon, count }) => {
-        const selected = key === active;
-        return (
-          <button
-            key={key}
-            type="button"
-            aria-pressed={selected}
-            onClick={() => onChange(key)}
-            className={cn(
-              "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
-              selected
-                ? "border-accent/30 bg-accent/10 text-accent"
-                : "border-border bg-card text-foreground hover:border-accent/30 hover:text-heading"
-            )}
-          >
+    <div ref={containerRef} className="relative min-w-0 flex-1">
+      <RowMeasure measureRef={measureRef}>
+        {items.map(({ key, label, icon: Icon, count }) => (
+          <span key={key} className={cn(CHIP_CLASS, "border-transparent")}>
             <Icon className="h-4 w-4" />
             {label}
-            <span
+            <span className="rounded-md px-1.5 text-[11px] font-semibold leading-5">{count ?? 0}</span>
+          </span>
+        ))}
+      </RowMeasure>
+      <div className="-mx-1 flex min-w-0 gap-1 overflow-x-auto px-1 py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {items.map(({ key, label, icon: Icon, count }) => {
+          const selected = key === active;
+          return (
+            <button
+              key={key}
+              type="button"
+              aria-pressed={selected}
+              aria-label={compact ? `${label} (${count ?? 0})` : undefined}
+              title={compact ? label : undefined}
+              onClick={() => onChange(key)}
               className={cn(
-                "rounded-md px-1.5 text-[11px] font-semibold leading-5",
-                selected ? "bg-accent/15 text-accent" : "bg-subtle text-muted"
+                CHIP_CLASS,
+                selected
+                  ? "border-accent/30 bg-accent/10 text-accent"
+                  : "border-border bg-card text-foreground hover:border-accent/30 hover:text-heading"
               )}
             >
-              {count ?? 0}
-            </span>
-          </button>
-        );
-      })}
+              <Icon className="h-4 w-4" />
+              {compact ? null : label}
+              <span
+                className={cn(
+                  "rounded-md px-1.5 text-[11px] font-semibold leading-5",
+                  selected ? "bg-accent/15 text-accent" : "bg-subtle text-muted"
+                )}
+              >
+                {count ?? 0}
+              </span>
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }

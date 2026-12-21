@@ -2,6 +2,7 @@ import { cache } from "react";
 import { createClient, createServiceClient } from "@/lib/supabase/server";
 import type { Profile } from "@/lib/types";
 import { touchClientLogin } from "@/lib/clients-crm";
+import { logClientPortalLogin } from "@/lib/client-portal-activity";
 import { ensureClientPortalLink } from "@/lib/client-portal-link";
 import { logProjectActivity } from "@/lib/activity";
 import {
@@ -140,10 +141,11 @@ async function loadProfileFromDb(): Promise<Profile | null> {
       .maybeSingle();
     // Missing/invisible client row: do not guess a business.
     if (client?.business_id) {
-      void touchClientLogin(
-        profile.client_id,
-        client.business_id,
-        client.last_login_at ?? null
+      const clientId = profile.client_id;
+      const businessId = client.business_id;
+      const who = { id: profile.id, full_name: profile.full_name ?? null, email: profile.email ?? "" };
+      void touchClientLogin(clientId, businessId, client.last_login_at ?? null).then((newSession) =>
+        newSession ? logClientPortalLogin({ businessId, clientId, profile: who }) : undefined
       );
     }
   }

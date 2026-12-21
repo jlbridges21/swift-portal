@@ -25,6 +25,8 @@ type HeldEmail = {
   createdAt: string;
 };
 
+type ProjectClient = { name: string; email: string | null };
+
 function isMutatingApiCall(input: RequestInfo | URL, init?: RequestInit): string | null {
   if (input instanceof Request) return null;
   const method = (init?.method ?? "GET").toUpperCase();
@@ -57,6 +59,11 @@ export function HeldEmailsGate() {
   // Studio is a full-screen editor and never emails clients, so there is nothing to confirm there.
   const inStudio = usePathname()?.startsWith("/admin/studio") ?? false;
   const [queue, setQueue] = useState<HeldEmail[]>([]);
+  /** Recipient display names by lowercased address, and every client on each held email's project. */
+  const [names, setNames] = useState<Record<string, string>>({});
+  const [projectClients, setProjectClients] = useState<Record<string, ProjectClient[]>>({});
+  /** Held email ids the business unticked in the recipient picker (those are discarded, not sent). */
+  const [unticked, setUnticked] = useState<Set<string>>(() => new Set());
   const [busy, setBusy] = useState<"send" | "discard" | null>(null);
   const timers = useRef<number[]>([]);
   /** Emails already answered in this tab never come back, even if a re-check races the decision. */
@@ -77,9 +84,15 @@ export function HeldEmailsGate() {
         try {
           const res = await fetch("/api/held-emails", { credentials: "include", cache: "no-store" });
           if (res.ok) {
-            const data = (await res.json()) as { emails?: HeldEmail[] };
+            const data = (await res.json()) as {
+              emails?: HeldEmail[];
+              names?: Record<string, string>;
+              projectClients?: Record<string, ProjectClient[]>;
+            };
             // The server's list is the truth: a newer stage change replaces an older unanswered ask.
             setQueue((data.emails ?? []).filter((e) => !answered.current.has(e.id)));
+            setNames(data.names ?? {});
+            setProjectClients(data.projectClients ?? {});
           }
         } catch {
           /* offline: try again after the next change */
@@ -129,12 +142,42 @@ export function HeldEmailsGate() {
     else groups.push([e]);
   }
   const group = groups[0] ?? null;
-  const current = group?.[0] ?? null;
-  const recipients = group ? [...new Set(group.map((e) => e.to))] : [];
+  // One held email per client address (each is rendered for that client: its own one-click link).
+  const byRecipient = new Map<string, HeldEmail[]>();
+  for (const e of group ?? []) {
+    const key = e.to.trim().toLowerCase();
+    byRecipient.set(key, [...(byRecipient.get(key) ?? []), e]);
+  }
+  const recipientRows = [...byRecipient.entries()].map(([key, emails]) => ({
+    key,
+    to: emails[0]!.to,
+    name: names[key] ?? null,
+    ids: emails.map((e) => e.id),
+    checked: !emails.some((e) => unticked.has(e.id)),
+  }));
+  const chosen = recipientRows.filter((r) => r.checked);
+  const recipients = chosen.map((r) => r.to);
+  // Preview the email as the first ticked client gets it.
+  const current = (chosen[0] ? group?.find((e) => e.id === chosen[0]!.ids[0]) : null) ?? group?.[0] ?? null;
+  // Project clients this email isn't going to (no portal login or email, or emails turned off).
+  const notEmailed = (group?.[0]?.projectId ? projectClients[group[0].projectId] ?? [] : []).filter(
+    (c) => !c.email || !byRecipient.has(c.email.trim().toLowerCase())
+  );
 
-  async function decide(action: "send" | "discard") {
+  function toggleRecipient(ids: string[], checked: boolean) {
+    setUnticked((prev) => {
+      const next = new Set(prev);
+      ids.forEach((id) => (checked ? next.delete(id) : next.add(id)));
+      return next;
+    });
+  }
+
+  async function decide(requested: "send" | "discard") {
     if (!group || busy) return;
     const ids = group.map((e) => e.id);
+    // Sending goes only to the ticked clients; the rest of this change's emails are dropped.
+    const sendIds = new Set(requested === "send" ? chosen.flatMap((r) => r.ids) : []);
+    const action = sendIds.size > 0 ? "send" : "discard";
     setBusy(action);
     ids.forEach((id) => answered.current.add(id));
     // Declining closes the window right away; the server catches up in the background.
@@ -146,7 +189,7 @@ export function HeldEmailsGate() {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             credentials: "include",
-            body: JSON.stringify({ action }),
+            body: JSON.stringify({ action: sendIds.has(id) ? "send" : "discard" }),
           });
           const data = (await res.json().catch(() => ({}))) as { error?: string };
           return { id, ok: res.ok || res.status === 404, error: data.error };
@@ -185,9 +228,16 @@ export function HeldEmailsGate() {
               {busy === "discard" ? <Loader2 className="h-4 w-4 animate-spin" /> : <MailX className="h-4 w-4" />}
               Don&apos;t send email
             </Button>
-            <Button variant="accent" className="min-h-11" disabled={busy !== null} onClick={() => void decide("send")}>
+            <Button
+              variant="accent"
+              className="min-h-11"
+              disabled={busy !== null || chosen.length === 0}
+              onClick={() => void decide("send")}
+            >
               {busy === "send" ? <Loader2 className="h-4 w-4 animate-spin" /> : <MailCheck className="h-4 w-4" />}
-              Send email to client
+              {recipientRows.length > 1
+                ? `Send to ${chosen.length} client${chosen.length === 1 ? "" : "s"}`
+                : "Send email to client"}
             </Button>
           </div>
         ) : null
@@ -202,13 +252,53 @@ export function HeldEmailsGate() {
           </p>
           <div className="mb-3 space-y-0.5 rounded-lg border border-border bg-card px-3 py-2 text-xs text-muted">
             <p className="truncate">
-              <span className="font-medium text-foreground">To:</span> {recipients.join(", ")}
+              <span className="font-medium text-foreground">To:</span>{" "}
+              {recipients.length ? recipients.join(", ") : "No one selected"}
             </p>
             <p className="truncate">
               <span className="font-medium text-foreground">Subject:</span> {current.subject}
             </p>
           </div>
           <EmailHtmlFrame html={current.html} title={current.subject} />
+          {recipientRows.length > 1 || notEmailed.length > 0 ? (
+            <fieldset className="mt-4 rounded-lg border border-border bg-card px-3 py-2">
+              <legend className="px-1 text-xs font-semibold text-foreground">Send to</legend>
+              <ul className="divide-y divide-border">
+                {recipientRows.map((r) => (
+                  <li key={r.key}>
+                    <label className="flex min-h-11 cursor-pointer items-center gap-3 py-1.5 text-sm">
+                      <input
+                        type="checkbox"
+                        className="h-4 w-4 shrink-0 rounded border-border"
+                        checked={r.checked}
+                        disabled={busy !== null || recipientRows.length < 2}
+                        onChange={(e) => toggleRecipient(r.ids, e.target.checked)}
+                      />
+                      <span className="min-w-0">
+                        <span className="block truncate font-medium text-foreground">{r.name ?? r.to}</span>
+                        {r.name ? <span className="block truncate text-xs text-muted">{r.to}</span> : null}
+                      </span>
+                    </label>
+                  </li>
+                ))}
+                {notEmailed.map((c, i) => (
+                  <li
+                    key={`not-${c.email ?? i}`}
+                    className="flex min-h-11 items-center gap-3 py-1.5 text-sm text-muted"
+                    title="They have no portal login or email address yet, or they turned off email notifications."
+                  >
+                    <input type="checkbox" className="h-4 w-4 shrink-0 rounded border-border" checked={false} disabled readOnly />
+                    <span className="min-w-0">
+                      <span className="block truncate">{c.name}</span>
+                      <span className="block truncate text-xs">
+                        {c.email ? `${c.email} · ` : ""}doesn&apos;t get automated emails
+                      </span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </fieldset>
+          ) : null}
         </div>
       ) : null}
     </Modal>

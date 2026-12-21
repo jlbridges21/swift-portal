@@ -466,9 +466,9 @@ function PortalAccessBody({
       return (
         <>
           {line(
-            "bg-amber-100 text-amber-700 surface-dark:bg-amber-500/15 surface-dark:text-amber-300",
+            "bg-sky-100 text-sky-700 surface-dark:bg-sky-500/15 surface-dark:text-sky-300",
             Mail,
-            "Invite Sent",
+            "Invited",
             sent ? `Sent ${sent} · waiting for them to accept` : "Waiting for them to accept."
           )}
           {permissions.canManagePortal && !hidden ? (

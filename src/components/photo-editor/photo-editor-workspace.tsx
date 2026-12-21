@@ -11,7 +11,9 @@ import {
   ClipboardPaste,
   CloudCheck,
   Copy,
+  Download,
   Eye,
+  HelpCircle,
   History,
   Info,
   Layers,
@@ -22,6 +24,7 @@ import {
   RotateCcw,
   Undo2,
   Upload,
+  Wand2,
   X,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -37,9 +40,6 @@ import {
   type PhotoEditorSessionPayload,
 } from "@/lib/photo-editor/shared";
 import { isRawPhotoMimeType } from "@/lib/raw-photo";
-import { extractRawEditSource } from "@/lib/upload/raw-preview";
-import { uploadMediaFile } from "@/lib/upload/media-upload-client";
-import { compressPhotoThumbnail } from "@/lib/image-compress";
 import {
   LightCraftEngine,
   LightCraftError,
@@ -48,8 +48,14 @@ import {
 } from "./lightcraft-bridge";
 import { restorePhotoVersion, saveEditedPhoto } from "./save-to-project";
 import { PhotoVersionHistory } from "./photo-version-history";
-import { hdrFileName, mergeBracketsInWorker, type HdrMergeProgress } from "./hdr-merge-client";
+
 import { HdrMergeDialog, type HdrMergeState } from "./hdr-merge-dialog";
+import { SMALL_RAW_PREVIEW_EDGE, toEditSource, type EditSource } from "./edit-source";
+import { startHdrMerge, subscribeHdrJobs, type HdrJob } from "./hdr-merge-jobs";
+import { detectBrackets, type DetectedStack } from "./auto-stack";
+import { ExportDialog, exportFileName, exportTarget, type ExportScope, type ExportSettings } from "./export-dialog";
+import { applyWatermarkToFile } from "./watermark";
+import { EditorHelp, ENGINE_HOW_TO, type HelpTopic } from "./editor-help";
 
 /**
  * store=memory: nothing (photos, thumbnails, library) is ever written to this browser's storage,
@@ -111,17 +117,6 @@ function viewOf(r: PhotoRuntime): PhotoView {
   };
 }
 
-const MERGE_STEP_LABELS: Record<HdrMergeProgress["step"], string> = {
-  reading: "Reading photos…",
-  aligning: "Aligning frames…",
-  blending: "Blending exposures…",
-  composing: "Building the full-size photo…",
-  encoding: "Finishing…",
-};
-
-/** Small RAW previews (some Sony / older bodies embed ~1600 px) get a heads-up. */
-const SMALL_RAW_PREVIEW_EDGE = 3000;
-
 type SaveItem = { id: string; name: string; status: "queued" | "saving" | "saved" | "failed"; error?: string; step?: string };
 
 function supportsWebGL2(): boolean {
@@ -170,7 +165,12 @@ export function PhotoEditorWorkspace({ sessionId, canEdit }: { sessionId: string
   const selectionAnchorRef = useRef<string | null>(null);
   const [mergeOpen, setMergeOpen] = useState(false);
   const [mergeState, setMergeState] = useState<HdrMergeState>({ status: "idle" });
-  const mergeAbortRef = useRef<AbortController | null>(null);
+  const [hdrJobs, setHdrJobs] = useState<HdrJob[]>([]);
+  const [stacks, setStacks] = useState<DetectedStack[] | null>(null);
+  const [stacking, setStacking] = useState<{ done: number; total: number } | null>(null);
+  const [exportOpen, setExportOpen] = useState(false);
+  const [exportProgress, setExportProgress] = useState<{ done: number; total: number; label: string } | null>(null);
+  const [helpOpen, setHelpOpen] = useState(false);
 
   const photos = useMemo(() => session?.photos ?? [], [session]);
   const activeIndex = photos.findIndex((p) => p.id === activeId);
@@ -308,13 +308,7 @@ export function PhotoEditorWorkspace({ sessionId, canEdit }: { sessionId: string
    * LightCraft's browser build can't develop RAW sensor data.
    */
   const fetchEngineSource = useCallback(
-    async (photo: PhotoEditorPhoto): Promise<{ bytes: ArrayBuffer; mimeType: string; raw: { width: number; height: number } | null }> => {
-      const bytes = await fetchSourceBytes(photo);
-      if (!isRawPhotoMimeType(photo.mimeType)) return { bytes, mimeType: photo.mimeType, raw: null };
-      const source = await extractRawEditSource(new Blob([bytes])).catch(() => null);
-      if (!source) throw new Error("This RAW file doesn't contain a camera preview the editor can open.");
-      return { bytes: await source.blob.arrayBuffer(), mimeType: "image/jpeg", raw: { width: source.width, height: source.height } };
-    },
+    async (photo: PhotoEditorPhoto): Promise<EditSource> => toEditSource(photo, await fetchSourceBytes(photo)),
     [fetchSourceBytes]
   );
 
@@ -658,96 +652,108 @@ export function PhotoEditorWorkspace({ sessionId, canEdit }: { sessionId: string
     });
   }, [rt, session, syncView]);
 
-  const runHdrMerge = useCallback(
-    async ({ align, deghost }: { align: boolean; deghost: boolean }) => {
-      if (!session || !canEdit || saving) return;
-      const frames = multiSelected;
-      if (frames.length < 2) return;
-      const abort = new AbortController();
-      mergeAbortRef.current = abort;
-      const report = (label: string, fraction: number) =>
-        setMergeState({ status: "running", label, fraction: Math.min(1, Math.max(0, fraction)) });
-      const bitmaps: ImageBitmap[] = [];
-      try {
-        // 1. Original pixels of each frame (RAW → the camera's full-size JPEG).
-        for (let i = 0; i < frames.length; i++) {
-          report(`Loading ${frames[i].name}…`, (i / frames.length) * 0.25);
-          const source = await fetchEngineSource(frames[i]);
-          if (abort.signal.aborted) throw new DOMException("cancelled", "AbortError");
-          bitmaps.push(
-            await createImageBitmap(new Blob([source.bytes], { type: source.mimeType }), { imageOrientation: "from-image" })
-          );
-        }
-        // 2. Align + fuse in a worker.
-        const merged = await mergeBracketsInWorker(bitmaps.splice(0), {
-          align,
-          deghost,
-          signal: abort.signal,
-          onProgress: (p) => {
-            const span =
-              p.step === "reading" ? [0.25, 0.3] : p.step === "aligning" ? [0.3, 0.45] : p.step === "blending" ? [0.45, 0.55] : p.step === "composing" ? [0.55, 0.8] : [0.8, 0.82];
-            report(MERGE_STEP_LABELS[p.step], span[0] + (span[1] - span[0]) * p.fraction);
-          },
-        });
-        // 3. Add it to the project, next to its brackets.
-        const first = frames[0];
-        const file = new File([merged.blob], hdrFileName(first.name), { type: "image/jpeg" });
-        const { asset } = await uploadMediaFile({
-          projectId: first.projectId,
-          file,
-          mediaType: "photo",
-          signal: abort.signal,
-          onProgress: (u) => report("Saving to project…", 0.82 + 0.14 * (u.progress / 100)),
-        });
-        const newId = typeof asset.id === "string" ? asset.id : null;
-        if (!newId) throw new Error("The merged photo couldn't be saved. Please try again.");
-        if (first.folderId) {
-          await fetch(`/api/media/${newId}`, {
-            method: "PATCH",
-            credentials: "include",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ id: newId, folder_id: first.folderId }),
-          }).catch(() => undefined);
-        }
-        report("Opening the merged photo…", 0.97);
-        const added = await fetch(`/api/media/editor/sessions/${session.id}`, {
-          method: "PATCH",
-          credentials: "include",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ addMediaIds: [newId], afterMediaId: frames[frames.length - 1].id, activeMediaId: newId }),
-        });
-        if (!added.ok) throw new Error("The merged photo was added to the project, but couldn't be opened here. Reopen the editor to see it.");
-        const thumb = await compressPhotoThumbnail(merged.blob).catch(() => null);
-        if (thumb) rt(newId).previewUrl = URL.createObjectURL(thumb.blob);
-        await reloadSessionPhotos();
-        setSelectedIds([]);
-        setMergeOpen(false);
-        setMergeState({ status: "idle" });
-        setActiveId(newId);
-        toast.success("HDR photo created", {
-          description: `${file.name} (${merged.width} × ${merged.height}) was added to ${
-            session.folderName ?? (session.projectName ? "the project" : "your media")
-          }. Edit it, then save.`,
-        });
-      } catch (err) {
-        for (const b of bitmaps) b.close();
-        if (err instanceof DOMException && err.name === "AbortError") {
-          setMergeState({ status: "idle" });
-          return;
-        }
-        setMergeState({ status: "error", message: err instanceof Error ? err.message : "The photos couldn't be merged." });
-      } finally {
-        mergeAbortRef.current = null;
-      }
+  const mergeDestination = session?.folderName ?? (session?.projectName ? session.projectName : "your media library");
+
+  /** Queue an HDR merge; it runs in the background (keep editing, or leave the editor). */
+  const queueHdrMerge = useCallback(
+    (frames: PhotoEditorPhoto[], options: { align: boolean; deghost: boolean }) => {
+      if (!session || !canEdit || frames.length < 2) return;
+      startHdrMerge({ sessionId: session.id, frames, options, destination: mergeDestination });
     },
-    [canEdit, fetchEngineSource, multiSelected, reloadSessionPhotos, rt, saving, session]
+    [canEdit, mergeDestination, session]
+  );
+
+  const runHdrMerge = useCallback(
+    (options: { align: boolean; deghost: boolean }) => {
+      queueHdrMerge(multiSelected, options);
+      setMergeOpen(false);
+      setMergeState({ status: "idle" });
+      setSelectedIds([]);
+      toast.message("HDR merge started", {
+        description: "It runs in the background. Keep editing or leave the editor; you'll get a notification when it's ready.",
+      });
+    },
+    [multiSelected, queueHdrMerge]
   );
 
   const closeMerge = useCallback(() => {
-    mergeAbortRef.current?.abort();
     setMergeOpen(false);
     setMergeState({ status: "idle" });
   }, []);
+
+  // Background merges: show finished ones from this session in the filmstrip.
+  const seenDoneRef = useRef(new Set<string>());
+  useEffect(() => {
+    if (!session) return;
+    return subscribeHdrJobs((all) => {
+      const mine = all.filter((j) => j.sessionId === session.id);
+      setHdrJobs(mine);
+      const fresh = mine.filter((j) => j.status === "done" && !seenDoneRef.current.has(j.id));
+      if (fresh.length) {
+        for (const j of fresh) seenDoneRef.current.add(j.id);
+        void reloadSessionPhotos().catch(() => undefined);
+      }
+    });
+  }, [reloadSessionPhotos, session]);
+
+  useEffect(() => {
+    function onOpen(e: Event) {
+      const id = (e as CustomEvent<{ mediaId: string }>).detail?.mediaId;
+      if (!id) return;
+      void reloadSessionPhotos()
+        .catch(() => undefined)
+        .finally(() => setActiveId(id));
+    }
+    window.addEventListener("sp:hdr-open", onOpen);
+    return () => window.removeEventListener("sp:hdr-open", onOpen);
+  }, [reloadSessionPhotos]);
+
+  const mergesRunning = hdrJobs.filter((j) => j.status === "queued" || j.status === "running");
+
+  // ---------------------------------------------------------------- auto-stack
+  const runAutoStack = useCallback(async () => {
+    if (!photos.length || stacking) return;
+    setStacking({ done: 0, total: photos.length });
+    try {
+      const found = await detectBrackets(
+        photos,
+        (p) => views[p.id]?.previewUrl ?? p.thumbUrl,
+        (done, total) => setStacking({ done, total })
+      );
+      setStacks(found);
+      if (!found.length) {
+        toast.message("No brackets found", {
+          description: "Brackets are neighbouring photos of the same scene at different exposures. You can still select photos and choose HDR Merge.",
+        });
+      } else {
+        const count = found.reduce((n, st) => n + st.ids.length, 0);
+        toast.success(`Found ${found.length} bracket${found.length === 1 ? "" : "s"} (${count} photos)`, {
+          description: "They're grouped in the strip below. Merge them all, or click a group to review it first.",
+        });
+      }
+    } finally {
+      setStacking(null);
+    }
+  }, [photos, stacking, views]);
+
+  const stackIndexOf = useMemo(() => {
+    const m = new Map<string, number>();
+    stacks?.forEach((st, i) => st.ids.forEach((id) => m.set(id, i)));
+    return m;
+  }, [stacks]);
+
+  const mergeAllStacks = useCallback(() => {
+    if (!stacks?.length) return;
+    const byId = new Map(photos.map((p) => [p.id, p]));
+    for (const st of stacks) {
+      const frames = st.ids.map((id) => byId.get(id)).filter((p): p is PhotoEditorPhoto => Boolean(p));
+      queueHdrMerge(frames, { align: true, deghost: true });
+    }
+    toast.message(`${stacks.length} HDR merge${stacks.length === 1 ? "" : "s"} started`, {
+      description: "They run one after another in the background. Keep working; each one appears here when it's ready.",
+    });
+    setStacks(null);
+  }, [photos, queueHdrMerge, stacks]);
 
   const returnTo = session?.returnTo ?? "/admin/media";
 
@@ -920,6 +926,104 @@ export function PhotoEditorWorkspace({ sessionId, canEdit }: { sessionId: string
     [ensureLoaded, flushAutosaves, photos, returnTo, router, rt, saving, syncView, updatePhoto]
   );
 
+  // ---------------------------------------------------------------- export
+  /** Small render of the open photo with its adjustments, for the watermark preview. */
+  const renderExportPreview = useCallback(async (): Promise<Blob | null> => {
+    const engine = engineRef.current;
+    if (!engine || !activePhoto) return null;
+    const engineId = await ensureLoaded(activePhoto);
+    const { bytes } = await engine.exportPhoto(engineId, "jpeg", 60_000, { quality: 85, longEdge: 1400 });
+    return new Blob([bytes], { type: "image/jpeg" });
+  }, [activePhoto, ensureLoaded]);
+
+  const runExport = useCallback(
+    async (scope: ExportScope, settings: ExportSettings) => {
+      const engine = engineRef.current;
+      if (!engine || !activePhoto) return;
+      await flushAutosaves();
+      const targets = scope === "all" ? photos : scope === "selected" && multiSelected.length ? multiSelected : [activePhoto];
+      const { longEdge, quality } = exportTarget(settings);
+      const mime = settings.format === "png" ? "image/png" : "image/jpeg";
+      const files: { name: string; blob: Blob }[] = [];
+      const usedNames = new Set<string>();
+      const failed: string[] = [];
+      try {
+        for (let i = 0; i < targets.length; i++) {
+          const photo = targets[i];
+          setExportProgress({ done: i, total: targets.length, label: `Rendering ${photo.name}…` });
+          try {
+            const engineId = await ensureLoaded(photo);
+            await engine.show(engineId);
+            const out = await engine.exportPhoto(engineId, settings.format, 180_000, { quality, longEdge });
+            const blob =
+              settings.watermark.kind === "none"
+                ? new Blob([out.bytes], { type: mime })
+                : await applyWatermarkToFile(out.bytes, mime, quality / 100, settings.watermark);
+            let name = exportFileName(settings, photo.name, i, targets.length);
+            for (let n = 2; usedNames.has(name.toLowerCase()); n++) name = name.replace(/(-\d+)?(\.[^.]+)$/, `-${n}$2`);
+            usedNames.add(name.toLowerCase());
+            files.push({ name, blob });
+          } catch {
+            failed.push(photo.name);
+          }
+        }
+        if (!files.length) throw new Error("The photos couldn't be exported. Please try again.");
+        setExportProgress({ done: targets.length, total: targets.length, label: "Preparing download…" });
+        if (files.length === 1) {
+          downloadBlob(files[0].blob, files[0].name);
+        } else {
+          const { default: JSZip } = await import("jszip");
+          const zip = new JSZip();
+          for (const f of files) zip.file(f.name, f.blob);
+          const archive = await zip.generateAsync({ type: "blob" });
+          const base = settings.naming === "custom" && settings.customName.trim() ? settings.customName.trim() : session?.folderName ?? session?.projectName ?? "Photos";
+          downloadBlob(archive, `${base.replace(/[\\/:*?"<>|]+/g, "-")} (${files.length} photos).zip`);
+        }
+        setExportOpen(false);
+        if (failed.length) toast.message(`${files.length} exported, ${failed.length} couldn't be`, { description: failed.slice(0, 3).join(", ") });
+        else toast.success(files.length === 1 ? `Exported ${files[0].name}` : `Exported ${files.length} photos`);
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : "The export failed.");
+      } finally {
+        setExportProgress(null);
+        const a = activeId ? rt(activeId) : null;
+        if (a?.engineId != null) await engine.show(a.engineId).catch(() => undefined);
+      }
+    },
+    [activeId, activePhoto, ensureLoaded, flushAutosaves, multiSelected, photos, rt, session]
+  );
+
+  // LightCraft's own Export dialog (in its toolbar) hands its file to us: download it.
+  useEffect(() => {
+    const engine = engineRef.current;
+    if (engineState !== "ready" || !engine) return;
+    return engine.onExternalSave((file) => {
+      const mime = /\.png$/i.test(file.name) ? "image/png" : /\.jpe?g$/i.test(file.name) ? "image/jpeg" : "application/octet-stream";
+      downloadBlob(new Blob([file.bytes], { type: mime }), file.name.replace(/^sp[0-9a-f]{32}/i, activePhoto?.name.replace(/\.[^.]+$/, "") ?? "Photo"));
+    });
+  }, [activePhoto, engineState]);
+
+  // If something else becomes the engine's open photo (a logo picked as a watermark in
+  // LightCraft's own Export dialog is added to its library and opened), put the user's photo back.
+  const knownForeignRef = useRef<Set<number> | null>(null);
+  useEffect(() => {
+    if (engineState !== "ready" || !activeId) return;
+    const timer = setInterval(async () => {
+      const engine = engineRef.current;
+      const r = rt(activeId);
+      if (!engine || r.engineId == null || saving || exportProgress) return;
+      try {
+        const foreign = await engine.foreignPhotoIds();
+        const known = knownForeignRef.current;
+        knownForeignRef.current = new Set(foreign);
+        if (known && foreign.some((id) => !known.has(id))) await engine.show(r.engineId);
+      } catch {
+        /* engine busy */
+      }
+    }, 1500);
+    return () => clearInterval(timer);
+  }, [activeId, engineState, exportProgress, rt, saving]);
+
   // ---------------------------------------------------------------- render helpers
   const activeView = activePhoto ? views[activePhoto.id] ?? null : null;
   const activeStatus = activePhoto ? statusOf(activePhoto) : null;
@@ -978,11 +1082,163 @@ export function PhotoEditorWorkspace({ sessionId, canEdit }: { sessionId: string
         onSelect: () => void resetAdjustments(),
       },
       { id: "history", label: "Versions & original…", icon: History, onSelect: () => setHistoryOpen(true) },
+      { id: "export", label: "Export…", icon: Download, disabled: engineState !== "ready", onSelect: () => setExportOpen(true) },
       { type: "separator", id: "s2" },
+      { id: "help", label: "Search Help…", icon: HelpCircle, onSelect: () => setHelpOpen(true) },
       { id: "about", label: "About the Photo Editor", icon: Info, onSelect: () => setAboutOpen(true) }
     );
     setMenu({ anchor: { kind: "element", element: el }, items });
   }
+
+  // ---------------------------------------------------------------- help search
+  const helpTopics = useMemo<HelpTopic[]>(() => {
+    const ready = engineState === "ready";
+    const notReady = ready ? undefined : "The editor is still starting.";
+    const topics: HelpTopic[] = [
+      {
+        id: "export",
+        title: "Export photos…",
+        body: "Download edited photos to this computer: pick a size (Full, Large, Web, Social), optionally add a watermark, and export one photo, a selection, or all of them as a .zip. Your last settings are remembered.\n\nTo deliver edits to clients instead, use Save to Project.",
+        keywords: ["export", "download", "save as", "jpeg", "png", "size", "resize", "zip", "multiple", "batch"],
+        run: () => setExportOpen(true),
+        disabled: !ready,
+        disabledReason: notReady,
+      },
+      {
+        id: "watermark",
+        title: "Add a watermark…",
+        body: "Export ▸ Watermark: choose your business logo, a logo file, or text, then set position, size and opacity while you watch it on the photo.",
+        keywords: ["watermark", "logo", "copyright", "brand", "stamp", "overlay"],
+        run: () => setExportOpen(true),
+        disabled: !ready,
+        disabledReason: notReady,
+      },
+      {
+        id: "autostack",
+        title: "Auto-stack brackets",
+        body: "Finds exposure brackets (neighbouring shots of the same scene at different brightness) and groups them in the strip, ready to HDR merge in one click.",
+        keywords: ["stack", "auto stack", "autostack", "bracket", "brackets", "group", "aeb", "hdr"],
+        run: () => void runAutoStack(),
+        disabled: photos.length < 2,
+        disabledReason: "Open two or more photos to look for brackets.",
+      },
+      {
+        id: "hdr",
+        title: "HDR merge selected photos",
+        body: "⌘ or Shift-click bracketed photos in the strip, then choose HDR Merge. It runs in the background at full resolution (DNGs are developed from their sensor data) and the merged photo is added next to the brackets.",
+        keywords: ["hdr", "merge", "photo merge", "bracket", "blend", "exposure fusion", "stack"],
+        run: () => setMergeOpen(true),
+        disabled: multiSelected.length < 2 || !canEdit,
+        disabledReason: "Select two or more bracketed photos in the strip first (⌘ or Shift-click).",
+      },
+      {
+        id: "auto",
+        title: "Auto adjust",
+        body: "Let the editor set exposure, contrast and tone automatically as a starting point.",
+        keywords: ["auto", "automatic", "auto tone", "fix", "enhance"],
+        run: () => void engineRef.current?.autoAdjust(),
+        disabled: !ready || !canEdit,
+        disabledReason: notReady,
+      },
+      {
+        id: "copy",
+        title: "Copy adjustments",
+        body: "Copies this photo's look (not its crop, healing or masks) so you can paste it onto other photos.",
+        keywords: ["copy", "settings", "sync", "match", "same edit"],
+        run: copyAdjustments,
+        disabled: !ready,
+      },
+      {
+        id: "paste",
+        title: multiSelected.length ? `Paste adjustments to ${multiSelected.length} selected` : "Paste adjustments",
+        body: "Applies copied adjustments to the open photo, or to every selected photo.",
+        keywords: ["paste", "sync", "apply", "batch", "same edit"],
+        run: () => void applyClipboardTo(multiSelected.length ? multiSelected.map((p) => p.id) : activePhoto ? [activePhoto.id] : []),
+        disabled: !clipboard || !canEdit,
+        disabledReason: "Copy adjustments from a photo first.",
+      },
+      {
+        id: "compare",
+        title: "Compare with original (before / after)",
+        body: "Shows the photo without your adjustments. Choose it again to go back.",
+        keywords: ["before", "after", "compare", "original", "toggle"],
+        run: () => {
+          void engineRef.current?.toggleOriginal();
+          setShowingOriginal((v) => !v);
+        },
+        disabled: !ready,
+      },
+      { id: "undo", title: "Undo", body: "Undo the last adjustment.", keywords: ["undo", "back", "mistake"], shortcut: "⌘Z", run: () => void engineRef.current?.undo(), disabled: !ready || !canEdit },
+      { id: "redo", title: "Redo", body: "Redo the last undone adjustment.", keywords: ["redo"], shortcut: "⇧⌘Z", run: () => void engineRef.current?.redo(), disabled: !ready || !canEdit },
+      {
+        id: "reset",
+        title: "Reset all adjustments",
+        body: "Clears every adjustment on the open photo (your saved versions are kept).",
+        keywords: ["reset", "clear", "start over", "remove edits"],
+        run: () => void resetAdjustments(),
+        disabled: !canEdit || !activeView?.loaded,
+      },
+      {
+        id: "versions",
+        title: "Versions & original…",
+        body: "See every saved version of this photo and restore the original or an earlier edit for clients.",
+        keywords: ["version", "history", "original", "restore", "revert"],
+        run: () => setHistoryOpen(true),
+      },
+      {
+        id: "save",
+        title: "Save to Project",
+        body: "Delivers the edited version to the project so clients see it. The original is always kept privately. (Exporting only downloads a copy.)",
+        keywords: ["save", "deliver", "publish", "client", "project", "upload"],
+        run: () => void saveToProject(unpublishedPhotos.map((p) => p.id), false),
+        disabled: !canEdit || !unpublishedPhotos.length,
+        disabledReason: "Make an adjustment first.",
+      },
+      { id: "next", title: "Next photo", body: "Move to the next photo in the strip.", keywords: ["next", "forward"], shortcut: "⌥→", run: () => step(1), disabled: activeIndex >= photos.length - 1 },
+      { id: "prev", title: "Previous photo", body: "Move to the previous photo in the strip.", keywords: ["previous", "back"], shortcut: "⌥←", run: () => step(-1), disabled: activeIndex <= 0 },
+      {
+        id: "select",
+        title: "Select several photos",
+        body: "⌘-click (Ctrl-click on Windows) to add photos one by one, or Shift-click to select a range in the strip. Esc clears the selection.",
+        keywords: ["select", "multiple", "shift", "command", "ctrl", "range"],
+      },
+      {
+        id: "raw",
+        title: "Editing RAW photos",
+        body: "DNG files from drones are developed from their full sensor data, so edits and HDR merges keep full resolution. Other RAW formats (CR3, NEF, ARW…) are edited from the full-size JPEG the camera saves inside the file. The RAW original is always kept.",
+        keywords: ["raw", "dng", "cr3", "nef", "arw", "dji", "drone", "resolution", "size", "small"],
+      },
+      { id: "about", title: "About the Photo Editor", body: "How saving, RAW and HDR work, and licences.", keywords: ["about", "license", "lightcraft"], run: () => setAboutOpen(true) },
+    ];
+    return [...topics, ...ENGINE_HOW_TO];
+  }, [
+    activeIndex,
+    activePhoto,
+    activeView?.loaded,
+    applyClipboardTo,
+    canEdit,
+    clipboard,
+    copyAdjustments,
+    engineState,
+    multiSelected,
+    photos.length,
+    resetAdjustments,
+    runAutoStack,
+    saveToProject,
+    step,
+    unpublishedPhotos,
+  ]);
+
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "F1" || ((e.metaKey || e.ctrlKey) && (e.key === "/" || e.key === "?"))) {
+        e.preventDefault();
+        setHelpOpen(true);
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   // ---------------------------------------------------------------- screens
   if (setupRequired || loadError) {
@@ -1116,6 +1372,12 @@ export function PhotoEditorWorkspace({ sessionId, canEdit }: { sessionId: string
           <IconButton label="Versions & original" onClick={() => setHistoryOpen(true)} disabled={!activePhoto}>
             <History className="h-4 w-4" />
           </IconButton>
+          <IconButton label="Export (download a copy)" onClick={() => setExportOpen(true)} disabled={engineState !== "ready" || !activePhoto}>
+            <Download className="h-4 w-4" />
+          </IconButton>
+          <IconButton label="Search Help (⌘/)" onClick={() => setHelpOpen(true)}>
+            <HelpCircle className="h-4 w-4" />
+          </IconButton>
           <IconButton
             label="More actions"
             onClick={(e) => openMoreMenu(e.currentTarget)}
@@ -1132,7 +1394,7 @@ export function PhotoEditorWorkspace({ sessionId, canEdit }: { sessionId: string
               variant="accent"
               size="sm"
               className="h-9 px-3.5"
-              disabled={engineState !== "ready" || saving || mergeState.status === "running" || saveTargets.length === 0}
+              disabled={engineState !== "ready" || saving || saveTargets.length === 0}
               onClick={() => void saveToProject(saveTargets, !multi)}
               title={
                 saveTargets.length === 0
@@ -1243,13 +1505,55 @@ export function PhotoEditorWorkspace({ sessionId, canEdit }: { sessionId: string
                   <X className="h-3.5 w-3.5" />
                 </IconButton>
               </div>
+            ) : stacks?.length ? (
+              <div className="flex min-w-0 items-center gap-1.5">
+                <span className="font-medium text-white">
+                  {stacks.length} bracket{stacks.length === 1 ? "" : "s"} found
+                </span>
+                {canEdit ? (
+                  <button
+                    type="button"
+                    onClick={mergeAllStacks}
+                    className="inline-flex h-7 items-center gap-1.5 rounded-md bg-accent px-2.5 text-[11px] font-semibold text-white hover:opacity-90"
+                  >
+                    <Layers className="h-3.5 w-3.5" />
+                    HDR merge all
+                  </button>
+                ) : null}
+                <span className="hidden text-white/50 md:inline">Click a group to review it.</span>
+                <IconButton label="Clear brackets" onClick={() => setStacks(null)} small>
+                  <X className="h-3.5 w-3.5" />
+                </IconButton>
+              </div>
             ) : (
-              <span>
-                {photos.length} photos
-                {session.folderName ? ` in ${session.folderName}` : ""}
-                {unpublishedPhotos.length ? ` · ${unpublishedPhotos.length} not in project yet` : ""}
-              </span>
+              <div className="flex min-w-0 items-center gap-2">
+                <span>
+                  {photos.length} photos
+                  {session.folderName ? ` in ${session.folderName}` : ""}
+                  {unpublishedPhotos.length ? ` · ${unpublishedPhotos.length} not in project yet` : ""}
+                </span>
+                {canEdit ? (
+                  <button
+                    type="button"
+                    onClick={() => void runAutoStack()}
+                    disabled={Boolean(stacking)}
+                    title="Find exposure brackets and group them for HDR merge"
+                    className="inline-flex h-7 items-center gap-1.5 rounded-md border border-white/15 px-2.5 text-[11px] font-medium text-white/85 hover:bg-white/10 disabled:opacity-60"
+                  >
+                    {stacking ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Wand2 className="h-3.5 w-3.5" />}
+                    {stacking ? `Finding brackets… ${stacking.done}/${stacking.total}` : "Auto-stack"}
+                  </button>
+                ) : null}
+              </div>
             )}
+            {mergesRunning.length ? (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2 py-0.5 text-[11px] text-white/80">
+                <Loader2 className="h-3 w-3 animate-spin" />
+                {mergesRunning.length === 1
+                  ? `HDR merging… ${Math.round((mergesRunning[0].fraction ?? 0) * 100)}%`
+                  : `${mergesRunning.length} HDR merges running`}
+              </span>
+            ) : null}
             <span className="ml-auto hidden lg:inline">
               ⌘ or Shift-click to select brackets · Alt + ← / → to move between photos
             </span>
@@ -1267,6 +1571,13 @@ export function PhotoEditorWorkspace({ sessionId, canEdit }: { sessionId: string
             statusOf={statusOf}
             previewOf={(id) => views[id]?.previewUrl ?? null}
             onPick={onFilmstripPick}
+            stackOf={(id) => stackIndexOf.get(id) ?? null}
+            onPickStack={(i) => {
+              const st = stacks?.[i];
+              if (!st) return;
+              setSelectedIds(st.ids);
+              void goTo(st.ids[0]);
+            }}
           />
         </div>
       ) : null}
@@ -1315,9 +1626,21 @@ export function PhotoEditorWorkspace({ sessionId, canEdit }: { sessionId: string
         destination={session.folderName ?? (session.projectName ? session.projectName : "your media library")}
         state={mergeState}
         previewOf={(id) => views[id]?.previewUrl ?? null}
-        onMerge={(o) => void runHdrMerge(o)}
+        onMerge={(o) => runHdrMerge(o)}
         onCancel={closeMerge}
       />
+
+      <ExportDialog
+        open={exportOpen}
+        onClose={() => setExportOpen(false)}
+        counts={{ selected: multiSelected.length, all: photos.length }}
+        defaultScope={multiSelected.length ? "selected" : "active"}
+        renderPreview={renderExportPreview}
+        onExport={(scope, settings) => void runExport(scope, settings)}
+        progress={exportProgress}
+      />
+
+      <EditorHelp open={helpOpen} onClose={() => setHelpOpen(false)} topics={helpTopics} />
 
       <Modal open={aboutOpen} onClose={() => setAboutOpen(false)} title="About the Photo Editor" overlayClassName="z-[260]">
         <div className="space-y-3 text-sm text-foreground">
@@ -1326,13 +1649,14 @@ export function PhotoEditorWorkspace({ sessionId, canEdit }: { sessionId: string
             choose <strong>Save to Project</strong>, and the original upload is always kept for you.
           </p>
           <p className="text-muted">
-            Supported photos: JPEG, PNG, WebP and camera RAW. RAW photos are edited from the full-size JPEG the camera
-            saves inside the file, and the RAW original is kept. Edited photos are delivered as full-resolution JPEG
+            Supported photos: JPEG, PNG, WebP and camera RAW. DNG files (e.g. from drones) are developed from their full
+            sensor data; other RAW photos are edited from the full-size JPEG the camera saves inside the file. The RAW
+            original is always kept. Edited photos are delivered as full-resolution JPEG
             (PNG stays PNG).
           </p>
           <p className="text-muted">
-            HDR Merge: ⌘ or Shift-click bracketed photos in the strip at the bottom, then choose HDR Merge. The blended
-            photo is added next to them as a new photo, ready to edit.
+            HDR Merge: choose Auto-stack to find brackets, or ⌘/Shift-click bracketed photos in the strip, then HDR Merge.
+            Merges run in the background at full resolution; the blended photo is added next to its brackets.
           </p>
           <p className="text-muted">
             The editing engine is{" "}
@@ -1512,6 +1836,19 @@ function IconButton({
   );
 }
 
+const STACK_COLORS = ["bg-sky-400", "bg-amber-400", "bg-fuchsia-400", "bg-lime-400", "bg-orange-400", "bg-teal-300"];
+
+function downloadBlob(blob: Blob, name: string) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
+
 function Filmstrip({
   photos,
   activeId,
@@ -1519,6 +1856,8 @@ function Filmstrip({
   statusOf,
   previewOf,
   onPick,
+  stackOf,
+  onPickStack,
 }: {
   photos: PhotoEditorPhoto[];
   activeId: string | null;
@@ -1527,6 +1866,9 @@ function Filmstrip({
   statusOf: (p: PhotoEditorPhoto) => { unpublished: boolean; edited: boolean; syncError: boolean };
   previewOf: (id: string) => string | null;
   onPick: (id: string, mods: { range: boolean; toggle: boolean }) => void;
+  /** Auto-stack group of a photo (null = not in a bracket). */
+  stackOf: (id: string) => number | null;
+  onPickStack: (index: number) => void;
 }) {
   const activeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -1566,6 +1908,32 @@ function Filmstrip({
             {src ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={src} alt="" className="h-full w-full object-cover" draggable={false} />
+            ) : null}
+            {stackOf(p.id) != null ? (
+              <span
+                role="button"
+                tabIndex={-1}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onPickStack(stackOf(p.id)!);
+                }}
+                className={cn(
+                  "absolute inset-x-0 top-0 h-1",
+                  STACK_COLORS[stackOf(p.id)! % STACK_COLORS.length]
+                )}
+                title={`Bracket ${stackOf(p.id)! + 1}: click to select it`}
+              />
+            ) : null}
+            {stackOf(p.id) != null && stackOf(photos[i - 1]?.id ?? "") !== stackOf(p.id) ? (
+              <span
+                className={cn(
+                  "absolute left-1 top-1.5 rounded px-1 text-[9px] font-semibold leading-4 text-black",
+                  STACK_COLORS[stackOf(p.id)! % STACK_COLORS.length]
+                )}
+                aria-hidden
+              >
+                HDR {stackOf(p.id)! + 1}
+              </span>
             ) : null}
             {inSelection ? (
               <span

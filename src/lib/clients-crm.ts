@@ -88,22 +88,25 @@ const EMPTY_FINANCIAL: ClientFinancialStats = {
 const STALE_DAYS = 30;
 const NEW_CLIENT_DAYS = 14;
 
+/** Returns true when this call started a new portal session (last login over an hour ago). */
 export async function touchClientLogin(
   clientId: string,
   businessId: string,
   existingLastLogin: string | null
-) {
+): Promise<boolean> {
   try {
     const hourAgo = Date.now() - 60 * 60 * 1000;
-    if (existingLastLogin && new Date(existingLastLogin).getTime() > hourAgo) return;
+    if (existingLastLogin && new Date(existingLastLogin).getTime() > hourAgo) return false;
 
     const db = await createTenantServiceClient(businessId);
     await db
       .from("clients")
       .update({ last_login_at: new Date().toISOString() })
       .eq("id", clientId);
+    return true;
   } catch {
     // non-blocking
+    return false;
   }
 }
 
@@ -588,9 +591,12 @@ export async function getClientWorkspaceRows(
     : clientsQuery.is("deleted_at", null);
   if (options.clientIds && options.clientIds !== "all") clientsQuery = clientsQuery.in("id", options.clientIds);
 
-  const [{ data: clients }, { data: portalLogs }] = await Promise.all([
+  const { loadPortalInviteEmailTimes, laterIso } = await import("@/lib/portal-invite-history");
+  const [{ data: clients }, { data: portalLogs }, inviteEmails] = await Promise.all([
     clientsQuery,
     loadPortalActivityLogs(db),
+    // Fallback / backfill for invites whose activity log insert failed (before v163).
+    loadPortalInviteEmailTimes(db),
   ]);
   const list = clients ?? [];
   const ids = list.map((c) => c.id as string);
@@ -619,7 +625,7 @@ export async function getClientWorkspaceRows(
     const s = statsMap.get(c.id as string) as Record<string, unknown> | undefined;
     const auth = authFacts.get(c.id as string);
     const email = ((c.email as string | null) ?? "").trim();
-    const inviteAt = lastInvite.get(c.id as string) ?? null;
+    const inviteAt = laterIso(lastInvite.get(c.id as string), email ? inviteEmails.get(email.toLowerCase()) : null);
     const portal_status = deriveClientPortalStatus({
       hasEmail: Boolean(email),
       foreign: auth?.foreign ?? false,

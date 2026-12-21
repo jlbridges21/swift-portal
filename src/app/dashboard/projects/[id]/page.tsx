@@ -1,4 +1,6 @@
 import { Suspense } from "react";
+import { after } from "next/server";
+import { logClientPortalView } from "@/lib/client-portal-activity";
 import { getProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { getProjectHeroMedia } from "@/lib/cover";
@@ -70,6 +72,11 @@ async function ProjectContent({
     tenantBusinessId: tenant.businessId,
   });
   if (!access.allowed) notFound();
+
+  // Recent Activity for the business: the project's own client opened it (not a preview).
+  if (access.kind === "assigned_client" && profile.role === "client" && !preview) {
+    after(() => logClientPortalView({ businessId: tenant.businessId, projectId: id, profile }));
+  }
 
   const isSharedViewer = access.kind === "share";
   const canViewFinancials = canViewProjectFinancials(access.kind);

@@ -9,6 +9,7 @@ import { sendBrandedEmail } from "@/lib/email";
 import { getBusinessPortalOriginById } from "@/lib/portal-url";
 import { clientEmailCtaUrl } from "@/lib/portal-activation-server";
 import { hasStaffPermission } from "@/lib/staff-permissions";
+import { loadBusinessProfile } from "@/lib/google-business-profile/store";
 import type { Payment } from "@/lib/types";
 
 export type ReceiptAudience = "client" | "business";
@@ -21,7 +22,14 @@ export type ReceiptMail = {
   ctaLabel: string;
   ctaUrl: string;
   audience: ReceiptAudience;
+  /** Client receipts only: the business's Google review link, shown as a quiet second button. */
+  reviewUrl?: string | null;
 };
+
+export const RECEIPT_REVIEW_CTA = {
+  intro: "Happy with how everything turned out? A quick review helps a lot.",
+  label: "Leave us a Google review",
+} as const;
 
 type SendReceipt = (mail: ReceiptMail) => Promise<void>;
 
@@ -57,8 +65,10 @@ export function buildReceiptMail(args: {
   receiptUrl: string | null;
   portalUrl: string;
   bankTransfer?: boolean;
+  reviewUrl?: string | null;
 }): ReceiptMail {
   const subject = args.audience === "client" ? "Your payment receipt" : "Payment receipt";
+  const reviewUrl = args.audience === "client" ? safeReviewUrl(args.reviewUrl) : null;
   return {
     to: args.to,
     audience: args.audience,
@@ -67,7 +77,25 @@ export function buildReceiptMail(args: {
     body: receiptBody(args),
     ctaLabel: "View receipt",
     ctaUrl: args.portalUrl,
+    ...(reviewUrl ? { reviewUrl } : {}),
   };
+}
+
+function safeReviewUrl(url: string | null | undefined): string | null {
+  const v = (url || "").trim();
+  return /^https:\/\/[^\s"'<>]+$/i.test(v) ? v : null;
+}
+
+/**
+ * The review link saved under Sites → Google Business ("Collect more reviews"). Null when
+ * none is saved or the Business Profile table isn't set up; a receipt never fails over it.
+ */
+async function loadReviewUrl(businessId: string): Promise<string | null> {
+  try {
+    return safeReviewUrl((await loadBusinessProfile(businessId)).reviewUrl);
+  } catch {
+    return null;
+  }
 }
 
 async function receiptAlreadySent(
@@ -195,6 +223,8 @@ export async function sendPaymentReceiptEmails(
     send?: SendReceipt;
     clientEmails?: string[];
     businessEmails?: string[];
+    /** Tests: skip the Business Profile lookup (null = no review link). */
+    reviewUrl?: string | null;
   }
 ): Promise<{ sent: ReceiptMail[]; skipped: string[] }> {
   const settings = await getAppSettings(args.businessId);
@@ -213,6 +243,7 @@ export async function sendPaymentReceiptEmails(
       ctaLabel: mail.ctaLabel,
       ctaUrl: mail.ctaUrl,
       emailType: "payment_receipt",
+      secondaryCta: mail.reviewUrl ? { ...RECEIPT_REVIEW_CTA, url: mail.reviewUrl } : null,
       analytics: {
         projectId: args.payment.project_id,
         emailType: "payment_receipt",
@@ -232,6 +263,7 @@ export async function sendPaymentReceiptEmails(
   };
 
   if (args.sendClient) {
+    const reviewUrl = deps && "reviewUrl" in deps ? deps.reviewUrl ?? null : await loadReviewUrl(args.businessId);
     const clients: ClientRecipient[] = deps?.clientEmails
       ? deps.clientEmails.map((to) => ({ to, clientId: null }))
       : await loadClientRecipients(args.businessId, args.payment);
@@ -244,7 +276,7 @@ export async function sendPaymentReceiptEmails(
       const portalUrl = clientId
         ? await clientEmailCtaUrl({ businessId: args.businessId, clientId, path: clientReceiptPath, projectId: args.payment.project_id })
         : clientPortal;
-      const mail = buildReceiptMail({ ...detail, to, audience: "client", portalUrl });
+      const mail = buildReceiptMail({ ...detail, to, audience: "client", portalUrl, reviewUrl });
       await recordReceiptSend(args.businessId, args.payment, mail);
       await send(mail);
       sent.push(mail);

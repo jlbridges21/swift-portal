@@ -281,7 +281,7 @@ const projectDetail = read("src/components/admin/project-detail.tsx");
 assert(!projectDetail.includes("window.prompt(") && projectDetail.includes("<PortalAccessStatus"), "Project Clients shows portal access state, no password prompt");
 const status = read("src/components/admin/portal-access-status.tsx");
 assert(
-  ["Portal Access Active", "Portal Not Activated", "Portal Invite Sent", "Send Portal Invite", "Resend Invite", "Copy Invite Link"].every((s) =>
+  ["Portal Active", "Not Invited", "Invited", "Send Portal Invite", "Resend Invite", "Copy Invite Link"].every((s) =>
     status.includes(s)
   ),
   "admin widget has all three states and invite actions"
