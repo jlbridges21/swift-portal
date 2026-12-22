@@ -5,9 +5,11 @@ import { CornerDownLeft, HelpCircle, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /**
- * Help ▸ Search for the Photo Editor, like the Help menu in macOS apps (Lightroom, Photoshop):
- * type what you're looking for ("stack", "watermark", "white balance") and either run the
- * command or read where to find it. Opens with the ? button, ⌘/ or F1.
+ * Search for the Photo Editor, like Help ▸ Search in macOS apps (Lightroom, Photoshop): type what
+ * you're looking for ("photo grid", "watermark", "white balance") and either run the command or
+ * read where to find it. Covers ShootPortal's own commands, how-tos, and every item in
+ * LightCraft's File / Edit / View / Photo / Window / Help menus. Opens from the search box in the
+ * top bar, ⌘/ or F1.
  */
 
 export interface HelpTopic {
@@ -17,6 +19,8 @@ export interface HelpTopic {
   body: string;
   keywords: string[];
   shortcut?: string;
+  /** Where it lives, shown beside the title (e.g. "View menu"). */
+  location?: string;
   /** Runs the command; omit for "how to" topics. */
   run?: () => void;
   disabled?: boolean;
@@ -26,7 +30,7 @@ export interface HelpTopic {
 function score(topic: HelpTopic, terms: string[]): number {
   if (!terms.length) return 1;
   const title = topic.title.toLowerCase();
-  const hay = `${title} ${topic.keywords.join(" ")} ${topic.body}`.toLowerCase();
+  const hay = `${title} ${topic.location ?? ""} ${topic.keywords.join(" ")} ${topic.body}`.toLowerCase();
   let total = 0;
   for (const t of terms) {
     if (title.startsWith(t)) total += 6;
@@ -73,7 +77,7 @@ export function EditorHelp({ open, onClose, topics }: { open: boolean; onClose: 
     <div className="fixed inset-0 z-[270] flex items-start justify-center bg-black/50 p-4 pt-[12vh]" onMouseDown={onClose}>
       <div
         role="dialog"
-        aria-label="Search Help"
+        aria-label="Search menus and help"
         className="w-full max-w-xl overflow-hidden rounded-xl border border-white/10 bg-[#202329] text-white shadow-2xl"
         onMouseDown={(e) => e.stopPropagation()}
       >
@@ -101,9 +105,9 @@ export function EditorHelp({ open, onClose, topics }: { open: boolean; onClose: 
                 onClose();
               }
             }}
-            placeholder="Search Help — e.g. stack photos, watermark, export, crop"
+            placeholder="Search menus & help — e.g. photo grid, watermark, crop"
             className="h-12 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-white/40"
-            aria-label="Search Help"
+            aria-label="Search menus and help"
           />
           <kbd className="hidden rounded border border-white/15 px-1.5 py-0.5 text-[10px] text-white/50 sm:block">esc</kbd>
         </div>
@@ -112,7 +116,7 @@ export function EditorHelp({ open, onClose, topics }: { open: boolean; onClose: 
             {results.length === 0 ? (
               <li className="px-3 py-6 text-center text-xs text-white/50">No matches. Try another word.</li>
             ) : (
-              results.map((t, i) => (
+              results.slice(0, 80).map((t, i) => (
                 <li key={t.id} role="option" aria-selected={t === active}>
                   <button
                     type="button"
@@ -130,6 +134,9 @@ export function EditorHelp({ open, onClose, topics }: { open: boolean; onClose: 
                       <HelpCircle className="h-3.5 w-3.5 shrink-0 text-white/40" />
                     )}
                     <span className="min-w-0 flex-1 truncate">{t.title}</span>
+                    {t.location ? (
+                      <span className="shrink-0 rounded bg-white/5 px-1.5 py-0.5 text-[10px] text-white/45">{t.location}</span>
+                    ) : null}
                     {t.shortcut ? <span className="shrink-0 text-[11px] text-white/40">{t.shortcut}</span> : null}
                   </button>
                 </li>
@@ -139,6 +146,7 @@ export function EditorHelp({ open, onClose, topics }: { open: boolean; onClose: 
           {active ? (
             <div className="hidden overflow-y-auto p-4 text-sm sm:block">
               <p className="font-semibold">{active.title}</p>
+              {active.location ? <p className="mt-0.5 text-[11px] text-white/45">{active.location}</p> : null}
               <p className="mt-2 whitespace-pre-line text-xs leading-relaxed text-white/70">{active.body}</p>
               {active.run ? (
                 <button

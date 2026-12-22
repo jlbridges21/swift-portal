@@ -136,14 +136,18 @@ function splitPosition(p: WatermarkPosition): [string, string] {
   }
 }
 
-/** Composite a watermark onto an encoded image; returns the new encoded file. */
+/**
+ * Composite a watermark onto an encoded image; returns the new encoded file. Pass a lossless
+ * (PNG) render so the photo is compressed only once, here.
+ */
 export async function applyWatermarkToFile(
   bytes: ArrayBuffer,
+  inputMime: "image/jpeg" | "image/png",
   mime: "image/jpeg" | "image/png",
   quality: number,
   wm: WatermarkConfig
 ): Promise<Blob> {
-  const bitmap = await createImageBitmap(new Blob([bytes], { type: mime }));
+  const bitmap = await createImageBitmap(new Blob([bytes], { type: inputMime }), { colorSpaceConversion: "none" });
   const canvas = document.createElement("canvas");
   canvas.width = bitmap.width;
   canvas.height = bitmap.height;
