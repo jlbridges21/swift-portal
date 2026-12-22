@@ -13,7 +13,6 @@ import {
   Copy,
   Download,
   Eye,
-  HelpCircle,
   History,
   Info,
   Layers,
@@ -22,6 +21,7 @@ import {
   MoreHorizontal,
   Redo2,
   RotateCcw,
+  Search,
   Undo2,
   Upload,
   Wand2,
@@ -56,6 +56,7 @@ import { detectBrackets, type DetectedStack } from "./auto-stack";
 import { ExportDialog, exportFileName, exportTarget, type ExportScope, type ExportSettings } from "./export-dialog";
 import { applyWatermarkToFile } from "./watermark";
 import { EditorHelp, ENGINE_HOW_TO, type HelpTopic } from "./editor-help";
+import { LIGHTCRAFT_MENU_ITEMS } from "./lightcraft-menus";
 
 /**
  * store=memory: nothing (photos, thumbnails, library) is ever written to this browser's storage,
@@ -953,13 +954,32 @@ export function PhotoEditorWorkspace({ sessionId, canEdit }: { sessionId: string
           setExportProgress({ done: i, total: targets.length, label: `Rendering ${photo.name}…` });
           try {
             const engineId = await ensureLoaded(photo);
-            await engine.show(engineId);
-            const out = await engine.exportPhoto(engineId, settings.format, 180_000, { quality, longEdge });
-            const blob =
-              settings.watermark.kind === "none"
-                ? new Blob([out.bytes], { type: mime })
-                : await applyWatermarkToFile(out.bytes, mime, quality / 100, settings.watermark);
+            const r = rt(photo.id);
+            const watermarked = settings.watermark.kind !== "none";
+            let blob: Blob;
             let name = exportFileName(settings, photo.name, i, targets.length);
+            const sameFormat = settings.format === "png" ? photo.mimeType === "image/png" : photo.mimeType === "image/jpeg";
+            const untouched =
+              settings.preset === "full" &&
+              !watermarked &&
+              sameFormat &&
+              !r.rawSource &&
+              Boolean(r.pristine && settingsEqual((await engine.getSettings(engineId)) ?? {}, r.pristine));
+            if (untouched) {
+              // No adjustments, full size, same format: hand over the original file byte for byte
+              // (re-encoding it would only lose quality).
+              blob = new Blob([await fetchSourceBytes(photo)], { type: mime });
+            } else {
+              await engine.show(engineId);
+              if (watermarked) {
+                // Render losslessly, draw the watermark, then compress once.
+                const out = await engine.exportPhoto(engineId, "png", 300_000, { longEdge });
+                blob = await applyWatermarkToFile(out.bytes, "image/png", mime, quality / 100, settings.watermark);
+              } else {
+                const out = await engine.exportPhoto(engineId, settings.format, 180_000, { quality, longEdge });
+                blob = new Blob([out.bytes], { type: mime });
+              }
+            }
             for (let n = 2; usedNames.has(name.toLowerCase()); n++) name = name.replace(/(-\d+)?(\.[^.]+)$/, `-${n}$2`);
             usedNames.add(name.toLowerCase());
             files.push({ name, blob });
@@ -990,7 +1010,7 @@ export function PhotoEditorWorkspace({ sessionId, canEdit }: { sessionId: string
         if (a?.engineId != null) await engine.show(a.engineId).catch(() => undefined);
       }
     },
-    [activeId, activePhoto, ensureLoaded, flushAutosaves, multiSelected, photos, rt, session]
+    [activeId, activePhoto, ensureLoaded, fetchSourceBytes, flushAutosaves, multiSelected, photos, rt, session]
   );
 
   // LightCraft's own Export dialog (in its toolbar) hands its file to us: download it.
@@ -1084,7 +1104,7 @@ export function PhotoEditorWorkspace({ sessionId, canEdit }: { sessionId: string
       { id: "history", label: "Versions & original…", icon: History, onSelect: () => setHistoryOpen(true) },
       { id: "export", label: "Export…", icon: Download, disabled: engineState !== "ready", onSelect: () => setExportOpen(true) },
       { type: "separator", id: "s2" },
-      { id: "help", label: "Search Help…", icon: HelpCircle, onSelect: () => setHelpOpen(true) },
+      { id: "help", label: "Search menus & help…", icon: Search, onSelect: () => setHelpOpen(true) },
       { id: "about", label: "About the Photo Editor", icon: Info, onSelect: () => setAboutOpen(true) }
     );
     setMenu({ anchor: { kind: "element", element: el }, items });
@@ -1210,7 +1230,23 @@ export function PhotoEditorWorkspace({ sessionId, canEdit }: { sessionId: string
       },
       { id: "about", title: "About the Photo Editor", body: "How saving, RAW and HDR work, and licences.", keywords: ["about", "license", "lightcraft"], run: () => setAboutOpen(true) },
     ];
-    return [...topics, ...ENGINE_HOW_TO];
+    const menuTopics: HelpTopic[] = LIGHTCRAFT_MENU_ITEMS.map((item) => {
+      const where = `In the editor's menu bar: ${item.menu} ▸ ${item.label}${item.submenu ? " ▸ then pick an option" : ""}.`;
+      const narrow = " (On a narrow window the menus are under “Menu”, top left.)";
+      const command = item.command;
+      return {
+        id: `lc:${item.menu}:${item.label}`,
+        title: item.label.replace(/…$/, ""),
+        location: `${item.menu} menu`,
+        body: `${item.note ? `${item.note}\n\n` : ""}${where}${narrow}${item.shortcut ? `\nShortcut: ${item.shortcut}` : ""}`,
+        keywords: [item.menu.toLowerCase(), ...(item.keywords ?? [])],
+        shortcut: item.shortcut,
+        run: command ? () => void engineRef.current?.tryCommand(command) : undefined,
+        disabled: command ? !ready : undefined,
+        disabledReason: command ? notReady : undefined,
+      };
+    });
+    return [...topics, ...ENGINE_HOW_TO, ...menuTopics];
   }, [
     activeIndex,
     activePhoto,
@@ -1239,6 +1275,24 @@ export function PhotoEditorWorkspace({ sessionId, canEdit }: { sessionId: string
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
+
+  // The same keys while the photo (the LightCraft frame) has focus. Caught on the frame's window
+  // in the capture phase, before LightCraft sees them (⌘/ there would open its shortcut list,
+  // which is in this search as "Keyboard Shortcuts").
+  useEffect(() => {
+    if (engineState !== "ready") return;
+    const win = frameRef.current?.contentWindow;
+    if (!win) return;
+    function onFrameKey(e: KeyboardEvent) {
+      if (e.key === "F1" || ((e.metaKey || e.ctrlKey) && (e.key === "/" || e.key === "?"))) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        setHelpOpen(true);
+      }
+    }
+    win.addEventListener("keydown", onFrameKey, true);
+    return () => win.removeEventListener("keydown", onFrameKey, true);
+  }, [engineState]);
 
   // ---------------------------------------------------------------- screens
   if (setupRequired || loadError) {
@@ -1351,6 +1405,16 @@ export function PhotoEditorWorkspace({ sessionId, canEdit }: { sessionId: string
             </span>
           ) : null}
         </div>
+        <button
+          type="button"
+          onClick={() => setHelpOpen(true)}
+          className="hidden h-9 w-64 shrink items-center gap-2 rounded-md border border-white/10 bg-white/[0.06] px-2.5 text-left text-sm text-white/50 transition-colors hover:border-white/20 hover:bg-white/10 hover:text-white/70 lg:inline-flex xl:w-72"
+          title="Search every menu (File, Edit, View, Photo, Window, Help) and editor help"
+        >
+          <Search className="h-4 w-4 shrink-0" />
+          <span className="min-w-0 flex-1 truncate">Search menus &amp; help</span>
+          <kbd className="shrink-0 rounded border border-white/15 px-1.5 py-0.5 font-sans text-[10px] text-white/45">⌘/</kbd>
+        </button>
         <div className="flex shrink-0 items-center gap-1">
           <IconButton label="Undo" onClick={() => void engineRef.current?.undo()} disabled={engineState !== "ready" || !canEdit}>
             <Undo2 className="h-4 w-4" />
@@ -1375,9 +1439,11 @@ export function PhotoEditorWorkspace({ sessionId, canEdit }: { sessionId: string
           <IconButton label="Export (download a copy)" onClick={() => setExportOpen(true)} disabled={engineState !== "ready" || !activePhoto}>
             <Download className="h-4 w-4" />
           </IconButton>
-          <IconButton label="Search Help (⌘/)" onClick={() => setHelpOpen(true)}>
-            <HelpCircle className="h-4 w-4" />
-          </IconButton>
+          <span className="lg:hidden">
+            <IconButton label="Search menus & help (⌘/)" onClick={() => setHelpOpen(true)}>
+              <Search className="h-4 w-4" />
+            </IconButton>
+          </span>
           <IconButton
             label="More actions"
             onClick={(e) => openMoreMenu(e.currentTarget)}

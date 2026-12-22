@@ -28,7 +28,7 @@ export interface ExportSettings {
 }
 
 export const EXPORT_PRESETS: Record<Exclude<ExportPreset, "custom">, { label: string; hint: string; longEdge: number; quality: number }> = {
-  full: { label: "Full size", hint: "Original resolution, best quality", longEdge: 0, quality: 92 },
+  full: { label: "Full size", hint: "Original resolution, maximum quality", longEdge: 0, quality: 100 },
   large: { label: "Large", hint: "4096 px, for printing and clients", longEdge: 4096, quality: 90 },
   web: { label: "Web", hint: "2048 px, for websites and email", longEdge: 2048, quality: 85 },
   social: { label: "Social", hint: "1080 px, for Instagram and Facebook", longEdge: 1080, quality: 90 },
@@ -41,7 +41,7 @@ const MAX_REMEMBERED_LOGO_CHARS = 600_000;
 export const DEFAULT_EXPORT: ExportSettings = {
   preset: "full",
   format: "jpeg",
-  quality: 92,
+  quality: 100,
   longEdge: 3000,
   naming: "original",
   customName: "",
@@ -53,6 +53,8 @@ export function loadExportSettings(): ExportSettings {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return DEFAULT_EXPORT;
     const saved = JSON.parse(raw) as Partial<ExportSettings>;
+    // Full size used to default to 92; it now means maximum quality.
+    if (saved.preset === "full" && saved.quality === 92) saved.quality = EXPORT_PRESETS.full.quality;
     return { ...DEFAULT_EXPORT, ...saved, watermark: { ...DEFAULT_WATERMARK, ...(saved.watermark ?? {}) } };
   } catch {
     return DEFAULT_EXPORT;
@@ -449,8 +451,11 @@ export function ExportDialog({
 
         <p className="text-xs text-muted">
           {settings.format === "png" ? "PNG" : `JPEG, quality ${target.quality}`} ·{" "}
-          {target.longEdge ? `${target.longEdge} px long edge` : "full resolution"} · your adjustments are included. Exports
-          download to this computer; to deliver edits to clients, use Save to Project.
+          {target.longEdge ? `${target.longEdge} px long edge` : "full resolution"} · your adjustments are included.
+          {settings.preset === "full" && wm.kind === "none"
+            ? " Photos you haven't adjusted download as the original file, untouched."
+            : ""}{" "}
+          Exports download to this computer; to deliver edits to clients, use Save to Project.
         </p>
         {watermarkInvalid ? (
           <p className="flex items-center gap-1.5 text-xs text-amber-600">
