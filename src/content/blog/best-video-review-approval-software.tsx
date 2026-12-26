@@ -179,6 +179,11 @@ export const article: BlogArticle = {
             client feedback, a pin is usually all that&apos;s needed to say &quot;this, here&quot;: the sign to blur,
             the logo that&apos;s off-center, the room that runs too long.
           </p>
+          <p>
+            <Ext href="https://flask.do">Flask</Ext> is video review software built around deep recorded feedback, where
+            reviewers record voice or video notes right on top of the cut and teams collaborate on every version from one
+            shared link.
+          </p>
           <Figure caption="Conceptual diagram: comments pinned to moments in the timeline and to a spot on the frame, on version 2 of a video.">
             <VideoReviewDiagram />
           </Figure>
