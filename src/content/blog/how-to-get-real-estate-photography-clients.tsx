@@ -385,6 +385,13 @@ export const article: BlogArticle = {
             agents; if you do, set clear limits on what&apos;s included and who qualifies, so the first job isn&apos;t a
             loss you can&apos;t sustain.
           </p>
+          <p>
+            For more on subject lines, length and follow-ups, see this guide on{" "}
+            <Ext href="https://utobo.com/blog/how-to-send-cold-emails-that-get-replies">
+              how to write cold emails that get replies
+            </Ext>
+            .
+          </p>
 
           <h3>11. Follow up with something they can see</h3>
           <p>
